@@ -186,7 +186,7 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     section: 'adjustments',
     title: 'Educator Expenses',
     officialTitle: 'Schedule 1 • Line 11',
-    shortExplanation: 'Out-of-pocket classroom supplies for K-12 teachers (up to $300 / $600 MFJ).',
+    shortExplanation: 'Out-of-pocket classroom supplies for K-12 teachers (up to $300 per educator; $350 from 2026).',
     ratingKey: 'adj-educator',
     size: 'sm',
     inputIds: ['input-adj-educator']
@@ -458,6 +458,46 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     inputIds: ['input-adj-early-withdrawal']
   },
   {
+    key: 's1a-tips',
+    section: 'adjustments',
+    title: 'No Tax on Tips',
+    officialTitle: 'Schedule 1-A • Part II (2025–2028)',
+    shortExplanation: 'Deduct up to $25,000 of qualified tips; phases out above $150k MAGI ($300k MFJ). Not allowed if Married Filing Separately.',
+    ratingKey: 'sched-1a',
+    size: 'sm',
+    inputIds: ['input-s1a-tips']
+  },
+  {
+    key: 's1a-overtime',
+    section: 'adjustments',
+    title: 'No Tax on Overtime',
+    officialTitle: 'Schedule 1-A • Part III (2025–2028)',
+    shortExplanation: 'Deduct the FLSA overtime premium (the "half" in time-and-a-half), up to $12,500 ($25,000 MFJ); phases out above $150k / $300k MAGI.',
+    ratingKey: 'sched-1a',
+    size: 'sm',
+    inputIds: ['input-s1a-overtime']
+  },
+  {
+    key: 's1a-car-loan',
+    section: 'adjustments',
+    title: 'Car Loan Interest',
+    officialTitle: 'Schedule 1-A • Part IV (2025–2028)',
+    shortExplanation: 'Interest on a loan for a new, US-assembled personal vehicle bought after 2024 (up to $10,000); phases out above $100k / $200k MAGI.',
+    ratingKey: 'sched-1a',
+    size: 'sm',
+    inputIds: ['input-s1a-car-loan']
+  },
+  {
+    key: 's1a-seniors',
+    section: 'adjustments',
+    title: 'Senior Deduction (65+)',
+    officialTitle: 'Schedule 1-A • Part V (2025–2028)',
+    shortExplanation: 'Number of you/your spouse age 65+ by year end. $6,000 each, reduced by 6% of MAGI over $75k ($150k MFJ). Stacks with the regular 65+ standard deduction.',
+    ratingKey: 'sched-1a',
+    size: 'sm',
+    inputIds: ['input-s1a-seniors']
+  },
+  {
     key: 'adj-jury-duty',
     section: 'adjustments',
     title: 'Jury Duty Pay Remitted',
@@ -472,7 +512,7 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     section: 'credits',
     title: 'Adoption Credit',
     officialTitle: 'Form 8839 • Schedule 3 Line 6c',
-    shortExplanation: 'Qualified adoption expenses credit up to $16,810 (2024) / $17,280 (2025).',
+    shortExplanation: 'Qualified adoption expenses credit up to $16,810 (2024) / $17,280 (2025) / $17,670 (2026); up to $5,000 refundable from 2025.',
     ratingKey: 'credits-children',
     size: 'sm',
     inputIds: ['input-adoption-credit']

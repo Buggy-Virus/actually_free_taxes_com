@@ -9,7 +9,7 @@ export type FilingStatus =
   | 'head_of_household'
   | 'qualifying_surviving_spouse';
 
-export type TaxYear = 2024 | 2025;
+export type TaxYear = 2024 | 2025 | 2026;
 
 export interface StateTaxLine {
   id: number;
@@ -151,6 +151,14 @@ export interface Dependents {
   estimatedTaxPayments?: number; // Form 1040-ES quarterly estimated payments
 }
 
+/** Schedule 1-A Additional Deductions (Form 1040 Line 13b, tax years 2025–2028). */
+export interface AdditionalDeductionsInput {
+  qualifiedTips?: number; // Part II: qualified tips reported on W-2/1099/Form 4137 (cap $25,000)
+  qualifiedOvertime?: number; // Part III: FLSA overtime premium ("half" of time-and-a-half) (cap $12,500 / $25,000 MFJ)
+  carLoanInterest?: number; // Part IV: interest on a new US-assembled personal vehicle loan originated after 2024 (cap $10,000)
+  seniorCount?: number; // Part V: taxpayer and/or spouse age 65+ by year end (0–2)
+}
+
 export type DeductionMethod = 'auto' | 'standard' | 'itemized';
 
 export interface StateSpecificInputs {
@@ -177,6 +185,7 @@ export interface TaxAppState {
   adjustments: Adjustments;
   dependents: Dependents;
   itemizedDeductions?: ItemizedDeductionsInput;
+  additionalDeductions?: AdditionalDeductionsInput;
   deductionMethod?: DeductionMethod;
   stateSpecific?: Record<string, StateSpecificInputs>;
   statePanels?: StatePanelItem[];
@@ -231,6 +240,7 @@ export interface CreditsCalculation extends CalculationResult {
   saversCredit: number; // Form 8880 Retirement Savings Contributions Credit
   foreignTaxCredit: number; // Form 1116
   cleanEnergyCredit: number; // Form 5695 / 8936
+  adoptionCreditRefundable?: number; // Form 8839 refundable portion (2025+)
   totalNonRefundableCredits: number;
   totalRefundableCredits: number;
 }
@@ -413,6 +423,22 @@ export interface ItemizedDeductionCalculation extends CalculationResult {
   chosenDeduction: number;
   chosenMethod: 'standard' | 'itemized';
   savingsOverAlternate: number;
+  saltCap?: number; // Year/MAGI-adjusted SALT limitation applied
+  saltPaid?: number; // Real estate + state + local taxes before the cap
+  charityAllowed?: number; // Charity after the 2026+ 0.5% AGI floor
+  itemizedLimitationReduction?: number; // 2026+ IRC §68 "2/37" reduction
+}
+
+/** Schedule 1-A Additional Deductions plus the 2026+ non-itemizer charitable deduction (Form 1040 Line 13b). */
+export interface AdditionalDeductionsCalculation extends CalculationResult {
+  available: boolean;
+  magi: number;
+  tipsDeduction: number;
+  overtimeDeduction: number;
+  carLoanInterestDeduction: number;
+  seniorDeduction: number;
+  nonItemizerCharityDeduction: number;
+  total: number;
 }
 
 export interface TaxCalculationSummary {
@@ -426,6 +452,7 @@ export interface TaxCalculationSummary {
   deductionCalc: CalculationResult;
   qbiDeduction: number;
   itemizedCalc: ItemizedDeductionCalculation;
+  additionalDeductionsCalc: AdditionalDeductionsCalculation;
   capitalGainsCalc: CapitalGainsCalculation;
   scheduleECalc: ScheduleECalculation;
   taxableIncomeCalc: CalculationResult;

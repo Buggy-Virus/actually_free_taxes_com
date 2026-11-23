@@ -26,7 +26,7 @@ import {
   StatePanelItem,
   AutoPanelItem
 } from './types.js';
-import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact } from './tax-engine.js';
+import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
@@ -122,7 +122,7 @@ interface SavedDraftsStore {
 
 function getDefaultTaxAppState(): TaxAppState {
   return {
-    year: 2024,
+    year: 2025,
     filingStatus: 'single',
     residentState: 'CA',
     w2s: [
@@ -169,6 +169,12 @@ function getDefaultTaxAppState(): TaxAppState {
       realEstateTax: 0,
       mortgageInterest: 0,
       charity: 0
+    },
+    additionalDeductions: {
+      qualifiedTips: 0,
+      qualifiedOvertime: 0,
+      carLoanInterest: 0,
+      seniorCount: 0
     },
     deductionMethod: 'auto',
     showAllArrows: true
@@ -931,7 +937,7 @@ class TaxApp {
     }
 
     const base = getDefaultTaxAppState();
-    const validYear = parsed.year === 2024 || parsed.year === 2025 ? parsed.year : base.year;
+    const validYear = SUPPORTED_TAX_YEARS.includes(parsed.year) ? parsed.year : base.year;
     const validStatuses: FilingStatus[] = ['single', 'married_joint', 'married_separate', 'head_of_household', 'qualifying_surviving_spouse'];
     const validStatus = validStatuses.includes(parsed.filingStatus) ? parsed.filingStatus : base.filingStatus;
 
@@ -1024,6 +1030,12 @@ class TaxApp {
         mortgageInterest: Number(parsed.itemizedDeductions?.mortgageInterest) || 0,
         charity: Number(parsed.itemizedDeductions?.charity) || 0,
         gamblingLosses: Number(parsed.itemizedDeductions?.gamblingLosses) || 0
+      },
+      additionalDeductions: {
+        qualifiedTips: Number(parsed.additionalDeductions?.qualifiedTips) || 0,
+        qualifiedOvertime: Number(parsed.additionalDeductions?.qualifiedOvertime) || 0,
+        carLoanInterest: Number(parsed.additionalDeductions?.carLoanInterest) || 0,
+        seniorCount: Number(parsed.additionalDeductions?.seniorCount) || 0
       },
       deductionMethod: parsed.deductionMethod === 'standard' || parsed.deductionMethod === 'itemized' ? parsed.deductionMethod : 'auto',
       showAllArrows: typeof parsed.showAllArrows === 'boolean' ? parsed.showAllArrows : this.state.showAllArrows
@@ -1147,6 +1159,7 @@ class TaxApp {
   "adjustments": { "studentLoan": 0, "ira": 0, "hsa": 0, "educatorExpenses": 0, "seRetirement": 0, "seHealthInsurance": 0, "alimonyPaid": 0 },
   "dependents": { "childrenCount": 0, "otherDependentsCount": 0, "age65OrBlindCount": 0, "childCareExpenses": 0, "educationExpensesAotc": 0, "educationExpensesLlc": 0, "foreignTaxCredit": 0, "cleanEnergyCredit": 0, "estimatedTaxPayments": 0 },
   "itemizedDeductions": { "medicalExpenses": 0, "realEstateTax": 0, "mortgageInterest": 0, "charity": 0, "gamblingLosses": 0 },
+  "additionalDeductions": { "qualifiedTips": 0, "qualifiedOvertime": 0, "carLoanInterest": 0, "seniorCount": 0 }, // Schedule 1-A (2025+)
   "deductionMethod": "auto" // "auto" | "standard" | "itemized"
 }`;
     navigator.clipboard?.writeText(promptText).then(() => {
@@ -2515,6 +2528,7 @@ class TaxApp {
       propertyState: ''
     };
     this.state.adjustments = { studentLoan: 0, ira: 0, hsa: 0, educatorExpenses: 0, seRetirement: 0, seHealthInsurance: 0, alimonyPaid: 0 };
+    this.state.additionalDeductions = { qualifiedTips: 0, qualifiedOvertime: 0, carLoanInterest: 0, seniorCount: 0 };
     this.state.dependents = {
       childrenCount: 0,
       otherDependentsCount: 0,
@@ -4345,6 +4359,10 @@ class TaxApp {
     ensure('adj-se-retirement', (Number(this.state.adjustments?.seRetirement) || 0) !== 0);
     ensure('adj-se-health', (Number(this.state.adjustments?.seHealthInsurance) || 0) !== 0);
     ensure('adj-alimony', (Number(this.state.adjustments?.alimonyPaid) || 0) !== 0);
+    ensure('s1a-tips', (Number(this.state.additionalDeductions?.qualifiedTips) || 0) > 0);
+    ensure('s1a-overtime', (Number(this.state.additionalDeductions?.qualifiedOvertime) || 0) > 0);
+    ensure('s1a-car-loan', (Number(this.state.additionalDeductions?.carLoanInterest) || 0) > 0);
+    ensure('s1a-seniors', (Number(this.state.additionalDeductions?.seniorCount) || 0) > 0);
 
     ensure('cred-children', (Number(this.state.dependents?.childrenCount) || 0) > 0);
     ensure('cred-other-dependents', (Number(this.state.dependents?.otherDependentsCount) || 0) > 0);
@@ -4571,6 +4589,10 @@ class TaxApp {
         case 'input-adj-military-moving': return Number(this.state.adjustments?.militaryMoving) || 0;
         case 'input-adj-early-withdrawal': return Number(this.state.adjustments?.earlyWithdrawalPenalty) || 0;
         case 'input-adj-jury-duty': return Number(this.state.adjustments?.juryDutyPay) || 0;
+        case 'input-s1a-tips': return Number(this.state.additionalDeductions?.qualifiedTips) || 0;
+        case 'input-s1a-overtime': return Number(this.state.additionalDeductions?.qualifiedOvertime) || 0;
+        case 'input-s1a-car-loan': return Number(this.state.additionalDeductions?.carLoanInterest) || 0;
+        case 'input-s1a-seniors': return Number(this.state.additionalDeductions?.seniorCount) || 0;
         case 'input-adoption-credit': return Number(this.state.dependents?.adoptionCredit) || 0;
         case 'input-ptc-credit': return Number(this.state.dependents?.premiumTaxCredit) || 0;
         case 'input-elderly-credit': return Number(this.state.dependents?.elderlyDisabledCredit) || 0;
@@ -4610,7 +4632,7 @@ class TaxApp {
           </select>
         </div>
       </div>`;
-    } else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind') {
+    } else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind' || entry.key === 's1a-seniors') {
       inputsHtml = numBox(entry.inputIds[0], undefined, true);
     } else {
       inputsHtml = numBox(entry.inputIds[0]);
@@ -4684,6 +4706,12 @@ class TaxApp {
     bindNum('input-adj-military-moving', v => this.state.adjustments.militaryMoving = v);
     bindNum('input-adj-early-withdrawal', v => this.state.adjustments.earlyWithdrawalPenalty = v);
     bindNum('input-adj-jury-duty', v => this.state.adjustments.juryDutyPay = v);
+
+    const getAddDed = () => (this.state.additionalDeductions ??= {});
+    bindNum('input-s1a-tips', v => getAddDed().qualifiedTips = v);
+    bindNum('input-s1a-overtime', v => getAddDed().qualifiedOvertime = v);
+    bindNum('input-s1a-car-loan', v => getAddDed().carLoanInterest = v);
+    bindNum('input-s1a-seniors', v => getAddDed().seniorCount = v);
 
     bindNum('input-alimony-received', v => this.state.otherIncome.alimonyReceived = v);
     bindNum('input-foreign-earned-excl', v => this.state.otherIncome.foreignEarnedIncomeExclusion = v);
@@ -4799,6 +4827,10 @@ class TaxApp {
       case 'adj-military-moving': this.state.adjustments.militaryMoving = 0; break;
       case 'adj-early-withdrawal-penalty': this.state.adjustments.earlyWithdrawalPenalty = 0; break;
       case 'adj-jury-duty': this.state.adjustments.juryDutyPay = 0; break;
+      case 's1a-tips': if (this.state.additionalDeductions) this.state.additionalDeductions.qualifiedTips = 0; break;
+      case 's1a-overtime': if (this.state.additionalDeductions) this.state.additionalDeductions.qualifiedOvertime = 0; break;
+      case 's1a-car-loan': if (this.state.additionalDeductions) this.state.additionalDeductions.carLoanInterest = 0; break;
+      case 's1a-seniors': if (this.state.additionalDeductions) this.state.additionalDeductions.seniorCount = 0; break;
       case 'cred-adoption': this.state.dependents.adoptionCredit = 0; break;
       case 'cred-ptc-8962': this.state.dependents.premiumTaxCredit = 0; break;
       case 'cred-elderly-sched-r': this.state.dependents.elderlyDisabledCredit = 0; break;

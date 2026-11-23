@@ -506,7 +506,7 @@ export const FIELD_RATINGS = {
     // TAX YEAR
     'global-tax-year': {
         fieldKey: 'global-tax-year',
-        fieldTitle: 'Tax Year (2024 vs 2025)',
+        fieldTitle: 'Tax Year (2024, 2025 or 2026)',
         formName: 'IRS Form 1040 Header',
         importance: 'critical',
         importanceScore: 4,
@@ -519,7 +519,7 @@ export const FIELD_RATINGS = {
         savingsPotential: 'none',
         savingsScore: 0,
         savingsLabel: 'Sets Inflation Brackets',
-        savingsDescription: 'Applies correct IRS inflation parameters ($14,600 in 2024 vs $15,000 in 2025).',
+        savingsDescription: 'Applies the correct IRS parameters (single standard deduction: $14,600 in 2024, $15,750 in 2025, $16,100 in 2026), including One, Big, Beautiful Bill Act changes from 2025.',
         applicability: 'common',
         applicabilityScore: 4,
         applicabilityPercent: '100% of Filers',
@@ -527,7 +527,33 @@ export const FIELD_RATINGS = {
         applicabilityDescription: 'Applies to all filings.',
         recommendation: 'must_be_accurate',
         recommendationTag: 'SELECT CURRENT TAX YEAR',
-        plainEnglishVerdict: 'Always choose the calendar year in which the income was earned (e.g. choose 2024 for taxes filed in Spring 2025).'
+        plainEnglishVerdict: 'Always choose the calendar year in which the income was earned (e.g. choose 2025 for taxes filed in Spring 2026).'
+    },
+    // SCHEDULE 1-A ADDITIONAL DEDUCTIONS (TIPS, OVERTIME, CAR LOAN INTEREST, SENIORS)
+    'sched-1a': {
+        fieldKey: 'sched-1a',
+        fieldTitle: 'Schedule 1-A Additional Deductions',
+        formName: 'Schedule 1-A (Form 1040) • Line 13b',
+        importance: 'important',
+        importanceScore: 3,
+        importanceLabel: 'High (3/4)',
+        importanceDescription: 'New for tax years 2025–2028. These deductions lower taxable income whether you itemize or take the standard deduction.',
+        irsRisk: 'medium',
+        irsRiskScore: 2,
+        irsRiskLabel: 'Medium (2/3)',
+        irsRiskDescription: 'Amounts must match what your employer reports (W-2 Box 14 / Box 12 codes for tips and overtime) and require valid SSNs; car loans need the vehicle VIN.',
+        savingsPotential: 'high',
+        savingsScore: 3,
+        savingsLabel: 'Up to $25,000+ Deduction',
+        savingsDescription: 'Tips (up to $25,000), overtime premium (up to $12,500 / $25,000 MFJ), new-car loan interest (up to $10,000), and $6,000 per person age 65+, each reduced at higher MAGI.',
+        applicability: 'moderate',
+        applicabilityScore: 2,
+        applicabilityPercent: '~25% of Filers',
+        applicabilityLabel: 'Moderate',
+        applicabilityDescription: 'Tipped workers, hourly workers with FLSA overtime, buyers of new US-assembled cars, and anyone age 65 or older.',
+        recommendation: 'must_be_accurate',
+        recommendationTag: 'CLAIM IF ELIGIBLE',
+        plainEnglishVerdict: 'Only available for 2025 and later. Married couples must file jointly to claim tips, overtime, or the senior deduction.'
     },
     // HEALTH SAVINGS ACCOUNT (HSA) DEDUCTION (FORM 8889)
     'adj-hsa': {

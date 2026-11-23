@@ -29,7 +29,7 @@ ActuallyFreeTaxes is a web app designed to demystify taxes. Rather than hiding c
      - **Plugged-In Formula**: The exact formula evaluated with the user's specific dollar inputs (e.g., `Taxable Income = max(0, $75,000 − $14,600) = $60,400`).
 
 4. **Progressive Marginal Tax Brackets Visualizer**
-   - Dynamic breakdown of 2024 & 2025 IRS tax brackets (10%, 12%, 22%, 24%, 32%, 35%, 37%).
+   - Dynamic breakdown of 2024, 2025 & 2026 IRS tax brackets (2025+ include One, Big, Beautiful Bill Act changes such as Schedule 1-A) (10%, 12%, 22%, 24%, 32%, 35%, 37%).
    - Visual color-coded bracket ladder showing how each chunk of income is taxed at its respective rate.
 
 5. **Form 1040 Mirror**

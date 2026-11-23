@@ -1,6 +1,6 @@
 /**
  * Actually Free Taxes - Tax Calculation Engine (TypeScript)
- * Supports 2024 & 2025 IRS federal tax rules, brackets, and transparent formula builders.
+ * Supports 2024, 2025 & 2026 IRS federal tax rules (2025+ per the One, Big, Beautiful Bill Act), brackets, and transparent formula builders.
  */
 
 import {
@@ -24,6 +24,7 @@ import {
   StateOtherStateCredit,
   UnifiedTaxJurisdictionLine,
   ItemizedDeductionCalculation,
+  AdditionalDeductionsCalculation,
   CapitalGainsCalculation,
   CreditsCalculation,
   TaxCalculationSummary,
@@ -62,6 +63,99 @@ interface YearTaxRules {
   childTaxCreditPhaseout: Record<CoreFilingStatus, number>;
   brackets: Record<CoreFilingStatus, BracketDef[]>;
   ltcgBrackets: Record<CoreFilingStatus, BracketDef[]>;
+  /** IRC §63(f) additional standard deduction per Age 65+/Blind box. */
+  additionalStdDeduction: { unmarried: number; married: number };
+  /** IRC §164(b)(6) SALT limitation (OBBBA §70120 raised it and added a MAGI phase-down for 2025–2029). */
+  salt: {
+    cap: number;
+    capMfs: number;
+    phaseoutStart: number;
+    phaseoutStartMfs: number;
+    phaseoutRate: number;
+    floor: number;
+    floorMfs: number;
+  };
+  /** Form 6251 AMT parameters (IRC §55). */
+  amt: {
+    exemption: Record<CoreFilingStatus, number>;
+    phaseoutStart: Record<CoreFilingStatus, number>;
+    phaseoutRate: number;
+    rate28Breakpoint: number;
+    rate28BreakpointMfs: number;
+  };
+  /** Schedule EIC parameters (IRC §32). */
+  eitc: {
+    investmentIncomeLimit: number;
+    byChildren: Record<0 | 1 | 2 | 3, { maxCredit: number; phaseInRate: number; phaseOutRate: number; singleEnd: number; mfjEnd: number }>;
+  };
+  foreignEarnedIncomeExclusion: number;
+  adoptionCreditMax: number;
+  /** IRC §23(a)(4) refundable portion of the adoption credit (OBBBA §70402, 2025+). */
+  adoptionCreditRefundableMax: number;
+  /** Schedule 1 Line 11 educator expenses cap per eligible educator. */
+  educatorExpenseMax: number;
+  /** Form 8880 AGI ceilings for the 50% / 20% / 10% Saver's Credit tiers. */
+  saversCreditThresholds: Record<CoreFilingStatus, [number, number, number]>;
+  /** Schedule 1-A (OBBBA, tax years 2025–2028). null for years before 2025. */
+  scheduleOneA: ScheduleOneARules | null;
+  /** IRC §170(p) charitable deduction for non-itemizers (OBBBA, 2026+). null when not available. */
+  nonItemizerCharityMax: Record<CoreFilingStatus, number> | null;
+  /** IRC §170(b)(1)(I) floor on itemized charitable deductions as a share of AGI (0.5% from 2026). */
+  itemizedCharityAgiFloor: number;
+  /** IRC §68 "2/37" limitation on itemized deductions for the 37% bracket (OBBBA, 2026+). */
+  itemizedLimitationEnabled: boolean;
+  /** Form 2441 applicable-percentage schedule: 'tcja' (35%→20%) or 'obbba' (50%→35%→20%, 2026+). */
+  dependentCareSchedule: 'tcja' | 'obbba';
+  /** IRC §199A(i) minimum QBI deduction (OBBBA, 2026+). null when not available. */
+  qbiMinimum: { minActiveQbi: number; minDeduction: number } | null;
+}
+
+/** Schedule 1-A Additional Deductions (Form 1040 Line 13b). Amounts are not inflation-indexed. */
+export interface ScheduleOneARules {
+  tipsMax: number;
+  overtimeMax: { single: number; joint: number };
+  /** Tips & overtime: reduced by $100 per $1,000 of MAGI over the threshold. */
+  tipsOvertimePhaseoutStart: { single: number; joint: number };
+  tipsOvertimePhaseoutRate: number;
+  carLoanInterestMax: number;
+  /** Car loan interest: reduced by $200 for each $1,000 (or part of $1,000) of MAGI over the threshold. */
+  carLoanPhaseoutStart: { single: number; joint: number };
+  carLoanReductionPer1000: number;
+  seniorAmount: number;
+  /** Senior deduction: reduced by 6% of MAGI over the threshold. */
+  seniorPhaseoutStart: { single: number; joint: number };
+  seniorPhaseoutRate: number;
+}
+
+const SCHEDULE_1A_2025_2028: ScheduleOneARules = {
+  tipsMax: 25000,
+  overtimeMax: { single: 12500, joint: 25000 },
+  tipsOvertimePhaseoutStart: { single: 150000, joint: 300000 },
+  tipsOvertimePhaseoutRate: 0.10,
+  carLoanInterestMax: 10000,
+  carLoanPhaseoutStart: { single: 100000, joint: 200000 },
+  carLoanReductionPer1000: 200,
+  seniorAmount: 6000,
+  seniorPhaseoutStart: { single: 75000, joint: 150000 },
+  seniorPhaseoutRate: 0.06
+};
+
+/** EITC phase-in / phase-out rates are fixed by statute (IRC §32(b)(1)); only dollar amounts are indexed. */
+function eitcTable(
+  maxCredit: [number, number, number, number],
+  singleEnd: [number, number, number, number],
+  mfjEnd: [number, number, number, number]
+): YearTaxRules['eitc']['byChildren'] {
+  const phaseIn = [0.0765, 0.34, 0.40, 0.45];
+  const phaseOut = [0.0765, 0.1598, 0.2106, 0.2106];
+  const row = (i: 0 | 1 | 2 | 3) => ({
+    maxCredit: maxCredit[i],
+    phaseInRate: phaseIn[i],
+    phaseOutRate: phaseOut[i],
+    singleEnd: singleEnd[i],
+    mfjEnd: mfjEnd[i]
+  });
+  return { 0: row(0), 1: row(1), 2: row(2), 3: row(3) };
 }
 
 export const TAX_CONSTANTS: Record<TaxYear, YearTaxRules> = {
@@ -156,14 +250,45 @@ export const TAX_CONSTANTS: Record<TaxYear, YearTaxRules> = {
         { rate: 0.15, min: 63000, max: 551350 },
         { rate: 0.20, min: 551350, max: Infinity }
       ]
-    }
+    },
+    // Rev. Proc. 2023-34
+    additionalStdDeduction: { unmarried: 1950, married: 1550 },
+    salt: { cap: 10000, capMfs: 5000, phaseoutStart: Infinity, phaseoutStartMfs: Infinity, phaseoutRate: 0, floor: 10000, floorMfs: 5000 },
+    amt: {
+      exemption: { single: 85700, married_joint: 133300, married_separate: 66650, head_of_household: 85700 },
+      phaseoutStart: { single: 609350, married_joint: 1218700, married_separate: 609350, head_of_household: 609350 },
+      phaseoutRate: 0.25,
+      rate28Breakpoint: 232600,
+      rate28BreakpointMfs: 116300
+    },
+    eitc: {
+      investmentIncomeLimit: 11600,
+      byChildren: eitcTable([632, 4213, 6960, 7830], [18591, 49084, 55768, 59899], [25511, 56004, 62688, 66819])
+    },
+    foreignEarnedIncomeExclusion: 126500,
+    adoptionCreditMax: 16810,
+    adoptionCreditRefundableMax: 0,
+    educatorExpenseMax: 300,
+    saversCreditThresholds: {
+      single: [23000, 25000, 38250],
+      married_joint: [46000, 50000, 76500],
+      married_separate: [23000, 25000, 38250],
+      head_of_household: [34500, 37500, 57375]
+    },
+    scheduleOneA: null,
+    nonItemizerCharityMax: null,
+    itemizedCharityAgiFloor: 0,
+    itemizedLimitationEnabled: false,
+    dependentCareSchedule: 'tcja',
+    qbiMinimum: null
   },
+  // Rev. Proc. 2024-40 as amended by the One, Big, Beautiful Bill Act (P.L. 119-21) — see Rev. Proc. 2025-32 §3
   2025: {
     standardDeduction: {
-      single: 15000,
-      married_joint: 30000,
-      married_separate: 15000,
-      head_of_household: 22500
+      single: 15750,
+      married_joint: 31500,
+      married_separate: 15750,
+      head_of_household: 23625
     },
     ssWageLimit: 176100,
     ssRate: 0.062,
@@ -182,7 +307,7 @@ export const TAX_CONSTANTS: Record<TaxYear, YearTaxRules> = {
       married_separate: 125000,
       head_of_household: 200000
     },
-    childTaxCreditPerChild: 2000,
+    childTaxCreditPerChild: 2200,
     childTaxCreditRefundableMax: 1700,
     childTaxCreditPhaseout: {
       single: 200000,
@@ -249,9 +374,163 @@ export const TAX_CONSTANTS: Record<TaxYear, YearTaxRules> = {
         { rate: 0.15, min: 64750, max: 566700 },
         { rate: 0.20, min: 566700, max: Infinity }
       ]
-    }
+    },
+    additionalStdDeduction: { unmarried: 2000, married: 1600 },
+    salt: { cap: 40000, capMfs: 20000, phaseoutStart: 500000, phaseoutStartMfs: 250000, phaseoutRate: 0.30, floor: 10000, floorMfs: 5000 },
+    amt: {
+      exemption: { single: 88100, married_joint: 137000, married_separate: 68500, head_of_household: 88100 },
+      phaseoutStart: { single: 626350, married_joint: 1252700, married_separate: 626350, head_of_household: 626350 },
+      phaseoutRate: 0.25,
+      rate28Breakpoint: 239100,
+      rate28BreakpointMfs: 119550
+    },
+    eitc: {
+      investmentIncomeLimit: 11950,
+      byChildren: eitcTable([649, 4328, 7152, 8046], [19104, 50434, 57310, 61555], [26214, 57554, 64430, 68675])
+    },
+    foreignEarnedIncomeExclusion: 130000,
+    adoptionCreditMax: 17280,
+    adoptionCreditRefundableMax: 5000,
+    educatorExpenseMax: 300,
+    saversCreditThresholds: {
+      single: [23750, 25750, 39500],
+      married_joint: [47500, 51500, 79000],
+      married_separate: [23750, 25750, 39500],
+      head_of_household: [35625, 38625, 59250]
+    },
+    scheduleOneA: SCHEDULE_1A_2025_2028,
+    nonItemizerCharityMax: null,
+    itemizedCharityAgiFloor: 0,
+    itemizedLimitationEnabled: false,
+    dependentCareSchedule: 'tcja',
+    qbiMinimum: null
+  },
+  // Rev. Proc. 2025-32 (includes OBBBA amendments); SSA 2026 wage base
+  2026: {
+    standardDeduction: {
+      single: 16100,
+      married_joint: 32200,
+      married_separate: 16100,
+      head_of_household: 24150
+    },
+    ssWageLimit: 184500,
+    ssRate: 0.062,
+    medicareRate: 0.0145,
+    additionalMedicareRate: 0.009,
+    additionalMedicareThreshold: {
+      single: 200000,
+      married_joint: 250000,
+      married_separate: 125000,
+      head_of_household: 200000
+    },
+    niitRate: 0.038,
+    niitThreshold: {
+      single: 200000,
+      married_joint: 250000,
+      married_separate: 125000,
+      head_of_household: 200000
+    },
+    childTaxCreditPerChild: 2200,
+    childTaxCreditRefundableMax: 1700,
+    childTaxCreditPhaseout: {
+      single: 200000,
+      married_joint: 400000,
+      married_separate: 200000,
+      head_of_household: 200000
+    },
+    brackets: {
+      single: [
+        { rate: 0.10, min: 0, max: 12400 },
+        { rate: 0.12, min: 12400, max: 50400 },
+        { rate: 0.22, min: 50400, max: 105700 },
+        { rate: 0.24, min: 105700, max: 201775 },
+        { rate: 0.32, min: 201775, max: 256225 },
+        { rate: 0.35, min: 256225, max: 640600 },
+        { rate: 0.37, min: 640600, max: Infinity }
+      ],
+      married_joint: [
+        { rate: 0.10, min: 0, max: 24800 },
+        { rate: 0.12, min: 24800, max: 100800 },
+        { rate: 0.22, min: 100800, max: 211400 },
+        { rate: 0.24, min: 211400, max: 403550 },
+        { rate: 0.32, min: 403550, max: 512450 },
+        { rate: 0.35, min: 512450, max: 768700 },
+        { rate: 0.37, min: 768700, max: Infinity }
+      ],
+      married_separate: [
+        { rate: 0.10, min: 0, max: 12400 },
+        { rate: 0.12, min: 12400, max: 50400 },
+        { rate: 0.22, min: 50400, max: 105700 },
+        { rate: 0.24, min: 105700, max: 201775 },
+        { rate: 0.32, min: 201775, max: 256225 },
+        { rate: 0.35, min: 256225, max: 384350 },
+        { rate: 0.37, min: 384350, max: Infinity }
+      ],
+      head_of_household: [
+        { rate: 0.10, min: 0, max: 17700 },
+        { rate: 0.12, min: 17700, max: 67450 },
+        { rate: 0.22, min: 67450, max: 105700 },
+        { rate: 0.24, min: 105700, max: 201750 },
+        { rate: 0.32, min: 201750, max: 256200 },
+        { rate: 0.35, min: 256200, max: 640600 },
+        { rate: 0.37, min: 640600, max: Infinity }
+      ]
+    },
+    ltcgBrackets: {
+      single: [
+        { rate: 0.00, min: 0, max: 49450 },
+        { rate: 0.15, min: 49450, max: 545500 },
+        { rate: 0.20, min: 545500, max: Infinity }
+      ],
+      married_joint: [
+        { rate: 0.00, min: 0, max: 98900 },
+        { rate: 0.15, min: 98900, max: 613700 },
+        { rate: 0.20, min: 613700, max: Infinity }
+      ],
+      married_separate: [
+        { rate: 0.00, min: 0, max: 49450 },
+        { rate: 0.15, min: 49450, max: 306850 },
+        { rate: 0.20, min: 306850, max: Infinity }
+      ],
+      head_of_household: [
+        { rate: 0.00, min: 0, max: 66200 },
+        { rate: 0.15, min: 66200, max: 579600 },
+        { rate: 0.20, min: 579600, max: Infinity }
+      ]
+    },
+    additionalStdDeduction: { unmarried: 2050, married: 1650 },
+    salt: { cap: 40400, capMfs: 20200, phaseoutStart: 505000, phaseoutStartMfs: 252500, phaseoutRate: 0.30, floor: 10000, floorMfs: 5000 },
+    amt: {
+      exemption: { single: 90100, married_joint: 140200, married_separate: 70100, head_of_household: 90100 },
+      phaseoutStart: { single: 500000, married_joint: 1000000, married_separate: 500000, head_of_household: 500000 },
+      phaseoutRate: 0.50,
+      rate28Breakpoint: 244500,
+      rate28BreakpointMfs: 122250
+    },
+    eitc: {
+      investmentIncomeLimit: 12200,
+      byChildren: eitcTable([664, 4427, 7316, 8231], [19540, 51593, 58629, 62974], [26820, 58863, 65899, 70244])
+    },
+    foreignEarnedIncomeExclusion: 132900,
+    adoptionCreditMax: 17670,
+    adoptionCreditRefundableMax: 5120,
+    educatorExpenseMax: 350,
+    saversCreditThresholds: {
+      single: [24250, 26250, 40250],
+      married_joint: [48500, 52500, 80500],
+      married_separate: [24250, 26250, 40250],
+      head_of_household: [36375, 39375, 60375]
+    },
+    scheduleOneA: SCHEDULE_1A_2025_2028,
+    nonItemizerCharityMax: { single: 1000, married_joint: 2000, married_separate: 1000, head_of_household: 1000 },
+    itemizedCharityAgiFloor: 0.005,
+    itemizedLimitationEnabled: true,
+    dependentCareSchedule: 'obbba',
+    qbiMinimum: { minActiveQbi: 1000, minDeduction: 400 }
   }
 };
+
+export const SUPPORTED_TAX_YEARS: TaxYear[] = [2024, 2025, 2026];
 
 export const NYC_LOCAL_BRACKETS: Record<CoreFilingStatus, BracketDef[]> = {
   single: [
@@ -1245,7 +1524,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   // Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)
   const interestIncome = Number(state.otherIncome?.interest) || 0;
   const alimonyReceived = Math.max(0, Number(state.otherIncome?.alimonyReceived) || 0);
-  const feieLimit = year === 2025 ? 130000 : 126500;
+  const feieLimit = rules.foreignEarnedIncomeExclusion;
   const foreignEarnedExclusion = Math.min(feieLimit, Math.max(0, Number(state.otherIncome?.foreignEarnedIncomeExclusion) || 0));
   const unreportedTips = Math.max(0, Number(state.otherIncome?.unreportedTips) || 0);
   const unreportedTipsFicaTax = Math.round(unreportedTips * 0.0765 * 100) / 100;
@@ -1323,7 +1602,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const studentLoanInterest = Math.min(2500, Math.max(0, Number(state.adjustments?.studentLoan) || 0));
   const iraDeduction = Math.max(0, Number(state.adjustments?.ira) || 0);
   const hsaDeduction = Math.max(0, Number(state.adjustments?.hsa) || 0);
-  const maxEducator = effectiveStatus === 'married_joint' ? 600 : 300;
+  const maxEducator = (effectiveStatus === 'married_joint' ? 2 : 1) * rules.educatorExpenseMax;
   const educatorExpenses = Math.min(maxEducator, Math.max(0, Number(state.adjustments?.educatorExpenses) || 0));
   const seRetirement = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
   const seHealthInsurance = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
@@ -1487,8 +1766,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   // 5. Standard vs Itemized Deductions (Schedule A) + Age 65+/Blind Additional Standard Deduction + 20% QBI Deduction
   const age65OrBlindCount = Math.max(0, Math.min(4, parseInt(String(state.dependents?.age65OrBlindCount), 10) || 0));
   const perBoxAddStdDed = (effectiveStatus === 'single' || effectiveStatus === 'head_of_household')
-    ? (year === 2025 ? 2000 : 1950)
-    : (year === 2025 ? 1600 : 1550);
+    ? rules.additionalStdDeduction.unmarried
+    : rules.additionalStdDeduction.married;
   const additionalStandardDeduction = age65OrBlindCount * perBoxAddStdDed;
   const standardDeductionBase = (rules.standardDeduction[effectiveStatus] || 14600) + additionalStandardDeduction;
 
@@ -1496,13 +1775,26 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const medicalThreshold = 0.075 * agi;
   const allowableMedical = Math.max(0, medicalRaw - medicalThreshold);
 
+  // MAGI for the SALT phase-down and Schedule 1-A phaseouts = AGI + excluded foreign earned income (Form 2555)
+  const obbbaMagi = Math.round((agi + foreignEarnedExclusion) * 100) / 100;
+  const isMfs = effectiveStatus === 'married_separate';
+  const isJointReturn = effectiveStatus === 'married_joint';
+
+  // SALT limitation: $10,000 through 2024; OBBBA raises it to $40,000 (2025) / $40,400 (2026),
+  // reduced by 30% of MAGI over $500,000 / $505,000, but never below $10,000 ($5,000 MFS for each figure).
   const realEstateTax = Number(state.itemizedDeductions?.realEstateTax) || 0;
   const totalSaltPaid = realEstateTax + totalStateTaxWithheld + totalLocalTaxWithheld;
-  const saltCap = effectiveStatus === 'married_separate' ? 5000 : 10000;
+  const saltBaseCap = isMfs ? rules.salt.capMfs : rules.salt.cap;
+  const saltPhaseoutStart = isMfs ? rules.salt.phaseoutStartMfs : rules.salt.phaseoutStart;
+  const saltFloor = isMfs ? rules.salt.floorMfs : rules.salt.floor;
+  const saltPhaseDown = Math.max(0, obbbaMagi - saltPhaseoutStart) * rules.salt.phaseoutRate;
+  const saltCap = Math.round(Math.max(Math.min(saltFloor, saltBaseCap), saltBaseCap - saltPhaseDown) * 100) / 100;
   const allowableSalt = Math.min(saltCap, totalSaltPaid);
 
   const mortgageInterest = Number(state.itemizedDeductions?.mortgageInterest) || 0;
   const charity = Number(state.itemizedDeductions?.charity) || 0;
+  // 2026+: itemized charitable contributions are deductible only above 0.5% of AGI (IRC §170(b)(1)(I))
+  const charityAllowed = Math.round(Math.max(0, charity - rules.itemizedCharityAgiFloor * agi) * 100) / 100;
   const gamblingLossesRaw = Math.max(0, Number(state.itemizedDeductions?.gamblingLosses) || 0);
   const allowableGamblingLosses = Math.min(gamblingWinningsTotal, gamblingLossesRaw);
   const investmentInterestRaw = Math.max(0, Number(state.itemizedDeductions?.investmentInterest) || 0);
@@ -1510,14 +1802,58 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const allowableInvestmentInterest = Math.min(netInvFor4952, investmentInterestRaw);
   const casualtyLoss = Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);
 
-  const totalItemized = allowableMedical + allowableSalt + mortgageInterest + charity + allowableGamblingLosses + allowableInvestmentInterest + casualtyLoss;
+  const totalItemizedBeforeLimit = allowableMedical + allowableSalt + mortgageInterest + charityAllowed + allowableGamblingLosses + allowableInvestmentInterest + casualtyLoss;
+
+  // Schedule 1-A Additional Deductions (OBBBA, tax years 2025–2028; Form 1040 Line 13b). Available whether or not you itemize.
+  const s1a = rules.scheduleOneA;
+  const s1aInput = state.additionalDeductions || {};
+  const pickThreshold = (t: { single: number; joint: number }) => (isJointReturn ? t.joint : t.single);
+  let tipsDeduction = 0;
+  let overtimeDeduction = 0;
+  let carLoanInterestDeduction = 0;
+  let seniorDeduction = 0;
+  if (s1a) {
+    const tipsOtReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.tipsOvertimePhaseoutStart)) * s1a.tipsOvertimePhaseoutRate;
+    // Tips, overtime and the senior deduction require a joint return if married
+    if (!isMfs) {
+      const tipsRaw = Math.min(s1a.tipsMax, Math.max(0, Number(s1aInput.qualifiedTips) || 0));
+      tipsDeduction = Math.round(Math.max(0, tipsRaw - tipsOtReduction) * 100) / 100;
+      const overtimeRaw = Math.min(pickThreshold(s1a.overtimeMax), Math.max(0, Number(s1aInput.qualifiedOvertime) || 0));
+      overtimeDeduction = Math.round(Math.max(0, overtimeRaw - tipsOtReduction) * 100) / 100;
+      const maxSeniors = isJointReturn ? 2 : 1;
+      const seniors = Math.max(0, Math.min(maxSeniors, parseInt(String(s1aInput.seniorCount), 10) || 0));
+      const seniorReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.seniorPhaseoutStart)) * s1a.seniorPhaseoutRate;
+      seniorDeduction = Math.round(seniors * Math.max(0, s1a.seniorAmount - seniorReduction) * 100) / 100;
+    }
+    const carLoanRaw = Math.min(s1a.carLoanInterestMax, Math.max(0, Number(s1aInput.carLoanInterest) || 0));
+    const carLoanExcess = Math.max(0, obbbaMagi - pickThreshold(s1a.carLoanPhaseoutStart));
+    const carLoanReduction = Math.ceil(carLoanExcess / 1000) * s1a.carLoanReductionPer1000;
+    carLoanInterestDeduction = Math.round(Math.max(0, carLoanRaw - carLoanReduction) * 100) / 100;
+  }
+  const scheduleOneATotal = Math.round((tipsDeduction + overtimeDeduction + carLoanInterestDeduction + seniorDeduction) * 100) / 100;
+
+  // 2026+: IRC §68 "2/37" limitation — itemized deductions are reduced by 2/37 of the lesser of
+  // (a) itemized deductions or (b) taxable income (before this limit, plus itemized deductions) above the 37% bracket start.
+  let itemizedLimitationReduction = 0;
+  if (rules.itemizedLimitationEnabled && totalItemizedBeforeLimit > 0) {
+    const ordinaryBracketsForLimit = rules.brackets[effectiveStatus] || rules.brackets.single;
+    const topBracketStart = ordinaryBracketsForLimit[ordinaryBracketsForLimit.length - 1].min;
+    const incomeAboveTop = Math.max(0, agi - scheduleOneATotal - topBracketStart);
+    itemizedLimitationReduction = Math.round((2 / 37) * Math.min(totalItemizedBeforeLimit, incomeAboveTop) * 100) / 100;
+  }
+  const totalItemized = Math.round((totalItemizedBeforeLimit - itemizedLimitationReduction) * 100) / 100;
+
+  // 2026+: non-itemizers may deduct up to $1,000 ($2,000 MFJ) of cash gifts to charity (IRC §170(p))
+  const nonItemizerCharityPotential = rules.nonItemizerCharityMax
+    ? Math.min(rules.nonItemizerCharityMax[effectiveStatus] || 0, Math.max(0, charity))
+    : 0;
 
   const method = state.deductionMethod || 'auto';
   let chosenMethod: 'standard' | 'itemized' = 'standard';
   let chosenDeduction = standardDeductionBase;
 
   if (method === 'auto') {
-    if (totalItemized > standardDeductionBase) {
+    if (totalItemized > standardDeductionBase + nonItemizerCharityPotential) {
       chosenMethod = 'itemized';
       chosenDeduction = totalItemized;
     } else {
@@ -1532,19 +1868,61 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     chosenDeduction = standardDeductionBase;
   }
 
-  // Form 8995: 20% Qualified Business Income (QBI) Deduction (Form 1040 Line 13)
+  const nonItemizerCharityDeduction = chosenMethod === 'standard' ? nonItemizerCharityPotential : 0;
+  const additionalDeductionsTotal = Math.round((scheduleOneATotal + nonItemizerCharityDeduction) * 100) / 100;
+
+  const addDedParts: string[] = [];
+  if (tipsDeduction > 0) addDedParts.push(`${formatCurrency(tipsDeduction)} (Tips)`);
+  if (overtimeDeduction > 0) addDedParts.push(`${formatCurrency(overtimeDeduction)} (Overtime)`);
+  if (carLoanInterestDeduction > 0) addDedParts.push(`${formatCurrency(carLoanInterestDeduction)} (Car Loan Interest)`);
+  if (seniorDeduction > 0) addDedParts.push(`${formatCurrency(seniorDeduction)} (Senior 65+)`);
+  if (nonItemizerCharityDeduction > 0) addDedParts.push(`${formatCurrency(nonItemizerCharityDeduction)} (Non-Itemizer Charity)`);
+
+  const additionalDeductionsCalc: AdditionalDeductionsCalculation = {
+    result: additionalDeductionsTotal,
+    available: Boolean(s1a),
+    magi: obbbaMagi,
+    tipsDeduction,
+    overtimeDeduction,
+    carLoanInterestDeduction,
+    seniorDeduction,
+    nonItemizerCharityDeduction,
+    total: additionalDeductionsTotal,
+    sourceFields: [
+      'input-s1a-tips',
+      'input-s1a-overtime',
+      'input-s1a-car-loan',
+      'input-s1a-seniors',
+      ...(nonItemizerCharityDeduction > 0 ? ['input-itemized-charity'] : []),
+      'calc-agi'
+    ],
+    generalFormula: s1a
+      ? 'Line 13b Additional Deductions = Schedule 1-A (Tips + Overtime + Car Loan Interest + Senior 65+, each reduced by MAGI phaseouts)' + (rules.nonItemizerCharityMax ? ' + Non-Itemizer Charity' : '')
+      : 'Schedule 1-A Additional Deductions are not available before tax year 2025',
+    pluggedFormula: addDedParts.length > 0
+      ? `Line 13b = ${addDedParts.join(' + ')} = ${formatCurrency(additionalDeductionsTotal)}`
+      : 'Line 13b Additional Deductions = $0'
+  };
+
+  // Form 8995: 20% Qualified Business Income (QBI) Deduction (Form 1040 Line 13a)
   const netLtcgEligible = (allowableCapitalNet > 0 && ltGain > 0)
     ? Math.min(allowableCapitalNet, ltGain)
     : 0;
-  const taxableIncomeBeforeQbi = Math.max(0, agi - chosenDeduction);
-  const qbiBaseIncome = Math.max(0, netScheduleCProfit - halfSelfEmploymentTaxDeduction - seRetirement - seHealthInsurance) + Math.max(0, k1IncomeTotal);
+  // Form 8995 line 11: taxable income before the QBI deduction = AGI − Line 12 − Line 13b
+  const taxableIncomeBeforeQbi = Math.max(0, agi - chosenDeduction - additionalDeductionsTotal);
+  const activeQbi = Math.max(0, netScheduleCProfit - halfSelfEmploymentTaxDeduction - seRetirement - seHealthInsurance);
+  const qbiBaseIncome = activeQbi + Math.max(0, k1IncomeTotal);
   const qbiCapBase = Math.max(0, taxableIncomeBeforeQbi - (qualifiedDividendsTotal + netLtcgEligible));
-  const qbiDeduction = qbiBaseIncome > 0
+  let qbiDeduction = qbiBaseIncome > 0
     ? Math.round(Math.min(qbiBaseIncome * 0.20, qbiCapBase * 0.20) * 100) / 100
     : 0;
+  // 2026+: $400 minimum deduction with at least $1,000 of QBI from active businesses (IRC §199A(i))
+  if (rules.qbiMinimum && activeQbi >= rules.qbiMinimum.minActiveQbi) {
+    qbiDeduction = Math.min(Math.max(qbiDeduction, rules.qbiMinimum.minDeduction), taxableIncomeBeforeQbi);
+  }
 
-  const isItemizedBetter = totalItemized > standardDeductionBase;
-  const savingsOverAlternate = Math.abs(totalItemized - standardDeductionBase);
+  const isItemizedBetter = totalItemized > standardDeductionBase + nonItemizerCharityPotential;
+  const savingsOverAlternate = Math.abs(totalItemized - standardDeductionBase - nonItemizerCharityPotential);
 
   const itemizedCalc: ItemizedDeductionCalculation = {
     result: totalItemized,
@@ -1556,8 +1934,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
       'calc-agi',
       'select-filing-status'
     ],
-    generalFormula: 'Schedule A Itemized Total = Medical (>7.5% AGI) + SALT (capped at $10,000) + Mortgage Interest + Charity',
-    pluggedFormula: `Schedule A Total = ${formatCurrency(allowableMedical)} (Medical) + ${formatCurrency(allowableSalt)} (SALT) + ${formatCurrency(mortgageInterest)} (Mortgage) + ${formatCurrency(charity)} (Charity)${allowableGamblingLosses > 0 ? ` + ${formatCurrency(allowableGamblingLosses)} (Gambling Loss)` : ''} = ${formatCurrency(totalItemized)}`,
+    generalFormula: `Schedule A Itemized Total = Medical (>7.5% AGI) + SALT (capped at ${formatCurrency(saltCap)}) + Mortgage Interest + Charity${rules.itemizedCharityAgiFloor > 0 ? ' (above 0.5% AGI floor)' : ''}${itemizedLimitationReduction > 0 ? ' − 2/37 Limitation' : ''}`,
+    pluggedFormula: `Schedule A Total = ${formatCurrency(allowableMedical)} (Medical) + ${formatCurrency(allowableSalt)} (SALT) + ${formatCurrency(mortgageInterest)} (Mortgage) + ${formatCurrency(charityAllowed)} (Charity)${allowableGamblingLosses > 0 ? ` + ${formatCurrency(allowableGamblingLosses)} (Gambling Loss)` : ''}${itemizedLimitationReduction > 0 ? ` − ${formatCurrencyExact(itemizedLimitationReduction)} (2/37 Limit)` : ''} = ${formatCurrency(totalItemized)}`,
     isItemizedBetter,
     totalItemized,
     totalItemizedDeductions: totalItemized,
@@ -1572,7 +1950,11 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     qbiDeduction,
     chosenDeduction,
     chosenMethod,
-    savingsOverAlternate
+    savingsOverAlternate,
+    saltCap,
+    saltPaid: totalSaltPaid,
+    charityAllowed,
+    itemizedLimitationReduction
   };
 
   const deductionCalc: CalculationResult = {
@@ -1584,17 +1966,16 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     pluggedFormula: `Line 12 Deduction = max(Standard: ${formatCurrency(standardDeductionBase)}, Itemized: ${formatCurrency(totalItemized)}) = ${formatCurrency(chosenDeduction)} (${chosenMethod === 'itemized' ? 'Itemized Applied' : 'Standard Applied'})${qbiDeduction > 0 ? ` + Line 13 QBI Deduction: ${formatCurrencyExact(qbiDeduction)}` : ''}`
   };
 
-  // 6. Taxable Income - Line 15 on Form 1040 (AGI − Line 12 Deduction − Line 13 QBI Deduction)
-  const taxableIncome = Math.round(Math.max(0, agi - chosenDeduction - qbiDeduction) * 100) / 100;
+  // 6. Taxable Income - Line 15 on Form 1040 (AGI − Line 12 Deduction − Line 13a QBI Deduction − Line 13b Additional Deductions)
+  const taxableIncome = Math.round(Math.max(0, agi - chosenDeduction - qbiDeduction - additionalDeductionsTotal) * 100) / 100;
+  const taxableIncomeExtras = `${qbiDeduction > 0 ? ` − ${formatCurrencyExact(qbiDeduction)} QBI` : ''}${additionalDeductionsTotal > 0 ? ` − ${formatCurrency(additionalDeductionsTotal)} Line 13b` : ''}`;
   const taxableIncomeCalc: CalculationResult = {
     result: taxableIncome,
-    sourceFields: ['calc-agi', 'calc-standard-deduction'],
-    generalFormula: qbiDeduction > 0
-      ? 'Taxable Income = max(0, AGI − Line 12 Deduction − Line 13 QBI Deduction)'
+    sourceFields: ['calc-agi', 'calc-standard-deduction', ...(additionalDeductionsTotal > 0 ? ['calc-additional-deductions'] : [])],
+    generalFormula: (qbiDeduction > 0 || additionalDeductionsTotal > 0)
+      ? `Taxable Income = max(0, AGI − Line 12 Deduction${qbiDeduction > 0 ? ' − Line 13a QBI Deduction' : ''}${additionalDeductionsTotal > 0 ? ' − Line 13b Additional Deductions' : ''})`
       : 'Taxable Income = max(0, AGI − Deductions)',
-    pluggedFormula: qbiDeduction > 0
-      ? `Taxable Income = max(0, ${formatCurrencyExact(agi)} − ${formatCurrency(chosenDeduction)} − ${formatCurrencyExact(qbiDeduction)} QBI) = ${formatCurrencyExact(taxableIncome)}`
-      : `Taxable Income = max(0, ${formatCurrencyExact(agi)} − ${formatCurrency(chosenDeduction)}) = ${formatCurrencyExact(taxableIncome)}`
+    pluggedFormula: `Taxable Income = max(0, ${formatCurrencyExact(agi)} − ${formatCurrency(chosenDeduction)}${taxableIncomeExtras}) = ${formatCurrencyExact(taxableIncome)}`
   };
 
   // 7. Federal Income Tax (Marginal Tax Brackets + Qualified Dividends & Schedule D Tax Worksheet incl. 25%/28% gains)
@@ -1740,7 +2121,19 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const carePersons = Math.max(1, numChildren + numOtherDependents);
   const careCap = carePersons >= 2 ? 6000 : 3000;
   const eligibleCareExpenses = Math.min(careCap, rawCareExpenses);
-  const careRate = agi <= 15000 ? 0.35 : Math.max(0.20, 0.35 - Math.ceil((agi - 15000) / 2000) * 0.01);
+  // TCJA schedule: 35% reduced 1 pt per $2,000 of AGI over $15,000 (not below 20%).
+  // OBBBA (2026+): 50% reduced 1 pt per $2,000 over $15,000 (not below 35%), then 1 pt per $2,000 ($4,000 MFJ)
+  // over $75,000 ($150,000 MFJ) (not below 20%).
+  let careRate: number;
+  if (rules.dependentCareSchedule === 'obbba') {
+    const firstStep = Math.max(0.35, 0.50 - Math.ceil(Math.max(0, agi - 15000) / 2000) * 0.01);
+    const secondStart = isJointReturn ? 150000 : 75000;
+    const secondStepSize = isJointReturn ? 4000 : 2000;
+    careRate = Math.max(0.20, firstStep - Math.ceil(Math.max(0, agi - secondStart) / secondStepSize) * 0.01);
+  } else {
+    careRate = agi <= 15000 ? 0.35 : Math.max(0.20, 0.35 - Math.ceil((agi - 15000) / 2000) * 0.01);
+  }
+  careRate = Math.round(careRate * 100) / 100;
   const childCareCreditRaw = effectiveStatus === 'married_separate' ? 0 : Math.round(eligibleCareExpenses * careRate * 100) / 100;
 
   // Form 8863: Education Credits (AOTC up to $2,500 w/ 40% refundable + LLC 20% up to $2,000)
@@ -1765,9 +2158,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const saversEligibleContrib = Math.min(saversMaxContribution, iraDeduction);
   let saversRate = 0;
   if (saversEligibleContrib > 0) {
-    const t50 = effectiveStatus === 'married_joint' ? 46000 : (effectiveStatus === 'head_of_household' ? 34500 : 23000);
-    const t20 = effectiveStatus === 'married_joint' ? 50000 : (effectiveStatus === 'head_of_household' ? 37500 : 25000);
-    const t10 = effectiveStatus === 'married_joint' ? 76500 : (effectiveStatus === 'head_of_household' ? 57375 : 38250);
+    const [t50, t20, t10] = rules.saversCreditThresholds[effectiveStatus] || rules.saversCreditThresholds.single;
     if (agi <= t50) saversRate = 0.50;
     else if (agi <= t20) saversRate = 0.20;
     else if (agi <= t10) saversRate = 0.10;
@@ -1776,7 +2167,10 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
 
   const foreignTaxCreditRaw = Math.max(0, Number(state.dependents?.foreignTaxCredit) || 0);
   const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);
-  const adoptionCreditRaw = Math.min(year === 2025 ? 17280 : 16810, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
+  const adoptionCreditTotal = Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
+  // 2025+: up to $5,000 ($5,120 for 2026) of the adoption credit is refundable (IRC §23(a)(4))
+  const adoptionCreditRefundable = Math.round(Math.min(adoptionCreditTotal, rules.adoptionCreditRefundableMax) * 100) / 100;
+  const adoptionCreditRaw = Math.round((adoptionCreditTotal - adoptionCreditRefundable) * 100) / 100;
   const elderlyDisabledCreditRaw = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
   const premiumTaxCreditRaw = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
 
@@ -1796,17 +2190,11 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
 
   // Schedule EIC: Earned Income Tax Credit (EITC - automatic for eligible low/moderate earned income)
   const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet);
-  const eitcInvCap = year === 2025 ? 11950 : 11600;
+  const eitcInvCap = rules.eitc.investmentIncomeLimit;
   let eitc = 0;
   if (effectiveStatus !== 'married_separate' && earnedIncomeTotal > 0 && investmentIncomeForEitc <= eitcInvCap) {
     const kidsBucket = Math.min(3, numChildren) as 0 | 1 | 2 | 3;
-    const eitcParams: Record<0 | 1 | 2 | 3, { maxCredit: number; phaseInRate: number; phaseOutRate: number; singleEnd: number; mfjEnd: number }> = {
-      0: { maxCredit: 632, phaseInRate: 0.0765, phaseOutRate: 0.0765, singleEnd: 18591, mfjEnd: 25511 },
-      1: { maxCredit: 4213, phaseInRate: 0.34, phaseOutRate: 0.1598, singleEnd: 49084, mfjEnd: 56004 },
-      2: { maxCredit: 6960, phaseInRate: 0.40, phaseOutRate: 0.2106, singleEnd: 55768, mfjEnd: 62688 },
-      3: { maxCredit: 7830, phaseInRate: 0.45, phaseOutRate: 0.2106, singleEnd: 59899, mfjEnd: 66819 }
-    };
-    const p = eitcParams[kidsBucket];
+    const p = rules.eitc.byChildren[kidsBucket];
     const agiLimit = effectiveStatus === 'married_joint' ? p.mfjEnd : p.singleEnd;
     const baseIncome = Math.max(earnedIncomeTotal, agi);
     if (baseIncome < agiLimit) {
@@ -1817,7 +2205,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     }
   }
 
-  const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw) * 100) / 100;
+  const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable) * 100) / 100;
 
   const creditsCalc: CreditsCalculation = {
     result: totalNonRefundableCredits,
@@ -1831,12 +2219,13 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     saversCredit: saversCreditRaw,
     foreignTaxCredit: foreignTaxCreditRaw,
     cleanEnergyCredit: cleanEnergyCreditRaw,
+    adoptionCreditRefundable,
     totalNonRefundableCredits,
     totalRefundableCredits,
     sourceFields: ['input-children-count', 'calc-agi', 'calc-tax-before-credits'],
     generalFormula: totalRefundableCredits > 0
       ? 'Tax Credits = Nonrefundable Credits (CTC/ODC/Care/Edu/Energy) + Refundable Credits (ACTC/EITC/AOTC)'
-      : 'Tax Credits = min(Tax Liability, Qualifying Children × $2,000 + Other Credits − Phaseout)',
+      : `Tax Credits = min(Tax Liability, Qualifying Children × ${formatCurrency(rules.childTaxCreditPerChild)} + Other Credits − Phaseout)`,
     pluggedFormula: (totalNonRefundableCredits > 0 || totalRefundableCredits > 0)
       ? `Nonrefundable Credits = ${formatCurrencyExact(totalNonRefundableCredits)}${totalRefundableCredits > 0 ? ` (+ ${formatCurrencyExact(totalRefundableCredits)} Refundable ACTC/EITC/AOTC on Line 27–29)` : ''}`
       : `Credits = 0 qualifying children = $0`
@@ -1873,17 +2262,14 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   // AMTI = AGI - AMT-allowed itemized deductions (Medical + Mortgage + Charity, i.e., SALT and Standard Deduction added back)
   const amtAllowedDeductions = allowableMedical + mortgageInterest + charity + allowableGamblingLosses;
   const amti = Math.max(0, agi - amtAllowedDeductions - qbiDeduction);
-  const amtExemptionBase = effectiveStatus === 'married_joint'
-    ? (year === 2025 ? 137000 : 133300)
-    : (effectiveStatus === 'married_separate' ? (year === 2025 ? 68500 : 66650) : (year === 2025 ? 88100 : 85700));
-  const amtPhaseoutThreshold = effectiveStatus === 'married_joint'
-    ? (year === 2025 ? 1252700 : 1218700)
-    : (year === 2025 ? 626350 : 609350);
-  const amtExemptionReduction = Math.max(0, (amti - amtPhaseoutThreshold) * 0.25);
+  const amtExemptionBase = rules.amt.exemption[effectiveStatus];
+  const amtPhaseoutThreshold = rules.amt.phaseoutStart[effectiveStatus];
+  // Exemption phases out at 25% of AMTI over the threshold (50% from 2026 under OBBBA)
+  const amtExemptionReduction = Math.max(0, (amti - amtPhaseoutThreshold) * rules.amt.phaseoutRate);
   const amtExemption = Math.max(0, amtExemptionBase - amtExemptionReduction);
   const amtTaxableExcess = Math.max(0, amti - amtExemption);
   const amtOrdinaryExcess = Math.max(0, amtTaxableExcess - preferentialIncome);
-  const amt28Breakpoint = effectiveStatus === 'married_separate' ? 116300 : 232600;
+  const amt28Breakpoint = effectiveStatus === 'married_separate' ? rules.amt.rate28BreakpointMfs : rules.amt.rate28Breakpoint;
   const tmtOrdinary = amtOrdinaryExcess <= amt28Breakpoint
     ? amtOrdinaryExcess * 0.26
     : (amt28Breakpoint * 0.26 + (amtOrdinaryExcess - amt28Breakpoint) * 0.28);
@@ -2063,6 +2449,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     deductionCalc,
     qbiDeduction,
     itemizedCalc,
+    additionalDeductionsCalc,
     capitalGainsCalc,
     scheduleECalc,
     taxableIncomeCalc,
@@ -2427,7 +2814,8 @@ export function calculateStateReturnsAndUnifiedSummary(
   let residentReturn: StateReturnCalculation;
 
   // Special Case 1: Washington State (0% Wage Tax, but 7% Excise Tax on Long-Term Capital Gains exceeding $270,000 in 2024 / $278,000 in 2025)
-  const waLtcgThreshold = year === 2025 ? 278000 : 270000;
+  // WA DOR inflation-adjusted standard deduction; 2026 not yet published, so the 2025 figure is carried forward
+  const waLtcgThreshold = year === 2024 ? 270000 : 278000;
   if (residentState === 'WA' && netLtcg > waLtcgThreshold) {
     const waTaxableLtcg = netLtcg - waLtcgThreshold;
     const waExciseTax = Math.round(waTaxableLtcg * 0.07 * 100) / 100;
@@ -3027,7 +3415,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
   const ssaGross = sources.filter(s => s.type === 'SSA-1099').reduce((s, x) => s + (Number(x.amount) || 0), 0);
   const alimonyRec = Math.max(0, Number(state.otherIncome?.alimonyReceived) || 0);
   const unreportedTips = Math.max(0, Number(state.otherIncome?.unreportedTips) || 0);
-  const feieLimit = year === 2025 ? 130000 : 126500;
+  const feieLimit = rules.foreignEarnedIncomeExclusion;
   const foreignEarnedExcl = Math.min(feieLimit, Math.max(0, Number(state.otherIncome?.foreignEarnedIncomeExclusion) || 0));
 
   const stGain = Number(state.otherIncome?.capitalGains?.shortTerm) || 0;
@@ -3590,8 +3978,12 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
 
     const saltTaxNode = inputNode('state_local_tax', 'w2-list', 'State/Local Tax', stateLocalTaxesForSalt, { exact: false, varId: 'state_local_tax' });
     const realEstateNode = inputNode('real_estate_tax', 'input-itemized-real-estate', 'Property Tax', realEstateRaw, { exact: false, varId: 'real_estate_tax' });
-    const saltCapNode = opNode('line-salt-cap', 'SALT Deduction (Capped at $10,000)', 'min', [
-      constNode('salt_cap', '$10,000', 10000),
+    const saltCapValue = summary.itemizedCalc.saltCap ?? 10000;
+    const saltCapLabel = saltCapValue < rules.salt.cap && Number.isFinite(rules.salt.phaseoutStart)
+      ? `${formatCurrency(saltCapValue)} (Phased Down for MAGI)`
+      : formatCurrency(saltCapValue);
+    const saltCapNode = opNode('line-salt-cap', `SALT Deduction (Capped at ${formatCurrency(saltCapValue)})`, 'min', [
+      constNode('salt_cap', saltCapLabel, saltCapValue),
       opNode('salt-raw', 'State/Local + Property Tax', 'add', [saltTaxNode, realEstateNode], { exact: false })
     ], { value: summary.itemizedCalc.allowableSalt, formLineLabel: 'Schedule A Line 5e', exact: false });
 
@@ -3623,7 +4015,16 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     }
 
     const mortgageNode = inputNode('mortgage_int', 'input-itemized-mortgage', 'Mortgage Interest', mortgageRaw, { exact: false, varId: 'mortgage_int' });
-    const charityNode = inputNode('charity_contrib', 'input-itemized-charity', 'Charity', charityRaw, { exact: false, varId: 'charity_contrib' });
+    const charityAllowedValue = summary.itemizedCalc.charityAllowed ?? charityRaw;
+    const charityNode = charityAllowedValue !== charityRaw
+      ? opNode('line-charity-floor', 'Charity Above 0.5% AGI Floor', 'max', [
+          constNode('charity-zero', '$0', 0),
+          opNode('charity-minus-floor', 'Charity − 0.5% AGI', 'sub', [
+            inputNode('charity_contrib', 'input-itemized-charity', 'Charity', charityRaw, { exact: false, varId: 'charity_contrib' }),
+            constNode('charity-floor', '0.5% × AGI', Math.round(rules.itemizedCharityAgiFloor * agi * 100) / 100)
+          ], { exact: true })
+        ], { value: charityAllowedValue, exact: true })
+      : inputNode('charity_contrib', 'input-itemized-charity', 'Charity', charityRaw, { exact: false, varId: 'charity_contrib' });
     const schedATotalArgs: FormulaNode[] = [
       inputNode('med_ded', 'line-med-deductible', 'Deductible Medical', summary.itemizedCalc.allowableMedical, { exact: true }),
       inputNode('salt_ded', 'line-salt-cap', 'SALT', summary.itemizedCalc.allowableSalt, { exact: false }),
@@ -3632,7 +4033,13 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
       ...(invIntRaw > 0 ? [inputNode('inv_interest', 'input-itemized-investment-interest', 'Inv. Interest', invIntRaw, { exact: false, varId: 'inv_interest' })] : []),
       ...(casualtyRaw > 0 ? [inputNode('casualty_loss', 'input-itemized-casualty', 'Casualty Loss', casualtyRaw, { exact: false, varId: 'casualty_loss' })] : [])
     ];
-    const schedATotalNode = opNode('line-sched-a-total', 'Total Itemized Deductions', 'add', schedATotalArgs, { value: summary.itemizedCalc.totalItemized, formLineLabel: 'Schedule A Line 17', exact: true });
+    const limitReduction = summary.itemizedCalc.itemizedLimitationReduction || 0;
+    const schedATotalNode = limitReduction > 0
+      ? opNode('line-sched-a-total', 'Total Itemized Deductions', 'sub', [
+          opNode('sched-a-before-limit', 'Itemized Before 2/37 Limit', 'add', schedATotalArgs, { exact: true }),
+          constNode('itemized-limit-237', '2/37 Limitation (37% Bracket)', limitReduction)
+        ], { value: summary.itemizedCalc.totalItemized, formLineLabel: 'Schedule A Line 17', exact: true })
+      : opNode('line-sched-a-total', 'Total Itemized Deductions', 'add', schedATotalArgs, { value: summary.itemizedCalc.totalItemized, formLineLabel: 'Schedule A Line 17', exact: true });
 
     const lines: CalcLineItem[] = [
       ...compileFormulaToLines(medDeductibleNode, vars),
@@ -3671,9 +4078,16 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
       ] as CalcVariableContributor[]).map((c) => ({ ...c, targetElementId: summary.itemizedCalc.chosenMethod === 'standard' ? 'auto-fed-std-deduction' : c.targetElementId }))),
       item_ded: makeVar('item_ded', 'Itemized Deductions', summary.itemizedCalc.totalItemized, [
         { label: 'Medical (Over 7.5% AGI)', sign: '+', amount: summary.itemizedCalc.allowableMedical, amountFormatted: formatCurrencyExact(summary.itemizedCalc.allowableMedical), isSetUp: medRaw > 0, targetElementId: 'input-itemized-medical', panelKey: 'itemized-medical', panelSection: 'itemized' },
-        { label: 'SALT (Capped $10k)', sign: '+', amount: summary.itemizedCalc.allowableSalt, amountFormatted: formatCurrency(summary.itemizedCalc.allowableSalt), isSetUp: rawSalt > 0, targetElementId: 'input-itemized-real-estate', panelKey: 'itemized-real-estate', panelSection: 'itemized' },
+        { label: `SALT (Capped ${formatCurrency(summary.itemizedCalc.saltCap ?? 10000)})`, sign: '+', amount: summary.itemizedCalc.allowableSalt, amountFormatted: formatCurrency(summary.itemizedCalc.allowableSalt), isSetUp: rawSalt > 0, targetElementId: 'input-itemized-real-estate', panelKey: 'itemized-real-estate', panelSection: 'itemized' },
         { label: 'Mortgage Interest', sign: '+', amount: mortgageRaw, amountFormatted: formatCurrency(mortgageRaw), isSetUp: mortgageRaw > 0, targetElementId: 'input-itemized-mortgage', panelKey: 'itemized-mortgage', panelSection: 'itemized' },
-        { label: 'Charity', sign: '+', amount: charityRaw, amountFormatted: formatCurrency(charityRaw), isSetUp: charityRaw > 0, targetElementId: 'input-itemized-charity', panelKey: 'itemized-charity', panelSection: 'itemized' }
+        { label: 'Charity', sign: '+', amount: summary.itemizedCalc.charityAllowed ?? charityRaw, amountFormatted: formatCurrency(summary.itemizedCalc.charityAllowed ?? charityRaw), isSetUp: charityRaw > 0, targetElementId: 'input-itemized-charity', panelKey: 'itemized-charity', panelSection: 'itemized' }
+      ], true),
+      add_ded: makeVar('add_ded', 'Line 13b Additional Deductions (Schedule 1-A)', summary.additionalDeductionsCalc.total, [
+        { label: 'No Tax on Tips', sign: '+', amount: summary.additionalDeductionsCalc.tipsDeduction, amountFormatted: formatCurrency(summary.additionalDeductionsCalc.tipsDeduction), isSetUp: summary.additionalDeductionsCalc.tipsDeduction > 0, targetElementId: 'input-s1a-tips', panelKey: 's1a-tips', panelSection: 'adjustments' },
+        { label: 'No Tax on Overtime', sign: '+', amount: summary.additionalDeductionsCalc.overtimeDeduction, amountFormatted: formatCurrency(summary.additionalDeductionsCalc.overtimeDeduction), isSetUp: summary.additionalDeductionsCalc.overtimeDeduction > 0, targetElementId: 'input-s1a-overtime', panelKey: 's1a-overtime', panelSection: 'adjustments' },
+        { label: 'Car Loan Interest', sign: '+', amount: summary.additionalDeductionsCalc.carLoanInterestDeduction, amountFormatted: formatCurrency(summary.additionalDeductionsCalc.carLoanInterestDeduction), isSetUp: summary.additionalDeductionsCalc.carLoanInterestDeduction > 0, targetElementId: 'input-s1a-car-loan', panelKey: 's1a-car-loan', panelSection: 'adjustments' },
+        { label: 'Senior Deduction (65+)', sign: '+', amount: summary.additionalDeductionsCalc.seniorDeduction, amountFormatted: formatCurrency(summary.additionalDeductionsCalc.seniorDeduction), isSetUp: summary.additionalDeductionsCalc.seniorDeduction > 0, targetElementId: 'input-s1a-seniors', panelKey: 's1a-seniors', panelSection: 'adjustments' },
+        { label: 'Non-Itemizer Charity (2026+)', sign: '+', amount: summary.additionalDeductionsCalc.nonItemizerCharityDeduction, amountFormatted: formatCurrency(summary.additionalDeductionsCalc.nonItemizerCharityDeduction), isSetUp: summary.additionalDeductionsCalc.nonItemizerCharityDeduction > 0, targetElementId: 'input-itemized-charity', panelKey: 'itemized-charity', panelSection: 'itemized' }
       ], true),
       qbi_ded: makeVar('qbi_ded', 'QBI Deduction (20% Sec. 199A)', summary.qbiDeduction, [
         { label: 'Net Schedule C + K-1 QBI × 20%', sign: '+', amount: summary.qbiDeduction, amountFormatted: formatCurrencyExact(summary.qbiDeduction), isSetUp: summary.qbiDeduction > 0, targetElementId: summary.qbiDeduction > 0 ? 'auto-fed-qbi' : 'section-federal-other-income', panelKey: '1099-nec', panelSection: 'other-income' }
@@ -3692,13 +4106,25 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     const qbiDedNode = inputNode('qbi_ded', 'auto-fed-qbi', 'QBI', summary.qbiDeduction, { exact: true, varId: 'qbi_ded' });
     const qbiLineNode = opNode('line-qbi', 'Qualified Business Income Deduction', 'add', [qbiDedNode], {
       value: summary.qbiDeduction,
-      formLineLabel: 'Form 1040 Line 13',
+      formLineLabel: 'Form 1040 Line 13a',
       exact: true
+    });
+    const addDedTotal = summary.additionalDeductionsCalc.total;
+    const addDedNode = inputNode('add_ded', 'calc-additional-deductions', 'Line 13b', addDedTotal, { exact: false, varId: 'add_ded' });
+    const addDedLineNode = opNode('line-additional-deductions', 'Additional Deductions (Schedule 1-A)', 'add', [addDedNode], {
+      value: addDedTotal,
+      formLineLabel: 'Form 1040 Line 13b',
+      exact: false
     });
     const agiNode = inputNode('agi_val', 'calc-agi', 'AGI', agi, { exact: true, varId: 'agi_val' });
     const dedUsedNode = inputNode('ded_used', 'line-deduction', 'Deduction', summary.deductionCalc.result, { exact: true });
-    const totalDedSubNode = summary.qbiDeduction > 0
-      ? opNode('total-ded-qbi', 'Deduction + QBI', 'add', [dedUsedNode, qbiDedNode], { exact: true })
+    const dedSubArgs: FormulaNode[] = [
+      dedUsedNode,
+      ...(summary.qbiDeduction > 0 ? [qbiDedNode] : []),
+      ...(addDedTotal > 0 ? [addDedNode] : [])
+    ];
+    const totalDedSubNode = dedSubArgs.length > 1
+      ? opNode('total-ded-qbi', `Deduction${summary.qbiDeduction > 0 ? ' + QBI' : ''}${addDedTotal > 0 ? ' + Line 13b' : ''}`, 'add', dedSubArgs, { exact: true })
       : dedUsedNode;
     const taxableIncomeNode = opNode('line-taxable-income', 'Taxable Income', 'max', [
       constNode('zero', '$0.00', 0),
@@ -3708,6 +4134,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     const lines: CalcLineItem[] = [
       ...compileFormulaToLines(dedChosenNode, vars),
       ...(summary.qbiDeduction > 0 ? compileFormulaToLines(qbiLineNode, vars) : []),
+      ...(addDedTotal > 0 ? compileFormulaToLines(addDedLineNode, vars) : []),
       ...compileFormulaToLines(taxableIncomeNode, vars)
     ];
 
@@ -3723,7 +4150,12 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
         'select-filing-status',
         ...(hasAnyItemized ? ['calc-itemized-deductions'] : []),
         ...(summary.itemizedCalc.chosenMethod === 'standard' ? ['auto-fed-std-deduction'] : []),
-        ...(summary.qbiDeduction > 0 ? ['auto-fed-qbi'] : [])
+        ...(summary.qbiDeduction > 0 ? ['auto-fed-qbi'] : []),
+        ...(summary.additionalDeductionsCalc.tipsDeduction > 0 ? ['input-s1a-tips'] : []),
+        ...(summary.additionalDeductionsCalc.overtimeDeduction > 0 ? ['input-s1a-overtime'] : []),
+        ...(summary.additionalDeductionsCalc.carLoanInterestDeduction > 0 ? ['input-s1a-car-loan'] : []),
+        ...(summary.additionalDeductionsCalc.seniorDeduction > 0 ? ['input-s1a-seniors'] : []),
+        ...(summary.additionalDeductionsCalc.nonItemizerCharityDeduction > 0 ? ['input-itemized-charity'] : [])
       ]
     });
   }
@@ -3790,7 +4222,9 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     const llc = Number(state.dependents?.educationExpensesLlc) || 0;
     const ftc = Number(state.dependents?.foreignTaxCredit) || 0;
     const clean = Number(state.dependents?.cleanEnergyCredit) || 0;
-    const adoption = Math.min(year === 2025 ? 17280 : 16810, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
+    const adoptionTotal = Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
+    const adoptionRefundable = cr.adoptionCreditRefundable || 0;
+    const adoption = Math.round((adoptionTotal - adoptionRefundable) * 100) / 100;
     const elderly = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
     const ptc = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
 
@@ -3803,20 +4237,21 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
         { label: "Saver's Credit (Form 8880)", sign: '+', amount: cr.saversCredit, amountFormatted: formatCurrencyExact(cr.saversCredit), isSetUp: cr.saversCredit > 0, targetElementId: 'auto-fed-savers-credit', panelKey: 'adj-ira', panelSection: 'adjustments' },
         { label: 'Foreign Tax Credit (Form 1116)', sign: '+', amount: cr.foreignTaxCredit, amountFormatted: formatCurrencyExact(cr.foreignTaxCredit), isSetUp: ftc > 0, targetElementId: 'input-foreign-tax-credit', panelKey: 'cred-foreign-tax', panelSection: 'credits' },
         { label: 'Clean Energy Credit (Form 5695)', sign: '+', amount: cr.cleanEnergyCredit, amountFormatted: formatCurrencyExact(cr.cleanEnergyCredit), isSetUp: clean > 0, targetElementId: 'input-clean-energy-credit', panelKey: 'cred-clean-energy', panelSection: 'credits' },
-        { label: 'Adoption Credit (Form 8839)', sign: '+', amount: adoption, amountFormatted: formatCurrencyExact(adoption), isSetUp: adoption > 0, targetElementId: 'input-adoption-credit', panelKey: 'cred-adoption', panelSection: 'credits' },
+        { label: adoptionRefundable > 0 ? 'Adoption Credit (Form 8839, Nonrefundable Part)' : 'Adoption Credit (Form 8839)', sign: '+', amount: adoption, amountFormatted: formatCurrencyExact(adoption), isSetUp: adoptionTotal > 0, targetElementId: 'input-adoption-credit', panelKey: 'cred-adoption', panelSection: 'credits' },
         { label: 'Elderly or Disabled Credit (Sched R)', sign: '+', amount: elderly, amountFormatted: formatCurrencyExact(elderly), isSetUp: elderly > 0, targetElementId: 'input-elderly-credit', panelKey: 'cred-elderly-sched-r', panelSection: 'credits' }
       ], true),
       ref_credits: makeVar('ref_credits', 'Refundable Credits', cr.totalRefundableCredits, [
         { label: 'Additional Child Tax Credit (Sched 8812)', sign: '+', amount: cr.additionalChildTaxCredit, amountFormatted: formatCurrencyExact(cr.additionalChildTaxCredit), isSetUp: cr.additionalChildTaxCredit > 0, targetElementId: 'auto-fed-actc', panelKey: 'cred-children', panelSection: 'credits' },
         { label: 'Earned Income Tax Credit (EITC)', sign: '+', amount: cr.eitc, amountFormatted: formatCurrencyExact(cr.eitc), isSetUp: cr.eitc > 0, targetElementId: 'auto-fed-eitc', panelKey: 'cred-children', panelSection: 'credits' },
         { label: 'Refundable AOTC (40%, Form 8863)', sign: '+', amount: cr.educationCreditRefundable, amountFormatted: formatCurrencyExact(cr.educationCreditRefundable), isSetUp: cr.educationCreditRefundable > 0, targetElementId: 'input-edu-aotc', panelKey: 'cred-aotc', panelSection: 'credits' },
-        { label: 'Premium Tax Credit (Form 8962)', sign: '+', amount: ptc, amountFormatted: formatCurrencyExact(ptc), isSetUp: ptc > 0, targetElementId: 'input-ptc-credit', panelKey: 'cred-ptc-8962', panelSection: 'credits' }
+        { label: 'Premium Tax Credit (Form 8962)', sign: '+', amount: ptc, amountFormatted: formatCurrencyExact(ptc), isSetUp: ptc > 0, targetElementId: 'input-ptc-credit', panelKey: 'cred-ptc-8962', panelSection: 'credits' },
+        { label: 'Refundable Adoption Credit (Form 8839)', sign: '+', amount: adoptionRefundable, amountFormatted: formatCurrencyExact(adoptionRefundable), isSetUp: adoptionRefundable > 0, targetElementId: 'input-adoption-credit', panelKey: 'cred-adoption', panelSection: 'credits' }
       ], true)
     };
 
     const nonrefArgs: FormulaNode[] = [];
     if (kids > 0) {
-      nonrefArgs.push(opNode('line-cred-ctc', `Child Tax Credit (${kids} × $2,000 − Phaseout)`, 'min', [
+      nonrefArgs.push(opNode('line-cred-ctc', `Child Tax Credit (${kids} × ${formatCurrency(rules.childTaxCreditPerChild)} − Phaseout)`, 'min', [
         inputNode('cred-ctc-raw', 'input-children-count', 'CTC Allowed', cr.childTaxCredit),
         inputNode('cred-ctc-taxcap', 'calc-tax-before-credits', 'Line 16 Tax', summary.taxBeforeCreditsCalc.result)
       ], { value: cr.childTaxCredit, expandIntermediate: true }));
@@ -3873,6 +4308,9 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     }
     if (ptc > 0) {
       refArgs.push(inputNode('ref-ptc', 'input-ptc-credit', 'Premium Tax Credit (Form 8962)', ptc));
+    }
+    if (adoptionRefundable > 0) {
+      refArgs.push(inputNode('ref-adoption', 'input-adoption-credit', 'Refundable Adoption Credit (Form 8839)', adoptionRefundable));
     }
 
     const refRoot = opNode(

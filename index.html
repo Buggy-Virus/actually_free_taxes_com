@@ -220,8 +220,9 @@
           <div class="panel-official-title">IRS Form 1040 • Tax Period</div>
           <div class="panel-inputs">
             <select id="select-tax-year" class="w2-input">
-              <option value="2024" selected>2024 (Filed in 2025)</option>
-              <option value="2025">2025 (Projected)</option>
+              <option value="2024">2024 (Filed in 2025)</option>
+              <option value="2025" selected>2025 (Filed in 2026)</option>
+              <option value="2026">2026 (Filed in 2027)</option>
             </select>
           </div>
           <div class="panel-short-desc">Sets the IRS inflation-adjusted brackets and standard deduction.</div>
@@ -513,7 +514,7 @@
 
     <!-- Footer -->
     <footer class="app-footer">
-      <p><strong>Actually Free Taxes</strong> — Single-Page Tax Computation Engine (Tax Years <span class="current-tax-year-text">2024</span> &amp; 2025).</p>
+      <p><strong>Actually Free Taxes</strong> — Single-Page Tax Computation Engine (Supports Tax Years 2024–2026; showing <span class="current-tax-year-text">2025</span>).</p>
       <div class="footer-links">
         <button type="button" class="footer-link-btn" id="btn-footer-tos">Terms of Service &amp; Disclaimers</button>
         <span>•</span>
@@ -548,7 +549,7 @@
         </div>
         <div class="snapshot-item">
           <span class="snapshot-label">Tax Year:</span>
-          <span class="snapshot-value current-tax-year-text">2024</span>
+          <span class="snapshot-value current-tax-year-text">2025</span>
         </div>
         <div class="snapshot-item">
           <span class="snapshot-label">Home State:</span>
@@ -1275,7 +1276,7 @@
           <pre class="howto-prompt-box" id="howto-ai-import-prompt">Convert my redacted tax documents/notes below into a single valid JSON object matching this exact schema for ActuallyFreeTaxes.com (output ONLY raw JSON, no commentary):
 
 {
-  "year": 2024,
+  "year": 2025,
   "filingStatus": "single",
   "residentState": "NY",
   "w2s": [
@@ -1318,7 +1319,7 @@
           <pre class="howto-prompt-box" id="howto-ai-verify-prompt">Please review my redacted tax return JSON and source document summaries below for potential errors, missing forms, or missed deductions/credits.
 
 Additional Context:
-- Tax Year: [e.g., 2024]
+- Tax Year: [e.g., 2025]
 - Filing Status: [e.g., Single / Married Filing Jointly]
 - States lived/worked in &amp; dates if moved: [e.g., Lived &amp; worked in NYC all year; own rental condo in DC]
 - Dependents / special situations: [e.g., None / Switched employers mid-year]

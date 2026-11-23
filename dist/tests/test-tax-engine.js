@@ -1098,4 +1098,148 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
     assert.ok(ilExempPanel.sourceIds.includes('select-filing-status'), 'auto-state-il-dep-exemption includes select-filing-status');
     console.log("✓ TS Test 19: Federal User Panel FormulaNode Wiring & State Auto-Panel sourceIds verified!");
 }
-console.log("\nAll 19 TypeScript test suites PASSED with 100% accuracy!\n");
+// Test Case 20: Tax Year 2025 (OBBBA) & 2026 (Rev. Proc. 2025-32) Federal Parameters
+{
+    const mk = (overrides) => {
+        const { wages, stateWithheld, ...rest } = overrides;
+        return {
+            year: 2025,
+            filingStatus: 'single',
+            residentState: 'TX',
+            w2s: [{
+                    id: 0, employer: 'Year Test Co', ein: '12-0000000',
+                    box1: wages, box2: 0, box3: Math.min(wages, 176100), box4: 0, box5: wages, box6: 0,
+                    states: stateWithheld
+                        ? [{ id: 0, state: 'CA', stateId: 'CA-1', stateWages: wages, stateTaxWithheld: stateWithheld, localWages: 0, localTaxWithheld: 0, localityName: '' }]
+                        : []
+                }],
+            otherIncome: { interest: 0 },
+            adjustments: { studentLoan: 0, ira: 0, hsa: 0 },
+            dependents: { childrenCount: 0 },
+            showAllArrows: true,
+            ...rest
+        };
+    };
+    // 2025 single $75k: OBBBA standard deduction $15,750
+    const s25 = calculateTaxes(mk({ wages: 75000 }));
+    assert.strictEqual(s25.deductionCalc.result, 15750, '2025 single standard deduction is $15,750 (OBBBA)');
+    assert.strictEqual(s25.taxableIncomeCalc.result, 59250, '2025 taxable income = 75,000 − 15,750');
+    assert.strictEqual(s25.taxBeforeCreditsCalc.result, 7949, '2025 tax: 1,192.50 + 4,386 + 2,370.50');
+    // 2026 single $75k: Rev. Proc. 2025-32 standard deduction $16,100 and new brackets
+    const s26 = calculateTaxes(mk({ year: 2026, wages: 75000 }));
+    assert.strictEqual(s26.deductionCalc.result, 16100, '2026 single standard deduction is $16,100');
+    assert.strictEqual(s26.taxableIncomeCalc.result, 58900, '2026 taxable income = 75,000 − 16,100');
+    assert.strictEqual(s26.taxBeforeCreditsCalc.result, 7670, '2026 tax: 1,240 + 4,560 + 1,870');
+    // 2026 MFJ $140k with 2 kids: $32,200 standard deduction, $2,200 CTC per child
+    const m26 = calculateTaxes(mk({ year: 2026, filingStatus: 'married_joint', wages: 140000, dependents: { childrenCount: 2 } }));
+    assert.strictEqual(m26.deductionCalc.result, 32200, '2026 MFJ standard deduction is $32,200');
+    assert.strictEqual(m26.taxBeforeCreditsCalc.result, 13140, '2026 MFJ tax on $107,800: 11,600 + 1,540');
+    assert.strictEqual(m26.creditsCalc.childTaxCredit, 4400, '2026 CTC is 2 × $2,200');
+    // 2025 CTC is $2,200 too (OBBBA §70104)
+    const m25 = calculateTaxes(mk({ filingStatus: 'married_joint', wages: 140000, dependents: { childrenCount: 1 } }));
+    assert.strictEqual(m25.creditsCalc.childTaxCredit, 2200, '2025 CTC is $2,200 per child');
+    // 2026 additional standard deduction for age 65+/blind: $2,050 unmarried
+    const old26 = calculateTaxes(mk({ year: 2026, wages: 50000, dependents: { childrenCount: 0, age65OrBlindCount: 1 } }));
+    assert.strictEqual(old26.itemizedCalc.standardDeduction, 18150, '2026 single 65+: 16,100 + 2,050');
+    // 2026 EITC: 1 child, $20,000 earned income gets the $4,427 maximum
+    const e26 = calculateTaxes(mk({ year: 2026, filingStatus: 'head_of_household', wages: 20000, dependents: { childrenCount: 1 } }));
+    assert.strictEqual(e26.creditsCalc.eitc, 4427, '2026 EITC max for 1 child is $4,427');
+    // 2025 EITC: 3+ children max $8,046
+    const e25 = calculateTaxes(mk({ filingStatus: 'head_of_household', wages: 22000, dependents: { childrenCount: 3 } }));
+    assert.strictEqual(e25.creditsCalc.eitc, 8046, '2025 EITC max for 3+ children is $8,046');
+    // 2026 AMT exemption phases out at 50% over $500,000 (single)
+    const amt26 = calculateTaxes(mk({ year: 2026, wages: 600000 }));
+    assert.strictEqual(amt26.otherTaxesCalc.amtExemption, 40100, '2026 AMT exemption: 90,100 − 50% × 100,000');
+    const amt25 = calculateTaxes(mk({ wages: 700000 }));
+    assert.strictEqual(amt25.otherTaxesCalc.amtExemption, 88100 - 0.25 * (700000 - 626350), '2025 AMT exemption phases out at 25% over $626,350');
+    // Adoption credit: $5,000 refundable from 2025; nonrefundable-only in 2024
+    const ad25 = calculateTaxes(mk({ wages: 40000, dependents: { childrenCount: 0, adoptionCredit: 12000 } }));
+    assert.strictEqual(ad25.creditsCalc.adoptionCreditRefundable, 5000, '2025 refundable adoption credit is $5,000');
+    const ad24 = calculateTaxes(mk({ year: 2024, wages: 40000, dependents: { childrenCount: 0, adoptionCredit: 12000 } }));
+    assert.strictEqual(ad24.creditsCalc.adoptionCreditRefundable, 0, '2024 adoption credit is fully nonrefundable');
+    // 2026 dependent care: OBBBA 50%→35% schedule keeps 35% at $100k MFJ (TCJA would be 20%)
+    const dc26 = calculateTaxes(mk({ year: 2026, filingStatus: 'married_joint', wages: 100000, dependents: { childrenCount: 1, childCareExpenses: 3000 } }));
+    assert.strictEqual(dc26.creditsCalc.childCareCredit, 1050, '2026 care credit = 35% × $3,000');
+    const dc25 = calculateTaxes(mk({ filingStatus: 'married_joint', wages: 100000, dependents: { childrenCount: 1, childCareExpenses: 3000 } }));
+    assert.strictEqual(dc25.creditsCalc.childCareCredit, 600, '2025 care credit = 20% × $3,000');
+    // 2026 educator expense cap is $350
+    const ed26 = calculateTaxes(mk({ year: 2026, wages: 50000, adjustments: { studentLoan: 0, ira: 0, hsa: 0, educatorExpenses: 500 } }));
+    assert.strictEqual(ed26.adjustmentsCalc.result, 350, '2026 educator cap is $350');
+    // 2024 regression: same inputs keep pre-OBBBA results
+    const s24 = calculateTaxes(mk({ year: 2024, wages: 75000 }));
+    assert.strictEqual(s24.deductionCalc.result, 14600, '2024 single standard deduction is unchanged');
+    assert.strictEqual(s24.additionalDeductionsCalc.total, 0, 'No Line 13b deductions in 2024');
+    console.log("✓ TS Test 20: Tax Year 2025 (OBBBA) & 2026 Federal Parameters verified!");
+    // Test Case 21: SALT cap phase-down, Schedule 1-A deductions, and 2026 itemized changes
+    // SALT: 2025 $40,000 cap below $500k MAGI
+    const salt25 = calculateTaxes(mk({ wages: 300000, stateWithheld: 25000, itemizedDeductions: { medicalExpenses: 0, realEstateTax: 20000, mortgageInterest: 10000, charity: 0 } }));
+    assert.strictEqual(salt25.itemizedCalc.saltCap, 40000, '2025 SALT cap is $40,000');
+    assert.strictEqual(salt25.itemizedCalc.allowableSalt, 40000, 'SALT paid $45,000 is capped at $40,000');
+    assert.strictEqual(salt25.itemizedCalc.chosenMethod, 'itemized', 'Itemizing beats the standard deduction');
+    // SALT: phased down to the $10,000 floor at $600k MAGI (30% × $100k = $30k)
+    const saltHigh = calculateTaxes(mk({ wages: 600000, stateWithheld: 50000 }));
+    assert.strictEqual(saltHigh.itemizedCalc.saltCap, 10000, '2025 SALT cap floors at $10,000 for high MAGI');
+    // SALT: 2026 $40,400 cap phased down 30% over $505,000
+    const salt26 = calculateTaxes(mk({ year: 2026, wages: 520000, stateWithheld: 45000 }));
+    assert.strictEqual(salt26.itemizedCalc.saltCap, 35900, '2026 SALT cap: 40,400 − 30% × 15,000');
+    // SALT: MFS half amounts
+    const saltMfs = calculateTaxes(mk({ filingStatus: 'married_separate', wages: 100000, stateWithheld: 30000 }));
+    assert.strictEqual(saltMfs.itemizedCalc.saltCap, 20000, '2025 MFS SALT cap is $20,000');
+    // SALT: 2024 stays at $10,000
+    const salt24 = calculateTaxes(mk({ year: 2024, wages: 300000, stateWithheld: 25000 }));
+    assert.strictEqual(salt24.itemizedCalc.saltCap, 10000, '2024 SALT cap is $10,000');
+    // Schedule 1-A below every phaseout: tips + overtime + car loan + senior
+    const s1aState = mk({
+        wages: 60000,
+        dependents: { childrenCount: 0, age65OrBlindCount: 1 },
+        additionalDeductions: { qualifiedTips: 8000, qualifiedOvertime: 3000, carLoanInterest: 2500, seniorCount: 1 }
+    });
+    const s1a = calculateTaxes(s1aState);
+    assert.strictEqual(s1a.additionalDeductionsCalc.tipsDeduction, 8000, 'Tips deduction');
+    assert.strictEqual(s1a.additionalDeductionsCalc.overtimeDeduction, 3000, 'Overtime deduction');
+    assert.strictEqual(s1a.additionalDeductionsCalc.carLoanInterestDeduction, 2500, 'Car loan interest deduction');
+    assert.strictEqual(s1a.additionalDeductionsCalc.seniorDeduction, 6000, 'Senior deduction');
+    assert.strictEqual(s1a.additionalDeductionsCalc.total, 19500, 'Line 13b total');
+    assert.strictEqual(s1a.itemizedCalc.standardDeduction, 17750, '2025 single 65+: 15,750 + 2,000');
+    assert.strictEqual(s1a.taxableIncomeCalc.result, 22750, 'Taxable = 60,000 − 17,750 − 19,500');
+    assert.strictEqual(s1a.taxBeforeCreditsCalc.result, 2491.5, 'Tax on $22,750: 1,192.50 + 1,299');
+    const s1aBlocks = buildCalculationBlocks(s1aState, s1a);
+    const tiBlock = s1aBlocks.find(b => b.id === 'calc-taxable-income');
+    assert.ok(tiBlock.lines.some(l => l.id === 'line-additional-deductions'), 'Taxable income block shows Line 13b');
+    assert.ok(tiBlock.sourceIds.includes('input-s1a-tips'), 'Taxable income block links the tips input');
+    // Schedule 1-A phaseouts at $160k MAGI (single)
+    const s1aHigh = calculateTaxes(mk({
+        wages: 160000,
+        additionalDeductions: { qualifiedTips: 30000, qualifiedOvertime: 12500, carLoanInterest: 10000, seniorCount: 1 }
+    }));
+    assert.strictEqual(s1aHigh.additionalDeductionsCalc.tipsDeduction, 24000, 'Tips: $25,000 cap − 10% × $10,000');
+    assert.strictEqual(s1aHigh.additionalDeductionsCalc.overtimeDeduction, 11500, 'Overtime: $12,500 − $1,000');
+    assert.strictEqual(s1aHigh.additionalDeductionsCalc.carLoanInterestDeduction, 0, 'Car loan: $10,000 − $200 × 60 = $0');
+    assert.strictEqual(s1aHigh.additionalDeductionsCalc.seniorDeduction, 900, 'Senior: $6,000 − 6% × $85,000');
+    // MFS cannot claim tips/overtime/senior; 2024 has no Schedule 1-A at all
+    const s1aMfs = calculateTaxes(mk({ filingStatus: 'married_separate', wages: 60000, additionalDeductions: { qualifiedTips: 5000, qualifiedOvertime: 2000, seniorCount: 1, carLoanInterest: 1000 } }));
+    assert.strictEqual(s1aMfs.additionalDeductionsCalc.total, 1000, 'MFS keeps only the car loan interest deduction');
+    const s1a24 = calculateTaxes({ ...s1aState, year: 2024 });
+    assert.strictEqual(s1a24.additionalDeductionsCalc.total, 0, 'Schedule 1-A does not exist for 2024');
+    // 2026 non-itemizer charity: up to $1,000 single on top of the standard deduction
+    const ch26 = calculateTaxes(mk({ year: 2026, wages: 75000, itemizedDeductions: { medicalExpenses: 0, realEstateTax: 0, mortgageInterest: 0, charity: 1500 } }));
+    assert.strictEqual(ch26.additionalDeductionsCalc.nonItemizerCharityDeduction, 1000, '2026 non-itemizer charity capped at $1,000');
+    assert.strictEqual(ch26.taxableIncomeCalc.result, 57900, '2026 taxable = 75,000 − 16,100 − 1,000');
+    const ch25 = calculateTaxes(mk({ wages: 75000, itemizedDeductions: { medicalExpenses: 0, realEstateTax: 0, mortgageInterest: 0, charity: 1500 } }));
+    assert.strictEqual(ch25.additionalDeductionsCalc.nonItemizerCharityDeduction, 0, 'No non-itemizer charity deduction in 2025');
+    // 2026 itemizers: charity above 0.5% of AGI only
+    const floor26 = calculateTaxes(mk({ year: 2026, wages: 200000, stateWithheld: 12000, itemizedDeductions: { medicalExpenses: 0, realEstateTax: 0, mortgageInterest: 15000, charity: 10000 } }));
+    assert.strictEqual(floor26.itemizedCalc.charityAllowed, 9000, '2026 charity: 10,000 − 0.5% × 200,000');
+    assert.strictEqual(floor26.itemizedCalc.totalItemized, 12000 + 15000 + 9000, '2026 itemized total uses floored charity');
+    // 2026 "2/37" limitation for the 37% bracket
+    const lim26State = mk({ year: 2026, wages: 1000000, stateWithheld: 80000, itemizedDeductions: { medicalExpenses: 0, realEstateTax: 0, mortgageInterest: 30000, charity: 0 } });
+    const lim26 = calculateTaxes(lim26State);
+    assert.strictEqual(lim26.itemizedCalc.saltCap, 10000, '2026 SALT at $1M MAGI floors at $10,000');
+    assert.strictEqual(lim26.itemizedCalc.itemizedLimitationReduction, 2162.16, '2/37 × min($40,000, $359,400)');
+    assert.strictEqual(lim26.itemizedCalc.totalItemized, 37837.84, 'Itemized after 2/37 limit');
+    const limBlocks = buildCalculationBlocks(lim26State, lim26);
+    const schedABlock = limBlocks.find(b => b.id === 'calc-itemized-deductions');
+    assert.ok(schedABlock.lines.some(l => l.id === 'line-salt-cap' && l.label.includes('$10,000')), 'SALT line shows the year/MAGI-adjusted cap');
+    console.log("✓ TS Test 21: SALT Phase-Down, Schedule 1-A (Tips/Overtime/Car Loan/Senior) & 2026 Itemized Rules verified!");
+}
+console.log("\nAll 21 TypeScript test suites PASSED with 100% accuracy!\n");
