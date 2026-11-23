@@ -1,16 +1,20 @@
 {
   "jurisdiction": "WV",
-  "name": "WV local taxes",
+  "name": "West Virginia local taxes",
   "entries": [
     {
-      "id": "WV.city_service_fee.unreviewed",
-      "category": "unreviewed",
-      "title": "West Virginia municipal city service fees",
-      "authority": "https://tax.wv.gov",
-      "status": "unreviewed",
+      "id": "WV.city_service_fee.flat_fee",
       "regime": "WV.city_service_fee",
+      "category": "payroll_fee",
       "tier": "situational",
-      "verified": null
+      "title": "Municipal city service (user) fees: flat weekly amounts withheld from everyone working in the city (e.g. Charleston, Huntington, Morgantown, Wheeling, Fairmont, Parkersburg, Weirton, Bluefield)",
+      "form": "Withheld by employer; reported in W-2 Box 14 or Box 19; no individual return",
+      "authority": "https://www.charlestonwv.gov/government/city-departments/city-collectors-office",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "Not tracked. Like Colorado OPT, these are fees, not income taxes: no individual return exists, so the app only needs to avoid treating the fee as income tax withholding (WV is not in the engine's Box 19 list, so it is ignored today) and may treat it as a deductible local tax. Amounts (roughly $2 to $5 per week) vary by city and should be confirmed with each city.",
+      "verified": null,
+      "notes": "WV Code 8-13-13 authorizes the fees. Several cities also levy a 1% municipal sales tax, which is not an income tax. No West Virginia locality taxes income."
     }
   ]
 }

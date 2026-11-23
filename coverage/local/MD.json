@@ -1,16 +1,75 @@
 {
   "jurisdiction": "MD",
-  "name": "MD local taxes",
+  "name": "Maryland local taxes",
   "entries": [
     {
-      "id": "MD.county.unreviewed",
-      "category": "unreviewed",
-      "title": "Maryland county and Baltimore City income tax",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "id": "MD.county.rates",
       "regime": "MD.county",
+      "category": "rates",
       "tier": "core",
+      "title": "County and Baltimore City local income tax rate by county of residence on December 31 (2.25% to 3.30%; graduated in Anne Arundel and Frederick)",
+      "form": "Form 502 lines 28-29 (local tax worksheet)",
+      "authority": "https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "localTaxLiability = Math.round(resTaxable * 0.032 * 100) / 100;",
+      "testAnchor": null,
+      "gap": "Engine applies a flat 3.20% to every Maryland resident. Correct only for counties at 3.20%. 2024: Allegany 3.03, Calvert 3.00, Carroll 3.03, Cecil 2.75, Charles 3.03, Garrett 2.65, Harford 3.06, St. Mary's 3.00, Talbot 2.40, Washington 2.95, Worcester 2.25. 2025: Calvert and St. Mary's rose to 3.20, Dorchester to 3.30, Cecil to 2.74. 2026: Allegany 3.20, Kent 3.30. Anne Arundel is graduated (2026: 2.70/2.94/3.20 at $50,000/$400,000 single, $75,000/$480,000 joint) and Frederick is graduated (2.25/2.75/2.96/3.20 at $25,000/$50,000/$150,000 single, $25,000/$100,000/$250,000 joint). Needs a county-of-residence input and a 24-row rate table per year (two of them bracketed).",
+      "verified": { "date": "2026-11-22", "source": "https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf", "finding": "DLS table gives CY2024-2026 rates for all 24 jurisdictions; 10 differ from 3.20% in 2026 (Anne Arundel and Frederick graduated, Carroll 3.03, Cecil 2.74, Charles 3.03, Dorchester 3.30, Garrett 2.65, Harford 3.06, Kent 3.30, Talbot 2.40, Washington 2.95, Worcester 2.25)." }
+    },
+    {
+      "id": "MD.county.applies_to_all_residents",
+      "regime": "MD.county",
+      "category": "filing",
+      "tier": "core",
+      "title": "Local tax is owed by every Maryland resident with Maryland taxable income, whether or not the W-2 shows local wages or withholding",
+      "form": "Form 502 line 28",
+      "authority": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf",
+      "status": "partial",
+      "engineAnchor": "if (resRaw.localWithheld > 0 || resRaw.localWages > 0) {",
+      "testAnchor": null,
+      "gap": "Local tax is only computed when a W-2 has Box 18 or Box 19 amounts. Many Maryland employers report combined state and county withholding in Box 17 with Boxes 18-20 blank, so those residents (and every resident with only 1099, retirement or self-employment income) get $0 county tax and an overstated refund. Combined Box 17 withholding must then be credited against state plus local tax together.",
+      "verified": { "date": "2026-11-22", "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf", "finding": "Withholding is 'a combination of the State income tax ... and local tax'; local rate is set by county of residence; unknown county defaults to 3.30% for 2026." }
+    },
+    {
+      "id": "MD.county.nonresident_special_tax",
+      "regime": "MD.county",
+      "category": "rates",
+      "tier": "situational",
+      "title": "Special nonresident tax of 2.25% on Maryland-source income of nonresidents, in place of county tax",
+      "form": "Form 505 / 505NR",
+      "authority": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "Nonresident Maryland returns compute no local or special nonresident tax (localTaxLiability is 0 for every nonresident return). Needs 2.25% of Maryland taxable net income from Maryland sources on Form 505. Residents of states with reciprocity (DC, PA, VA, WV wages) are exempt on wages.",
+      "verified": { "date": "2026-11-22", "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf", "finding": "Nonresident withholding rate 7.0% 'includes no local tax, but does include the Special 2.25% Nonresident rate'; out-of-state county codes 25-76 withhold 2.25%." }
+    },
+    {
+      "id": "MD.county.local_credits",
+      "regime": "MD.county",
+      "category": "credits",
+      "tier": "core",
+      "title": "Local earned income credit, local poverty level credit, and local share of credit for tax paid to other states",
+      "form": "Form 502 lines 30-32; Form 502CR Part A (local)",
+      "authority": "https://www.marylandtaxes.gov/individual/income/forms/",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "None of the credits that reduce county tax are applied: local EIC (federal EIC x the county rate x 10), local poverty level credit, and the 502CR credit against local tax for income taxed by another state (the engine's other-state credit only reduces state tax).",
       "verified": null
+    },
+    {
+      "id": "MD.county.part_year",
+      "regime": "MD.county",
+      "category": "residency",
+      "tier": "situational",
+      "title": "County of residence on December 31 determines the rate; part-year residents and movers between counties",
+      "form": "Form 502 local tax lines; Form 502 part-year proration",
+      "authority": "https://www.marylandtaxes.gov/individual/income/forms/",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "No county input and no rule that the December 31 county governs (or county of last residence for those who moved out of Maryland). Part-year Maryland residents' local tax is not prorated.",
+      "verified": null,
+      "notes": "Maryland has no city income taxes other than Baltimore City, which acts as a county. There are no employer-only local payroll taxes in Maryland."
     }
   ]
 }

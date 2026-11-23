@@ -7,216 +7,291 @@
     {
       "id": "LA.filing_status_requirements",
       "category": "filing_status_requirements",
-      "title": "Filing requirement and filing status",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "LA filing requirement and filing statuses",
+      "form": "Form IT-540, filing status",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "partial",
+      "engineAnchor": "if (status === 'qualifying_surviving_spouse') return 'married_joint';",
+      "gap": "Statuses follow federal and QSS is treated as joint, which matches LA. No LA filing requirement test (must file if required to file federally or LA tax is withheld), and no rule for spouses who file differently federally.",
       "verified": null
     },
     {
       "id": "LA.starting_point",
       "category": "starting_point",
-      "title": "Starting point and IRC conformity",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "Federal AGI starting point",
+      "form": "Form IT-540 (federal AGI)",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "LA starts from federal AGI; engine uses max(W-2 state wages + 1099 amounts, federal AGI, federal wages), which can overstate income. Schedule E adjustments to income are not computed.",
       "verified": null
     },
     {
       "id": "LA.additions_subtractions",
       "category": "additions_subtractions",
-      "title": "Additions and subtractions",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "Schedule E adjustments (US obligation interest, other-state muni interest, military pay, etc.)",
+      "form": "Schedule E (IT-540)",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "No Schedule E logic (add non-LA muni interest; subtract US obligation interest, military pay exclusion, recreational/teacher items); user types amounts into the generic panels.",
       "verified": null
     },
     {
       "id": "LA.retirement_income",
       "category": "retirement_income",
-      "title": "Retirement and Social Security income",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "Social Security, government pension and age 65+ retirement income exclusions",
+      "form": "Schedule E (IT-540)",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "not_modeled",
+      "gap": "LA exempts Social Security, federal, state and LA public retirement benefits, and excludes up to $6,000 (2024) / $12,000 (2025+) of other retirement income per person age 65 or older; engine taxes all of it via AGI.",
       "verified": null
     },
     {
       "id": "LA.standard_deduction",
       "category": "standard_deduction",
-      "title": "Standard deduction",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "LA standard deduction (combined personal exemption-standard deduction through 2024)",
+      "form": "Form IT-540 (standard deduction)",
+      "authority": "https://revenue.louisiana.gov/tax-education-and-faqs/faqs/income-tax-reform/are-there-any-changes-to-the-combined-personal-exemption-standard-deduction/",
+      "status": "partial",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "implemented",
+        "2025": "partial",
+        "2026": "partial"
       },
-      "verified": null
+      "engineAnchor": "baseStdDed = effectiveStatus === 'married_joint' ? 25000 : 12500;",
+      "gap": "2024: combined personal exemption-standard deduction $4,500 single/MFS, $9,000 MFJ/QSS/HOH matches. 2025: $12,500 single/MFS and $25,000 MFJ/QSS/HOH; engine gives HOH only $12,500. 2026: amount is CPI-indexed and the 2026 figure is unpublished and unverified; engine uses the 2025 amounts (HOH still wrong). Nonresident pass still uses the 2024 $4,500/$9,000 for 2025-2026. A DOR FAQ also mentions a constitutional amendment doubling the deduction for filers 65 and older; its status was not verified and the engine does not apply it.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.louisiana.gov/tax-education-and-faqs/faqs/income-tax-reform/are-there-any-changes-to-the-combined-personal-exemption-standard-deduction/",
+        "finding": "From 2025, standard deduction $12,500 single/MFS, double for MFJ, QSS and HOH; indexed annually by prior-year CPI-U."
+      }
     },
     {
       "id": "LA.itemized_deductions",
       "category": "itemized_deductions",
-      "title": "Itemized deductions",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "Excess federal itemized deductions (through 2024; repealed 2025)",
+      "form": "Form IT-540 (2024 excess itemized deductions)",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "not_modeled",
+      "byYear": {
+        "2024": "not_modeled",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
+      },
+      "gap": "2024: LA allowed the excess of federal itemized deductions over the federal standard deduction; not modeled. Repealed from 2025 by Act 11 of 2024 (3rd Ex. Sess.).",
       "verified": null
     },
     {
       "id": "LA.personal_exemptions",
       "category": "personal_exemptions",
-      "title": "Personal and dependent exemptions",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "Dependent and age/blind exemptions ($1,000 each through 2024)",
+      "form": "Form IT-540 (2024 exemptions)",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "not_modeled",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "not_modeled",
+        "2025": "implemented",
+        "2026": "implemented"
       },
-      "verified": null
+      "gap": "2024: $1,000 exemption per dependent and per filer age 65+ or blind is not applied (LA is not in STATE_DEPENDENT_EXEMPTION). 2025-2026: these exemptions were repealed by Act 11 of 2024 and the engine applies none, which matches.",
+      "verified": null,
+      "notes": "The personal exemption itself was combined into the standard deduction (see LA.standard_deduction)."
     },
     {
       "id": "LA.rates_brackets",
       "category": "rates_brackets",
-      "title": "Tax rates and brackets",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "LA tax rates (graduated through 2024; flat 3% from 2025)",
+      "form": "Form IT-540, tax table",
+      "authority": "https://revenue.louisiana.gov/tax-education-and-faqs/faqs/income-tax-reform/what-are-the-individual-income-tax-rates-and-brackets/",
+      "status": "partial",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "partial",
+        "2025": "implemented",
+        "2026": "implemented"
       },
-      "verified": null
+      "engineAnchor": "resTentativeTax = resTaxable * 0.03;",
+      "gap": "2024: single, MFS and MFJ/QSS brackets (1.85% to $12,500 / $25,000, 3.5% to $50,000 / $100,000, 4.25% above) match, but HOH is derived as single x 1.4 ($17,500 / $70,000); LA taxes HOH on the single schedule. 2025-2026: resident pass applies flat 3%, which matches; the nonresident pass still uses the 2024 brackets.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.louisiana.gov/tax-education-and-faqs/faqs/income-tax-reform/what-are-the-individual-income-tax-rates-and-brackets/",
+        "finding": "2022-2024: 1.85%/3.5%/4.25% at $12,500/$50,000 for single, MFS and HOH; $25,000/$100,000 for MFJ and QSS. 2025 and after: flat 3%, brackets repealed."
+      }
     },
     {
       "id": "LA.capital_gains",
       "category": "capital_gains",
-      "title": "Capital gains treatment",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Capital gains taxed as ordinary income",
+      "form": "Form IT-540",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "implemented",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "verified": null,
+      "notes": "Gains are taxed at the ordinary rate through AGI. The LA-business capital gain exclusion (Schedule E) is situational and not modeled."
     },
     {
       "id": "LA.surtaxes_amt_recapture",
       "category": "surtaxes_amt_recapture",
       "title": "Surtaxes, AMT and recapture",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
-      "verified": null
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Louisiana has no individual AMT or surtax; rate triggers were repealed."
     },
     {
       "id": "LA.business_income",
       "category": "business_income",
-      "title": "Business and self-employment income",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "Business income and PTE election credit/exclusion",
+      "form": "Form IT-540; Schedule E",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Business income enters only via federal AGI. No exclusion of income from an electing pass-through entity that paid LA entity-level tax and no depreciation adjustments.",
       "verified": null
     },
     {
       "id": "LA.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for tax paid to other states",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "Credit for net income tax paid to other states",
+      "form": "Schedule G (IT-540)",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "partial",
+      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "gap": "Engine limits the credit to LA tax x (other-state wages / LA income). LA limits the credit to the LA tax on the double-taxed income and denies it when the other state grants a credit to LA residents; not modeled.",
       "verified": null
     },
     {
       "id": "LA.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
-      "verified": null
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Louisiana has no reciprocal wage agreements; no STATE_TAX_RULES entry lists LA."
     },
     {
       "id": "LA.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return and income sourcing",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "Nonresident Form IT-540B: tax on total income x LA ratio",
+      "form": "Form IT-540B",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "partial",
+      "engineAnchor": "const taxable = Math.max(0, adjStateWages - stdDed);",
+      "gap": "Engine taxes LA-source wages less the full 2024 deduction on the 2024 brackets in every year (2025-2026 should be flat 3% with $12,500/$25,000). IT-540B computes tax on total income and prorates by LA income / federal AGI.",
       "verified": null
     },
     {
       "id": "LA.part_year",
       "category": "part_year",
-      "title": "Part-year resident return",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "Part-year resident Form IT-540B",
+      "form": "Form IT-540B",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "not_modeled",
+      "gap": "No move dates; part-year residents cannot be modeled.",
       "verified": null
     },
     {
       "id": "LA.eitc",
       "category": "eitc",
-      "title": "State earned income credit",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "LA refundable earned income credit (5% of federal)",
+      "form": "Form IT-540, refundable credits",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "partial",
+      "engineAnchor": "const stateEitcRate = STATE_EITC_MULTIPLIERS[residentState] || 0;",
+      "gap": "5% of federal matches, but the LA EITC is refundable and The engine floors net state tax at zero (netStateOnlyLiability = max(0, ...)), so any refundable portion beyond tax liability is lost.",
       "verified": null
     },
     {
       "id": "LA.child_dependent_credits",
       "category": "child_dependent_credits",
-      "title": "Child, dependent and dependent-care credits",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "Child care credit and school readiness credit",
+      "form": "Form IT-540; Schedule F",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "not_modeled",
+      "gap": "LA child care credit (percentage of federal credit, refundable at low FAGI) and school readiness credit (by quality rating of the child care center) are not modeled.",
       "verified": null
     },
     {
       "id": "LA.property_rent_credits",
       "category": "property_rent_credits",
       "title": "Property tax and renter credits",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
-      "verified": null
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Louisiana has no general property tax or renter credit on the individual return; the homestead exemption is applied on the parish property tax bill."
     },
     {
       "id": "LA.education_529",
       "category": "education_529",
-      "title": "Education and 529 benefits",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "START Saving Program contribution deduction",
+      "form": "Schedule E (IT-540)",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-529-general'",
+      "gap": "No LA-specific 529 logic; the generic panel subtracts any amount, without the $2,400 per beneficiary ($4,800 joint) annual limit and carryforward, or the K-12 tuition/fees deductions.",
       "verified": null
     },
     {
       "id": "LA.other_credits",
       "category": "other_credits",
-      "title": "Other credits",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "Other nonrefundable and refundable credits (Schedules F, J, etc.)",
+      "form": "Schedules F and J",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general'",
+      "gap": "No logic; user types credits into the generic state credit panel. Refundable credits are capped at liability by the engine.",
       "verified": null
     },
     {
       "id": "LA.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Employee payroll contributions",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
-      "verified": null
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Louisiana has no state disability or paid leave payroll contribution."
     },
     {
       "id": "LA.local_income_taxes",
       "category": "local_income_taxes",
-      "title": "Local income and wage taxes",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Local income taxes",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Louisiana parishes and cities levy sales and property taxes but no income or wage tax; coverage/local/universe.json lists no LA regime."
     },
     {
       "id": "LA.withholding_payments",
       "category": "withholding_payments",
-      "title": "Withholding, payments and penalties",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "LA withholding, estimated payments, penalty and interest",
+      "form": "Form IT-540 payments; Form R-210",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "partial",
+      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
+      "gap": "Only W-2 box 17 is credited. No estimated or extension payments, no 1099/PTE withholding, no R-210 underpayment penalty or interest.",
       "verified": null
     },
     {
       "id": "LA.other_lines",
       "category": "other_lines",
-      "title": "Other return lines",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "Consumer use tax, donations, refund applied forward",
+      "form": "Form IT-540 use tax and donation lines",
+      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
+      "status": "not_modeled",
+      "gap": "No consumer use tax line, no donation checkoffs, no overpayment credited to next year.",
       "verified": null
     },
     {
       "id": "LA.return_output",
       "category": "return_output",
-      "title": "Return output and filing path",
-      "authority": "https://revenue.louisiana.gov",
-      "status": "unreviewed",
+      "title": "IT-540 output and filing path",
+      "form": "Form IT-540",
+      "authority": "https://latap.revenue.louisiana.gov/",
+      "status": "not_modeled",
+      "gap": "The app prints a calculation summary worksheet only; it does not produce the official state form, a state e-file transmission or a filing-ready PDF. Louisiana residents can e-file free through LDR LaTAP, IRS Free File partners or commercial software, or file on paper.",
       "verified": null
     }
   ]

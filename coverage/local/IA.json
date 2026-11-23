@@ -1,16 +1,32 @@
 {
   "jurisdiction": "IA",
-  "name": "IA local taxes",
+  "name": "Iowa local taxes",
   "entries": [
     {
-      "id": "IA.surtaxes.unreviewed",
-      "category": "unreviewed",
-      "title": "Iowa school district and emergency medical services income surtaxes",
-      "authority": "https://revenue.iowa.gov",
-      "status": "unreviewed",
+      "id": "IA.surtaxes.school_district",
       "regime": "IA.surtaxes",
+      "category": "rates",
       "tier": "core",
-      "verified": null
+      "title": "School district income surtax: a percentage (0% to 20% combined) of Iowa tax after credits, by school district of residence on December 31",
+      "form": "IA 1040 line 19 (line 18 x surtax rate); Form 41-027 School District Surtax / EMS table",
+      "authority": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "Not computed; Iowa is not in the engine's local list. Needs the December 31 school district of residence (tax-mapper.iowa.gov 'school surtax' lookup), the annual Form 41-027 table (about 330 districts, most levying a few percent), and the surtax applied to IA 1040 line 18. Part-year and nonresident filers owe no surtax. Employers do not withhold it separately, so it is a balance due the app currently omits for most Iowa residents.",
+      "verified": { "date": "2026-11-22", "source": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency", "finding": "2025 line 19: multiply line 18 by the district rate; residency on December 31 governs; rate table is Form 41-027; rates not stated on the page." }
+    },
+    {
+      "id": "IA.surtaxes.ems",
+      "regime": "IA.surtaxes",
+      "category": "rates",
+      "tier": "situational",
+      "title": "Emergency medical services income surtax in Appanoose, Cass, Pocahontas, Sac, Shelby and Winnebago counties, combined in the school surtax table",
+      "form": "IA 1040 line 19; Form 41-027",
+      "authority": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "Not computed; needs county of residence and the combined rate from Form 41-027.",
+      "verified": { "date": "2026-11-22", "source": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency", "finding": "EMS surtax counties for 2025: Appanoose, Cass, Pocahontas, Sac, Shelby, Winnebago; included in the school district surtax table." }
     }
   ]
 }

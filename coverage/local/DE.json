@@ -1,16 +1,34 @@
 {
   "jurisdiction": "DE",
-  "name": "DE local taxes",
+  "name": "Delaware local taxes",
   "entries": [
     {
-      "id": "DE.wilmington.unreviewed",
-      "category": "unreviewed",
-      "title": "Wilmington city wage and net profits tax",
-      "authority": "https://revenue.delaware.gov",
-      "status": "unreviewed",
+      "id": "DE.wilmington.wage_tax",
       "regime": "DE.wilmington",
+      "category": "rates",
       "tier": "core",
+      "title": "City of Wilmington earned income (wage) tax: 1.25% of wages of residents and of non-residents for work performed in Wilmington",
+      "form": "Wilmington individual earned income tax return (residents and non-residents with unwithheld or over-withheld wages)",
+      "authority": "https://www.wilmingtonde.gov/government/city-departments/finance/earned-income-tax",
+      "status": "passthrough",
+      "engineAnchor": "['PA', 'OH', 'IN', 'KY', 'MI', 'MO', 'DE', 'AL', 'OR'].includes(residentState)",
+      "testAnchor": null,
+      "gap": "Liability equals Box 19 for Delaware residents; PA, MD and NJ residents working in Wilmington get $0. Needs Wilmington residency and work-location inputs, 1.25% of wages, refund for days worked outside the city by non-residents, and a return where the employer did not withhold.",
       "verified": null
+    },
+    {
+      "id": "DE.wilmington.net_profits",
+      "regime": "DE.wilmington",
+      "category": "self_employment",
+      "tier": "situational",
+      "title": "Wilmington net profits tax of 1.25% on business income of residents and of businesses operating in the city",
+      "form": "Wilmington net profits tax return",
+      "authority": "https://www.wilmingtonde.gov/government/city-departments/finance/earned-income-tax",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "Schedule C, partnership and rental profit is not taxed; needs apportionment for activity partly outside the city.",
+      "verified": null,
+      "notes": "Wilmington also levies a per-employee head tax on employers (employer-only, out of scope). No other Delaware city or county taxes income."
     }
   ]
 }

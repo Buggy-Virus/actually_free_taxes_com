@@ -1,15 +1,33 @@
 {
   "jurisdiction": "IN",
-  "name": "IN local taxes",
+  "name": "Indiana local taxes",
   "entries": [
     {
-      "id": "IN.county.unreviewed",
-      "category": "unreviewed",
-      "title": "Indiana county local income tax",
-      "authority": "https://www.in.gov/dor/",
-      "status": "unreviewed",
+      "id": "IN.county.rates",
       "regime": "IN.county",
+      "category": "rates",
       "tier": "core",
+      "title": "County local income tax (LIT) rate of the county of residence on January 1 (or, for non-residents of Indiana, the county of principal work on January 1); 92 counties, 0.5% to 3.0%",
+      "form": "IT-40 / IT-40PNR Schedule CT-40 (CT-40PNR)",
+      "authority": "https://www.in.gov/dor/files/dn01.pdf",
+      "status": "passthrough",
+      "engineAnchor": "['PA', 'OH', 'IN', 'KY', 'MI', 'MO', 'DE', 'AL', 'OR'].includes(residentState)",
+      "testAnchor": null,
+      "gap": "Liability equals W-2 Box 19 for Indiana residents, so county tax always nets to $0 and residents with no county withholding (retirees, self-employed, out-of-state employers) owe nothing in the engine. A correct computation needs the January 1 county of residence (and of principal work for Indiana non-residents, whose nonresident return currently computes $0 county tax), the annual Departmental Notice #1 rate table (92 rows, about 53 distinct rates; rates can change January 1 and October 1 but the tax-year rate is the January 1 one), and county tax on Indiana taxable income (state AGI minus exemptions).",
+      "verified": { "date": "2026-11-22", "source": "https://www.in.gov/dor/files/dn01.pdf", "finding": "Notice #1 effective 2026-10-01 lists 92 counties, rates 0.005 to 0.03 (e.g. Marion 0.0202, Lake 0.015, Allen 0.0159, Hamilton 0.011, Boone 0.0171 changed); residence and principal work county are fixed on January 1." },
+      "notes": "Since 2017 the same county rate applies to residents and to non-residents whose principal work county is in Indiana. HEA 1427 (2025) restructures LIT for later years (municipal LIT from 2028); outside 2024-2026 but will need a new regime."
+    },
+    {
+      "id": "IN.county.credits_and_base",
+      "regime": "IN.county",
+      "category": "credits",
+      "tier": "situational",
+      "title": "County tax base and credits: county tax on Indiana taxable income; credit for local tax paid to another state's locality; part-year and two-county situations",
+      "form": "Schedule CT-40 lines for credit for local taxes paid outside Indiana",
+      "authority": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "No credit for local income tax paid to a locality outside Indiana (for example an Ohio or Kentucky city), no handling of a spouse living in a different county on January 1, and no Schedule CT-40 output. County withholding is pooled with any other Box 19 amounts.",
       "verified": null
     }
   ]

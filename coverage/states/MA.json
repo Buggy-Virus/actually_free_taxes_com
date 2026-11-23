@@ -7,216 +7,362 @@
     {
       "id": "MA.filing_status_requirements",
       "category": "filing_status_requirements",
-      "title": "Filing requirement and filing status",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "MA filing requirement ($8,000 gross income), filing statuses and No Tax Status",
+      "form": "Form 1, filing status ovals; No Tax Status worksheet",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "partial",
+      "engineAnchor": "if (status === 'qualifying_surviving_spouse') return 'married_joint';",
+      "gap": "Engine maps federal qualifying surviving spouse to married_joint, so a QSS filer gets the $8,800 MFJ exemption; MA has no QSS status (filer uses single or head of household). No $8,000 gross-income filing test, no No Tax Status (income at or below $8,000 single, $14,400 + $1,000 per dependent HOH, $16,400 + $1,000 per dependent MFJ) and no rule that couples filing MFJ federally must file MFJ in MA from 2024.",
       "verified": null
     },
     {
       "id": "MA.starting_point",
       "category": "starting_point",
-      "title": "Starting point and IRC conformity",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "MA gross income (Parts A, B, C) instead of federal AGI",
+      "form": "Form 1, lines 3-10; Schedules B and D",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "MA builds its own 5.0% income from Parts A, B and C; engine starts from max(W-2 state wages + 1099 amounts, federal AGI, federal wages). Federal adjustments MA does not allow (for example the traditional IRA deduction) are still subtracted, and MA-specific income items and its fixed IRC conformity date are not applied.",
       "verified": null
     },
     {
-      "id": "MA.additions_subtractions",
+      "id": "MA.additions_subtractions.commuter",
       "category": "additions_subtractions",
-      "title": "Additions and subtractions",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "MA commuter deduction (transit pass and tolls over $150, max $750)",
+      "form": "Form 1, Schedule Y",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "implemented",
+      "engineAnchor": "case 'ma-commuter-deduction': return Math.min(750, Math.max(0, amt - 150));",
+      "verified": null,
+      "notes": "User enters total qualifying commuting costs in the MA commuter panel."
+    },
+    {
+      "id": "MA.additions_subtractions.general",
+      "category": "additions_subtractions",
+      "title": "Other MA deductions and income modifications (Schedule Y, US obligation interest, other-state muni interest)",
+      "form": "Form 1, Schedule Y and Schedule B",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "No logic for the MA deduction of up to $2,000 per person for Social Security, Medicare, railroad and US/MA retirement contributions (Form 1 line 10), undergraduate student loan interest, college tuition deduction, or the add-back of non-MA municipal bond interest; user must compute and type amounts into the generic state additions/subtractions panels.",
       "verified": null
     },
     {
-      "id": "MA.retirement_income",
+      "id": "MA.retirement_income.social_security",
       "category": "retirement_income",
-      "title": "Retirement and Social Security income",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "Social Security and railroad retirement benefits exempt in MA",
+      "form": "Form 1, line 4 (excluded)",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "not_modeled",
+      "gap": "MA excludes Social Security benefits entirely; engine starts from federal AGI and so taxes the federally taxable portion of Social Security at 5%.",
+      "verified": null
+    },
+    {
+      "id": "MA.retirement_income.pensions",
+      "category": "retirement_income",
+      "title": "MA and US government contributory pensions exempt; private pensions and IRA distributions taxable",
+      "form": "Form 1, line 4; Schedule X",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "not_modeled",
+      "gap": "No exclusion for MA/federal government contributory pensions or for recovery of previously taxed IRA/401(k) contributions; every 1099-R amount in federal AGI is taxed.",
       "verified": null
     },
     {
       "id": "MA.standard_deduction",
       "category": "standard_deduction",
-      "title": "Standard deduction",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "Standard deduction (none in MA)",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "not_applicable",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
       },
-      "verified": null
+      "verified": null,
+      "notes": "Massachusetts has no standard deduction. The engine stores the MA personal exemption ($4,400/$8,800/$4,400/$6,800) in the standardDeduction field; that amount is audited under MA.personal_exemptions."
     },
     {
       "id": "MA.itemized_deductions",
       "category": "itemized_deductions",
-      "title": "Itemized deductions",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Itemized deductions (none in MA)",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Massachusetts does not allow federal Schedule A itemized deductions; it has specific Schedule Y deductions (see additions_subtractions) and a medical/dental exemption (see personal_exemptions). The engine does not apply state itemized deductions for MA."
     },
     {
       "id": "MA.personal_exemptions",
       "category": "personal_exemptions",
-      "title": "Personal and dependent exemptions",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "Personal, dependent, age 65+, blindness, medical and adoption exemptions",
+      "form": "Form 1, lines 2a-2g",
+      "authority": "https://www.mass.gov/info-details/personal-income-tax-exemptions",
+      "status": "partial",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
       },
-      "verified": null
+      "engineAnchor": "standardDeduction: { single: 4400, married_joint: 8800, married_separate: 4400, head_of_household: 6800 },",
+      "gap": "Personal exemption ($4,400 single/MFS, $8,800 MFJ, $6,800 HOH, kept in the standardDeduction field) and $1,000 dependent exemption match for 2024-2026 (statutory, not indexed). Missing: $700 age 65+ exemption per person, $2,200 blindness exemption per person, medical/dental exemption equal to federal Schedule A line 4, adoption fee exemption, and excess exemptions against Schedule B/D income.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.mass.gov/info-details/personal-income-tax-exemptions",
+        "finding": "Page (updated 2026-10-30) lists personal exemption $4,400 single/MFS, $6,800 HOH, $8,800 MFJ; dependents $1,000; age 65+ $700; blind $2,200; medical exemption = federal Schedule A line 4."
+      }
     },
     {
       "id": "MA.rates_brackets",
       "category": "rates_brackets",
-      "title": "Tax rates and brackets",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "MA 5.0% rate on Part A interest/dividends, Part B and Part C income",
+      "form": "Form 1, line 22",
+      "authority": "https://www.mass.gov/info-details/tax-rates",
+      "status": "partial",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
       },
-      "verified": null
+      "engineAnchor": "{ rate: 0.09, min: 1053750, max: Infinity }",
+      "gap": "The 5.0% rate is right for all three years. But the bracket table also hard-codes 9% above $1,053,750 (the 2024 surtax threshold) and the resident pass then adds a separate 4% surtax above $1,053,750, so resident income above the threshold is taxed at 13% instead of 9%. makeBrackets also moves the HOH 9% break to $1,475,250. The threshold is not year-keyed (2025 $1,083,150, 2026 $1,107,750).",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.mass.gov/info-details/tax-rates",
+        "finding": "DOR rate table: 5.00% on income, 8.5% short-term gains, 12% collectibles; surtax 4% over $1,053,750 (2024), $1,083,150 (2025), $1,107,750 (2026)."
+      }
     },
     {
-      "id": "MA.capital_gains",
+      "id": "MA.capital_gains.short_term",
       "category": "capital_gains",
-      "title": "Capital gains treatment",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
-      "verified": null
+      "title": "MA 8.5% short-term capital gains rate",
+      "form": "Form 1, Schedule B",
+      "authority": "https://www.mass.gov/info-details/tax-rates",
+      "status": "partial",
+      "engineAnchor": "const stcgSur = Math.round(Math.min(stGain, resTaxable) * 0.035 * 100) / 100;",
+      "gap": "Engine adds 3.5% on federal short-term gain (capped at taxable income), giving 8.5% overall, which matches. It ignores MA netting rules (short-term losses against Part A income, $2,000 limit on loss against interest/dividends instead of the federal $3,000 limit) and does not apply the 8.5% rate on nonresident returns.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.mass.gov/info-details/tax-rates",
+        "finding": "Short-term capital gains rate 8.5% for current years."
+      }
     },
     {
-      "id": "MA.surtaxes_amt_recapture",
+      "id": "MA.capital_gains.collectibles",
+      "category": "capital_gains",
+      "title": "Long-term gains on collectibles taxed at 12% with 50% deduction",
+      "form": "Form 1, Schedule B",
+      "authority": "https://www.mass.gov/info-details/tax-rates",
+      "status": "not_modeled",
+      "gap": "Collectibles gains are taxed at 5% as ordinary long-term gain; MA taxes them at 12% after a 50% deduction.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.mass.gov/info-details/tax-rates",
+        "finding": "Long-term gains on collectibles 12.00% subject to a 50% deduction."
+      }
+    },
+    {
+      "id": "MA.surtaxes_amt_recapture.millionaire_4pct",
       "category": "surtaxes_amt_recapture",
-      "title": "Surtaxes, AMT and recapture",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
-      "verified": null
+      "title": "MA 4% surtax on taxable income over the inflation-indexed threshold",
+      "form": "Form 1, line 28 / Schedule 4% Surtax",
+      "authority": "https://www.mass.gov/info-details/massachusetts-4-surtax-on-taxable-income",
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineAnchor": "const mhSur = Math.round((resTaxable - 1053750) * 0.04 * 100) / 100;",
+      "gap": "Surtax is counted twice for residents: once in the 9% top bracket and again by this 4% add-on, so income over the threshold pays 13%. Threshold is fixed at $1,053,750 (correct only for 2024; 2025 is $1,083,150, 2026 is $1,107,750). Part A/B/C negatives are not floored at zero separately.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.mass.gov/info-details/massachusetts-4-surtax-on-taxable-income",
+        "finding": "Thresholds: 2026 $1,107,750; 2025 $1,083,150; 2024 $1,053,750; applies to sum of positive Part A, B and C taxable income; MFJ required from 2024."
+      }
     },
     {
       "id": "MA.business_income",
       "category": "business_income",
-      "title": "Business and self-employment income",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "Schedule C/E/F income, PTE excise credit and depreciation decoupling",
+      "form": "Form 1, Schedules C, E; Schedule Y",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Business income flows in only through federal AGI. No MA pass-through entity excise credit (90% of the PTE excise paid on the member's share), no decoupling from federal bonus depreciation (IRC 168(k)), no MA treatment of business capital gains.",
       "verified": null
     },
     {
       "id": "MA.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for tax paid to other states",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "Credit for taxes paid to other jurisdictions (Schedule OJC)",
+      "form": "Form 1, line 31 / Schedule OJC",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "partial",
+      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "gap": "Engine limits the credit to MA tax x (other-state wages / MA total income) using its own simplified nonresident tax; MA computes the limit per jurisdiction using MA-taxed income from that source and tax actually paid (net of credits), and also allows Canadian province taxes. No handling of MA-source double taxation where the other state also credits.",
       "verified": null
     },
     {
       "id": "MA.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
-      "verified": null
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Massachusetts has no reciprocal wage agreements with any state; no STATE_TAX_RULES entry lists MA in reciprocalWith, so the engine correctly applies none."
     },
     {
       "id": "MA.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return and income sourcing",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Nonresident Form 1-NR/PY: MA-source income and prorated exemptions",
+      "form": "Form 1-NR/PY",
+      "authority": "https://www.mass.gov/info-details/personal-income-tax-exemptions",
+      "status": "partial",
+      "engineAnchor": "const taxable = Math.max(0, adjStateWages - stdDed);",
+      "gap": "Nonresident pass subtracts the full $4,400/$8,800 exemption; MA multiplies total exemptions by the ratio of MA-source gross income to total gross income (Form 1-NR/PY line 14g). No 8.5% short-term gain rate, no $8,000 nonresident filing threshold test (prorated), no telecommuting sourcing rules.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.mass.gov/info-details/personal-income-tax-exemptions",
+        "finding": "Nonresident exemptions = total exemptions x (MA-source gross income / total gross income); part-year uses days-resident / 365."
+      }
     },
     {
       "id": "MA.part_year",
       "category": "part_year",
-      "title": "Part-year resident return",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "Part-year resident Form 1-NR/PY",
+      "form": "Form 1-NR/PY",
+      "authority": "https://www.mass.gov/info-details/personal-income-tax-exemptions",
+      "status": "not_modeled",
+      "gap": "App has no move dates; part-year filers cannot be modeled (MA prorates exemptions by days resident / 365 and taxes all income received while resident).",
       "verified": null
     },
     {
       "id": "MA.eitc",
       "category": "eitc",
-      "title": "State earned income credit",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "MA refundable EITC (40% of federal EITC)",
+      "form": "Form 1, line 43",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "partial",
+      "engineAnchor": "const stateEitcRate = STATE_EITC_MULTIPLIERS[residentState] || 0;",
+      "gap": "40% multiplier matches the 2023+ rate, but the MA EITC is refundable and The engine floors net state tax at zero (netStateOnlyLiability = max(0, ...)), so any refundable portion beyond tax liability is lost. No MFS exclusion check.",
       "verified": null
     },
     {
-      "id": "MA.child_dependent_credits",
+      "id": "MA.child_dependent_credits.child_family",
       "category": "child_dependent_credits",
-      "title": "Child, dependent and dependent-care credits",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "MA Child and Family Tax Credit ($440 per qualifying dependent, refundable)",
+      "form": "Form 1, line 46",
+      "authority": "https://www.mass.gov/info-details/massachusetts-child-and-family-tax-credit",
+      "status": "partial",
+      "engineAnchor": "} else if (residentState === 'MA' && totalDependents > 0) {",
+      "gap": "$440 per person matches 2024+, but the engine gives it for every dependent; the credit is only for dependents under 13, dependents 65 or older, or disabled dependents/spouse. It is not allowed to MFS filers, and it is refundable while The engine floors net state tax at zero (netStateOnlyLiability = max(0, ...)), so any refundable portion beyond tax liability is lost.",
       "verified": null
     },
     {
-      "id": "MA.property_rent_credits",
+      "id": "MA.property_rent_credits.rent_deduction",
       "category": "property_rent_credits",
-      "title": "Property tax and renter credits",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "MA rental deduction (50% of rent, max $4,000; $2,000 MFS)",
+      "form": "Form 1, line 14",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "partial",
+      "engineAnchor": "case 'ma-rent-deduction': return Math.min(4000, Math.round(amt * 0.5 * 100) / 100);",
+      "gap": "50% and $4,000 cap match 2023+, but the MFS cap of $2,000 is not applied.",
+      "verified": null
+    },
+    {
+      "id": "MA.property_rent_credits.senior_circuit_breaker",
+      "category": "property_rent_credits",
+      "title": "Senior Circuit Breaker credit (Schedule CB)",
+      "form": "Schedule CB",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'ma-circuit-breaker'",
+      "gap": "User must compute the credit; no age 65 test, income and assessed-value limits, 10%-of-income threshold or annual maximum. Credit is refundable but The engine floors net state tax at zero (netStateOnlyLiability = max(0, ...)), so any refundable portion beyond tax liability is lost.",
       "verified": null
     },
     {
       "id": "MA.education_529",
       "category": "education_529",
-      "title": "Education and 529 benefits",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "MA 529 contribution deduction ($1,000; $2,000 MFJ)",
+      "form": "Form 1, Schedule Y",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-529-general'",
+      "gap": "No MA-specific 529 panel; the generic state 529 panel subtracts the full amount typed with no $1,000/$2,000 MFJ cap and no MA-plan-only test.",
       "verified": null
     },
     {
-      "id": "MA.other_credits",
+      "id": "MA.other_credits.limited_income",
       "category": "other_credits",
-      "title": "Other credits",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "MA Limited Income Credit",
+      "form": "Form 1, line 24",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "not_modeled",
+      "gap": "No Limited Income Credit for filers with income just above the No Tax Status threshold.",
+      "verified": null
+    },
+    {
+      "id": "MA.other_credits.general",
+      "category": "other_credits",
+      "title": "Other MA credits (Title 5 septic, lead paint, historic rehab, dependent-member credits, etc.)",
+      "form": "Form 1, Schedule CMS / credit schedules",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general'",
+      "gap": "No logic; user types a credit amount into the generic state credit panel.",
       "verified": null
     },
     {
       "id": "MA.payroll_contributions",
       "category": "payroll_contributions",
-      "title": "Employee payroll contributions",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
-      "verified": null
+      "title": "MA Paid Family and Medical Leave employee contributions",
+      "authority": "https://www.mass.gov/info-details/paid-family-and-medical-leave-pfml-contribution-rates-and-calculator",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "MA PFML employee contributions are withheld by employers and have no deduction or excess-contribution credit line on Form 1, so nothing on the income tax return depends on them."
     },
     {
       "id": "MA.local_income_taxes",
       "category": "local_income_taxes",
-      "title": "Local income and wage taxes",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Local income taxes",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Massachusetts cities and towns do not levy income or wage taxes; coverage/local/universe.json lists no MA regime."
     },
     {
       "id": "MA.withholding_payments",
       "category": "withholding_payments",
-      "title": "Withholding, payments and penalties",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "MA withholding, estimated payments, extension payments and M-2210 penalty",
+      "form": "Form 1, lines 35-37; Form M-2210",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "partial",
+      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
+      "gap": "Only W-2 box 17 withholding is credited. No MA estimated payments (Form 1-ES), extension payments, prior-year overpayment applied, 1099 withholding, underpayment penalty (M-2210) or late interest.",
       "verified": null
     },
     {
       "id": "MA.other_lines",
       "category": "other_lines",
-      "title": "Other return lines",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "Schedule HC health coverage penalty, use tax, voluntary contributions",
+      "form": "Form 1, lines 33, 34; Schedule HC",
+      "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
+      "status": "not_modeled",
+      "gap": "No Schedule HC individual mandate penalty, no use tax on out-of-state purchases, no voluntary fund contributions, no refund applied to next year.",
       "verified": null
     },
     {
       "id": "MA.return_output",
       "category": "return_output",
-      "title": "Return output and filing path",
-      "authority": "https://www.mass.gov/orgs/massachusetts-department-of-revenue",
-      "status": "unreviewed",
+      "title": "Form 1 output and filing path",
+      "form": "Form 1",
+      "authority": "https://www.mass.gov/masstaxconnect",
+      "status": "not_modeled",
+      "gap": "The app prints a calculation summary worksheet only; it does not produce the official state form, a state e-file transmission or a filing-ready PDF. MA residents can file Form 1 free through DOR MassTaxConnect, IRS Free File partners or paper.",
       "verified": null
     }
   ]

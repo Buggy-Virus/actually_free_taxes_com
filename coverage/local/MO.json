@@ -1,15 +1,48 @@
 {
   "jurisdiction": "MO",
-  "name": "MO local taxes",
+  "name": "Missouri local taxes",
   "entries": [
     {
-      "id": "MO.earnings.unreviewed",
-      "category": "unreviewed",
-      "title": "Kansas City and St. Louis earnings taxes",
-      "authority": "https://dor.mo.gov",
-      "status": "unreviewed",
+      "id": "MO.earnings.kansas_city",
       "regime": "MO.earnings",
+      "category": "rates",
       "tier": "core",
+      "title": "Kansas City earnings tax: 1% of earned income of residents (wherever earned) and of non-residents for work performed in Kansas City",
+      "form": "RD-109 (resident), RD-109NR (non-resident refund/return), RD-110 profits return",
+      "authority": "https://www.kcmo.gov/city-hall/departments/finance/earnings-tax",
+      "status": "passthrough",
+      "engineAnchor": "['PA', 'OH', 'IN', 'KY', 'MI', 'MO', 'DE', 'AL', 'OR'].includes(residentState)",
+      "testAnchor": null,
+      "gap": "Liability equals Box 19 for Missouri residents. Kansas residents working in Kansas City, MO (a very large group) get $0 because nonresident-state returns compute no local tax. Needs residency/work-in-city inputs, the 1% rate on wages and net profits, the resident return when the employer withheld nothing (remote workers for out-of-town employers), and the non-resident refund for days worked outside the city (RD-109NR).",
+      "verified": null,
+      "notes": "Voters renewed the tax on 2026-04-07 for five more years (secondary sources; kcmo.gov returned HTTP 403)."
+    },
+    {
+      "id": "MO.earnings.st_louis",
+      "regime": "MO.earnings",
+      "category": "rates",
+      "tier": "core",
+      "title": "City of St. Louis earnings tax: 1% of earned income of residents and of non-residents for work performed in the city",
+      "form": "E-1 / E-1R (individual return and refund), E-234 / E-1V as applicable",
+      "authority": "https://www.stlouis-mo.gov/government/departments/collector-of-revenue/",
+      "status": "passthrough",
+      "engineAnchor": "['PA', 'OH', 'IN', 'KY', 'MI', 'MO', 'DE', 'AL', 'OR'].includes(residentState)",
+      "testAnchor": null,
+      "gap": "Same as Kansas City: Box 19 passthrough for residents only, $0 for Illinois residents working in St. Louis, no resident self-filing when unwithheld, no refund for days worked outside the city.",
+      "verified": null,
+      "notes": "Proposition E (2026-04-07) continued the 1% tax for five years (secondary source). St. Louis also levies a 0.5% payroll expense tax that is employer-only and out of scope. St. Louis County and other Missouri cities have no income tax."
+    },
+    {
+      "id": "MO.earnings.net_profits",
+      "regime": "MO.earnings",
+      "category": "self_employment",
+      "tier": "situational",
+      "title": "1% tax on net profits of self-employed residents and of non-residents' business activity in Kansas City or St. Louis",
+      "form": "Kansas City RD-110; St. Louis Form P-1 / M-1",
+      "authority": "https://www.stlouis-mo.gov/government/departments/collector-of-revenue/",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "Schedule C and partnership income is not taxed; needs apportionment for non-residents.",
       "verified": null
     }
   ]

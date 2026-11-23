@@ -7,216 +7,340 @@
     {
       "id": "KY.filing_status_requirements",
       "category": "filing_status_requirements",
-      "title": "Filing requirement and filing status",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "KY filing requirement (Chart A/B by family size) and filing statuses, including married filing separately on a combined return",
+      "form": "Form 740, filing status 1-4",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "partial",
+      "engineAnchor": "if (status === 'qualifying_surviving_spouse') return 'married_joint';",
+      "gap": "KY has four statuses (single, married filing separately on a combined return, married filing jointly, married filing separate returns); the engine uses federal statuses, never offers the usually cheaper combined-separate status, and has no Chart A/B filing requirement test by family size and modified gross income.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+        "finding": "2025 booklet describes statuses 2 (separate on combined return), 3 (joint) and 4 (separate returns) and Chart A/B filing thresholds by family size."
+      }
     },
     {
       "id": "KY.starting_point",
       "category": "starting_point",
-      "title": "Starting point and IRC conformity",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Federal AGI starting point; IRC conformity date December 31, 2024 for 2025",
+      "form": "Form 740, lines 5-9",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "KY starts from federal AGI; engine uses max(W-2 state wages + 1099 amounts, federal AGI, federal wages). KY depreciation must use IRC 168 as of December 31, 2001 and limited 179 rules; no adjustment is modeled. Post-conformity federal changes (OBBBA tips, overtime, car loan interest) are not deductible in KY; the engine starts above those federal deductions so they are correctly not subtracted.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+        "finding": "HB 775 moved IRC reference date to Dec 31, 2024; OBBBA tips, overtime and car loan interest not deductible; KY depreciation follows IRC 168 as of Dec 31, 2001."
+      }
     },
     {
       "id": "KY.additions_subtractions",
       "category": "additions_subtractions",
-      "title": "Additions and subtractions",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Schedule M additions and subtractions (other-state muni interest, US obligations, KY turnpike bonds, etc.)",
+      "form": "Schedule M",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "No Schedule M logic: other-state municipal bond interest must be added, US obligation interest, election worker pay and KY local lease interest subtracted; user types amounts into the generic panels.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+        "finding": "Comparison table: other-state muni bond interest taxable in KY; state income taxes nondeductible; election worker income exempt."
+      }
     },
     {
-      "id": "KY.retirement_income",
+      "id": "KY.retirement_income.social_security",
       "category": "retirement_income",
-      "title": "Retirement and Social Security income",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Social Security and railroad retirement benefits exempt",
+      "form": "Schedule M",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "not_modeled",
+      "gap": "KY exempts Social Security and US Railroad Retirement Board benefits; engine taxes the federally taxable portion.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+        "finding": "Social Security benefits and RRB benefits exempt in KY."
+      }
+    },
+    {
+      "id": "KY.retirement_income.pension_exclusion",
+      "category": "retirement_income",
+      "title": "Pension income exclusion up to $31,110 per taxpayer (Schedule P)",
+      "form": "Schedule P",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'ky-pension-excl'",
+      "gap": "The KY pension panel has no logic: the engine subtracts whatever is typed (no $31,110 per-taxpayer cap, no Schedule P pre-1998 government service rule).",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+        "finding": "Other pension and annuity income 100% excludable up to $31,110 per taxpayer; Schedule P may be required."
+      }
     },
     {
       "id": "KY.standard_deduction",
       "category": "standard_deduction",
-      "title": "Standard deduction",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "KY standard deduction",
+      "form": "Form 740, line 10",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "partial",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
       },
-      "verified": null
+      "engineAnchor": "standardDeduction: { single: 3160, married_joint: 6320, married_separate: 3160, head_of_household: 3160 },",
+      "gap": "2024: $3,160 matches for single, HOH and MFS, but MFJ gets $6,320; KY allows only one standard deduction on a joint return (two only on a combined-separate return, each limited to that spouse's income). 2025: should be $3,270 (engine $3,160 / $6,320). 2026: should be $3,360 (engine $3,160 / $6,320).",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+        "finding": "2025 standard deduction $3,270; joint return gets only one $3,270, combined-separate enters $3,270 in both columns. 2026 is $3,360 (DOR news release, Sept 4, 2025)."
+      }
     },
     {
       "id": "KY.itemized_deductions",
       "category": "itemized_deductions",
-      "title": "Itemized deductions",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "KY Schedule A itemized deductions",
+      "form": "Schedule A (740)",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "not_modeled",
+      "gap": "KY lets filers itemize on Schedule A (mortgage interest, charitable gifts, and the few other items KY still allows, with no state/local tax deduction) even if they take the federal standard deduction; spouses on a combined return must both itemize or both not. Engine never uses KY itemized deductions.",
       "verified": null
     },
     {
       "id": "KY.personal_exemptions",
       "category": "personal_exemptions",
-      "title": "Personal and dependent exemptions",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "Personal tax credits (65 or over, blind, KY National Guard)",
+      "form": "Form 740, Schedule ITC Section B",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "not_modeled",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "not_modeled",
+        "2025": "not_modeled",
+        "2026": "not_modeled"
       },
-      "verified": null
+      "gap": "KY has no personal exemptions; it allows personal tax credits only for filers 65 or over, blind or in the KY National Guard. None are modeled in any year.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+        "finding": "Schedule ITC Section B personal tax credits apply only if 65 or over, blind or in the Kentucky National Guard."
+      }
     },
     {
       "id": "KY.rates_brackets",
       "category": "rates_brackets",
-      "title": "Tax rates and brackets",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "KY flat income tax rate",
+      "form": "Form 740 (tax computation)",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "partial",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
       },
-      "verified": null
+      "engineAnchor": "notes: 'Kentucky imposes a flat 4.0% income tax rate.'",
+      "gap": "4.0% is right for 2024 and 2025. HB 1 (2025) cut the rate to 3.5% for tax years beginning on or after January 1, 2026; engine still applies 4.0% in 2026.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+        "finding": "2025 booklet: for 2025 the individual income tax rate is 4%. The 2026 3.5% rate was not read on an official page in this audit."
+      }
     },
     {
       "id": "KY.capital_gains",
       "category": "capital_gains",
-      "title": "Capital gains treatment",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "Capital gains taxed as ordinary income (KY turnpike bond and eminent domain gains exempt)",
+      "form": "Form 740; Schedule M",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Gains are taxed at the flat rate through AGI, but exempt gains on KY turnpike bonds and on property taken by eminent domain are not subtracted.",
       "verified": null
     },
     {
       "id": "KY.surtaxes_amt_recapture",
       "category": "surtaxes_amt_recapture",
-      "title": "Surtaxes, AMT and recapture",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "Lump-sum distribution tax (Form 4972-K) and recapture",
+      "form": "Form 4972-K",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "not_modeled",
+      "gap": "KY has no AMT or surtax, but Form 4972-K tax on qualifying lump-sum distributions and credit recapture are not modeled.",
       "verified": null
     },
     {
       "id": "KY.business_income",
       "category": "business_income",
-      "title": "Business and self-employment income",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "Business income, PTE credit, 2001 depreciation rules",
+      "form": "Form 740; Schedule M; Form 4562-K",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Business income enters only via federal AGI. No KY depreciation recomputation (IRC 168 as of 2001, limited 179), no credit for KY pass-through entity tax paid (41A720-PTE election).",
       "verified": null
     },
     {
       "id": "KY.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for tax paid to other states",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "Credit for tax paid to another state",
+      "form": "Form 740; Schedule ITC",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "partial",
+      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "gap": "Engine limits the credit to KY tax x (other-state wages / KY income). KY limits the credit to the KY tax on income taxed by the other state and requires the other state's return; local occupational taxes paid elsewhere are not creditable and are correctly excluded, but the limitation formula is simplified.",
       "verified": null
     },
     {
       "id": "KY.reciprocity",
       "category": "reciprocity",
-      "title": "Reciprocal agreements",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Reciprocity with IL, IN, MI, OH, VA, WV, WI",
+      "form": "Form 42A809 / 42A813",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "implemented",
+      "engineAnchor": "reciprocalWith: ['IL', 'IN', 'MI', 'OH', 'VA', 'WV', 'WI'],",
+      "verified": null,
+      "notes": "Engine list matches. Virginia reciprocity applies only to daily commuters, which the engine does not check."
     },
     {
       "id": "KY.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return and income sourcing",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "Nonresident Form 740-NP: tax on all income prorated by KY-source percentage",
+      "form": "Form 740-NP",
+      "authority": "https://revenue.ky.gov/Forms/740-NP%20Packet%20Instructions%20FINAL.pdf",
+      "status": "partial",
+      "engineAnchor": "const taxable = Math.max(0, adjStateWages - stdDed);",
+      "gap": "Engine taxes KY-source wages minus a full standard deduction. Form 740-NP computes tax on total income, then multiplies by KY AGI / federal AGI, and prorates the family size credit; not modeled.",
       "verified": null
     },
     {
       "id": "KY.part_year",
       "category": "part_year",
-      "title": "Part-year resident return",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "Part-year resident Form 740-NP",
+      "form": "Form 740-NP",
+      "authority": "https://revenue.ky.gov/Forms/740-NP%20Packet%20Instructions%20FINAL.pdf",
+      "status": "not_modeled",
+      "gap": "No move dates; part-year residents cannot be modeled.",
       "verified": null
     },
     {
       "id": "KY.eitc",
       "category": "eitc",
       "title": "State earned income credit",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
-      "verified": null
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Kentucky has no state earned income credit; the engine applies none (KY is not in STATE_EITC_MULTIPLIERS)."
     },
     {
       "id": "KY.child_dependent_credits",
       "category": "child_dependent_credits",
-      "title": "Child, dependent and dependent-care credits",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "KY child and dependent care credit (20% of federal credit)",
+      "form": "Form 740, line 24",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "not_modeled",
+      "gap": "KY nonrefundable credit equal to 20% of the federal Form 2441 credit is not computed (including the rule for filers who did not meet federal filing requirements).",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+        "finding": "Child and dependent care credit is 20% of the federal credit."
+      }
     },
     {
       "id": "KY.property_rent_credits",
       "category": "property_rent_credits",
       "title": "Property tax and renter credits",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
-      "verified": null
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Kentucky has no property tax or renter credit on Form 740; the homestead exemption is applied by the county PVA on the property tax bill."
     },
     {
       "id": "KY.education_529",
       "category": "education_529",
-      "title": "Education and 529 benefits",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "Education tuition tax credit (Form 8863-K); no 529 deduction",
+      "form": "Form 740, line 23; Form 8863-K",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "not_modeled",
+      "gap": "Education tuition tax credit (25% of the federal American Opportunity / Lifetime Learning credit for KY institutions, nonrefundable) not modeled. KY has no 529 deduction, but the generic state 529 panel would still let a user subtract one.",
       "verified": null
     },
     {
-      "id": "KY.other_credits",
+      "id": "KY.other_credits.family_size",
       "category": "other_credits",
-      "title": "Other credits",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "Family Size Tax Credit",
+      "form": "Form 740, lines 20-21; Schedule ITC Section C",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "partial",
+      "engineAnchor": "} else if (residentState === 'KY' && resAdjustedIncome > 0 && resAdjustedIncome <= 15060 + totalDependents * 5380) {",
+      "gap": "Engine gives a 100% credit when income is at or below $15,060 + $5,380 per dependent (2024 poverty level) and nothing above. Family size must count the spouse (a childless MFJ couple is family size 2, threshold $20,440 in 2024), is capped at 4, uses modified gross income (adds non-KY muni interest and lump sums), and the credit phases down in steps up to 133% of the threshold. 2025 thresholds are $15,650 / $21,150 / $26,650 / $32,150; engine keeps 2024 values for 2025 and 2026.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+        "finding": "2025 thresholds $15,650 (1), $21,150 (2), $26,650 (3), $32,150 (4+); credit up to 133% of threshold; family size includes spouse."
+      }
+    },
+    {
+      "id": "KY.other_credits.general",
+      "category": "other_credits",
+      "title": "Other Schedule ITC credits (broadband, ENDOW, inventory, etc.)",
+      "form": "Schedule ITC",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general'",
+      "gap": "No logic; user types credits into the generic state credit panel.",
       "verified": null
     },
     {
       "id": "KY.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Employee payroll contributions",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
-      "verified": null
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Kentucky has no state disability or paid leave payroll contribution."
     },
     {
       "id": "KY.local_income_taxes",
       "category": "local_income_taxes",
-      "title": "Local income and wage taxes",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "City and county occupational license taxes",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "passthrough",
+      "engineAnchor": "localRuleLabel = `${residentState} Local / Municipal Tax (W-2 Box 19)`;",
+      "gap": "Engine sets local tax equal to W-2 box 19 withholding; no city/county occupational rates (for example Louisville Metro, Lexington-Fayette), school district taxes or net profits returns. See coverage/local/KY.json.",
       "verified": null
     },
     {
       "id": "KY.withholding_payments",
       "category": "withholding_payments",
-      "title": "Withholding, payments and penalties",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "KY withholding, estimated payments, penalty and interest",
+      "form": "Form 740 payments section; Form 2210-K",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "partial",
+      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
+      "gap": "Only W-2 box 17 is credited. No 740-ES estimated payments, extension payments, 1099 or PTE withholding, Form 2210-K underpayment penalty or interest.",
       "verified": null
     },
     {
       "id": "KY.other_lines",
       "category": "other_lines",
-      "title": "Other return lines",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "Use tax, voluntary contributions, refund applied forward",
+      "form": "Form 740, use tax and contribution lines",
+      "authority": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "status": "not_modeled",
+      "gap": "No KY use tax on out-of-state purchases, no voluntary fund contributions, no refund credited to next year.",
       "verified": null
     },
     {
       "id": "KY.return_output",
       "category": "return_output",
-      "title": "Return output and filing path",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "title": "Form 740 output and filing path",
+      "form": "Form 740",
+      "authority": "https://revenue.ky.gov/Individual/Individual-Income-Tax/Pages/default.aspx",
+      "status": "not_modeled",
+      "gap": "The app prints a calculation summary worksheet only; it does not produce the official state form, a state e-file transmission or a filing-ready PDF. Kentucky has no state-run free filing portal; residents e-file through IRS Free File partners or commercial software, or file on paper.",
       "verified": null
     }
   ]

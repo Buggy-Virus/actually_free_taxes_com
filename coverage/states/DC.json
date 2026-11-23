@@ -7,217 +7,364 @@
     {
       "id": "DC.filing_status_requirements",
       "category": "filing_status_requirements",
-      "title": "Filing requirement and filing status",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Filing requirement (DC threshold from 2025) and filing status, including filing separately on the same return",
+      "form": "Form D-40, filing status; 2025 Filing Requirements Chart",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "partial",
+      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
+      "gap": "Engine maps the federal status. Missing: DC's own filing requirement from 2025 (gross income at or above the DC basic standard deduction, even with no federal filing requirement), the 'married/registered domestic partners filing separately on the same return' status (each spouse taxed on own income using the single schedule, often cheaper than joint), and the dependent-filer status.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "2025: must file D-40 if gross income equals or exceeds the DC basic standard deduction, even without a federal filing requirement."
+      }
     },
     {
       "id": "DC.starting_point",
       "category": "starting_point",
-      "title": "Starting point and IRC conformity",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Starting point is federal AGI; DC decoupled from most OBBBA changes (Nov 2025 law)",
+      "form": "Form D-40, Line 3; Schedule I",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Engine uses max(state wages + 1099, AGI, federal wages). Not applied: DC non-recognition of OBBBA items that affect AGI (R&E expensing, business interest limit, production-property depreciation, QSBS exclusion) and the 2025 addition for other-state municipal bond interest.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "DC does not recognize OBBBA higher standard deduction, tips/overtime/car-loan/senior deductions, R&E expensing, 163(j) changes, production-property depreciation, non-itemizer charity deduction, QSBS exclusion."
+      }
     },
     {
       "id": "DC.additions_subtractions",
       "category": "additions_subtractions",
-      "title": "Additions and subtractions",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
+      "title": "Schedule I additions and subtractions",
+      "form": "Schedule I, Calculations A and B",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_I_021226.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "No DC modification logic. Additions (other-state municipal interest from 2025, QSBS gain, franchise tax deducted) and subtractions (US obligation interest, DC refund, income taxed on Form D-30, Social Security, pension exclusion, health-care professional loan repayments, etc.) must be typed into generic panels.",
       "verified": null
     },
     {
-      "id": "DC.retirement_income",
+      "id": "DC.retirement_income.social_security",
       "category": "retirement_income",
-      "title": "Retirement and Social Security income",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
+      "title": "Social Security and railroad retirement excluded",
+      "form": "Schedule I, Calculation B",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "Taxable Social Security in AGI is taxed by the engine unless the user types it into a subtraction panel.",
+      "verified": null
+    },
+    {
+      "id": "DC.retirement_income.pension_exclusion",
+      "category": "retirement_income",
+      "title": "Exclusion of up to $3,000 of DC/federal government or military retirement pay (age 62+)",
+      "form": "Schedule I, Calculation B",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "No logic for the $3,000 per-person cap or the age-62 test. Private pensions and IRAs remain taxable, which the engine gets right by default.",
       "verified": null
     },
     {
       "id": "DC.standard_deduction",
       "category": "standard_deduction",
-      "title": "Standard deduction",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "DC basic standard deduction and additional amount for 65+/blind",
+      "form": "Form D-40, Line 18; Schedule S Calculation G-1",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "code: 'DC', name: 'District of Columbia', hasIncomeTax: true,",
+      "gap": "Engine: $14,600 single/MFS, $29,200 MFJ, $21,900 HOH for every year (the 2024 federal amounts, which DC used for 2024). 2025: DC set its own amounts, $15,000 single/MFS/dependent, $22,500 HOH, $30,000 MFJ and filing separately on the same return (not the OBBBA federal $15,750/$31,500/$23,625). 2026: DC amount not yet published, unverified. Every year is missing the additional standard deduction for 65+ or blind ($1,600 married, $2,000 single/HOH for 2025), and the rule that a federal itemizer cannot take the DC standard deduction.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "2025 DC basic standard deduction: $15,000 single/dependent/MFS, $22,500 HOH, $30,000 MFJ; additional $1,600 ($2,000 single/HOH) if born before Jan 2, 1961 or blind."
+      }
     },
     {
       "id": "DC.itemized_deductions",
       "category": "itemized_deductions",
-      "title": "Itemized deductions",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "DC itemized deductions (no income tax deduction, real estate tax uncapped, high-income reduction)",
+      "form": "Schedule S, Calculation F",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "partial",
+      "engineAnchor": "residentState === 'DC' || residentState === 'MD'",
+      "gap": "Engine itemized = medical + min(property tax, $10,000) + mortgage + charity. DC allows the full real estate tax with no SALT cap (2025 booklet), so the $10,000 cap is wrong. Missing: the reduction of itemized deductions for DC AGI over $200,000 ($100,000 MFS) under Calculation F, other federal Schedule A items (investment interest, casualty, gambling losses), and the requirement to itemize only when itemizing federally.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "DC does not allow state/local income tax but allows the entire real estate tax; the federal limitation does not apply (Calculation F)."
+      }
     },
     {
       "id": "DC.personal_exemptions",
       "category": "personal_exemptions",
       "title": "Personal and dependent exemptions",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "form": "Form D-40",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "not_applicable",
+      "byYear": { "2024": "not_applicable", "2025": "not_applicable", "2026": "not_applicable" },
+      "verified": null,
+      "notes": "DC has had no personal or dependent exemption since tax year 2018 (it follows the federal zero exemption). The engine correctly has no DC entry in STATE_PERSONAL_EXEMPTION or STATE_DEPENDENT_EXEMPTION."
     },
     {
       "id": "DC.rates_brackets",
       "category": "rates_brackets",
-      "title": "Tax rates and brackets",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "DC rate table (4% to 10.75%), one table for all filing statuses",
+      "form": "Form D-40, Line 20; Calculation I / Tax Rate Schedule",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "{ rate: 0.0925, min: 250000, max: 500000 },",
+      "gap": "Single, MFS and MFJ brackets match the official table ($10k/$40k/$60k/$250k/$500k/$1M at 4/6/6.5/8.5/9.25/9.75/10.75%). But makeBrackets multiplies every bracket by 1.4 for head of household, so HOH filers get thresholds of $14k/$56k/$84k/$350k/$700k/$1.4M; DC uses the same table for HOH. 2026: no rate change found, but the 2026 booklet is not published, so 2026 is unverified.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "Rate table for tax years from Jan 1, 2022: 4% to $10,000; 6% to $40,000; 6.5% to $60,000; 8.5% to $250,000; 9.25% to $500,000; 9.75% to $1M; 10.75% above. Single table, no status variants."
+      }
     },
     {
       "id": "DC.capital_gains",
       "category": "capital_gains",
-      "title": "Capital gains treatment",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Capital gains taxed as ordinary income; QSBS exclusion not recognized from 2025",
+      "form": "Schedule I, Calculation A Line 7",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Gains flow through AGI at the regular rates, which is right. The addback of gain excluded federally under IRC 1202 (QSBS), required from 2025, is not modeled, and the exclusion for gains on qualified DC high-technology company investments is not modeled.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "2025: capital gains on qualified small business stock are included in DC gross income; the IRC 1202 exclusion does not apply."
+      }
     },
     {
       "id": "DC.surtaxes_amt_recapture",
       "category": "surtaxes_amt_recapture",
       "title": "Surtaxes, AMT and recapture",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
+      "form": "Form D-40",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "DC has no individual AMT or separate surtax; the top 10.75% rate is part of the regular table. The unincorporated business franchise tax is covered in DC.business_income."
+    },
+    {
+      "id": "DC.business_income.ubt",
+      "category": "business_income",
+      "title": "Unincorporated business franchise tax (Form D-30) for businesses and rentals with gross income over $12,000",
+      "form": "Form D-30",
+      "authority": "https://otr.cfo.dc.gov/page/individual-income-tax-forms-0",
+      "status": "partial",
+      "engineAnchor": "const specificExemption = 5000;",
+      "gap": "Engine runs D-30 only for a nonresident with DC rental or 1099 income and no DC wages: (net - 30% salary allowance - $5,000) x 8.25%, minimum $250 when gross over $12,000. Missing: D-30 for DC residents with an unincorporated business or rental over $12,000 gross (and the matching D-40 subtraction of income taxed on D-30), the $1,000 minimum when gross receipts exceed $1 million, the salary allowance being limited to actual owner services (it does not apply automatically to passive rentals), and nonresidents with both DC wages and DC business income.",
       "verified": null
     },
     {
-      "id": "DC.business_income",
+      "id": "DC.business_income.schedule_c",
       "category": "business_income",
-      "title": "Business and self-employment income",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
+      "title": "Resident business income on the D-40",
+      "form": "Form D-40, Line 3",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Resident Schedule C/E/K-1 income reaches the D-40 through AGI. DC depreciation and 163(j) decoupling (OBBBA items DC did not adopt) and the D-30 income subtraction are not modeled.",
       "verified": null
     },
     {
       "id": "DC.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for tax paid to other states",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
+      "title": "Credit for income tax paid to another state",
+      "form": "Schedule U",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "partial",
+      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "gap": "Engine limits the credit to DC tax x (other-state wages / resident income) against its own estimate of the other state's tax. DC's limit uses income taxed elsewhere over DC adjusted gross income with the other state's actual tax, and the credit also covers local income taxes paid elsewhere (for example a Pennsylvania locality), which the engine ignores.",
       "verified": null
     },
     {
       "id": "DC.reciprocity",
       "category": "reciprocity",
-      "title": "Reciprocal agreements",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "DC residents' wages exempt in Maryland and Virginia; DC does not tax nonresident wages",
+      "form": "Form D-4A (nonresident certificate); Form D-40B",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "implemented",
+      "engineAnchor": "reciprocalWith: ['DC', 'PA', 'VA', 'WV'],",
+      "gap": null,
+      "verified": null,
+      "notes": "MD and VA rules list DC, so a DC resident with MD/VA wages pays only DC tax and an MD/VA resident with DC wages pays no DC tax. The broader rule that DC cannot tax any nonresident's wages is covered in DC.nonresident_sourcing."
     },
     {
       "id": "DC.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return and income sourcing",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Nonresidents: no DC income tax on wages (D-40B refund); only D-30 business/rental tax",
+      "form": "Form D-40B; Form D-30",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "partial",
+      "engineAnchor": "if (code === 'DC' && raw.w2Wages === 0 && (raw.rentalGross > 0 || raw.other1099 > 0)) {",
+      "gap": "Under the Home Rule Act DC cannot tax nonresidents' wages; any DC withholding is refunded on Form D-40B. The engine exempts only MD and VA residents (via reciprocity). A resident of any other state (for example PA or NY) with DC W-2 wages falls through to the standard nonresident pass and is charged D-40 tax on those wages at DC rates, and the OSTC in the home state is then computed against that phantom tax.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "2025 booklet: the D-40B Nonresident Request for Refund can now be filed electronically on MyTax.DC.gov."
+      }
     },
     {
       "id": "DC.part_year",
       "category": "part_year",
-      "title": "Part-year resident return",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Part-year resident (D-40 with Schedule S Calculation C proration)",
+      "form": "Form D-40; Schedule S Calculation C",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "not_modeled",
+      "gap": "No move dates; DC part-year residents report income for the resident period and prorate the standard deduction and credits by days of residence. Not modeled.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "Calculation C prorates the standard deduction for part-year residents by days in DC."
+      }
     },
     {
       "id": "DC.eitc",
       "category": "eitc",
-      "title": "State earned income credit",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "DC earned income tax credit (refundable; percentage of federal with children; own formula without children)",
+      "form": "Form D-40, Line 27; Schedule N",
+      "authority": "https://otr.cfo.dc.gov/page/dc-eitc",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "NY: 0.30, NJ: 0.40, DC: 0.70,",
+      "gap": "Engine: 70% of federal EITC every year. 70% is right for 2024 filers with children; 2025 is 100% of federal (engine understates by 30 points); 2026 assumed 100% (unverified). For workers without qualifying children DC uses its own schedule (max $649 for 2025, income limit $30,941), not a percentage of the federal credit. The credit is refundable, but the engine subtracts it inside max(0, ...), losing the refund. ITIN filers (allowed since 2023) are not handled.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "2025: DC EITC is 100% of the federal credit; investment income limit $11,950; childless maximum rose from $632 to $649. 2024 booklet Line 27d multiplied federal EIC by .70."
+      }
     },
     {
-      "id": "DC.child_dependent_credits",
+      "id": "DC.child_dependent_credits.child_care",
       "category": "child_dependent_credits",
-      "title": "Child, dependent and dependent-care credits",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Keep Child Care Affordable credit (Schedule ELC) and dependent care credit",
+      "form": "Schedule ELC; Form D-2441",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general'",
+      "gap": "Not computed. The refundable Keep Child Care Affordable credit (child age 3 or under, DC taxable income limits, up to $1,200 per child for 2025) and the nonrefundable DC child and dependent care credit (32% of the federal credit) must be typed into the generic credit panel, which the engine treats as nonrefundable.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "Schedule ELC: income thresholds changed and maximum credit increased to $1,200 per eligible child for 2025."
+      },
+      "notes": "The DC Child Tax Credit was repealed for 2025 before taking effect, so there is no DC child tax credit for 2024-2026."
     },
     {
       "id": "DC.property_rent_credits",
       "category": "property_rent_credits",
-      "title": "Property tax and renter credits",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Schedule H homeowner and renter property tax credit",
+      "form": "Schedule H",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'dc-schedule-h'",
+      "gap": "The 'dc-schedule-h' panel has no case in evalStatePanelAmt, so whatever the user types is used uncapped. Not computed: household income test (federal AGI under $66,000, or $90,000 if 70+, for 2025), the property-tax-over-income-percentage formula, rent-equivalent (20% of rent) and the $1,425 maximum (2025; $1,375 for 2024). The credit is refundable but the engine treats it as nonrefundable.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "2025 Schedule H: maximum credit increased from $1,375 to $1,425; AGI limits $66,000 under 70 and $90,000 for 70+."
+      }
     },
     {
       "id": "DC.education_529",
       "category": "education_529",
-      "title": "Education and 529 benefits",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "DC College Savings Plan contribution deduction ($4,000; $8,000 if both spouses are owners)",
+      "form": "Schedule I, Calculation B",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_Schedule_I_021226.pdf",
+      "status": "implemented",
+      "engineAnchor": "case 'dc-529-deduction': return Math.min(isMfj ? 8000 : 4000, amt);",
+      "gap": null,
+      "verified": null,
+      "notes": "Cap applied as in the engine; the MFJ $8,000 cap strictly requires each spouse to be an account owner, which the engine assumes. Rollover and nonqualified-withdrawal recapture not modeled."
     },
     {
       "id": "DC.other_credits",
       "category": "other_credits",
-      "title": "Other credits",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
+      "title": "Low income credit, other DC credits (Schedule U)",
+      "form": "Form D-40 Line 22; Schedule U",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general'",
+      "gap": "No logic for the DC low income credit (available only if the DC EITC is not claimed), the credit for the elderly/permanently disabled adopting a child, the qualified high-technology company credits, or other Schedule U credits. The user types the final amount into the generic credit panel.",
       "verified": null
     },
     {
       "id": "DC.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Employee payroll contributions",
+      "form": "None",
       "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "DC Paid Family Leave is funded only by an employer payroll tax; employees pay no DC disability, family leave or unemployment contribution."
     },
     {
       "id": "DC.local_income_taxes",
       "category": "local_income_taxes",
       "title": "Local income and wage taxes",
+      "form": "None",
       "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "The District is a single jurisdiction with no county or municipal income tax beneath it; the D-40 tax is the only income tax. Nothing in coverage/local for DC."
     },
     {
       "id": "DC.withholding_payments",
       "category": "withholding_payments",
-      "title": "Withholding, payments and penalties",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
+      "title": "Withholding, estimated payments, extension payments, penalties",
+      "form": "Form D-40 Lines 30-33; Form D-2210",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "partial",
+      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
+      "gap": "W-2 Box 17 DC withholding is credited. Not modeled: 1099 withholding, D-40ES estimated payments, FR-127 extension payments, D-2210 underpayment interest, and late filing/payment penalties.",
       "verified": null
     },
     {
-      "id": "DC.other_lines",
+      "id": "DC.other_lines.health_mandate",
       "category": "other_lines",
-      "title": "Other return lines",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
+      "title": "Individual health insurance shared responsibility payment (Schedule HSR)",
+      "form": "Schedule HSR; Form D-40 Line 24",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "not_modeled",
+      "gap": "DC residents without minimum essential coverage owe a shared responsibility payment (greater of a flat amount or a percentage of income above the filing threshold, capped at the DC average bronze premium). Not modeled; the app has no coverage-months input.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "2025 Schedule HSR: percentage-of-income worksheet B-1 updated for the new filing thresholds; bronze premium worksheet C-1 updated."
+      }
+    },
+    {
+      "id": "DC.other_lines.misc",
+      "category": "other_lines",
+      "title": "Contributions, refund applied to next year, use tax",
+      "form": "Form D-40 Lines 36-40",
+      "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "status": "not_modeled",
+      "gap": "Voluntary contributions, applying an overpayment to next year's estimated tax, and DC use tax are not modeled.",
       "verified": null
     },
     {
       "id": "DC.return_output",
       "category": "return_output",
       "title": "Return output and filing path",
-      "authority": "https://otr.cfo.dc.gov",
-      "status": "unreviewed",
-      "verified": null
+      "form": "Form D-40",
+      "authority": "https://mytax.dc.gov",
+      "status": "not_modeled",
+      "gap": "The app prints a summary worksheet, not a filled D-40, D-40B or D-30, and has no real e-file.",
+      "verified": null,
+      "notes": "MyTax.DC.gov offers free direct e-filing of the D-40 and, from tax year 2025, the D-40B nonresident refund request; commercial e-file and paper also accepted."
     }
   ]
 }

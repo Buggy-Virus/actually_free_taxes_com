@@ -1,16 +1,20 @@
 {
   "jurisdiction": "KS",
-  "name": "KS local taxes",
+  "name": "Kansas local taxes",
   "entries": [
     {
-      "id": "KS.intangibles.unreviewed",
-      "category": "unreviewed",
-      "title": "Kansas local intangibles tax",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "id": "KS.intangibles.tax",
       "regime": "KS.intangibles",
-      "tier": "core",
-      "verified": null
+      "category": "rates",
+      "tier": "situational",
+      "title": "Local intangibles tax on interest and dividend income of residents of the few cities, counties or townships that still levy it, with a senior/disability exemption",
+      "form": "Kansas Form 200, Local Intangibles Tax Return (filed with the county clerk; county treasurer bills)",
+      "authority": "https://www.ksrevenue.gov/pdf/20025.pdf",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "Not computed and not mentioned to the user. Needs the levying jurisdiction (city if inside city limits, otherwise township, plus county), its rate, the intangibles base (interest from deposits, notes, bonds and secured transactions; dividends, with exemptions for certain Kansas institutions), and the Part II senior/disability exemption. The return goes to the county, not to KDOR, so the app could at least flag the filing requirement.",
+      "verified": { "date": "2026-11-22", "source": "https://www.ksrevenue.gov/pdf/20025.pdf", "finding": "Form 200 (Rev. 7-24) for tax year 2024 still exists; asks city or township and county of residence on January 1, 2025; county clerk computes the tax and treasurer bills; no rates stated." },
+      "notes": "Statutory authority K.S.A. 12-1,101 et seq. The number of jurisdictions still levying could not be confirmed from an official list; it is believed to be small."
     }
   ]
 }

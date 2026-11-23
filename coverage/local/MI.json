@@ -1,15 +1,46 @@
 {
   "jurisdiction": "MI",
-  "name": "MI local taxes",
+  "name": "Michigan local taxes",
   "entries": [
     {
-      "id": "MI.city.unreviewed",
-      "category": "unreviewed",
-      "title": "Michigan city income taxes",
-      "authority": "https://www.michigan.gov/taxes",
-      "status": "unreviewed",
+      "id": "MI.city.rates",
       "regime": "MI.city",
+      "category": "rates",
       "tier": "core",
+      "title": "City income tax under the Uniform City Income Tax Ordinance: 24 cities, residents 1.0% and non-residents 0.5% except Detroit (2.4% / 1.2%), Grand Rapids (1.5% / 0.75%), Highland Park (2.0% / 1.0%) and Saginaw (1.5% / 0.75%)",
+      "form": "City return of each city (Detroit D-1040 filed through Michigan Treasury with the MI-1040; other cities' own forms)",
+      "authority": "https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/",
+      "status": "passthrough",
+      "engineAnchor": "['PA', 'OH', 'IN', 'KY', 'MI', 'MO', 'DE', 'AL', 'OR'].includes(residentState)",
+      "testAnchor": null,
+      "gap": "Liability equals Box 19 for Michigan residents; non-residents of Michigan working in a city get $0. A correct computation needs the residence city and work cities, the 24-row rate table, resident tax on all income (wages, interest, dividends, business, rental, capital gains; pensions and Social Security exempt), non-resident tax on city-source wages and business income only, the per-person exemption ($600 in most cities, higher in some), and a Michigan return per city.",
+      "verified": { "date": "2026-11-22", "source": "https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/", "finding": "Lists 24 cities; 1.00%/0.50% for most, Detroit 2.40%/1.2%, Grand Rapids 1.50%/0.75%, Highland Park 2.00%/1.00%. It shows Saginaw at 1.00%/0.50%, while other sources show 1.5%/0.75%; the city ordinance needs checking." },
+      "notes": "michigan.gov 'What cities impose an income tax' (24 cities) returned HTTP 403. Detroit is administered by Michigan Treasury; the other 23 cities administer their own taxes."
+    },
+    {
+      "id": "MI.city.credits",
+      "regime": "MI.city",
+      "category": "credits",
+      "tier": "core",
+      "title": "Resident credit for tax paid to another Michigan city (limited to half the home-city resident rate) and to out-of-state localities",
+      "form": "City resident return, credit for income tax paid to another city",
+      "authority": "https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "No credit logic. A resident of one taxing city who works in another pays both; the home city credits the work-city tax up to the non-resident rate of the home city.",
+      "verified": null
+    },
+    {
+      "id": "MI.city.filing_and_refunds",
+      "regime": "MI.city",
+      "category": "filing",
+      "tier": "situational",
+      "title": "Filing requirement, days-worked-outside allocation for non-residents, part-year residents",
+      "form": "City return Schedule NR / part-year schedule",
+      "authority": "https://www.michigan.gov/taxes/citytax",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "No city return output. Non-residents allocate wages by days worked in the city and often get refunds; part-year residents split income between resident and non-resident periods.",
       "verified": null
     }
   ]

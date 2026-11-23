@@ -1,173 +1,256 @@
 {
-  "description": "Every local income, wage or payroll regime an individual can owe or see withheld. kind: income_tax (measured by income, wages or net profits) or payroll_fee (flat per-head amounts). Seeded from earlier project notes; not yet confirmed state by state against official sources.",
+  "description": "Every local income, wage or payroll regime an individual can owe or see withheld. kind: income_tax (measured by income, wages or net profits) or payroll_fee (flat per-head or per-pay-period amounts). Audited state by state on 2026-11-22 for tax years 2024-2026; see 'excluded' for local taxes considered and left out.",
   "regimes": [
     {
       "id": "NY.nyc_resident",
       "state": "NY",
-      "name": "New York City resident income tax",
+      "name": "New York City resident personal income tax",
       "kind": "income_tax",
-      "authority": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm"
+      "authority": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm",
+      "jurisdictionCount": 1,
+      "notes": "Four brackets 3.078%-3.876% on NYC taxable income, plus household credit, school tax credits, NYC EIC and child care credit. No tax on non-resident commuters (repealed 1999)."
     },
     {
       "id": "NY.yonkers_resident",
       "state": "NY",
       "name": "Yonkers resident income tax surcharge",
       "kind": "income_tax",
-      "authority": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm"
+      "authority": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm",
+      "jurisdictionCount": 1,
+      "notes": "16.75% of net New York State tax."
     },
     {
       "id": "NY.yonkers_nonresident",
       "state": "NY",
       "name": "Yonkers nonresident earnings tax",
       "kind": "income_tax",
-      "authority": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm"
+      "authority": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm",
+      "jurisdictionCount": 1,
+      "notes": "0.5% of Yonkers-source wages and self-employment earnings after an exclusion; Form Y-203."
     },
     {
       "id": "NY.mctmt",
       "state": "NY",
-      "name": "Metropolitan Commuter Transportation Mobility Tax (self-employed)",
+      "name": "Metropolitan Commuter Transportation Mobility Tax on self-employment earnings",
       "kind": "income_tax",
-      "authority": "https://www.tax.ny.gov/bus/mctmt/"
+      "authority": "https://www.tax.ny.gov/bus/mctmt/",
+      "jurisdictionCount": 12,
+      "notes": "Twelve counties in two zones (Zone 1 NYC 0.60%, Zone 2 0.34%) when MCTD self-employment earnings exceed $50,000. The employer MCTMT on payroll is employer-only and out of scope."
+    },
+    {
+      "id": "NY.nyc_ubt",
+      "state": "NY",
+      "name": "New York City Unincorporated Business Tax",
+      "kind": "income_tax",
+      "authority": "https://www.nyc.gov/site/finance/taxes/business-unincorporated-business-tax.page",
+      "jurisdictionCount": 1,
+      "notes": "Added in this audit. 4% on business income of sole proprietors and partnerships carrying on business in NYC (residents and non-residents), filed with NYC Department of Finance on NYC-202; partial credit against NYC personal tax on IT-219."
     },
     {
       "id": "MD.county",
       "state": "MD",
-      "name": "Maryland county and Baltimore City income tax",
+      "name": "Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax)",
       "kind": "income_tax",
-      "authority": "https://www.marylandtaxes.gov"
+      "authority": "https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf",
+      "jurisdictionCount": 24,
+      "notes": "23 counties plus Baltimore City; 2.25% to 3.30% (cap raised to 3.30%), Anne Arundel and Frederick graduated. Non-residents pay the 2.25% special nonresident tax instead."
     },
     {
       "id": "PA.act32_eit",
       "state": "PA",
-      "name": "Pennsylvania Act 32 local earned income tax",
+      "name": "Pennsylvania Act 32 local earned income tax (municipal plus school district)",
       "kind": "income_tax",
-      "authority": "https://dced.pa.gov/local-government/local-income-tax-information/"
+      "authority": "https://dced.pa.gov/local-government/local-income-tax-information/",
+      "jurisdictionCount": 2560,
+      "notes": "Every municipality outside Philadelphia has a PSD code; most combine a municipal and school district EIT (about 500 school districts). Resident rate vs work-location non-resident rate, higher of the two withheld. Pittsburgh's 0.55% payroll expense tax is employer-only and out of scope. Act 511 per capita and occupation taxes (flat, billed, not withheld) are noted under PA.lst."
     },
     {
       "id": "PA.philadelphia_wage",
       "state": "PA",
-      "name": "Philadelphia wage, earnings and net profits taxes",
+      "name": "Philadelphia Wage, Earnings and Net Profits taxes",
       "kind": "income_tax",
-      "authority": "https://www.phila.gov/departments/department-of-revenue/"
+      "authority": "https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/",
+      "jurisdictionCount": 1,
+      "notes": "Resident 3.75% / non-resident 3.44% from 2024-07-01; 3.74% / 3.43% from 2025-07-01; 3.735% / 3.425% from 2026-07-01. BIRT (business privilege tax on gross receipts and net income) is filed by sole proprietors too and credited against NPT."
     },
     {
       "id": "PA.philadelphia_sit",
       "state": "PA",
-      "name": "Philadelphia School Income Tax",
+      "name": "Philadelphia School Income Tax on residents' unearned income",
       "kind": "income_tax",
-      "authority": "https://www.phila.gov/departments/department-of-revenue/"
+      "authority": "https://www.phila.gov/services/payments-assistance-taxes/income-taxes/school-income-tax/",
+      "jurisdictionCount": 1,
+      "notes": "Same rate as the resident Wage Tax, on interest, dividends, net rents and gains."
     },
     {
       "id": "PA.lst",
       "state": "PA",
       "name": "Pennsylvania Local Services Tax",
       "kind": "payroll_fee",
-      "authority": "https://dced.pa.gov/local-government/local-income-tax-information/"
+      "authority": "https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/",
+      "jurisdictionCount": 2560,
+      "notes": "Up to $52 a year by work-location municipality, $12,000 low-income exemption where over $10. Not every municipality levies it."
     },
     {
       "id": "OH.municipal",
       "state": "OH",
-      "name": "Ohio municipal income tax (RITA, CCA and self-administered cities)",
+      "name": "Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs)",
       "kind": "income_tax",
-      "authority": "https://tax.ohio.gov"
+      "authority": "https://thefinder.tax.ohio.gov/StreamlineSalesTaxWeb/Download/MuniRateTableInstructions.aspx",
+      "jurisdictionCount": 600,
+      "notes": "Roughly 600 municipalities plus JEDDs, 0.5% to 3.0%, each with its own resident credit factor and limit."
     },
     {
       "id": "OH.school_district",
       "state": "OH",
       "name": "Ohio school district income tax",
       "kind": "income_tax",
-      "authority": "https://tax.ohio.gov"
+      "authority": "https://www.lsc.ohio.gov/assets/organizations/legislative-service-commission/files/school-district-income-taxes-december-2025.pdf",
+      "jurisdictionCount": 210,
+      "notes": "210 districts, 0.25% to 2.0%; traditional (about 70%) or earned-income (about 30%) base; Form SD 100."
     },
     {
       "id": "IN.county",
       "state": "IN",
       "name": "Indiana county local income tax",
       "kind": "income_tax",
-      "authority": "https://www.in.gov/dor/"
+      "authority": "https://www.in.gov/dor/files/dn01.pdf",
+      "jurisdictionCount": 92,
+      "notes": "All 92 counties, 0.5% to 3.0% (about 53 distinct rates in the October 2026 notice); county fixed on January 1. HEA 1427 (2025) adds municipal LIT from 2028, outside the supported years."
     },
     {
       "id": "KY.occupational",
       "state": "KY",
-      "name": "Kentucky city and county occupational license taxes",
+      "name": "Kentucky city, county and school board occupational license taxes",
       "kind": "income_tax",
-      "authority": "https://revenue.ky.gov"
+      "authority": "https://web.sos.ky.gov/occupationaltax/",
+      "jurisdictionCount": 260,
+      "notes": "About 170 cities and 87 counties tax gross wages by work location, plus some school boards; net profits taxes in about 89 cities and 70 counties. Gross receipts license taxes are business taxes and out of scope."
     },
     {
       "id": "MI.city",
       "state": "MI",
       "name": "Michigan city income taxes",
       "kind": "income_tax",
-      "authority": "https://www.michigan.gov/taxes"
+      "authority": "https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/",
+      "jurisdictionCount": 24,
+      "notes": "24 cities; most 1.0% resident / 0.5% non-resident; Detroit 2.4% / 1.2%; Grand Rapids, Saginaw 1.5% / 0.75%; Highland Park 2.0% / 1.0%."
     },
     {
       "id": "MO.earnings",
       "state": "MO",
-      "name": "Kansas City and St. Louis earnings taxes",
+      "name": "Kansas City and St. Louis earnings and profits taxes",
       "kind": "income_tax",
-      "authority": "https://dor.mo.gov"
+      "authority": "https://www.stlouis-mo.gov/government/departments/collector-of-revenue/",
+      "jurisdictionCount": 2,
+      "notes": "1% on residents and on non-residents working in the city; both renewed by voters on 2026-04-07. St. Louis 0.5% payroll expense tax is employer-only and out of scope."
     },
     {
       "id": "DE.wilmington",
       "state": "DE",
-      "name": "Wilmington city wage and net profits tax",
+      "name": "Wilmington earned income and net profits tax",
       "kind": "income_tax",
-      "authority": "https://revenue.delaware.gov"
+      "authority": "https://www.wilmingtonde.gov/government/city-departments/finance/earned-income-tax",
+      "jurisdictionCount": 1,
+      "notes": "1.25% on residents and on non-residents working in the city. Wilmington's employer head tax is employer-only."
     },
     {
       "id": "AL.occupational",
       "state": "AL",
-      "name": "Alabama municipal and county occupational taxes",
+      "name": "Alabama municipal and county occupational license taxes",
       "kind": "income_tax",
-      "authority": "https://www.revenue.alabama.gov"
+      "authority": "https://www.birminghamal.gov/",
+      "jurisdictionCount": 27,
+      "notes": "About 25 municipalities (Alabama League of Municipalities survey) plus Macon and Lowndes counties, 0.5% to 2% of gross wages by work location."
     },
     {
       "id": "IA.surtaxes",
       "state": "IA",
-      "name": "Iowa school district and emergency medical services income surtaxes",
+      "name": "Iowa school district income surtax and emergency medical services surtax",
       "kind": "income_tax",
-      "authority": "https://revenue.iowa.gov"
+      "authority": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency",
+      "jurisdictionCount": 330,
+      "notes": "Percent of Iowa tax by December 31 school district (about 330 districts, most levying); EMS surtax in six counties (2025). Rate table Form 41-027."
     },
     {
       "id": "KS.intangibles",
       "state": "KS",
       "name": "Kansas local intangibles tax",
       "kind": "income_tax",
-      "authority": "https://www.ksrevenue.gov"
+      "authority": "https://www.ksrevenue.gov/pdf/20025.pdf",
+      "jurisdictionCount": 5,
+      "notes": "Form 200 still published (Rev. 7-24). Levied by a small, unconfirmed number of cities, counties or townships; count is an estimate."
     },
     {
       "id": "OR.metro_shs",
       "state": "OR",
-      "name": "Portland Metro Supportive Housing Services personal income tax",
+      "name": "Metro Supportive Housing Services personal income tax",
       "kind": "income_tax",
-      "authority": "https://www.portland.gov/revenue"
+      "authority": "https://www.portland.gov/revenue/personal-tax",
+      "jurisdictionCount": 1,
+      "notes": "1% over $125,000 / $200,000 (2024-2025), $128,000 / $205,000 (2026); residents and Metro-source non-residents."
     },
     {
       "id": "OR.multnomah_pfa",
       "state": "OR",
       "name": "Multnomah County Preschool for All personal income tax",
       "kind": "income_tax",
-      "authority": "https://www.portland.gov/revenue"
+      "authority": "https://www.portland.gov/revenue/personal-tax",
+      "jurisdictionCount": 1,
+      "notes": "1.5% over $125,000 / $200,000 plus 1.5% over $250,000 / $400,000."
     },
     {
       "id": "OR.transit",
       "state": "OR",
-      "name": "Oregon transit taxes (statewide transit tax, TriMet and Lane Transit self-employment taxes)",
+      "name": "TriMet and Lane Transit District self-employment taxes",
       "kind": "income_tax",
-      "authority": "https://www.oregon.gov/dor"
+      "authority": "https://trimet.org/taxinfo/",
+      "jurisdictionCount": 2,
+      "notes": "TriMet 0.8237%, LTD about 0.8%, on net self-employment earnings in the district. The payroll versions are employer-only; the 0.1% statewide transit tax on employees is a state tax handled in states/OR.json."
+    },
+    {
+      "id": "OR.portland_business",
+      "state": "OR",
+      "name": "Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners",
+      "kind": "income_tax",
+      "authority": "https://www.portland.gov/revenue/business-tax",
+      "jurisdictionCount": 2,
+      "notes": "Added in this audit. Net-income taxes (Portland 2.6%, Multnomah 2.0%) that individuals with Schedule C, E or partnership income in the city/county owe above a $50,000 gross receipts threshold."
+    },
+    {
+      "id": "OR.portland_arts_tax",
+      "state": "OR",
+      "name": "Portland Arts Education and Access Income Tax",
+      "kind": "payroll_fee",
+      "authority": "https://www.portland.gov/revenue/personal-tax",
+      "jurisdictionCount": 1,
+      "notes": "Added in this audit. Flat $35 per adult Portland resident with $1,000+ income and household income above the poverty level; filed by the individual."
     },
     {
       "id": "CO.opt",
       "state": "CO",
       "name": "Colorado municipal occupational privilege taxes",
       "kind": "payroll_fee",
-      "authority": "https://tax.colorado.gov"
+      "authority": "https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Treasury/Business-Tax-Information/Business-Tax-FAQ",
+      "jurisdictionCount": 5,
+      "notes": "Denver, Aurora, Glendale, Greenwood Village, Sheridan. Employer halves are employer-only."
     },
     {
       "id": "WV.city_service_fee",
       "state": "WV",
       "name": "West Virginia municipal city service fees",
       "kind": "payroll_fee",
-      "authority": "https://tax.wv.gov"
+      "authority": "https://www.charlestonwv.gov/government/city-departments/city-collectors-office",
+      "jurisdictionCount": 10,
+      "notes": "Flat weekly fees by work location in about ten cities; count is an estimate."
     }
+  ],
+  "excluded": [
+    { "state": "NJ", "reason": "Newark and Jersey City 1% payroll taxes are employer-only. No New Jersey locality taxes individuals' income." },
+    { "state": "CA", "reason": "San Francisco and Los Angeles business taxes are gross-receipts or payroll taxes on businesses; no city taxes individuals' income. SDI is state-level." },
+    { "state": "WA", "reason": "Seattle JumpStart payroll expense tax and Seattle social housing payroll tax are employer-only; proposed Seattle capital gains taxes were not enacted. Washington's new state income tax on high earners (SB 6346, signed 2026-03-30) is state-level, not local." },
+    { "state": "IL", "reason": "Chicago employee head tax was repealed in 2014; any employer head tax is employer-only. No Illinois locality taxes individual income." },
+    { "state": "AR", "reason": "Arkansas cities and counties may not levy income taxes." },
+    { "state": "ALL_OTHERS", "reason": "No local income, wage or per-head payroll tax on individuals found in the remaining states and DC for 2024-2026. Local sales, property and gross-receipts business license taxes are out of scope." }
   ]
 }

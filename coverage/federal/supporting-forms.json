@@ -1,0 +1,2240 @@
+{
+  "jurisdiction": "FED",
+  "scope": "supporting_forms",
+  "entries": [
+    {
+      "id": "FED.schA.medical_floor",
+      "category": "schA",
+      "title": "Medical and dental expenses deductible above 7.5% of AGI (line 1-4)",
+      "form": "schA",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
+      "status": "implemented",
+      "engineAnchor": "const medicalThreshold = 0.075 * agi;",
+      "testAnchor": "Medical deductible after 7.5% floor",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040sca",
+        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
+      },
+      "notes": "Floor arithmetic is right for all three years. What counts as a medical expense (insurance reimbursements, LTC premium caps by age) is left to the user."
+    },
+    {
+      "id": "FED.schA.salt_cap",
+      "category": "schA",
+      "title": "SALT limitation: $10,000 (2024); $40,000/$40,400 with 30% MAGI phase-down to a $10,000 floor (2025/2026); half for MFS",
+      "form": "schA",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
+      "status": "implemented",
+      "engineAnchor": "const saltCap = Math.round(Math.max(Math.min(saltFloor, saltBaseCap), saltBaseCap - saltPhaseDown) * 100) / 100;",
+      "testAnchor": "2025 SALT cap is $40,000",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040sca",
+        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
+      },
+      "notes": "Cap, MFS halves, phase-down start and floor match for 2024, 2025 and 2026 (2026: $40,400 cap, $505,000 start). MAGI = AGI + Form 2555 exclusion; Forms 4563 / Puerto Rico exclusions not added."
+    },
+    {
+      "id": "FED.schA.salt_taxes_paid",
+      "category": "schA",
+      "title": "State and local income (or sales) taxes, real estate and personal property taxes paid (lines 5a-5c)",
+      "form": "schA",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
+      "status": "partial",
+      "engineAnchor": "const totalSaltPaid = realEstateTax + totalStateTaxWithheld + totalLocalTaxWithheld;",
+      "gap": "Taxes paid = real estate tax input + W-2 boxes 17 and 19 only. Missing: state estimated payments and prior-year balance paid in the year, state withholding on 1099s/W-2G, W-2 box 14 SDI/state taxes, the general sales tax election (line 5a alternative, Sales Tax Deduction Calculator), personal property tax (line 5c), and the rule that a prior-year state refund received may be taxable.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040sca",
+        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
+      }
+    },
+    {
+      "id": "FED.schA.mortgage_interest",
+      "category": "schA",
+      "title": "Home mortgage interest and points (lines 8a-8e), $750,000/$1,000,000 acquisition debt limits",
+      "form": "schA",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
+      "status": "passthrough",
+      "engineAnchor": "const mortgageInterest = Number(state.itemizedDeductions?.mortgageInterest) || 0;",
+      "gap": "Any amount typed is deducted in full. No acquisition-debt limit ($750,000/$375,000 MFS for post-12/15/2017 debt, $1,000,000/$500,000 grandfathered) or Pub. 936 worksheet, no use-of-proceeds test for home equity debt, no points (1098 box 6) or seller-paid points, no second-home rule. Mortgage insurance premiums, deductible again as interest from 2026 under OBBBA, have no input.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040sca",
+        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
+      }
+    },
+    {
+      "id": "FED.schA.charity_limits",
+      "category": "schA",
+      "title": "Gifts to charity (lines 11-14): 60%/50%/30%/20% AGI limits, carryover, 2026 0.5%-of-AGI floor",
+      "form": "schA",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
+      "status": "passthrough",
+      "byYear": {
+        "2024": "passthrough",
+        "2025": "passthrough",
+        "2026": "partial"
+      },
+      "engineAnchor": "const charityAllowed = Math.round(Math.max(0, charity - rules.itemizedCharityAgiFloor * agi) * 100) / 100;",
+      "testAnchor": "2026 charity: 10,000 − 0.5% × 200,000",
+      "gap": "One charity amount deducted in full: no 60% (cash to public charities), 50%, 30% (capital gain property, private foundations) or 20% AGI limits, no 5-year carryover in or out, no cash vs noncash split (Form 8283 over $500, appraisal over $5,000), no substantiation. 2026: the 0.5%-of-AGI floor is applied; the 35%-benefit cap on deductions for 37% bracket filers is covered only through the 2/37 limitation entry. Form 6251 uses the pre-floor amount.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040sca",
+        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
+      }
+    },
+    {
+      "id": "FED.schA.casualty_floor",
+      "category": "schA",
+      "title": "Casualty and theft losses (line 15): federally declared disaster, $100 per loss, 10% of AGI floor",
+      "form": "schA",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
+      "status": "passthrough",
+      "engineAnchor": "const casualtyLoss = Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);",
+      "gap": "casualtyLoss is added to itemized deductions as typed. Form 4684 is not computed: no $100 per-casualty reduction, no 10%-of-AGI floor, no check that the loss is from a federally declared disaster, no insurance reimbursement offset, and no qualified-disaster-loss path ($500 floor, no 10% floor, can be added to the standard deduction).",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040sca",
+        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
+      }
+    },
+    {
+      "id": "FED.schA.gambling_losses",
+      "category": "schA",
+      "title": "Gambling losses (line 16) limited to gambling winnings; 90% of losses from 2026 (OBBBA)",
+      "form": "schA",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineAnchor": "const allowableGamblingLosses = Math.min(gamblingWinningsTotal, gamblingLossesRaw);",
+      "gap": "Losses are capped at winnings from W-2G sources only; winnings not on a W-2G (Schedule 1 line 8b) do not raise the cap. 2026: OBBBA limits the deduction to 90% of losses (and 90% of losses cannot exceed winnings); the engine still allows 100%.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040sca",
+        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
+      }
+    },
+    {
+      "id": "FED.schA.limitation_2026",
+      "category": "schA",
+      "title": "IRC §68 2/37 reduction of itemized deductions for the 37% bracket (2026+)",
+      "form": "schA",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
+      "status": "partial",
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "partial"
+      },
+      "engineAnchor": "itemizedLimitationReduction = Math.round((2 / 37) * Math.min(totalItemizedBeforeLimit, incomeAboveTop) * 100) / 100;",
+      "testAnchor": "2/37 × min($40,000, $359,400)",
+      "gap": "Measures income above the 37% bracket as AGI − Schedule 1-A deductions − 37% threshold. Taxable income for §68 is also after the QBI deduction (Line 13a), which is not subtracted, so filers with QBI get too large a reduction. The SALT amount is not treated separately and the computation is not mirrored in Form 6251.",
+      "verified": null,
+      "notes": "Not in law for 2024 or 2025."
+    },
+    {
+      "id": "FED.schA.itemize_election",
+      "category": "schA",
+      "title": "Choice between itemized and standard deduction; MFS spouses must both itemize if one does",
+      "form": "schA",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
+      "status": "partial",
+      "engineAnchor": "if (totalItemized > standardDeductionBase + nonItemizerCharityPotential) {",
+      "gap": "Auto mode picks the larger deduction correctly, but there is no input for \"spouse itemizes on a separate return\" (MFS standard deduction must then be $0), no dual-status alien rule, and the choice ignores the effect on AMT and on state returns that require matching the federal election.",
+      "verified": null
+    },
+    {
+      "id": "FED.schB.interest_dividends",
+      "category": "schB",
+      "title": "Schedule B Parts I and II: interest and ordinary dividends lists, adjustments, $1,500 filing trigger",
+      "form": "schB",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-b-form-1040",
+      "status": "partial",
+      "engineAnchor": "const accrued = Math.max(0, Number(s.accruedInterestPaid) || 0);",
+      "gap": "Interest (plain field + 1099-INT net of accrued interest) and 1099-DIV amounts are totalled, but Schedule B is never produced or itemised by payer; no nominee, OID, amortizable bond premium, or market discount adjustments; no Series EE/I bond education exclusion (Form 8815, line 3); no seller-financed mortgage interest line.",
+      "verified": null
+    },
+    {
+      "id": "FED.schB.foreign_accounts",
+      "category": "schB",
+      "title": "Schedule B Part III: foreign financial account and foreign trust questions (FBAR trigger)",
+      "form": "schB",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-b-form-1040",
+      "status": "not_modeled",
+      "gap": "No questions about foreign accounts over $10,000 or foreign trusts; Part III answers are required whenever Schedule B is filed and drive FinCEN 114 and Form 3520 obligations.",
+      "verified": null
+    },
+    {
+      "id": "FED.schC.net_profit",
+      "category": "schC",
+      "title": "Schedule C net profit or loss (gross receipts, COGS, expenses, line 31)",
+      "form": "schC",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-c-form-1040",
+      "status": "partial",
+      "engineAnchor": "if (s.type === '1099-NEC' || s.type === '1099-K' || s.type === 'Schedule F') {",
+      "testAnchor": "Schedule SE tax on $8,000 NEC is $1,130.36",
+      "gap": "One \"Business Expenses\" total is subtracted from 1099-NEC, 1099-K and Schedule F amounts in entry order. Expenses above income are discarded, so a Schedule C loss can never reach Form 1040 (wrong for anyone with a business loss). No COGS (Part III), returns/allowances, cash receipts not on a 1099, multiple businesses, spouse attribution, statutory employee W-2s (box 13), 1099-MISC box 6/10 business receipts, vehicle (Part IV) or home office (line 30). 1099-K gross is treated as profit with no personal-item or double-reporting adjustment.",
+      "verified": null
+    },
+    {
+      "id": "FED.schD.loss_limit",
+      "category": "schD",
+      "title": "Capital loss deduction limited to $3,000 ($1,500 MFS) (line 21)",
+      "form": "schD",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-d-form-1040",
+      "status": "implemented",
+      "engineAnchor": "const maxLoss = effectiveStatus === 'married_separate' ? -1500 : -3000;",
+      "testAnchor": "Allowable loss is capped at -3,000",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040sd",
+        "finding": "2025 Schedule D instructions: loss limit $3,000 ($1,500 MFS); Capital Loss Carryover Worksheet carries short-term and long-term separately; 1099-DIV box 2a goes on line 13; Schedule D Tax Worksheet line 47 takes the smaller of the alternative tax (25%/28% layers) and regular tax on all taxable income, and 0%/15% room (lines 14-17) is measured after the 25%/28% gains."
+      }
+    },
+    {
+      "id": "FED.schD.carryover",
+      "category": "schD",
+      "title": "Capital loss carryover in and out (lines 6 and 14, Capital Loss Carryover Worksheet)",
+      "form": "schD",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-d-form-1040",
+      "status": "partial",
+      "engineAnchor": "const netGainLoss = stGain + ltGain - carryoverLoss;",
+      "gap": "Prior-year carryover is one number subtracted from total gain, so its short/long character is lost (a long-term carryover offsets short-term gain taxed at ordinary rates instead of long-term gain). The carryover to the next year is never computed or shown.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040sd",
+        "finding": "2025 Schedule D instructions: loss limit $3,000 ($1,500 MFS); Capital Loss Carryover Worksheet carries short-term and long-term separately; 1099-DIV box 2a goes on line 13; Schedule D Tax Worksheet line 47 takes the smaller of the alternative tax (25%/28% layers) and regular tax on all taxable income, and 0%/15% room (lines 14-17) is measured after the 25%/28% gains."
+      }
+    },
+    {
+      "id": "FED.schD.netting",
+      "category": "schD",
+      "title": "Netting of short-term and long-term gain; net capital gain for preferential rates (lines 7, 15, 16)",
+      "form": "schD",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-d-form-1040",
+      "status": "partial",
+      "engineAnchor": "const netLtcgEligible = (allowableCapitalNet > 0 && ltGain > 0)",
+      "gap": "User types net ST and LT totals; net capital gain = min(net gain, LT gain) ignoring carryover character. Capital gain distributions (1099-DIV box 2a, line 13), K-1 capital gains, Form 4797 §1231 gain (line 11) and Form 6781 60/40 gains have no separate input.",
+      "verified": null
+    },
+    {
+      "id": "FED.schD.sch_d_tax_worksheet",
+      "category": "schD",
+      "title": "Schedule D Tax Worksheet: 25% unrecaptured §1250 gain and 28% collectibles gain",
+      "form": "schD",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-d-form-1040",
+      "status": "partial",
+      "engineAnchor": "unrecaptured1250Tax = applied1250 * 0.25;",
+      "gap": "Arithmetic differs from the worksheet in two ways. (1) 25%/28% gain is taxed at a flat 25%/28% even when the filer's ordinary rate is lower; the worksheet (line 47) takes the smaller of the alternative tax and regular tax on all taxable income, so low-income filers are overtaxed. (2) 0%/15% gains are stacked directly on top of ordinary income, but the worksheet (lines 14-17) measures the 0%/15% room after the 25%/28% gains, so the engine gives too much 0%/15% room when both kinds exist.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040sd",
+        "finding": "2025 Schedule D instructions: loss limit $3,000 ($1,500 MFS); Capital Loss Carryover Worksheet carries short-term and long-term separately; 1099-DIV box 2a goes on line 13; Schedule D Tax Worksheet line 47 takes the smaller of the alternative tax (25%/28% layers) and regular tax on all taxable income, and 0%/15% room (lines 14-17) is measured after the 25%/28% gains."
+      }
+    },
+    {
+      "id": "FED.f8949.transactions",
+      "category": "f8949",
+      "title": "Form 8949 transaction reporting: proceeds, basis, adjustment codes, boxes A-F (incl. wash sales)",
+      "form": "f8949",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8949",
+      "status": "passthrough",
+      "engineAnchor": "const stGain = Number(state.otherIncome?.capitalGains?.shortTerm) || 0;",
+      "gap": "No per-transaction entry or 1099-B import. The user must net every sale into one short-term and one long-term figure; basis-reported vs not (boxes A-F), adjustment codes (W wash sale, B basis wrong, H home sale, Q QSBS exclusion, etc.) and holding period are never captured, and Form 8949 cannot be produced.",
+      "verified": null
+    },
+    {
+      "id": "FED.schE.rental",
+      "category": "schE",
+      "title": "Schedule E Part I rental real estate income and expenses per property",
+      "form": "schE",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-e-form-1040",
+      "status": "passthrough",
+      "engineAnchor": "const rentalNetBeforePal = rentalGross - rentalExpenses - rentalDepreciation;",
+      "gap": "One property: gross rents − typed expenses − typed depreciation. No per-property lines, no fair-rental/personal-use days or §280A vacation-home limit, no royalties (1099-MISC box 2), no QJV, no allocation of mortgage interest and taxes between personal and rental use.",
+      "verified": null
+    },
+    {
+      "id": "FED.schE.k1_income",
+      "category": "schE",
+      "title": "Schedule E Part II/III partnership, S corporation, estate and trust income (K-1)",
+      "form": "schE",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-e-form-1040",
+      "status": "passthrough",
+      "engineAnchor": "k1IncomeTotal += amt;",
+      "gap": "One K-1 amount is added to income as nonpassive ordinary income and treated in full as QBI. No box-level character (interest, dividends, capital gain, §1231, royalties, guaranteed payments, box 14 SE earnings, §199A items, credits, foreign taxes), no basis/at-risk/passive limits, not included in net investment income or SE tax.",
+      "verified": null
+    },
+    {
+      "id": "FED.schSE.threshold_400",
+      "category": "schSE",
+      "title": "Schedule SE $400 filing threshold measured after the 92.35% factor (line 4c)",
+      "form": "schSE",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
+      "status": "partial",
+      "engineAnchor": "if (netScheduleCProfit >= 400) {",
+      "gap": "Engine tests net profit ≥ $400 before multiplying by 92.35%; the form tests line 4c (after) ≥ $400. Profit from $400 to $433 is taxed when it should not be.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040sse",
+        "finding": "Page now serves the 2026 instructions: SE tax applies when Schedule SE line 4c (after the 92.35% reduction) is $400 or more; each spouse with SE income files a separate Schedule SE."
+      }
+    },
+    {
+      "id": "FED.schSE.tax_computation",
+      "category": "schSE",
+      "title": "SE tax: 12.4% up to the wage base less W-2 social security wages, 2.9% Medicare, on 92.35% of net earnings",
+      "form": "schSE",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
+      "status": "partial",
+      "engineAnchor": "const remainingSSCap = Math.max(0, rules.ssWageLimit - totalSSWages);",
+      "testAnchor": "Schedule SE tax on $8,000 NEC is $1,130.36",
+      "gap": "Rates and wage bases ($168,600/$176,100/$184,500) are right, but line 8 is only W-2 box 3: SS tips (box 7), Form 4137 tips and Form 8919 wages are not added. On a joint return the engine combines both spouses' W-2 wages and all SE income into one computation; each spouse must file a separate Schedule SE against their own wages, so MFJ results are wrong whenever spouses differ.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040sse",
+        "finding": "Page now serves the 2026 instructions: SE tax applies when Schedule SE line 4c (after the 92.35% reduction) is $400 or more; each spouse with SE income files a separate Schedule SE."
+      }
+    },
+    {
+      "id": "FED.schSE.other_se_income",
+      "category": "schSE",
+      "title": "Other SE income and methods: K-1 box 14, church employee income, farm and nonfarm optional methods, clergy",
+      "form": "schSE",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
+      "status": "not_modeled",
+      "gap": "Only 1099-NEC/1099-K/Schedule F profit is SE income. Partnership SE earnings, church employee income ($108.28 threshold), optional methods, CRP payments, clergy/Form 4361 exemption are not handled.",
+      "verified": null
+    },
+    {
+      "id": "FED.schSE.half_se_deduction",
+      "category": "schSE",
+      "title": "Deduction for one-half of SE tax (Schedule 1 line 15)",
+      "form": "schSE",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
+      "status": "implemented",
+      "engineAnchor": "halfSelfEmploymentTaxDeduction = Math.round(selfEmploymentTax * 0.50 * 100) / 100;",
+      "testAnchor": "Half SE tax deduction is $565.18",
+      "verified": null
+    },
+    {
+      "id": "FED.sch8812.credit_amount",
+      "category": "sch8812",
+      "title": "Child tax credit per child ($2,000 2024; $2,200 2025-2026) and $500 credit for other dependents",
+      "form": "sch8812",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
+      "status": "implemented",
+      "engineAnchor": "const maxPotentialCtc = numChildren * rules.childTaxCreditPerChild;",
+      "testAnchor": "2026 CTC is 2 × $2,200",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040s8",
+        "finding": "2025: $2,200 CTC, $1,700 refundable; MAGI phase-out over $400,000 MFJ / $200,000 all others; Earned Income Worksheet subtracts Schedule 1 line 15; ACTC = 15% of earned income over $2,500; Credit Limit Worksheet A starts at Form 1040 line 18 and subtracts Schedule 3 credits; valid SSN required from 2025 (one spouse on joint return); Form 2555 filers cannot claim ACTC."
+      }
+    },
+    {
+      "id": "FED.sch8812.phaseout",
+      "category": "sch8812",
+      "title": "CTC/ODC phase-out: $50 per $1,000 of MAGI over $200,000 ($400,000 MFJ)",
+      "form": "sch8812",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
+      "status": "partial",
+      "engineAnchor": "childCreditPhaseoutAmount = chunks * 50;",
+      "gap": "Uses AGI, not MAGI (Form 2555, 4563 and Puerto Rico exclusions not added back). Qualifying surviving spouse is mapped to MFJ and gets the $400,000 threshold instead of $200,000.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040s8",
+        "finding": "2025: $2,200 CTC, $1,700 refundable; MAGI phase-out over $400,000 MFJ / $200,000 all others; Earned Income Worksheet subtracts Schedule 1 line 15; ACTC = 15% of earned income over $2,500; Credit Limit Worksheet A starts at Form 1040 line 18 and subtracts Schedule 3 credits; valid SSN required from 2025 (one spouse on joint return); Form 2555 filers cannot claim ACTC."
+      }
+    },
+    {
+      "id": "FED.sch8812.credit_limit",
+      "category": "sch8812",
+      "title": "Credit Limit Worksheet A: CTC/ODC limited to tax after other nonrefundable credits",
+      "form": "sch8812",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
+      "status": "partial",
+      "engineAnchor": "const childCreditAllowed = Math.min(taxBeforeCredits, ctcAfterPhaseout);",
+      "gap": "CTC is applied first against regular tax. The worksheet starts at Form 1040 line 18 (which includes AMT) and first subtracts the foreign tax credit, child care, education, saver's and other Schedule 3 credits. Filers with those credits get too much nonrefundable CTC and too little refundable ACTC; filers owing AMT get too little.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040s8",
+        "finding": "2025: $2,200 CTC, $1,700 refundable; MAGI phase-out over $400,000 MFJ / $200,000 all others; Earned Income Worksheet subtracts Schedule 1 line 15; ACTC = 15% of earned income over $2,500; Credit Limit Worksheet A starts at Form 1040 line 18 and subtracts Schedule 3 credits; valid SSN required from 2025 (one spouse on joint return); Form 2555 filers cannot claim ACTC."
+      }
+    },
+    {
+      "id": "FED.sch8812.actc",
+      "category": "sch8812",
+      "title": "Additional child tax credit: 15% of earned income over $2,500, up to $1,700 per child; 3+ children alternative",
+      "form": "sch8812",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
+      "status": "partial",
+      "engineAnchor": "const actcEarnedIncomeFormula = Math.max(0, (earnedIncomeTotal - 2500) * 0.15);",
+      "gap": "Earned income is W-2 box 1 + full Schedule C profit; the Earned Income Worksheet subtracts the deductible half of SE tax (Schedule 1 line 15) and SE losses, and adds nontaxable combat pay if elected. The Part II-B alternative for 3+ children (SS and Medicare taxes paid minus EIC) is missing. Form 2555 filers are not blocked from the ACTC.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040s8",
+        "finding": "2025: $2,200 CTC, $1,700 refundable; MAGI phase-out over $400,000 MFJ / $200,000 all others; Earned Income Worksheet subtracts Schedule 1 line 15; ACTC = 15% of earned income over $2,500; Credit Limit Worksheet A starts at Form 1040 line 18 and subtracts Schedule 3 credits; valid SSN required from 2025 (one spouse on joint return); Form 2555 filers cannot claim ACTC."
+      }
+    },
+    {
+      "id": "FED.sch8812.eligibility",
+      "category": "sch8812",
+      "title": "Qualifying child and dependent tests; SSN requirements (child SSN; from 2025 taxpayer or one spouse SSN)",
+      "form": "sch8812",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
+      "status": "not_modeled",
+      "gap": "Engine trusts a typed count of children under 17 and other dependents. No age, relationship, residency, support or joint-return tests, no tie-breaker rules, no SSN-before-due-date check for the child, no 2025+ requirement that the taxpayer (one spouse on a joint return) has a valid SSN, no ITIN-dependent routing to ODC, no Form 8862 after disallowance.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040s8",
+        "finding": "2025: $2,200 CTC, $1,700 refundable; MAGI phase-out over $400,000 MFJ / $200,000 all others; Earned Income Worksheet subtracts Schedule 1 line 15; ACTC = 15% of earned income over $2,500; Credit Limit Worksheet A starts at Form 1040 line 18 and subtracts Schedule 3 credits; valid SSN required from 2025 (one spouse on joint return); Form 2555 filers cannot claim ACTC."
+      }
+    },
+    {
+      "id": "FED.schEIC.phase_in_out",
+      "category": "schEIC",
+      "title": "EIC amount: phase-in, plateau and phase-out by number of children, from the EIC Table",
+      "form": "schEIC",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
+      "status": "partial",
+      "engineAnchor": "const phaseOutStart = agiLimit - (p.maxCredit / p.phaseOutRate);",
+      "testAnchor": "2025 EITC max for 3+ children is $8,046",
+      "gap": "Parameters (max credit, rates, completed-phase-out amounts, investment limit) match Rev. Procs. 2023-34, 2024-40 and 2025-32, and the smaller-of-earned-income-or-AGI rule is right. But the credit is computed by formula, not looked up in the EIC Table at the $50-row midpoint, so results differ by a few dollars from the IRS amount. Qualifying surviving spouse is mapped to MFJ and gets the higher MFJ phase-out instead of the Single/HOH/QSS column.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040gi",
+        "finding": "2025 Form 1040 instructions line 27a: MFS may claim with a qualifying child if spouses lived apart the last 6 months; Form 2555 filers cannot claim; investment income limit $11,950; childless filers must be 25-64; qualifying child under 19 or under 24 and a student; QSS uses the Single/HOH/QSS column; EIC Table rows are $50 wide."
+      }
+    },
+    {
+      "id": "FED.schEIC.investment_income_limit",
+      "category": "schEIC",
+      "title": "Investment income limit ($11,600 / $11,950 / $12,200)",
+      "form": "schEIC",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
+      "status": "partial",
+      "engineAnchor": "const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends",
+      "gap": "Limit amounts are right. Investment income counts interest, tax-exempt interest, dividends, positive capital gain and positive net rent, but omits royalties, passive K-1 income and the Form 4797 exception path of Pub. 596 Worksheet 1.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040gi",
+        "finding": "2025 Form 1040 instructions line 27a: MFS may claim with a qualifying child if spouses lived apart the last 6 months; Form 2555 filers cannot claim; investment income limit $11,950; childless filers must be 25-64; qualifying child under 19 or under 24 and a student; QSS uses the Single/HOH/QSS column; EIC Table rows are $50 wide."
+      }
+    },
+    {
+      "id": "FED.schEIC.age_and_child_tests",
+      "category": "schEIC",
+      "title": "Age rules (childless filer 25-64) and qualifying child tests (under 19, under 24 student, disabled; residency)",
+      "form": "schEIC",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
+      "status": "not_modeled",
+      "gap": "No taxpayer age input for the 25-64 test, so ineligible childless filers get the credit. The number of qualifying children is the CTC \"children under 17\" count, so 17-18 year olds, full-time students under 24 and disabled children are never counted for EIC; no U.S.-residency (more than half the year) or child SSN test.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040gi",
+        "finding": "2025 Form 1040 instructions line 27a: MFS may claim with a qualifying child if spouses lived apart the last 6 months; Form 2555 filers cannot claim; investment income limit $11,950; childless filers must be 25-64; qualifying child under 19 or under 24 and a student; QSS uses the Single/HOH/QSS column; EIC Table rows are $50 wide."
+      }
+    },
+    {
+      "id": "FED.schEIC.mfs_rule",
+      "category": "schEIC",
+      "title": "Married filing separately may claim EIC if a qualifying child lived with them and spouses lived apart the last 6 months",
+      "form": "schEIC",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
+      "status": "partial",
+      "engineAnchor": "if (effectiveStatus !== 'married_separate' && earnedIncomeTotal > 0 && investmentIncomeForEitc <= eitcInvCap) {",
+      "gap": "MFS is always denied; the separated-spouse exception (in law since 2021) is not modeled.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040gi",
+        "finding": "2025 Form 1040 instructions line 27a: MFS may claim with a qualifying child if spouses lived apart the last 6 months; Form 2555 filers cannot claim; investment income limit $11,950; childless filers must be 25-64; qualifying child under 19 or under 24 and a student; QSS uses the Single/HOH/QSS column; EIC Table rows are $50 wide."
+      }
+    },
+    {
+      "id": "FED.schEIC.earned_income",
+      "category": "schEIC",
+      "title": "Earned income definition (Worksheet B for SE filers)",
+      "form": "schEIC",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
+      "status": "partial",
+      "engineAnchor": "const earnedIncomeTotal = totalW2Wages + Math.max(0, netScheduleCProfit);",
+      "gap": "Uses W-2 box 1 + full Schedule C/F profit. Worksheet B subtracts the deductible half of SE tax, SE losses reduce earned income, nontaxable combat pay can be elected (W-2 box 12 Q), and Medicaid waiver payments, inmate wages and pensions follow special rules; none of these are applied.",
+      "verified": null
+    },
+    {
+      "id": "FED.schEIC.disqualifiers",
+      "category": "schEIC",
+      "title": "Disqualifiers: Form 2555 filers, no valid SSN, qualifying child of another person, prior disallowance (Form 8862)",
+      "form": "schEIC",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
+      "status": "not_modeled",
+      "gap": "A filer excluding foreign earned income on Form 2555 still gets the EIC. No SSN validity, \"qualifying child of another taxpayer\" or 8862 recertification checks.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040gi",
+        "finding": "2025 Form 1040 instructions line 27a: MFS may claim with a qualifying child if spouses lived apart the last 6 months; Form 2555 filers cannot claim; investment income limit $11,950; childless filers must be 25-64; qualifying child under 19 or under 24 and a student; QSS uses the Single/HOH/QSS column; EIC Table rows are $50 wide."
+      }
+    },
+    {
+      "id": "FED.f2441.expense_limits",
+      "category": "f2441",
+      "title": "Qualifying expenses: $3,000/$6,000 limit, under-13 qualifying persons, earned income limit, dependent care benefits (W-2 box 10)",
+      "form": "f2441",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-2441",
+      "status": "partial",
+      "engineAnchor": "const careCap = carePersons >= 2 ? 6000 : 3000;",
+      "gap": "Qualifying persons are counted as CTC children + other dependents (should be children under 13 and disabled dependents/spouse). No earned-income limit (expenses cannot exceed the lower-earning spouse's earned income; student/disabled spouse deemed $250/$500 a month). W-2 box 10 dependent care benefits are captured in the UI but never excluded or subtracted from the $3,000/$6,000 limit (Part III); 2026 exclusion rises to $7,500 under OBBBA.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i2441",
+        "finding": "2025 Form 2441 instructions: qualifying person under 13 (or disabled); $3,000/$6,000 limits; each spouse needs earned income (student/disabled spouse deemed $250/$500 a month); dependent care benefit exclusion $5,000 ($2,500 MFS); 35% at AGI to $15,000 falling 1 point per $2,000 to 20% over $43,000; MFS allowed only if lived apart the last 6 months and other tests met."
+      }
+    },
+    {
+      "id": "FED.f2441.applicable_percentage",
+      "category": "f2441",
+      "title": "Credit percentage: 35% down to 20% (2024-2025); OBBBA 50%/35%/20% two-step schedule (2026)",
+      "form": "f2441",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-2441",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "const secondStart = isJointReturn ? 150000 : 75000;",
+      "testAnchor": "2026 care credit = 35% × $3,000",
+      "gap": "2024/2025 table matches. 2026: qualifying surviving spouse is treated as a joint return and gets the $150,000/$4,000 second step instead of $75,000/$2,000.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i2441",
+        "finding": "2025 Form 2441 instructions: qualifying person under 13 (or disabled); $3,000/$6,000 limits; each spouse needs earned income (student/disabled spouse deemed $250/$500 a month); dependent care benefit exclusion $5,000 ($2,500 MFS); 35% at AGI to $15,000 falling 1 point per $2,000 to 20% over $43,000; MFS allowed only if lived apart the last 6 months and other tests met."
+      }
+    },
+    {
+      "id": "FED.f2441.mfs",
+      "category": "f2441",
+      "title": "Married filing separately: credit only if treated as unmarried (lived apart last 6 months)",
+      "form": "f2441",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-2441",
+      "status": "partial",
+      "engineAnchor": "const childCareCreditRaw = effectiveStatus === 'married_separate' ? 0",
+      "gap": "MFS is always denied; the lived-apart exception is not modeled.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i2441",
+        "finding": "2025 Form 2441 instructions: qualifying person under 13 (or disabled); $3,000/$6,000 limits; each spouse needs earned income (student/disabled spouse deemed $250/$500 a month); dependent care benefit exclusion $5,000 ($2,500 MFS); 35% at AGI to $15,000 falling 1 point per $2,000 to 20% over $43,000; MFS allowed only if lived apart the last 6 months and other tests met."
+      }
+    },
+    {
+      "id": "FED.f8863.aotc",
+      "category": "f8863",
+      "title": "American opportunity credit: 100% of first $2,000 + 25% of next $2,000 per student, 40% refundable",
+      "form": "f8863",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8863",
+      "status": "partial",
+      "engineAnchor": "(Math.min(2000, aotcTuition) + Math.max(0, Math.min(4000, aotcTuition) - 2000) * 0.25) * eduPhaseFactor",
+      "testAnchor": "Form 8863 40% Refundable AOTC = $1,000",
+      "gap": "AOTC is computed on one combined expense amount, so the $2,500 maximum is per return instead of per eligible student (two students with $8,000 get $2,500, not $5,000). No 4-year limit, half-time enrollment, first-four-years or drug-conviction tests; the under-24 refundability restriction is not applied; dependents claimed by someone else are not blocked. Expenses are not reduced by scholarships (1098-T box 5).",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i8863",
+        "finding": "2025 Form 8863 instructions: AOTC up to $2,500 per eligible student, 40% refundable, 4-year limit, under-24 refundability restriction; LLC 20% of up to $10,000 per return; MAGI $80,000-$90,000 ($160,000-$180,000 MFJ); QSS uses single limits; MAGI adds back Form 2555/4563/Puerto Rico exclusions; MFS and dependents cannot claim."
+      }
+    },
+    {
+      "id": "FED.f8863.phaseout",
+      "category": "f8863",
+      "title": "MAGI phase-out $80,000-$90,000 ($160,000-$180,000 MFJ); MFS not allowed",
+      "form": "f8863",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8863",
+      "status": "partial",
+      "engineAnchor": "const eduPhaseStart = effectiveStatus === 'married_joint' ? 160000 : 80000;",
+      "gap": "Range and MFS denial are right. Uses AGI, not MAGI (Form 2555/4563/Puerto Rico add-back). Qualifying surviving spouse is mapped to MFJ and gets the $160,000-$180,000 range; the instructions say QSS uses the single limits.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i8863",
+        "finding": "2025 Form 8863 instructions: AOTC up to $2,500 per eligible student, 40% refundable, 4-year limit, under-24 refundability restriction; LLC 20% of up to $10,000 per return; MAGI $80,000-$90,000 ($160,000-$180,000 MFJ); QSS uses single limits; MAGI adds back Form 2555/4563/Puerto Rico exclusions; MFS and dependents cannot claim."
+      }
+    },
+    {
+      "id": "FED.f8863.llc",
+      "category": "f8863",
+      "title": "Lifetime learning credit: 20% of up to $10,000 per return, nonrefundable",
+      "form": "f8863",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8863",
+      "status": "implemented",
+      "engineAnchor": "const llcNonRefundable = Math.round(Math.min(10000, llcTuition) * 0.20 * eduPhaseFactor * 100) / 100;",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i8863",
+        "finding": "2025 Form 8863 instructions: AOTC up to $2,500 per eligible student, 40% refundable, 4-year limit, under-24 refundability restriction; LLC 20% of up to $10,000 per return; MAGI $80,000-$90,000 ($160,000-$180,000 MFJ); QSS uses single limits; MAGI adds back Form 2555/4563/Puerto Rico exclusions; MFS and dependents cannot claim."
+      },
+      "notes": "Formula right; shares the phase-out issues in FED.f8863.phaseout. Same student cannot get both credits; not checked."
+    },
+    {
+      "id": "FED.f8880.contributions",
+      "category": "f8880",
+      "title": "Saver's credit: eligible contributions and testing-period distributions",
+      "form": "f8880",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8880",
+      "status": "partial",
+      "engineAnchor": "const saversEligibleContrib = Math.min(saversMaxContribution, iraDeduction);",
+      "gap": "Only the deductible traditional IRA amount counts. Roth IRA contributions, 401(k)/403(b)/457/TSP elective deferrals (W-2 box 12 D, E, F, G, AA, BB, EE), SIMPLE and ABLE contributions are ignored, so most workplace savers get no credit. Distributions in the testing period are not subtracted. The $2,000 limit is per person, but MFJ uses a pooled $4,000. Age 18+, full-time student and dependent tests are not checked.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8880.rate_tiers",
+      "category": "f8880",
+      "title": "Saver's credit rate (50%/20%/10%) by AGI and filing status",
+      "form": "f8880",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8880",
+      "status": "partial",
+      "engineAnchor": "if (agi <= t50) saversRate = 0.50;",
+      "gap": "AGI thresholds match for 2024, 2025 and 2026 for single, MFJ, HOH and MFS. Qualifying surviving spouse is mapped to MFJ (thresholds up to $79,000 in 2025 and $4,000 contribution cap) instead of the single/MFS/QSS column ($39,500). AGI should include Form 2555/4563/Puerto Rico exclusions.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8959.tax",
+      "category": "f8959",
+      "title": "Additional Medicare Tax: 0.9% of Medicare wages, tips and SE income over the threshold",
+      "form": "f8959",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8959",
+      "status": "partial",
+      "engineAnchor": "const combinedMedAndSeWages = totalMedWages + seTaxableEarnings;",
+      "testAnchor": "Additional Medicare Tax (0.9% over $200k) = $90",
+      "gap": "Combined Parts I-II arithmetic is equivalent to the form. Qualifying surviving spouse is mapped to MFJ and gets $250,000 instead of $200,000. Form 4137 unreported tips and Form 8919 wages are not added to Part I. RRTA compensation (Part III) not modeled.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i8959",
+        "finding": "2025 Form 8959 instructions: threshold $250,000 MFJ, $125,000 MFS, $200,000 single, HOH and QSS; Part I adds Form 4137 line 6 and Form 8919 line 6 to W-2 box 5; Part II threshold reduced by Medicare wages; Part V Additional Medicare Tax withheld goes to Form 1040 line 25c."
+      }
+    },
+    {
+      "id": "FED.f8959.withholding_credit",
+      "category": "f8959",
+      "title": "Additional Medicare Tax withheld by employer (Part V, to Form 1040 line 25c)",
+      "form": "f8959",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8959",
+      "status": "not_modeled",
+      "gap": "Employers withhold 0.9% on wages over $200,000 (included in W-2 box 6). The engine charges the tax but never credits box 6 in excess of 1.45% of box 5 as a payment, so every employee with wages over $200,000 is billed the 0.9% twice.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i8959",
+        "finding": "2025 Form 8959 instructions: threshold $250,000 MFJ, $125,000 MFS, $200,000 single, HOH and QSS; Part I adds Form 4137 line 6 and Form 8919 line 6 to W-2 box 5; Part II threshold reduced by Medicare wages; Part V Additional Medicare Tax withheld goes to Form 1040 line 25c."
+      }
+    },
+    {
+      "id": "FED.f8960.net_investment_income",
+      "category": "f8960",
+      "title": "Net investment income (lines 1-12)",
+      "form": "f8960",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8960",
+      "status": "partial",
+      "engineAnchor": "const niitBase = Math.min(netInvestmentIncome, magiExcessOverNiit);",
+      "testAnchor": "NIIT (3.8% on $35,700 NII) = $1,356.60",
+      "gap": "NII = interest + dividends + positive capital gain + positive net rent. Capital losses allowed on Form 1040 line 7a (up to $3,000) and rental losses are floored at zero instead of reducing NII; passive K-1 income, royalties, nonqualified annuities and passive trade or business income are omitted; no line 9 deductions (investment interest, state income tax allocable to NII).",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i8960",
+        "finding": "2025 Form 8960 instructions: thresholds $250,000 MFJ/QSS, $125,000 MFS, $200,000 single/HOH; line 5a takes the gain or loss from Form 1040 line 7a; passive K-1 and rental income included; lines 9a-9c deduct investment interest, state/local/foreign income tax and investment expenses; MAGI adds back section 911 exclusions."
+      }
+    },
+    {
+      "id": "FED.f8960.threshold_magi",
+      "category": "f8960",
+      "title": "NIIT threshold ($200,000 / $250,000 MFJ and QSS / $125,000 MFS) and MAGI",
+      "form": "f8960",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8960",
+      "status": "partial",
+      "engineAnchor": "const magiExcessOverNiit = Math.max(0, agi - niitThreshold);",
+      "gap": "Thresholds are right (QSS via MFJ is correct here). MAGI is AGI without the Form 2555 foreign earned income/housing exclusion add-back.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i8960",
+        "finding": "2025 Form 8960 instructions: thresholds $250,000 MFJ/QSS, $125,000 MFS, $200,000 single/HOH; line 5a takes the gain or loss from Form 1040 line 7a; passive K-1 and rental income included; lines 9a-9c deduct investment interest, state/local/foreign income tax and investment expenses; MAGI adds back section 911 exclusions."
+      }
+    },
+    {
+      "id": "FED.f6251.amti",
+      "category": "f6251",
+      "title": "AMTI: start from taxable income, add back standard deduction or SALT (lines 1-4)",
+      "form": "f6251",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
+      "status": "partial",
+      "engineAnchor": "const amtAllowedDeductions = allowableMedical + mortgageInterest + charity + allowableGamblingLosses;",
+      "gap": "AMTI = AGI − medical − mortgage − raw charity − gambling − QBI, whether or not the filer itemized: a standard-deduction filer who typed itemized amounts gets them subtracted for AMT, understating AMTI. Investment interest and casualty losses are not allowed; 2026 uses pre-floor charity and ignores the 2/37 limit; Schedule 1-A tips, overtime and car loan interest (allowed for AMT; only the senior deduction is added back, line 1a) are not subtracted, overstating AMTI. Mortgage interest on home equity debt not used to buy/improve is allowed regardless.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i6251",
+        "finding": "2025 Form 6251 instructions: line 1a = Form 1040 line 14 minus Schedule 1-A line 37 (only the senior deduction is added back); line 2a adds back Schedule A line 7 taxes or the Form 1040 line 12e standard deduction; exemption $88,100/$137,000/$68,500, phase-out from $626,350/$1,252,700; 26% up to $239,100 ($119,550 MFS); line 10 regular tax is after the foreign tax credit."
+      }
+    },
+    {
+      "id": "FED.f6251.exemption",
+      "category": "f6251",
+      "title": "AMT exemption and phase-out (25%; 50% from 2026)",
+      "form": "f6251",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
+      "status": "partial",
+      "engineAnchor": "const amtExemptionReduction = Math.max(0, (amti - amtPhaseoutThreshold) * rules.amt.phaseoutRate);",
+      "testAnchor": "2026 AMT exemption: 90,100 − 50% × 100,000",
+      "gap": "Exemptions and phase-out starts match for 2024, 2025 and 2026. The MFS line 4 add-back (25% of AMTI above the exemption-zero point, up to the MFS exemption) is not applied.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i6251",
+        "finding": "2025 Form 6251 instructions: line 1a = Form 1040 line 14 minus Schedule 1-A line 37 (only the senior deduction is added back); line 2a adds back Schedule A line 7 taxes or the Form 1040 line 12e standard deduction; exemption $88,100/$137,000/$68,500, phase-out from $626,350/$1,252,700; 26% up to $239,100 ($119,550 MFS); line 10 regular tax is after the foreign tax credit."
+      }
+    },
+    {
+      "id": "FED.f6251.tentative_minimum_tax",
+      "category": "f6251",
+      "title": "Tentative minimum tax: 26%/28% rates and Part III capital gain computation; AMT = TMT − regular tax",
+      "form": "f6251",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
+      "status": "partial",
+      "engineAnchor": "const tentativeMinimumTax = Math.round((tmtOrdinary + preferentialTax) * 100) / 100;",
+      "gap": "26%/28% breakpoint is right ($232,600/$239,100/$244,500). Part III is not recomputed: the regular-tax preferential income and tax are reused, so when AMT taxable excess is below preferential income the full regular capital gain tax is still added. Line 10 regular tax is not reduced by the foreign tax credit and there is no AMT foreign tax credit. Nonrefundable credits are capped at regular tax, so they never offset AMT.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i6251",
+        "finding": "2025 Form 6251 instructions: line 1a = Form 1040 line 14 minus Schedule 1-A line 37 (only the senior deduction is added back); line 2a adds back Schedule A line 7 taxes or the Form 1040 line 12e standard deduction; exemption $88,100/$137,000/$68,500, phase-out from $626,350/$1,252,700; 26% up to $239,100 ($119,550 MFS); line 10 regular tax is after the foreign tax credit."
+      }
+    },
+    {
+      "id": "FED.f6251.preferences",
+      "category": "f6251",
+      "title": "AMT adjustments and preferences: ISOs, private activity bond interest, depreciation, NOL, tax refunds",
+      "form": "f6251",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
+      "status": "not_modeled",
+      "gap": "No input for incentive stock option bargain element (Form 3921), private activity bond interest (1099-INT box 9 / 1099-DIV box 13), AMT depreciation, passive activity or NOL adjustments, or state refund subtraction. ISO exercisers, the main AMT population, are not covered.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8995.income_limit",
+      "category": "f8995",
+      "title": "QBI deduction: 20% of QBI limited to 20% of (taxable income − net capital gain); Form 8995-A above the threshold",
+      "form": "f8995",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8995",
+      "status": "partial",
+      "engineAnchor": "const qbiCapBase = Math.max(0, taxableIncomeBeforeQbi - (qualifiedDividendsTotal + netLtcgEligible));",
+      "testAnchor": "20% QBI deduction (Form 8995) computed on Schedule K-1 pass-through income",
+      "gap": "The simplified Form 8995 formula is applied at every income. Above the threshold ($191,950/$383,900 for 2024, $197,300/$394,600 for 2025, higher for 2026 with a wider OBBBA phase-in) Form 8995-A must apply the W-2 wage / UBIA limitation and the SSTB phase-out, which the engine skips, so high earners get too large a deduction (SSTB owners above the range should get none).",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i8995",
+        "finding": "2025 Form 8995 instructions: use Form 8995-A if taxable income before QBI exceeds $197,300 ($394,600 MFJ); limit 20% of (taxable income before QBI minus net capital gain incl. qualified dividends); QBI excludes capital gains, guaranteed payments, interest, dividends; REIT dividends (1099-DIV box 5) and PTP income are separate components; net QBI loss carries forward."
+      }
+    },
+    {
+      "id": "FED.f8995.qbi_definition",
+      "category": "f8995",
+      "title": "What counts as QBI; REIT dividends and PTP income; loss carryforward",
+      "form": "f8995",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8995",
+      "status": "partial",
+      "engineAnchor": "const qbiBaseIncome = activeQbi + Math.max(0, k1IncomeTotal);",
+      "gap": "Schedule C/F profit is correctly reduced by half SE tax, SE retirement and SE health insurance. All K-1 income is QBI, including guaranteed payments, interest, dividends and capital gains that the instructions exclude. Qualified REIT dividends (1099-DIV box 5) and PTP income are not modeled. No QBI loss carryforward.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i8995",
+        "finding": "2025 Form 8995 instructions: use Form 8995-A if taxable income before QBI exceeds $197,300 ($394,600 MFJ); limit 20% of (taxable income before QBI minus net capital gain incl. qualified dividends); QBI excludes capital gains, guaranteed payments, interest, dividends; REIT dividends (1099-DIV box 5) and PTP income are separate components; net QBI loss carries forward."
+      }
+    },
+    {
+      "id": "FED.f8995.minimum_2026",
+      "category": "f8995",
+      "title": "2026+ minimum $400 deduction with at least $1,000 of active QBI (IRC §199A(i))",
+      "form": "f8995",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8995",
+      "status": "implemented",
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "implemented"
+      },
+      "engineAnchor": "qbiDeduction = Math.min(Math.max(qbiDeduction, rules.qbiMinimum.minDeduction), taxableIncomeBeforeQbi);",
+      "verified": null,
+      "notes": "Material participation is assumed for all Schedule C income."
+    },
+    {
+      "id": "FED.schF.farm_profit",
+      "category": "schF",
+      "title": "Schedule F farm profit or loss",
+      "form": "schF",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-f-form-1040",
+      "status": "passthrough",
+      "engineAnchor": "if (s.type === '1099-NEC' || s.type === '1099-K' || s.type === 'Schedule F') {",
+      "gap": "A \"Schedule F\" amount is treated as Schedule C income: it shares the single Schedule C expense pool, losses are floored at zero, there are no farm expense lines, CCC loans, crop insurance deferral, cooperative distributions (1099-PATR), farm optional SE method or Form 4835 farm rental path.",
+      "verified": null
+    },
+    {
+      "id": "FED.schH.household_employment",
+      "category": "schH",
+      "title": "Schedule H household employment taxes (SS/Medicare over the cash wage threshold, FUTA)",
+      "form": "schH",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-h-form-1040",
+      "status": "passthrough",
+      "engineAnchor": "const householdEmploymentTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);",
+      "gap": "User types the final tax. No cash-wage threshold test ($2,700 for 2024, $2,800 for 2025, $3,000 for 2026), 15.3% computation, $1,000-per-quarter FUTA test, 0.6% FUTA or credit-reduction states. Also counted in total tax but not in estimated-tax safe harbor logic (none exists).",
+      "verified": null
+    },
+    {
+      "id": "FED.schJ.form",
+      "category": "schJ",
+      "title": "Schedule J income averaging for farmers and fishermen",
+      "form": "schJ",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-j-form-1040",
+      "status": "not_modeled",
+      "gap": "No elected farm income or prior-three-year taxable income inputs; the tax is never recomputed with base-year brackets.",
+      "verified": null
+    },
+    {
+      "id": "FED.schR.credit",
+      "category": "schR",
+      "title": "Schedule R credit for the elderly or the disabled",
+      "form": "schR",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-r-form-1040",
+      "status": "passthrough",
+      "engineAnchor": "const elderlyDisabledCreditRaw = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);",
+      "gap": "User types the credit. No age 65 / permanent-disability test, initial amount ($5,000/$7,500/$3,750), reduction for nontaxable Social Security and pensions, or AGI reduction (half of AGI over $7,500/$10,000/$5,000). Limited only by total regular tax.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8889.hsa_deduction",
+      "category": "f8889",
+      "title": "HSA deduction, contribution limits, employer contributions, distributions",
+      "form": "f8889",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8889",
+      "status": "passthrough",
+      "engineAnchor": "const hsaDeduction = Math.max(0, Number(state.adjustments?.hsa) || 0);",
+      "gap": "Any typed HSA amount is deducted. No self-only/family limit ($4,150/$8,300 2024, $4,300/$8,550 2025, $4,400/$8,750 2026, +$1,000 age 55), no reduction for employer contributions in W-2 box 12 code W, no last-month rule or testing period, no 1099-SA distributions or 20% additional tax, no 6% excess-contribution tax (Form 5329).",
+      "verified": null
+    },
+    {
+      "id": "FED.f8962.ptc",
+      "category": "f8962",
+      "title": "Premium tax credit computation from Form 1095-A (household income, FPL %, SLCSP, APTC reconciliation)",
+      "form": "f8962",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8962",
+      "status": "passthrough",
+      "engineAnchor": "const premiumTaxCreditRaw = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);",
+      "gap": "User types a net refundable PTC. No 1095-A inputs, household income/FPL percentage, applicable figure, SLCSP, monthly allocation or shared policy allocation. 2026: enhanced ARPA/IRA subsidies expired after 2025, so the 400% FPL limit returns.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8962.excess_aptc",
+      "category": "f8962",
+      "title": "Excess advance premium tax credit repayment (Schedule 2 line 2) and repayment caps",
+      "form": "f8962",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8962",
+      "status": "not_modeled",
+      "gap": "Net PTC input cannot be negative, so filers who received more APTC than allowed owe nothing in the engine. Repayment caps (2024/2025) and their repeal for 2026 under OBBBA are not modeled.",
+      "verified": null
+    },
+    {
+      "id": "FED.f1116.ftc",
+      "category": "f1116",
+      "title": "Foreign tax credit and Form 1116 limitation",
+      "form": "f1116",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1116",
+      "status": "passthrough",
+      "engineAnchor": "const foreignTaxCreditRaw = Math.max(0, Number(state.dependents?.foreignTaxCredit) || 0);",
+      "gap": "Typed credit is allowed up to total regular tax. No 1099-DIV box 7 / 1099-INT box 6 linkage, no $300/$600 direct-credit election test, no limitation (U.S. tax × foreign-source taxable income ÷ worldwide taxable income) by category, no carryback/carryforward, no AMT FTC.",
+      "verified": null
+    },
+    {
+      "id": "FED.f2555.feie",
+      "category": "f2555",
+      "title": "Foreign earned income exclusion and housing exclusion; Foreign Earned Income Tax Worksheet",
+      "form": "f2555",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-2555",
+      "status": "partial",
+      "engineAnchor": "const foreignEarnedExclusion = Math.min(feieLimit, Math.max(0, Number(state.otherIncome?.foreignEarnedIncomeExclusion) || 0));",
+      "gap": "Exclusion is capped at the annual maximum ($126,500/$130,000/$132,900) once per return, but each qualifying spouse on a joint return gets their own maximum. No bona fide residence / physical presence test or day proration, no housing exclusion/deduction. The tax is computed on remaining income from the bottom brackets; the Foreign Earned Income Tax Worksheet requires stacking the excluded income first, so tax is understated. EIC and ACTC are not blocked for Form 2555 filers.",
+      "verified": null
+    },
+    {
+      "id": "FED.f1116.ftc_carryover_amt",
+      "category": "f1116",
+      "title": "Foreign tax credit carryover and AMT foreign tax credit",
+      "form": "f1116",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1116",
+      "status": "not_modeled",
+      "gap": "No carryback/carryforward schedule (Schedule B of Form 1116) and no AMT FTC on Form 6251 line 8.",
+      "verified": null
+    },
+    {
+      "id": "FED.f5329.early_distribution",
+      "category": "f5329",
+      "title": "Form 5329 additional taxes: 10% early distribution, exceptions, excess contributions, missed RMDs",
+      "form": "f5329",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-5329",
+      "status": "partial",
+      "engineAnchor": "const earlyDistributionPenaltyTax = Math.round(earlyDist1099RTotal * 0.10 * 100) / 100;",
+      "testAnchor": "Form 5329 10% early withdrawal penalty on $10,000 1099-R = $1,000",
+      "gap": "10% is applied to the whole amount of any 1099-R flagged code 1. No exception codes (Part I line 2: separation after 55, SEPP, disability, medical, education, first home $10,000, birth/adoption $5,000, emergency $1,000, domestic abuse, etc.), no 25% rate for SIMPLE in first 2 years, no Roth/rollover/basis exclusion, no 6% excess-contribution taxes (Parts III-VII) or 25%/10% RMD excise tax (Part IX).",
+      "verified": null
+    },
+    {
+      "id": "FED.f8606.form",
+      "category": "f8606",
+      "title": "Form 8606 nondeductible IRA basis, Roth conversions and Roth distributions",
+      "form": "f8606",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8606",
+      "status": "not_modeled",
+      "gap": "No IRA basis tracking. 1099-R amounts are taxed in full, so nondeductible contributions, backdoor Roth conversions and nonqualified Roth distributions are mis-taxed.",
+      "verified": null
+    },
+    {
+      "id": "FED.f4562.depreciation",
+      "category": "f4562",
+      "title": "Form 4562 depreciation (MACRS, §179, bonus) and amortization",
+      "form": "f4562",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4562",
+      "status": "passthrough",
+      "engineAnchor": "const rentalDepreciation = Math.max(0, Number(state.otherIncome?.scheduleERental?.depreciation) || 0);",
+      "gap": "Schedule E depreciation is a typed figure; no basis, placed-in-service date, 27.5-year SL, mid-month convention, land allocation, §179 limit or bonus depreciation (100% restored for property acquired after Jan 19, 2025 under OBBBA). No depreciation at all for Schedule C/F assets or vehicles.",
+      "verified": null
+    },
+    {
+      "id": "FED.f4797.form",
+      "category": "f4797",
+      "title": "Form 4797 sales of business property (§1231, depreciation recapture §1245/§1250)",
+      "form": "f4797",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4797",
+      "status": "not_modeled",
+      "gap": "No business property sales. Depreciation recapture and §1231 gain/loss (including on rental property sales) are not computed; unrecaptured §1250 gain must be typed on the Schedule D panel.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8582.special_allowance",
+      "category": "f8582",
+      "title": "Form 8582 $25,000 rental real estate allowance and passive loss limit",
+      "form": "f8582",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8582",
+      "status": "partial",
+      "engineAnchor": "const palReduction = Math.max(0, (magiBeforeRental - palPhaseoutStart) * 0.5);",
+      "gap": "Phase-out arithmetic (50% over $100,000) is right, but MAGI subtracts all adjustments; the instructions add back the IRA deduction, student loan interest and half SE tax, so the allowance is too large for those filers. MFS gets $12,500 / $50,000 even if the spouses lived together (allowance is $0 then; lived-apart condition not asked). Active participation assumed; no passive income from K-1s offsets rental losses; suspended losses are not carried forward or released on disposition; real estate professional and short-term rental rules missing.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i8582",
+        "finding": "2025 Form 8582 instructions: $25,000 allowance ($12,500 MFS only if lived apart all year, otherwise $0) reduced by 50% of MAGI over $100,000 ($50,000 MFS); MAGI excludes taxable social security, IRA deduction, half SE tax, student loan interest and passive losses; disallowed losses carry forward."
+      }
+    },
+    {
+      "id": "FED.f6198.form",
+      "category": "f6198",
+      "title": "Form 6198 at-risk limitations",
+      "form": "f6198",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-6198",
+      "status": "not_modeled",
+      "gap": "No at-risk computation for Schedule C, E or K-1 losses.",
+      "verified": null
+    },
+    {
+      "id": "FED.f461.form",
+      "category": "f461",
+      "title": "Form 461 excess business loss limitation ($305,000/$610,000 2024; $313,000/$626,000 2025)",
+      "form": "f461",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-461",
+      "status": "not_modeled",
+      "gap": "Not computed. Business losses cannot currently be produced (Schedule C floors at zero), so the rule never triggers, but K-1 losses typed as negative amounts are not limited.",
+      "verified": null
+    },
+    {
+      "id": "FED.f4684.casualty",
+      "category": "f4684",
+      "title": "Form 4684 casualty and theft losses (personal and business)",
+      "form": "f4684",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4684",
+      "status": "passthrough",
+      "engineAnchor": "const casualtyLoss = Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);",
+      "gap": "Form 4684 is not computed: no FMV decline vs basis, insurance offset, $100/$500 per-event reduction, 10% AGI floor, disaster designation, business/income-producing property (Section B) or casualty gains. The typed amount goes straight to Schedule A line 15.",
+      "verified": null
+    },
+    {
+      "id": "FED.f4952.investment_interest",
+      "category": "f4952",
+      "title": "Form 4952 investment interest expense limited to net investment income; election to include capital gains",
+      "form": "f4952",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4952",
+      "status": "partial",
+      "engineAnchor": "const netInvFor4952 = Math.max(0, interestIncome + net1099InterestTotal + Math.max(0, allowableCapitalNet));",
+      "gap": "The limit counts positive net capital gain as investment income by default; under Form 4952 line 4g it counts only if the filer elects, and the elected amount then loses the 0/15/20% rate (not modeled). Nonqualified ordinary dividends, royalties and other investment income are not counted. No disallowed-interest carryforward. The deduction is not allowed for AMT in the engine.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8615.form",
+      "category": "f8615",
+      "title": "Form 8615 tax for certain children with unearned income (kiddie tax)",
+      "form": "f8615",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8615",
+      "status": "not_modeled",
+      "gap": "No way to say the filer is a dependent child; unearned income over $2,600 (2024) / $2,700 (2025) is taxed at the child's rates instead of the parent's.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8814.form",
+      "category": "f8814",
+      "title": "Form 8814 parents' election to report a child's interest and dividends",
+      "form": "f8814",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8814",
+      "status": "not_modeled",
+      "gap": "Not available; no child income inputs.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8829.form",
+      "category": "f8829",
+      "title": "Form 8829 business use of home (regular method) and simplified method ($5/sq ft up to 300 sq ft)",
+      "form": "f8829",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8829",
+      "status": "not_modeled",
+      "gap": "No home-office inputs; must be folded into the Schedule C expense total by the user, with no gross-income limit or carryover.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8283.form",
+      "category": "f8283",
+      "title": "Form 8283 noncash charitable contributions over $500; appraisal rules over $5,000",
+      "form": "f8283",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8283",
+      "status": "not_modeled",
+      "gap": "Charity is one amount; no noncash section, FMV vs basis rule for capital gain property, vehicle donations (1098-C) or appraisal requirement.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8839.adoption",
+      "category": "f8839",
+      "title": "Form 8839 adoption credit and employer adoption benefits exclusion",
+      "form": "f8839",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8839",
+      "status": "partial",
+      "engineAnchor": "const adoptionCreditTotal = Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));",
+      "testAnchor": "2025 refundable adoption credit is $5,000",
+      "gap": "Max ($16,810/$17,280/$17,670) and 2025+ refundable portion ($5,000/$5,120) are applied once per return; both are per eligible child. MAGI phase-out (2025: $259,190-$299,190) not applied. No special-needs full-credit rule, no expense timing rules, no carryforward of unused nonrefundable credit, no exclusion of employer benefits (W-2 box 12 code T, Part III).",
+      "verified": null
+    },
+    {
+      "id": "FED.f5695.residential_energy",
+      "category": "f5695",
+      "title": "Form 5695 residential clean energy (§25D) and energy efficient home improvement (§25C) credits",
+      "form": "f5695",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-5695",
+      "status": "passthrough",
+      "byYear": {
+        "2024": "passthrough",
+        "2025": "passthrough",
+        "2026": "passthrough"
+      },
+      "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
+      "gap": "One typed \"clean energy & EV\" amount covers 5695 and 8936. No 30% computation, §25C annual caps ($1,200 general, $2,000 heat pumps, $600 windows, etc.), §25D carryforward, or product ID requirement. OBBBA ends both credits for property placed in service / expenditures after Dec 31, 2025, but the engine still accepts a 2026 credit (only a §25D carryforward should remain).",
+      "verified": null
+    },
+    {
+      "id": "FED.f8936.clean_vehicle",
+      "category": "f8936",
+      "title": "Form 8936 new, previously owned and commercial clean vehicle credits",
+      "form": "f8936",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8936",
+      "status": "passthrough",
+      "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
+      "gap": "Shares the single typed clean-energy amount. No VIN, MSRP cap, MAGI limit ($150,000/$300,000 new; $75,000/$150,000 used), dealer advance-payment reconciliation (excess must be repaid on Schedule 2), or the OBBBA end date (no credit for vehicles acquired after Sept 30, 2025).",
+      "verified": null
+    },
+    {
+      "id": "FED.f8853.form",
+      "category": "f8853",
+      "title": "Form 8853 Archer MSAs and long-term care insurance contracts (1099-LTC)",
+      "form": "f8853",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8853",
+      "status": "not_modeled",
+      "gap": "No Archer MSA deduction or LTC per-diem exclusion limit; 1099-LTC payments have no input.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8801.form",
+      "category": "f8801",
+      "title": "Form 8801 credit for prior year minimum tax",
+      "form": "f8801",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8801",
+      "status": "not_modeled",
+      "gap": "No prior-year AMT carryforward input; ISO-related minimum tax credits are lost.",
+      "verified": null
+    },
+    {
+      "id": "FED.f3800.form",
+      "category": "f3800",
+      "title": "Form 3800 general business credit (and component credits)",
+      "form": "f3800",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-3800",
+      "status": "not_modeled",
+      "gap": "No business credits or carryforwards.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8396.form",
+      "category": "f8396",
+      "title": "Form 8396 mortgage interest credit (MCC)",
+      "form": "f8396",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8396",
+      "status": "not_modeled",
+      "gap": "No mortgage credit certificate input; the itemized mortgage deduction is not reduced by the credit.",
+      "verified": null
+    },
+    {
+      "id": "FED.f2210.form",
+      "category": "f2210",
+      "title": "Form 2210 underpayment of estimated tax penalty (safe harbors 90%/100%/110%)",
+      "form": "f2210",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-2210",
+      "status": "not_modeled",
+      "gap": "No penalty computation or safe-harbor test; balances due are shown without the underpayment penalty, and the annualized-income method is unavailable.",
+      "verified": null
+    },
+    {
+      "id": "FED.f4868.form",
+      "category": "f4868",
+      "title": "Form 4868 automatic extension of time to file",
+      "form": "f4868",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4868",
+      "status": "not_modeled",
+      "gap": "No extension form or payment-with-extension line (Schedule 3 line 10).",
+      "verified": null
+    },
+    {
+      "id": "FED.f1040x.form",
+      "category": "f1040x",
+      "title": "Form 1040-X amended return",
+      "form": "f1040x",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040x",
+      "status": "not_modeled",
+      "gap": "No amended-return workflow or original-vs-corrected columns.",
+      "verified": null
+    },
+    {
+      "id": "FED.f1040es.estimated_payments",
+      "category": "f1040es",
+      "title": "Form 1040-ES estimated tax payments (credited on Form 1040 line 26) and next-year vouchers",
+      "form": "f1040es",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040-es",
+      "status": "passthrough",
+      "engineAnchor": "const estimatedTaxPayments = Math.max(0, Number(state.dependents?.estimatedTaxPayments) || 0);",
+      "gap": "Total payments are a typed figure credited as a payment. No quarterly detail, prior-year overpayment applied, or Form 1040-ES worksheet / vouchers for the next year.",
+      "verified": null
+    },
+    {
+      "id": "FED.f1040sr.form",
+      "category": "f1040sr",
+      "title": "Form 1040-SR (seniors) output",
+      "form": "f1040sr",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040-sr",
+      "status": "not_modeled",
+      "gap": "Math is the same as Form 1040, but the app never produces Form 1040-SR or its larger-print standard deduction chart.",
+      "verified": null
+    },
+    {
+      "id": "FED.f1040nr.form",
+      "category": "f1040nr",
+      "title": "Form 1040-NR nonresident alien return (effectively connected income, FDAP 30%, treaty)",
+      "form": "f1040nr",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040-nr",
+      "status": "not_modeled",
+      "gap": "Nonresidents are not supported; the engine always computes a resident return.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8938.form",
+      "category": "f8938",
+      "title": "Form 8938 statement of specified foreign financial assets and FinCEN 114 (FBAR)",
+      "form": "f8938",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8938",
+      "status": "not_modeled",
+      "gap": "No foreign asset thresholds or reporting.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8958.form",
+      "category": "f8958",
+      "title": "Form 8958 community property allocation for MFS filers in community property states",
+      "form": "f8958",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8958",
+      "status": "not_modeled",
+      "gap": "MFS filers in AZ, CA, ID, LA, NV, NM, TX, WA, WI must split community income and withholding 50/50; the engine uses each filer's own W-2s.",
+      "verified": null
+    },
+    {
+      "id": "FED.f3903.military_moving",
+      "category": "f3903",
+      "title": "Form 3903 moving expenses (Armed Forces PCS only)",
+      "form": "f3903",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-3903",
+      "status": "passthrough",
+      "engineAnchor": "const militaryMoving = Math.max(0, Number(state.adjustments?.militaryMoving) || 0);",
+      "gap": "Typed amount deducted with no PCS check, no lodging/transport worksheet, and no reduction for reimbursements excluded in W-2 box 12 code P. OBBBA made the non-military suspension permanent and adds intelligence community members from 2026; not reflected.",
+      "verified": null
+    },
+    {
+      "id": "FED.f2106.form",
+      "category": "f2106",
+      "title": "Form 2106 employee business expenses (reservists, performing artists, fee-basis officials, disabled employees)",
+      "form": "f2106",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-2106",
+      "status": "not_modeled",
+      "gap": "No input; these Schedule 1 line 12 adjustments are unavailable.",
+      "verified": null
+    },
+    {
+      "id": "FED.f4137.unreported_tips",
+      "category": "f4137",
+      "title": "Form 4137 social security and Medicare tax on unreported tip income",
+      "form": "f4137",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4137",
+      "status": "partial",
+      "engineAnchor": "const unreportedTipsFicaTax = Math.round(unreportedTips * 0.0765 * 100) / 100;",
+      "gap": "Applies a flat 7.65%. The 6.2% portion must be limited to the SS wage base minus W-2 boxes 3 and 7 (Form 4137 lines 7-10), and tips under $20 a month per employer are excluded. The tips are not added to Form 8959 Medicare wages or to Schedule SE line 8b, and do not flow to Schedule 1-A qualified tips.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8919.form",
+      "category": "f8919",
+      "title": "Form 8919 uncollected SS/Medicare tax on wages (misclassified workers)",
+      "form": "f8919",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8919",
+      "status": "not_modeled",
+      "gap": "No input; misclassified workers can only report the income as 1099-NEC and pay full SE tax.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8862.form",
+      "category": "f8862",
+      "title": "Form 8862 information to claim certain credits after disallowance (EIC, CTC/ACTC/ODC, AOTC)",
+      "form": "f8862",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8862",
+      "status": "not_modeled",
+      "gap": "Not tracked or produced.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8915f.form",
+      "category": "f8915f",
+      "title": "Form 8915-F qualified disaster retirement plan distributions and repayments (3-year spread)",
+      "form": "f8915f",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8915-f",
+      "status": "not_modeled",
+      "gap": "Not available; 1099-R amounts are taxed in full in the year received.",
+      "verified": null
+    },
+    {
+      "id": "FED.f6252.form",
+      "category": "f6252",
+      "title": "Form 6252 installment sale income",
+      "form": "f6252",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-6252",
+      "status": "not_modeled",
+      "gap": "No installment method; gross profit percentage and recapture are not computed.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8824.form",
+      "category": "f8824",
+      "title": "Form 8824 like-kind exchanges (§1031)",
+      "form": "f8824",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8824",
+      "status": "not_modeled",
+      "gap": "No deferred-gain or boot computation.",
+      "verified": null
+    },
+    {
+      "id": "FED.f7206.se_health",
+      "category": "f7206",
+      "title": "Form 7206 self-employed health insurance deduction",
+      "form": "f7206",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-7206",
+      "status": "passthrough",
+      "engineAnchor": "const seHealthInsurance = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);",
+      "gap": "Typed amount deducted. Not limited to net SE profit minus half SE tax and SE retirement contributions, no months-eligible test (spouse employer plan), no Medicare/LTC premium age caps, no PTC interaction.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8379.form",
+      "category": "f8379",
+      "title": "Form 8379 injured spouse allocation",
+      "form": "f8379",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8379",
+      "status": "not_modeled",
+      "gap": "Not available.",
+      "verified": null
+    },
+    {
+      "id": "FED.f1310.form",
+      "category": "f1310",
+      "title": "Form 1310 statement of person claiming refund due a deceased taxpayer",
+      "form": "f1310",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1310",
+      "status": "not_modeled",
+      "gap": "No deceased-taxpayer handling.",
+      "verified": null
+    },
+    {
+      "id": "FED.f9465.form",
+      "category": "f9465",
+      "title": "Form 9465 installment agreement request",
+      "form": "f9465",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-9465",
+      "status": "not_modeled",
+      "gap": "Not available; balance due is shown without payment options.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.w2_boxes_1_6",
+      "category": "input_docs",
+      "title": "Form W-2 boxes 1-6: wages, withholding, SS and Medicare wages and tax",
+      "form": "input_docs",
+      "tier": "core",
+      "authority": "https://www.irs.gov/instructions/iw2w3",
+      "status": "partial",
+      "engineAnchor": "const totalW2Wages = box1Values.reduce((sum, val) => sum + val, 0);",
+      "testAnchor": "Excess SS tax credit = 13,020 - 10,453.20 = 2,566.80",
+      "gap": "Box 1 to wages and box 2 to withholding are right. Box 3 caps SE social security; box 5 feeds Form 8959. Box 6 Additional Medicare withholding is never credited (see FED.f8959.withholding_credit). No spouse owner per W-2, so the excess SS credit is computed on combined spouses' box 4 and requires only \"more than one W-2\", not more than one employer for the same person.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.w2_box7_8",
+      "category": "input_docs",
+      "title": "Form W-2 boxes 7-8: social security tips and allocated tips",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/instructions/iw2w3",
+      "status": "not_modeled",
+      "gap": "Box 7 is stored but unused (should reduce the SE tax wage base and count as qualified tips). Box 8 allocated tips are not added to income or Form 4137.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.w2_box10",
+      "category": "input_docs",
+      "title": "Form W-2 box 10: dependent care benefits",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/instructions/iw2w3",
+      "status": "not_modeled",
+      "gap": "Captured in the UI but unused: benefits over $5,000 ($2,500 MFS; $7,500 from 2026) are not added to wages and do not reduce the Form 2441 expense limit.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.w2_box11",
+      "category": "input_docs",
+      "title": "Form W-2 box 11: nonqualified plans",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/instructions/iw2w3",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Informational for SSA; the amount is already in box 1 and needs no separate federal income tax computation."
+    },
+    {
+      "id": "FED.input_docs.w2_box12",
+      "category": "input_docs",
+      "title": "Form W-2 box 12 codes (A/B/M/N, D/E/G/AA/BB, W, T, Q, P, K, Z, DD, II)",
+      "form": "input_docs",
+      "tier": "core",
+      "authority": "https://www.irs.gov/instructions/iw2w3",
+      "status": "not_modeled",
+      "gap": "Codes and amounts are captured in the UI but the engine reads none of them: A/B/M/N uncollected tax (Schedule 2 line 13), elective deferrals for Form 8880 and IRA deduction limits, W employer HSA contributions (Form 8889), T adoption benefits (Form 8839), Q combat pay (EIC/ACTC election), P moving reimbursements, K golden parachute excise, Z §409A, II Medicaid waiver payments.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.w2_box13",
+      "category": "input_docs",
+      "title": "Form W-2 box 13: statutory employee, retirement plan, third-party sick pay",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/instructions/iw2w3",
+      "status": "not_modeled",
+      "gap": "Checkboxes are captured but unused: statutory employee wages belong on Schedule C (no SE tax), and the retirement-plan box drives the traditional IRA deduction phase-out, which is not applied.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.w2_boxes_14_20",
+      "category": "input_docs",
+      "title": "Form W-2 boxes 14-20: other, state and local wages and withholding",
+      "form": "input_docs",
+      "tier": "core",
+      "authority": "https://www.irs.gov/instructions/iw2w3",
+      "status": "partial",
+      "engineAnchor": "const totalStateTaxWithheld = stateLines.reduce((sum, s) => sum + (Number(s.stateTaxWithheld) || 0), 0);",
+      "gap": "Boxes 17 and 19 feed the SALT deduction. Box 14 (SDI, state taxes, Additional Medicare withheld, union dues, qualified overtime reported by employers for 2025+) is free text and unused.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.w2g",
+      "category": "input_docs",
+      "title": "Form W-2G gambling winnings and withholding",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-w-2-g",
+      "status": "partial",
+      "engineAnchor": "gamblingWinningsTotal += Math.max(0, amt);",
+      "gap": "Box 1 winnings go to income and cap gambling losses; box 4 withholding is credited. Winnings not on a W-2G have no dedicated input (go to \"Other\" and do not raise the loss cap); box 15 state withholding not included in SALT.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_nec",
+      "category": "input_docs",
+      "title": "Form 1099-NEC nonemployee compensation",
+      "form": "input_docs",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-nec",
+      "status": "partial",
+      "engineAnchor": "if (s.type === '1099-NEC' || s.type === '1099-K' || s.type === 'Schedule F') {",
+      "gap": "Box 1 goes to Schedule C and SE tax; box 4 withholding credited. Limitations of Schedule C apply (no losses, single expense pool, no hobby/non-business option).",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_k",
+      "category": "input_docs",
+      "title": "Form 1099-K payment card and third-party network transactions",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-k",
+      "status": "partial",
+      "engineAnchor": "if (s.type === '1099-NEC' || s.type === '1099-K' || s.type === 'Schedule F') {",
+      "gap": "Gross amount is always treated as self-employment income. No path for personal items sold at a loss (not taxable) or at a gain (Form 8949), no reconciliation for amounts also on 1099-NEC/1099-MISC, no refunds/fees adjustment.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_misc",
+      "category": "input_docs",
+      "title": "Form 1099-MISC (rents, royalties, other income, prizes, medical and attorney payments)",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-misc",
+      "status": "passthrough",
+      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
+      "gap": "Every box is added to income as one amount (Schedule 1 line 8). Rents (box 1) and royalties (box 2) belong on Schedule E (and NII); box 3 other income may be SE income; box 6/10 belong on Schedule C; box 8 substitute payments are ordinary but not qualified dividends.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_int",
+      "category": "input_docs",
+      "title": "Form 1099-INT interest income",
+      "form": "input_docs",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-int",
+      "status": "partial",
+      "engineAnchor": "taxExemptInterestTotal += Math.max(0, Number(s.taxExemptInterest) || 0);",
+      "gap": "Box 1 (net of accrued interest paid), box 8 tax-exempt (SS worksheet, EIC) and box 4 withholding are used. Box 2 early withdrawal penalty must be typed separately; box 6 foreign tax not linked to FTC; box 9 private activity bond interest not used for AMT; boxes 10-13 market discount and bond premium ignored; box 3 Treasury interest not separated.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_oid",
+      "category": "input_docs",
+      "title": "Form 1099-OID original issue discount",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-oid",
+      "status": "not_modeled",
+      "gap": "No source type; OID and acquisition premium adjustments are unavailable.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_div",
+      "category": "input_docs",
+      "title": "Form 1099-DIV dividends and distributions",
+      "form": "input_docs",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-div",
+      "status": "partial",
+      "engineAnchor": "const qDiv = Math.min(amt, Math.max(0, Number(s.qualifiedDividends) || 0));",
+      "gap": "Boxes 1a and 1b are used (1b capped at 1a). Box 2a capital gain distributions have no field (if typed in the amount they are taxed as ordinary dividends); 2b-2d (§1250, §1202, collectibles), box 3 nondividend distributions, box 5 §199A REIT dividends (QBI), box 7 foreign tax, box 12/13 exempt-interest and private activity bond dividends are ignored.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_b",
+      "category": "input_docs",
+      "title": "Form 1099-B broker proceeds (and 1099-DA digital assets from 2025)",
+      "form": "input_docs",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-b",
+      "status": "passthrough",
+      "engineAnchor": "const stGain = Number(state.otherIncome?.capitalGains?.shortTerm) || 0;",
+      "gap": "No 1099-B entry; user must net all sales into short- and long-term totals (see FED.f8949.transactions). Box 4 withholding, wash sale (1g) and §1256 (boxes 8-11) are lost; new 2025 Form 1099-DA has no input.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_r",
+      "category": "input_docs",
+      "title": "Form 1099-R retirement, pension, annuity and IRA distributions",
+      "form": "input_docs",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-r",
+      "status": "passthrough",
+      "engineAnchor": "retirement1099RTotal += amt;",
+      "gap": "One amount is added to income, with a single \"code 1\" checkbox for the 10% tax. No gross (box 1) vs taxable (box 2a) split, no distribution codes (G/H rollovers, Q qualified Roth, 4 death, 3 disability, 2 exceptions), no Simplified Method for pension basis, no IRA vs pension line (4a/4b vs 5a/5b), no QCD exclusion (up to $105,000 2024, $108,000 2025), no public safety officer $3,000 exclusion. Box 4 withholding is credited.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.ssa_1099",
+      "category": "input_docs",
+      "title": "Form SSA-1099 social security benefits",
+      "form": "input_docs",
+      "tier": "core",
+      "authority": "https://www.ssa.gov/manage-benefits/get-benefit-letter",
+      "status": "partial",
+      "engineAnchor": "ssaGrossTotal += Math.max(0, amt);",
+      "gap": "Box 5 net benefits feed the taxable benefits worksheet and box 6 withholding is credited. Negative box 5 (repayments) is floored at zero; repayments over $3,000 (§1341 credit) and lump-sum prior-year benefits (Pub. 915 election) are not handled. Medicare premiums in the description box are not offered for Schedule A medical.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.rrb_1099",
+      "category": "input_docs",
+      "title": "Forms RRB-1099 and RRB-1099-R railroad retirement benefits",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/publications/p915",
+      "status": "not_modeled",
+      "gap": "No source type; tier 1 SSEB portion should go through the social security worksheet and tier 2/NSSEB through pension rules.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_g",
+      "category": "input_docs",
+      "title": "Form 1099-G government payments (unemployment, state refunds, grants)",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-g",
+      "status": "passthrough",
+      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
+      "gap": "Any amount entered is added to income. Box 1 unemployment is correctly fully taxable, but box 2 state/local refunds are taxable only under the tax benefit rule (State and Local Income Tax Refund Worksheet: only if itemized last year and only the benefit) and are not computed; box 5 RTAA, 6 taxable grants, 7 agricultural, 9 market gain not distinguished. Box 4 withholding credited.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_sa_5498_sa",
+      "category": "input_docs",
+      "title": "Forms 1099-SA and 5498-SA (HSA/MSA distributions and contributions)",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-sa",
+      "status": "not_modeled",
+      "gap": "No inputs; HSA distributions are never tested for qualified medical use.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_q",
+      "category": "input_docs",
+      "title": "Form 1099-Q qualified education program (529/Coverdell) distributions",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-q",
+      "status": "not_modeled",
+      "gap": "No input; earnings on nonqualified distributions and the 10% additional tax are not computed, and coordination with education credits is missing.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_s",
+      "category": "input_docs",
+      "title": "Form 1099-S real estate proceeds and the §121 home sale exclusion ($250,000/$500,000)",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-s",
+      "status": "not_modeled",
+      "gap": "No home sale worksheet: ownership/use tests, exclusion, depreciation recapture after May 6, 1997, partial exclusion.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_c",
+      "category": "input_docs",
+      "title": "Form 1099-C cancellation of debt and exclusions (Form 982)",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-c",
+      "status": "not_modeled",
+      "gap": "No source type (\"Other\" adds it as income with no exclusion path for insolvency, bankruptcy, qualified principal residence debt, or student loan discharge excluded through 2025).",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1099_ltc",
+      "category": "input_docs",
+      "title": "Form 1099-LTC long-term care and accelerated death benefits",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1099-ltc",
+      "status": "not_modeled",
+      "gap": "No input; per diem limit (Form 8853 Section C) not applied.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1098",
+      "category": "input_docs",
+      "title": "Form 1098 mortgage interest statement",
+      "form": "input_docs",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1098",
+      "status": "passthrough",
+      "engineAnchor": "const mortgageInterest = Number(state.itemizedDeductions?.mortgageInterest) || 0;",
+      "gap": "Only box 1 interest (typed). Box 2 outstanding principal and box 3 origination date (needed for the $750,000/$1,000,000 limit), box 4 refund of overpaid interest (income), box 5 mortgage insurance premiums (deductible from 2026), box 6 points and box 10 property tax are not used.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1098_e",
+      "category": "input_docs",
+      "title": "Form 1098-E student loan interest",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1098-e",
+      "status": "partial",
+      "engineAnchor": "const studentLoanInterest = Math.min(2500, Math.max(0, Number(state.adjustments?.studentLoan) || 0));",
+      "gap": "$2,500 cap applied; MAGI phase-out ($80,000-$95,000 / $165,000-$195,000 for 2024; $85,000-$100,000 / $170,000-$200,000 for 2025) and the MFS / claimed-as-dependent prohibition are not applied (Schedule 1 line 21).",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1098_t",
+      "category": "input_docs",
+      "title": "Form 1098-T tuition statement",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1098-t",
+      "status": "passthrough",
+      "engineAnchor": "const aotcTuition = Math.max(0, Number(state.dependents?.educationExpensesAotc) || 0);",
+      "gap": "User types qualified expenses per credit. Box 1 payments, box 4 prior-year adjustments, box 5 scholarships (reduce expenses; excess is taxable income), box 8 half-time and box 9 graduate flags are not used; no institution EIN.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1095_a",
+      "category": "input_docs",
+      "title": "Form 1095-A health insurance marketplace statement",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1095-a",
+      "status": "not_modeled",
+      "gap": "No inputs for monthly premiums, SLCSP or APTC (see FED.f8962).",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.1095_b_c",
+      "category": "input_docs",
+      "title": "Forms 1095-B and 1095-C health coverage",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/affordable-care-act/individuals-and-families/questions-and-answers-about-health-care-information-forms-for-individuals",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "No federal individual mandate penalty since 2019; the forms are informational for the federal return (offers of coverage matter only for PTC eligibility, covered under f8962)."
+    },
+    {
+      "id": "FED.input_docs.k1",
+      "category": "input_docs",
+      "title": "Schedule K-1 (Form 1065, 1120-S, 1041)",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1065",
+      "status": "passthrough",
+      "engineAnchor": "k1IncomeTotal += amt;",
+      "gap": "One amount per K-1 treated as nonpassive ordinary income and QBI (see FED.schE.k1_income). Box-level items (interest, dividends, capital gains, §1231, guaranteed payments, SE earnings, §199A W-2 wages/UBIA, credits, foreign transactions, AMT items) are not captured.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.3921_3922",
+      "category": "input_docs",
+      "title": "Forms 3921/3922 (ISO exercise, ESPP transfer)",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-3921",
+      "status": "not_modeled",
+      "gap": "No inputs; ISO AMT adjustment and ESPP basis/ordinary-income split are not computed.",
+      "verified": null
+    },
+    {
+      "id": "FED.input_docs.2439_1099_patr",
+      "category": "input_docs",
+      "title": "Form 2439 undistributed capital gains and Form 1099-PATR cooperative distributions",
+      "form": "input_docs",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-2439",
+      "status": "not_modeled",
+      "gap": "No inputs; the Form 2439 refundable credit (Schedule 3 line 13a) and basis increase, and patronage dividends / §199A(g) deduction, are not available.",
+      "verified": null
+    },
+    {
+      "id": "FED.cross_cutting.qss_mapping",
+      "category": "cross_cutting",
+      "title": "Qualifying surviving spouse: which rules use MFJ figures and which use single/HOH figures",
+      "form": "cross_cutting",
+      "tier": "core",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "status": "partial",
+      "engineAnchor": "if (status === 'qualifying_surviving_spouse') return 'married_joint';",
+      "gap": "QSS is mapped to MFJ for every rule. That is right for brackets, standard deduction, LTCG, AMT, NIIT and SALT, but wrong for EIC (Single/HOH/QSS column), CTC phase-out ($200,000), Additional Medicare Tax ($200,000), Forms 8863 and 8880 (single limits, $2,000 per person), the social security worksheet base ($25,000/$34,000), Schedule 1-A phase-outs and senior count, educator expense cap and the 2026 dependent care second step. QSS eligibility (spouse died in either of the 2 prior years, dependent child, no remarriage) is not tested.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040gi",
+        "finding": "2025 Form 1040 instructions line 27a: MFS may claim with a qualifying child if spouses lived apart the last 6 months; Form 2555 filers cannot claim; investment income limit $11,950; childless filers must be 25-64; qualifying child under 19 or under 24 and a student; QSS uses the Single/HOH/QSS column; EIC Table rows are $50 wide."
+      }
+    },
+    {
+      "id": "FED.cross_cutting.filing_status_tests",
+      "category": "cross_cutting",
+      "title": "Filing status tests: marital status on Dec 31, considered unmarried, HOH qualifying person and household cost",
+      "form": "cross_cutting",
+      "tier": "core",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "status": "not_modeled",
+      "gap": "The user picks a status; nothing checks HOH eligibility (qualifying person, more than half the cost of the home), considered-unmarried rules, or nonresident spouse elections.",
+      "verified": null
+    },
+    {
+      "id": "FED.cross_cutting.dependent_tests",
+      "category": "cross_cutting",
+      "title": "Dependency tests: qualifying child and qualifying relative, tie-breakers, Form 8332 release",
+      "form": "cross_cutting",
+      "tier": "core",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "status": "not_modeled",
+      "gap": "Dependents are typed counts. No age/relationship/residency/support/gross income ($5,050 for 2024, $5,200 for 2025) tests, joint-return test, citizenship test or tie-breaker rules, and the same count drives CTC, ODC, EIC and Form 2441 even though each credit has its own definition.",
+      "verified": null
+    },
+    {
+      "id": "FED.cross_cutting.dependent_filer",
+      "category": "cross_cutting",
+      "title": "Filer who can be claimed as a dependent: limited standard deduction and credit restrictions",
+      "form": "cross_cutting",
+      "tier": "core",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "status": "not_modeled",
+      "gap": "No \"someone can claim you\" checkbox: the standard deduction is not limited to the greater of $1,300/$1,350 or earned income + $450 (2024/2025), and education credits, EIC and the saver's credit are not blocked.",
+      "verified": null
+    },
+    {
+      "id": "FED.cross_cutting.filing_threshold",
+      "category": "cross_cutting",
+      "title": "Filing requirement thresholds (gross income, SE $400, APTC, special taxes)",
+      "form": "cross_cutting",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "status": "not_modeled",
+      "gap": "No determination of whether a return is required or only advisable for a refund.",
+      "verified": null
+    },
+    {
+      "id": "FED.cross_cutting.tax_table",
+      "category": "cross_cutting",
+      "title": "Tax Table rule: taxable income under $100,000 must use the Tax Table ($50 rows, tax on midpoint)",
+      "form": "cross_cutting",
+      "tier": "core",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "status": "partial",
+      "engineAnchor": "const tentativeTax = Math.round((ordinaryTax + preferentialTax) * 100) / 100;",
+      "testAnchor": "2025 tax: 1,192.50 + 4,386 + 2,370.50",
+      "gap": "Tax is always computed by exact bracket formula in cents. Under $100,000 the IRS Tax Table taxes the midpoint of each $50 row ($25 rows under $3,000, $5 under $25), so the engine differs from the official line 16 by up to about $6, e.g. $59,250 taxable 2025 single: engine $7,949.00, Tax Table row $59,250-$59,300 gives $7,955. The same applies to the ordinary-income part of the qualified dividends worksheet.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040gi",
+        "finding": "2025 Form 1040 instructions line 16: \"If your taxable income is less than $100,000, you must use the Tax Table.\""
+      }
+    },
+    {
+      "id": "FED.cross_cutting.capital_gain_worksheets",
+      "category": "cross_cutting",
+      "title": "Qualified Dividends and Capital Gain Tax Worksheet / Schedule D Tax Worksheet",
+      "form": "cross_cutting",
+      "tier": "core",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "status": "partial",
+      "engineAnchor": "const stdPrefTop = ordinaryTaxableIncome + stdPrefIncome;",
+      "gap": "0/15/20% stacking above ordinary income matches the QDCG worksheet, and the 0%/15% breakpoints are right for all three years. Gaps: ordinary portion is not taken from the Tax Table under $100,000; the worksheet's final \"smaller of this or regular tax\" step is skipped; the Schedule D Tax Worksheet differences are in FED.schD.sch_d_tax_worksheet; Form 4952 elected gains are not removed.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040sd",
+        "finding": "2025 Schedule D instructions: loss limit $3,000 ($1,500 MFS); Capital Loss Carryover Worksheet carries short-term and long-term separately; 1099-DIV box 2a goes on line 13; Schedule D Tax Worksheet line 47 takes the smaller of the alternative tax (25%/28% layers) and regular tax on all taxable income, and 0%/15% room (lines 14-17) is measured after the 25%/28% gains."
+      }
+    },
+    {
+      "id": "FED.cross_cutting.ss_worksheet",
+      "category": "cross_cutting",
+      "title": "Social Security Benefits Worksheet (taxable portion 0/50/85%)",
+      "form": "cross_cutting",
+      "tier": "core",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "status": "partial",
+      "engineAnchor": "0.5 * ssaGrossTotal -",
+      "gap": "Tier arithmetic (lines 9-18) is right. Provisional income subtracts all adjustments, but the worksheet subtracts only Schedule 1 lines 11-20, 23 and 25, so student loan interest and line 24 items (e.g. jury duty) wrongly lower taxable benefits. Alimony received and Form 4137 tips are left out of income. QSS gets $32,000/$44,000 instead of $25,000/$34,000. MFS who lived apart all year should use $25,000/$34,000; the engine always uses $0. Form 2555/8815/adoption-benefit filers need the Pub. 915 worksheet. Lump-sum election not offered.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040gi",
+        "finding": "2025 Social Security Benefits Worksheet line 6 subtracts Schedule 1 lines 11-20, 23 and 25 only (not line 21 student loan interest or line 24); line 3 includes Form 1040 lines 1z, 2b, 3b, 4b, 5b, 7a and 8; base $25,000 ($32,000 MFJ; $25,000 MFS lived apart all year); Form 2555/4563/8815 filers must use the Pub. 915 worksheet."
+      }
+    },
+    {
+      "id": "FED.cross_cutting.kiddie_tax",
+      "category": "cross_cutting",
+      "title": "Kiddie tax (child unearned income taxed at parent rate)",
+      "form": "cross_cutting",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "status": "not_modeled",
+      "gap": "See FED.f8615.form; no child-filer mode.",
+      "verified": null
+    },
+    {
+      "id": "FED.cross_cutting.community_property",
+      "category": "cross_cutting",
+      "title": "Community property rules for MFS and RDP filers",
+      "form": "cross_cutting",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "status": "not_modeled",
+      "gap": "See FED.f8958.form. Also no relief rules (§66) or registered domestic partner allocation.",
+      "verified": null
+    },
+    {
+      "id": "FED.cross_cutting.ssn_itin",
+      "category": "cross_cutting",
+      "title": "SSN/ITIN requirements (EIC, CTC, Schedule 1-A tips/overtime/senior, AOTC TIN by due date)",
+      "form": "cross_cutting",
+      "tier": "core",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "status": "not_modeled",
+      "gap": "No identification-number type for filers or dependents, so credits and OBBBA deductions that require a valid work-authorized SSN are never denied to ITIN filers.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.irs.gov/instructions/i1040s8",
+        "finding": "2025: $2,200 CTC, $1,700 refundable; MAGI phase-out over $400,000 MFJ / $200,000 all others; Earned Income Worksheet subtracts Schedule 1 line 15; ACTC = 15% of earned income over $2,500; Credit Limit Worksheet A starts at Form 1040 line 18 and subtracts Schedule 3 credits; valid SSN required from 2025 (one spouse on joint return); Form 2555 filers cannot claim ACTC."
+      }
+    },
+    {
+      "id": "FED.cross_cutting.spouse_attribution",
+      "category": "cross_cutting",
+      "title": "Per-spouse rules on joint returns (SE tax, excess SS credit, saver's, IRA, FEIE, Form 2441 earned income)",
+      "form": "cross_cutting",
+      "tier": "core",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "status": "partial",
+      "engineAnchor": "const excessSSTaxCredit = w2List.length > 1 && totalSSTax > maxAnnualSSTax",
+      "testAnchor": "Excess SS tax credit = 13,020 - 10,453.20 = 2,566.80",
+      "gap": "W-2s and income sources have no taxpayer/spouse owner. Excess social security credit compares combined spouses' box 4 to one person's maximum (a couple each under the cap can get a credit); Schedule SE, Form 8880, IRA limits, Form 2555 and Form 2441 earned income are all per-person rules computed on pooled amounts.",
+      "verified": null
+    },
+    {
+      "id": "FED.cross_cutting.penalties_interest",
+      "category": "cross_cutting",
+      "title": "Failure-to-file and failure-to-pay penalties, interest, accuracy-related penalty",
+      "form": "cross_cutting",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/payments/penalties",
+      "status": "not_modeled",
+      "gap": "Balance due is shown with no penalty or interest, even for prior-year (2024) returns filed late.",
+      "verified": null
+    },
+    {
+      "id": "FED.cross_cutting.due_dates",
+      "category": "cross_cutting",
+      "title": "Due dates (April 15; June 15 abroad; October 15 extended) and disaster postponements",
+      "form": "cross_cutting",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "status": "not_modeled",
+      "gap": "No due date shown or checked; a 2024 return prepared in November 2026 gets no late-filing warning or refund statute (3-year) check.",
+      "verified": null
+    },
+    {
+      "id": "FED.output.print_packet",
+      "category": "output",
+      "title": "Printed return: official Form 1040 and schedule PDFs or an approved substitute (Pub. 1167)",
+      "form": "output",
+      "tier": "core",
+      "authority": "https://www.irs.gov/forms-pubs/about-publication-1167",
+      "status": "partial",
+      "engineFile": "src/app.ts",
+      "engineAnchor": "public printOfficialPacket(): void {",
+      "gap": "Produces an HTML summary of 10 lines plus a mailing slip, not Form 1040, schedules or supporting forms, and not an acceptable substitute form. Labels are wrong: \"Line 25d Federal Income Tax Withheld\" shows total payments including refundable credits, estimates and excess SS credit; \"Line 19\" shows all nonrefundable credits; the signature instruction cites \"Line 38\". No name, SSN, address, dependents or Schedules 1-3 are printed.",
+      "verified": null
+    },
+    {
+      "id": "FED.output.mef_efile",
+      "category": "output",
+      "title": "Electronic filing through IRS Modernized e-File (authorized e-file provider, XML schema, acknowledgments)",
+      "form": "output",
+      "tier": "core",
+      "authority": "https://www.irs.gov/e-file-providers/modernized-e-file-mef-internet-filing",
+      "status": "not_modeled",
+      "gap": "submitMockEfile in src/app.ts is a timed client-side simulation: nothing is transmitted, yet it tells the user the return \"has been received by the IRS Modernized e-File system\" and shows a fake tracking ID. Users could believe they filed. No ERO/EFIN, MeF XML, business rules or acknowledgment handling.",
+      "verified": null
+    },
+    {
+      "id": "FED.output.signature_pin",
+      "category": "output",
+      "title": "Signature, Self-Select PIN / prior-year AGI, IP PIN, Form 8879/8453",
+      "form": "output",
+      "tier": "core",
+      "authority": "https://www.irs.gov/e-file-providers/modernized-e-file-mef-internet-filing",
+      "status": "not_modeled",
+      "gap": "No signature method, prior-year AGI, IP PIN or identity verification inputs.",
+      "verified": null
+    },
+    {
+      "id": "FED.output.refund_payment",
+      "category": "output",
+      "title": "Refund direct deposit (lines 35b-35d, Form 8888), payment options (1040-V, Direct Pay, EFTPS)",
+      "form": "output",
+      "tier": "core",
+      "authority": "https://www.irs.gov/e-file-providers/modernized-e-file-mef-internet-filing",
+      "status": "not_modeled",
+      "gap": "No routing/account fields, refund split, or payment voucher; amounts owed have no payment path.",
+      "verified": null
+    },
+    {
+      "id": "FED.f6781.form",
+      "category": "f6781",
+      "title": "Form 6781 (Gains and Losses From Section 1256 Contracts and Straddles)",
+      "form": "f6781",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-6781",
+      "status": "not_modeled",
+      "gap": "No §1256 input: futures, broad-based index options and forex contracts are not marked to market or split 60% long-term / 40% short-term; straddle loss deferral and the §1256 loss carryback election are unavailable.",
+      "verified": null
+    },
+    {
+      "id": "FED.f4972.form",
+      "category": "f4972",
+      "title": "Form 4972 (Tax on Lump-Sum Distributions)",
+      "form": "f4972",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4972",
+      "status": "not_modeled",
+      "gap": "No 10-year averaging or 20% capital gain election for participants born before 1936.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8332.form",
+      "category": "f8332",
+      "title": "Form 8332 (Release/Revocation of Release of Claim to Exemption for Child by Custodial Parent)",
+      "form": "f8332",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8332",
+      "status": "not_modeled",
+      "gap": "Noncustodial parents cannot be told which credits the release allows (CTC/ODC yes; EIC, HOH, dependent care no); the form is not produced.",
+      "verified": null
+    },
+    {
+      "id": "FED.f2120.form",
+      "category": "f2120",
+      "title": "Form 2120 (Multiple Support Declaration)",
+      "form": "f2120",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-2120",
+      "status": "not_modeled",
+      "gap": "No multiple support agreement handling for qualifying relatives.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8888.form",
+      "category": "f8888",
+      "title": "Form 8888 (Allocation of Refund, Including Savings Bond Purchases)",
+      "form": "f8888",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8888",
+      "status": "not_modeled",
+      "gap": "No refund split across accounts or Series I bond purchase.",
+      "verified": null
+    },
+    {
+      "id": "FED.f1040v.form",
+      "category": "f1040v",
+      "title": "Form 1040-V (Payment Voucher)",
+      "form": "f1040v",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040-v",
+      "status": "not_modeled",
+      "gap": "No payment voucher is produced with the printed packet for a balance due.",
+      "verified": null
+    },
+    {
+      "id": "FED.f4136.form",
+      "category": "f4136",
+      "title": "Form 4136 (Credit for Federal Tax Paid on Fuels)",
+      "form": "f4136",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4136",
+      "status": "not_modeled",
+      "gap": "No off-highway business fuel credit (Schedule 3 line 12).",
+      "verified": null
+    },
+    {
+      "id": "FED.f8911.form",
+      "category": "f8911",
+      "title": "Form 8911 (Alternative Fuel Vehicle Refueling Property Credit)",
+      "form": "f8911",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8911",
+      "status": "not_modeled",
+      "gap": "No home EV charger credit (30% up to $1,000 in eligible census tracts; ends for property placed in service after June 30, 2026 under OBBBA).",
+      "verified": null
+    },
+    {
+      "id": "FED.f5405.form",
+      "category": "f5405",
+      "title": "Form 5405 (Repayment of the First-Time Homebuyer Credit)",
+      "form": "f5405",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-5405",
+      "status": "not_modeled",
+      "gap": "No recapture of the 2008 homebuyer credit on sale or change of use (Schedule 2 line 10).",
+      "verified": null
+    },
+    {
+      "id": "FED.f8828.form",
+      "category": "f8828",
+      "title": "Form 8828 (Recapture of Federal Mortgage Subsidy)",
+      "form": "f8828",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8828",
+      "status": "not_modeled",
+      "gap": "No recapture on sale of a home financed with a qualified mortgage bond or MCC within 9 years.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8621.form",
+      "category": "f8621",
+      "title": "Form 8621 (Passive Foreign Investment Company or Qualified Electing Fund)",
+      "form": "f8621",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8621",
+      "status": "not_modeled",
+      "gap": "Foreign mutual funds/ETFs: no excess distribution, QEF or mark-to-market computation or filing.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8833.form",
+      "category": "f8833",
+      "title": "Form 8833 (Treaty-Based Return Position Disclosure)",
+      "form": "f8833",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8833",
+      "status": "not_modeled",
+      "gap": "No treaty positions or disclosure.",
+      "verified": null
+    },
+    {
+      "id": "FED.f7203.form",
+      "category": "f7203",
+      "title": "Form 7203 (S Corporation Shareholder Stock and Debt Basis Limitations)",
+      "form": "f7203",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-7203",
+      "status": "not_modeled",
+      "gap": "No S corporation basis tracking; losses and distributions in excess of basis are not limited or taxed.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8990.form",
+      "category": "f8990",
+      "title": "Form 8990 (Limitation on Business Interest Expense Under Section 163(j))",
+      "form": "f8990",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8990",
+      "status": "not_modeled",
+      "gap": "No §163(j) limitation for individuals with business interest above the small-business exemption.",
+      "verified": null
+    },
+    {
+      "id": "FED.f4970.form",
+      "category": "f4970",
+      "title": "Form 4970 (Tax on Accumulation Distribution of Trusts)",
+      "form": "f4970",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4970",
+      "status": "not_modeled",
+      "gap": "No throwback tax on accumulation distributions from foreign or certain domestic trusts.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8453.form",
+      "category": "f8453",
+      "title": "Form 8453 (U.S. Individual Income Tax Transmittal for an IRS e-file Return)",
+      "form": "f8453",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8453",
+      "status": "not_modeled",
+      "gap": "No transmittal of paper attachments (e.g. Form 8332, Form 8283 appraisals) with an e-filed return.",
+      "verified": null
+    },
+    {
+      "id": "FED.f3520.form",
+      "category": "f3520",
+      "title": "Form 3520 (Annual Return To Report Transactions With Foreign Trusts and Receipt of Certain Foreign Gifts)",
+      "form": "f3520",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-3520",
+      "status": "not_modeled",
+      "gap": "No question or reporting for foreign gifts over $100,000 or foreign trust transactions (separate filing due with the return).",
+      "verified": null
+    },
+    {
+      "id": "FED.schLEP.form",
+      "category": "schLEP",
+      "title": "Schedule LEP (Request for Change in Language Preference)",
+      "form": "schLEP",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-lep-form-1040",
+      "status": "not_modeled",
+      "gap": "Not offered; filers cannot request IRS correspondence in another language.",
+      "verified": null
+    },
+    {
+      "id": "FED.f4835.form",
+      "category": "f4835",
+      "title": "Form 4835 (Farm Rental Income and Expenses)",
+      "form": "f4835",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4835",
+      "status": "not_modeled",
+      "gap": "No crop-share farm rental (not SE income); only Schedule F or Schedule E inputs exist.",
+      "verified": null
+    },
+    {
+      "id": "FED.f8815.form",
+      "category": "f8815",
+      "title": "Form 8815 (Exclusion of Interest From Series EE and I U.S. Savings Bonds Issued After 1989)",
+      "form": "f8815",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8815",
+      "status": "not_modeled",
+      "gap": "No education savings bond interest exclusion; all bond interest is taxed (Schedule B line 3).",
+      "verified": null
+    },
+    {
+      "id": "FED.f982.form",
+      "category": "f982",
+      "title": "Form 982 (Reduction of Tax Attributes Due to Discharge of Indebtedness)",
+      "form": "f982",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-982",
+      "status": "not_modeled",
+      "gap": "No insolvency, bankruptcy, qualified principal residence or farm debt exclusion for cancelled debt (1099-C).",
+      "verified": null
+    },
+    {
+      "id": "FED.f2350.form",
+      "category": "f2350",
+      "title": "Form 2350 (Application for Extension of Time To File for Citizens and Residents Abroad Expecting To Qualify for Special Tax Treatment)",
+      "form": "f2350",
+      "tier": "situational",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-2350",
+      "status": "not_modeled",
+      "gap": "No extension to meet the Form 2555 bona fide residence or physical presence test.",
+      "verified": null
+    }
+  ]
+}

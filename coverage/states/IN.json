@@ -8,216 +8,340 @@
       "id": "IN.filing_status_requirements",
       "category": "filing_status_requirements",
       "title": "Filing requirement and filing status",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
+      "form": "Form IT-40, filing status boxes",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "partial",
+      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
+      "gap": "Engine maps the federal status (Indiana follows it; there is no separate HOH schedule). It does not test the filing requirement (resident must file if gross income exceeds total exemptions) or the rule that a federal MFJ couple must file jointly in Indiana.",
       "verified": null
     },
     {
       "id": "IN.starting_point",
       "category": "starting_point",
-      "title": "Starting point and IRC conformity",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Starting point is federal AGI; IRC conformity as of January 1 of the filing year",
+      "form": "Form IT-40, Line 1",
+      "authority": "https://www.in.gov/dor/files/tax-chapter.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Indiana starts from federal AGI (conformity to the IRC in effect January 1, 2026 for tax year 2025). The engine uses max(state wages + 1099, AGI, federal wages), which can exceed AGI. Indiana decouplings (bonus depreciation and qualified production property add-backs, code 157) are not applied, and the 2026-only Indiana deductions for qualified overtime, tips and auto-loan interest (codes 647-649) are not modeled.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://www.in.gov/dor/files/tax-chapter.pdf",
+        "finding": "IT-40 Line 1 assumes IRC conformity as of January 1, 2026; 2026-only Indiana deductions for overtime, tips and auto-loan interest; qualified production property add-back code 157."
+      }
     },
     {
       "id": "IN.additions_subtractions",
       "category": "additions_subtractions",
-      "title": "Additions and subtractions",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
+      "title": "Schedule 1 add-backs and Schedule 2 deductions",
+      "form": "IT-40 Schedules 1 and 2",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "No Indiana modification logic. Add-backs (other-state municipal interest, state tax deducted for business, depreciation) and deductions (US government interest, unemployment adjustments, military service pay, nontaxable state refund, etc.) must be typed into the generic panels.",
       "verified": null
     },
     {
-      "id": "IN.retirement_income",
+      "id": "IN.retirement_income.social_security",
       "category": "retirement_income",
-      "title": "Retirement and Social Security income",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Social Security and railroad retirement deducted in full",
+      "form": "IT-40 Schedule 2, Lines 5-6",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "Taxable Social Security in AGI is taxed by the engine unless the user types it into a subtraction panel.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://forms.in.gov/Download.aspx?id=16915",
+        "finding": "2025 IT-40 booklet: Indiana does not tax Social Security or railroad retirement; taxable amount is deducted on Schedule 2."
+      }
+    },
+    {
+      "id": "IN.retirement_income.military_civil_service",
+      "category": "retirement_income",
+      "title": "Military retirement deduction and civil service annuity deduction ($16,000 less Social Security, age 62+)",
+      "form": "IT-40 Schedule 2 / Schedule 7",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "No logic for the full military retirement/survivor benefit deduction or the civil service annuity deduction (lesser of taxable annuity or $16,000, reduced by Social Security and railroad retirement received). Private pensions and IRA distributions remain taxable, which the engine gets right by default.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://forms.in.gov/Download.aspx?id=16915",
+        "finding": "Civil service annuity deduction is lesser of taxable annuity or $16,000 less Social Security/tier 1 and 2 received; military retirement deduction on Schedule 2."
+      }
     },
     {
       "id": "IN.standard_deduction",
       "category": "standard_deduction",
-      "title": "Standard deduction",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "No standard deduction (engine applies one anyway)",
+      "form": "Form IT-40 (no standard deduction line)",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "standardDeduction: { single: 1000, married_joint: 2000, married_separate: 1000, head_of_household: 1000 },",
+      "gap": "Indiana has no standard deduction. The engine stores the personal exemption as a standard deduction ($1,000; $2,000 MFJ) and then subtracts STATE_PERSONAL_EXEMPTION IN $1,000 per taxpayer again, so every resident gets the personal exemption twice (taxable income understated by $1,000 single, $2,000 MFJ, every year). On the nonresident pass it is the only allowance and is not prorated.",
+      "verified": null,
+      "notes": "Should be 0; the exemptions belong only in personal_exemptions."
     },
     {
       "id": "IN.itemized_deductions",
       "category": "itemized_deductions",
       "title": "Itemized deductions",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "verified": null
+      "form": "Form IT-40",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Indiana has no itemized deductions; federal Schedule A has no effect. Specific deductions (renter's, homeowner property tax) are covered under IN.property_rent_credits."
     },
     {
       "id": "IN.personal_exemptions",
       "category": "personal_exemptions",
-      "title": "Personal and dependent exemptions",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "Exemptions: $1,000 per taxpayer and dependent, $1,500 additional per dependent child, $1,000 for 65+ and for blind, $500 low-income 65+",
+      "form": "IT-40 Schedule 3; Schedule IN-DEP",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "IN: 1500, MN: 5050",
+      "gap": "Engine: $1,000 per taxpayer (correct amount, but duplicated via the standard deduction, see IN.standard_deduction) and a flat $1,500 per dependent. Official: $1,000 per dependent plus an additional $1,500 for each dependent child (under 19, or student under 24), so a child should get $2,500 (engine $1,500) and a non-child dependent $1,000 (engine $1,500); $3,000 instead of $1,500 in the child's first eligible year. Missing: $1,000 each for 65+ and for blind, $500 extra for 65+ with Line 1 income under $40,000 ($20,000 MFS), and adopted-child exemptions. Amounts unchanged 2024-2026 in statute; 2026 booklet not yet published.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://forms.in.gov/Download.aspx?id=16915",
+        "finding": "2025 IT-40: $1,000 ($2,000 MFJ) Line 1; $1,000 per dependent; additional $1,500 per dependent child ($3,000 first year); $1,000 each for 65+ and blind; extra $500 for 65+ if Line 1 under $40,000."
+      }
     },
     {
       "id": "IN.rates_brackets",
       "category": "rates_brackets",
-      "title": "Tax rates and brackets",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "Flat state adjusted gross income tax rate",
+      "form": "Form IT-40, Line 8",
+      "authority": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/",
+      "status": "partial",
+      "byYear": { "2024": "implemented", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "isFlat: true, flatRate: 0.0305,",
+      "gap": "Engine applies 3.05% to every year. Official: 3.05% (2024), 3.00% (2025), 2.95% (2026); 2.90% scheduled for 2027.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/",
+        "finding": "Rate for 2026 is 2.95%, adjusting to 2.90% in 2027. 2025 IT-40 booklet credit worksheet multiplies by 3% (.03); DOR tax chapter confirms 3% for 2025."
+      }
     },
     {
       "id": "IN.capital_gains",
       "category": "capital_gains",
-      "title": "Capital gains treatment",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Capital gains taxed as ordinary income",
+      "form": "Form IT-40, Line 1",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "implemented",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": null,
+      "verified": null,
+      "notes": "No Indiana capital gain exclusion or special rate; gains flow through AGI at the flat rate (and into the county tax base)."
     },
     {
       "id": "IN.surtaxes_amt_recapture",
       "category": "surtaxes_amt_recapture",
       "title": "Surtaxes, AMT and recapture",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "verified": null
+      "form": "Schedule IN-CR",
+      "authority": "https://www.in.gov/dor/files/tax-chapter.pdf",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Indiana has no individual AMT or surtax. Credit recapture (Schedule IN-CR) applies only to specific business credits."
     },
     {
       "id": "IN.business_income",
       "category": "business_income",
-      "title": "Business and self-employment income",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
+      "title": "Business income, PTET credit, depreciation add-backs",
+      "form": "IT-40 Schedule 1; Schedule IN-OCC",
+      "authority": "https://www.in.gov/dor/files/tax-chapter.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Business income reaches Indiana only through AGI. Not modeled: credit for Indiana pass-through entity tax paid by an electing entity, bonus depreciation and Section 179 add-backs, the qualified production property add-back, and composite/withholding credits from Schedule IN K-1.",
       "verified": null
     },
     {
       "id": "IN.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for tax paid to other states",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Credit for taxes paid to other states",
+      "form": "IT-40 Schedule 6 / Group A worksheet",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "partial",
+      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "gap": "Indiana allows the lesser of the other state's actual tax, other-state income x the Indiana rate, or Indiana tax. The engine uses Indiana tax x (other-state wages / resident income) against its own estimate of the other state's tax. It also does not apply the credit against county tax for other-state local taxes, or the credit for substantially similar other-state PTE taxes.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://forms.in.gov/Download.aspx?id=16915",
+        "finding": "Group A worksheet: credit is the lesser of tax paid to the other state, other-state income x 3% (.03), or IT-40 Line 8 tax."
+      }
     },
     {
       "id": "IN.reciprocity",
       "category": "reciprocity",
-      "title": "Reciprocal agreements",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
+      "title": "Reciprocal agreements with Kentucky, Michigan, Ohio, Pennsylvania and Wisconsin",
+      "form": "Form WH-47 (employee certificate); IT-40PNR",
+      "authority": "https://forms.in.gov/Download.aspx?id=16921",
+      "status": "partial",
+      "engineAnchor": "reciprocalWith: ['KY', 'MI', 'OH', 'PA', 'WI'],",
+      "gap": "The five reciprocal states are correct, but reciprocity exempts only state tax on wages: residents of those states still owe Indiana county tax on Indiana wages, and the engine zeros the whole nonresident return including non-wage 1099 income. Separately, the Arizona rule lists IN in reciprocalWith (Arizona has no wage reciprocity with Indiana, only a credit arrangement), so an Indiana resident with Arizona wages is wrongly shown as owing no Arizona tax.",
       "verified": null
     },
     {
       "id": "IN.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return and income sourcing",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
+      "title": "Nonresident return (IT-40PNR) and Indiana-source income",
+      "form": "Form IT-40PNR, Schedule A",
+      "authority": "https://forms.in.gov/Download.aspx?id=16921",
+      "status": "partial",
+      "engineAnchor": "const baseStdDed = rule.standardDeduction[effectiveStatus] || 0;",
+      "gap": "IT-40PNR taxes Indiana-source income with exemptions prorated by Indiana-source share, and nonresidents who work in an Indiana county on January 1 owe that county's nonresident tax (CT-40PNR). The engine taxes state wages + 1099 + rental minus a full unprorated $1,000/$2,000 'standard deduction' at 3.05% for every year and never computes nonresident county tax.",
       "verified": null
     },
     {
       "id": "IN.part_year",
       "category": "part_year",
-      "title": "Part-year resident return",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
+      "title": "Part-year resident return (IT-40PNR)",
+      "form": "Form IT-40PNR",
+      "authority": "https://forms.in.gov/Download.aspx?id=16921",
+      "status": "not_modeled",
+      "gap": "No move dates; income allocation by residency period, exemption proration and the January 1 county rule for part-year residents are not modeled.",
       "verified": null
     },
     {
       "id": "IN.eitc",
       "category": "eitc",
-      "title": "State earned income credit",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Indiana earned income credit (10% of federal, refundable)",
+      "form": "IT-40 Schedule 5 Line 6; Schedule IN-EIC",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "partial",
+      "engineAnchor": "IN: 0.10, NE: 0.10",
+      "gap": "10% of federal EIC is right. Missing: the income limit (IT-40 Line 1 must be under $68,650 for 2025), and refundability (the engine subtracts it inside max(0, ...), so it can never create a refund beyond tax). Nonresidents cannot claim it, which matches the engine.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://forms.in.gov/Download.aspx?id=16915",
+        "finding": "2025: Indiana EIC is federal EIC x 10%; Line 1 income must be less than $68,650."
+      }
     },
     {
       "id": "IN.child_dependent_credits",
       "category": "child_dependent_credits",
       "title": "Child, dependent and dependent-care credits",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "verified": null
+      "form": "None",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Indiana has no child tax credit or dependent care credit; child relief is the additional $1,500 dependent child exemption (see IN.personal_exemptions). The adoption credit is in IN.other_credits."
     },
     {
-      "id": "IN.property_rent_credits",
+      "id": "IN.property_rent_credits.renters",
       "category": "property_rent_credits",
-      "title": "Property tax and renter credits",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Renter's deduction (up to $3,000; $1,500 MFS)",
+      "form": "IT-40 Schedule 2, Line 1",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "partial",
+      "engineAnchor": "case 'in-renters-deduction': return Math.min(3000, amt);",
+      "gap": "Cap of $3,000 is applied, but not the $1,500 limit for married filing separately, and the rule that the rented home must be the Indiana principal residence subject to property tax is left to the user.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://forms.in.gov/Download.aspx?id=16915",
+        "finding": "Schedule 2 Line 1: deduct up to $3,000 of rent ($1,500 if married filing separately)."
+      }
+    },
+    {
+      "id": "IN.property_rent_credits.homeowner",
+      "category": "property_rent_credits",
+      "title": "Homeowner's residential property tax deduction (up to $2,500) and Lake County residential credit",
+      "form": "IT-40 Schedule 2 Line 2; Schedule 5 Line 7",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-itemized-general'",
+      "gap": "Not derived from the real estate tax input. The homeowner deduction (lesser of property tax paid on the Indiana principal residence or $2,500; $1,250 MFS) and the Lake County residential income tax credit (modified AGI under $18,600) must be typed into generic panels.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://forms.in.gov/Download.aspx?id=16915",
+        "finding": "Schedule 2 Line 2: deduction of up to $2,500 ($1,250 MFS) of residential property tax; Lake County credit requires modified AGI under $18,600."
+      }
     },
     {
       "id": "IN.education_529",
       "category": "education_529",
-      "title": "Education and 529 benefits",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Indiana529 education savings credit (20% of contributions, max $1,500)",
+      "form": "Schedule IN-529",
+      "authority": "https://www.in.gov/dor/files/tax-chapter.pdf",
+      "status": "implemented",
+      "engineAnchor": "case 'in-529-credit': return Math.min(1500, Math.round(amt * 0.20 * 100) / 100);",
+      "gap": null,
+      "verified": null,
+      "notes": "The user types the contribution; the engine takes 20% capped at $1,500 ($750 MFS cap not enforced). Credit is nonrefundable, as in the engine. Recapture on nonqualified withdrawals is not modeled."
     },
     {
       "id": "IN.other_credits",
       "category": "other_credits",
-      "title": "Other credits",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
+      "title": "Unified tax credit for the elderly, adoption credit, other Schedule 5/6 credits",
+      "form": "IT-40 Schedules 5 and 6; Form SC-40",
+      "authority": "https://www.in.gov/dor/files/tax-chapter.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general'",
+      "gap": "No logic for the unified tax credit for the elderly (65+, low income, refundable), the Indiana adoption credit, the county credit for elderly or disabled, or business credits (Schedule IN-OCC). The user types the final amount; the engine treats it as nonrefundable.",
       "verified": null
     },
     {
       "id": "IN.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Employee payroll contributions",
+      "form": "None",
       "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "verified": null
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Indiana has no employee-paid disability, paid family leave or long-term-care payroll tax."
     },
     {
       "id": "IN.local_income_taxes",
       "category": "local_income_taxes",
-      "title": "Local income and wage taxes",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "verified": null
+      "title": "County local income tax (CT-40)",
+      "form": "Schedule CT-40 / CT-40PNR",
+      "authority": "https://www.in.gov/dor/",
+      "status": "passthrough",
+      "engineAnchor": "Local / Municipal Tax (W-2 Box 19)",
+      "gap": "The engine takes W-2 Box 19 withholding as the county tax liability. It does not compute county tax at the rate of the county of residence (or principal work county) on January 1 on Indiana AGI less exemptions, so the county line always nets to zero and under- or over-withholding is never shown.",
+      "verified": null,
+      "notes": "Details in coverage/local/IN.json (regime IN.county)."
     },
     {
       "id": "IN.withholding_payments",
       "category": "withholding_payments",
-      "title": "Withholding, payments and penalties",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
+      "title": "State and county withholding, estimated payments, extension payments, penalties",
+      "form": "IT-40 Schedule 5 Line 1-2; Form IT-2210",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "partial",
+      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
+      "gap": "W-2 state withholding (Box 17) and county withholding (Box 19) are credited. Not modeled: 1099 and pass-through withholding, ES-40 estimated payments, IT-9 extension payments, the IT-2210 underpayment penalty, and late filing/payment penalties (10% of tax due) and interest.",
       "verified": null
     },
     {
       "id": "IN.other_lines",
       "category": "other_lines",
-      "title": "Other return lines",
-      "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
+      "title": "Use tax, voluntary contributions, refund applied to estimated tax",
+      "form": "Form IT-40 Lines 11, 21",
+      "authority": "https://forms.in.gov/Download.aspx?id=16915",
+      "status": "not_modeled",
+      "gap": "Indiana use tax on out-of-state purchases, household employment tax line, voluntary donations (Indiana Nongame Wildlife Fund, etc.) and applying an overpayment to next year's estimated tax are not modeled.",
       "verified": null
     },
     {
       "id": "IN.return_output",
       "category": "return_output",
       "title": "Return output and filing path",
+      "form": "Form IT-40",
       "authority": "https://www.in.gov/dor",
-      "status": "unreviewed",
-      "verified": null
+      "status": "not_modeled",
+      "gap": "The app prints a summary worksheet, not a filled IT-40 with Schedules CT-40 and IN-DEP, and has no real state e-file.",
+      "verified": null,
+      "notes": "INTIME handles accounts and payments only. Free e-file is through INfreefile commercial partners (AGI-limited); otherwise commercial software or paper IT-40."
     }
   ]
 }

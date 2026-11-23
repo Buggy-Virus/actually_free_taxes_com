@@ -7,217 +7,313 @@
     {
       "id": "IL.filing_status_requirements",
       "category": "filing_status_requirements",
-      "title": "Filing requirement and filing status",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
+      "title": "Filing requirement and filing status (follows federal status)",
+      "form": "Form IL-1040, Step 1 Line B",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "partial",
+      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
+      "gap": "The engine maps the federal filing status, which matches Illinois practice, but it never tests the filing requirement (must file if required to file federally, or if Illinois base income exceeds the exemption allowance). It also has no handling for the injured-spouse case where a federal MFJ couple may file separate Illinois returns, and HOH and qualifying surviving spouse are simply treated as single for the exemption.",
       "verified": null
     },
     {
       "id": "IL.starting_point",
       "category": "starting_point",
-      "title": "Starting point and IRC conformity",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
+      "title": "Starting point is federal AGI (Form IL-1040 Line 1); rolling IRC conformity",
+      "form": "Form IL-1040, Line 1",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Illinois starts from federal AGI. The engine uses max(state W-2 wages + 1099 income, AGI, federal wages), so a filer whose Box 16 wages exceed AGI (for example with above-the-line adjustments) is taxed on more than AGI. Illinois decoupling items (bonus depreciation addback, federally exempt interest addback) are not applied.",
       "verified": null
     },
     {
       "id": "IL.additions_subtractions",
       "category": "additions_subtractions",
-      "title": "Additions and subtractions",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Additions (Lines 2-3, Schedule M) and subtractions (Lines 6-7, Schedule M)",
+      "form": "Form IL-1040 Lines 2, 3, 6, 7; Schedule M",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr/step-3---base-income.html",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "No Illinois-specific modification logic. Federally tax-exempt interest and dividend addback (Line 2), Illinois income tax overpayment subtraction (Line 6), US obligation interest, and other Schedule M items must be typed into the generic state addition/subtraction panels.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr/step-3---base-income.html",
+        "finding": "2025 instructions: Line 5 retirement/Social Security, Line 6 Illinois overpayment, Line 7 other Schedule M subtractions; base income cannot go below zero."
+      }
     },
     {
       "id": "IL.retirement_income",
       "category": "retirement_income",
-      "title": "Retirement and Social Security income",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Full subtraction of Social Security and qualified retirement income (Line 5)",
+      "form": "Form IL-1040, Line 5",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr/step-3---base-income.html",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "Illinois subtracts all federally taxed Social Security, pensions, IRA and 401(k) distributions and government retirement pay. The engine taxes all of AGI; a retiree is overtaxed at 4.95% unless they type the amount into the generic subtraction panel. Not derived from 1099-R or SSA-1099 inputs.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr/step-3---base-income.html",
+        "finding": "Line 5 subtracts qualified plan, IRA, 401(k), government retirement and Social Security amounts included in federal AGI."
+      }
     },
     {
       "id": "IL.standard_deduction",
       "category": "standard_deduction",
-      "title": "Standard deduction",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "No standard deduction (engine applies one anyway)",
+      "form": "Form IL-1040 (no standard deduction line)",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "standardDeduction: { single: 2775, married_joint: 5550, married_separate: 2775, head_of_household: 2775 }",
+      "gap": "Illinois has no standard deduction, only the exemption allowance. The engine stores the 2024 exemption amount as a standard deduction ($2,775 single/MFS/HOH, $5,550 MFJ) and then also subtracts STATE_PERSONAL_EXEMPTION IL $2,775 per taxpayer, so a resident gets the personal exemption twice (single taxable income understated by $2,775, MFJ by $5,550, every year). On the nonresident pass this 'standard deduction' is the only allowance and is not prorated.",
+      "verified": null,
+      "notes": "Should be 0 for every status; the exemption belongs only in personal_exemptions."
     },
     {
       "id": "IL.itemized_deductions",
       "category": "itemized_deductions",
       "title": "Itemized deductions",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
-      "verified": null
+      "form": "Form IL-1040",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Illinois has no itemized deductions; federal Schedule A has no effect on the IL-1040. The engine does not apply state itemized carryover for IL (only NY, CA, DC, MD, VA). Property tax is handled as a credit (see IL.property_rent_credits)."
     },
     {
       "id": "IL.personal_exemptions",
       "category": "personal_exemptions",
-      "title": "Personal and dependent exemptions",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "Exemption allowance per person, dependents, and 65+/blind additions",
+      "form": "Form IL-1040, Line 10a-10d; Schedule IL-E/EITC",
+      "authority": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "HI: 1144, IL: 2775, IN: 1000",
+      "gap": "Engine uses $2,775 per taxpayer and per dependent for every year. Official: $2,775 (2024), $2,850 (2025), $2,925 (2026). The additional $1,000 exemption for each taxpayer 65+ or legally blind (Lines 10b-10c) is missing in every year, and the reduced/zero allowance for a taxpayer who can be claimed as someone else's dependent is missing. The AGI cutoff ($250,000; $500,000 MFJ) is applied, but to max(wages, AGI) rather than federal AGI. Combined with the duplicate 'standard deduction' the resident gets the exemption twice (see IL.standard_deduction).",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+        "finding": "$2,850 per exemption for 2025, $2,925 for 2026; none if federal AGI over $500,000 MFJ or $250,000 other statuses. 2025 IL-1040 Step 4 page confirms $1,000 each for 65+/blind."
+      }
     },
     {
       "id": "IL.rates_brackets",
       "category": "rates_brackets",
-      "title": "Tax rates and brackets",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "Flat 4.95% rate on net income",
+      "form": "Form IL-1040, Line 12",
+      "authority": "https://tax.illinois.gov/research/taxrates/income.html",
+      "status": "implemented",
+      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "implemented" },
+      "engineAnchor": "flatRate: 0.0495,",
+      "gap": null,
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://tax.illinois.gov/research/taxrates/income.html",
+        "finding": "Individual rate is 4.95% of net income, effective since July 1, 2017; no change enacted for 2025 or 2026. Same rate for every filing status."
+      }
     },
     {
       "id": "IL.capital_gains",
       "category": "capital_gains",
-      "title": "Capital gains treatment",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Capital gains taxed as ordinary income via federal AGI",
+      "form": "Form IL-1040, Line 1",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "implemented",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": null,
+      "verified": null,
+      "notes": "No Illinois exclusion or special rate; gains flow through AGI at 4.95%. The narrow Schedule M subtraction for gains on employer securities in a retirement distribution is covered by IL.retirement_income."
     },
     {
       "id": "IL.surtaxes_amt_recapture",
       "category": "surtaxes_amt_recapture",
       "title": "Surtaxes, AMT and recapture",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
-      "verified": null
+      "form": "Form IL-1040",
+      "authority": "https://tax.illinois.gov/research/taxrates/income.html",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Illinois has no individual AMT or high-income surtax. The personal property replacement income tax applies to partnerships, S corporations and trusts, not to individuals on the IL-1040. Credit recapture lines apply only to rare business-credit cases."
     },
     {
       "id": "IL.business_income",
       "category": "business_income",
-      "title": "Business and self-employment income",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
+      "title": "Schedule C/E/K-1 income, PTE tax credit, bonus depreciation addback",
+      "form": "Form IL-1040 Line 1; Schedule M; Schedule K-1-P",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Business income reaches Illinois only through federal AGI. Not modeled: the credit for pass-through entity tax paid shown on Schedule K-1-P, the federal bonus depreciation addback and later subtraction (Illinois decouples from IRC 168(k)), and nonbusiness/business income allocation for nonresidents.",
       "verified": null
     },
     {
       "id": "IL.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for tax paid to other states",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
+      "title": "Credit for tax paid to other states (Schedule CR)",
+      "form": "Schedule CR; Form IL-1040 Line 18",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "partial",
+      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "gap": "Engine limits the credit to IL tax x (other-state wages / resident income), using the engine's own nonresident estimate of the other state's tax. Schedule CR uses the non-Illinois income that was taxed by the other state, as a share of Illinois base income (after IL subtractions), and the other state's actual liability. The IL property tax credit is subtracted before the credit is computed, and local taxes paid elsewhere are not excluded.",
       "verified": null
     },
     {
       "id": "IL.reciprocity",
       "category": "reciprocity",
-      "title": "Reciprocal agreements",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
+      "title": "Reciprocal wage agreements with Iowa, Kentucky, Michigan and Wisconsin",
+      "form": "Form IL-W-5-NR (employee certificate); refund of IL withholding on Schedule NR",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "partial",
+      "engineAnchor": "reciprocalWith: ['IA', 'KY', 'MI', 'WI'],",
+      "gap": "The four reciprocal states are correct. But when reciprocity applies the engine zeros the whole nonresident return, including 1099 and other non-wage income sourced to that state; reciprocity covers only wages and salaries. It also does not tell residents of those states that they must file an IL return (Schedule NR) to get back Illinois tax withheld in error.",
       "verified": null
     },
     {
       "id": "IL.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return and income sourcing",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
+      "title": "Nonresident return (IL-1040 with Schedule NR)",
+      "form": "Form IL-1040, Schedule NR",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "partial",
+      "engineAnchor": "const baseStdDed = rule.standardDeduction[effectiveStatus] || 0;",
+      "gap": "Schedule NR taxes Illinois-source base income and prorates the exemption allowance by IL base income / total base income. The engine taxes state W-2 wages + 1099 + rental minus a full unprorated $2,775/$5,550 'standard deduction' (the 2024 exemption amount, wrong for 2025-2026), with no exemption proration, no dependent exemptions and no IL EITC proration.",
       "verified": null
     },
     {
       "id": "IL.part_year",
       "category": "part_year",
-      "title": "Part-year resident return",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
+      "title": "Part-year resident return (Schedule NR)",
+      "form": "Form IL-1040, Schedule NR",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "not_modeled",
+      "gap": "No move dates; part-year residents cannot allocate income by residency period or prorate the exemption allowance and credits.",
       "verified": null
     },
     {
       "id": "IL.eitc",
       "category": "eitc",
-      "title": "State earned income credit",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
+      "title": "Illinois Earned Income Tax Credit (20% of federal, refundable)",
+      "form": "Schedule IL-E/EITC; Form IL-1040 Line 29",
+      "authority": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic-instr.pdf",
+      "status": "partial",
+      "engineAnchor": "NY: 0.30, NJ: 0.40, DC: 0.70, MI: 0.30, IL: 0.20,",
+      "gap": "The 20% rate is right, but the engine subtracts it inside max(0, ...) so the refundable part is lost when tax is low. The expanded Illinois EITC (ITIN filers, workers 18-24 and 65+ without federal EITC, via the Illinois Expanded EITC Worksheet) is not modeled, and nonresident/part-year proration (Schedule NR Line 48) is not applied.",
       "verified": null
     },
     {
       "id": "IL.child_dependent_credits",
       "category": "child_dependent_credits",
-      "title": "Child, dependent and dependent-care credits",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Illinois Child Tax Credit (percentage of IL EITC, child under 12, refundable)",
+      "form": "Schedule IL-E/EITC Step 5; Form IL-1040 Line 30",
+      "authority": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic-instr.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general'",
+      "gap": "Not computed. Illinois Child Tax Credit (from 2024) is a refundable percentage of the IL EITC (20% for 2024, 40% from 2025) for an EITC filer with a dependent child under 12 at year end. Only the generic state credit panel can carry it, and that panel is nonrefundable in the engine. Illinois has no dependent care credit.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic-instr.pdf",
+        "finding": "2025 instructions: Child Tax Credit for IL EITC filers with a dependent child under age 12 on the last day of 2025, entered on IL-1040 Line 30. Percentage is on the form, not read."
+      }
     },
     {
       "id": "IL.property_rent_credits",
       "category": "property_rent_credits",
-      "title": "Property tax and renter credits",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
+      "title": "Property tax credit (5% of principal-residence property tax, Schedule ICR)",
+      "form": "Schedule ICR Section A; Form IL-1040 Line 16",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "partial",
+      "engineAnchor": "IL 5% Property Tax Credit (Schedule ICR)",
+      "gap": "Engine takes 5% of all real estate tax entered on federal Schedule A inputs. Missing: the AGI limit (no credit if federal AGI over $250,000, or $500,000 MFJ), the restriction to property tax on the Illinois principal residence (excludes second homes, out-of-state property and business property), and the proration for the portion paid in the tax year. Illinois has no renter credit.",
       "verified": null
     },
     {
-      "id": "IL.education_529",
+      "id": "IL.education_529.deduction",
       "category": "education_529",
-      "title": "Education and 529 benefits",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
+      "title": "Bright Start / Bright Directions 529 and ABLE contribution subtraction",
+      "form": "Schedule M",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "implemented",
+      "engineAnchor": "case 'il-529-deduction':",
+      "gap": null,
+      "verified": null,
+      "notes": "Capped at $10,000 ($20,000 MFJ) as the engine does. The user types the contribution; the engine applies the cap. Rollover and nonqualified-withdrawal addbacks are not modeled."
+    },
+    {
+      "id": "IL.education_529.k12_credit",
+      "category": "education_529",
+      "title": "K-12 education expense credit (25% over $250, max $750)",
+      "form": "Schedule ICR Section B",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general'",
+      "gap": "Not computed: 25% of qualified K-12 tuition, book and lab fees over $250, max $750 per family, not allowed if federal AGI over $250,000 ($500,000 MFJ). Only the generic credit panel can carry it.",
       "verified": null
     },
     {
       "id": "IL.other_credits",
       "category": "other_credits",
-      "title": "Other credits",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
+      "title": "Other Schedule ICR / Schedule 1299-C credits",
+      "form": "Schedule ICR; Schedule 1299-C",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general'",
+      "gap": "Business and incentive credits on Schedule 1299-C (EDGE, film, research, etc.) and any remaining carryforward of the expired Invest in Kids scholarship credit have no logic; the user must type the final credit into the generic credit panel.",
       "verified": null
     },
     {
       "id": "IL.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Employee payroll contributions",
+      "form": "None",
       "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
-      "verified": null
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Illinois has no employee-paid state disability, paid family leave or long-term-care payroll tax. The Paid Leave for All Workers Act is employer-provided leave with no employee contribution."
     },
     {
       "id": "IL.local_income_taxes",
       "category": "local_income_taxes",
       "title": "Local income and wage taxes",
+      "form": "None",
       "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
-      "verified": null
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "No Illinois county or municipality levies an income or wage tax (Chicago's employer head tax was repealed in 2014). Nothing in coverage/local for IL."
     },
     {
       "id": "IL.withholding_payments",
       "category": "withholding_payments",
-      "title": "Withholding, payments and penalties",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
+      "title": "Withholding, estimated payments, extension payments, penalties",
+      "form": "Form IL-1040 Lines 25-28; Form IL-2210",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "partial",
+      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
+      "gap": "W-2 Box 17 Illinois withholding is credited. Not modeled: IL-1099 and other Illinois withholding, IL-1040-ES estimated payments, IL-505-I extension payments, pass-through withholding (Schedule K-1-P), and the IL-2210 late-payment/underpayment penalty and interest.",
       "verified": null
     },
     {
       "id": "IL.other_lines",
       "category": "other_lines",
-      "title": "Other return lines",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
+      "title": "Use tax, voluntary contributions, refund applied to next year",
+      "form": "Form IL-1040 Line 21 (use tax), Schedule G, Line 37",
+      "authority": "https://tax.illinois.gov/forms/incometax/currentyear/individual/il-1040-instr.html",
+      "status": "not_modeled",
+      "gap": "Illinois use tax on out-of-state purchases (Line 21, with the table option), Schedule G voluntary contributions, and applying an overpayment to next year's estimated tax are not modeled.",
       "verified": null
     },
     {
       "id": "IL.return_output",
       "category": "return_output",
       "title": "Return output and filing path",
-      "authority": "https://tax.illinois.gov",
-      "status": "unreviewed",
-      "verified": null
+      "form": "Form IL-1040",
+      "authority": "https://mytax.illinois.gov",
+      "status": "not_modeled",
+      "gap": "The app prints a summary worksheet, not a filled Form IL-1040 or schedules, and has no real state e-file.",
+      "verified": null,
+      "notes": "Official channel: MyTax Illinois (mytax.illinois.gov) offers free direct e-filing of the IL-1040 for eligible residents; otherwise commercial e-file or paper."
     }
   ]
 }

@@ -7,216 +7,372 @@
     {
       "id": "MD.filing_status_requirements",
       "category": "filing_status_requirements",
-      "title": "Filing requirement and filing status",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "MD filing requirement and filing statuses (including dependent taxpayer)",
+      "form": "Form 502, filing status",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "partial",
+      "engineAnchor": "if (status === 'qualifying_surviving_spouse') return 'married_joint';",
+      "gap": "Statuses map from federal (QSS treated as joint, which MD also does), but there is no MD gross-income filing threshold test and no dependent-taxpayer status (filing status 6), which gets no personal exemption and uses the single schedule.",
       "verified": null
     },
     {
       "id": "MD.starting_point",
       "category": "starting_point",
-      "title": "Starting point and IRC conformity",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Federal AGI starting point and MD decoupling",
+      "form": "Form 502, line 1",
+      "authority": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "MD starts from federal AGI; engine uses max(W-2 state wages + 1099 amounts, federal AGI, federal wages). No decoupling modifications (Form 500DM: bonus depreciation, 2025 research-and-experimental expensing subtraction code da, OID deferral).",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+        "finding": "2025 adds Form 500DM decoupling subtractions (code da for R&E expensing; dc reserved for 2026 qualified production property)."
+      }
     },
     {
-      "id": "MD.additions_subtractions",
+      "id": "MD.additions_subtractions.two_income",
       "category": "additions_subtractions",
-      "title": "Additions and subtractions",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "Two-income married couple subtraction (up to $1,200)",
+      "form": "Form 502, line 14",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "No two-income subtraction for joint filers (lesser of $1,200 or the lower-earning spouse's income).",
       "verified": null
     },
     {
-      "id": "MD.retirement_income",
+      "id": "MD.additions_subtractions.general",
+      "category": "additions_subtractions",
+      "title": "Other MD additions (Form 502, line 6/17b SALT add-back) and subtractions (Form 502SU)",
+      "form": "Form 502, lines 2-6, 9-15; Form 502SU",
+      "authority": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "No logic for MD additions (non-MD muni interest, line 17b state income tax add-back is approximated only inside the itemized calc) or Form 502SU subtractions (US obligation interest, child care expenses, Legislative Energy Relief Refunds code yf, etc.); user types amounts into generic panels.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+        "finding": "2025 adds subtraction code yf for Legislative Energy Relief Refunds and new addition modifications; SALT add-back limited to $40,000 ($20,000 MFS) on line 17b."
+      }
+    },
+    {
+      "id": "MD.retirement_income.social_security",
       "category": "retirement_income",
-      "title": "Retirement and Social Security income",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "Social Security and railroad retirement subtraction",
+      "form": "Form 502, line 11",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "MD fully subtracts taxable Social Security and Tier I/II railroad retirement; engine taxes the federally taxable portion.",
       "verified": null
+    },
+    {
+      "id": "MD.retirement_income.pension_exclusion",
+      "category": "retirement_income",
+      "title": "Pension exclusion (age 65+ or disabled) and military retirement subtraction",
+      "form": "Form 502, line 10a; Worksheet 13A",
+      "authority": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+      "status": "not_modeled",
+      "gap": "No pension exclusion (max $39,500 for 2024, $41,200 for 2025, 2026 not yet published; reduced by Social Security received), no military retirement subtraction (up to $12,500, $20,000 at 55+), no public safety/ranger exclusions.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+        "finding": "Maximum pension exclusion is $41,200 for tax year 2025; ranger exclusion up to $15,000 via Worksheet 13E."
+      }
     },
     {
       "id": "MD.standard_deduction",
       "category": "standard_deduction",
-      "title": "Standard deduction",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "MD standard deduction",
+      "form": "Form 502, line 17",
+      "authority": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+      "status": "partial",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
       },
-      "verified": null
+      "engineAnchor": "const mdMin = effectiveStatus === 'married_joint' ? 3650 : 1800;",
+      "gap": "2024: engine uses 15% of income with min/max $1,800/$2,700 single and MFS and $3,650/$5,450 MFJ, which matches, but HOH and QSS get the single limits instead of the joint ones. 2025: law replaced the 15% formula with a flat $3,350 (single, MFS) / $6,700 (MFJ, HOH, QSS); engine still applies the 2024 formula. 2026: indexed amount unpublished and unverified; engine applies the 2024 formula. Nonresident pass uses stale 2023 maximums ($2,550/$5,150) from the rule table.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+        "finding": "Tax year 2025 standard deduction $3,350 single, $6,700 HOH, surviving spouse and joint."
+      }
     },
     {
       "id": "MD.itemized_deductions",
       "category": "itemized_deductions",
-      "title": "Itemized deductions",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "MD itemized deductions (federal Schedule A less state income tax; 2025 phase-out)",
+      "form": "Form 502, lines 17a-17b",
+      "authority": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+      "status": "partial",
+      "engineAnchor": "if (itemizedCalc && (residentState === 'NY' || residentState === 'CA' || residentState === 'DC' || residentState === 'MD' || residentState === 'VA')) {",
+      "gap": "Engine sums medical + property tax (capped at $10,000) + mortgage + charity. MD requires federal itemizing (engine only checks deductionMethod), uses the federal SALT cap ($40,000 / $20,000 MFS for 2025, not $10,000) with the add-back of state income tax, and from 2025 reduces itemized deductions for FAGI over $200,000 ($100,000 MFS). None of the 2025 phase-out is modeled.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+        "finding": "2025: itemized deductions reduced when FAGI over $200,000 ($100,000 MFS); cannot itemize on MD if standard deduction taken federally; SALT add-back limited to $40,000/$20,000."
+      }
     },
     {
       "id": "MD.personal_exemptions",
       "category": "personal_exemptions",
-      "title": "Personal and dependent exemptions",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "MD personal and dependent exemptions ($3,200, income phase-out; $1,000 age/blind)",
+      "form": "Form 502, line 19; Form 502B",
+      "authority": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+      "status": "partial",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
       },
-      "verified": null
+      "engineAnchor": "MD: 3200, ME: 5000, MI: 5600, MS: 6000, NJ: 1000, OH: 2400,",
+      "gap": "$3,200 per person matches all years, but the engine never phases it out (reduced above FAGI $100,000 single / $150,000 joint, zero above $150,000 / $200,000), omits the extra $1,000 for age 65+ and for blindness, the extra $3,200 for dependents 65+, and gives dependent taxpayers an exemption. 2026 amount assumed unchanged (not yet published).",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+        "finding": "Personal exemption $3,200 phased out above FAGI $100,000 ($150,000 joint), fully gone above $150,000 ($200,000 joint); $1,000 extra for age and blindness; no change for 2025."
+      }
     },
     {
       "id": "MD.rates_brackets",
       "category": "rates_brackets",
-      "title": "Tax rates and brackets",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "MD state income tax rate schedules I and II",
+      "form": "Form 502, line 21; Tax Computation Worksheet",
+      "authority": "https://services.marylandcomptroller.gov/taxes/en/maryland-income-tax-rates-and-brackets?id=kb_article_view&sysparm_article=KB0010014",
+      "status": "partial",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
       },
-      "verified": null
+      "engineAnchor": "{ rate: 0.0575, min: 250000, max: Infinity }",
+      "gap": "2024: single and MFS schedule matches; MFJ is single x 1.2 (2% to $1,200, 3% to $2,400, 4% to $3,600, 4.75% to $120,000, 5% to $150,000, 5.25% to $180,000, 5.5% to $300,000) instead of Schedule II (2%/3%/4% at $1,000/$2,000/$3,000, 4.75% to $150,000, 5% to $175,000, 5.25% to $225,000, 5.5% to $300,000, 5.75% above); HOH and QSS are single x 1.4 instead of Schedule II. 2025 and 2026: engine has no 6.25% bracket ($500,001-$1,000,000 single; $600,001-$1,200,000 joint/HOH) or 6.5% bracket (above $1,000,000 / $1,200,000), and MFJ/HOH errors persist.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://services.marylandcomptroller.gov/taxes/en/maryland-income-tax-rates-and-brackets?id=kb_article_view&sysparm_article=KB0010014",
+        "finding": "2025 single/MFS: 2% to $1,000 ... 5.75% $250,001-$500,000, 6.25% to $1,000,000, 6.5% above; joint/HOH/QSS: 4.75% to $150,000, 5% to $175,000, 5.25% to $225,000, 5.5% to $300,000, 5.75% to $600,000, 6.25% to $1,200,000, 6.5% above."
+      }
     },
     {
       "id": "MD.capital_gains",
       "category": "capital_gains",
-      "title": "Capital gains treatment",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Capital gains (taxed as ordinary income; see 2% surtax)",
+      "form": "Form 502",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "implemented",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "verified": null,
+      "notes": "MD taxes capital gains as ordinary income through federal AGI, which the engine does. The 2025+ 2% additional tax is a separate entry under surtaxes_amt_recapture."
     },
     {
-      "id": "MD.surtaxes_amt_recapture",
+      "id": "MD.surtaxes_amt_recapture.capital_gains_2pct",
       "category": "surtaxes_amt_recapture",
-      "title": "Surtaxes, AMT and recapture",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Additional 2% tax on net capital gain for FAGI over $350,000 (Form 502CG)",
+      "form": "Form 502CG",
+      "authority": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+      "status": "not_modeled",
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_modeled",
+        "2026": "not_modeled"
+      },
+      "gap": "Not modeled for 2025 and 2026: filers with FAGI over $350,000 owe an extra 2% on certain net capital gain (Form 502CG).",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+        "finding": "Filers with FAGI over $350,000 are subject to an additional 2% tax on certain net capital gain income (new Form 502CG) beginning 2025."
+      }
     },
     {
       "id": "MD.business_income",
       "category": "business_income",
-      "title": "Business and self-employment income",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "Schedule C/E/K-1 income, PTE tax credit, depreciation decoupling",
+      "form": "Form 502, Form 500DM, Form 502CR",
+      "authority": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Business income enters only through federal AGI. No addition for bonus depreciation decoupling, no 2025 R&E expensing decoupling (Form 500DM), no credit for MD pass-through entity tax paid on the member's behalf.",
       "verified": null
     },
     {
       "id": "MD.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for tax paid to other states",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "Credit for income tax paid to other states (Form 502CR Part A), including against county tax",
+      "form": "Form 502CR",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "partial",
+      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "gap": "Engine limits the credit to state tax x (other-state wages / MD income). MD computes the limit on MD taxable income from that state and applies a separate credit against county tax; engine never reduces the county tax. Local taxes paid to other jurisdictions are not credited.",
       "verified": null
     },
     {
       "id": "MD.reciprocity",
       "category": "reciprocity",
-      "title": "Reciprocal agreements",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Reciprocity with DC, PA, VA and WV",
+      "form": "Form MW507",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "implemented",
+      "engineAnchor": "reciprocalWith: ['DC', 'PA', 'VA', 'WV'],",
+      "verified": null,
+      "notes": "Wages of residents of these jurisdictions are exempt in MD and vice versa. The engine does not check the Virginia condition (no more than 183 days of MD presence) or exclude non-wage income, but the rule as applied to W-2 wages matches."
     },
     {
       "id": "MD.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return and income sourcing",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Nonresident Form 505: prorated tax plus 2.25% special nonresident tax",
+      "form": "Form 505, Form 505NR",
+      "authority": "https://services.marylandcomptroller.gov/taxes/en/maryland-income-tax-rates-and-brackets?id=kb_article_view&sysparm_article=KB0010014",
+      "status": "partial",
+      "engineAnchor": "const taxable = Math.max(0, adjStateWages - stdDed);",
+      "gap": "Engine taxes MD-source wages minus a full (stale 2023) standard deduction on its own schedule. MD computes tax on total income and multiplies by the MD-source income factor, prorates deductions and exemptions, and adds the 2.25% special nonresident tax in lieu of county tax; none of that is modeled.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://services.marylandcomptroller.gov/taxes/en/maryland-income-tax-rates-and-brackets?id=kb_article_view&sysparm_article=KB0010014",
+        "finding": "Nonresident special tax rate .0225 for 2025 and 2026."
+      }
     },
     {
       "id": "MD.part_year",
       "category": "part_year",
-      "title": "Part-year resident return",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "Part-year resident return (Form 502 with Part-year schedule)",
+      "form": "Form 502 (part-year resident instructions)",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "No move dates; MD part-year proration of income, deductions and exemptions is not possible.",
       "verified": null
     },
     {
       "id": "MD.eitc",
       "category": "eitc",
-      "title": "State earned income credit",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "MD state and local earned income credits (nonrefundable and refundable)",
+      "form": "Form 502, lines 22, 42 and 43",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "partial",
+      "engineAnchor": "MD: 0.45, VA: 0.20, ME: 0.25, NM: 0.25, RI: 0.16, IA: 0.15, KS: 0.17,",
+      "gap": "Engine applies one 45% x federal EITC credit against state tax. MD has a nonrefundable state EITC (50% of federal), a refundable state EITC (portion exceeding tax, rate depends on qualifying children) and a separate local EITC against county tax. The engine floors net state tax at zero (netStateOnlyLiability = max(0, ...)), so any refundable portion beyond tax liability is lost.",
       "verified": null
     },
     {
-      "id": "MD.child_dependent_credits",
+      "id": "MD.child_dependent_credits.child_tax_credit",
       "category": "child_dependent_credits",
-      "title": "Child, dependent and dependent-care credits",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "MD refundable child tax credit ($500 per child under 6 or disabled under 17, FAGI $15,000 or less)",
+      "form": "Form 502CR Part CC; Form 502 line 42",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "MD child tax credit not computed.",
+      "verified": null
+    },
+    {
+      "id": "MD.child_dependent_credits.dependent_care",
+      "category": "child_dependent_credits",
+      "title": "MD child and dependent care credit (percentage of federal credit, phased out by FAGI)",
+      "form": "Form 502CR Part B",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "No MD dependent care credit and no child care expense subtraction; neither is derived from federal Form 2441 data.",
       "verified": null
     },
     {
       "id": "MD.property_rent_credits",
       "category": "property_rent_credits",
-      "title": "Property tax and renter credits",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "Homeowners and renters tax credits (SDAT applications)",
+      "authority": "https://dat.maryland.gov/realproperty/Pages/Tax-Credit-Programs.aspx",
+      "status": "not_modeled",
+      "gap": "Homeowners and renters tax credits are claimed by separate SDAT applications, not on Form 502; the app neither computes nor flags them.",
       "verified": null
     },
     {
       "id": "MD.education_529",
       "category": "education_529",
-      "title": "Education and 529 benefits",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "MD 529 subtraction and student loan debt relief credit",
+      "form": "Form 502SU code w; Form 502CR",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "partial",
+      "engineAnchor": "case 'md-529-deduction': return Math.min(2500, amt);",
+      "gap": "Caps the typed amount at $2,500 total; MD allows $2,500 per account holder per beneficiary (per account) with 10-year carryforward and an income limit, and the 2025-2026 cap was not verified. Student Loan Debt Relief credit not modeled.",
       "verified": null
     },
     {
-      "id": "MD.other_credits",
+      "id": "MD.other_credits.poverty_level",
       "category": "other_credits",
-      "title": "Other credits",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "MD poverty level credit",
+      "form": "Form 502, line 23",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "No poverty level credit (5% of earned income for income below the federal poverty guideline).",
+      "verified": null
+    },
+    {
+      "id": "MD.other_credits.general",
+      "category": "other_credits",
+      "title": "Other Form 502CR credits (long-term care, quality teacher, preceptor, etc.)",
+      "form": "Form 502CR",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general'",
+      "gap": "No logic; user types credits into the generic state credit panel.",
       "verified": null
     },
     {
       "id": "MD.payroll_contributions",
       "category": "payroll_contributions",
-      "title": "Employee payroll contributions",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Maryland FAMLI paid leave contributions",
+      "authority": "https://labor.maryland.gov/employment/famli/",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Maryland FAMLI payroll contributions were delayed and do not begin until 2027, so no employee contributions exist for tax years 2024-2026; MD has no other employee payroll tax that affects Form 502. Revisit when 2027 is added."
     },
     {
       "id": "MD.local_income_taxes",
       "category": "local_income_taxes",
-      "title": "Local income and wage taxes",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "County and Baltimore City income tax",
+      "form": "Form 502, line 28",
+      "authority": "https://services.marylandcomptroller.gov/taxes/en/maryland-income-tax-rates-and-brackets?id=kb_article_view&sysparm_article=KB0010014",
+      "status": "partial",
+      "engineAnchor": "localTaxLiability = Math.round(resTaxable * 0.032 * 100) / 100;",
+      "gap": "Engine applies a flat 3.20% and only when W-2 box 19 local wages or withholding are present, so residents without box 19 owe no county tax. Actual rates 2.25%-3.30% by county (Dorchester 3.30%, Worcester 2.25%, Talbot 2.40%; 2026 Allegany 3.20%, Kent 3.30%) with graduated rates in Anne Arundel and Frederick. No local EITC, no local poverty credit, no credit against county tax for other-state tax. See coverage/local/MD.json.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://services.marylandcomptroller.gov/taxes/en/maryland-income-tax-rates-and-brackets?id=kb_article_view&sysparm_article=KB0010014",
+        "finding": "Local rates range 2.25%-3.30% (2025); per-county 2025 and 2026 table, Anne Arundel and Frederick graduated."
+      }
     },
     {
       "id": "MD.withholding_payments",
       "category": "withholding_payments",
-      "title": "Withholding, payments and penalties",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "MD withholding, estimated payments, extension and interest",
+      "form": "Form 502, lines 40-41; Form 502UP",
+      "authority": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+      "status": "partial",
+      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
+      "gap": "Only W-2 box 17 (plus box 19 when county tax is computed, which can double count because MD box 17 usually already includes county tax) is credited. No estimated payments, extension payment (Form PV), 1099 withholding, underpayment interest (Form 502UP) or late interest (10.8133% for 2025).",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://services.marylandcomptroller.gov/taxes/en/what-s-new-for-the-2026-tax-filing-season-2025-tax-year?id=kb_article_view&sysparm_article=KB0010023",
+        "finding": "Interest on 2025 tax paid late: 10.8133% annually (0.9011% per month)."
+      }
     },
     {
       "id": "MD.other_lines",
       "category": "other_lines",
-      "title": "Other return lines",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "Use tax, voluntary contributions, refund applied to next year",
+      "form": "Form 502, lines 34-39",
+      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "No use tax line, no voluntary contributions (Chesapeake Bay, Developmental Disabilities, Cancer, Fair Campaign funds), no overpayment applied to next year.",
       "verified": null
     },
     {
       "id": "MD.return_output",
       "category": "return_output",
-      "title": "Return output and filing path",
-      "authority": "https://www.marylandtaxes.gov",
-      "status": "unreviewed",
+      "title": "Form 502 output and filing path",
+      "form": "Form 502",
+      "authority": "https://www.marylandtaxes.gov/individual/income/filing/index.php",
+      "status": "not_modeled",
+      "gap": "The app prints a calculation summary worksheet only; it does not produce the official state form, a state e-file transmission or a filing-ready PDF. MD residents can file free with the Comptroller's online filing service, through IRS Free File partners or approved e-file software, or on paper.",
       "verified": null
     }
   ]

@@ -1,15 +1,46 @@
 {
   "jurisdiction": "KY",
-  "name": "KY local taxes",
+  "name": "Kentucky local taxes",
   "entries": [
     {
-      "id": "KY.occupational.unreviewed",
-      "category": "unreviewed",
-      "title": "Kentucky city and county occupational license taxes",
-      "authority": "https://revenue.ky.gov",
-      "status": "unreviewed",
+      "id": "KY.occupational.rates",
       "regime": "KY.occupational",
+      "category": "rates",
       "tier": "core",
+      "title": "Occupational license taxes on gross wages by the work-location city, county and (in some counties) school board; about 170 cities and 87 counties, typically 0.5% to 2.5%",
+      "form": "Withheld by employer; individuals file only where withholding is missing (e.g. Louisville Metro OL-3 individual return)",
+      "authority": "https://web.sos.ky.gov/occupationaltax/",
+      "status": "passthrough",
+      "engineAnchor": "['PA', 'OH', 'IN', 'KY', 'MI', 'MO', 'DE', 'AL', 'OR'].includes(residentState)",
+      "testAnchor": null,
+      "gap": "Liability equals Box 19 for Kentucky residents; non-residents of Kentucky working there get $0. The tax is based on where the work is performed, not residence, and layered (Louisville Metro 2.2% total for residents with 1.45% for non-residents; Lexington-Fayette 2.25% plus 0.5% school tax; many counties plus a city plus a school board). Correct computation needs work-location jurisdictions, the rate table, wage base (usually Medicare wages, sometimes capped at a wage ceiling, as in some counties), credits between city and county taxes where the county ordinance grants them, and allocation for days worked elsewhere.",
+      "verified": null,
+      "notes": "The Kentucky Secretary of State maintains the KRS 67.766 database of every taxing district's ordinances, forms and a rate spreadsheet (city, county and school board). KACo 2025 data brief: 87 counties levy on payroll, rates 0.5% to 2.5%, median 1%. Revenue Cabinet does not administer these taxes. Gross receipts license taxes on businesses are out of scope."
+    },
+    {
+      "id": "KY.occupational.net_profits",
+      "regime": "KY.occupational",
+      "category": "self_employment",
+      "tier": "situational",
+      "title": "Local net profits license tax on Schedule C/E/F business income (89 cities and about 70 counties), on the standard OL-S net profit return",
+      "form": "Standard net profits return (Form OL-S / local equivalent)",
+      "authority": "https://web.sos.ky.gov/occupationaltax/",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "Not computed. Needs apportionment of net profit to each taxing district (payroll and sales factors under KRS 67.753), the rate table, and the standard return due April 15.",
+      "verified": null
+    },
+    {
+      "id": "KY.occupational.refunds",
+      "regime": "KY.occupational",
+      "category": "refunds",
+      "tier": "situational",
+      "title": "Refund of occupational tax withheld for days worked outside the taxing district",
+      "form": "Local refund request with employer statement",
+      "authority": "https://web.sos.ky.gov/occupationaltax/",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "No days-worked allocation or refund claim.",
       "verified": null
     }
   ]

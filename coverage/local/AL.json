@@ -1,15 +1,33 @@
 {
   "jurisdiction": "AL",
-  "name": "AL local taxes",
+  "name": "Alabama local taxes",
   "entries": [
     {
-      "id": "AL.occupational.unreviewed",
-      "category": "unreviewed",
-      "title": "Alabama municipal and county occupational taxes",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "id": "AL.occupational.rates",
       "regime": "AL.occupational",
+      "category": "rates",
       "tier": "core",
+      "title": "Municipal (and a few county) occupational license taxes of 0.5% to 2% on gross wages earned in the jurisdiction, regardless of residence; about 25 municipalities plus Macon and Lowndes counties",
+      "form": "Withheld by employer; self-employed and employees of non-withholding employers file the city's individual occupational tax return",
+      "authority": "https://www.birminghamal.gov/",
+      "status": "passthrough",
+      "engineAnchor": "['PA', 'OH', 'IN', 'KY', 'MI', 'MO', 'DE', 'AL', 'OR'].includes(residentState)",
+      "testAnchor": null,
+      "gap": "Liability equals Box 19 for Alabama residents, so the balance is always $0; non-residents of Alabama working in Birmingham etc. get $0. The tax depends only on work location, applies to gross wages (no deductions), and has no resident component. A correct computation needs work-location inputs, a rate table (Birmingham 1%, Bessemer 1%, Gadsden 2%, Opelika 1.5%, Auburn 1%, Tuskegee 2%, ...), and refund handling for days worked outside the city.",
+      "verified": null,
+      "notes": "Rate list from the Alabama League of Municipalities survey (https://alalm.sophicity.com/TaxRates.aspx, not an official government host) shows 25 municipalities: Attalla, Auburn, Bear Creek, Bessemer, Birmingham, Brilliant, Fairfield, Gadsden, Glencoe, Goodwater, Guin, Hackleburg, Haleyville, Hamilton, Leeds, Lynn, Midfield, Mosses, Opelika, Rainbow City, Red Bay, Shorter, Southside, Sulligent, Tuskegee. ALDOR does not administer these taxes; Act 2025-408 requires ALDOR to publish local business license reports. Business privilege/license taxes on gross receipts are out of scope."
+    },
+    {
+      "id": "AL.occupational.self_employed",
+      "regime": "AL.occupational",
+      "category": "self_employment",
+      "tier": "situational",
+      "title": "Occupational license fee on self-employed individuals' net compensation earned in the city",
+      "form": "City occupational tax return for self-employed",
+      "authority": "https://www.birminghamal.gov/",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "Not computed for Schedule C income earned in a levying city.",
       "verified": null
     }
   ]

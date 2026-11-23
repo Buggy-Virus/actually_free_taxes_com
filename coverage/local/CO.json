@@ -1,16 +1,20 @@
 {
   "jurisdiction": "CO",
-  "name": "CO local taxes",
+  "name": "Colorado local taxes",
   "entries": [
     {
-      "id": "CO.opt.unreviewed",
-      "category": "unreviewed",
-      "title": "Colorado municipal occupational privilege taxes",
-      "authority": "https://tax.colorado.gov",
-      "status": "unreviewed",
+      "id": "CO.opt.employee_head_tax",
       "regime": "CO.opt",
+      "category": "payroll_fee",
       "tier": "situational",
-      "verified": null
+      "title": "Municipal occupational privilege taxes (flat monthly employee amounts withheld by work location): Denver $5.75/month (over $500/month wages), Aurora $2, Greenwood Village $2, Sheridan $3, Glendale $5",
+      "form": "Withheld by employer; reported in W-2 Box 14 or Box 19 with locality name; no individual return except self-employed",
+      "authority": "https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Treasury/Business-Tax-Information/Business-Tax-FAQ",
+      "status": "not_modeled",
+      "testAnchor": null,
+      "gap": "Not tracked. There is no individual return for employees, so the only practical effects are: OPT is not an income tax and must not be credited as income tax withholding if it appears in Box 19 (Colorado is not in the engine's Box 19 list, so it is currently ignored, which is acceptable), it may be deductible as a state and local tax on Schedule A, and self-employed people working in Denver owe the employee and employer portions themselves. Needs a note or input, not a computation.",
+      "verified": null,
+      "notes": "Denver FAQ (search excerpt, page not opened directly) gives $4.00 employer and $5.75 employee per month. Other amounts are from earlier notes and need confirming with each city. Employer portions (Denver $4, Aurora $2, Greenwood Village $2, Sheridan $3, Glendale $5) are employer-only. Colorado FAMLI is a state program (states/CO.json). No Colorado locality taxes income."
     }
   ]
 }

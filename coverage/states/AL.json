@@ -7,112 +7,143 @@
     {
       "id": "AL.filing_status_requirements",
       "category": "filing_status_requirements",
-      "title": "Filing requirement and filing status",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "title": "Filing requirement and filing status (Form 40), including Head of Family",
+      "form": "Form 40, lines 1-4",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "partial",
+      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
+      "gap": "Federal status is reused. Missing: AL's own Head of Family test (stricter than federal HOH; a foster child does not qualify), the option to file separate AL returns after a joint federal return (with the federal tax deduction split by AGI ratio), and the AL gross-income filing thresholds ($4,000 single, $10,500 MFJ, $5,250 MFS, $7,700 HOF).",
       "verified": null
     },
     {
       "id": "AL.starting_point",
       "category": "starting_point",
-      "title": "Starting point and IRC conformity",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "title": "Alabama gross income and AL AGI (own computation, rolling partial IRC conformity)",
+      "form": "Form 40, lines 1-10",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2025/11/OBBBA-Executive-Summary_FinalwAppendixA_10.31.25.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "AL builds its own AGI from gross income with AL exclusions and adjustments; the engine uses the larger of state wages plus 1099s, federal AGI or federal wages. AL does not tie to the federal OBBBA tips, overtime, car-loan or senior deductions; because these are below the line federally, the engine's AGI-based start is correct on that point. Other differences (exempt retirement income, unemployment, AL-specific adjustments) are not applied.",
+      "verified": { "date": "2026-11-23", "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/11/OBBBA-Executive-Summary_FinalwAppendixA_10.31.25.pdf", "finding": "ALDOR OBBBA summary: no tax on tips, no tax on overtime and the senior deduction are 'Tied to Federal: No'; AL conforms to selected provisions on a rolling basis." }
+    },
+    {
+      "id": "AL.additions_subtractions.federal_tax",
+      "category": "additions_subtractions",
+      "title": "Deduction for federal income tax paid",
+      "form": "Form 40, line 12; Federal Income Tax Deduction Worksheet",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "partial",
+      "engineAnchor": "if (residentState === 'AL') fedTaxSubtraction = totalFederalLiability;",
+      "gap": "Subtracts the engine's total federal liability. AL allows only federal income tax liability after nonrefundable and certain refundable credits (the worksheet removes self-employment tax, additional Medicare/NIIT and similar other taxes, and reduces for EITC, refundable CTC and AOTC). The deduction is not split by AGI ratio when spouses file a joint federal return and separate AL returns.",
       "verified": null
     },
     {
-      "id": "AL.additions_subtractions",
+      "id": "AL.additions_subtractions.other",
       "category": "additions_subtractions",
-      "title": "Additions and subtractions",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Other AL exclusions and adjustments (unemployment, US obligation interest, non-AL muni interest, HSA/IRA differences)",
+      "form": "Form 40, lines 1-9; Schedule B",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "passthrough",
+      "engineAnchor": "+ (Number(state.stateSpecific?.[residentState]?.adjustments) || 0);",
+      "gap": "Unemployment compensation is exempt in AL but stays in the engine's AGI; US obligation interest subtraction and non-AL municipal interest addition must be entered in generic panels. The 2024 AL exclusion of overtime pay (Act 2023-421) is not modeled.",
+      "verified": { "date": "2026-11-23", "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf", "finding": "Booklet lists unemployment compensation among income exempt from Alabama tax." }
     },
     {
       "id": "AL.retirement_income",
       "category": "retirement_income",
-      "title": "Retirement and Social Security income",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Exempt Social Security, defined benefit pensions, government and military retirement; $6,000 age-65 exclusion",
+      "form": "Schedule RS; Form 40 exempt income list",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "not_modeled",
+      "gap": "None of AL's retirement exclusions is applied: Social Security, defined benefit plan payments, US civil service, AL state/teacher/judicial and military retirement are fully exempt, and filers 65+ may exclude up to $6,000 of other retirement distributions (IRA, 401(k)). All of these are taxed through the engine's AGI.",
+      "verified": { "date": "2026-11-23", "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf", "finding": "Exempt list includes Social Security, defined benefit retirement plan payments, AL retirement systems, US civil service, military and railroad retirement." }
     },
     {
       "id": "AL.standard_deduction",
       "category": "standard_deduction",
-      "title": "Standard deduction",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "AL standard deduction chart (phases down with AL AGI)",
+      "form": "Form 40, line 11; Standard Deduction chart",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "standardDeduction: { single: 3000, married_joint: 8500, married_separate: 4250, head_of_household: 5200 },",
+      "gap": "Engine always gives the maximum: $3,000 single, $8,500 MFJ, $4,250 MFS, $5,200 HOF. The chart reduces the deduction once AL AGI reaches $26,000 ($13,000 MFS) down to a floor of $2,500 single, $5,000 MFJ, $2,500 MFS and $2,500 HOF at $35,500 ($17,750 MFS) and above, so most filers get too large a deduction. The chart is statutory and unchanged for 2024-2026 (2026 assumed from statute, not yet published).",
+      "verified": { "date": "2026-11-23", "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf", "finding": "2025 chart: MFJ $8,500 up to $25,999 falling to $5,000 at $35,500+; single $3,000 to $2,500; MFS $4,250 to $2,500 at $17,750+; HOF $5,200 to $2,500 at $35,500+." }
     },
     {
       "id": "AL.itemized_deductions",
       "category": "itemized_deductions",
-      "title": "Itemized deductions",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "AL itemized deductions (Schedule A)",
+      "form": "Schedule A (Form 40)",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "not_modeled",
+      "gap": "AL is not in the engine's state-itemized list. AL Schedule A allows medical expenses over 4% of AL AGI, real estate and other taxes except state income tax (no $10,000 SALT cap), mortgage interest, charity and miscellaneous deductions over 2% of AL AGI; itemizing is independent of the federal choice.",
+      "verified": { "date": "2026-11-23", "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf", "finding": "Schedule A instructions: medical expenses over 4% of AL AGI; miscellaneous deductions subject to a 2% of AL AGI limit." }
     },
     {
       "id": "AL.personal_exemptions",
       "category": "personal_exemptions",
-      "title": "Personal and dependent exemptions",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "Personal exemption ($1,500 / $3,000) and dependent exemption ($1,000 / $500 / $300)",
+      "form": "Form 40, lines 13-14",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "AL: 1500, CT: 15000, HI: 1144, IL: 2775, IN: 1000, KS: 9160,",
+      "gap": "Personal exemption: engine gives $1,500 single/MFS and $3,000 MFJ (correct) but $1,500 for Head of Family, which should be $3,000. Dependent exemption is missing entirely: $1,000 per dependent when AL AGI is $50,000 or less, $500 for $50,001-$100,000, $300 above $100,000. Amounts are statutory and unchanged 2024-2026.",
+      "verified": { "date": "2026-11-23", "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf", "finding": "Box 2 (MFJ) $3,000, box 1 and box 3 $1,500; per-dependent exemption $1,000 (AGI 0-50,000), $500 (50,001-100,000), $300 (over 100,000)." }
     },
     {
       "id": "AL.rates_brackets",
       "category": "rates_brackets",
-      "title": "Tax rates and brackets",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
+      "title": "AL rates 2% / 4% / 5%",
+      "form": "Form 40, line 17; tax tables",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "{ rate: 0.04, min: 500, max: 3000 },",
+      "gap": "Single and MFS ($500 / $3,000) and MFJ (doubled, $1,000 / $6,000) match Code of Ala. 40-18-5. Head of Family uses the single brackets in law, but makeBrackets gives HOH 1.4x ($700 / $4,200), understating HOH tax by up to $16. The official tax tables (income in $50/$100 steps) are not used. Brackets are statutory and unchanged 2024-2026.",
       "verified": null
     },
     {
       "id": "AL.capital_gains",
       "category": "capital_gains",
-      "title": "Capital gains treatment",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "title": "Capital gains taxed as ordinary income",
+      "form": "Form 40, Schedule D",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Gains enter through AGI and are taxed at ordinary rates, which matches AL. AL capital loss rules and carryover differences (AL basis differences, no AL carryback/carryover tracking) are not modeled.",
       "verified": null
     },
     {
       "id": "AL.surtaxes_amt_recapture",
       "category": "surtaxes_amt_recapture",
-      "title": "Surtaxes, AMT and recapture",
+      "title": "Surtaxes and AMT",
       "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "status": "not_applicable",
+      "notes": "Alabama has no individual AMT, millionaire surtax or benefit recapture.",
       "verified": null
     },
     {
       "id": "AL.business_income",
       "category": "business_income",
-      "title": "Business and self-employment income",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "title": "Business income (Schedules C/E/F), electing PTE credit and AL depreciation differences",
+      "form": "Form 40, lines 7-9; Schedule E",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2025/11/OBBBA-Executive-Summary_FinalwAppendixA_10.31.25.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Business income flows through AGI only. AL decoupling items (for example AL's own treatment of IRC 174 R&E expensing and selected depreciation provisions) and the credit or exclusion for electing pass-through entity tax are not modeled.",
       "verified": null
     },
     {
       "id": "AL.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for tax paid to other states",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "title": "Credit for taxes paid to other states (Schedule CR)",
+      "form": "Schedule CR",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "partial",
+      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "gap": "Generic ratio credit. Schedule CR allows the credit only for income taxes paid to states (not local taxes), only on income sourced there, and limits it to AL tax on that income; the ratio uses the engine's income figure rather than AL AGI after the federal tax deduction.",
       "verified": null
     },
     {
@@ -120,23 +151,29 @@
       "category": "reciprocity",
       "title": "Reciprocal agreements",
       "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "status": "not_applicable",
+      "notes": "Alabama has no income tax reciprocal agreements with any state; the engine lists none.",
       "verified": null
     },
     {
       "id": "AL.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return and income sourcing",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "title": "Nonresident Form 40NR",
+      "form": "Form 40NR",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40nrbk.pdf",
+      "status": "partial",
+      "engineAnchor": "// Standard Non-Resident Calculation",
+      "gap": "Engine taxes AL-source income minus the full maximum standard deduction, with no exemptions and no federal tax deduction. Form 40NR prorates the standard deduction, personal and dependent exemptions and the federal income tax deduction by AL-source income over total income.",
       "verified": null
     },
     {
       "id": "AL.part_year",
       "category": "part_year",
       "title": "Part-year resident return",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "form": "Form 40 (part-year)",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "not_modeled",
+      "gap": "No residency dates exist. AL part-year residents file Form 40 reporting income earned while resident, take the full standard deduction and exemptions, and compute the federal tax deduction by AL/federal AGI ratio; none of this is modeled.",
       "verified": null
     },
     {
@@ -144,7 +181,8 @@
       "category": "eitc",
       "title": "State earned income credit",
       "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "status": "not_applicable",
+      "notes": "Alabama has no state earned income tax credit; the engine has no AL multiplier.",
       "verified": null
     },
     {
@@ -152,7 +190,8 @@
       "category": "child_dependent_credits",
       "title": "Child, dependent and dependent-care credits",
       "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "status": "not_applicable",
+      "notes": "Alabama has no individual child tax credit or child and dependent care credit on Form 40; dependents are handled by the dependent exemption (see AL.personal_exemptions). Employer child-care credits are business credits. Not re-verified against the 2025 credit list.",
       "verified": null
     },
     {
@@ -160,23 +199,30 @@
       "category": "property_rent_credits",
       "title": "Property tax and renter credits",
       "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "status": "not_applicable",
+      "notes": "Alabama has no income tax property tax or renter credit; homestead relief is a county property tax exemption outside the income tax return.",
       "verified": null
     },
     {
       "id": "AL.education_529",
       "category": "education_529",
-      "title": "Education and 529 benefits",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "title": "CollegeCounts 529 contribution deduction ($5,000 / $10,000 MFJ)",
+      "form": "Schedule B / Form 40 adjustments",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "partial",
+      "engineAnchor": "case 'al-529-deduction':",
+      "gap": "Cap of $5,000 ($10,000 MFJ) is applied to the typed amount. Recapture of prior deductions on nonqualified withdrawals and the separate ABLE account deduction are not modeled.",
       "verified": null
     },
     {
       "id": "AL.other_credits",
       "category": "other_credits",
-      "title": "Other credits",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "title": "Other Schedule OC credits (Accountability Act, rural physician, basic skills, historic rehabilitation and others)",
+      "form": "Schedule OC",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "passthrough",
+      "engineAnchor": "const resSpCred = resSpList.filter(p => p.section === 'credits').reduce((s, p) => s + evalStatePanelAmt(p), 0)",
+      "gap": "Generic credit panel only; no AL credit is computed.",
       "verified": null
     },
     {
@@ -184,39 +230,49 @@
       "category": "payroll_contributions",
       "title": "Employee payroll contributions",
       "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "status": "not_applicable",
+      "notes": "Alabama has no employee state disability, paid family leave or employee unemployment contribution.",
       "verified": null
     },
     {
       "id": "AL.local_income_taxes",
       "category": "local_income_taxes",
-      "title": "Local income and wage taxes",
+      "title": "Municipal and county occupational taxes",
       "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "status": "passthrough",
+      "engineAnchor": "} else if (resRaw.localWithheld > 0 && ['PA', 'OH', 'IN', 'KY', 'MI', 'MO', 'DE', 'AL', 'OR'].includes(residentState)) {",
+      "gap": "The engine copies W-2 Box 19 as the local liability; it does not compute Birmingham, Bessemer, Gadsden, Macon County or other occupational taxes on gross wages. See coverage/local/AL.json (regime AL.occupational).",
       "verified": null
     },
     {
       "id": "AL.withholding_payments",
       "category": "withholding_payments",
-      "title": "Withholding, payments and penalties",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "title": "AL withholding, estimated payments (40ES), extension payments and underpayment penalty",
+      "form": "Form 40, lines 21-26; Form 40ES; Form 2210AL",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "partial",
+      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
+      "gap": "Only W-2 Box 17 counts. AL withholding on 1099s, 40ES estimated payments (required when expected tax is $500 or more), automatic extension payments and the Form 2210AL underpayment penalty are not modeled.",
       "verified": null
     },
     {
       "id": "AL.other_lines",
       "category": "other_lines",
-      "title": "Other return lines",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Consumer use tax, refund donations and refund applied to next year",
+      "form": "Form 40, use tax line; donation check-offs",
+      "authority": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+      "status": "not_modeled",
+      "gap": "The Form 40 use tax worksheet (4% general, 2% automotive, 2-3% food, 1.5% farm), voluntary refund donations and applying an overpayment to 2026 estimates are not modeled.",
+      "verified": { "date": "2026-11-23", "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf", "finding": "2025 Alabama Use Tax Worksheet rates: 4% general, 2% automotive, 3% food before 9/1/2025 and 2% after, 1.5% farm machinery." }
     },
     {
       "id": "AL.return_output",
       "category": "return_output",
-      "title": "Return output and filing path",
-      "authority": "https://www.revenue.alabama.gov",
-      "status": "unreviewed",
+      "title": "Official Form 40 output and filing path",
+      "form": "Form 40 / 40NR",
+      "authority": "https://www.revenue.alabama.gov/individual-corporate/individual-income-tax-filing-information/",
+      "status": "not_modeled",
+      "gap": "The app prints a summary worksheet only; no Form 40 or e-file. Users can file free through My Alabama Taxes (MAT), which accepts Forms 40, 40EZ and 40NR, or use commercial software or paper.",
       "verified": null
     }
   ]

@@ -4,32 +4,1105 @@
     {
       "id": "f1040",
       "name": "Form 1040 (U.S. Individual Income Tax Return)",
-      "authority": "https://www.irs.gov/forms-pubs/about-form-1040",
-      "lines": []
+      "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
+      "lines": [
+        {
+          "line": "filing_status",
+          "label": "Filing status (Single, MFJ, MFS, HOH, QSS)"
+        },
+        {
+          "line": "nra_spouse_election",
+          "label": "Election to treat a nonresident or dual-status alien spouse as a U.S. resident"
+        },
+        {
+          "line": "digital_assets",
+          "label": "Digital assets question (received, sold, exchanged or disposed of a digital asset)"
+        },
+        {
+          "line": "dependents",
+          "label": "Dependents section (name, SSN, relationship, lived with you, student/disabled, CTC/ODC boxes)"
+        },
+        {
+          "line": "mfs_hoh_lived_apart",
+          "label": "Check if MFS or HOH and lived apart from spouse for the last 6 months / legally separated"
+        },
+        {
+          "line": "main_home_us",
+          "label": "Check if your main home (and your spouse's) was in the U.S. for more than half of 2025"
+        },
+        {
+          "line": "1a",
+          "label": "Total amount from Form(s) W-2, box 1"
+        },
+        {
+          "line": "1b",
+          "label": "Household employee wages not reported on Form(s) W-2"
+        },
+        {
+          "line": "1c",
+          "label": "Tip income not reported on line 1a"
+        },
+        {
+          "line": "1d",
+          "label": "Medicaid waiver payments not reported on Form(s) W-2"
+        },
+        {
+          "line": "1e",
+          "label": "Taxable dependent care benefits from Form 2441, line 26"
+        },
+        {
+          "line": "1f",
+          "label": "Employer-provided adoption benefits from Form 8839, line 31"
+        },
+        {
+          "line": "1g",
+          "label": "Wages from Form 8919, line 6"
+        },
+        {
+          "line": "1h",
+          "label": "Other earned income"
+        },
+        {
+          "line": "1i",
+          "label": "Nontaxable combat pay election"
+        },
+        {
+          "line": "1z",
+          "label": "Add lines 1a through 1h"
+        },
+        {
+          "line": "2a",
+          "label": "Tax-exempt interest"
+        },
+        {
+          "line": "2b",
+          "label": "Taxable interest"
+        },
+        {
+          "line": "3a",
+          "label": "Qualified dividends"
+        },
+        {
+          "line": "3b",
+          "label": "Ordinary dividends"
+        },
+        {
+          "line": "3c",
+          "label": "Check if your child's dividends are included (Form 8814)"
+        },
+        {
+          "line": "4a",
+          "label": "IRA distributions (gross)"
+        },
+        {
+          "line": "4b",
+          "label": "IRA distributions, taxable amount"
+        },
+        {
+          "line": "4c",
+          "label": "IRA distribution checkboxes (rollover, QCD, other)"
+        },
+        {
+          "line": "5a",
+          "label": "Pensions and annuities (gross)"
+        },
+        {
+          "line": "5b",
+          "label": "Pensions and annuities, taxable amount"
+        },
+        {
+          "line": "5c",
+          "label": "Pension checkboxes (rollover, PSO, other)"
+        },
+        {
+          "line": "6a",
+          "label": "Social security benefits (gross)"
+        },
+        {
+          "line": "6b",
+          "label": "Social security benefits, taxable amount"
+        },
+        {
+          "line": "6c",
+          "label": "Lump-sum election method checkbox"
+        },
+        {
+          "line": "6d",
+          "label": "MFS and lived apart from spouse the entire year checkbox"
+        },
+        {
+          "line": "7a",
+          "label": "Capital gain or (loss)"
+        },
+        {
+          "line": "7b",
+          "label": "Checkboxes: Schedule D not required / includes child's capital gain"
+        },
+        {
+          "line": "8",
+          "label": "Additional income from Schedule 1, line 10"
+        },
+        {
+          "line": "9",
+          "label": "Total income"
+        },
+        {
+          "line": "10",
+          "label": "Adjustments to income from Schedule 1, line 26"
+        },
+        {
+          "line": "11a",
+          "label": "Adjusted gross income"
+        },
+        {
+          "line": "11b",
+          "label": "Amount from line 11a (adjusted gross income)"
+        },
+        {
+          "line": "12a",
+          "label": "Someone can claim you / your spouse as a dependent"
+        },
+        {
+          "line": "12b",
+          "label": "Spouse itemizes on a separate return"
+        },
+        {
+          "line": "12c",
+          "label": "You were a dual-status alien"
+        },
+        {
+          "line": "12d",
+          "label": "Age 65 or older (born before January 2, 1961) / blind boxes"
+        },
+        {
+          "line": "12e",
+          "label": "Standard deduction or itemized deductions (from Schedule A)"
+        },
+        {
+          "line": "13a",
+          "label": "Qualified business income deduction (Form 8995 / 8995-A)"
+        },
+        {
+          "line": "13b",
+          "label": "Additional deductions from Schedule 1-A, line 38"
+        },
+        {
+          "line": "14",
+          "label": "Add lines 12e, 13a and 13b"
+        },
+        {
+          "line": "15",
+          "label": "Taxable income"
+        },
+        {
+          "line": "16",
+          "label": "Tax"
+        },
+        {
+          "line": "17",
+          "label": "Amount from Schedule 2, line 3"
+        },
+        {
+          "line": "18",
+          "label": "Add lines 16 and 17"
+        },
+        {
+          "line": "19",
+          "label": "Child tax credit or credit for other dependents (Schedule 8812)"
+        },
+        {
+          "line": "20",
+          "label": "Amount from Schedule 3, line 8"
+        },
+        {
+          "line": "21",
+          "label": "Add lines 19 and 20"
+        },
+        {
+          "line": "22",
+          "label": "Subtract line 21 from line 18"
+        },
+        {
+          "line": "23",
+          "label": "Other taxes, including self-employment tax, from Schedule 2, line 21"
+        },
+        {
+          "line": "24",
+          "label": "Total tax"
+        },
+        {
+          "line": "25a",
+          "label": "Federal income tax withheld from Form(s) W-2"
+        },
+        {
+          "line": "25b",
+          "label": "Federal income tax withheld from Form(s) 1099"
+        },
+        {
+          "line": "25c",
+          "label": "Federal income tax withheld from other forms"
+        },
+        {
+          "line": "25d",
+          "label": "Add lines 25a through 25c"
+        },
+        {
+          "line": "26",
+          "label": "Estimated tax payments and amount applied from prior-year return"
+        },
+        {
+          "line": "27a",
+          "label": "Earned income credit (EIC)"
+        },
+        {
+          "line": "27b",
+          "label": "Clergy filing Schedule SE checkbox"
+        },
+        {
+          "line": "27c",
+          "label": "Do not want to claim the EIC checkbox"
+        },
+        {
+          "line": "28",
+          "label": "Additional child tax credit (Schedule 8812)"
+        },
+        {
+          "line": "29",
+          "label": "American opportunity credit from Form 8863, line 8"
+        },
+        {
+          "line": "30",
+          "label": "Refundable adoption credit from Form 8839, line 13"
+        },
+        {
+          "line": "31",
+          "label": "Amount from Schedule 3, line 15"
+        },
+        {
+          "line": "32",
+          "label": "Total other payments and refundable credits"
+        },
+        {
+          "line": "33",
+          "label": "Total payments"
+        },
+        {
+          "line": "34",
+          "label": "Amount overpaid"
+        },
+        {
+          "line": "35a",
+          "label": "Amount of line 34 you want refunded to you (Form 8888 checkbox)"
+        },
+        {
+          "line": "35b",
+          "label": "Routing number"
+        },
+        {
+          "line": "35c",
+          "label": "Account type (checking or savings)"
+        },
+        {
+          "line": "35d",
+          "label": "Account number"
+        },
+        {
+          "line": "36",
+          "label": "Amount of line 34 you want applied to next year's estimated tax"
+        },
+        {
+          "line": "37",
+          "label": "Amount you owe"
+        },
+        {
+          "line": "38",
+          "label": "Estimated tax penalty"
+        }
+      ]
     },
     {
       "id": "sch1",
       "name": "Schedule 1 (Additional Income and Adjustments to Income)",
-      "authority": "https://www.irs.gov/forms-pubs/about-form-1040",
-      "lines": []
+      "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
+      "lines": [
+        {
+          "line": "1099k_error",
+          "label": "Form 1099-K amounts included in error or for personal items sold at a loss"
+        },
+        {
+          "line": "1",
+          "label": "Taxable refunds, credits, or offsets of state and local income taxes"
+        },
+        {
+          "line": "2a",
+          "label": "Alimony received"
+        },
+        {
+          "line": "2b",
+          "label": "Date of original divorce or separation agreement"
+        },
+        {
+          "line": "3",
+          "label": "Business income or (loss) (Schedule C)"
+        },
+        {
+          "line": "4",
+          "label": "Other gains or (losses) (Form 4797 / 4684)"
+        },
+        {
+          "line": "5",
+          "label": "Rental real estate, royalties, partnerships, S corporations, trusts (Schedule E)"
+        },
+        {
+          "line": "6",
+          "label": "Farm income or (loss) (Schedule F)"
+        },
+        {
+          "line": "7",
+          "label": "Unemployment compensation"
+        },
+        {
+          "line": "8a",
+          "label": "Net operating loss"
+        },
+        {
+          "line": "8b",
+          "label": "Gambling"
+        },
+        {
+          "line": "8c",
+          "label": "Cancellation of debt"
+        },
+        {
+          "line": "8d",
+          "label": "Foreign earned income exclusion from Form 2555"
+        },
+        {
+          "line": "8e",
+          "label": "Income from Form 8853"
+        },
+        {
+          "line": "8f",
+          "label": "Income from Form 8889"
+        },
+        {
+          "line": "8g",
+          "label": "Alaska Permanent Fund dividends"
+        },
+        {
+          "line": "8h",
+          "label": "Jury duty pay"
+        },
+        {
+          "line": "8i",
+          "label": "Prizes and awards"
+        },
+        {
+          "line": "8j",
+          "label": "Activity not engaged in for profit income"
+        },
+        {
+          "line": "8k",
+          "label": "Stock options"
+        },
+        {
+          "line": "8l",
+          "label": "Income from rental of personal property (for profit, not a business)"
+        },
+        {
+          "line": "8m",
+          "label": "Olympic and Paralympic medals and USOC prize money"
+        },
+        {
+          "line": "8n",
+          "label": "Section 951(a) inclusion"
+        },
+        {
+          "line": "8o",
+          "label": "Section 951A(a) inclusion"
+        },
+        {
+          "line": "8p",
+          "label": "Section 461(l) excess business loss adjustment"
+        },
+        {
+          "line": "8q",
+          "label": "Taxable distributions from an ABLE account"
+        },
+        {
+          "line": "8r",
+          "label": "Scholarship and fellowship grants not reported on Form W-2"
+        },
+        {
+          "line": "8s",
+          "label": "Nontaxable amount of Medicaid waiver payments included on line 1a or 1d"
+        },
+        {
+          "line": "8t",
+          "label": "Pension or annuity from a nonqualified deferred compensation plan or nongovernmental 457 plan"
+        },
+        {
+          "line": "8u",
+          "label": "Wages earned while incarcerated"
+        },
+        {
+          "line": "8v",
+          "label": "Digital assets received as ordinary income not reported elsewhere"
+        },
+        {
+          "line": "8z",
+          "label": "Other income (list type and amount)"
+        },
+        {
+          "line": "9",
+          "label": "Total other income (add lines 8a through 8z)"
+        },
+        {
+          "line": "10",
+          "label": "Additional income (combine lines 1 through 7 and 9)"
+        },
+        {
+          "line": "11",
+          "label": "Educator expenses"
+        },
+        {
+          "line": "12",
+          "label": "Business expenses of reservists, performing artists, fee-basis officials (Form 2106)"
+        },
+        {
+          "line": "13",
+          "label": "Health savings account deduction (Form 8889)"
+        },
+        {
+          "line": "14",
+          "label": "Moving expenses for members of the Armed Forces (Form 3903)"
+        },
+        {
+          "line": "15",
+          "label": "Deductible part of self-employment tax"
+        },
+        {
+          "line": "16",
+          "label": "Self-employed SEP, SIMPLE, and qualified plans"
+        },
+        {
+          "line": "17",
+          "label": "Self-employed health insurance deduction"
+        },
+        {
+          "line": "18",
+          "label": "Penalty on early withdrawal of savings"
+        },
+        {
+          "line": "19a",
+          "label": "Alimony paid"
+        },
+        {
+          "line": "19b",
+          "label": "Recipient's SSN"
+        },
+        {
+          "line": "19c",
+          "label": "Date of original divorce or separation agreement"
+        },
+        {
+          "line": "20",
+          "label": "IRA deduction"
+        },
+        {
+          "line": "21",
+          "label": "Student loan interest deduction"
+        },
+        {
+          "line": "22",
+          "label": "Reserved for future use"
+        },
+        {
+          "line": "23",
+          "label": "Archer MSA deduction"
+        },
+        {
+          "line": "24a",
+          "label": "Jury duty pay (given to employer)"
+        },
+        {
+          "line": "24b",
+          "label": "Expenses related to rental of personal property (line 8l)"
+        },
+        {
+          "line": "24c",
+          "label": "Nontaxable value of Olympic and Paralympic medals and USOC prize money"
+        },
+        {
+          "line": "24d",
+          "label": "Reforestation amortization and expenses"
+        },
+        {
+          "line": "24e",
+          "label": "Repayment of supplemental unemployment benefits (Trade Act of 1974)"
+        },
+        {
+          "line": "24f",
+          "label": "Contributions to section 501(c)(18)(D) pension plans"
+        },
+        {
+          "line": "24g",
+          "label": "Contributions by certain chaplains to section 403(b) plans"
+        },
+        {
+          "line": "24h",
+          "label": "Attorney fees and court costs for unlawful discrimination claims"
+        },
+        {
+          "line": "24i",
+          "label": "Attorney fees and court costs for an IRS whistleblower award"
+        },
+        {
+          "line": "24j",
+          "label": "Housing deduction from Form 2555"
+        },
+        {
+          "line": "24k",
+          "label": "Excess deductions of section 67(e) expenses from Schedule K-1 (Form 1041)"
+        },
+        {
+          "line": "24z",
+          "label": "Other adjustments (list type and amount)"
+        },
+        {
+          "line": "25",
+          "label": "Total other adjustments (add lines 24a through 24z)"
+        },
+        {
+          "line": "26",
+          "label": "Adjustments to income (add lines 11 through 23 and 25)"
+        }
+      ]
     },
     {
       "id": "sch1a",
       "name": "Schedule 1-A (Additional Deductions)",
-      "authority": "https://www.irs.gov/forms-pubs/about-form-1040",
-      "lines": []
+      "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "lines": [
+        {
+          "line": "1",
+          "label": "Amount from Form 1040, line 11b"
+        },
+        {
+          "line": "2a",
+          "label": "Income from Puerto Rico that you excluded"
+        },
+        {
+          "line": "2b",
+          "label": "Amount from Form 2555, line 45 (foreign earned income exclusion)"
+        },
+        {
+          "line": "2c",
+          "label": "Amount from Form 2555, line 50 (housing exclusion)"
+        },
+        {
+          "line": "2d",
+          "label": "Amount from Form 4563, line 15 (American Samoa exclusion)"
+        },
+        {
+          "line": "2e",
+          "label": "Add lines 2a through 2d"
+        },
+        {
+          "line": "3",
+          "label": "MAGI (add lines 1 and 2e)"
+        },
+        {
+          "line": "4a",
+          "label": "Qualified tips included on Form W-2, box 7"
+        },
+        {
+          "line": "4b",
+          "label": "Qualified tips included on Form 4137, line 1"
+        },
+        {
+          "line": "4c",
+          "label": "Qualified employee tips (larger of 4a or 4b, or multi-employer amount)"
+        },
+        {
+          "line": "5",
+          "label": "Qualified tips received in a trade or business"
+        },
+        {
+          "line": "6",
+          "label": "Add lines 4c and 5"
+        },
+        {
+          "line": "7",
+          "label": "Smaller of line 6 or $25,000"
+        },
+        {
+          "line": "8",
+          "label": "Amount from line 3 (MAGI)"
+        },
+        {
+          "line": "9",
+          "label": "$150,000 ($300,000 if married filing jointly)"
+        },
+        {
+          "line": "10",
+          "label": "Subtract line 9 from line 8"
+        },
+        {
+          "line": "11",
+          "label": "Divide line 10 by $1,000, rounded down to a whole number"
+        },
+        {
+          "line": "12",
+          "label": "Multiply line 11 by $100"
+        },
+        {
+          "line": "13",
+          "label": "Qualified tips deduction"
+        },
+        {
+          "line": "14a",
+          "label": "Qualified overtime compensation included in Form W-2, box 1"
+        },
+        {
+          "line": "14b",
+          "label": "Qualified overtime compensation included in Form 1099-NEC or 1099-MISC"
+        },
+        {
+          "line": "14c",
+          "label": "Add lines 14a and 14b"
+        },
+        {
+          "line": "15",
+          "label": "Smaller of line 14c or $12,500 ($25,000 if MFJ)"
+        },
+        {
+          "line": "16",
+          "label": "Amount from line 3 (MAGI)"
+        },
+        {
+          "line": "17",
+          "label": "$150,000 ($300,000 if married filing jointly)"
+        },
+        {
+          "line": "18",
+          "label": "Subtract line 17 from line 16"
+        },
+        {
+          "line": "19",
+          "label": "Divide line 18 by $1,000, rounded down to a whole number"
+        },
+        {
+          "line": "20",
+          "label": "Multiply line 19 by $100"
+        },
+        {
+          "line": "21",
+          "label": "Qualified overtime compensation deduction"
+        },
+        {
+          "line": "22a",
+          "label": "Applicable passenger vehicle 1: VIN, interest deducted on Sch C/E/F, Schedule 1-A interest"
+        },
+        {
+          "line": "22b",
+          "label": "Applicable passenger vehicle 2: VIN, interest deducted on Sch C/E/F, Schedule 1-A interest"
+        },
+        {
+          "line": "23",
+          "label": "Add lines 22a and 22b, column (iii)"
+        },
+        {
+          "line": "24",
+          "label": "Smaller of line 23 or $10,000"
+        },
+        {
+          "line": "25",
+          "label": "Amount from line 3 (MAGI)"
+        },
+        {
+          "line": "26",
+          "label": "$100,000 ($200,000 if married filing jointly)"
+        },
+        {
+          "line": "27",
+          "label": "Subtract line 26 from line 25"
+        },
+        {
+          "line": "28",
+          "label": "Divide line 27 by $1,000, rounded up to a whole number"
+        },
+        {
+          "line": "29",
+          "label": "Multiply line 28 by $200"
+        },
+        {
+          "line": "30",
+          "label": "Qualified passenger vehicle loan interest deduction"
+        },
+        {
+          "line": "31",
+          "label": "Amount from line 3 (MAGI)"
+        },
+        {
+          "line": "32",
+          "label": "$75,000 ($150,000 if married filing jointly)"
+        },
+        {
+          "line": "33",
+          "label": "Subtract line 32 from line 31"
+        },
+        {
+          "line": "34",
+          "label": "Multiply line 33 by 6%"
+        },
+        {
+          "line": "35",
+          "label": "Subtract line 34 from $6,000"
+        },
+        {
+          "line": "36a",
+          "label": "You: valid SSN and born before January 2, 1961"
+        },
+        {
+          "line": "36b",
+          "label": "Spouse (MFJ only): valid SSN and born before January 2, 1961"
+        },
+        {
+          "line": "37",
+          "label": "Enhanced deduction for seniors"
+        },
+        {
+          "line": "38",
+          "label": "Total additional deductions (to Form 1040, line 13b)"
+        }
+      ]
     },
     {
       "id": "sch2",
       "name": "Schedule 2 (Additional Taxes)",
-      "authority": "https://www.irs.gov/forms-pubs/about-form-1040",
-      "lines": []
+      "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
+      "lines": [
+        {
+          "line": "1a",
+          "label": "Excess advance premium tax credit repayment (Form 8962)"
+        },
+        {
+          "line": "1b",
+          "label": "Repayment of new clean vehicle credit transferred to a dealer"
+        },
+        {
+          "line": "1c",
+          "label": "Repayment of previously owned clean vehicle credit transferred to a dealer"
+        },
+        {
+          "line": "1d",
+          "label": "Recapture of net EPE from Form 4255"
+        },
+        {
+          "line": "1e",
+          "label": "Excessive payments on gross EPE from Form 4255"
+        },
+        {
+          "line": "1f",
+          "label": "20% EP from Form 4255"
+        },
+        {
+          "line": "1y",
+          "label": "Other additions to tax"
+        },
+        {
+          "line": "1z",
+          "label": "Add lines 1a through 1y"
+        },
+        {
+          "line": "2",
+          "label": "Alternative minimum tax (Form 6251)"
+        },
+        {
+          "line": "3",
+          "label": "Add lines 1z and 2 (to Form 1040, line 17)"
+        },
+        {
+          "line": "4",
+          "label": "Self-employment tax (Schedule SE)"
+        },
+        {
+          "line": "5",
+          "label": "Social security and Medicare tax on unreported tip income (Form 4137)"
+        },
+        {
+          "line": "6",
+          "label": "Uncollected social security and Medicare tax on wages (Form 8919)"
+        },
+        {
+          "line": "7",
+          "label": "Total additional social security and Medicare tax (add lines 5 and 6)"
+        },
+        {
+          "line": "8",
+          "label": "Additional tax on IRAs or other tax-favored accounts (Form 5329)"
+        },
+        {
+          "line": "9",
+          "label": "Household employment taxes (Schedule H)"
+        },
+        {
+          "line": "10",
+          "label": "Reserved for future use"
+        },
+        {
+          "line": "11",
+          "label": "Additional Medicare Tax (Form 8959)"
+        },
+        {
+          "line": "12",
+          "label": "Net investment income tax (Form 8960)"
+        },
+        {
+          "line": "13",
+          "label": "Uncollected social security and Medicare or RRTA tax on tips or group-term life insurance (W-2 box 12)"
+        },
+        {
+          "line": "14",
+          "label": "Interest on tax due on installment income from residential lots and timeshares"
+        },
+        {
+          "line": "15",
+          "label": "Interest on deferred tax on installment sales over $150,000"
+        },
+        {
+          "line": "16",
+          "label": "Recapture of low-income housing credit (Form 8611)"
+        },
+        {
+          "line": "17a",
+          "label": "Recapture of other credits"
+        },
+        {
+          "line": "17b",
+          "label": "Recapture of federal mortgage subsidy"
+        },
+        {
+          "line": "17c",
+          "label": "Additional tax on HSA distributions (Form 8889)"
+        },
+        {
+          "line": "17d",
+          "label": "Additional tax on an HSA because you didn't remain an eligible individual"
+        },
+        {
+          "line": "17e",
+          "label": "Additional tax on Archer MSA distributions (Form 8853)"
+        },
+        {
+          "line": "17f",
+          "label": "Additional tax on Medicare Advantage MSA distributions (Form 8853)"
+        },
+        {
+          "line": "17g",
+          "label": "Recapture of a charitable contribution deduction (fractional interest)"
+        },
+        {
+          "line": "17h",
+          "label": "Income from a nonqualified deferred compensation plan failing section 409A"
+        },
+        {
+          "line": "17i",
+          "label": "Compensation from a section 457A nonqualified deferred compensation plan"
+        },
+        {
+          "line": "17j",
+          "label": "Section 72(m)(5) excess benefits tax"
+        },
+        {
+          "line": "17k",
+          "label": "Golden parachute payments"
+        },
+        {
+          "line": "17l",
+          "label": "Tax on accumulation distribution of trusts"
+        },
+        {
+          "line": "17m",
+          "label": "Excise tax on insider stock compensation from an expatriated corporation"
+        },
+        {
+          "line": "17n",
+          "label": "Look-back interest under section 167(g) or 460(b) (Form 8697 or 8866)"
+        },
+        {
+          "line": "17o",
+          "label": "Tax on non-effectively connected income for part-year nonresident aliens"
+        },
+        {
+          "line": "17p",
+          "label": "Interest from Form 8621, line 16f (section 1291 fund)"
+        },
+        {
+          "line": "17q",
+          "label": "Interest from Form 8621, line 24"
+        },
+        {
+          "line": "17z",
+          "label": "Any other taxes"
+        },
+        {
+          "line": "18",
+          "label": "Total additional taxes (add lines 17a through 17z)"
+        },
+        {
+          "line": "19",
+          "label": "Recapture of net EPE from Form 4255, line 1d"
+        },
+        {
+          "line": "20",
+          "label": "Section 965 net tax liability installment (Form 965-A)"
+        },
+        {
+          "line": "21",
+          "label": "Total other taxes (to Form 1040, line 23)"
+        }
+      ]
     },
     {
       "id": "sch3",
       "name": "Schedule 3 (Additional Credits and Payments)",
-      "authority": "https://www.irs.gov/forms-pubs/about-form-1040",
-      "lines": []
+      "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
+      "lines": [
+        {
+          "line": "1",
+          "label": "Foreign tax credit (Form 1116)"
+        },
+        {
+          "line": "2",
+          "label": "Credit for child and dependent care expenses (Form 2441)"
+        },
+        {
+          "line": "3",
+          "label": "Education credits (Form 8863)"
+        },
+        {
+          "line": "4",
+          "label": "Retirement savings contributions credit (Form 8880)"
+        },
+        {
+          "line": "5a",
+          "label": "Residential clean energy credit (Form 5695, line 15)"
+        },
+        {
+          "line": "5b",
+          "label": "Energy efficient home improvement credit (Form 5695, line 32)"
+        },
+        {
+          "line": "6a",
+          "label": "General business credit (Form 3800)"
+        },
+        {
+          "line": "6b",
+          "label": "Credit for prior year minimum tax (Form 8801)"
+        },
+        {
+          "line": "6c",
+          "label": "Adoption credit (Form 8839)"
+        },
+        {
+          "line": "6d",
+          "label": "Credit for the elderly or disabled (Schedule R)"
+        },
+        {
+          "line": "6e",
+          "label": "Reserved for future use"
+        },
+        {
+          "line": "6f",
+          "label": "Clean vehicle credit (Form 8936)"
+        },
+        {
+          "line": "6g",
+          "label": "Mortgage interest credit (Form 8396)"
+        },
+        {
+          "line": "6h",
+          "label": "District of Columbia first-time homebuyer credit (Form 8859)"
+        },
+        {
+          "line": "6i",
+          "label": "Qualified electric vehicle credit (Form 8834)"
+        },
+        {
+          "line": "6j",
+          "label": "Alternative fuel vehicle refueling property credit (Form 8911)"
+        },
+        {
+          "line": "6k",
+          "label": "Credit to holders of tax credit bonds (Form 8912)"
+        },
+        {
+          "line": "6l",
+          "label": "Amount on Form 8978, line 14"
+        },
+        {
+          "line": "6m",
+          "label": "Credit for previously owned clean vehicles (Form 8936)"
+        },
+        {
+          "line": "6z",
+          "label": "Other nonrefundable credits"
+        },
+        {
+          "line": "7",
+          "label": "Total other nonrefundable credits (add lines 6a through 6z)"
+        },
+        {
+          "line": "8",
+          "label": "Total nonrefundable credits (to Form 1040, line 20)"
+        },
+        {
+          "line": "9",
+          "label": "Net premium tax credit (Form 8962)"
+        },
+        {
+          "line": "10",
+          "label": "Amount paid with request for extension to file"
+        },
+        {
+          "line": "11",
+          "label": "Excess social security and tier 1 RRTA tax withheld"
+        },
+        {
+          "line": "12",
+          "label": "Credit for federal tax on fuels (Form 4136)"
+        },
+        {
+          "line": "13a",
+          "label": "Form 2439 (undistributed capital gains tax)"
+        },
+        {
+          "line": "13b",
+          "label": "Section 1341 credit for repayment of amounts included in income from earlier years"
+        },
+        {
+          "line": "13c",
+          "label": "Net elective payment election amount (Form 3800)"
+        },
+        {
+          "line": "13d",
+          "label": "Deferred amount of net 965 tax liability"
+        },
+        {
+          "line": "13z",
+          "label": "Other refundable credits"
+        },
+        {
+          "line": "14",
+          "label": "Total other payments or refundable credits (add lines 13a through 13z)"
+        },
+        {
+          "line": "15",
+          "label": "Total other payments and refundable credits (to Form 1040, line 31)"
+        }
+      ]
     }
   ]
 }
