@@ -11,6 +11,8 @@ export class ArrowEngine {
         this.selectedSourceIds = new Set();
         this.displayMode = 'always';
         this.animationFrame = null;
+        this.passthroughActive = false;
+        this.passthroughFrame = null;
         this.colors = {
             wages: '#10b981',
             withholding: '#0284c7',
@@ -75,9 +77,56 @@ export class ArrowEngine {
     bindEvents() {
         window.addEventListener('resize', () => this.scheduleRedraw());
         window.addEventListener('scroll', () => this.scheduleRedraw(), { passive: true });
+        // Make arrows click-through over form controls: while the pointer is over an input (or other control)
+        // that an arrow's hit area covers, switch every arrow hit area off so the click lands on the control.
+        document.addEventListener('pointermove', (e) => {
+            const x = e.clientX;
+            const y = e.clientY;
+            if (this.passthroughFrame !== null)
+                cancelAnimationFrame(this.passthroughFrame);
+            this.passthroughFrame = requestAnimationFrame(() => {
+                this.passthroughFrame = null;
+                this.setPassthrough(this.findInteractiveUnder(x, y) !== null);
+            });
+        }, { capture: true, passive: true });
         if (window.ResizeObserver) {
             this.resizeObserver = new ResizeObserver(() => this.scheduleRedraw());
             this.resizeObserver.observe(document.body);
+        }
+    }
+    setPassthrough(active) {
+        if (active === this.passthroughActive)
+            return;
+        this.passthroughActive = active;
+        this.svg.classList.toggle('arrow-passthrough', active);
+        this.highlightSvg.classList.toggle('arrow-passthrough', active);
+    }
+    /**
+     * Returns the interactive element a click at (x, y) would reach if the arrow layers weren't there,
+     * or null. Only the topmost non-arrow element counts, so controls hidden behind a modal or panel are ignored.
+     */
+    findInteractiveUnder(x, y) {
+        if (typeof document.elementsFromPoint !== 'function')
+            return null;
+        for (const el of document.elementsFromPoint(x, y)) {
+            if (el === this.svg || el === this.highlightSvg || this.svg.contains(el) || this.highlightSvg.contains(el))
+                continue;
+            return el.closest(ArrowEngine.INTERACTIVE_SELECTOR);
+        }
+        return null;
+    }
+    /** Sends a click that landed on an arrow to the control underneath it (touch taps skip pointermove). */
+    forwardToControl(ctl) {
+        ctl.focus({ preventScroll: true });
+        if (ctl instanceof HTMLSelectElement) {
+            try {
+                ctl.showPicker?.();
+            }
+            catch { /* showPicker needs a user gesture in some browsers */ }
+        }
+        else if (!(ctl instanceof HTMLInputElement || ctl instanceof HTMLTextAreaElement) ||
+            ['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'color'].includes(ctl.type)) {
+            ctl.click();
         }
     }
     setConnections(connectionList) {
@@ -371,7 +420,12 @@ export class ArrowEngine {
             hitArea.setAttribute('stroke-width', '16');
             hitArea.style.cursor = 'pointer';
             hitArea.style.pointerEvents = 'stroke';
-            hitArea.addEventListener('click', () => {
+            hitArea.addEventListener('click', (e) => {
+                const ctl = this.findInteractiveUnder(e.clientX, e.clientY);
+                if (ctl) {
+                    this.forwardToControl(ctl);
+                    return;
+                }
                 targetEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 targetEl.classList.add('flash-highlight');
                 setTimeout(() => targetEl.classList.remove('flash-highlight'), 1200);
@@ -425,3 +479,5 @@ export class ArrowEngine {
         });
     }
 }
+/** Elements that must always receive clicks, even when an arrow is drawn over them. */
+ArrowEngine.INTERACTIVE_SELECTOR = 'input, select, textarea, button, label, a[href], [contenteditable=""], [contenteditable="true"], [role="button"]';

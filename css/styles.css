@@ -68,6 +68,12 @@ body {
   z-index: 500;
 }
 
+/* While the pointer is over an input/control, arrow hit areas let clicks through (see ArrowEngine.setPassthrough) */
+#arrow-canvas.arrow-passthrough *,
+#arrow-canvas-highlight.arrow-passthrough * {
+  pointer-events: none !important;
+}
+
 .arrow-line {
   transition: stroke 0.2s ease, stroke-width 0.2s ease, stroke-opacity 0.2s ease;
 }
