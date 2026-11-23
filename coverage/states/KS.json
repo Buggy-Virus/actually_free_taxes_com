@@ -7,217 +7,325 @@
     {
       "id": "KS.filing_status_requirements",
       "category": "filing_status_requirements",
-      "title": "Filing requirement and filing status",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "KS filing requirement and filing statuses",
+      "form": "Form K-40, filing status",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "partial",
+      "engineAnchor": "if (status === 'qualifying_surviving_spouse') return 'married_joint';",
+      "gap": "Statuses follow federal (QSS treated as joint). No KS filing threshold test (filing required when KS adjusted gross income exceeds the standard deduction plus exemption allowance, or when KS tax was withheld).",
       "verified": null
     },
     {
       "id": "KS.starting_point",
       "category": "starting_point",
-      "title": "Starting point and IRC conformity",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "Federal AGI starting point and Schedule S modifications",
+      "form": "Form K-40, line 1",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "KS starts from federal AGI; engine uses max(W-2 state wages + 1099 amounts, federal AGI, federal wages), which can overstate income. Schedule S Part A modifications (expensing recapture, KPERS, etc.) are not computed.",
       "verified": null
     },
     {
       "id": "KS.additions_subtractions",
       "category": "additions_subtractions",
-      "title": "Additions and subtractions",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "Schedule S Part A additions and subtractions",
+      "form": "Schedule S Part A",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "No Schedule S logic (add non-KS muni interest, KPERS contributions, expensing recapture; subtract US obligation interest, KPERS lump sums, military pay); user types amounts into the generic panels.",
       "verified": null
     },
     {
-      "id": "KS.retirement_income",
+      "id": "KS.retirement_income.social_security",
       "category": "retirement_income",
-      "title": "Retirement and Social Security income",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "Social Security benefits fully exempt (all income levels from 2024)",
+      "form": "Schedule S, line A10",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "not_modeled",
+      "gap": "KS subtracts all Social Security benefits included in federal AGI; engine taxes the federally taxable portion.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+        "finding": "Schedule S line A10 subtracts Social Security benefits received in 2025 to the extent included in federal AGI."
+      }
+    },
+    {
+      "id": "KS.retirement_income.pensions",
+      "category": "retirement_income",
+      "title": "KPERS, federal civil service and military retirement exempt",
+      "form": "Schedule S Part A",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "not_modeled",
+      "gap": "No subtraction for KPERS and other KS public pensions, federal civil service and military retirement; all 1099-R income is taxed. Private pensions and IRAs are taxable in KS, which the engine handles by default.",
       "verified": null
     },
     {
       "id": "KS.standard_deduction",
       "category": "standard_deduction",
-      "title": "Standard deduction",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "KS standard deduction and age 65/blind amounts",
+      "form": "Form K-40, line 4",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "partial",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
       },
-      "verified": null
+      "engineAnchor": "standardDeduction: { single: 3605, married_joint: 8240, married_separate: 4120, head_of_household: 6180 },",
+      "gap": "Base amounts $3,605 single, $8,240 MFJ, $4,120 MFS, $6,180 HOH match for 2024 (2024 SB 1), 2025 and 2026 (statutory, unchanged on the 2026 K-40ES). Missing in every year: the higher standard deduction for filers 65 or older or blind (for example $4,455 / $5,305 single, $8,940-$11,040 MFJ, $4,820-$6,220 MFS for 2025) and the dependent-filer limit.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+        "finding": "2025 standard deduction $3,605 single, $8,240 MFJ, $6,180 HOH, $4,120 MFS; 65+/blind worksheet: single $4,455 (1 box) / $5,305 (2)."
+      }
     },
     {
       "id": "KS.itemized_deductions",
       "category": "itemized_deductions",
-      "title": "Itemized deductions",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "KS itemized deductions (Schedule A), allowed even without federal itemizing",
+      "form": "Kansas Schedule A",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "not_modeled",
+      "gap": "KS lets filers itemize (federal-style deductions less state and local income taxes) even if they took the federal standard deduction, and spouses filing separately must match; engine never uses KS itemized deductions.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+        "finding": "You may itemize on the Kansas return even if you did not itemize on the federal return; complete Kansas Schedule A."
+      }
     },
     {
       "id": "KS.personal_exemptions",
       "category": "personal_exemptions",
-      "title": "Personal and dependent exemptions",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "KS exemption allowance ($9,160 / $18,320 MFJ; $2,320 per dependent)",
+      "form": "Form K-40, line 5",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "partial",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
       },
-      "verified": null
+      "engineAnchor": "AL: 1500, CT: 15000, HI: 1144, IL: 2775, IN: 1000, KS: 9160,",
+      "gap": "$9,160 per filer ($18,320 MFJ; $9,160 HOH and MFS) and $2,320 per dependent match 2024-2026 (2024 SB 1, not indexed). Missing: additional $2,320 exemption for each child born during the year, $2,320 stillbirth exemption and $2,320 per qualified disabled veteran.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+        "finding": "2025 exemption allowance $18,320 MFJ, $9,160 single/HOH/MFS; $2,320 per dependent; extra $2,320 for newborns, stillbirth and each qualified disabled veteran."
+      }
     },
     {
       "id": "KS.rates_brackets",
       "category": "rates_brackets",
-      "title": "Tax rates and brackets",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "KS rate schedule (5.2% / 5.58%)",
+      "form": "Form K-40; Tax Computation Schedules",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "partial",
       "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
       },
-      "verified": null
+      "engineAnchor": "{ rate: 0.0558, min: 23000, max: Infinity }",
+      "gap": "Single and MFS (5.2% to $23,000, 5.58% above) and MFJ ($46,000) match for 2024-2026 (no SB 269 rate cut for 2026). HOH is derived as single x 1.4 (5.2% to $32,200); KS taxes HOH on the single schedule with the $23,000 break. Tax table vs schedule rounding below $100,000 is not reproduced.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://ksrevenue.gov/taxnotices/notice25-06.pdf",
+        "finding": "Notice 25-06: SB 269 revenue test not met, no rate reduction for tax year 2026; 2025 booklet shows 5.2%/5.58% schedule."
+      }
     },
     {
       "id": "KS.capital_gains",
       "category": "capital_gains",
-      "title": "Capital gains treatment",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Capital gains taxed as ordinary income",
+      "form": "Form K-40",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "implemented",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "verified": null,
+      "notes": "KS taxes capital gains at ordinary rates through federal AGI; the narrow KS-business capital gain subtraction is not modeled."
     },
     {
       "id": "KS.surtaxes_amt_recapture",
       "category": "surtaxes_amt_recapture",
       "title": "Surtaxes, AMT and recapture",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
-      "verified": null
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Kansas has no individual AMT or surtax; credit recapture is situational and handled on the credit schedules."
     },
     {
       "id": "KS.business_income",
       "category": "business_income",
-      "title": "Business and self-employment income",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "Business income, PTE (SALT parity) credit and expensing",
+      "form": "Form K-40 PTE credit; Schedule S",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Business income enters only via federal AGI. No credit for the 5.58% tax paid on the member's behalf by an electing pass-through entity, no KS expensing deduction or recapture.",
       "verified": null
     },
     {
       "id": "KS.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for tax paid to other states",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "Credit for taxes paid to other states and foreign countries",
+      "form": "Form K-40 (credit for taxes paid to other states)",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "partial",
+      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "gap": "Engine limits the credit to KS tax x (other-state wages / KS income). KS uses the ratio of other-state income to KS adjusted gross income on its own worksheet and includes foreign country taxes with a separate limit; not modeled.",
       "verified": null
     },
     {
       "id": "KS.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
-      "verified": null
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Kansas has no reciprocal wage agreements; no STATE_TAX_RULES entry lists KS."
     },
     {
       "id": "KS.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return and income sourcing",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "Nonresident K-40 with Schedule S Part B (tax on all income x KS percentage)",
+      "form": "Schedule S Part B",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "partial",
+      "engineAnchor": "const taxable = Math.max(0, adjStateWages - stdDed);",
+      "gap": "Engine taxes KS-source wages less the standard deduction only (no exemption allowance). KS computes tax on total income as if a resident and multiplies by KS-source / total income (Schedule S Part B).",
       "verified": null
     },
     {
       "id": "KS.part_year",
       "category": "part_year",
-      "title": "Part-year resident return",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "Part-year resident Schedule S Part B",
+      "form": "Schedule S Part B",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "not_modeled",
+      "gap": "No move dates; part-year residents cannot be modeled.",
       "verified": null
     },
     {
       "id": "KS.eitc",
       "category": "eitc",
-      "title": "State earned income credit",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "KS earned income tax credit (17% of federal, refundable portion)",
+      "form": "Form K-40, lines 17 and 22",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "partial",
+      "engineAnchor": "const stateEitcRate = STATE_EITC_MULTIPLIERS[residentState] || 0;",
+      "gap": "17% matches, but the excess over tax is refundable (line 22) and The engine floors net state tax at zero (netStateOnlyLiability = max(0, ...)), so any refundable portion beyond tax liability is lost. Nonresident/part-year proration is not applied.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+        "finding": "Kansas EITC = federal EITC x 17%; refundable portion on line 22."
+      }
     },
     {
       "id": "KS.child_dependent_credits",
       "category": "child_dependent_credits",
-      "title": "Child, dependent and dependent-care credits",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "KS child and dependent care credit (50% of federal, residents only)",
+      "form": "Form K-40, line 14",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "not_modeled",
+      "gap": "Credit equal to 50% of the federal Form 2441 credit is not computed.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+        "finding": "Line 14: multiply federal Form 2441 credit by 50%; residents only."
+      }
     },
     {
       "id": "KS.property_rent_credits",
       "category": "property_rent_credits",
-      "title": "Property tax and renter credits",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Homestead refund (K-40H) and senior/veteran property tax refund (K-40SVR)",
+      "form": "K-40H; K-40SVR",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "not_modeled",
+      "gap": "Homestead refund (up to $700 for homeowners) and the property tax refund for seniors and disabled veterans are separate claims; not computed or flagged.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+        "finding": "Homestead Refund offers a property tax rebate of up to $700 for homeowners (K-40H); separate refund for seniors 65+ and disabled veterans."
+      }
     },
     {
       "id": "KS.education_529",
       "category": "education_529",
-      "title": "Education and 529 benefits",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "KS 529 (Learning Quest) and ABLE contribution subtraction ($3,000 / $6,000 MFJ per beneficiary)",
+      "form": "Schedule S Part A",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "partial",
+      "engineAnchor": "case 'ks-529-deduction':",
+      "gap": "Engine caps the typed total at $3,000 ($6,000 MFJ); the KS limit is per beneficiary, so families with several beneficiaries are under-deducted. ABLE and non-KS-plan rules not modeled.",
       "verified": null
     },
     {
       "id": "KS.other_credits",
       "category": "other_credits",
-      "title": "Other credits",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "Other K-40 credits (low income student scholarship, adoption, etc.)",
+      "form": "Form K-40, line 15",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general'",
+      "gap": "No logic; user types credits into the generic state credit panel.",
       "verified": null
     },
     {
       "id": "KS.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Employee payroll contributions",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
-      "verified": null
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Kansas has no state disability or paid leave payroll contribution."
     },
     {
       "id": "KS.local_income_taxes",
       "category": "local_income_taxes",
-      "title": "Local income and wage taxes",
+      "title": "Local intangibles tax on interest and dividends (some counties, cities and townships)",
       "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "status": "not_modeled",
+      "gap": "No local intangibles tax on interest and dividends for residents of levying localities. See coverage/local/KS.json.",
       "verified": null
     },
     {
       "id": "KS.withholding_payments",
       "category": "withholding_payments",
-      "title": "Withholding, payments and penalties",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "KS withholding, estimated payments, penalty and interest",
+      "form": "Form K-40 payments; K-210",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "partial",
+      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
+      "gap": "Only W-2 box 17 is credited. No K-40ES estimated payments, extension payments, PTE withholding, K-210 underpayment penalty or interest.",
       "verified": null
     },
     {
       "id": "KS.other_lines",
       "category": "other_lines",
-      "title": "Other return lines",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
+      "title": "Use tax, Chickadee Checkoff and other contributions",
+      "form": "Form K-40 use tax and contribution lines",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "not_modeled",
+      "gap": "No consumer use tax line and no voluntary contributions (Chickadee Checkoff, military emergency relief, etc.).",
       "verified": null
     },
     {
       "id": "KS.return_output",
       "category": "return_output",
-      "title": "Return output and filing path",
-      "authority": "https://www.ksrevenue.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "K-40 output and filing path",
+      "form": "Form K-40",
+      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "status": "not_modeled",
+      "gap": "The app prints a calculation summary worksheet only; it does not produce the official state form, a state e-file transmission or a filing-ready PDF. The 2025 KDOR booklet offers KS WebFile (free state electronic filing) as well as IRS e-file through software and paper; docs/state_filing_reference.md says KS has no standalone portal, which conflicts with the booklet.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+        "finding": "Booklet: WebFile is a simple, secure, fast and free Kansas electronic filing option."
+      }
     }
   ]
 }

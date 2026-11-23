@@ -7,216 +7,306 @@
     {
       "id": "NE.filing_status_requirements",
       "category": "filing_status_requirements",
-      "title": "Filing requirement and filing status",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "NE filing requirement and filing status",
+      "form": "Form 1040N, line 1",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "partial",
+      "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
+      "gap": "NE filing status follows federal, which the engine copies. The filing requirement (residents required to file a federal return or with NE tax liability) is not checked, and the dependent-filer standard deduction limit (smaller of the federal standard deduction or the NE chart) is not applied.",
       "verified": null
     },
     {
       "id": "NE.starting_point",
       "category": "starting_point",
-      "title": "Starting point and IRC conformity",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Federal AGI starting point",
+      "form": "Form 1040N, line 5",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "NE starts from federal AGI (Form 1040 line 11a), which the engine uses, but none of the Schedule I adjustments are applied and the max() with W-2 box 16 can overstate income.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+        "finding": "2025 line 5: enter the amount from Federal Form 1040 or 1040-SR line 11a."
+      }
     },
     {
       "id": "NE.additions_subtractions",
       "category": "additions_subtractions",
-      "title": "Additions and subtractions",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "Nebraska Schedule I adjustments",
+      "form": "Nebraska Schedule I",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction',",
+      "gap": "No automatic Schedule I modifications. Additions (non-NE municipal interest, bonus depreciation, NEST nonqualified withdrawals) and subtractions (US obligation interest, special capital gains, NEST contributions handled separately, military pay) must be entered through generic panels.",
       "verified": null
     },
     {
-      "id": "NE.retirement_income",
+      "id": "NE.retirement_income.social_security",
       "category": "retirement_income",
-      "title": "Retirement and Social Security income",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "Social Security fully exempt (from 2024)",
+      "form": "Nebraska Schedule I",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "Since 2024 all Social Security benefits included in federal AGI are subtracted on Schedule I. The engine keeps them in NE income.",
+      "verified": null
+    },
+    {
+      "id": "NE.retirement_income.military",
+      "category": "retirement_income",
+      "title": "Military retirement pay exclusion",
+      "form": "Nebraska Schedule I",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "100% of military retirement benefits (from 2022) and certain civil service/Railroad Retirement amounts are subtracted; not modeled. Other pensions/IRAs are taxable as federally.",
       "verified": null
     },
     {
       "id": "NE.standard_deduction",
       "category": "standard_deduction",
-      "title": "Standard deduction",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "Nebraska standard deduction chart",
+      "form": "Form 1040N, line 6",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "standardDeduction: { single: 8250, married_joint: 16500, married_separate: 8250, head_of_household: 12150 }",
+      "gap": "Engine uses $8,250 single/MFS, $16,500 MFJ, $12,150 HOH for every year (these look like 2023 amounts). Official: 2024 $8,350 / $16,700 / $8,350 / $12,250 (single, MFJ/QSS, MFS, HOH); 2025 $8,600 / $17,200 / $8,600 / $12,600; 2026 (draft Form 1040N dated 8/17/2026) $8,850 / $17,700 / $8,850 / $12,950. The additional amounts for age 65+/blind (chart rows for boxes checked) and the dependent limit are missing in all years.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+        "finding": "2025 chart: single $8,600, MFJ/QSS $17,200, MFS $8,600, HOH $12,600; 2024 booklet: $8,350/$16,700/$8,350/$12,250; 2026 draft 1040N: $8,850/$17,700/$8,850/$12,950."
+      }
     },
     {
       "id": "NE.itemized_deductions",
       "category": "itemized_deductions",
-      "title": "Itemized deductions",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "NE itemized deductions (federal itemized less state and local income taxes)",
+      "form": "Form 1040N, lines 7-10",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "Federal itemizers use the larger of the NE standard deduction or federal itemized deductions minus state and local income taxes (Schedule A line 5a). The engine always uses its NE standard deduction table.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+        "finding": "2025 lines 7-10: NE itemized deductions are federal itemized deductions minus state and local income taxes; federal standard deduction users must use the NE standard deduction."
+      }
     },
     {
       "id": "NE.personal_exemptions",
       "category": "personal_exemptions",
-      "title": "Personal and dependent exemptions",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "Personal exemption credit per exemption (residents)",
+      "form": "Form 1040N, line 19 (line 18 on 2026 draft)",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "stateExemptionCredit = (taxPayerCount + totalDependents) * 157;",
+      "gap": "Engine credit is $157 per exemption in every year (the 2023 amount). Official: $166 for 2024, $171 for 2025, $176 for 2026 (draft form). Exemption count (taxpayer, spouse if MFJ, dependents) is right for all statuses. Nonresidents and part-year residents prorate the credit; the engine gives them none.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+        "finding": "2025: $171 credit per exemption; 2024 booklet $166; 2026 draft Form 1040N '$176 times the number on line 4'."
+      }
     },
     {
       "id": "NE.rates_brackets",
       "category": "rates_brackets",
-      "title": "Tax rates and brackets",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "NE tax calculation schedules (top rate 5.84% 2024, 5.20% 2025, 4.55% 2026)",
+      "form": "Form 1040N, line 15; Tax Calculation Schedule",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/2025_Tax_Calculation_Schedule.pdf",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "{ rate: 0.0246, min: 0, max: 3700 }",
+      "gap": "Engine single/MFS thresholds $3,700/$22,170/$35,730 (the 2023 brackets), MFJ x2 = $7,400/$44,340/$71,460, HOH x1.4 = $5,180/$31,038/$50,022, top rate 5.84% every year. Official 2024: single/MFS $3,900/$23,370/$37,670, MFJ $7,790/$46,760/$75,340, HOH $7,270/$37,400/$55,850, top 5.84%. Official 2025: single/MFS $4,030/$24,120/$38,870, MFJ/QSS $8,040/$48,250/$77,730, HOH $7,510/$38,590/$57,630, rates 2.46%/3.51%/5.01%/5.20%. 2026: top rate falls to 4.55% under LB 754; 2026 thresholds not yet published in a final schedule (unverified). No status is correct in any year.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/2025_Tax_Calculation_Schedule.pdf",
+        "finding": "2025 schedule and NE DOR bracket history (2024 row) give the thresholds in the gap; 2025 top rate 5.20%."
+      }
     },
     {
       "id": "NE.capital_gains",
       "category": "capital_gains",
-      "title": "Capital gains treatment",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "Capital gains as ordinary income; special capital gains election (Form 4797N)",
+      "form": "Form 4797N; Schedule I",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Gains are taxed at ordinary rates through federal AGI (correct generally). The one-time election to exclude gain on the sale of employer stock received through employment (Form 4797N) is not modeled.",
       "verified": null
     },
     {
       "id": "NE.surtaxes_amt_recapture",
       "category": "surtaxes_amt_recapture",
-      "title": "Surtaxes, AMT and recapture",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "NE tax on lump-sum distributions and other federal taxes",
+      "form": "Form 1040N, line 16",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "NE has no AMT, but line 16 'other taxes' (NE tax on federal lump-sum distributions and federal recapture items) and credit recaptures are not modeled.",
       "verified": null
     },
     {
       "id": "NE.business_income",
       "category": "business_income",
-      "title": "Business and self-employment income",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "Business income, bonus depreciation adjustments and PTE tax credit",
+      "form": "Schedule I; Form 3800N",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "Business income comes only through federal AGI. NE bonus depreciation addback/recovery and the credit for the elective pass-through entity tax are not modeled.",
       "verified": null
     },
     {
       "id": "NE.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for tax paid to other states",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "Credit for tax paid to another state (Schedule II)",
+      "form": "Nebraska Schedule II; Form 1040N, line 21",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "partial",
+      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "gap": "Generic ratio limit. Schedule II limits the credit to NE tax x (income taxed by the other state / NE AGI); the other-state tax is the engine's rough nonresident figure and other-state local income taxes are not included.",
       "verified": null
     },
     {
       "id": "NE.reciprocity",
       "category": "reciprocity",
-      "title": "Reciprocal agreements",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "No reciprocal agreements",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "not_applicable",
+      "notes": "Nebraska has no reciprocal wage agreement with any state; the engine's NE rule correctly lists none.",
       "verified": null
     },
     {
       "id": "NE.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return and income sourcing",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "Nonresident and partial-year returns (Schedule III)",
+      "form": "Nebraska Schedule III",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "partial",
+      "engineAnchor": "// Standard Non-Resident Calculation",
+      "gap": "Schedule III computes tax on all income as a resident and multiplies by NE-source AGI / total AGI, and prorates the personal exemption credit. The engine taxes NE-source income directly after a full standard deduction, which understates tax, and gives no exemption credit.",
       "verified": null
     },
     {
       "id": "NE.part_year",
       "category": "part_year",
-      "title": "Part-year resident return",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "Partial-year residents (Schedule III)",
+      "form": "Nebraska Schedule III",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "No move dates in the inputs; the Schedule III partial-year computation (including the prorated EITC) is not modeled.",
       "verified": null
     },
     {
       "id": "NE.eitc",
       "category": "eitc",
-      "title": "State earned income credit",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Nebraska earned income credit (10% of federal, refundable)",
+      "form": "Form 1040N, line 29",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "partial",
+      "engineAnchor": "IN: 0.10, NE: 0.10",
+      "gap": "10% of the federal EIC matches for 2024-2026, but the credit is refundable and the engine subtracts it inside max(0, ...), so any excess over NE tax is lost.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+        "finding": "2025: residents and partial-year residents with a federal EIC get a state credit equal to 10% of the federal credit; nonresidents cannot claim it."
+      }
     },
     {
       "id": "NE.child_dependent_credits",
       "category": "child_dependent_credits",
-      "title": "Child, dependent and dependent-care credits",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "Child and dependent care credit (refundable at low income)",
+      "form": "Form 1040N, child/dependent care credit lines",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "NE allows a percentage of the federal child and dependent care credit: refundable on a sliding scale for federal AGI up to $29,000, and a nonrefundable 25% of the federal credit above that. Not computed. NE has no general child tax credit.",
       "verified": null
     },
     {
       "id": "NE.property_rent_credits",
       "category": "property_rent_credits",
-      "title": "Property tax and renter credits",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "Property tax credit for school district and community college property taxes (Form PTC)",
+      "form": "Form PTC",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'ne-ptc-credit'",
+      "gap": "User types the credit. The refundable credit is a percentage set each year of school district and community college property taxes paid (parcel lookup), which the engine does not compute, and the refundable part is lost to the max(0, ...) floor.",
       "verified": null
     },
     {
       "id": "NE.education_529",
       "category": "education_529",
-      "title": "Education and 529 benefits",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "NEST 529 contribution subtraction (up to $10,000; $5,000 MFS)",
+      "form": "Nebraska Schedule I",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "implemented",
+      "engineAnchor": "case 'ne-529-deduction': return Math.min(effectiveStatus === 'married_separate' ? 5000 : 10000, amt);",
+      "notes": "Cap of $10,000 per return ($5,000 MFS) for NEST contributions matches. Recapture of nonqualified withdrawals is not modeled.",
       "verified": null
     },
     {
       "id": "NE.other_credits",
       "category": "other_credits",
-      "title": "Other credits",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "Form 3800N credits and other NE credits",
+      "form": "Form 3800N; Form 1040N credit lines",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general',",
+      "gap": "Opportunity scholarship, child care contribution, direct support professional ($500 refundable from 2025), extremely blighted area, beginning farmer and other credits can only be typed into the generic credit panel.",
       "verified": null
     },
     {
       "id": "NE.payroll_contributions",
       "category": "payroll_contributions",
-      "title": "Employee payroll contributions",
+      "title": "No employee payroll contributions",
       "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "status": "not_applicable",
+      "notes": "Nebraska has no employee-paid state disability, family leave or unemployment contribution.",
       "verified": null
     },
     {
       "id": "NE.local_income_taxes",
       "category": "local_income_taxes",
-      "title": "Local income and wage taxes",
+      "title": "No local income taxes",
       "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "status": "not_applicable",
+      "notes": "Nebraska localities levy sales and occupation taxes but no income or wage tax on individuals.",
       "verified": null
     },
     {
       "id": "NE.withholding_payments",
       "category": "withholding_payments",
-      "title": "Withholding, payments and penalties",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "title": "NE withholding, estimated payments, extension and penalty",
+      "form": "Form 1040N, lines 36-39; Form 2210N",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "partial",
+      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
+      "gap": "W-2 NE withholding is summed. 1099 withholding, 1040N-ES estimated payments, extension payments and the Form 2210N underpayment penalty are not modeled.",
       "verified": null
     },
     {
       "id": "NE.other_lines",
       "category": "other_lines",
-      "title": "Other return lines",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Use tax, check-off contributions and refund applied to next year",
+      "form": "Form 1040N, use tax and contribution lines",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "Nebraska and local use tax on untaxed purchases, the wildlife/campaign finance check-offs and applying the overpayment to next year are not modeled.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+        "finding": "2025 booklet: use tax is due on all taxable purchases when NE and local sales tax was not paid, reported on Form 1040N."
+      }
     },
     {
       "id": "NE.return_output",
       "category": "return_output",
       "title": "Return output and filing path",
-      "authority": "https://revenue.nebraska.gov",
-      "status": "unreviewed",
+      "form": "Form 1040N",
+      "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+      "status": "not_modeled",
+      "gap": "The app prints a summary worksheet, not Form 1040N, and has no e-file. Eligible residents can re-enter the figures in NebFile for Individuals (free state e-file), or use commercial software or paper.",
       "verified": null
     }
   ]

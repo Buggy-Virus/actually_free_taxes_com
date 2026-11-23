@@ -8,216 +8,290 @@
       "id": "HI.filing_status_requirements",
       "category": "filing_status_requirements",
       "title": "Filing requirement and filing status",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "form": "Form N-11, filing status ovals",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "partial",
+      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
+      "gap": "Engine maps the federal status (Hawaii follows it, with separate HOH and joint schedules). It does not test the Hawaii filing requirement (gross income at or above the sum of the Hawaii standard deduction and exemptions for the status), so low-income residents are not told they need not file.",
       "verified": null
     },
     {
       "id": "HI.starting_point",
       "category": "starting_point",
-      "title": "Starting point and IRC conformity",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Hawaii AGI built from federal AGI with fixed-date IRC conformity",
+      "form": "Form N-11, Lines 7-20",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Hawaii starts from federal AGI and conforms to the IRC as of a fixed date with many exceptions (no bonus depreciation, no federal personal exemption suspension, limited OBBBA adoption). The engine uses max(state wages + 1099, AGI, federal wages) and applies none of the Hawaii differences.",
       "verified": null
     },
     {
       "id": "HI.additions_subtractions",
       "category": "additions_subtractions",
-      "title": "Additions and subtractions",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Hawaii additions and subtractions (Schedule J / Form N-11 Lines 8-20)",
+      "form": "Form N-11 Lines 8-20",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "No Hawaii modification logic. Other-state bond interest addback, US obligation interest, Hawaii state refund, payments to Hawaii individual housing accounts, military reserve/National Guard pay exclusion, and other Hawaii adjustments must be typed into the generic panels.",
       "verified": null
     },
     {
       "id": "HI.retirement_income",
       "category": "retirement_income",
-      "title": "Retirement and Social Security income",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Social Security and employer-funded pensions exempt; employee-funded retirement taxable",
+      "form": "Form N-11 Lines 13-14",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-treasury-subtraction'",
+      "gap": "Taxable Social Security and qualifying employer-funded pension distributions are taxed by the engine unless typed into a subtraction panel. No logic separates employer-funded from employee-funded (401(k), IRA) portions.",
       "verified": null
     },
     {
       "id": "HI.standard_deduction",
       "category": "standard_deduction",
-      "title": "Standard deduction",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "Hawaii standard deduction (Act 46, SLH 2024)",
+      "form": "Form N-11, Line 22",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "partial",
+      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "partial" },
+      "engineAnchor": "standardDeduction: { single: 4400, married_joint: 8800, married_separate: 4400, head_of_household: 6424 },",
+      "gap": "Engine: $4,400 single/MFS, $8,800 MFJ, $6,424 HOH every year; correct for 2024 and 2025. 2026 (Act 46): $8,000 single/MFS, $16,000 MFJ, $12,000 HOH (engine understates by $3,600/$7,200/$5,576); the 2026 N-11 instructions are not yet published. The limit for a filer who can be claimed as a dependent (greater of $500 or earned income) is not modeled.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://files.hawaii.gov/tax/stats/trc/docs2025/2026-05-Karacaovali_Presentation_TRC_Legislative_Update.pdf",
+        "finding": "DOTAX Act 46 table: standard deduction CY2024 $4,400/$8,800/$6,424, CY2026 $8,000/$16,000/$12,000 (single/joint/HOH). 2025 N-11 instructions confirm $4,400/$8,800/$6,424 for 2025."
+      }
     },
     {
       "id": "HI.itemized_deductions",
       "category": "itemized_deductions",
-      "title": "Itemized deductions",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
-      "verified": null
+      "title": "Hawaii itemized deductions (Schedule A, no federal SALT cap, high-AGI limitation)",
+      "form": "Form N-11 Line 22; Worksheet A-1 / Schedule A",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "not_modeled",
+      "gap": "Hawaii allows itemizing (and the standard deduction is small, so many homeowners itemize). Hawaii did not adopt the TCJA $10,000 SALT cap and applies its own itemized-deduction limitation above an AGI threshold. The engine never carries itemized deductions for HI and always uses the Hawaii standard deduction.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+        "finding": "2025 instructions: itemize if itemized deductions exceed $4,400 single (or $6,424 HOH, $8,800 joint)."
+      }
     },
     {
       "id": "HI.personal_exemptions",
       "category": "personal_exemptions",
-      "title": "Personal and dependent exemptions",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "Exemptions: $1,144 each for taxpayer, spouse, dependents and age 65+; $7,000 disability exemption",
+      "form": "Form N-11, Lines 6a-6e and 25",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "AL: 1500, CT: 15000, HI: 1144,",
+      "gap": "Engine gives $1,144 per taxpayer (two for MFJ) only. HI is missing from STATE_DEPENDENT_EXEMPTION, so dependents get nothing (official $1,144 each). Also missing: the additional $1,144 exemption for each taxpayer 65+, and the $7,000 disability exemption (blind, deaf or totally disabled, in lieu of other exemptions). The amount is $1,144 in 2024, 2025 and, under current law, 2026 (2026 instructions not yet published).",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+        "finding": "Residents get $1,144 per exemption ($2,288 for individuals 65+); disability exemption $7,000 in lieu of regular exemptions."
+      }
     },
     {
       "id": "HI.rates_brackets",
       "category": "rates_brackets",
-      "title": "Tax rates and brackets",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
-      "byYear": {
-        "2024": "unreviewed",
-        "2025": "unreviewed",
-        "2026": "unreviewed"
-      },
-      "verified": null
+      "title": "Hawaii tax rate schedules I (single/MFS), II (joint), III (HOH), 1.4% to 11%",
+      "form": "Form N-11, Line 27; 2025 Tax Rate Schedules",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "partial",
+      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
+      "engineAnchor": "{ rate: 0.0825, min: 175000, max: 225000 },",
+      "gap": "Engine holds the Act 46 2025-2026 single schedule ($9,600/$14,400/$19,200/$24,000/$36,000/$48,000/$125,000/$175,000/$225,000/$275,000/$325,000) and doubles it for joint, which matches 2025 and 2026 for single, MFS and MFJ. HOH is wrong in every year: makeBrackets uses 1.4x single, the official Schedule III is 1.5x ($14,400/$21,600/.../$487,500). 2024 is wrong for every status: 2024 used the 2019-2024 schedule (single $2,400/$4,800/$9,600/$14,400/$19,200/$24,000/$36,000/$48,000/$150,000/$175,000/$200,000), so the engine undertaxes 2024 returns. Act 24, SLH 2026 changes rates and brackets from 2027, outside the supported years.",
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+        "finding": "2025 Schedule I single 1.4% to $9,600 ... 11% over $325,000; Schedule II joint doubles it; Schedule III HOH $14,400 ... $487,500. DOTAX TRC slides: '2019-2024' schedule single $2,400 ... $200,000; 'Actual 2025-2026 tax schedule - Act 46' equals the 2025 schedule."
+      }
     },
     {
       "id": "HI.capital_gains",
       "category": "capital_gains",
-      "title": "Capital gains treatment",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Alternative tax on net capital gain (maximum 7.25%)",
+      "form": "Form N-11 Line 27; Capital Gains Tax Worksheet",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "not_modeled",
+      "gap": "Hawaii taxes net capital gain at no more than 7.25%. The engine taxes gains in AGI at the regular rates up to 11%, overtaxing filers in the 7.6%+ brackets with long-term gains.",
       "verified": null
     },
     {
       "id": "HI.surtaxes_amt_recapture",
       "category": "surtaxes_amt_recapture",
       "title": "Surtaxes, AMT and recapture",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
-      "verified": null
+      "form": "Form N-11",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Hawaii has no individual AMT or surtax for 2024-2026. Credit recapture applies only to specific business/energy credits claimed earlier."
     },
     {
       "id": "HI.business_income",
       "category": "business_income",
-      "title": "Business and self-employment income",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Business income, depreciation decoupling, PTE tax credit",
+      "form": "Form N-11; Schedule CR",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "partial",
+      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "gap": "Business income reaches Hawaii only through AGI. Not modeled: Hawaii's decoupling from federal bonus depreciation, the credit for Hawaii pass-through entity tax paid by an electing entity, and the capital goods excise tax credit.",
       "verified": null
     },
     {
       "id": "HI.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for tax paid to other states",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Credit for income taxes paid to other states (Schedule CR)",
+      "form": "Schedule CR",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "partial",
+      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "gap": "Engine uses Hawaii tax x (other-state wages / resident income) against its own estimate of the other state's tax. Schedule CR limits the credit to Hawaii tax x (income taxed by the other state / Hawaii AGI) and uses the other state's actual liability.",
       "verified": null
     },
     {
       "id": "HI.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements",
+      "form": "None",
       "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
-      "verified": null
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Hawaii has no reciprocal wage agreement with any state. The engine has no reciprocalWith entry for HI and no other state lists HI."
     },
     {
       "id": "HI.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return and income sourcing",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Nonresident and part-year return (Form N-15)",
+      "form": "Form N-15",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
+      "status": "partial",
+      "engineAnchor": "const baseStdDed = rule.standardDeduction[effectiveStatus] || 0;",
+      "gap": "Form N-15 computes tax on total income, with the standard/itemized deduction and exemptions prorated by Hawaii AGI / total AGI. The engine taxes Hawaii wages + 1099 + rental minus the full unprorated standard deduction, gives no exemptions, and uses the 1.4x HOH schedule.",
       "verified": null
     },
     {
       "id": "HI.part_year",
       "category": "part_year",
-      "title": "Part-year resident return",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Part-year resident (Form N-15)",
+      "form": "Form N-15",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
+      "status": "not_modeled",
+      "gap": "No move dates; part-year residents' worldwide income during residence plus Hawaii-source income afterwards, and the N-15 proration, are not modeled.",
       "verified": null
     },
     {
       "id": "HI.eitc",
       "category": "eitc",
-      "title": "State earned income credit",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Hawaii earned income tax credit (40% of federal, refundable from 2023)",
+      "form": "Schedule X / Form N-356",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "not_modeled",
+      "gap": "HI is missing from STATE_EITC_MULTIPLIERS, so a Hawaii filer with a federal EITC gets no state credit. The Hawaii EITC is 40% of the federal credit and refundable (tax years 2023 onward). It can only be typed into the generic credit panel, which the engine treats as nonrefundable.",
       "verified": null
     },
     {
       "id": "HI.child_dependent_credits",
       "category": "child_dependent_credits",
-      "title": "Child, dependent and dependent-care credits",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Child and dependent care expenses credit (Form N-319, refundable)",
+      "form": "Form N-319; Schedule X",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general'",
+      "gap": "Not computed. Hawaii's refundable dependent care credit is a percentage of qualifying expenses (sliding with AGI) up to the expense limits. The user must type it into the generic credit panel, which the engine treats as nonrefundable. Hawaii has no child tax credit.",
       "verified": null
     },
     {
       "id": "HI.property_rent_credits",
       "category": "property_rent_credits",
-      "title": "Property tax and renter credits",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Low-income household renters credit and refundable food/excise tax credit",
+      "form": "Schedule X",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'hi-food-renter-credit'",
+      "gap": "The 'hi-food-renter-credit' panel has no case in evalStatePanelAmt, so the typed amount is used uncapped. Not computed: the renters credit (per-exemption amount, AGI under the statutory limit, rent paid over the threshold) or the food/excise credit (per-exemption amount by AGI band). Both are refundable but the engine treats panel credits as nonrefundable.",
       "verified": null
     },
     {
       "id": "HI.education_529",
       "category": "education_529",
       "title": "Education and 529 benefits",
+      "form": "None",
       "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
-      "verified": null
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Hawaii gives no state deduction or credit for HI529 contributions; earnings follow federal treatment. Nothing to model."
     },
     {
       "id": "HI.other_credits",
       "category": "other_credits",
-      "title": "Other credits",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Other Schedule CR credits (renewable energy technologies, capital goods excise, ohana zone, etc.)",
+      "form": "Schedule CR; Forms N-342 and others",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "passthrough",
+      "engineFile": "src/state-panel-catalog.ts",
+      "engineAnchor": "key: 'state-credit-general'",
+      "gap": "No logic for the renewable energy technologies credit (solar/wind, refundable election at a reduced rate), capital goods excise tax credit, motion picture credit, or other Schedule CR credits. The user types the final amount into the generic credit panel.",
       "verified": null
     },
     {
       "id": "HI.payroll_contributions",
       "category": "payroll_contributions",
-      "title": "Employee payroll contributions",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Temporary disability insurance (TDI) employee contribution",
+      "form": "None on Form N-11",
+      "authority": "https://labor.hawaii.gov/dcd/home/about-tdi/",
+      "status": "not_modeled",
+      "gap": "Employees may be charged up to 0.5% of weekly wages for TDI, capped at a weekly maximum set each year. The engine does not track TDI. It has no effect on the N-11 (not deductible and no excess-contribution credit on the return), so the impact is limited to pay-stub reconciliation.",
       "verified": null
     },
     {
       "id": "HI.local_income_taxes",
       "category": "local_income_taxes",
       "title": "Local income and wage taxes",
+      "form": "None",
       "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
-      "verified": null
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Hawaii counties do not levy income or wage taxes (they levy property tax and a general excise tax surcharge). Nothing in coverage/local for HI."
     },
     {
       "id": "HI.withholding_payments",
       "category": "withholding_payments",
-      "title": "Withholding, payments and penalties",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Withholding, estimated payments, extension payments, penalties",
+      "form": "Form N-11 Lines 36-40; Form N-210",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "partial",
+      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
+      "gap": "W-2 Box 17 Hawaii withholding is credited. Not modeled: 1099 and N-288A real property (HARPTA) withholding, N-200V estimated payments, N-201V extension payments, the N-210 underpayment penalty, and late filing/payment penalties and interest.",
       "verified": null
     },
     {
       "id": "HI.other_lines",
       "category": "other_lines",
-      "title": "Other return lines",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
+      "title": "Voluntary contributions, refund applied to next year",
+      "form": "Form N-11 Lines 42-46",
+      "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "status": "not_modeled",
+      "gap": "Check-off contributions (Hawaii Schools Repairs and Maintenance Fund, Public Libraries Fund, Domestic Violence/Child Abuse funds), the Hawaii election campaign fund, and applying an overpayment to next year's estimated tax are not modeled. Hawaii use tax is filed on GET forms, not the N-11.",
       "verified": null
     },
     {
       "id": "HI.return_output",
       "category": "return_output",
       "title": "Return output and filing path",
-      "authority": "https://tax.hawaii.gov",
-      "status": "unreviewed",
-      "verified": null
+      "form": "Form N-11",
+      "authority": "https://hitax.hawaii.gov",
+      "status": "not_modeled",
+      "gap": "The app prints a summary worksheet, not a filled N-11 or N-15 with Schedule X/CR, and has no real e-file.",
+      "verified": null,
+      "notes": "Hawaii Tax Online (hitax.hawaii.gov) offers free direct e-filing of the resident Form N-11; commercial e-file and paper also accepted."
     }
   ]
 }
