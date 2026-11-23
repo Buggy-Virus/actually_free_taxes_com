@@ -63,6 +63,8 @@ Which tax rules the engine handles is tracked in a machine-checked registry, not
 
 When you change the engine, update the matching registry entries in the same commit.
 
+The first full audit is summarized in [docs/coverage_audit_findings.md](docs/coverage_audit_findings.md). Short version: the engine is not yet ready to file a return for any state or locality.
+
 ---
 
 ## How to Run the Web App
