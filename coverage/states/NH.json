@@ -1,0 +1,68 @@
+{
+  "jurisdiction": "NH",
+  "name": "New Hampshire",
+  "hasIncomeTax": false,
+  "authorityHome": "https://www.revenue.nh.gov",
+  "entries": [
+    {
+      "id": "NH.filing_status_requirements",
+      "category": "filing_status_requirements",
+      "title": "New Hampshire has no individual income tax return for wages",
+      "form": "None",
+      "authority": "https://www.revenue.nh.gov",
+      "status": "implemented",
+      "engineAnchor": "code: 'NH', name: 'New Hampshire', hasIncomeTax: false",
+      "testAnchor": null,
+      "verified": null,
+      "notes": "The engine marks the state as having no income tax and produces a $0 state line. State withholding typed on a W-2 for this state is not flagged as an error."
+    },
+    {
+      "id": "NH.local_income_taxes",
+      "category": "local_income_taxes",
+      "title": "No local income or wage taxes on individuals",
+      "form": "None",
+      "authority": "https://www.revenue.nh.gov",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "No city, county or school district in New Hampshire taxes individual income or wages."
+    },
+    {
+      "id": "NH.payroll_contributions",
+      "category": "payroll_contributions",
+      "title": "No employee-paid state payroll contributions",
+      "form": "None",
+      "authority": "https://www.revenue.nh.gov",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "New Hampshire has no state disability, paid-leave or unemployment tax withheld from employees."
+    },
+    {
+      "id": "NH.return_output",
+      "category": "return_output",
+      "title": "No state income tax return to produce",
+      "form": "None",
+      "authority": "https://www.revenue.nh.gov",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "There is no individual income tax return to file. Tax year 2024 Interest and Dividends returns (Form DP-10) are covered by NH.rates_brackets.interest_dividends."
+    },
+    {
+      "id": "NH.rates_brackets.interest_dividends",
+      "category": "rates_brackets",
+      "title": "New Hampshire Interest and Dividends Tax (final year 2024)",
+      "form": "Form DP-10",
+      "authority": "https://www.revenue.nh.gov/taxes-glance/interest-dividends-tax",
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
+      },
+      "engineAnchor": "residentState === 'NH' && year === 2024",
+      "testAnchor": null,
+      "gap": "For 2024 the engine applies the tax above a $2,400 / $4,800 exemption only. The additional $1,200 exemptions for age 65 or older, blind and disabled filers are not modeled, and Form DP-10 is not produced. The rate and exemptions in the code have not been checked against the 2024 DP-10 instructions.",
+      "verified": null,
+      "notes": "The tax is repealed for taxable periods beginning after December 31, 2024."
+    }
+  ]
+}

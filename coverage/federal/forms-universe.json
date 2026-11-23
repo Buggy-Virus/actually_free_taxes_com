@@ -1,0 +1,407 @@
+{
+  "description": "Supporting forms, input documents and cross-cutting rules for an individual federal return.",
+  "forms": [
+    {
+      "id": "schA",
+      "name": "Schedule A (Itemized Deductions)",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
+      "lines": []
+    },
+    {
+      "id": "schB",
+      "name": "Schedule B (Interest and Ordinary Dividends)",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-b-form-1040",
+      "lines": []
+    },
+    {
+      "id": "schC",
+      "name": "Schedule C (Profit or Loss from Business)",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-c-form-1040",
+      "lines": []
+    },
+    {
+      "id": "schD",
+      "name": "Schedule D (Capital Gains and Losses)",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-d-form-1040",
+      "lines": []
+    },
+    {
+      "id": "f8949",
+      "name": "Form 8949 (Sales and Other Dispositions of Capital Assets)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8949",
+      "lines": []
+    },
+    {
+      "id": "schE",
+      "name": "Schedule E (Supplemental Income and Loss)",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-e-form-1040",
+      "lines": []
+    },
+    {
+      "id": "schF",
+      "name": "Schedule F (Profit or Loss from Farming)",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-f-form-1040",
+      "lines": []
+    },
+    {
+      "id": "schH",
+      "name": "Schedule H (Household Employment Taxes)",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-h-form-1040",
+      "lines": []
+    },
+    {
+      "id": "schJ",
+      "name": "Schedule J (Income Averaging for Farmers and Fishermen)",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-j-form-1040",
+      "lines": []
+    },
+    {
+      "id": "schR",
+      "name": "Schedule R (Credit for the Elderly or the Disabled)",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-r-form-1040",
+      "lines": []
+    },
+    {
+      "id": "schSE",
+      "name": "Schedule SE (Self-Employment Tax)",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
+      "lines": []
+    },
+    {
+      "id": "sch8812",
+      "name": "Schedule 8812 (Credits for Qualifying Children and Other Dependents)",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
+      "lines": []
+    },
+    {
+      "id": "schEIC",
+      "name": "Schedule EIC (Earned Income Credit)",
+      "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
+      "lines": []
+    },
+    {
+      "id": "f2441",
+      "name": "Form 2441 (Child and Dependent Care Expenses)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-2441",
+      "lines": []
+    },
+    {
+      "id": "f8863",
+      "name": "Form 8863 (Education Credits)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8863",
+      "lines": []
+    },
+    {
+      "id": "f8880",
+      "name": "Form 8880 (Saver's Credit)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8880",
+      "lines": []
+    },
+    {
+      "id": "f8889",
+      "name": "Form 8889 (Health Savings Accounts)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8889",
+      "lines": []
+    },
+    {
+      "id": "f8959",
+      "name": "Form 8959 (Additional Medicare Tax)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8959",
+      "lines": []
+    },
+    {
+      "id": "f8960",
+      "name": "Form 8960 (Net Investment Income Tax)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8960",
+      "lines": []
+    },
+    {
+      "id": "f8962",
+      "name": "Form 8962 (Premium Tax Credit)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8962",
+      "lines": []
+    },
+    {
+      "id": "f6251",
+      "name": "Form 6251 (Alternative Minimum Tax)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
+      "lines": []
+    },
+    {
+      "id": "f8995",
+      "name": "Form 8995 / 8995-A (Qualified Business Income Deduction)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8995",
+      "lines": []
+    },
+    {
+      "id": "f1116",
+      "name": "Form 1116 (Foreign Tax Credit)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1116",
+      "lines": []
+    },
+    {
+      "id": "f2555",
+      "name": "Form 2555 (Foreign Earned Income)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-2555",
+      "lines": []
+    },
+    {
+      "id": "f5329",
+      "name": "Form 5329 (Additional Taxes on Qualified Plans)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-5329",
+      "lines": []
+    },
+    {
+      "id": "f8606",
+      "name": "Form 8606 (Nondeductible IRAs)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8606",
+      "lines": []
+    },
+    {
+      "id": "f4562",
+      "name": "Form 4562 (Depreciation and Amortization)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4562",
+      "lines": []
+    },
+    {
+      "id": "f4797",
+      "name": "Form 4797 (Sales of Business Property)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4797",
+      "lines": []
+    },
+    {
+      "id": "f8582",
+      "name": "Form 8582 (Passive Activity Loss Limitations)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8582",
+      "lines": []
+    },
+    {
+      "id": "f6198",
+      "name": "Form 6198 (At-Risk Limitations)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-6198",
+      "lines": []
+    },
+    {
+      "id": "f461",
+      "name": "Form 461 (Limitation on Business Losses)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-461",
+      "lines": []
+    },
+    {
+      "id": "f4684",
+      "name": "Form 4684 (Casualties and Thefts)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4684",
+      "lines": []
+    },
+    {
+      "id": "f4952",
+      "name": "Form 4952 (Investment Interest Expense Deduction)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4952",
+      "lines": []
+    },
+    {
+      "id": "f8615",
+      "name": "Form 8615 (Kiddie Tax)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8615",
+      "lines": []
+    },
+    {
+      "id": "f8814",
+      "name": "Form 8814 (Parents' Election to Report Child's Interest and Dividends)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8814",
+      "lines": []
+    },
+    {
+      "id": "f8829",
+      "name": "Form 8829 (Business Use of Your Home)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8829",
+      "lines": []
+    },
+    {
+      "id": "f8283",
+      "name": "Form 8283 (Noncash Charitable Contributions)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8283",
+      "lines": []
+    },
+    {
+      "id": "f8839",
+      "name": "Form 8839 (Qualified Adoption Expenses)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8839",
+      "lines": []
+    },
+    {
+      "id": "f5695",
+      "name": "Form 5695 (Residential Energy Credits)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-5695",
+      "lines": []
+    },
+    {
+      "id": "f8936",
+      "name": "Form 8936 (Clean Vehicle Credits)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8936",
+      "lines": []
+    },
+    {
+      "id": "f8853",
+      "name": "Form 8853 (Archer MSAs and Long-Term Care Insurance Contracts)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8853",
+      "lines": []
+    },
+    {
+      "id": "f8801",
+      "name": "Form 8801 (Credit for Prior Year Minimum Tax)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8801",
+      "lines": []
+    },
+    {
+      "id": "f3800",
+      "name": "Form 3800 (General Business Credit)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-3800",
+      "lines": []
+    },
+    {
+      "id": "f8396",
+      "name": "Form 8396 (Mortgage Interest Credit)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8396",
+      "lines": []
+    },
+    {
+      "id": "f2210",
+      "name": "Form 2210 (Underpayment of Estimated Tax)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-2210",
+      "lines": []
+    },
+    {
+      "id": "f4868",
+      "name": "Form 4868 (Extension of Time to File)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4868",
+      "lines": []
+    },
+    {
+      "id": "f1040x",
+      "name": "Form 1040-X (Amended Return)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040x",
+      "lines": []
+    },
+    {
+      "id": "f1040es",
+      "name": "Form 1040-ES (Estimated Tax)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040-es",
+      "lines": []
+    },
+    {
+      "id": "f1040sr",
+      "name": "Form 1040-SR (Return for Seniors)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040-sr",
+      "lines": []
+    },
+    {
+      "id": "f1040nr",
+      "name": "Form 1040-NR (Nonresident Alien Return)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040-nr",
+      "lines": []
+    },
+    {
+      "id": "f8938",
+      "name": "Form 8938 and FBAR (Foreign Financial Assets)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8938",
+      "lines": []
+    },
+    {
+      "id": "f8958",
+      "name": "Form 8958 (Community Property Allocation)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8958",
+      "lines": []
+    },
+    {
+      "id": "f3903",
+      "name": "Form 3903 (Moving Expenses)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-3903",
+      "lines": []
+    },
+    {
+      "id": "f2106",
+      "name": "Form 2106 (Employee Business Expenses)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-2106",
+      "lines": []
+    },
+    {
+      "id": "f4137",
+      "name": "Form 4137 (Tax on Unreported Tip Income)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-4137",
+      "lines": []
+    },
+    {
+      "id": "f8919",
+      "name": "Form 8919 (Uncollected Social Security and Medicare Tax on Wages)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8919",
+      "lines": []
+    },
+    {
+      "id": "f8862",
+      "name": "Form 8862 (Claiming Credits After Disallowance)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8862",
+      "lines": []
+    },
+    {
+      "id": "f8915f",
+      "name": "Form 8915-F (Qualified Disaster Retirement Plan Distributions)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8915-f",
+      "lines": []
+    },
+    {
+      "id": "f6252",
+      "name": "Form 6252 (Installment Sale Income)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-6252",
+      "lines": []
+    },
+    {
+      "id": "f8824",
+      "name": "Form 8824 (Like-Kind Exchanges)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8824",
+      "lines": []
+    },
+    {
+      "id": "f7206",
+      "name": "Form 7206 (Self-Employed Health Insurance Deduction)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-7206",
+      "lines": []
+    },
+    {
+      "id": "f8379",
+      "name": "Form 8379 (Injured Spouse Allocation)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-8379",
+      "lines": []
+    },
+    {
+      "id": "f1310",
+      "name": "Form 1310 (Refund Due a Deceased Taxpayer)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1310",
+      "lines": []
+    },
+    {
+      "id": "f9465",
+      "name": "Form 9465 (Installment Agreement Request)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-9465",
+      "lines": []
+    },
+    {
+      "id": "input_docs",
+      "name": "Input documents (W-2 boxes and codes, W-2G, 1099 series, SSA-1099, RRB-1099, 1098 series, 1095-A, Schedule K-1)",
+      "authority": "https://www.irs.gov/forms-instructions",
+      "lines": []
+    },
+    {
+      "id": "cross_cutting",
+      "name": "Cross-cutting rules (filing status and dependent tests, filing thresholds, Tax Table rounding, capital gain worksheets, Social Security worksheet, kiddie tax, community property, SSN/ITIN rules, penalties, due dates)",
+      "authority": "https://www.irs.gov/instructions/i1040gi",
+      "lines": []
+    },
+    {
+      "id": "output",
+      "name": "Return output (official form PDFs, MeF e-file, signature and PIN, direct deposit)",
+      "authority": "https://www.irs.gov/e-file-providers/modernized-e-file-mef-internet-filing",
+      "lines": []
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "jurisdiction": "KY",
+  "name": "KY local taxes",
+  "entries": [
+    {
+      "id": "KY.occupational.unreviewed",
+      "category": "unreviewed",
+      "title": "Kentucky city and county occupational license taxes",
+      "authority": "https://revenue.ky.gov",
+      "status": "unreviewed",
+      "regime": "KY.occupational",
+      "tier": "core",
+      "verified": null
+    }
+  ]
+}

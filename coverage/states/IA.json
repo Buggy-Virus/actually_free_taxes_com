@@ -1,0 +1,223 @@
+{
+  "jurisdiction": "IA",
+  "name": "Iowa",
+  "hasIncomeTax": true,
+  "authorityHome": "https://revenue.iowa.gov",
+  "entries": [
+    {
+      "id": "IA.filing_status_requirements",
+      "category": "filing_status_requirements",
+      "title": "Filing requirement and filing status",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.starting_point",
+      "category": "starting_point",
+      "title": "Starting point and IRC conformity",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.additions_subtractions",
+      "category": "additions_subtractions",
+      "title": "Additions and subtractions",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.retirement_income",
+      "category": "retirement_income",
+      "title": "Retirement and Social Security income",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.standard_deduction",
+      "category": "standard_deduction",
+      "title": "Standard deduction",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "IA.itemized_deductions",
+      "category": "itemized_deductions",
+      "title": "Itemized deductions",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.personal_exemptions",
+      "category": "personal_exemptions",
+      "title": "Personal and dependent exemptions",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "IA.rates_brackets",
+      "category": "rates_brackets",
+      "title": "Tax rates and brackets",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "IA.capital_gains",
+      "category": "capital_gains",
+      "title": "Capital gains treatment",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.surtaxes_amt_recapture",
+      "category": "surtaxes_amt_recapture",
+      "title": "Surtaxes, AMT and recapture",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.business_income",
+      "category": "business_income",
+      "title": "Business and self-employment income",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.credit_other_states",
+      "category": "credit_other_states",
+      "title": "Credit for tax paid to other states",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.reciprocity",
+      "category": "reciprocity",
+      "title": "Reciprocal agreements",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.nonresident_sourcing",
+      "category": "nonresident_sourcing",
+      "title": "Nonresident return and income sourcing",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.part_year",
+      "category": "part_year",
+      "title": "Part-year resident return",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.eitc",
+      "category": "eitc",
+      "title": "State earned income credit",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.child_dependent_credits",
+      "category": "child_dependent_credits",
+      "title": "Child, dependent and dependent-care credits",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.property_rent_credits",
+      "category": "property_rent_credits",
+      "title": "Property tax and renter credits",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.education_529",
+      "category": "education_529",
+      "title": "Education and 529 benefits",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.other_credits",
+      "category": "other_credits",
+      "title": "Other credits",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.payroll_contributions",
+      "category": "payroll_contributions",
+      "title": "Employee payroll contributions",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.local_income_taxes",
+      "category": "local_income_taxes",
+      "title": "Local income and wage taxes",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.withholding_payments",
+      "category": "withholding_payments",
+      "title": "Withholding, payments and penalties",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.other_lines",
+      "category": "other_lines",
+      "title": "Other return lines",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "IA.return_output",
+      "category": "return_output",
+      "title": "Return output and filing path",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "verified": null
+    }
+  ]
+}

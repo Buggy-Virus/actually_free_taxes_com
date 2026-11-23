@@ -1,0 +1,35 @@
+{
+  "description": "Form 1040 and its numbered schedules. Each form's `lines` array should list every line of the current-year form; while it is empty the form is tracked as a single cell.",
+  "forms": [
+    {
+      "id": "f1040",
+      "name": "Form 1040 (U.S. Individual Income Tax Return)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040",
+      "lines": []
+    },
+    {
+      "id": "sch1",
+      "name": "Schedule 1 (Additional Income and Adjustments to Income)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040",
+      "lines": []
+    },
+    {
+      "id": "sch1a",
+      "name": "Schedule 1-A (Additional Deductions)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040",
+      "lines": []
+    },
+    {
+      "id": "sch2",
+      "name": "Schedule 2 (Additional Taxes)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040",
+      "lines": []
+    },
+    {
+      "id": "sch3",
+      "name": "Schedule 3 (Additional Credits and Payments)",
+      "authority": "https://www.irs.gov/forms-pubs/about-form-1040",
+      "lines": []
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "jurisdiction": "KS",
+  "name": "KS local taxes",
+  "entries": [
+    {
+      "id": "KS.intangibles.unreviewed",
+      "category": "unreviewed",
+      "title": "Kansas local intangibles tax",
+      "authority": "https://www.ksrevenue.gov",
+      "status": "unreviewed",
+      "regime": "KS.intangibles",
+      "tier": "core",
+      "verified": null
+    }
+  ]
+}

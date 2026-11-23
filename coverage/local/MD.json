@@ -1,0 +1,16 @@
+{
+  "jurisdiction": "MD",
+  "name": "MD local taxes",
+  "entries": [
+    {
+      "id": "MD.county.unreviewed",
+      "category": "unreviewed",
+      "title": "Maryland county and Baltimore City income tax",
+      "authority": "https://www.marylandtaxes.gov",
+      "status": "unreviewed",
+      "regime": "MD.county",
+      "tier": "core",
+      "verified": null
+    }
+  ]
+}

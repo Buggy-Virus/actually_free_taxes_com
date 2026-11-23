@@ -1,0 +1,50 @@
+{
+  "jurisdiction": "TX",
+  "name": "Texas",
+  "hasIncomeTax": false,
+  "authorityHome": "https://comptroller.texas.gov",
+  "entries": [
+    {
+      "id": "TX.filing_status_requirements",
+      "category": "filing_status_requirements",
+      "title": "Texas has no individual income tax return for wages",
+      "form": "None",
+      "authority": "https://comptroller.texas.gov",
+      "status": "implemented",
+      "engineAnchor": "code: 'TX', name: 'Texas', hasIncomeTax: false",
+      "testAnchor": null,
+      "verified": null,
+      "notes": "The engine marks the state as having no income tax and produces a $0 state line. State withholding typed on a W-2 for this state is not flagged as an error."
+    },
+    {
+      "id": "TX.local_income_taxes",
+      "category": "local_income_taxes",
+      "title": "No local income or wage taxes on individuals",
+      "form": "None",
+      "authority": "https://comptroller.texas.gov",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "No city, county or school district in Texas taxes individual income or wages."
+    },
+    {
+      "id": "TX.payroll_contributions",
+      "category": "payroll_contributions",
+      "title": "No employee-paid state payroll contributions",
+      "form": "None",
+      "authority": "https://comptroller.texas.gov",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "Texas has no state disability, paid-leave or unemployment tax withheld from employees."
+    },
+    {
+      "id": "TX.return_output",
+      "category": "return_output",
+      "title": "No state income tax return to produce",
+      "form": "None",
+      "authority": "https://comptroller.texas.gov",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "There is no individual income tax return to file."
+    }
+  ]
+}

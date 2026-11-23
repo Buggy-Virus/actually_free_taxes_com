@@ -1,0 +1,16 @@
+{
+  "jurisdiction": "MO",
+  "name": "MO local taxes",
+  "entries": [
+    {
+      "id": "MO.earnings.unreviewed",
+      "category": "unreviewed",
+      "title": "Kansas City and St. Louis earnings taxes",
+      "authority": "https://dor.mo.gov",
+      "status": "unreviewed",
+      "regime": "MO.earnings",
+      "tier": "core",
+      "verified": null
+    }
+  ]
+}

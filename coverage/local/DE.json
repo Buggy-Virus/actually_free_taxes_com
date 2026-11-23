@@ -1,0 +1,16 @@
+{
+  "jurisdiction": "DE",
+  "name": "DE local taxes",
+  "entries": [
+    {
+      "id": "DE.wilmington.unreviewed",
+      "category": "unreviewed",
+      "title": "Wilmington city wage and net profits tax",
+      "authority": "https://revenue.delaware.gov",
+      "status": "unreviewed",
+      "regime": "DE.wilmington",
+      "tier": "core",
+      "verified": null
+    }
+  ]
+}

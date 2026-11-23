@@ -1,0 +1,223 @@
+{
+  "jurisdiction": "MS",
+  "name": "Mississippi",
+  "hasIncomeTax": true,
+  "authorityHome": "https://www.dor.ms.gov",
+  "entries": [
+    {
+      "id": "MS.filing_status_requirements",
+      "category": "filing_status_requirements",
+      "title": "Filing requirement and filing status",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.starting_point",
+      "category": "starting_point",
+      "title": "Starting point and IRC conformity",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.additions_subtractions",
+      "category": "additions_subtractions",
+      "title": "Additions and subtractions",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.retirement_income",
+      "category": "retirement_income",
+      "title": "Retirement and Social Security income",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.standard_deduction",
+      "category": "standard_deduction",
+      "title": "Standard deduction",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "MS.itemized_deductions",
+      "category": "itemized_deductions",
+      "title": "Itemized deductions",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.personal_exemptions",
+      "category": "personal_exemptions",
+      "title": "Personal and dependent exemptions",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "MS.rates_brackets",
+      "category": "rates_brackets",
+      "title": "Tax rates and brackets",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "MS.capital_gains",
+      "category": "capital_gains",
+      "title": "Capital gains treatment",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.surtaxes_amt_recapture",
+      "category": "surtaxes_amt_recapture",
+      "title": "Surtaxes, AMT and recapture",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.business_income",
+      "category": "business_income",
+      "title": "Business and self-employment income",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.credit_other_states",
+      "category": "credit_other_states",
+      "title": "Credit for tax paid to other states",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.reciprocity",
+      "category": "reciprocity",
+      "title": "Reciprocal agreements",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.nonresident_sourcing",
+      "category": "nonresident_sourcing",
+      "title": "Nonresident return and income sourcing",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.part_year",
+      "category": "part_year",
+      "title": "Part-year resident return",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.eitc",
+      "category": "eitc",
+      "title": "State earned income credit",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.child_dependent_credits",
+      "category": "child_dependent_credits",
+      "title": "Child, dependent and dependent-care credits",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.property_rent_credits",
+      "category": "property_rent_credits",
+      "title": "Property tax and renter credits",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.education_529",
+      "category": "education_529",
+      "title": "Education and 529 benefits",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.other_credits",
+      "category": "other_credits",
+      "title": "Other credits",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.payroll_contributions",
+      "category": "payroll_contributions",
+      "title": "Employee payroll contributions",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.local_income_taxes",
+      "category": "local_income_taxes",
+      "title": "Local income and wage taxes",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.withholding_payments",
+      "category": "withholding_payments",
+      "title": "Withholding, payments and penalties",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.other_lines",
+      "category": "other_lines",
+      "title": "Other return lines",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "MS.return_output",
+      "category": "return_output",
+      "title": "Return output and filing path",
+      "authority": "https://www.dor.ms.gov",
+      "status": "unreviewed",
+      "verified": null
+    }
+  ]
+}

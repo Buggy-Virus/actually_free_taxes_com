@@ -1,5 +1,7 @@
 # Tax Law & Locality Coverage Gaps — Exhaustive Line-Item Reference
 
+> **Superseded as the tracking source.** Rule coverage is now tracked in the machine-checked registry under [`coverage/`](../coverage/README.md), with generated reports in [coverage_matrix.md](./coverage_matrix.md) and [coverage_open_gaps.md](./coverage_open_gaps.md). This file is kept as background notes. It is not updated when the engine changes, and its line references into `tax-engine.ts` are stale.
+
 This document provides an exhaustive, line-by-line inventory of every tax law approximation, unmodeled local/municipal tax, part-year residency rule, state-by-state itemized/SALT divergence, niche state credit/carryover, and Federal unenforced limit in [`src/tax-engine.ts`](../src/tax-engine.ts).
 
 ---

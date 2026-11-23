@@ -1,0 +1,223 @@
+{
+  "jurisdiction": "LA",
+  "name": "Louisiana",
+  "hasIncomeTax": true,
+  "authorityHome": "https://revenue.louisiana.gov",
+  "entries": [
+    {
+      "id": "LA.filing_status_requirements",
+      "category": "filing_status_requirements",
+      "title": "Filing requirement and filing status",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.starting_point",
+      "category": "starting_point",
+      "title": "Starting point and IRC conformity",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.additions_subtractions",
+      "category": "additions_subtractions",
+      "title": "Additions and subtractions",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.retirement_income",
+      "category": "retirement_income",
+      "title": "Retirement and Social Security income",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.standard_deduction",
+      "category": "standard_deduction",
+      "title": "Standard deduction",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "LA.itemized_deductions",
+      "category": "itemized_deductions",
+      "title": "Itemized deductions",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.personal_exemptions",
+      "category": "personal_exemptions",
+      "title": "Personal and dependent exemptions",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "LA.rates_brackets",
+      "category": "rates_brackets",
+      "title": "Tax rates and brackets",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "LA.capital_gains",
+      "category": "capital_gains",
+      "title": "Capital gains treatment",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.surtaxes_amt_recapture",
+      "category": "surtaxes_amt_recapture",
+      "title": "Surtaxes, AMT and recapture",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.business_income",
+      "category": "business_income",
+      "title": "Business and self-employment income",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.credit_other_states",
+      "category": "credit_other_states",
+      "title": "Credit for tax paid to other states",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.reciprocity",
+      "category": "reciprocity",
+      "title": "Reciprocal agreements",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.nonresident_sourcing",
+      "category": "nonresident_sourcing",
+      "title": "Nonresident return and income sourcing",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.part_year",
+      "category": "part_year",
+      "title": "Part-year resident return",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.eitc",
+      "category": "eitc",
+      "title": "State earned income credit",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.child_dependent_credits",
+      "category": "child_dependent_credits",
+      "title": "Child, dependent and dependent-care credits",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.property_rent_credits",
+      "category": "property_rent_credits",
+      "title": "Property tax and renter credits",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.education_529",
+      "category": "education_529",
+      "title": "Education and 529 benefits",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.other_credits",
+      "category": "other_credits",
+      "title": "Other credits",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.payroll_contributions",
+      "category": "payroll_contributions",
+      "title": "Employee payroll contributions",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.local_income_taxes",
+      "category": "local_income_taxes",
+      "title": "Local income and wage taxes",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.withholding_payments",
+      "category": "withholding_payments",
+      "title": "Withholding, payments and penalties",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.other_lines",
+      "category": "other_lines",
+      "title": "Other return lines",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "LA.return_output",
+      "category": "return_output",
+      "title": "Return output and filing path",
+      "authority": "https://revenue.louisiana.gov",
+      "status": "unreviewed",
+      "verified": null
+    }
+  ]
+}

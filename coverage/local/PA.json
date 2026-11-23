@@ -1,0 +1,46 @@
+{
+  "jurisdiction": "PA",
+  "name": "PA local taxes",
+  "entries": [
+    {
+      "id": "PA.act32_eit.unreviewed",
+      "category": "unreviewed",
+      "title": "Pennsylvania Act 32 local earned income tax",
+      "authority": "https://dced.pa.gov/local-government/local-income-tax-information/",
+      "status": "unreviewed",
+      "regime": "PA.act32_eit",
+      "tier": "core",
+      "verified": null
+    },
+    {
+      "id": "PA.philadelphia_wage.unreviewed",
+      "category": "unreviewed",
+      "title": "Philadelphia wage, earnings and net profits taxes",
+      "authority": "https://www.phila.gov/departments/department-of-revenue/",
+      "status": "unreviewed",
+      "regime": "PA.philadelphia_wage",
+      "tier": "core",
+      "verified": null
+    },
+    {
+      "id": "PA.philadelphia_sit.unreviewed",
+      "category": "unreviewed",
+      "title": "Philadelphia School Income Tax",
+      "authority": "https://www.phila.gov/departments/department-of-revenue/",
+      "status": "unreviewed",
+      "regime": "PA.philadelphia_sit",
+      "tier": "core",
+      "verified": null
+    },
+    {
+      "id": "PA.lst.unreviewed",
+      "category": "unreviewed",
+      "title": "Pennsylvania Local Services Tax",
+      "authority": "https://dced.pa.gov/local-government/local-income-tax-information/",
+      "status": "unreviewed",
+      "regime": "PA.lst",
+      "tier": "situational",
+      "verified": null
+    }
+  ]
+}

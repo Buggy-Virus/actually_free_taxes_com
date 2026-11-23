@@ -1,0 +1,16 @@
+{
+  "jurisdiction": "AL",
+  "name": "AL local taxes",
+  "entries": [
+    {
+      "id": "AL.occupational.unreviewed",
+      "category": "unreviewed",
+      "title": "Alabama municipal and county occupational taxes",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "regime": "AL.occupational",
+      "tier": "core",
+      "verified": null
+    }
+  ]
+}

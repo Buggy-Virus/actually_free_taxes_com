@@ -1,0 +1,36 @@
+{
+  "jurisdiction": "OR",
+  "name": "OR local taxes",
+  "entries": [
+    {
+      "id": "OR.metro_shs.unreviewed",
+      "category": "unreviewed",
+      "title": "Portland Metro Supportive Housing Services personal income tax",
+      "authority": "https://www.portland.gov/revenue",
+      "status": "unreviewed",
+      "regime": "OR.metro_shs",
+      "tier": "core",
+      "verified": null
+    },
+    {
+      "id": "OR.multnomah_pfa.unreviewed",
+      "category": "unreviewed",
+      "title": "Multnomah County Preschool for All personal income tax",
+      "authority": "https://www.portland.gov/revenue",
+      "status": "unreviewed",
+      "regime": "OR.multnomah_pfa",
+      "tier": "core",
+      "verified": null
+    },
+    {
+      "id": "OR.transit.unreviewed",
+      "category": "unreviewed",
+      "title": "Oregon transit taxes (statewide transit tax, TriMet and Lane Transit self-employment taxes)",
+      "authority": "https://www.oregon.gov/dor",
+      "status": "unreviewed",
+      "regime": "OR.transit",
+      "tier": "core",
+      "verified": null
+    }
+  ]
+}

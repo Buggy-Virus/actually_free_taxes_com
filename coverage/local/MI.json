@@ -1,0 +1,16 @@
+{
+  "jurisdiction": "MI",
+  "name": "MI local taxes",
+  "entries": [
+    {
+      "id": "MI.city.unreviewed",
+      "category": "unreviewed",
+      "title": "Michigan city income taxes",
+      "authority": "https://www.michigan.gov/taxes",
+      "status": "unreviewed",
+      "regime": "MI.city",
+      "tier": "core",
+      "verified": null
+    }
+  ]
+}

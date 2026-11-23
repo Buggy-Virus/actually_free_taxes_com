@@ -1,0 +1,50 @@
+{
+  "jurisdiction": "SD",
+  "name": "South Dakota",
+  "hasIncomeTax": false,
+  "authorityHome": "https://dor.sd.gov",
+  "entries": [
+    {
+      "id": "SD.filing_status_requirements",
+      "category": "filing_status_requirements",
+      "title": "South Dakota has no individual income tax return for wages",
+      "form": "None",
+      "authority": "https://dor.sd.gov",
+      "status": "implemented",
+      "engineAnchor": "code: 'SD', name: 'South Dakota', hasIncomeTax: false",
+      "testAnchor": null,
+      "verified": null,
+      "notes": "The engine marks the state as having no income tax and produces a $0 state line. State withholding typed on a W-2 for this state is not flagged as an error."
+    },
+    {
+      "id": "SD.local_income_taxes",
+      "category": "local_income_taxes",
+      "title": "No local income or wage taxes on individuals",
+      "form": "None",
+      "authority": "https://dor.sd.gov",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "No city, county or school district in South Dakota taxes individual income or wages."
+    },
+    {
+      "id": "SD.payroll_contributions",
+      "category": "payroll_contributions",
+      "title": "No employee-paid state payroll contributions",
+      "form": "None",
+      "authority": "https://dor.sd.gov",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "South Dakota has no state disability, paid-leave or unemployment tax withheld from employees."
+    },
+    {
+      "id": "SD.return_output",
+      "category": "return_output",
+      "title": "No state income tax return to produce",
+      "form": "None",
+      "authority": "https://dor.sd.gov",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "There is no individual income tax return to file."
+    }
+  ]
+}

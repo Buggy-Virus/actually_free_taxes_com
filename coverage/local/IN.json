@@ -1,0 +1,16 @@
+{
+  "jurisdiction": "IN",
+  "name": "IN local taxes",
+  "entries": [
+    {
+      "id": "IN.county.unreviewed",
+      "category": "unreviewed",
+      "title": "Indiana county local income tax",
+      "authority": "https://www.in.gov/dor/",
+      "status": "unreviewed",
+      "regime": "IN.county",
+      "tier": "core",
+      "verified": null
+    }
+  ]
+}

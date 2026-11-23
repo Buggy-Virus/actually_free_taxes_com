@@ -1,0 +1,223 @@
+{
+  "jurisdiction": "AL",
+  "name": "Alabama",
+  "hasIncomeTax": true,
+  "authorityHome": "https://www.revenue.alabama.gov",
+  "entries": [
+    {
+      "id": "AL.filing_status_requirements",
+      "category": "filing_status_requirements",
+      "title": "Filing requirement and filing status",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.starting_point",
+      "category": "starting_point",
+      "title": "Starting point and IRC conformity",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.additions_subtractions",
+      "category": "additions_subtractions",
+      "title": "Additions and subtractions",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.retirement_income",
+      "category": "retirement_income",
+      "title": "Retirement and Social Security income",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.standard_deduction",
+      "category": "standard_deduction",
+      "title": "Standard deduction",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "AL.itemized_deductions",
+      "category": "itemized_deductions",
+      "title": "Itemized deductions",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.personal_exemptions",
+      "category": "personal_exemptions",
+      "title": "Personal and dependent exemptions",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "AL.rates_brackets",
+      "category": "rates_brackets",
+      "title": "Tax rates and brackets",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "AL.capital_gains",
+      "category": "capital_gains",
+      "title": "Capital gains treatment",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.surtaxes_amt_recapture",
+      "category": "surtaxes_amt_recapture",
+      "title": "Surtaxes, AMT and recapture",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.business_income",
+      "category": "business_income",
+      "title": "Business and self-employment income",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.credit_other_states",
+      "category": "credit_other_states",
+      "title": "Credit for tax paid to other states",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.reciprocity",
+      "category": "reciprocity",
+      "title": "Reciprocal agreements",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.nonresident_sourcing",
+      "category": "nonresident_sourcing",
+      "title": "Nonresident return and income sourcing",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.part_year",
+      "category": "part_year",
+      "title": "Part-year resident return",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.eitc",
+      "category": "eitc",
+      "title": "State earned income credit",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.child_dependent_credits",
+      "category": "child_dependent_credits",
+      "title": "Child, dependent and dependent-care credits",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.property_rent_credits",
+      "category": "property_rent_credits",
+      "title": "Property tax and renter credits",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.education_529",
+      "category": "education_529",
+      "title": "Education and 529 benefits",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.other_credits",
+      "category": "other_credits",
+      "title": "Other credits",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.payroll_contributions",
+      "category": "payroll_contributions",
+      "title": "Employee payroll contributions",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.local_income_taxes",
+      "category": "local_income_taxes",
+      "title": "Local income and wage taxes",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.withholding_payments",
+      "category": "withholding_payments",
+      "title": "Withholding, payments and penalties",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.other_lines",
+      "category": "other_lines",
+      "title": "Other return lines",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "AL.return_output",
+      "category": "return_output",
+      "title": "Return output and filing path",
+      "authority": "https://www.revenue.alabama.gov",
+      "status": "unreviewed",
+      "verified": null
+    }
+  ]
+}

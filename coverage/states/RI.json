@@ -1,0 +1,223 @@
+{
+  "jurisdiction": "RI",
+  "name": "Rhode Island",
+  "hasIncomeTax": true,
+  "authorityHome": "https://tax.ri.gov",
+  "entries": [
+    {
+      "id": "RI.filing_status_requirements",
+      "category": "filing_status_requirements",
+      "title": "Filing requirement and filing status",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.starting_point",
+      "category": "starting_point",
+      "title": "Starting point and IRC conformity",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.additions_subtractions",
+      "category": "additions_subtractions",
+      "title": "Additions and subtractions",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.retirement_income",
+      "category": "retirement_income",
+      "title": "Retirement and Social Security income",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.standard_deduction",
+      "category": "standard_deduction",
+      "title": "Standard deduction",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "RI.itemized_deductions",
+      "category": "itemized_deductions",
+      "title": "Itemized deductions",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.personal_exemptions",
+      "category": "personal_exemptions",
+      "title": "Personal and dependent exemptions",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "RI.rates_brackets",
+      "category": "rates_brackets",
+      "title": "Tax rates and brackets",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "RI.capital_gains",
+      "category": "capital_gains",
+      "title": "Capital gains treatment",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.surtaxes_amt_recapture",
+      "category": "surtaxes_amt_recapture",
+      "title": "Surtaxes, AMT and recapture",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.business_income",
+      "category": "business_income",
+      "title": "Business and self-employment income",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.credit_other_states",
+      "category": "credit_other_states",
+      "title": "Credit for tax paid to other states",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.reciprocity",
+      "category": "reciprocity",
+      "title": "Reciprocal agreements",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.nonresident_sourcing",
+      "category": "nonresident_sourcing",
+      "title": "Nonresident return and income sourcing",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.part_year",
+      "category": "part_year",
+      "title": "Part-year resident return",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.eitc",
+      "category": "eitc",
+      "title": "State earned income credit",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.child_dependent_credits",
+      "category": "child_dependent_credits",
+      "title": "Child, dependent and dependent-care credits",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.property_rent_credits",
+      "category": "property_rent_credits",
+      "title": "Property tax and renter credits",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.education_529",
+      "category": "education_529",
+      "title": "Education and 529 benefits",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.other_credits",
+      "category": "other_credits",
+      "title": "Other credits",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.payroll_contributions",
+      "category": "payroll_contributions",
+      "title": "Employee payroll contributions",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.local_income_taxes",
+      "category": "local_income_taxes",
+      "title": "Local income and wage taxes",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.withholding_payments",
+      "category": "withholding_payments",
+      "title": "Withholding, payments and penalties",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.other_lines",
+      "category": "other_lines",
+      "title": "Other return lines",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "RI.return_output",
+      "category": "return_output",
+      "title": "Return output and filing path",
+      "authority": "https://tax.ri.gov",
+      "status": "unreviewed",
+      "verified": null
+    }
+  ]
+}

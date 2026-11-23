@@ -1,0 +1,173 @@
+{
+  "description": "Every local income, wage or payroll regime an individual can owe or see withheld. kind: income_tax (measured by income, wages or net profits) or payroll_fee (flat per-head amounts). Seeded from earlier project notes; not yet confirmed state by state against official sources.",
+  "regimes": [
+    {
+      "id": "NY.nyc_resident",
+      "state": "NY",
+      "name": "New York City resident income tax",
+      "kind": "income_tax",
+      "authority": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm"
+    },
+    {
+      "id": "NY.yonkers_resident",
+      "state": "NY",
+      "name": "Yonkers resident income tax surcharge",
+      "kind": "income_tax",
+      "authority": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm"
+    },
+    {
+      "id": "NY.yonkers_nonresident",
+      "state": "NY",
+      "name": "Yonkers nonresident earnings tax",
+      "kind": "income_tax",
+      "authority": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm"
+    },
+    {
+      "id": "NY.mctmt",
+      "state": "NY",
+      "name": "Metropolitan Commuter Transportation Mobility Tax (self-employed)",
+      "kind": "income_tax",
+      "authority": "https://www.tax.ny.gov/bus/mctmt/"
+    },
+    {
+      "id": "MD.county",
+      "state": "MD",
+      "name": "Maryland county and Baltimore City income tax",
+      "kind": "income_tax",
+      "authority": "https://www.marylandtaxes.gov"
+    },
+    {
+      "id": "PA.act32_eit",
+      "state": "PA",
+      "name": "Pennsylvania Act 32 local earned income tax",
+      "kind": "income_tax",
+      "authority": "https://dced.pa.gov/local-government/local-income-tax-information/"
+    },
+    {
+      "id": "PA.philadelphia_wage",
+      "state": "PA",
+      "name": "Philadelphia wage, earnings and net profits taxes",
+      "kind": "income_tax",
+      "authority": "https://www.phila.gov/departments/department-of-revenue/"
+    },
+    {
+      "id": "PA.philadelphia_sit",
+      "state": "PA",
+      "name": "Philadelphia School Income Tax",
+      "kind": "income_tax",
+      "authority": "https://www.phila.gov/departments/department-of-revenue/"
+    },
+    {
+      "id": "PA.lst",
+      "state": "PA",
+      "name": "Pennsylvania Local Services Tax",
+      "kind": "payroll_fee",
+      "authority": "https://dced.pa.gov/local-government/local-income-tax-information/"
+    },
+    {
+      "id": "OH.municipal",
+      "state": "OH",
+      "name": "Ohio municipal income tax (RITA, CCA and self-administered cities)",
+      "kind": "income_tax",
+      "authority": "https://tax.ohio.gov"
+    },
+    {
+      "id": "OH.school_district",
+      "state": "OH",
+      "name": "Ohio school district income tax",
+      "kind": "income_tax",
+      "authority": "https://tax.ohio.gov"
+    },
+    {
+      "id": "IN.county",
+      "state": "IN",
+      "name": "Indiana county local income tax",
+      "kind": "income_tax",
+      "authority": "https://www.in.gov/dor/"
+    },
+    {
+      "id": "KY.occupational",
+      "state": "KY",
+      "name": "Kentucky city and county occupational license taxes",
+      "kind": "income_tax",
+      "authority": "https://revenue.ky.gov"
+    },
+    {
+      "id": "MI.city",
+      "state": "MI",
+      "name": "Michigan city income taxes",
+      "kind": "income_tax",
+      "authority": "https://www.michigan.gov/taxes"
+    },
+    {
+      "id": "MO.earnings",
+      "state": "MO",
+      "name": "Kansas City and St. Louis earnings taxes",
+      "kind": "income_tax",
+      "authority": "https://dor.mo.gov"
+    },
+    {
+      "id": "DE.wilmington",
+      "state": "DE",
+      "name": "Wilmington city wage and net profits tax",
+      "kind": "income_tax",
+      "authority": "https://revenue.delaware.gov"
+    },
+    {
+      "id": "AL.occupational",
+      "state": "AL",
+      "name": "Alabama municipal and county occupational taxes",
+      "kind": "income_tax",
+      "authority": "https://www.revenue.alabama.gov"
+    },
+    {
+      "id": "IA.surtaxes",
+      "state": "IA",
+      "name": "Iowa school district and emergency medical services income surtaxes",
+      "kind": "income_tax",
+      "authority": "https://revenue.iowa.gov"
+    },
+    {
+      "id": "KS.intangibles",
+      "state": "KS",
+      "name": "Kansas local intangibles tax",
+      "kind": "income_tax",
+      "authority": "https://www.ksrevenue.gov"
+    },
+    {
+      "id": "OR.metro_shs",
+      "state": "OR",
+      "name": "Portland Metro Supportive Housing Services personal income tax",
+      "kind": "income_tax",
+      "authority": "https://www.portland.gov/revenue"
+    },
+    {
+      "id": "OR.multnomah_pfa",
+      "state": "OR",
+      "name": "Multnomah County Preschool for All personal income tax",
+      "kind": "income_tax",
+      "authority": "https://www.portland.gov/revenue"
+    },
+    {
+      "id": "OR.transit",
+      "state": "OR",
+      "name": "Oregon transit taxes (statewide transit tax, TriMet and Lane Transit self-employment taxes)",
+      "kind": "income_tax",
+      "authority": "https://www.oregon.gov/dor"
+    },
+    {
+      "id": "CO.opt",
+      "state": "CO",
+      "name": "Colorado municipal occupational privilege taxes",
+      "kind": "payroll_fee",
+      "authority": "https://tax.colorado.gov"
+    },
+    {
+      "id": "WV.city_service_fee",
+      "state": "WV",
+      "name": "West Virginia municipal city service fees",
+      "kind": "payroll_fee",
+      "authority": "https://tax.wv.gov"
+    }
+  ]
+}

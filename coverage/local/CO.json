@@ -1,0 +1,16 @@
+{
+  "jurisdiction": "CO",
+  "name": "CO local taxes",
+  "entries": [
+    {
+      "id": "CO.opt.unreviewed",
+      "category": "unreviewed",
+      "title": "Colorado municipal occupational privilege taxes",
+      "authority": "https://tax.colorado.gov",
+      "status": "unreviewed",
+      "regime": "CO.opt",
+      "tier": "situational",
+      "verified": null
+    }
+  ]
+}

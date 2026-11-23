@@ -1,0 +1,16 @@
+{
+  "jurisdiction": "WV",
+  "name": "WV local taxes",
+  "entries": [
+    {
+      "id": "WV.city_service_fee.unreviewed",
+      "category": "unreviewed",
+      "title": "West Virginia municipal city service fees",
+      "authority": "https://tax.wv.gov",
+      "status": "unreviewed",
+      "regime": "WV.city_service_fee",
+      "tier": "situational",
+      "verified": null
+    }
+  ]
+}

@@ -1,0 +1,223 @@
+{
+  "jurisdiction": "VT",
+  "name": "Vermont",
+  "hasIncomeTax": true,
+  "authorityHome": "https://tax.vermont.gov",
+  "entries": [
+    {
+      "id": "VT.filing_status_requirements",
+      "category": "filing_status_requirements",
+      "title": "Filing requirement and filing status",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.starting_point",
+      "category": "starting_point",
+      "title": "Starting point and IRC conformity",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.additions_subtractions",
+      "category": "additions_subtractions",
+      "title": "Additions and subtractions",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.retirement_income",
+      "category": "retirement_income",
+      "title": "Retirement and Social Security income",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.standard_deduction",
+      "category": "standard_deduction",
+      "title": "Standard deduction",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "VT.itemized_deductions",
+      "category": "itemized_deductions",
+      "title": "Itemized deductions",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.personal_exemptions",
+      "category": "personal_exemptions",
+      "title": "Personal and dependent exemptions",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "VT.rates_brackets",
+      "category": "rates_brackets",
+      "title": "Tax rates and brackets",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "byYear": {
+        "2024": "unreviewed",
+        "2025": "unreviewed",
+        "2026": "unreviewed"
+      },
+      "verified": null
+    },
+    {
+      "id": "VT.capital_gains",
+      "category": "capital_gains",
+      "title": "Capital gains treatment",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.surtaxes_amt_recapture",
+      "category": "surtaxes_amt_recapture",
+      "title": "Surtaxes, AMT and recapture",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.business_income",
+      "category": "business_income",
+      "title": "Business and self-employment income",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.credit_other_states",
+      "category": "credit_other_states",
+      "title": "Credit for tax paid to other states",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.reciprocity",
+      "category": "reciprocity",
+      "title": "Reciprocal agreements",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.nonresident_sourcing",
+      "category": "nonresident_sourcing",
+      "title": "Nonresident return and income sourcing",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.part_year",
+      "category": "part_year",
+      "title": "Part-year resident return",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.eitc",
+      "category": "eitc",
+      "title": "State earned income credit",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.child_dependent_credits",
+      "category": "child_dependent_credits",
+      "title": "Child, dependent and dependent-care credits",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.property_rent_credits",
+      "category": "property_rent_credits",
+      "title": "Property tax and renter credits",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.education_529",
+      "category": "education_529",
+      "title": "Education and 529 benefits",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.other_credits",
+      "category": "other_credits",
+      "title": "Other credits",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.payroll_contributions",
+      "category": "payroll_contributions",
+      "title": "Employee payroll contributions",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.local_income_taxes",
+      "category": "local_income_taxes",
+      "title": "Local income and wage taxes",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.withholding_payments",
+      "category": "withholding_payments",
+      "title": "Withholding, payments and penalties",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.other_lines",
+      "category": "other_lines",
+      "title": "Other return lines",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    },
+    {
+      "id": "VT.return_output",
+      "category": "return_output",
+      "title": "Return output and filing path",
+      "authority": "https://tax.vermont.gov",
+      "status": "unreviewed",
+      "verified": null
+    }
+  ]
+}

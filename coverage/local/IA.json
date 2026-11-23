@@ -1,0 +1,16 @@
+{
+  "jurisdiction": "IA",
+  "name": "IA local taxes",
+  "entries": [
+    {
+      "id": "IA.surtaxes.unreviewed",
+      "category": "unreviewed",
+      "title": "Iowa school district and emergency medical services income surtaxes",
+      "authority": "https://revenue.iowa.gov",
+      "status": "unreviewed",
+      "regime": "IA.surtaxes",
+      "tier": "core",
+      "verified": null
+    }
+  ]
+}

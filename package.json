@@ -6,7 +6,9 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "test": "tsc && node dist/tests/test-tax-engine.js",
+    "test": "tsc && node dist/tests/test-tax-engine.js && node scripts/coverage-check.mjs --check",
+    "coverage": "node scripts/coverage-check.mjs",
+    "coverage:seed": "node scripts/coverage-check.mjs --seed",
     "start": "python serve.py"
   },
   "keywords": [

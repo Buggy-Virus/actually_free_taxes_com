@@ -1,0 +1,451 @@
+{
+  "description": "Closed universe for the tax-rule coverage registry. Every jurisdiction must resolve every category. See coverage/README.md.",
+  "statuses": {
+    "unreviewed": "Nobody has audited this cell yet. It counts as an open gap. Seeded by `npm run coverage:seed`.",
+    "implemented": "The engine computes this rule from user inputs, per the cited authority, for the tax year.",
+    "partial": "Computed, but approximated, missing a limit or phase-out, or wrong for some filers. 'gap' says how.",
+    "passthrough": "No rule logic. The user must work out the final amount and type it in (generic panel or direct amount field).",
+    "not_modeled": "The rule exists in law and the engine ignores it.",
+    "not_applicable": "The jurisdiction has no such rule. 'notes' says why."
+  },
+  "statusRankWorstFirst": [
+    "unreviewed",
+    "not_modeled",
+    "passthrough",
+    "partial",
+    "implemented",
+    "not_applicable"
+  ],
+  "tiers": {
+    "core": "Affects most filers in the jurisdiction. A return cannot be trusted until every core entry is implemented.",
+    "situational": "Affects only filers with particular facts (moved mid-year, has a 529, owes AMT, and so on)."
+  },
+  "stateCategories": [
+    {
+      "id": "filing_status_requirements",
+      "tier": "core",
+      "name": "Filing requirement and filing status",
+      "covers": "Who must file, income thresholds, state filing statuses and how they map from federal (MFJ/MFS mismatches, combined-separate filing, HOH, surviving spouse)."
+    },
+    {
+      "id": "starting_point",
+      "tier": "core",
+      "name": "Starting point and IRC conformity",
+      "covers": "Federal AGI vs federal taxable income vs state gross income; IRC conformity date; decoupling from federal changes (for example OBBBA tips/overtime/senior deductions, SALT cap)."
+    },
+    {
+      "id": "additions_subtractions",
+      "tier": "core",
+      "name": "Additions and subtractions",
+      "covers": "Other-state municipal interest, US obligation interest, state refund, federal tax deduction, unemployment, military pay, and other state modifications."
+    },
+    {
+      "id": "retirement_income",
+      "tier": "core",
+      "name": "Retirement and Social Security income",
+      "covers": "State treatment of Social Security, pensions, IRA/401(k) distributions, military and government retirement."
+    },
+    {
+      "id": "standard_deduction",
+      "tier": "core",
+      "yearSensitive": true,
+      "name": "Standard deduction",
+      "covers": "Amounts per filing status per year, age/blind additions, phase-outs, proration."
+    },
+    {
+      "id": "itemized_deductions",
+      "tier": "core",
+      "name": "Itemized deductions",
+      "covers": "State Schedule A rules, SALT treatment, limits, phase-outs, election rules relative to the federal return."
+    },
+    {
+      "id": "personal_exemptions",
+      "tier": "core",
+      "yearSensitive": true,
+      "name": "Personal and dependent exemptions",
+      "covers": "Exemption amounts or exemption credits per year, phase-outs, age/blind exemptions."
+    },
+    {
+      "id": "rates_brackets",
+      "tier": "core",
+      "yearSensitive": true,
+      "name": "Tax rates and brackets",
+      "covers": "Rate schedule for every filing status for every supported tax year, tax tables vs schedules, low-income exemptions."
+    },
+    {
+      "id": "capital_gains",
+      "tier": "situational",
+      "name": "Capital gains treatment",
+      "covers": "Exclusions, separate rates, surtaxes on gains, state loss carryover differences."
+    },
+    {
+      "id": "surtaxes_amt_recapture",
+      "tier": "situational",
+      "name": "Surtaxes, AMT and recapture",
+      "covers": "State AMT, millionaire or mental-health surtaxes, benefit recapture, minimum taxes."
+    },
+    {
+      "id": "business_income",
+      "tier": "situational",
+      "name": "Business and self-employment income",
+      "covers": "State treatment of Schedule C/E/F/K-1 income, pass-through entity tax credits, state QBI-style deductions, depreciation decoupling."
+    },
+    {
+      "id": "credit_other_states",
+      "tier": "situational",
+      "name": "Credit for tax paid to other states",
+      "covers": "Resident credit computation, limitation formula, reverse-credit states, local tax inclusion."
+    },
+    {
+      "id": "reciprocity",
+      "tier": "situational",
+      "name": "Reciprocal agreements",
+      "covers": "Which states' wages are exempt for nonresidents and the exemption certificate required."
+    },
+    {
+      "id": "nonresident_sourcing",
+      "tier": "situational",
+      "name": "Nonresident return and income sourcing",
+      "covers": "Nonresident form, what income is state-source, tax-then-prorate vs prorate-then-tax method, convenience-of-employer rules."
+    },
+    {
+      "id": "part_year",
+      "tier": "situational",
+      "name": "Part-year resident return",
+      "covers": "Residency-period allocation, proration of deductions/exemptions/credits, part-year form."
+    },
+    {
+      "id": "eitc",
+      "tier": "core",
+      "name": "State earned income credit",
+      "covers": "State EITC rate or schedule, refundability, eligibility differences from federal."
+    },
+    {
+      "id": "child_dependent_credits",
+      "tier": "core",
+      "name": "Child, dependent and dependent-care credits",
+      "covers": "State child tax credits, dependent credits, child and dependent care credits."
+    },
+    {
+      "id": "property_rent_credits",
+      "tier": "situational",
+      "name": "Property tax and renter credits",
+      "covers": "Circuit breakers, homestead credits, renter credits or deductions."
+    },
+    {
+      "id": "education_529",
+      "tier": "situational",
+      "name": "Education and 529 benefits",
+      "covers": "529 deductions or credits, tuition deductions, student loan benefits."
+    },
+    {
+      "id": "other_credits",
+      "tier": "situational",
+      "name": "Other credits",
+      "covers": "Low-income, elderly, energy, charitable (tax-credit scholarship), adoption and every other credit on the individual return."
+    },
+    {
+      "id": "payroll_contributions",
+      "tier": "situational",
+      "name": "Employee payroll contributions",
+      "covers": "State disability, paid family leave, unemployment and long-term-care payroll deductions; excess-withholding credits for multiple employers."
+    },
+    {
+      "id": "local_income_taxes",
+      "tier": "core",
+      "name": "Local income and wage taxes",
+      "covers": "Whether localities in the state tax income or wages. Must agree with coverage/local/universe.json."
+    },
+    {
+      "id": "withholding_payments",
+      "tier": "core",
+      "name": "Withholding, payments and penalties",
+      "covers": "State withholding, estimated payments, extension payments, underpayment penalty and interest."
+    },
+    {
+      "id": "other_lines",
+      "tier": "situational",
+      "name": "Other return lines",
+      "covers": "Consumer use tax, individual health-coverage mandate penalties, voluntary contributions, refund application to next year."
+    },
+    {
+      "id": "return_output",
+      "tier": "core",
+      "name": "Return output and filing path",
+      "covers": "Whether the app produces the official state form or an accepted e-file, and which filing channel the user can use."
+    }
+  ],
+  "noIncomeTaxCategories": [
+    "filing_status_requirements",
+    "local_income_taxes",
+    "payroll_contributions",
+    "return_output"
+  ],
+  "jurisdictions": [
+    "AL",
+    "AK",
+    "AZ",
+    "AR",
+    "CA",
+    "CO",
+    "CT",
+    "DE",
+    "DC",
+    "FL",
+    "GA",
+    "HI",
+    "ID",
+    "IL",
+    "IN",
+    "IA",
+    "KS",
+    "KY",
+    "LA",
+    "ME",
+    "MD",
+    "MA",
+    "MI",
+    "MN",
+    "MS",
+    "MO",
+    "MT",
+    "NE",
+    "NV",
+    "NH",
+    "NJ",
+    "NM",
+    "NY",
+    "NC",
+    "ND",
+    "OH",
+    "OK",
+    "OR",
+    "PA",
+    "RI",
+    "SC",
+    "SD",
+    "TN",
+    "TX",
+    "UT",
+    "VT",
+    "VA",
+    "WA",
+    "WV",
+    "WI",
+    "WY"
+  ],
+  "officialNonGovHosts": [
+    "floridarevenue.com",
+    "ritaohio.com",
+    "ctpaidleave.org",
+    "trimet.org",
+    "ltd.org",
+    "mainerevenue.org"
+  ],
+  "jurisdictionInfo": {
+    "AL": {
+      "name": "Alabama",
+      "authorityHome": "https://www.revenue.alabama.gov"
+    },
+    "AK": {
+      "name": "Alaska",
+      "authorityHome": "https://tax.alaska.gov"
+    },
+    "AZ": {
+      "name": "Arizona",
+      "authorityHome": "https://azdor.gov"
+    },
+    "AR": {
+      "name": "Arkansas",
+      "authorityHome": "https://www.dfa.arkansas.gov"
+    },
+    "CA": {
+      "name": "California",
+      "authorityHome": "https://www.ftb.ca.gov"
+    },
+    "CO": {
+      "name": "Colorado",
+      "authorityHome": "https://tax.colorado.gov"
+    },
+    "CT": {
+      "name": "Connecticut",
+      "authorityHome": "https://portal.ct.gov/drs"
+    },
+    "DE": {
+      "name": "Delaware",
+      "authorityHome": "https://revenue.delaware.gov"
+    },
+    "DC": {
+      "name": "District of Columbia",
+      "authorityHome": "https://otr.cfo.dc.gov"
+    },
+    "FL": {
+      "name": "Florida",
+      "authorityHome": "https://floridarevenue.com"
+    },
+    "GA": {
+      "name": "Georgia",
+      "authorityHome": "https://dor.georgia.gov"
+    },
+    "HI": {
+      "name": "Hawaii",
+      "authorityHome": "https://tax.hawaii.gov"
+    },
+    "ID": {
+      "name": "Idaho",
+      "authorityHome": "https://tax.idaho.gov"
+    },
+    "IL": {
+      "name": "Illinois",
+      "authorityHome": "https://tax.illinois.gov"
+    },
+    "IN": {
+      "name": "Indiana",
+      "authorityHome": "https://www.in.gov/dor"
+    },
+    "IA": {
+      "name": "Iowa",
+      "authorityHome": "https://revenue.iowa.gov"
+    },
+    "KS": {
+      "name": "Kansas",
+      "authorityHome": "https://www.ksrevenue.gov"
+    },
+    "KY": {
+      "name": "Kentucky",
+      "authorityHome": "https://revenue.ky.gov"
+    },
+    "LA": {
+      "name": "Louisiana",
+      "authorityHome": "https://revenue.louisiana.gov"
+    },
+    "ME": {
+      "name": "Maine",
+      "authorityHome": "https://www.maine.gov/revenue"
+    },
+    "MD": {
+      "name": "Maryland",
+      "authorityHome": "https://www.marylandtaxes.gov"
+    },
+    "MA": {
+      "name": "Massachusetts",
+      "authorityHome": "https://www.mass.gov/orgs/massachusetts-department-of-revenue"
+    },
+    "MI": {
+      "name": "Michigan",
+      "authorityHome": "https://www.michigan.gov/taxes"
+    },
+    "MN": {
+      "name": "Minnesota",
+      "authorityHome": "https://www.revenue.state.mn.us"
+    },
+    "MS": {
+      "name": "Mississippi",
+      "authorityHome": "https://www.dor.ms.gov"
+    },
+    "MO": {
+      "name": "Missouri",
+      "authorityHome": "https://dor.mo.gov"
+    },
+    "MT": {
+      "name": "Montana",
+      "authorityHome": "https://mtrevenue.gov"
+    },
+    "NE": {
+      "name": "Nebraska",
+      "authorityHome": "https://revenue.nebraska.gov"
+    },
+    "NV": {
+      "name": "Nevada",
+      "authorityHome": "https://tax.nv.gov"
+    },
+    "NH": {
+      "name": "New Hampshire",
+      "authorityHome": "https://www.revenue.nh.gov"
+    },
+    "NJ": {
+      "name": "New Jersey",
+      "authorityHome": "https://www.nj.gov/treasury/taxation"
+    },
+    "NM": {
+      "name": "New Mexico",
+      "authorityHome": "https://www.tax.newmexico.gov"
+    },
+    "NY": {
+      "name": "New York",
+      "authorityHome": "https://www.tax.ny.gov"
+    },
+    "NC": {
+      "name": "North Carolina",
+      "authorityHome": "https://www.ncdor.gov"
+    },
+    "ND": {
+      "name": "North Dakota",
+      "authorityHome": "https://www.tax.nd.gov"
+    },
+    "OH": {
+      "name": "Ohio",
+      "authorityHome": "https://tax.ohio.gov"
+    },
+    "OK": {
+      "name": "Oklahoma",
+      "authorityHome": "https://oklahoma.gov/tax.html"
+    },
+    "OR": {
+      "name": "Oregon",
+      "authorityHome": "https://www.oregon.gov/dor"
+    },
+    "PA": {
+      "name": "Pennsylvania",
+      "authorityHome": "https://www.revenue.pa.gov"
+    },
+    "RI": {
+      "name": "Rhode Island",
+      "authorityHome": "https://tax.ri.gov"
+    },
+    "SC": {
+      "name": "South Carolina",
+      "authorityHome": "https://dor.sc.gov"
+    },
+    "SD": {
+      "name": "South Dakota",
+      "authorityHome": "https://dor.sd.gov"
+    },
+    "TN": {
+      "name": "Tennessee",
+      "authorityHome": "https://www.tn.gov/revenue"
+    },
+    "TX": {
+      "name": "Texas",
+      "authorityHome": "https://comptroller.texas.gov"
+    },
+    "UT": {
+      "name": "Utah",
+      "authorityHome": "https://tax.utah.gov"
+    },
+    "VT": {
+      "name": "Vermont",
+      "authorityHome": "https://tax.vermont.gov"
+    },
+    "VA": {
+      "name": "Virginia",
+      "authorityHome": "https://www.tax.virginia.gov"
+    },
+    "WA": {
+      "name": "Washington",
+      "authorityHome": "https://dor.wa.gov"
+    },
+    "WV": {
+      "name": "West Virginia",
+      "authorityHome": "https://tax.wv.gov"
+    },
+    "WI": {
+      "name": "Wisconsin",
+      "authorityHome": "https://www.revenue.wi.gov"
+    },
+    "WY": {
+      "name": "Wyoming",
+      "authorityHome": "https://revenue.wyo.gov"
+    }
+  }
+}

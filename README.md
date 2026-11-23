@@ -49,6 +49,19 @@ This project is written in strict **TypeScript** (`src/`) and compiles to modern
 - **Watch mode (recompile on save)**: `npm run watch`
 - **Run Unit Tests**: `npm test`
 - **Start Local Server**: `npm start` (or `python serve.py`)
+- **Check Rule Coverage**: `npm run coverage` (validates the registry in `coverage/` and regenerates the reports in `docs/`)
+
+---
+
+## Tax Rule Coverage Tracking
+
+Which tax rules the engine handles is tracked in a machine-checked registry, not in prose:
+
+- [`coverage/`](coverage/README.md) holds one entry per rule for the federal return (every line of Form 1040 and Schedules 1, 1-A, 2, 3, plus supporting forms), for all 50 states and DC (25 rule categories each), and for every local income or wage tax regime.
+- Every entry has a status (`implemented`, `partial`, `passthrough`, `not_modeled`, `not_applicable`), a link to the tax authority, and an anchor into the engine code.
+- `npm run coverage` fails if any cell of that universe has no entry or an anchor no longer matches the code, and regenerates [docs/coverage_matrix.md](docs/coverage_matrix.md) and [docs/coverage_open_gaps.md](docs/coverage_open_gaps.md).
+
+When you change the engine, update the matching registry entries in the same commit.
 
 ---
 

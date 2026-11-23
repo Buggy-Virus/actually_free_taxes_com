@@ -1,0 +1,26 @@
+{
+  "jurisdiction": "OH",
+  "name": "OH local taxes",
+  "entries": [
+    {
+      "id": "OH.municipal.unreviewed",
+      "category": "unreviewed",
+      "title": "Ohio municipal income tax (RITA, CCA and self-administered cities)",
+      "authority": "https://tax.ohio.gov",
+      "status": "unreviewed",
+      "regime": "OH.municipal",
+      "tier": "core",
+      "verified": null
+    },
+    {
+      "id": "OH.school_district.unreviewed",
+      "category": "unreviewed",
+      "title": "Ohio school district income tax",
+      "authority": "https://tax.ohio.gov",
+      "status": "unreviewed",
+      "regime": "OH.school_district",
+      "tier": "core",
+      "verified": null
+    }
+  ]
+}

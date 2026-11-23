@@ -1,0 +1,46 @@
+{
+  "jurisdiction": "NY",
+  "name": "NY local taxes",
+  "entries": [
+    {
+      "id": "NY.nyc_resident.unreviewed",
+      "category": "unreviewed",
+      "title": "New York City resident income tax",
+      "authority": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm",
+      "status": "unreviewed",
+      "regime": "NY.nyc_resident",
+      "tier": "core",
+      "verified": null
+    },
+    {
+      "id": "NY.yonkers_resident.unreviewed",
+      "category": "unreviewed",
+      "title": "Yonkers resident income tax surcharge",
+      "authority": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm",
+      "status": "unreviewed",
+      "regime": "NY.yonkers_resident",
+      "tier": "core",
+      "verified": null
+    },
+    {
+      "id": "NY.yonkers_nonresident.unreviewed",
+      "category": "unreviewed",
+      "title": "Yonkers nonresident earnings tax",
+      "authority": "https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm",
+      "status": "unreviewed",
+      "regime": "NY.yonkers_nonresident",
+      "tier": "core",
+      "verified": null
+    },
+    {
+      "id": "NY.mctmt.unreviewed",
+      "category": "unreviewed",
+      "title": "Metropolitan Commuter Transportation Mobility Tax (self-employed)",
+      "authority": "https://www.tax.ny.gov/bus/mctmt/",
+      "status": "unreviewed",
+      "regime": "NY.mctmt",
+      "tier": "core",
+      "verified": null
+    }
+  ]
+}

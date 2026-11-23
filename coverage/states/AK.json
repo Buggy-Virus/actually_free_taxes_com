@@ -1,0 +1,50 @@
+{
+  "jurisdiction": "AK",
+  "name": "Alaska",
+  "hasIncomeTax": false,
+  "authorityHome": "https://tax.alaska.gov",
+  "entries": [
+    {
+      "id": "AK.filing_status_requirements",
+      "category": "filing_status_requirements",
+      "title": "Alaska has no individual income tax return for wages",
+      "form": "None",
+      "authority": "https://tax.alaska.gov",
+      "status": "implemented",
+      "engineAnchor": "code: 'AK', name: 'Alaska', hasIncomeTax: false",
+      "testAnchor": null,
+      "verified": null,
+      "notes": "The engine marks the state as having no income tax and produces a $0 state line. State withholding typed on a W-2 for this state is not flagged as an error."
+    },
+    {
+      "id": "AK.local_income_taxes",
+      "category": "local_income_taxes",
+      "title": "No local income or wage taxes on individuals",
+      "form": "None",
+      "authority": "https://tax.alaska.gov",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "No city, county or school district in Alaska taxes individual income or wages."
+    },
+    {
+      "id": "AK.payroll_contributions",
+      "category": "payroll_contributions",
+      "title": "Alaska employee unemployment insurance contribution",
+      "form": "W-2 Box 14",
+      "authority": "https://labor.alaska.gov/estax/",
+      "status": "not_modeled",
+      "gap": "Alaska withholds an employee share of unemployment insurance tax up to the annual wage base. The engine neither checks the amount nor handles over-withholding across two employers.",
+      "verified": null
+    },
+    {
+      "id": "AK.return_output",
+      "category": "return_output",
+      "title": "No state income tax return to produce",
+      "form": "None",
+      "authority": "https://tax.alaska.gov",
+      "status": "not_applicable",
+      "verified": null,
+      "notes": "There is no individual income tax return to file."
+    }
+  ]
+}
