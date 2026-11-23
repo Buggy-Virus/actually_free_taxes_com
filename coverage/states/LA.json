@@ -95,6 +95,7 @@
         "2025": "implemented",
         "2026": "implemented"
       },
+      "engineAnchor": "const depExemp = totalDependents > 0 && STATE_DEPENDENT_EXEMPTION[residentState]",
       "gap": "2024: $1,000 exemption per dependent and per filer age 65+ or blind is not applied (LA is not in STATE_DEPENDENT_EXEMPTION). 2025-2026: these exemptions were repealed by Act 11 of 2024 and the engine applies none, which matches.",
       "verified": null,
       "notes": "The personal exemption itself was combined into the standard deduction (see LA.standard_deduction)."
