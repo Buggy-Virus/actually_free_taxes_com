@@ -74,7 +74,7 @@ Update the status column: `todo`, `in progress`, `done`. Add the commit hash whe
 | WP | Title | Depends on | Status |
 | --- | --- | --- | --- |
 | O1 | Remove the false e-file confirmation | none | done (f5b9779) |
-| A1 | Registry, test-case tracking and test scaffolding | none | done |
+| A1 | Registry, test-case tracking and test scaffolding | none | done (012f87f) |
 | F1 | Federal: filing status, dependents, QSS | A1 | todo |
 | F2 | Federal: standard deduction and tax computation | F1 | todo |
 | F3 | Federal: child tax credit and EITC | F1 | todo |
