@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 2 | 0 | 0 | 0 | 2 | 50 | 46 |
+| Federal | 7 | 0 | 0 | 0 | 7 | 55 | 45 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 2 | 0 | 0 | 0 | 2 | 100 | 96 |
+| All | 7 | 0 | 0 | 0 | 7 | 105 | 95 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 0 | 0 | 0 | 0 | 0 |
-| 2025 | 1 | 0 | 0 | 0 | 1 |
-| 2026 | 1 | 0 | 0 | 0 | 1 |
+| 2025 | 5 | 0 | 0 | 0 | 5 |
+| 2026 | 2 | 0 | 0 | 0 | 2 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 2 | 0 | 0 | 0 | 2 | 50 | 46 |
+| Federal | 7 | 0 | 0 | 0 | 7 | 55 | 45 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (96)
+## 1. Implemented entries with no case (95)
 
 `--strict-cases` fails on this list.
 
@@ -123,7 +123,6 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.f1040.3a` | Form 1040 line 3a: Qualified dividends |
 | `FED.f1040.3b` | Form 1040 line 3b: Ordinary dividends |
 | `FED.f1040.6a` | Form 1040 line 6a: Social security benefits (gross) |
-| `FED.f1040.9` | Form 1040 line 9: Total income |
 | `FED.f1040.10` | Form 1040 line 10: Adjustments to income from Schedule 1, line 26 |
 | `FED.f1040.11b` | Form 1040 line 11b: Amount from line 11a (adjusted gross income) |
 | `FED.f1040.14` | Form 1040 line 14: Add lines 12e, 13a and 13b |
@@ -215,15 +214,21 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (4)
+## 2. Implemented entries whose only cases are hand calculations (10)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
 | Entry | Rule | Cases |
 | --- | --- | --- |
 | `FED.f1040.1a` | Form 1040 line 1a: Total amount from Form(s) W-2, box 1 | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children` |
+| `FED.f1040.9` | Form 1040 line 9: Total income | `FED.2025.qss_social_security_worksheet` |
 | `FED.f1040.11a` | Form 1040 line 11a: Adjusted gross income | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children` |
-| `FED.f1040.15` | Form 1040 line 15: Taxable income | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children` |
+| `FED.f1040.15` | Form 1040 line 15: Taxable income | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2026.qss_230k_one_child_ctc_phaseout` |
+| `FED.sch1a.9` | Schedule 1-A line 9: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
+| `FED.sch1a.15` | Schedule 1-A line 15: Smaller of line 14c or $12,500 ($25,000 if MFJ) | `FED.2025.qss_schedule_1a_thresholds` |
+| `FED.sch1a.17` | Schedule 1-A line 17: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
+| `FED.sch1a.26` | Schedule 1-A line 26: $100,000 ($200,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
+| `FED.sch1a.32` | Schedule 1-A line 32: $75,000 ($150,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch8812.credit_amount` | Child tax credit per child ($2,000 2024; $2,200 2025-2026) and $500 credit for other dependents | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children` |
 
 ## 3. Year-sensitive entries with no case for a year they mark implemented (31)

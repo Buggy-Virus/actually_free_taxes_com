@@ -1428,6 +1428,17 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const year = state.year || 2024;
   const filingStatus = state.filingStatus || 'single';
   const effectiveStatus = normalizeFilingStatus(filingStatus);
+  // Qualifying surviving spouse (QSS). effectiveStatus maps QSS to married_joint, which is right where the
+  // law gives the joint figure to a surviving spouse: the rate schedules, standard deduction, capital-gain
+  // breakpoints, AMT exemption and NIIT threshold. Where a form gives the joint figure only to "married
+  // filing jointly", QSS takes the single figure: jointOnlyStatus. Read 2026-11-24 in the 2025 Form 1040
+  // instructions (Social Security Benefits Worksheet lines 8 and 10; Schedule 1 line 11; EIC Table column
+  // "Single, head of household, or qualifying surviving spouse"), the 2025 Schedule 8812 instructions
+  // ("Married filing jointly $400,000; All other filing statuses $200,000"), the 2025 Form 8959
+  // instructions (QSS $200,000), the 2025 Form 8863 instructions ($90,000 if single, HOH or QSS), 2026
+  // Form 8880 and 2025 Schedule 1-A (joint amounts "if married filing jointly").
+  const isJointReturn = filingStatus === 'married_joint';
+  const jointOnlyStatus: CoreFilingStatus = filingStatus === 'qualifying_surviving_spouse' ? 'single' : effectiveStatus;
   const rules = TAX_CONSTANTS[year] || TAX_CONSTANTS[2024];
 
   const w2List: W2Data[] = state.w2s && state.w2s.length > 0
@@ -1602,7 +1613,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const studentLoanInterest = Math.min(2500, Math.max(0, Number(state.adjustments?.studentLoan) || 0));
   const iraDeduction = Math.max(0, Number(state.adjustments?.ira) || 0);
   const hsaDeduction = Math.max(0, Number(state.adjustments?.hsa) || 0);
-  const maxEducator = (effectiveStatus === 'married_joint' ? 2 : 1) * rules.educatorExpenseMax;
+  const maxEducator = (isJointReturn ? 2 : 1) * rules.educatorExpenseMax;
   const educatorExpenses = Math.min(maxEducator, Math.max(0, Number(state.adjustments?.educatorExpenses) || 0));
   const seRetirement = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
   const seHealthInsurance = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
@@ -1650,8 +1661,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
         0.5 * ssaGrossTotal -
         totalAdjustments
     );
-    const ssBase1 = effectiveStatus === 'married_joint' ? 32000 : (effectiveStatus === 'married_separate' ? 0 : 25000);
-    const ssBase2 = effectiveStatus === 'married_joint' ? 44000 : (effectiveStatus === 'married_separate' ? 0 : 34000);
+    const ssBase1 = jointOnlyStatus === 'married_joint' ? 32000 : (jointOnlyStatus === 'married_separate' ? 0 : 25000);
+    const ssBase2 = jointOnlyStatus === 'married_joint' ? 44000 : (jointOnlyStatus === 'married_separate' ? 0 : 34000);
 
     if (provisionalIncome > ssBase2) {
       const tier1Max = (ssBase2 - ssBase1) * 0.5;
@@ -1778,7 +1789,6 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   // MAGI for the SALT phase-down and Schedule 1-A phaseouts = AGI + excluded foreign earned income (Form 2555)
   const obbbaMagi = Math.round((agi + foreignEarnedExclusion) * 100) / 100;
   const isMfs = effectiveStatus === 'married_separate';
-  const isJointReturn = effectiveStatus === 'married_joint';
 
   // SALT limitation: $10,000 through 2024; OBBBA raises it to $40,000 (2025) / $40,400 (2026),
   // reduced by 30% of MAGI over $500,000 / $505,000, but never below $10,000 ($5,000 MFS for each figure).
@@ -1845,6 +1855,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
 
   // 2026+: non-itemizers may deduct up to $1,000 ($2,000 MFJ) of cash gifts to charity (IRC §170(p))
   const nonItemizerCharityPotential = rules.nonItemizerCharityMax
+    // QSS still gets the joint amount here: the 2026 instructions are not published yet (see FED.cross_cutting.qss_mapping).
     ? Math.min(rules.nonItemizerCharityMax[effectiveStatus] || 0, Math.max(0, charity))
     : 0;
 
@@ -2104,7 +2115,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const combinedCtcOdcMax = maxPotentialCtc + maxPotentialOdc;
 
   if (combinedCtcOdcMax > 0) {
-    const threshold = rules.childTaxCreditPhaseout[effectiveStatus] || 200000;
+    const threshold = rules.childTaxCreditPhaseout[jointOnlyStatus] || 200000;
     if (agi > threshold) {
       const excess = agi - threshold;
       const chunks = Math.ceil(excess / 1000);
@@ -2127,8 +2138,11 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   let careRate: number;
   if (rules.dependentCareSchedule === 'obbba') {
     const firstStep = Math.max(0.35, 0.50 - Math.ceil(Math.max(0, agi - 15000) / 2000) * 0.01);
-    const secondStart = isJointReturn ? 150000 : 75000;
-    const secondStepSize = isJointReturn ? 4000 : 2000;
+    // QSS still gets the joint figures here: the 2026 Form 2441 instructions are not published yet
+    // (see FED.cross_cutting.qss_mapping).
+    const careJoint = effectiveStatus === 'married_joint';
+    const secondStart = careJoint ? 150000 : 75000;
+    const secondStepSize = careJoint ? 4000 : 2000;
     careRate = Math.max(0.20, firstStep - Math.ceil(Math.max(0, agi - secondStart) / secondStepSize) * 0.01);
   } else {
     careRate = agi <= 15000 ? 0.35 : Math.max(0.20, 0.35 - Math.ceil((agi - 15000) / 2000) * 0.01);
@@ -2139,8 +2153,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   // Form 8863: Education Credits (AOTC up to $2,500 w/ 40% refundable + LLC 20% up to $2,000)
   const aotcTuition = Math.max(0, Number(state.dependents?.educationExpensesAotc) || 0);
   const llcTuition = Math.max(0, Number(state.dependents?.educationExpensesLlc) || 0);
-  const eduPhaseStart = effectiveStatus === 'married_joint' ? 160000 : 80000;
-  const eduPhaseSpan = effectiveStatus === 'married_joint' ? 20000 : 10000;
+  const eduPhaseStart = jointOnlyStatus === 'married_joint' ? 160000 : 80000;
+  const eduPhaseSpan = jointOnlyStatus === 'married_joint' ? 20000 : 10000;
   const eduPhaseFactor = effectiveStatus === 'married_separate'
     ? 0
     : Math.max(0, Math.min(1, 1 - Math.max(0, agi - eduPhaseStart) / eduPhaseSpan));
@@ -2154,11 +2168,11 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const educationCreditNonRefundableRaw = aotcNonRefundable + llcNonRefundable;
 
   // Form 8880: Saver's Credit (10% / 20% / 50% of up to $2,000 / $4,000 MFJ IRA contribution for low/mod AGI)
-  const saversMaxContribution = effectiveStatus === 'married_joint' ? 4000 : 2000;
+  const saversMaxContribution = isJointReturn ? 4000 : 2000;
   const saversEligibleContrib = Math.min(saversMaxContribution, iraDeduction);
   let saversRate = 0;
   if (saversEligibleContrib > 0) {
-    const [t50, t20, t10] = rules.saversCreditThresholds[effectiveStatus] || rules.saversCreditThresholds.single;
+    const [t50, t20, t10] = rules.saversCreditThresholds[jointOnlyStatus] || rules.saversCreditThresholds.single;
     if (agi <= t50) saversRate = 0.50;
     else if (agi <= t20) saversRate = 0.20;
     else if (agi <= t10) saversRate = 0.10;
@@ -2195,7 +2209,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   if (effectiveStatus !== 'married_separate' && earnedIncomeTotal > 0 && investmentIncomeForEitc <= eitcInvCap) {
     const kidsBucket = Math.min(3, numChildren) as 0 | 1 | 2 | 3;
     const p = rules.eitc.byChildren[kidsBucket];
-    const agiLimit = effectiveStatus === 'married_joint' ? p.mfjEnd : p.singleEnd;
+    const agiLimit = jointOnlyStatus === 'married_joint' ? p.mfjEnd : p.singleEnd;
     const baseIncome = Math.max(earnedIncomeTotal, agi);
     if (baseIncome < agiLimit) {
       const phaseIn = Math.min(p.maxCredit, earnedIncomeTotal * p.phaseInRate);
@@ -2239,7 +2253,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     : 0;
 
   // Form 8959: 0.9% Additional Medicare Tax on combined Medicare wages (Box 5) + SE earnings above threshold ($200k Single / $250k MFJ)
-  const addMedThreshold = rules.additionalMedicareThreshold[effectiveStatus] || 200000;
+  const addMedThreshold = rules.additionalMedicareThreshold[jointOnlyStatus] || 200000;
   const combinedMedAndSeWages = totalMedWages + seTaxableEarnings;
   const excessMedWages = Math.max(0, combinedMedAndSeWages - addMedThreshold);
   const additionalMedicareTax = Math.round(excessMedWages * rules.additionalMedicareRate * 100) / 100;

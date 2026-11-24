@@ -862,7 +862,9 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
   assert.strictEqual(res14A.otherTaxesCalc.earlyDistributionPenaltyTax, 1000, 'Form 5329 10% early withdrawal penalty on $10,000 1099-R = $1,000');
   assert.ok((res14A.creditsCalc.otherDependentsCredit || 0) === 500, 'Credit for Other Dependents ($500) applied');
   assert.ok((res14A.creditsCalc.childCareCredit || 0) === 600, 'Form 2441 Child Care Credit (20% of $3,000) = $600');
-  assert.ok((res14A.creditsCalc.educationCreditRefundable || 0) === 1000, 'Form 8863 40% Refundable AOTC = $1,000');
+  // QSS uses the single MAGI limit (Form 8863 instructions: "$90,000 if you're filing single, head of household, or
+  // qualifying surviving spouse"). AGI here is $100,800, so the AOTC is fully phased out.
+  assert.strictEqual(res14A.creditsCalc.educationCreditRefundable, 0, 'QSS AOTC phased out above $90,000 MAGI');
   assert.ok(res14A.withholdingCalc.pluggedFormula.includes('$1,000 (1099 WH)'), 'Includes 1099 Box 4 withholding');
   assert.ok(res14A.withholdingCalc.pluggedFormula.includes('$1,500 (1040-ES)'), 'Includes Form 1040-ES estimated payments');
   const scRet = res14A.stateReturnsCalc.find(s => s.state === 'SC')!;

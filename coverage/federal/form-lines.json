@@ -12,11 +12,11 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
-      "gap": "Qualifying surviving spouse is mapped to married_joint by normalizeFilingStatus, so a QSS filer gets the joint-return figure here although the law gives it only to joint returns: CTC/ODC phase-out ($400,000 instead of $200,000), EITC phase-out table (joint instead of \"all other filing statuses\"), Additional Medicare Tax threshold ($250,000 instead of $200,000), Saver's Credit and education-credit phase-outs, educator-expense doubling, 2026 dependent-care second step, and Schedule 1-A tips/overtime/car-loan/senior thresholds and caps. Brackets, standard deduction, LTCG and AMT amounts are correct for QSS. HOH/QSS qualification tests are not checked.",
+      "gap": "QSS now gets the joint figure only where the law gives it to a surviving spouse; see FED.cross_cutting.qss_mapping for the two 2026 rules still open and for state returns. Whether the filer qualifies for the status chosen (HOH qualifying person and home cost, QSS spouse death year and child, considered-unmarried rules) is FED.cross_cutting.filing_status_tests.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
-        "finding": "Rev. Proc. 2025-32 EITC table separates \"Married Filing Jointly\" from \"All other filing statuses\"; the engine gives QSS the joint columns."
+        "date": "2026-11-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, Filing Status: Single, MFJ, MFS, HOH (Tests 1 and 2, considered unmarried), QSS (spouse died in 2023 or 2024, child or stepchild who lived in the home all year, more than half the cost of the home)."
       }
     },
     {
@@ -471,7 +471,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const ssBase1 = effectiveStatus === 'married_joint' ? 32000 : (effectiveStatus === 'married_separate' ? 0 : 25000);",
+      "engineAnchor": "const ssBase1 = jointOnlyStatus === 'married_joint' ? 32000 : (jointOnlyStatus === 'married_separate' ? 0 : 25000);",
       "gap": "Benefits worksheet bases ($25,000/$32,000, $34,000/$44,000, $0 MFS) and 50%/85% tiers are right, but provisional income subtracts all adjustments including student loan interest (worksheet line 6 uses Schedule 1 lines 11-20, 23 and 25 only), omits the foreign earned income exclusion add-back, alimony received and Form 4137 tips, and an MFS filer who lived apart all year still gets the $0 base.",
       "verified": {
         "date": "2026-11-22",
@@ -739,7 +739,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "const additionalDeductionsTotal = Math.round((scheduleOneATotal + nonItemizerCharityDeduction) * 100) / 100;",
-      "gap": "Schedule 1-A is computed (see sch1a entries) but tips/overtime phase-out is not rounded to whole $1,000 steps, QSS gets joint thresholds, and qualification tests are not checked. For 2026 the engine also puts the non-itemizer charitable deduction here.",
+      "gap": "Schedule 1-A is computed (see sch1a entries) but tips/overtime phase-out is not rounded to whole $1,000 steps, and qualification tests are not checked. For 2026 the engine also puts the non-itemizer charitable deduction here.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -842,7 +842,7 @@
       "engineAnchor": "const ctcAfterPhaseout = Math.min(maxPotentialCtc, netCtcOdcAfterPhaseout);",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.mfj_140k_one_child",
-      "gap": "$2,000 (2024) / $2,200 (2025-2026) per child, $500 ODC and the $50 per $1,000 phase-out over $200,000/$400,000 are right. Gaps: the CTC takes the tax before any Schedule 3 credit (Credit Limit Worksheet A subtracts those credits first), which understates the refundable ACTC when other credits exist; QSS gets the $400,000 joint threshold; no SSN requirements (OBBBA requires a valid SSN for the filer or spouse from 2025, and for each child); children are a bare count.",
+      "gap": "$2,000 (2024) / $2,200 (2025-2026) per child, $500 ODC and the $50 per $1,000 phase-out over $200,000/$400,000 are right. Gaps: the CTC takes the tax before any Schedule 3 credit (Credit Limit Worksheet A subtracts those credits first), which understates the refundable ACTC when other credits exist; no SSN requirements (OBBBA requires a valid SSN for the filer or spouse from 2025, and for each child); children are a bare count.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
@@ -1028,7 +1028,7 @@
       "tier": "core",
       "engineAnchor": "const baseIncome = Math.max(earnedIncomeTotal, agi);",
       "testAnchor": "2025 EITC max for 3+ children is $8,046",
-      "gap": "Maximum credits, completed phase-out amounts and investment income limits match all three years. Gaps: qualifying children = the under-17 CTC count; no age 25-64 test or U.S.-home test with no child; MFS always $0 (separated-spouse rule ignored); Form 2555 filers are not blocked; earned income uses Schedule C profit instead of net SE earnings after the SE-tax deduction; computed by formula instead of the EIC Table ($50 bands); QSS uses the joint phase-out columns; no SSN tests.",
+      "gap": "Maximum credits, completed phase-out amounts and investment income limits match all three years. Gaps: qualifying children = the under-17 CTC count; no age 25-64 test or U.S.-home test with no child; MFS always $0 (separated-spouse rule ignored); Form 2555 filers are not blocked; earned income uses Schedule C profit instead of net SE earnings after the SE-tax deduction; computed by formula instead of the EIC Table ($50 bands); no SSN tests.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
@@ -1094,7 +1094,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "const educationCreditRefundable = Math.round(rawAotc * 0.40 * 100) / 100;",
-      "gap": "40% refundable share, $2,500 maximum and the $80,000-$90,000 ($160,000-$180,000 MFJ) phase-out are right, but expenses are one total capped at $4,000, so only one student can be claimed; no under-24 refundability restriction, no four-year or half-time tests; QSS gets the joint phase-out.",
+      "gap": "40% refundable share, $2,500 maximum and the $80,000-$90,000 ($160,000-$180,000 MFJ) phase-out are right, but expenses are one total capped at $4,000, so only one student can be claimed; no under-24 refundability restriction, no four-year or half-time tests.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1879,9 +1879,9 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const maxEducator = (effectiveStatus === 'married_joint' ? 2 : 1) * rules.educatorExpenseMax;",
+      "engineAnchor": "const maxEducator = (isJointReturn ? 2 : 1) * rules.educatorExpenseMax;",
       "testAnchor": "2026 educator cap is $350",
-      "gap": "$300 (2024, 2025) / $350 (2026) per educator is right, but every MFJ return gets twice the cap even when only one spouse is an eligible educator, and QSS also gets the doubled cap.",
+      "gap": "$300 (2024, 2025) / $350 (2026) per educator is right, but every MFJ return gets twice the cap even when only one spouse is an eligible educator.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
@@ -2587,14 +2587,15 @@
       "form": "sch1a",
       "line": "9",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "tipsOvertimePhaseoutStart: { single: 150000, joint: 300000 },",
-      "gap": "Qualifying surviving spouse is mapped to married_joint by normalizeFilingStatus, so a QSS filer gets the joint-return figure here although the law gives it only to joint returns ($300,000 instead of $150,000). MFS is correctly excluded from the tips deduction.",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.qss_schedule_1a_thresholds",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A line 9: \"$150,000 ($300,000 if married filing jointly)\"."
+        "finding": "2025 Schedule 1-A line 9: the joint amount applies only \"if married filing jointly\"; every other status, QSS included, uses the single amount. The engine now does the same."
       }
     },
     {
@@ -2657,7 +2658,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "tipsDeduction = Math.round(Math.max(0, tipsRaw - tipsOtReduction) * 100) / 100;",
-      "gap": "Phase-out not rounded to whole $1,000 steps (line 11), QSS uses the joint threshold (line 9), and the inputs are not checked (lines 4a-6).",
+      "gap": "Phase-out not rounded down to whole $1,000 steps (line 11), and the inputs are not checked (lines 4a-6).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -2722,14 +2723,15 @@
       "form": "sch1a",
       "line": "15",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "const overtimeRaw = Math.min(pickThreshold(s1a.overtimeMax), Math.max(0, Number(s1aInput.qualifiedOvertime) || 0));",
-      "gap": "Qualifying surviving spouse is mapped to married_joint by normalizeFilingStatus, so a QSS filer gets the joint-return figure here although the law gives it only to joint returns (cap $25,000 instead of $12,500).",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.qss_schedule_1a_thresholds",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A line 15: \"$12,500 ($25,000 if married filing jointly)\"."
+        "finding": "2025 Schedule 1-A line 15: the joint amount applies only \"if married filing jointly\"; every other status, QSS included, uses the single amount. The engine now does the same."
       }
     },
     {
@@ -2755,14 +2757,15 @@
       "form": "sch1a",
       "line": "17",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "tipsOvertimePhaseoutStart: { single: 150000, joint: 300000 },",
-      "gap": "Qualifying surviving spouse is mapped to married_joint by normalizeFilingStatus, so a QSS filer gets the joint-return figure here although the law gives it only to joint returns ($300,000 instead of $150,000).",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.qss_schedule_1a_thresholds",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 17: \"$150,000 ($300,000 if married filing jointly)\"."
+        "finding": "2025 Schedule 1-A line 17: the joint amount applies only \"if married filing jointly\"; every other status, QSS included, uses the single amount. The engine now does the same."
       }
     },
     {
@@ -2825,7 +2828,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "overtimeDeduction = Math.round(Math.max(0, overtimeRaw - tipsOtReduction) * 100) / 100;",
-      "gap": "Phase-out rounding (line 19), QSS cap and threshold (lines 15, 17), unchecked input (lines 14a-14c).",
+      "gap": "Phase-out rounding (line 19) and unchecked input (lines 14a-14c).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -2922,14 +2925,15 @@
       "form": "sch1a",
       "line": "26",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "carLoanPhaseoutStart: { single: 100000, joint: 200000 },",
-      "gap": "Qualifying surviving spouse is mapped to married_joint by normalizeFilingStatus, so a QSS filer gets the joint-return figure here although the law gives it only to joint returns ($200,000 instead of $100,000). MFS correctly keeps this deduction.",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.qss_schedule_1a_thresholds",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A line 26: \"$100,000 ($200,000 if married filing jointly)\"."
+        "finding": "2025 Schedule 1-A line 26: the joint amount applies only \"if married filing jointly\"; every other status, QSS included, uses the single amount. The engine now does the same."
       }
     },
     {
@@ -3020,14 +3024,15 @@
       "form": "sch1a",
       "line": "32",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
       "engineAnchor": "seniorPhaseoutStart: { single: 75000, joint: 150000 },",
-      "gap": "Qualifying surviving spouse is mapped to married_joint by normalizeFilingStatus, so a QSS filer gets the joint-return figure here although the law gives it only to joint returns ($150,000 instead of $75,000).",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.qss_schedule_1a_thresholds",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A line 32: \"$75,000 ($150,000 if married filing jointly)\"."
+        "finding": "2025 Schedule 1-A line 32: the joint amount applies only \"if married filing jointly\"; every other status, QSS included, uses the single amount. The engine now does the same."
       }
     },
     {
@@ -3105,7 +3110,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "const seniors = Math.max(0, Math.min(maxSeniors, parseInt(String(s1aInput.seniorCount), 10) || 0));",
-      "gap": "QSS filers can enter 2 seniors because QSS is treated as a joint return; the spouse line applies only to MFJ.",
+      "gap": "The spouse line now applies only to married filing jointly. The spouse's valid SSN and birth date are not checked: the user types a senior count.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -3122,7 +3127,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "seniorDeduction = Math.round(seniors * Math.max(0, s1a.seniorAmount - seniorReduction) * 100) / 100;",
-      "gap": "Formula matches, but QSS gets the joint threshold (line 32) and a second senior (line 36b). MFS is correctly excluded.",
+      "gap": "Formula matches. The senior count is typed: no birth-date or valid-SSN check per person (lines 36a, 36b).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -3139,7 +3144,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "const scheduleOneATotal = Math.round((tipsDeduction + overtimeDeduction + carLoanInterestDeduction + seniorDeduction) * 100) / 100;",
-      "gap": "Sum is right, but it inherits the tips/overtime rounding and QSS errors above.",
+      "gap": "Sum is right, but it inherits the tips/overtime rounding and the unchecked senior count above.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -3436,7 +3441,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "const additionalMedicareTax = Math.round(excessMedWages * rules.additionalMedicareRate * 100) / 100;",
-      "gap": "0.9% over $200,000 / $250,000 / $125,000 on Medicare wages plus SE earnings. Gaps: QSS gets the $250,000 joint threshold instead of $200,000; Form 4137 tips and 8919 wages are not included; the tax withheld by employers is not credited on Form 1040 line 25c.",
+      "gap": "0.9% over $200,000 / $250,000 / $125,000 on Medicare wages plus SE earnings. Gaps: Form 4137 tips and 8919 wages are not included; the tax withheld by employers is not credited on Form 1040 line 25c.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
@@ -3922,7 +3927,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "const educationCreditNonRefundableRaw = aotcNonRefundable + llcNonRefundable;",
-      "gap": "AOTC (100% of first $2,000, 25% of next $2,000) and LLC (20% of $10,000) with the $80,000-$90,000 / $160,000-$180,000 phase-out are right. Gaps: only one AOTC student (one expense total), no eligibility tests (half-time, four years, felony drug), no 1098-T or scholarship netting, QSS gets the joint phase-out.",
+      "gap": "AOTC (100% of first $2,000, 25% of next $2,000) and LLC (20% of $10,000) with the $80,000-$90,000 / $160,000-$180,000 phase-out are right. Gaps: only one AOTC student (one expense total), no eligibility tests (half-time, four years, felony drug), no 1098-T or scholarship netting.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
@@ -3939,7 +3944,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "const saversCreditRaw = Math.round(saversEligibleContrib * saversRate * 100) / 100;",
-      "gap": "Rates and AGI tiers are applied, but contributions are taken only from the traditional IRA deduction field (Roth IRA and W-2 box 12 elective deferrals are ignored); no reduction for distributions; no age 18, student or dependent tests; the MFJ $4,000 is pooled instead of $2,000 per spouse; QSS uses joint AGI tiers. The AGI tiers come from IRS notices that were not checked here.",
+      "gap": "Rates and AGI tiers are applied, but contributions are taken only from the traditional IRA deduction field (Roth IRA and W-2 box 12 elective deferrals are ignored); no reduction for distributions; no age 18, student or dependent tests; the MFJ $4,000 is pooled instead of $2,000 per spouse. The AGI tiers come from IRS notices that were not checked here.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",

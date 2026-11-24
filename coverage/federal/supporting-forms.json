@@ -372,7 +372,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
       "status": "partial",
       "engineAnchor": "childCreditPhaseoutAmount = chunks * 50;",
-      "gap": "Uses AGI, not MAGI (Form 2555, 4563 and Puerto Rico exclusions not added back). Qualifying surviving spouse is mapped to MFJ and gets the $400,000 threshold instead of $200,000.",
+      "gap": "Uses AGI, not MAGI (Form 2555, 4563 and Puerto Rico exclusions not added back).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/instructions/i1040s8",
@@ -436,7 +436,7 @@
       "status": "partial",
       "engineAnchor": "const phaseOutStart = agiLimit - (p.maxCredit / p.phaseOutRate);",
       "testAnchor": "2025 EITC max for 3+ children is $8,046",
-      "gap": "Parameters (max credit, rates, completed-phase-out amounts, investment limit) match Rev. Procs. 2023-34, 2024-40 and 2025-32, and the smaller-of-earned-income-or-AGI rule is right. But the credit is computed by formula, not looked up in the EIC Table at the $50-row midpoint, so results differ by a few dollars from the IRS amount. Qualifying surviving spouse is mapped to MFJ and gets the higher MFJ phase-out instead of the Single/HOH/QSS column.",
+      "gap": "Parameters (max credit, rates, completed-phase-out amounts, investment limit) match Rev. Procs. 2023-34, 2024-40 and 2025-32, and the smaller-of-earned-income-or-AGI rule is right. But the credit is computed by formula, not looked up in the EIC Table at the $50-row midpoint, so results differ by a few dollars from the IRS amount.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/instructions/i1040gi",
@@ -546,7 +546,7 @@
         "2025": "implemented",
         "2026": "partial"
       },
-      "engineAnchor": "const secondStart = isJointReturn ? 150000 : 75000;",
+      "engineAnchor": "const secondStart = careJoint ? 150000 : 75000;",
       "testAnchor": "2026 care credit = 35% × $3,000",
       "gap": "2024/2025 table matches. 2026: qualifying surviving spouse is treated as a joint return and gets the $150,000/$4,000 second step instead of $75,000/$2,000.",
       "verified": {
@@ -580,7 +580,8 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8863",
       "status": "partial",
       "engineAnchor": "(Math.min(2000, aotcTuition) + Math.max(0, Math.min(4000, aotcTuition) - 2000) * 0.25) * eduPhaseFactor",
-      "testAnchor": "Form 8863 40% Refundable AOTC = $1,000",
+      "testAnchor": "FED.2025.single_aotc_one_student",
+      "testFile": "coverage/cases/federal.json",
       "gap": "AOTC is computed on one combined expense amount, so the $2,500 maximum is per return instead of per eligible student (two students with $8,000 get $2,500, not $5,000). No 4-year limit, half-time enrollment, first-four-years or drug-conviction tests; the under-24 refundability restriction is not applied; dependents claimed by someone else are not blocked. Expenses are not reduced by scholarships (1098-T box 5).",
       "verified": {
         "date": "2026-11-22",
@@ -596,8 +597,8 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8863",
       "status": "partial",
-      "engineAnchor": "const eduPhaseStart = effectiveStatus === 'married_joint' ? 160000 : 80000;",
-      "gap": "Range and MFS denial are right. Uses AGI, not MAGI (Form 2555/4563/Puerto Rico add-back). Qualifying surviving spouse is mapped to MFJ and gets the $160,000-$180,000 range; the instructions say QSS uses the single limits.",
+      "engineAnchor": "const eduPhaseStart = jointOnlyStatus === 'married_joint' ? 160000 : 80000;",
+      "gap": "Range and MFS denial are right. Uses AGI, not MAGI (Form 2555/4563/Puerto Rico add-back).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/instructions/i8863",
@@ -641,7 +642,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8880",
       "status": "partial",
       "engineAnchor": "if (agi <= t50) saversRate = 0.50;",
-      "gap": "AGI thresholds match for 2024, 2025 and 2026 for single, MFJ, HOH and MFS. Qualifying surviving spouse is mapped to MFJ (thresholds up to $79,000 in 2025 and $4,000 contribution cap) instead of the single/MFS/QSS column ($39,500). AGI should include Form 2555/4563/Puerto Rico exclusions.",
+      "gap": "AGI thresholds match for 2024, 2025 and 2026 for single, MFJ, HOH and MFS, and QSS now uses the single column. AGI should include Form 2555/4563/Puerto Rico exclusions.",
       "verified": null
     },
     {
@@ -654,7 +655,7 @@
       "status": "partial",
       "engineAnchor": "const combinedMedAndSeWages = totalMedWages + seTaxableEarnings;",
       "testAnchor": "Additional Medicare Tax (0.9% over $200k) = $90",
-      "gap": "Combined Parts I-II arithmetic is equivalent to the form. Qualifying surviving spouse is mapped to MFJ and gets $250,000 instead of $200,000. Form 4137 unreported tips and Form 8919 wages are not added to Part I. RRTA compensation (Part III) not modeled.",
+      "gap": "Combined Parts I-II arithmetic is equivalent to the form. Form 4137 unreported tips and Form 8919 wages are not added to Part I. RRTA compensation (Part III) not modeled.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/instructions/i8959",
@@ -1776,12 +1777,14 @@
       "tier": "core",
       "authority": "https://www.irs.gov/instructions/i1040gi",
       "status": "partial",
-      "engineAnchor": "if (status === 'qualifying_surviving_spouse') return 'married_joint';",
-      "gap": "QSS is mapped to MFJ for every rule. That is right for brackets, standard deduction, LTCG, AMT, NIIT and SALT, but wrong for EIC (Single/HOH/QSS column), CTC phase-out ($200,000), Additional Medicare Tax ($200,000), Forms 8863 and 8880 (single limits, $2,000 per person), the social security worksheet base ($25,000/$34,000), Schedule 1-A phase-outs and senior count, educator expense cap and the 2026 dependent care second step. QSS eligibility (spouse died in either of the 2 prior years, dependent child, no remarriage) is not tested.",
+      "engineAnchor": "const jointOnlyStatus: CoreFilingStatus = filingStatus === 'qualifying_surviving_spouse' ? 'single' : effectiveStatus;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.qss_230k_one_child_ctc_phaseout",
+      "gap": "Federal rules now give QSS the joint figure only where the law gives it to a surviving spouse (rate schedules, standard deduction, capital-gain breakpoints, AMT, NIIT, SALT) and the single figure where the form says \"married filing jointly\" (CTC/ODC phase-out, EIC column, Additional Medicare Tax, Forms 8863 and 8880, Social Security worksheet base, educator cap, Schedule 1-A thresholds, caps and senior count). Remaining: the 2026 Form 2441 second step ($150,000/$4,000) and the 2026 non-itemizer charitable deduction ($2,000) still give QSS the joint figures, because the 2026 instructions are not published (the statute text says \"joint return\", read only on a non-official site); state returns still map QSS to MFJ (WP-S0). QSS eligibility is checked under FED.cross_cutting.filing_status_tests.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040gi",
-        "finding": "2025 Form 1040 instructions line 27a: MFS may claim with a qualifying child if spouses lived apart the last 6 months; Form 2555 filers cannot claim; investment income limit $11,950; childless filers must be 25-64; qualifying child under 19 or under 24 and a student; QSS uses the Single/HOH/QSS column; EIC Table rows are $50 wide."
+        "date": "2026-11-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions: Social Security Benefits Worksheet lines 8 and 10 give QSS $25,000 and $9,000; Schedule 1 line 11 doubles the educator cap only for joint filers who are both educators; EIC Table column \"Single, head of household, or qualifying surviving spouse\"; Tax Computation Worksheet Section B and the standard deduction chart give QSS the joint figures. Also read: 2025 Schedule 8812 instructions and 2026 Schedule 8812 line 9 ($400,000 MFJ, $200,000 all other statuses); 2025 Form 8959 instructions (QSS $200,000); 2025 Form 8863 instructions ($90,000 if single, HOH or QSS); 2026 Form 8880 (joint and HOH limits named, all others single); 2025 Schedule 1-A (joint amounts only \"if married filing jointly\")."
       }
     },
     {
@@ -1870,7 +1873,7 @@
       "authority": "https://www.irs.gov/instructions/i1040gi",
       "status": "partial",
       "engineAnchor": "0.5 * ssaGrossTotal -",
-      "gap": "Tier arithmetic (lines 9-18) is right. Provisional income subtracts all adjustments, but the worksheet subtracts only Schedule 1 lines 11-20, 23 and 25, so student loan interest and line 24 items (e.g. jury duty) wrongly lower taxable benefits. Alimony received and Form 4137 tips are left out of income. QSS gets $32,000/$44,000 instead of $25,000/$34,000. MFS who lived apart all year should use $25,000/$34,000; the engine always uses $0. Form 2555/8815/adoption-benefit filers need the Pub. 915 worksheet. Lump-sum election not offered.",
+      "gap": "Tier arithmetic (lines 9-18) is right. Provisional income subtracts all adjustments, but the worksheet subtracts only Schedule 1 lines 11-20, 23 and 25, so student loan interest and line 24 items (e.g. jury duty) wrongly lower taxable benefits. Alimony received and Form 4137 tips are left out of income. MFS who lived apart all year should use $25,000/$34,000; the engine always uses $0. Form 2555/8815/adoption-benefit filers need the Pub. 915 worksheet. Lump-sum election not offered.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/instructions/i1040gi",
