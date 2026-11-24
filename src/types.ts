@@ -542,6 +542,16 @@ export interface AdditionalDeductionsCalculation extends CalculationResult {
   total: number;
 }
 
+/** One person's own amounts, for the rules applied per person (Schedule SE, excess social security, Form 2441, IRA). */
+export interface PersonIncome {
+  wages: number; // W-2 box 1
+  socialSecurityWages: number; // W-2 box 3
+  socialSecurityTaxWithheld: number; // W-2 box 4
+  medicareWages: number; // W-2 box 5
+  selfEmploymentProfit: number; // 1099-NEC / 1099-K / Schedule F after Schedule C expenses
+  earnedIncome: number; // wages plus self-employment profit (not below zero)
+}
+
 /** What the dependent tests found for one person (see src/household.ts). */
 export interface DependentDetermination {
   id: number;
@@ -617,6 +627,8 @@ export interface TaxCalculationSummary {
   effectiveRateCalc: EffectiveRateCalculation;
   dependentsCalc: DependentsResult;
   filingStatusCheck: FilingStatusCheck;
+  /** Income of each person on a joint return (everything is the taxpayer's on other returns). */
+  personIncome: Record<PersonRole, PersonIncome>;
 }
 
 export type ArrowColorCategory =

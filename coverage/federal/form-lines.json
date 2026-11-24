@@ -3329,8 +3329,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "seTaxableEarnings = netScheduleCProfit * 0.9235;",
-      "gap": "15.3% on 92.35% of net profit with the social security base reduced by W-2 wages. Gaps: the $400 test is applied to net profit instead of net earnings (92.35%); on a joint return both spouses' SE income is taxed as one person and the wage base is reduced by both spouses' W-2 wages; the base ignores W-2 box 7 tips and Form 4137/8919 wages; no losses across businesses, no optional methods, no church employee income, no SE tax on general-partner K-1 income; no 4361/4029 exemptions.",
+      "engineAnchor": "const earnings = profit * 0.9235;",
+      "gap": "15.3% on 92.35% of net profit with the social security base reduced by the person's own W-2 wages, figured per spouse on a joint return. Gaps: the $400 test is applied to net profit instead of net earnings (92.35%); the base ignores W-2 box 7 tips and Form 4137/8919 wages; no losses across businesses, no optional methods, no church employee income, no SE tax on general-partner K-1 income; no 4361/4029 exemptions.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
@@ -4295,12 +4295,14 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const excessSSTaxCredit = w2List.length > 1 && totalSSTax > maxAnnualSSTax",
-      "gap": "Computed from all W-2s together, so on a joint return the two spouses' social security tax is pooled against one wage-base cap (it must be per person); no check that a single employer over-withheld (not creditable); no RRTA.",
+      "engineAnchor": "const creditable = mine.reduce((t, w) => t + Math.min(Number(w.box4) || 0, maxAnnualSSTax), 0);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.mfj_excess_social_security_per_person",
+      "gap": "Figured per person, only with two or more W-2s, and with any one W-2's withholding above the maximum left out. Remaining: each W-2 is treated as a separate employer, so two W-2s from the same employer would wrongly qualify; RRTA tier 1 is not modeled.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 11: \"Excess social security and tier 1 RRTA tax withheld\"."
+        "date": "2026-11-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, Schedule 3 line 11: more than one employer and total wages over $176,100; credit for the amount over $10,918.20; one employer's over-withholding is not claimable; figure separately for each spouse."
       }
     },
     {

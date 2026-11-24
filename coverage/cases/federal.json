@@ -681,6 +681,119 @@
       "expect": {
         "additionalDeductionsCalc.seniorDeduction": 6000
       }
+    },
+    {
+      "id": "FED.2025.mfj_excess_social_security_per_person",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 3 line 11 (read 2026-11-24): 'If you, or your spouse if filing a joint return, had more than one employer for 2025 and total wages of more than $176,100 ... You can take a credit on this line for the amount withheld in excess of $10,918.20 ... Figure this amount separately for you and your spouse.' Joint return. Taxpayer: two W-2s, each box 3 = 100,000 and box 4 = 6,200, total 12,400: credit 12,400 - 10,918.20 = 1,481.80. Spouse: one W-2, box 3 = 60,000, box 4 = 3,720: one employer, no credit. Total 1,481.80 (pooling both spouses would wrongly give 16,120 - 10,918.20 = 5,201.80).",
+      "covers": [
+        "FED.cross_cutting.spouse_attribution",
+        "FED.input_docs.w2_boxes_1_6"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "box3": 100000,
+            "box4": 6200,
+            "box5": 100000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 100000,
+            "box3": 100000,
+            "box4": 6200,
+            "box5": 100000,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 60000,
+            "box3": 60000,
+            "box4": 3720,
+            "box5": 60000,
+            "owner": "spouse"
+          }
+        ]
+      },
+      "expect": {
+        "ficaCalc.excessSSTaxCredit": 1481.8,
+        "personIncome.taxpayer.socialSecurityTaxWithheld": 12400,
+        "personIncome.spouse.wages": 60000
+      }
+    },
+    {
+      "id": "FED.2025.mfj_one_w2_each_no_excess_social_security",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 3 line 11 (read 2026-11-24): the credit needs more than one employer for the same person and is figured separately for each spouse. Joint return, each spouse has one W-2 with box 3 = 150,000 and box 4 = 9,300. Neither spouse had more than one employer, so the credit is 0 (pooling would give 18,600 - 10,918.20).",
+      "covers": [
+        "FED.cross_cutting.spouse_attribution"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "box3": 150000,
+            "box4": 9300,
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 150000,
+            "box3": 150000,
+            "box4": 9300,
+            "owner": "spouse"
+          }
+        ]
+      },
+      "expect": {
+        "ficaCalc.excessSSTaxCredit": 0
+      }
+    },
+    {
+      "id": "FED.2026.mfj_self_employment_tax_per_spouse",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040sse.pdf",
+      "sourceNote": "2026 Schedule SE (read 2026-11-24), figured for the spouse who has the self-employment income. Joint return: the taxpayer has W-2 wages with box 3 = 184,500; the spouse has 1099-NEC income of 50,000 and no wages. Spouse's Schedule SE: line 2 = 50,000; line 4a = 50,000 x 92.35% = 46,175; line 7 = $184,500; line 8a = 0 (the spouse's own W-2 boxes 3 and 7); line 9 = 184,500; line 10 = 46,175 x 12.4% = 5,725.70; line 11 = 46,175 x 2.9% = 1,339.08; line 12 = 7,064.78, which is 7,065 in whole dollars. Using the taxpayer's wages on the spouse's schedule would wrongly give line 9 = 0 and only 1,339.",
+      "covers": [
+        "FED.cross_cutting.spouse_attribution",
+        "FED.schSE.tax_computation"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 184500,
+            "box3": 184500,
+            "owner": "taxpayer"
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 0,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 50000,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.selfEmploymentTax": 7065,
+        "personIncome.spouse.selfEmploymentProfit": 50000
+      }
     }
   ]
 }

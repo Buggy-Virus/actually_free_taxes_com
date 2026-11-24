@@ -298,7 +298,7 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
       "status": "partial",
-      "engineAnchor": "if (netScheduleCProfit >= 400) {",
+      "engineAnchor": "if (profit >= 400) {",
       "gap": "Engine tests net profit ≥ $400 before multiplying by 92.35%; the form tests line 4c (after) ≥ $400. Profit from $400 to $433 is taxed when it should not be.",
       "verified": {
         "date": "2026-11-22",
@@ -314,9 +314,10 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
       "status": "partial",
-      "engineAnchor": "const remainingSSCap = Math.max(0, rules.ssWageLimit - totalSSWages);",
-      "testAnchor": "Schedule SE tax on $8,000 NEC is $1,130.36",
-      "gap": "Rates and wage bases ($168,600/$176,100/$184,500) are right, but line 8 is only W-2 box 3: SS tips (box 7), Form 4137 tips and Form 8919 wages are not added. On a joint return the engine combines both spouses' W-2 wages and all SE income into one computation; each spouse must file a separate Schedule SE against their own wages, so MFJ results are wrong whenever spouses differ.",
+      "engineAnchor": "const remainingSSCap = Math.max(0, rules.ssWageLimit - ssWagesBy[who]);",
+      "testAnchor": "FED.2026.mfj_self_employment_tax_per_spouse",
+      "testFile": "coverage/cases/federal.json",
+      "gap": "Rates and wage bases ($168,600/$176,100/$184,500) are right, and on a joint return each spouse's Schedule SE now uses that spouse's own SE income and W-2 wages. Line 8 is only W-2 box 3: SS tips (box 7), Form 4137 tips and Form 8919 wages are not added.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/instructions/i1040sse",
@@ -1421,7 +1422,7 @@
       "status": "partial",
       "engineAnchor": "const totalW2Wages = box1Values.reduce((sum, val) => sum + val, 0);",
       "testAnchor": "Excess SS tax credit = 13,020 - 10,453.20 = 2,566.80",
-      "gap": "Box 1 to wages and box 2 to withholding are right. Box 3 caps SE social security; box 5 feeds Form 8959. Box 6 Additional Medicare withholding is never credited (see FED.f8959.withholding_credit). No spouse owner per W-2, so the excess SS credit is computed on combined spouses' box 4 and requires only \"more than one W-2\", not more than one employer for the same person.",
+      "gap": "Box 1 to wages and box 2 to withholding are right. Box 3 caps SE social security per person; box 5 feeds Form 8959. Box 6 Additional Medicare withholding is never credited (see FED.f8959.withholding_credit). Each W-2 now has an owner on a joint return, and the excess SS credit is per person; the app does not collect the owner yet.",
       "verified": null
     },
     {
@@ -1956,10 +1957,15 @@
       "tier": "core",
       "authority": "https://www.irs.gov/instructions/i1040gi",
       "status": "partial",
-      "engineAnchor": "const excessSSTaxCredit = w2List.length > 1 && totalSSTax > maxAnnualSSTax",
-      "testAnchor": "Excess SS tax credit = 13,020 - 10,453.20 = 2,566.80",
-      "gap": "W-2s and income sources have no taxpayer/spouse owner. Excess social security credit compares combined spouses' box 4 to one person's maximum (a couple each under the cap can get a credit); Schedule SE, Form 8880, IRA limits, Form 2555 and Form 2441 earned income are all per-person rules computed on pooled amounts.",
-      "verified": null
+      "engineAnchor": "const ownerOf = (x: { owner?: PersonRole }): PersonRole => (isJointReturn && x.owner === 'spouse' ? 'spouse' : 'taxpayer');",
+      "testAnchor": "FED.2025.mfj_excess_social_security_per_person",
+      "testFile": "coverage/cases/federal.json",
+      "gap": "W-2s and income sources now have an owner (taxpayer or spouse), and each person's wages, social security wages and tax, Medicare wages, self-employment profit and earned income are kept apart (personIncome). Schedule SE and the excess social security credit are figured per person. Remaining consumers still use pooled amounts: Form 8880 and IRA limits (WP-F5), Form 2555, and the Form 2441 earned-income limit (WP-F6). Schedule C expenses are one pool applied to 1099 income in order, not per business or per spouse. The app does not collect the owner yet (a missing owner means the taxpayer, as before).",
+      "verified": {
+        "date": "2026-11-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, Schedule 3 line 11: excess social security withheld is figured 'separately for you and your spouse', needs more than one employer, and an amount one employer withheld above $10,918.20 is not claimable on the return. 2026 Schedule SE lines 7-10: the wage base is reduced by the filer's own W-2 boxes 3 and 7."
+      }
     },
     {
       "id": "FED.cross_cutting.penalties_interest",

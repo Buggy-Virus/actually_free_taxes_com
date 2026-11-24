@@ -1391,6 +1391,9 @@ export function calculateTaxes(state) {
     let retirement1099RTotal = 0;
     let earlyDist1099RTotal = 0;
     let extra1099WithheldTotal = 0;
+    // Whose document each item is. Only a joint return has two people; on any other return everything is the taxpayer's.
+    const ownerOf = (x) => (isJointReturn && x.owner === 'spouse' ? 'spouse' : 'taxpayer');
+    const seProfitBy = { taxpayer: 0, spouse: 0 };
     let remainingSchedCExpenses = scheduleCExpenses;
     extraSources.forEach(s => {
         let amt = Number(s.amount) || 0;
@@ -1400,6 +1403,7 @@ export function calculateTaxes(state) {
             remainingSchedCExpenses -= expUsed;
             amt = Math.max(0, amt - expUsed);
             netScheduleCProfit += amt;
+            seProfitBy[ownerOf(s)] += amt;
             nonSsaExtraSourcesTotal += amt;
         }
         else if (s.type === '1099-INT') {
@@ -1437,17 +1441,27 @@ export function calculateTaxes(state) {
             nonSsaExtraSourcesTotal += amt;
         }
     });
-    // Schedule SE Self-Employment Tax (15.3% on 92.35% of Net Schedule C Profit when >= $400)
+    // Per person on a joint return (Schedule SE is figured separately for each spouse with self-employment income,
+    // and the social security wage base applies to each person's own wages).
+    const personWages = (who, pick) => w2List.filter(w => ownerOf(w) === who).reduce((sum, w) => sum + (Number(pick(w)) || 0), 0);
+    const ssWagesBy = { taxpayer: personWages('taxpayer', w => w.box3), spouse: personWages('spouse', w => w.box3) };
+    // Schedule SE Self-Employment Tax (15.3% on 92.35% of Net Schedule C Profit when >= $400), per person
     let selfEmploymentTax = 0;
     let halfSelfEmploymentTaxDeduction = 0;
     let seTaxableEarnings = 0;
     let seSSPortion = 0;
     let seMedPortion = 0;
-    if (netScheduleCProfit >= 400) {
-        seTaxableEarnings = netScheduleCProfit * 0.9235;
-        const remainingSSCap = Math.max(0, rules.ssWageLimit - totalSSWages);
-        seSSPortion = Math.round(Math.min(seTaxableEarnings, remainingSSCap) * 0.124 * 100) / 100;
-        seMedPortion = Math.round(seTaxableEarnings * 0.029 * 100) / 100;
+    ['taxpayer', 'spouse'].forEach(who => {
+        const profit = seProfitBy[who];
+        if (profit >= 400) {
+            const earnings = profit * 0.9235;
+            const remainingSSCap = Math.max(0, rules.ssWageLimit - ssWagesBy[who]);
+            seTaxableEarnings += earnings;
+            seSSPortion += Math.round(Math.min(earnings, remainingSSCap) * 0.124 * 100) / 100;
+            seMedPortion += Math.round(earnings * 0.029 * 100) / 100;
+        }
+    });
+    if (seTaxableEarnings > 0) {
         selfEmploymentTax = Math.round((seSSPortion + seMedPortion) * 100) / 100;
         halfSelfEmploymentTaxDeduction = Math.round(selfEmploymentTax * 0.50 * 100) / 100;
     }
@@ -2062,9 +2076,16 @@ export function calculateTaxes(state) {
     // 8b. FICA & Other Taxes (Schedule SE, Form 8959 Additional Medicare, Form 8960 NIIT, Form 6251 AMT, Form 5329 Early Withdrawal Penalty)
     // Excess Social Security Tax Credit (Schedule 3, Line 11): applies when 2+ employers withhold SS tax above the annual cap
     const maxAnnualSSTax = Math.round(rules.ssWageLimit * rules.ssRate * 100) / 100;
-    const excessSSTaxCredit = w2List.length > 1 && totalSSTax > maxAnnualSSTax
-        ? Math.round((totalSSTax - maxAnnualSSTax) * 100) / 100
-        : 0;
+    // Schedule 3 line 11: per person ("Figure this amount separately for you and your spouse"), only with more than one
+    // employer, and an amount one employer withheld above the maximum is not claimable on the return (2025 Form 1040
+    // instructions). Each W-2 is treated as a separate employer.
+    const excessSSTaxCredit = Math.round(['taxpayer', 'spouse'].reduce((sum, who) => {
+        const mine = w2List.filter(w => ownerOf(w) === who);
+        if (mine.length < 2)
+            return sum;
+        const creditable = mine.reduce((t, w) => t + Math.min(Number(w.box4) || 0, maxAnnualSSTax), 0);
+        return sum + Math.max(0, creditable - maxAnnualSSTax);
+    }, 0) * 100) / 100;
     // Form 8959: 0.9% Additional Medicare Tax on combined Medicare wages (Box 5) + SE earnings above threshold ($200k Single / $250k MFJ)
     const addMedThreshold = rules.additionalMedicareThreshold[jointOnlyStatus] || 200000;
     const combinedMedAndSeWages = totalMedWages + seTaxableEarnings;
@@ -2263,7 +2284,19 @@ export function calculateTaxes(state) {
         unifiedSummaryCalc,
         effectiveRateCalc,
         dependentsCalc,
-        filingStatusCheck
+        filingStatusCheck,
+        personIncome: ['taxpayer', 'spouse'].reduce((acc, who) => {
+            const wages = personWages(who, w => w.box1);
+            acc[who] = {
+                wages,
+                socialSecurityWages: ssWagesBy[who],
+                socialSecurityTaxWithheld: personWages(who, w => w.box4),
+                medicareWages: personWages(who, w => w.box5),
+                selfEmploymentProfit: seProfitBy[who],
+                earnedIncome: wages + Math.max(0, seProfitBy[who])
+            };
+            return acc;
+        }, {})
     };
 }
 /**
