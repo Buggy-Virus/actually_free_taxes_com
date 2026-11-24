@@ -1692,11 +1692,6 @@ class TaxApp {
         }
       });
     });
-
-    const btnSubmitEfile = document.getElementById('btn-submit-mock-efile');
-    if (btnSubmitEfile) {
-      btnSubmitEfile.addEventListener('click', () => this.submitMockEfile());
-    }
   }
 
   /* --------------------------------------------------------------------------
@@ -1923,60 +1918,6 @@ class TaxApp {
     w.document.open();
     w.document.write(html);
     w.document.close();
-  }
-
-  public submitMockEfile(): void {
-    const emailInp = document.getElementById('efile-input-email') as HTMLInputElement | null;
-    const phoneInp = document.getElementById('efile-input-phone') as HTMLInputElement | null;
-    const tcpaChk = document.getElementById('efile-tcpa-consent') as HTMLInputElement | null;
-    const simBox = document.getElementById('efile-simulation-status');
-    const simTitle = document.getElementById('efile-sim-title');
-    const simDesc = document.getElementById('efile-sim-desc');
-    const submitBtn = document.getElementById('btn-submit-mock-efile') as HTMLButtonElement | null;
-
-    if (!emailInp || !emailInp.value.trim() || !emailInp.value.includes('@')) {
-      alert("Please provide a valid contact email for IRS transmission notifications.");
-      emailInp?.focus();
-      return;
-    }
-    if (!phoneInp || !phoneInp.value.trim() || phoneInp.value.trim().length < 7) {
-      alert("Please provide a valid mobile cell number for SMS filing alerts.");
-      phoneInp?.focus();
-      return;
-    }
-    if (!tcpaChk || !tcpaChk.checked) {
-      alert("Please check the consent box to receive automated SMS updates regarding your filing status.");
-      tcpaChk?.focus();
-      return;
-    }
-
-    if (submitBtn) submitBtn.disabled = true;
-    if (simBox) simBox.classList.add('active');
-
-    if (simTitle && simDesc) {
-      simTitle.textContent = "⏳ 1/3: Validating IRS MeF XML Schema...";
-      simDesc.textContent = "Checking W-2 wage totals and withholding cross-references...";
-    }
-
-    setTimeout(() => {
-      if (simTitle && simDesc) {
-        simTitle.textContent = "🔒 2/3: Transmitting to IRS EFIN Gateway...";
-        simDesc.textContent = `Encrypting packet via TLS 1.3 and relaying to IRS Submission Center (Contact: ${emailInp.value})...`;
-      }
-    }, 1200);
-
-    setTimeout(() => {
-      const trackingId = 'AFT-' + this.state.year + '-' + Math.floor(100000 + Math.random() * 900000);
-      if (simTitle && simDesc) {
-        simTitle.textContent = "✅ 3/3: Submission Successful! IRS Tracking ID: #" + trackingId;
-        simDesc.innerHTML = `Your return has been received by the IRS Modernized e-File system (Status: <strong>PENDING_IRS_ACCEPTANCE</strong>). Confirmation and SMS updates dispatched to <strong>${emailInp.value}</strong> and <strong>${phoneInp.value}</strong>!`;
-      }
-      if (submitBtn) {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "✓ e-Filing Transmitted (ID: #" + trackingId + ")";
-        submitBtn.style.background = "#059669";
-      }
-    }, 2800);
   }
 
   public openGuidanceModal(fieldKey: string): void {

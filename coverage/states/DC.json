@@ -362,7 +362,7 @@
       "form": "Form D-40",
       "authority": "https://mytax.dc.gov",
       "status": "not_modeled",
-      "gap": "The app prints a summary worksheet, not a filled D-40, D-40B or D-30, and has no real e-file.",
+      "gap": "The app prints a summary worksheet, not a filled D-40, D-40B or D-30, and has no e-file.",
       "verified": null,
       "notes": "MyTax.DC.gov offers free direct e-filing of the D-40 and, from tax year 2025, the D-40B nonresident refund request; commercial e-file and paper also accepted."
     }

@@ -2408,7 +2408,7 @@ body.filter-hide-niche .priority-skip {
   text-align: right;
 }
 
-/* e-File Checkout Box */
+/* Electronic filing notice (the app does not e-file) */
 .efile-box {
   background: #f8fafc;
   border: 1px solid #cbd5e1;
@@ -2417,60 +2417,6 @@ body.filter-hide-niche .priority-skip {
   display: flex;
   flex-direction: column;
   gap: 1rem;
-}
-
-.efile-price-tag {
-  display: flex;
-  align-items: baseline;
-  gap: 0.4rem;
-}
-
-.efile-price {
-  font-size: 1.75rem;
-  font-weight: 850;
-  color: #0f172a;
-}
-
-.efile-price-sub {
-  font-size: 0.82rem;
-  color: #64748b;
-}
-
-.efile-input-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1rem;
-}
-
-.efile-input-group label {
-  display: block;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #334155;
-  margin-bottom: 0.35rem;
-}
-
-.efile-input-group input {
-  width: 100%;
-  padding: 0.6rem 0.75rem;
-  border: 1px solid #cbd5e1;
-  border-radius: 8px;
-  font-size: 0.88rem;
-}
-
-.efile-simulation-status {
-  background: #ecfdf5;
-  border: 1px solid #a7f3d0;
-  border-radius: 10px;
-  padding: 1rem;
-  color: #065f46;
-  font-size: 0.85rem;
-  display: none;
-}
-
-.efile-simulation-status.active {
-  display: block;
-  animation: fadeIn 0.25s ease;
 }
 
 /* Collapsible Cards & Sections */

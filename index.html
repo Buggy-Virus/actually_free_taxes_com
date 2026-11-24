@@ -573,7 +573,7 @@
           📑 3. Free File Fillable Forms (100% Free)
         </button>
         <button type="button" class="filing-tab-btn" data-filing-tab="tab-efile">
-          ⚡ 4. 1-Click e-File ($15 Convenience)
+          ℹ️ 4. Electronic Filing (Not Offered)
         </button>
       </div>
 
@@ -801,63 +801,23 @@
           </div>
         </div>
 
-        <!-- Tab 4: 1-Click e-File Convenience -->
+        <!-- Tab 4: Electronic filing is not offered -->
         <div class="filing-tab-panel" id="tab-efile">
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-            <h3 style="margin: 0; font-size: 1.15rem; color: #0f172a;">Option 4: 1-Click Electronic Filing</h3>
-            <span style="font-size: 0.72rem; font-weight: 700; background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; padding: 0.2rem 0.55rem; border-radius: 6px;">
-              Optional Convenience Gateway
-            </span>
+            <h3 style="margin: 0; font-size: 1.15rem; color: #0f172a;">This App Does Not File Electronically</h3>
           </div>
-          <p style="font-size: 0.88rem; color: #475569; margin-bottom: 1rem;">
-            If you want instant transmission to the IRS without retyping anything into government portals, our authorized API partner transmits your return directly to the IRS Modernized e-File (MeF) gateway.
-          </p>
 
-          <div class="efile-box">
-            <div class="efile-price-tag">
-              <span class="efile-price">$15.00</span>
-              <span class="efile-price-sub">flat pass-through transmission fee (covers federal &amp; resident state)</span>
-            </div>
-
-            <div style="font-size: 0.82rem; color: #475569;">
-              🔒 <strong>Security &amp; Zero-PII Vault:</strong> Your W-2 and income inputs are tokenized directly through the certified API provider. ActuallyFreeTaxes never stores your SSN on our servers.
-            </div>
-
-            <div class="efile-input-grid">
-              <div class="efile-input-group">
-                <label for="efile-input-email">Contact Email (for IRS confirmation):</label>
-                <input type="email" id="efile-input-email" placeholder="name@example.com">
-              </div>
-              <div class="efile-input-group">
-                <label for="efile-input-phone">Cell Phone (for SMS status alerts):</label>
-                <input type="tel" id="efile-input-phone" placeholder="(555) 000-0000">
-              </div>
-            </div>
-
-            <!-- TCPA Compliance Checkbox -->
-            <label style="display: flex; align-items: flex-start; gap: 0.55rem; font-size: 0.78rem; color: #475569; cursor: pointer;">
-              <input type="checkbox" id="efile-tcpa-consent" style="margin-top: 0.15rem;">
-              <span>
-                I agree to receive automated SMS text alerts regarding my IRS return status (Submitted, Accepted, or Rejected). Consent is not a condition of purchase. Msg &amp; data rates may apply.
-              </span>
-            </label>
-
-            <!-- Checkout / Submit Button -->
-            <div>
-              <button type="button" class="btn btn-primary" id="btn-submit-mock-efile" style="width: 100%; padding: 0.85rem; font-size: 1rem;">
-                ⚡ Submit Electronic Filing ($15.00)
-              </button>
-            </div>
-
-            <!-- Live Status Simulation Panel -->
-            <div class="efile-simulation-status" id="efile-simulation-status">
-              <div style="font-weight: 800; font-size: 0.92rem; margin-bottom: 0.35rem;" id="efile-sim-title">
-                ⏳ Transmitting to IRS Modernized e-File (MeF)...
-              </div>
-              <div id="efile-sim-desc" style="font-size: 0.82rem; line-height: 1.45;">
-                Validating schema and encrypting tax data...
-              </div>
-            </div>
+          <div class="efile-box" id="efile-not-offered-notice">
+            <p style="font-size: 0.92rem; color: #0f172a; margin: 0;">
+              <strong>ActuallyFreeTaxes.com cannot e-file your return.</strong> Nothing you enter here is sent to the IRS or to any state or city tax agency. Your return is not filed until you file it yourself by one of the routes below.
+            </p>
+            <ul style="font-size: 0.86rem; color: #475569; margin: 0; padding-left: 1.25rem; line-height: 1.65;">
+              <li><strong>Print and mail:</strong> see Option 1. Check every figure against the official IRS form and instructions before you sign.</li>
+              <li><strong>File electronically yourself:</strong> re-enter your figures in IRS Free File Fillable Forms (Option 3), an IRS Free File partner, other e-file software, or your state's own online filing service if it has one.</li>
+            </ul>
+            <p style="font-size: 0.82rem; color: #64748b; margin: 0;">
+              The calculations on this site are not yet complete for every filer, state or locality. Treat them as an estimate to check, not as a finished return.
+            </p>
           </div>
         </div>
 
@@ -1022,7 +982,7 @@
 
         <div class="welcome-terms-box" aria-label="Terms and Advisory">
           <h4>Terms &amp; Advisory</h4>
-          <p><strong>1. Educational Tool &amp; Computations:</strong> ActuallyFreeTaxes.com is an open, interactive computational visualizer designed to demystify IRS and state tax formulas. Unless you explicitly choose to transmit a return through a certified third-party e-file provider, this application does not submit or electronically transmit your return to the IRS or any state tax agency.</p>
+          <p><strong>1. Educational Tool &amp; Computations:</strong> ActuallyFreeTaxes.com is an open, interactive computational visualizer designed to demystify IRS and state tax formulas. This application does not submit or electronically transmit your return to the IRS or any state tax agency. You must file your return yourself, on paper or through an e-file service of your choosing.</p>
           <p><strong>2. No Tax, Accounting, or Legal Advice:</strong> Content, calculations, formula visualizations, and guidance on this site are for informational and educational purposes only and do not constitute professional tax, accounting, financial, or legal advice. No CPA-client, attorney-client, or fiduciary relationship is formed. Always verify your return against official IRS/state instructions or consult a licensed CPA, Enrolled Agent, or Tax Attorney.</p>
           <p><strong>3. "AS IS" Warranty Disclaimer &amp; $0 Liability:</strong> All formulas, calculations, and software are provided "AS IS" and "AS AVAILABLE" without warranties of any kind, express or implied, including accuracy or completeness. In no event shall the authors, hosts, or contributors be liable for any penalties, interest, audit assessments, lost refunds, or damages. Aggregate liability is strictly capped at $0.00.</p>
           <p><strong>4. Client-Side Privacy &amp; Local Auto-Save:</strong> We run zero databases and zero tracking pixels. Your drafts and preferences are stored only in your browser's localStorage on your own machine, and you can permanently clear or export them anytime via the toolbar.</p>
@@ -1093,15 +1053,12 @@
         </div>
 
         <div class="about-section-block" id="about-filing-section">
-          <h4>Filing &amp; 1-Click e-File API</h4>
+          <h4>Filing</h4>
           <p style="margin: 0 0 0.5rem 0;">
             We provide step-by-step instructions and auto-filled line sheets so you can file as easily as possible for free via <strong>Print &amp; Mail</strong>, <strong>IRS Direct File</strong>, or <strong>IRS Free File Fillable Forms</strong>.
           </p>
-          <p style="margin: 0 0 0.5rem 0;">
-            We also provide access to a <strong>1-Click e-File API</strong> integrated with a certified IRS Modernized e-File (MeF) partner, allowing you to pay a flat pass-through transmission fee to file electronically. <strong>ActuallyFreeTaxes.com does not own or operate this API, the transmission fee is paid directly to the certified e-file provider, and no balance or funds are ever held by this application.</strong>
-          </p>
           <p style="margin: 0; font-size: 0.86rem; color: #475569;">
-            <strong>Provider Legal &amp; Privacy Notice:</strong> When you choose to submit electronically through the certified MeF partner, your return payload, contact details, and required IRS e-file authorization data are transmitted directly to that provider and processed under their privacy policy, security controls, and IRS Electronic Return Originator (ERO) / transmitter obligations. No SSNs or return payloads are retained on ActuallyFreeTaxes.com servers.
+            <strong>No electronic filing:</strong> ActuallyFreeTaxes.com is not an IRS authorized e-file provider and does not transmit returns to the IRS or any state. Filing is always a step you take yourself.
           </p>
         </div>
 
@@ -1255,7 +1212,7 @@
             <li><strong>Section 2 (Other Income, Adjustments &amp; Credits):</strong> Click <strong>+ Add Income Source</strong> for <code>1099-NEC</code>, <code>1099-DIV</code>, <code>1099-INT</code>, <code>1099-R</code>, <code>SSA-1099</code>, <code>Schedule K-1</code>, or <code>W-2G</code>. Optional <code>$0</code> cards start collapsed and expand automatically when populated.</li>
             <li><strong>Section 3 (Schedule A Itemized Deductions):</strong> Enter medical, property tax, mortgage interest, or charity; the engine automatically picks whichever is higher between Standard and Itemized (unless overridden).</li>
             <li><strong>Sections 4–6 (Calculations &amp; Final Summary):</strong> Review every Form 1040 line, bracket breakdown, and auto-generated resident/nonresident state returns. Hover any card to trace its Dependency Arrows.</li>
-            <li><strong>Drafts &amp; Section 7 (Filing):</strong> Use the Drafts bar to save, switch, or copy drafts, and open Section 7 to print your 1040 packet, copy values into IRS Free File Fillable Forms, or submit via 1-Click e-File.</li>
+            <li><strong>Drafts &amp; Section 7 (Filing):</strong> Use the Drafts bar to save, switch, or copy drafts, and open Section 7 to print your 1040 packet, or copy values into IRS Free File Fillable Forms. The site does not file electronically.</li>
           </ol>
         </div>
 

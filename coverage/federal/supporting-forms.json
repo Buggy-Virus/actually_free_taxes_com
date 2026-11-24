@@ -1969,7 +1969,7 @@
       "tier": "core",
       "authority": "https://www.irs.gov/e-file-providers/modernized-e-file-mef-internet-filing",
       "status": "not_modeled",
-      "gap": "submitMockEfile in src/app.ts is a timed client-side simulation: nothing is transmitted, yet it tells the user the return \"has been received by the IRS Modernized e-File system\" and shows a fake tracking ID. Users could believe they filed. No ERO/EFIN, MeF XML, business rules or acknowledgment handling.",
+      "gap": "The app does not e-file. The former simulated e-file flow (submitMockEfile, which told users the IRS had received their return) was removed on 2026-11-24 and replaced by a notice in the filing modal (tab 4) that nothing is transmitted and the user must print and mail or file another way. Real transmission needs an IRS authorized e-file provider (EFIN, ERO/transmitter roles), MeF XML schemas and business rules, ATS testing and acknowledgment handling; see decision D1 in docs/implementation_plan.md.",
       "verified": null
     },
     {

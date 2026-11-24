@@ -328,7 +328,7 @@
       "form": "IA 1040",
       "authority": "https://revenue.iowa.gov",
       "status": "not_modeled",
-      "gap": "The app prints a summary worksheet, not a filled IA 1040 with Schedule 1 or IA 126, and has no real e-file.",
+      "gap": "The app prints a summary worksheet, not a filled IA 1040 with Schedule 1 or IA 126, and has no e-file.",
       "verified": null,
       "notes": "GovConnectIowa handles accounts and payments; free individual e-filing is through Iowa File for Free partners, otherwise commercial e-file software or paper IA 1040."
     }

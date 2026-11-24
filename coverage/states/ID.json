@@ -346,7 +346,7 @@
       "form": "Form 40",
       "authority": "https://tax.idaho.gov",
       "status": "not_modeled",
-      "gap": "The app prints a summary worksheet, not a filled Form 40 or 43 with Form 39R, and has no real e-file.",
+      "gap": "The app prints a summary worksheet, not a filled Form 40 or 43 with Form 39R, and has no e-file.",
       "verified": null,
       "notes": "Idaho TAP has no DIY individual return prep; free filing is through Idaho Free File partners, otherwise commercial e-file software or paper Form 40."
     }

@@ -363,7 +363,7 @@
       "form": "Form 500",
       "authority": "https://dor.georgia.gov",
       "status": "not_modeled",
-      "gap": "The app prints a summary worksheet, not a filled Form 500 and schedules, and has no real state e-file.",
+      "gap": "The app prints a summary worksheet, not a filled Form 500 and schedules, and has no state e-file.",
       "verified": null,
       "notes": "Georgia Tax Center (gtc.dor.ga.gov) handles accounts and payments but has no DIY individual return prep; filing is through Georgia Free File partners, commercial e-file software, or paper Form 500."
     }

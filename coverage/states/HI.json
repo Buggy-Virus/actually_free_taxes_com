@@ -289,7 +289,7 @@
       "form": "Form N-11",
       "authority": "https://hitax.hawaii.gov",
       "status": "not_modeled",
-      "gap": "The app prints a summary worksheet, not a filled N-11 or N-15 with Schedule X/CR, and has no real e-file.",
+      "gap": "The app prints a summary worksheet, not a filled N-11 or N-15 with Schedule X/CR, and has no e-file.",
       "verified": null,
       "notes": "Hawaii Tax Online (hitax.hawaii.gov) offers free direct e-filing of the resident Form N-11; commercial e-file and paper also accepted."
     }
