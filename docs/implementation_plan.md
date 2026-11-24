@@ -36,6 +36,14 @@ The live list of what is open is always [coverage_open_gaps.md](./coverage_open_
 
 - Every rule gets a test with an expected value that comes from the authority: a worked example in the instructions, a row of the tax table, or a hand calculation on the official form whose steps are written in a comment. A test that only repeats the engine's own formula proves nothing.
 - For each state and year, include at least: one filer per filing status in the middle of the schedule, one at a bracket edge, one at zero taxable income, and one for each credit or subtraction added.
+- Write every such test as a case in `coverage/cases/` (format in WP-A1), with the registry entries it covers. That is how the project counts test cases per jurisdiction and knows which rules no case reaches.
+
+**After a jurisdiction's logic is complete**
+
+Do these two steps when the last rule of a state, a local regime or the federal return is implemented, before marking the package done.
+
+1. **Official test cases.** Search the authority's site for test scenarios published for software developers (the IRS publishes them for e-file testing; some states do too) and for worked examples in the instruction booklet and publications. Add every one that is public as a case and run it. Use only what the authority published: do not invent a scenario and label it official. A case that fails means the engine or your reading of the case is wrong. Find out which; never change the expected value to make it pass.
+2. **Form approval.** Read the authority's rule on computer-generated or substitute forms and fill in its row in [form_approval_requirements.md](./form_approval_requirements.md), including whether official test scenarios exist and are public. Applying for approval is the owner's step.
 
 **Registry**
 
@@ -55,7 +63,7 @@ These are not blocked on code. Until each is decided, follow the default.
 | # | Decision | Default until decided |
 | --- | --- | --- |
 | D1 | **Real e-file.** Sending returns to the IRS needs an authorized e-file provider and IRS software testing, and most states have their own approval. This is a business step, not a coding task. | Do not build transmission. Build printable returns for mailing (WP-O2). |
-| D2 | **State forms on paper.** Many states must approve software-generated forms before they accept them. | For each state, read its substitute-forms rule first. Where approval is needed, fill the state's own official PDF and do not redraw it. |
+| D2 | **State forms on paper.** Many states must approve software-generated forms before they accept them. | Each state's rule is recorded in [form_approval_requirements.md](./form_approval_requirements.md) when its logic is finished. Where approval is needed, fill the state's own official PDF and do not redraw it. |
 | D3 | **Rare forms** (for example Form 1040-NR, 8621, 3520, 8990, 6781). The alternative to implementing them is to detect the situation and tell the user the app cannot prepare their return. That needs a new registry status. | Leave for WP-F9, last. Ask the owner before starting it. |
 | D4 | **Tax year 2024.** Supporting it triples the state data work, and it is now a prior-year return. | Implement all three years. |
 
@@ -66,7 +74,7 @@ Update the status column: `todo`, `in progress`, `done`. Add the commit hash whe
 | WP | Title | Depends on | Status |
 | --- | --- | --- | --- |
 | O1 | Remove the false e-file confirmation | none | todo |
-| A1 | Registry and test scaffolding | none | todo |
+| A1 | Registry, test-case tracking and test scaffolding | none | todo |
 | F1 | Federal: filing status, dependents, QSS | A1 | todo |
 | F2 | Federal: standard deduction and tax computation | F1 | todo |
 | F3 | Federal: child tax credit and EITC | F1 | todo |
@@ -108,7 +116,43 @@ Small, and everything else leans on it.
 2. **Test helper.** Add a builder that returns a minimal valid `TaxAppState` with overrides, so a state test is a few lines.
 3. **Washington lead.** The audit heard of a Washington tax on high earners signed in March 2026 and did not check it. Read the Washington Department of Revenue site. If it exists and applies to a supported year, add entries to `coverage/states/WA.json`.
 
-Done when: `npm test` runs more than one test file, and an entry with `testFile` validates.
+4. **Test-case registry.** Tests become data, so they can be counted and tied to rules.
+
+   - Files: `coverage/cases/federal.json`, `coverage/cases/states/XX.json`, `coverage/cases/local/XX.json`.
+   - One case:
+
+     ```json
+     {
+       "id": "CA.2025.booklet_example_1",
+       "jurisdiction": "CA",
+       "year": 2025,
+       "kind": "worked_example",
+       "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html",
+       "sourceNote": "Page 12, Example 1",
+       "covers": ["CA.rates_brackets", "CA.standard_deduction", "CA.personal_exemptions"],
+       "input": { "filingStatus": "single", "w2s": [ ... ] },
+       "expect": { "stateReturns.CA.taxableIncome": 48294, "stateReturns.CA.totalTax": 1522 }
+     }
+     ```
+
+   - `kind` is one of: `vendor_scenario` (a test return the authority publishes for software developers), `worked_example` (an example in official instructions or a publication), `tax_table_row`, `hand_calculation` (worked by the session on the official form, with the steps in `sourceNote`). The first three are official; the last is not.
+   - `covers` lists only the entries whose rule changes the expected values of this case. A whole-return scenario covers many entries. Do not list an entry the case does not exercise.
+   - A runner (one test file) loads every case, builds the `TaxAppState` from `input` over the default from the test helper, runs the engine, and compares each `expect` path, rounded as the form rounds.
+   - Move the existing tests in `src/tests/test-tax-engine.ts` into cases where they have a sourced expected value. Tests of UI helpers stay where they are.
+
+5. **Case validation and reports.** Extend `scripts/coverage-check.mjs`:
+
+   - Fail when a case id is duplicated, `kind` is unknown, `source` is not https, the year is not supported, or a `covers` id does not exist in the registry.
+   - Add a `Cases` count to each row of `docs/coverage_matrix.md`.
+   - Generate `docs/coverage_test_cases.md` with: the number of cases per kind for the federal return, each state and each local regime; then three lists.
+     1. Entries that are `implemented` with no case.
+     2. Entries that are `implemented` whose only cases are `hand_calculation`.
+     3. Year-sensitive entries (`byYear`) with no case for one of the years they mark `implemented`.
+   - Add a `--strict-cases` flag that fails on list 1 and list 3. Leave it off in `npm test` for now, because the 100 entries implemented today have no cases. Turn it on in `npm test` once those are backfilled.
+
+6. **Branch coverage.** `covers` is a claim made by whoever wrote the case, so it can be wrong. As a second check, add `npm run coverage:branches`: run the case runner under a code-coverage tool (c8, or Node's built-in `NODE_V8_COVERAGE`; confirm it works on Node 14 before choosing) over `src/tax-engine.ts` and `src/state-rules/`, and list the uncovered branches per file. This does not gate the build. It answers "is there logic no test example reaches".
+
+Done when: `npm test` runs more than one test file, an entry with `testFile` validates, at least one existing test runs as a case, and `docs/coverage_test_cases.md` is generated with the counts.
 
 ## Federal core (WP-F1 to F6)
 
@@ -217,8 +261,12 @@ For each state, for each of 2024, 2025 and 2026:
 2. Write the state module: schedules for every filing status as published, the tax table rule if the state requires one, standard deduction, exemptions, filing threshold.
 3. Work down the resident form line by line. Every line maps to an entry in one of the 25 categories. Implement in this order: `starting_point`, `additions_subtractions`, `retirement_income`, `itemized_deductions`, `capital_gains`, `surtaxes_amt_recapture`, `business_income`, `eitc`, `child_dependent_credits`, `property_rent_credits`, `education_529`, `other_credits`, `other_lines`, `withholding_payments`.
 4. Replace generic passthrough panels in `src/state-panel-catalog.ts` with inputs for the underlying facts (for example pension amount and payer type, not "subtraction amount"). A credit that needs facts the app does not collect needs new inputs, not a typed total.
-5. Tests from the booklet's examples and tax table rows.
+5. Cases from the booklet's examples and tax table rows, written as you implement each rule.
 6. Update every entry in the state's file. Leave `part_year`, `nonresident_sourcing`, `credit_other_states`, `reciprocity`, `local_income_taxes`, `payroll_contributions` and `return_output` for their own packages.
+7. With the resident logic finished, do the two steps under "After a jurisdiction's logic is complete": add and run every public official test scenario and worked example, then fill in the state's row in the form approval document.
+8. Run `npm run coverage` and read the state's section of `docs/coverage_test_cases.md`. Any implemented entry with no case needs one before the state is done.
+
+The same two closing steps apply to the federal return (after F6, using the IRS's published test scenarios), to each local regime (L1 to L3), and again to each state after M2 for its nonresident and part-year examples.
 
 Size of the work, from the registry (open entries across all states):
 
@@ -301,11 +349,15 @@ Every state `return_output` entry (43) and the four `FED.output.*` entries are o
 
 ### WP-O3: Printable state and local returns
 
-Per state, after its S package: read the state's rule on computer-generated forms (decision D2), then fill its official PDF, including the nonresident and part-year forms from M1 and M2 and the local returns from L1 to L3.
+Per state, after its S package: read the state's row in [form_approval_requirements.md](./form_approval_requirements.md) (decision D2), then fill its official PDF, including the nonresident and part-year forms from M1 and M2 and the local returns from L1 to L3.
 
 ## What "done" means for the whole plan
 
 - `npm run coverage` reports no open entries, or only entries the owner has explicitly accepted under D1 to D4.
 - Every entry has `verified` set.
+- `--strict-cases` is on in `npm test` and passes: every implemented entry is covered by at least one case, for every year it claims.
+- `docs/coverage_test_cases.md` shows cases for the federal return, every income-tax state and every local regime, and its list of entries covered only by hand calculations has been read by the owner.
+- `npm run coverage:branches` has been run and each uncovered branch is either given a case or explained.
+- Every row of [form_approval_requirements.md](./form_approval_requirements.md) is filled in.
 - The matrix shows all 43 income-tax jurisdictions fully covered for each supported year.
 - Adding tax year 2027 to `SUPPORTED_TAX_YEARS` fails validation for every year-sensitive entry until its figures are added. That is the intended behaviour, and the yearly update is: add the year, read each authority's new figures, add the data, update `byYear`.

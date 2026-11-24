@@ -1,0 +1,105 @@
+# Form Approval Requirements and Official Test Sources
+
+This file records, for each tax authority, two things the owner needs before publishing printable returns with confidence:
+
+1. Whether the authority accepts a return printed by software, and whether the software publisher must get its forms approved first.
+2. Whether the authority publishes test scenarios for software developers, and whether they are open to the public.
+
+It is filled in by hand, one row at a time, by the session that finishes that jurisdiction's tax logic (see [implementation_plan.md](./implementation_plan.md), "After a jurisdiction's logic is complete"). Applying for approval is the owner's step. No session can do it.
+
+## How to fill in a row
+
+- Write only what was read on the authority's own site. Give the URL and the date.
+- **Rule:** one sentence on what the authority says about computer-generated or substitute forms.
+- **Approval needed:** `yes`, `no`, or `unclear`. Use `unclear` when the site does not say; do not guess.
+- **What the owner must do:** the application, contact or deadline, if any.
+- **Official test scenarios:** `public` (with the URL in Source), `registration required`, or `none found`. Scenarios that are public go into `coverage/cases/` as test cases.
+- `not checked` in the Rule column means nobody has looked yet.
+
+## Federal
+
+| Authority | Name | Rule | Approval needed | What the owner must do | Official test scenarios | Source | Date checked |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| IRS | Internal Revenue Service | not checked | | | | | |
+
+## States and DC
+
+| Code | Name | Rule | Approval needed | What the owner must do | Official test scenarios | Source | Date checked |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| AL | Alabama | not checked | | | | | |
+| AZ | Arizona | not checked | | | | | |
+| AR | Arkansas | not checked | | | | | |
+| CA | California | not checked | | | | | |
+| CO | Colorado | not checked | | | | | |
+| CT | Connecticut | not checked | | | | | |
+| DE | Delaware | not checked | | | | | |
+| DC | District of Columbia | not checked | | | | | |
+| GA | Georgia | not checked | | | | | |
+| HI | Hawaii | not checked | | | | | |
+| ID | Idaho | not checked | | | | | |
+| IL | Illinois | not checked | | | | | |
+| IN | Indiana | not checked | | | | | |
+| IA | Iowa | not checked | | | | | |
+| KS | Kansas | not checked | | | | | |
+| KY | Kentucky | not checked | | | | | |
+| LA | Louisiana | not checked | | | | | |
+| ME | Maine | not checked | | | | | |
+| MD | Maryland | not checked | | | | | |
+| MA | Massachusetts | not checked | | | | | |
+| MI | Michigan | not checked | | | | | |
+| MN | Minnesota | not checked | | | | | |
+| MS | Mississippi | not checked | | | | | |
+| MO | Missouri | not checked | | | | | |
+| MT | Montana | not checked | | | | | |
+| NE | Nebraska | not checked | | | | | |
+| NJ | New Jersey | not checked | | | | | |
+| NM | New Mexico | not checked | | | | | |
+| NY | New York | not checked | | | | | |
+| NC | North Carolina | not checked | | | | | |
+| ND | North Dakota | not checked | | | | | |
+| OH | Ohio | not checked | | | | | |
+| OK | Oklahoma | not checked | | | | | |
+| OR | Oregon | not checked | | | | | |
+| PA | Pennsylvania | not checked | | | | | |
+| RI | Rhode Island | not checked | | | | | |
+| SC | South Carolina | not checked | | | | | |
+| UT | Utah | not checked | | | | | |
+| VT | Vermont | not checked | | | | | |
+| VA | Virginia | not checked | | | | | |
+| WA | Washington | not checked | | | | | |
+| WV | West Virginia | not checked | | | | | |
+| WI | Wisconsin | not checked | | | | | |
+
+## Local regimes
+
+One row per regime in `coverage/local/universe.json`. Where the local tax is filed on the state return, say so in the Rule column and point to the state's row.
+
+| Regime | Name | Rule | Approval needed | What the owner must do | Official test scenarios | Source | Date checked |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| NY.nyc_resident | New York City resident personal income tax | not checked | | | | | |
+| NY.yonkers_resident | Yonkers resident income tax surcharge | not checked | | | | | |
+| NY.yonkers_nonresident | Yonkers nonresident earnings tax | not checked | | | | | |
+| NY.mctmt | Metropolitan Commuter Transportation Mobility Tax on self-employment earnings | not checked | | | | | |
+| NY.nyc_ubt | New York City Unincorporated Business Tax | not checked | | | | | |
+| MD.county | Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax) | not checked | | | | | |
+| PA.act32_eit | Pennsylvania Act 32 local earned income tax (municipal plus school district) | not checked | | | | | |
+| PA.philadelphia_wage | Philadelphia Wage, Earnings and Net Profits taxes | not checked | | | | | |
+| PA.philadelphia_sit | Philadelphia School Income Tax on residents' unearned income | not checked | | | | | |
+| PA.lst | Pennsylvania Local Services Tax | not checked | | | | | |
+| OH.municipal | Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) | not checked | | | | | |
+| OH.school_district | Ohio school district income tax | not checked | | | | | |
+| IN.county | Indiana county local income tax | not checked | | | | | |
+| KY.occupational | Kentucky city, county and school board occupational license taxes | not checked | | | | | |
+| MI.city | Michigan city income taxes | not checked | | | | | |
+| MO.earnings | Kansas City and St. Louis earnings and profits taxes | not checked | | | | | |
+| DE.wilmington | Wilmington earned income and net profits tax | not checked | | | | | |
+| AL.occupational | Alabama municipal and county occupational license taxes | not checked | | | | | |
+| IA.surtaxes | Iowa school district income surtax and emergency medical services surtax | not checked | | | | | |
+| KS.intangibles | Kansas local intangibles tax | not checked | | | | | |
+| OR.metro_shs | Metro Supportive Housing Services personal income tax | not checked | | | | | |
+| OR.multnomah_pfa | Multnomah County Preschool for All personal income tax | not checked | | | | | |
+| OR.transit | TriMet and Lane Transit District self-employment taxes | not checked | | | | | |
+| OR.portland_business | Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners | not checked | | | | | |
+| OR.portland_arts_tax | Portland Arts Education and Access Income Tax | not checked | | | | | |
+| CO.opt | Colorado municipal occupational privilege taxes | not checked | | | | | |
+| WV.city_service_fee | West Virginia municipal city service fees | not checked | | | | | |
