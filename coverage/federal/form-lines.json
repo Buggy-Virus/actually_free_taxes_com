@@ -12,7 +12,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
-      "gap": "QSS now gets the joint figure only where the law gives it to a surviving spouse; see FED.cross_cutting.qss_mapping for the two 2026 rules still open and for state returns. Whether the filer qualifies for the status chosen (HOH qualifying person and home cost, QSS spouse death year and child, considered-unmarried rules) is FED.cross_cutting.filing_status_tests.",
+      "gap": "QSS now gets the joint figure only where the law gives it to a surviving spouse; see FED.cross_cutting.qss_mapping for the two 2026 rules still open and for state returns. Whether the filer qualifies for the status chosen is reported by checkFilingStatus (FED.cross_cutting.filing_status_tests), which has its own remaining gaps.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -60,12 +60,14 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const numChildren = Math.max(0, parseInt(String(state.dependents?.childrenCount), 10) || 0);",
-      "gap": "Dependents are two counts only (qualifying children under 17, other dependents). No per-dependent age, SSN, relationship, residency or tie-breaker tests. The same under-17 count drives EITC (which also allows children 17-18, full-time students under 24 and disabled children) and the Form 2441 qualifying-person count (which should be under 13).",
+      "engineAnchor": "const numChildren = dependentsCalc.ctcChildren;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.dependents_list_ctc_odc",
+      "gap": "The engine takes a dependents list (birth date, relationship, months lived with you, full-time student, disabled, SSN/ITIN/ATIN/none, citizenship, support, gross income, joint return, Form 8332 release) and derives who counts for the CTC, ODC, EIC, Form 2441 and the HOH/QSS tests (src/household.ts). Returns saved with only the old counts are computed as before, without the per-person tests. The app does not collect the list yet (UI step of WP-F1).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line dependents: \"Dependents section (name, SSN, relationship, lived with you, student/disabled, CTC/ODC boxes)\"."
+        "date": "2026-11-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, Dependents and Who Qualifies as Your Dependent: rows (1)-(7) of the Dependents section; Steps 1-5 for qualifying child, qualifying relative, CTC and ODC."
       }
     },
     {
@@ -842,7 +844,7 @@
       "engineAnchor": "const ctcAfterPhaseout = Math.min(maxPotentialCtc, netCtcOdcAfterPhaseout);",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.mfj_140k_one_child",
-      "gap": "$2,000 (2024) / $2,200 (2025-2026) per child, $500 ODC and the $50 per $1,000 phase-out over $200,000/$400,000 are right. Gaps: the CTC takes the tax before any Schedule 3 credit (Credit Limit Worksheet A subtracts those credits first), which understates the refundable ACTC when other credits exist; no SSN requirements (OBBBA requires a valid SSN for the filer or spouse from 2025, and for each child); children are a bare count.",
+      "gap": "$2,000 (2024) / $2,200 (2025-2026) per child, $500 ODC and the $50 per $1,000 phase-out over $200,000/$400,000 are right, and the per-child and SSN tests come from the dependents list (FED.sch8812.eligibility). Gaps: the CTC takes the tax before any Schedule 3 credit (Credit Limit Worksheet A subtracts those credits first), which understates the refundable ACTC when other credits exist; returns with only the old counts skip the per-child tests.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
@@ -1028,7 +1030,7 @@
       "tier": "core",
       "engineAnchor": "const baseIncome = Math.max(earnedIncomeTotal, agi);",
       "testAnchor": "2025 EITC max for 3+ children is $8,046",
-      "gap": "Maximum credits, completed phase-out amounts and investment income limits match all three years. Gaps: qualifying children = the under-17 CTC count; no age 25-64 test or U.S.-home test with no child; MFS always $0 (separated-spouse rule ignored); Form 2555 filers are not blocked; earned income uses Schedule C profit instead of net SE earnings after the SE-tax deduction; computed by formula instead of the EIC Table ($50 bands); no SSN tests.",
+      "gap": "Maximum credits, completed phase-out amounts and investment income limits match all three years, and qualifying children and the filer SSN rule now come from the dependents list. Gaps: no age 25-64 test or U.S.-home test with no child; MFS always $0 (separated-spouse rule ignored); Form 2555 filers are not blocked; earned income uses Schedule C profit instead of net SE earnings after the SE-tax deduction; computed by formula instead of the EIC Table ($50 bands); returns with only the old counts use the CTC child count.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
@@ -3092,8 +3094,10 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const seniors = Math.max(0, Math.min(maxSeniors, parseInt(String(s1aInput.seniorCount), 10) || 0));",
-      "gap": "A typed senior count (0-2) replaces the per-person test; it is not tied to the line 12d birth-date boxes and there is no SSN check.",
+      "engineAnchor": "validSsnFilers.filter(p => (ageAtEndOfYear(p.dateOfBirth, year) ?? 0) >= 65).length",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.senior_deduction_birth_dates_and_ssn",
+      "gap": "With a taxpayer birth date, each filer with a valid SSN born before January 2 of (year - 64) counts. Without one, the typed senior count is used, capped at the number of filers with a valid SSN, which can count the wrong spouse. The app does not collect birth dates or ID types yet.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -3109,8 +3113,10 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const seniors = Math.max(0, Math.min(maxSeniors, parseInt(String(s1aInput.seniorCount), 10) || 0));",
-      "gap": "The spouse line now applies only to married filing jointly. The spouse's valid SSN and birth date are not checked: the user types a senior count.",
+      "engineAnchor": "validSsnFilers.filter(p => (ageAtEndOfYear(p.dateOfBirth, year) ?? 0) >= 65).length",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.senior_deduction_born_january_1_1961",
+      "gap": "The spouse line applies only to married filing jointly and, with birth dates, needs the spouse's valid SSN and a birth date before January 2 of (year - 64). Without a taxpayer birth date the typed count is used (capped at the filers with a valid SSN). The app does not collect birth dates or ID types yet.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -3127,7 +3133,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "seniorDeduction = Math.round(seniors * Math.max(0, s1a.seniorAmount - seniorReduction) * 100) / 100;",
-      "gap": "Formula matches. The senior count is typed: no birth-date or valid-SSN check per person (lines 36a, 36b).",
+      "gap": "Formula matches and, with birth dates, lines 36a and 36b are tested per person. Without a taxpayer birth date the typed senior count is used. The app does not collect birth dates or ID types yet.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -3910,7 +3916,7 @@
       "tier": "core",
       "engineAnchor": "const childCareCreditRaw = effectiveStatus === 'married_separate' ? 0 : Math.round(eligibleCareExpenses * careRate * 100) / 100;",
       "testAnchor": "2026 care credit = 35% × $3,000",
-      "gap": "Rate schedules (TCJA 35%-20% through 2025; OBBBA 50%-35%-20% for 2026) and the $3,000 / $6,000 limits are right. Gaps: qualifying persons are all children plus other dependents (and at least 1 even with none) instead of those under 13 or incapable of self-care; no earned-income limit (lower-earning spouse); W-2 box 10 benefits do not reduce the expense limit; MFS separated-spouse exception ignored; QSS uses the joint 2026 second-step threshold.",
+      "gap": "Rate schedules (TCJA 35%-20% through 2025; OBBBA 50%-35%-20% for 2026) and the $3,000 / $6,000 limits are right, and qualifying persons come from the dependents list (FED.f2441.expense_limits). Gaps: no earned-income limit (lower-earning spouse); W-2 box 10 benefits do not reduce the expense limit; MFS separated-spouse exception ignored; QSS uses the joint 2026 second-step threshold.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",

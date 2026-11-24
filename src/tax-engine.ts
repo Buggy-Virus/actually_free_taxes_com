@@ -46,6 +46,7 @@ import {
   extractSourceIds,
   BracketSliceNode
 } from './formula-graph.js';
+import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
 
@@ -1440,6 +1441,9 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const isJointReturn = filingStatus === 'married_joint';
   const jointOnlyStatus: CoreFilingStatus = filingStatus === 'qualifying_surviving_spouse' ? 'single' : effectiveStatus;
   const rules = TAX_CONSTANTS[year] || TAX_CONSTANTS[2024];
+  // Dependents section and the tests for each credit (src/household.ts), and the filing-status tests.
+  const dependentsCalc = determineDependents(state, year, filingStatus);
+  const filingStatusCheck = checkFilingStatus(state, year, filingStatus, dependentsCalc);
 
   const w2List: W2Data[] = state.w2s && state.w2s.length > 0
     ? state.w2s
@@ -1824,14 +1828,23 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   let seniorDeduction = 0;
   if (s1a) {
     const tipsOtReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.tipsOvertimePhaseoutStart)) * s1a.tipsOvertimePhaseoutRate;
-    // Tips, overtime and the senior deduction require a joint return if married
-    if (!isMfs) {
+    // Tips, overtime and the senior deduction require a joint return if married, and a valid SSN: "You and/or your
+    // spouse who received qualified tips [overtime] must have a valid social security number" (2025 Schedule 1-A).
+    // Who received them is not an input, so on a joint return one valid SSN is enough here.
+    const filers = isJointReturn ? [state.taxpayer || {}, state.spouse || {}] : [state.taxpayer || {}];
+    const validSsnFilers = filers.filter(p => (p.idType || 'ssn') === 'ssn');
+    if (!isMfs && validSsnFilers.length > 0) {
       const tipsRaw = Math.min(s1a.tipsMax, Math.max(0, Number(s1aInput.qualifiedTips) || 0));
       tipsDeduction = Math.round(Math.max(0, tipsRaw - tipsOtReduction) * 100) / 100;
       const overtimeRaw = Math.min(pickThreshold(s1a.overtimeMax), Math.max(0, Number(s1aInput.qualifiedOvertime) || 0));
       overtimeDeduction = Math.round(Math.max(0, overtimeRaw - tipsOtReduction) * 100) / 100;
       const maxSeniors = isJointReturn ? 2 : 1;
-      const seniors = Math.max(0, Math.min(maxSeniors, parseInt(String(s1aInput.seniorCount), 10) || 0));
+      // Lines 36a and 36b: each person with a valid SSN who was born before January 2 of (tax year - 64), i.e. age 65
+      // or older at the end of the year. With a taxpayer date of birth the count comes from the dates; otherwise
+      // the typed count is used, capped at the number of filers with a valid SSN.
+      const seniors = state.taxpayer?.dateOfBirth
+        ? validSsnFilers.filter(p => (ageAtEndOfYear(p.dateOfBirth, year) ?? 0) >= 65).length
+        : Math.max(0, Math.min(maxSeniors, validSsnFilers.length, parseInt(String(s1aInput.seniorCount), 10) || 0));
       const seniorReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.seniorPhaseoutStart)) * s1a.seniorPhaseoutRate;
       seniorDeduction = Math.round(seniors * Math.max(0, s1a.seniorAmount - seniorReduction) * 100) / 100;
     }
@@ -2106,8 +2119,10 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   };
 
   // 8. Tax Credits (Child Tax Credit, Other Dependents Credit, Child Care Form 2441, Education Form 8863, Saver's Form 8880, Foreign Tax Form 1116, Clean Energy Form 5695, Refundable ACTC & EITC)
-  const numChildren = Math.max(0, parseInt(String(state.dependents?.childrenCount), 10) || 0);
-  const numOtherDependents = Math.max(0, parseInt(String(state.dependents?.otherDependentsCount), 10) || 0);
+  // Children who qualify for the CTC and dependents who qualify for the ODC, after the age, residency, citizenship
+  // and SSN tests (or the legacy typed counts for returns saved before the dependents list existed).
+  const numChildren = dependentsCalc.ctcChildren;
+  const numOtherDependents = dependentsCalc.odcDependents;
   let childCreditPhaseoutAmount = 0;
 
   const maxPotentialCtc = numChildren * rules.childTaxCreditPerChild;
@@ -2129,8 +2144,9 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
 
   // Form 2441: Child & Dependent Care Credit (20% to 35% of up to $3,000 for 1 person / $6,000 for 2+)
   const rawCareExpenses = Math.max(0, Number(state.dependents?.childCareExpenses) || 0);
-  const carePersons = Math.max(1, numChildren + numOtherDependents);
-  const careCap = carePersons >= 2 ? 6000 : 3000;
+  // Form 2441 qualifying persons: under 13, or unable to care for themselves (legacy counts: at least 1, as before).
+  const carePersons = dependentsCalc.careQualifyingPersons;
+  const careCap = carePersons >= 2 ? 6000 : (carePersons === 1 ? 3000 : 0);
   const eligibleCareExpenses = Math.min(careCap, rawCareExpenses);
   // TCJA schedule: 35% reduced 1 pt per $2,000 of AGI over $15,000 (not below 20%).
   // OBBBA (2026+): 50% reduced 1 pt per $2,000 over $15,000 (not below 35%), then 1 pt per $2,000 ($4,000 MFJ)
@@ -2206,8 +2222,10 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet);
   const eitcInvCap = rules.eitc.investmentIncomeLimit;
   let eitc = 0;
-  if (effectiveStatus !== 'married_separate' && earnedIncomeTotal > 0 && investmentIncomeForEitc <= eitcInvCap) {
-    const kidsBucket = Math.min(3, numChildren) as 0 | 1 | 2 | 3;
+  // EIC Step 1 question 2: you (and your spouse on a joint return) need an SSN valid for employment. Only
+  // qualifying children with valid SSNs count toward the credit amount.
+  if (effectiveStatus !== 'married_separate' && dependentsCalc.filerEicSsnOk && earnedIncomeTotal > 0 && investmentIncomeForEitc <= eitcInvCap) {
+    const kidsBucket = Math.min(3, dependentsCalc.eicChildren) as 0 | 1 | 2 | 3;
     const p = rules.eitc.byChildren[kidsBucket];
     const agiLimit = jointOnlyStatus === 'married_joint' ? p.mfjEnd : p.singleEnd;
     const baseIncome = Math.max(earnedIncomeTotal, agi);
@@ -2477,7 +2495,9 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     stateTaxCalc,
     stateReturnsCalc,
     unifiedSummaryCalc,
-    effectiveRateCalc
+    effectiveRateCalc,
+    dependentsCalc,
+    filingStatusCheck
   };
 }
 

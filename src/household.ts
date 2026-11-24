@@ -1,0 +1,278 @@
+/**
+ * Dependents, identification numbers and filing-status tests (WP-F1).
+ *
+ * Sources, read 2026-11-24:
+ * - 2025 Form 1040 instructions (i1040gi.pdf): Filing Status; Dependents; "Who Qualifies as Your Dependent"
+ *   (Steps 1 to 5, Definitions and Special Rules); line 27a EIC Steps 1 and 3; Schedule 1-A summary.
+ * - 2024 Form 1040 instructions (i1040gi--2024.pdf): the 2024 SSN rule ("you (and your spouse if filing jointly)
+ *   must have an SSN or ITIN") and the 2024 gross income limit.
+ * - Rev. Proc. 2025-32 section 4.23: 2026 qualifying-relative gross income limit.
+ * - 2025 Instructions for Form 2441: qualifying person.
+ * - 2025 Schedule 1-A lines 36a and 36b: senior deduction needs a valid SSN and a birth date before January 2, 1961.
+ */
+import {
+  DependentDetermination, DependentPerson, DependentRelationship, DependentsResult, FilerInfo, FilingStatus,
+  FilingStatusCheck, IdType, TaxAppState, TaxYear
+} from './types.js';
+
+/** Qualifying-relative gross income test: gross income must be less than this (IRC §152(d)(1)(B)). */
+export const QUALIFYING_RELATIVE_GROSS_INCOME_LIMIT: Record<TaxYear, number> = {
+  2024: 5050, // 2024 Form 1040 instructions, Step 4
+  2025: 5200, // 2025 Form 1040 instructions, Step 4
+  2026: 5300, // Rev. Proc. 2025-32 section 4.23
+};
+
+/** Relationships that can make a qualifying child (Step 1). */
+const QUALIFYING_CHILD_RELATIONSHIPS: DependentRelationship[] = [
+  'son_daughter', 'stepchild', 'foster_child', 'sibling', 'step_sibling', 'grandchild', 'niece_nephew'
+];
+/** Relationships that can make a qualifying relative without living with you all year (Step 4). */
+const QUALIFYING_RELATIVE_RELATIONSHIPS: DependentRelationship[] = [
+  'son_daughter', 'stepchild', 'foster_child', 'grandchild', 'sibling', 'niece_nephew',
+  'parent', 'grandparent', 'aunt_uncle', 'step_sibling', 'step_parent', 'in_law'
+];
+
+const idOf = (p: { idType?: IdType } | undefined): IdType => (p && p.idType) || 'ssn';
+const hasTin = (id: IdType): boolean => id !== 'none';
+
+function parseDate(d: string | undefined): { y: number; m: number; day: number; iso: string } | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((d || '').trim());
+  if (!m) return null;
+  const y = Number(m[1]), mo = Number(m[2]), day = Number(m[3]);
+  if (mo < 1 || mo > 12 || day < 1 || day > 31) return null;
+  return { y, m: mo, day, iso: m[0] };
+}
+
+/**
+ * Age at the end of the tax year as the IRS counts it: you reach an age on the day before the birthday, so a
+ * person born on January 1 is a year older ("A child born on January 1, 2002, is considered to be age 24 at the
+ * end of 2025"; "If you were born on January 1, 1961, you are considered to be age 65 at the end of 2025").
+ * Returns null for a missing or malformed date, or a birth after the tax year.
+ */
+export function ageAtEndOfYear(dateOfBirth: string | undefined, year: number): number | null {
+  const d = parseDate(dateOfBirth);
+  if (!d) return null;
+  const age = year - d.y + (d.m === 1 && d.day === 1 ? 1 : 0);
+  if (d.y > year) return null;
+  return age;
+}
+
+/** CTC: from 2025 the filer (or one spouse on a joint return) needs an SSN valid for employment and the other spouse an SSN or ITIN; for 2024 an SSN or ITIN for each. */
+export function filerMeetsCtcSsnRule(year: number, joint: boolean, taxpayer?: FilerInfo, spouse?: FilerInfo): boolean {
+  const t = idOf(taxpayer);
+  const s = idOf(spouse);
+  if (year >= 2025) {
+    if (!joint) return t === 'ssn';
+    return (t === 'ssn' && hasTin(s)) || (s === 'ssn' && hasTin(t));
+  }
+  return hasTin(t) && (!joint || hasTin(s));
+}
+
+interface Flags {
+  ignoreGrossIncome: boolean;
+  ignoreJointReturn: boolean;
+  ignoreFilerClaimable: boolean;
+}
+
+/** Apply the dependent tests to everyone in dependents.list, or fall back to the legacy counts. */
+export function determineDependents(state: TaxAppState, year: TaxYear, filingStatus: FilingStatus): DependentsResult {
+  const joint = filingStatus === 'married_joint';
+  const tp = state.taxpayer || {};
+  const sp = state.spouse || {};
+  const filerCtcSsnOk = filerMeetsCtcSsnRule(year, joint, tp, sp);
+  const filerOdcTinOk = hasTin(idOf(tp)) && (!joint || hasTin(idOf(sp)));
+  const filerEicSsnOk = idOf(tp) === 'ssn' && (!joint || idOf(sp) === 'ssn');
+  // Steps 2 and 4: a filer who can be claimed as a dependent can't claim any dependents, unless filing jointly.
+  const filerClaimable = !joint && !!tp.canBeClaimedAsDependent;
+  const notes: string[] = [];
+  const list = state.dependents && state.dependents.list;
+
+  if (!Array.isArray(list)) {
+    // Legacy returns: typed counts of CTC children and other dependents, assumed to pass the per-person tests.
+    const children = Math.max(0, parseInt(String(state.dependents?.childrenCount), 10) || 0);
+    const others = Math.max(0, parseInt(String(state.dependents?.otherDependentsCount), 10) || 0);
+    let ctcChildren = 0;
+    let odcDependents = 0;
+    if (!filerClaimable) {
+      ctcChildren = filerCtcSsnOk ? children : 0;
+      // Step 3 question 4 "No" leads to Step 5: the child can still give the credit for other dependents.
+      odcDependents = filerOdcTinOk ? others + (filerCtcSsnOk ? 0 : children) : 0;
+    }
+    if (children + others > 0) notes.push('Dependents were entered as counts, so the per-person tests (age, residency, SSN, relationship) were not applied.');
+    return {
+      fromList: false, ctcChildren, odcDependents, eicChildren: children,
+      careQualifyingPersons: Math.max(1, children + others), hohQualifyingPerson: children + others > 0,
+      qssQualifyingChild: children > 0, livedApartChild: children > 0, filerCtcSsnOk, filerOdcTinOk, filerEicSsnOk, people: [], notes
+    };
+  }
+
+  const grossLimit = QUALIFYING_RELATIVE_GROSS_INCOME_LIMIT[year];
+  const filerDob = parseDate(tp.dateOfBirth);
+  const spouseDob = joint ? parseDate(sp.dateOfBirth) : null;
+
+  const evaluate = (p: DependentPerson, f: Flags) => {
+    const age = ageAtEndOfYear(p.dateOfBirth, year);
+    const dob = parseDate(p.dateOfBirth);
+    // "younger than you (or your spouse if filing jointly)"; unknown filer birth dates are not held against the child.
+    const younger = !dob || (!filerDob && !spouseDob) ||
+      (!!filerDob && dob.iso > filerDob.iso) || (!!spouseDob && dob.iso > spouseDob.iso);
+    const months = Math.max(0, Math.min(12, Number(p.monthsLivedWithYou) || 0));
+    const residesHalf = months > 6; // "more than half of the year"
+    const received = p.form8332Release === 'received';
+    const given = p.form8332Release === 'given';
+    const tieLost = !!p.claimedByOtherUnderTieBreaker;
+    const jointOk = f.ignoreJointReturn || !p.filesJointReturn;
+    const relQc = QUALIFYING_CHILD_RELATIONSHIPS.includes(p.relationship);
+    const ageQc = !!p.permanentlyDisabled || (age !== null && younger && (age < 19 || (age < 24 && !!p.fullTimeStudent)));
+    const baseQc = relQc && ageQc && jointOk;
+    const supportQc = !p.providedOverHalfOwnSupport;
+    // Qualifying child for the dependency, CTC and ODC. A noncustodial parent with a Form 8332 release may treat the
+    // child as a qualifying child for these only; a custodial parent who released the claim may not.
+    const dependencyQc = baseQc && supportQc && (residesHalf || received) && !given && !tieLost;
+    // Qualifying child for HOH and Form 2441: the custodial parent keeps these even after a release.
+    const householdQc = baseQc && supportQc && residesHalf && !received && !tieLost;
+    const relQr = QUALIFYING_RELATIVE_RELATIONSHIPS.includes(p.relationship) || (p.relationship === 'other' && months === 12);
+    const incomeOk = f.ignoreGrossIncome || (Number(p.grossIncome) || 0) < grossLimit;
+    const qualifyingRelative = !dependencyQc && !given && !tieLost && relQr && !p.qualifyingChildOfAnotherTaxpayer &&
+      incomeOk && (!!p.youProvidedOverHalfSupport || received);
+    const citizenshipOk = (p.citizenship || 'us') !== 'other';
+    const dependent = (dependencyQc || qualifyingRelative) && citizenshipOk && jointOk && (f.ignoreFilerClaimable || !filerClaimable);
+    return { age, months, residesHalf, received, given, tieLost, baseQc, dependencyQc, householdQc, qualifyingRelative, dependent, citizenshipOk };
+  };
+
+  const strict: Flags = { ignoreGrossIncome: false, ignoreJointReturn: false, ignoreFilerClaimable: false };
+  // "could claim as a dependent except that the person had gross income of [the limit] or more, filed a joint
+  // return, or you could be claimed as a dependent on someone else's return" (QSS; Form 2441 qualifying person 3).
+  const relaxed: Flags = { ignoreGrossIncome: true, ignoreJointReturn: true, ignoreFilerClaimable: true };
+
+  let livedApartChild = false;
+  const people: DependentDetermination[] = list.map((p, i) => {
+    const r = evaluate(p, strict);
+    const x = evaluate(p, relaxed);
+    const id = idOf(p);
+    const usOnly = (p.citizenship || 'us') === 'us';
+    const n: string[] = [];
+    if (r.age === null && !p.permanentlyDisabled) n.push('Date of birth missing or not YYYY-MM-DD, so the age test could not be applied.');
+    if (filerClaimable) n.push('You can be claimed as a dependent on someone else\'s return, so you can\'t claim dependents.');
+    if (!r.citizenshipOk) n.push('Must be a U.S. citizen, U.S. national, U.S. resident alien, or a resident of Canada or Mexico.');
+    if (p.filesJointReturn) n.push('Files a joint return, so can\'t be your dependent.');
+    if (r.tieLost) n.push('Claimed by another person under the tie-breaker rules.');
+
+    // Step 3: child tax credit, else Step 5: credit for other dependents.
+    const ctc = r.dependent && r.dependencyQc && r.age !== null && r.age < 17 && id === 'ssn' && usOnly && filerCtcSsnOk;
+    const odc = r.dependent && !ctc && hasTin(id) && usOnly && filerOdcTinOk;
+    if (r.dependent && r.dependencyQc && r.age !== null && r.age < 17 && !ctc) {
+      if (id !== 'ssn') n.push('No child tax credit: the child needs an SSN valid for employment issued by the return due date.');
+      else if (!usOnly) n.push('No child tax credit or credit for other dependents: the child must be a U.S. citizen, national or resident alien.');
+      else if (!filerCtcSsnOk) n.push(year >= 2025
+        ? 'No child tax credit: you (or your spouse on a joint return) need an SSN valid for employment, and the other spouse an SSN or ITIN.'
+        : 'No child tax credit: you (and your spouse on a joint return) need an SSN or ITIN.');
+    }
+    if (r.dependent && !ctc && !odc) {
+      if (!hasTin(id)) n.push('No credit for other dependents: the dependent needs an SSN, ITIN or ATIN by the return due date.');
+      else if (!filerOdcTinOk) n.push('No credit for other dependents: you (and your spouse on a joint return) need an SSN or ITIN.');
+    }
+
+    // EIC qualifying child (line 27a): no support test; must have lived with you in the United States for more
+    // than half the year; a noncustodial parent can't use a Form 8332 release for the EIC.
+    const eicQc = r.baseQc && r.residesHalf && p.livedInUnitedStates !== false && !r.received && !r.tieLost;
+    const eicSsn = eicQc && id === 'ssn';
+
+    // Form 2441 qualifying person: a qualifying child under 13 you can claim (the custodial parent may treat the
+    // child as a qualifying person even after releasing the claim), or a person unable to care for themselves who
+    // lived with you more than half the year and whom you can claim or could claim but for the three exceptions.
+    const careChild = r.householdQc && r.age !== null && r.age <= 13 && (r.dependent || r.given);
+    if (careChild && r.age === 13) n.push('Turned 13 during the year: only care expenses before the 13th birthday count (Form 2441).');
+    const careOther = !!p.incapableOfSelfCare && r.residesHalf && (r.dependent || x.dependent);
+
+    // HOH Test 2 (person who lived with you more than half the year) and Test 1 (a parent you can claim).
+    const hohTest2 = r.residesHalf && ((r.dependent && !r.received && p.relationship !== 'other') || r.householdQc);
+    const hohTest1 = p.relationship === 'parent' && r.dependent && !!(state.household && state.household.paidOverHalfParentHomeCost);
+    // QSS: a child or stepchild (not a foster child) who lived in your home all year, whom you can claim or could
+    // claim but for the three exceptions.
+    const qss = (p.relationship === 'son_daughter' || p.relationship === 'stepchild') && r.months === 12 && x.dependent;
+    // Married persons who live apart: your home was the main home of your child, stepchild or foster child for more
+    // than half the year, and you can claim the child or could but for the divorced-or-separated-parents rule.
+    if (['son_daughter', 'stepchild', 'foster_child'].includes(p.relationship) && r.residesHalf && (r.dependent || r.given)) livedApartChild = true;
+
+    return {
+      id: p.id ?? i,
+      name: p.name || `Dependent ${i + 1}`,
+      age: r.age,
+      qualifyingChild: r.dependencyQc,
+      qualifyingRelative: r.qualifyingRelative,
+      dependent: r.dependent,
+      childTaxCredit: ctc,
+      otherDependentCredit: odc,
+      eicQualifyingChild: eicQc,
+      eicChildHasValidSsn: eicSsn,
+      careQualifyingPerson: careChild || careOther,
+      hohQualifyingPerson: hohTest2 || hohTest1,
+      qssQualifyingChild: qss,
+      notes: n,
+    };
+  });
+
+  const spouseCare = joint && !!sp.incapableOfSelfCare ? 1 : 0;
+  return {
+    fromList: true,
+    ctcChildren: people.filter(p => p.childTaxCredit).length,
+    odcDependents: people.filter(p => p.otherDependentCredit).length,
+    eicChildren: people.filter(p => p.eicChildHasValidSsn).length,
+    careQualifyingPersons: people.filter(p => p.careQualifyingPerson).length + spouseCare,
+    hohQualifyingPerson: people.some(p => p.hohQualifyingPerson),
+    qssQualifyingChild: people.some(p => p.qssQualifyingChild),
+    livedApartChild,
+    filerCtcSsnOk, filerOdcTinOk, filerEicSsnOk, people, notes
+  };
+}
+
+/**
+ * Does the filer meet the tests for the filing status chosen? Read from the 2025 Form 1040 instructions,
+ * Filing Status. The engine still computes with the status chosen; this result is shown to the user.
+ */
+export function checkFilingStatus(state: TaxAppState, year: TaxYear, filingStatus: FilingStatus, deps: DependentsResult): FilingStatusCheck {
+  const h = state.household || {};
+  const problems: string[] = [];
+  const missing: string[] = [];
+  const married = h.marriedAtYearEnd;
+  const spouseDiedThisYear = h.spouseDeathYear === year;
+  const fromList = deps.fromList;
+
+  if (filingStatus === 'single') {
+    if (married === undefined) missing.push('Whether you were married at the end of the year');
+    else if (married) problems.push("You were married at the end of the year, so you can't file as single (unless you are considered unmarried and qualify for head of household).");
+  } else if (filingStatus === 'married_joint') {
+    if (married === undefined && !spouseDiedThisYear) missing.push('Whether you were married at the end of the year');
+    else if (married === false && !spouseDiedThisYear) problems.push('A joint return needs you to be married at the end of the year, or your spouse to have died during the year.');
+  } else if (filingStatus === 'married_separate') {
+    if (married === undefined) missing.push('Whether you were married at the end of the year');
+    else if (!married) problems.push('Married filing separately needs you to be married at the end of the year.');
+  } else if (filingStatus === 'head_of_household') {
+    if (h.paidOverHalfHomeCost === undefined && !h.paidOverHalfParentHomeCost) missing.push('Whether you paid over half the cost of keeping up the home');
+    if (!fromList) missing.push('The dependents list (names, ages, months lived with you)');
+    if (married === undefined) missing.push('Whether you were married at the end of the year');
+    if (married) {
+      // Married persons who live apart are considered unmarried if all the conditions apply.
+      const considered = !!h.livedApartFromSpouseLast6Months && !!h.paidOverHalfHomeCost && deps.livedApartChild;
+      if (!considered) problems.push('You were married at the end of the year. To be considered unmarried you must have lived apart from your spouse for the last 6 months, paid over half the cost of your home, and your home must have been the main home of your child, stepchild or foster child for more than half the year.');
+    }
+    const test2 = !!h.paidOverHalfHomeCost && deps.hohQualifyingPerson && deps.people.some(p => p.hohQualifyingPerson);
+    const test1 = !!h.paidOverHalfParentHomeCost && deps.hohQualifyingPerson;
+    if (fromList && h.paidOverHalfHomeCost !== undefined && !(test1 || test2)) {
+      problems.push('Head of household needs a qualifying person: a dependent or qualifying child who lived with you more than half the year in a home whose cost you paid over half of, or a parent you can claim whose home you paid over half the cost of.');
+    }
+  } else if (filingStatus === 'qualifying_surviving_spouse') {
+    if (h.spouseDeathYear === undefined) missing.push('The year your spouse died');
+    else if (h.spouseDeathYear !== year - 1 && h.spouseDeathYear !== year - 2) {
+      problems.push(`Qualifying surviving spouse needs your spouse to have died in ${year - 2} or ${year - 1}.` + (spouseDiedThisYear ? ' Your spouse died this year: file a joint return instead.' : ''));
+    }
+    if (h.remarried) problems.push("You remarried before the end of the year, so you can't use qualifying surviving spouse.");
+    if (h.paidOverHalfHomeCost === undefined) missing.push('Whether you paid over half the cost of keeping up the home');
+    else if (!h.paidOverHalfHomeCost) problems.push('Qualifying surviving spouse needs you to have paid over half the cost of keeping up your home.');
+    if (!fromList) missing.push('The dependents list (names, ages, months lived with you)');
+    else if (!deps.qssQualifyingChild) problems.push("Qualifying surviving spouse needs a child or stepchild (not a foster child) who lived in your home all year and whom you can claim as a dependent (or could, except for their gross income, their joint return, or your being someone else's dependent).");
+  }
+  const eligible = problems.length ? false : (missing.length ? null : true);
+  return { status: filingStatus, eligible, problems, missing };
+}

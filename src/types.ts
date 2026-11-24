@@ -11,6 +11,97 @@ export type FilingStatus =
 
 export type TaxYear = 2024 | 2025 | 2026;
 
+/** Whose document an item is on a joint return. Missing means the taxpayer. */
+export type PersonRole = 'taxpayer' | 'spouse';
+
+/**
+ * Identification number. 'ssn' is a social security number valid for employment; 'ssn_not_valid_for_work'
+ * is a card printed "Not Valid for Employment"; 'atin' is an adoption taxpayer identification number.
+ * Each must be issued on or before the return's due date (including extensions) to count.
+ */
+export type IdType = 'ssn' | 'ssn_not_valid_for_work' | 'itin' | 'atin' | 'none';
+
+/** The taxpayer or the spouse. Missing fields keep the behaviour of returns saved before these inputs existed. */
+export interface FilerInfo {
+  dateOfBirth?: string; // YYYY-MM-DD
+  idType?: IdType; // default 'ssn'
+  /** Someone else can claim this person as a dependent (the other person files, other than only for a refund). */
+  canBeClaimedAsDependent?: boolean;
+  /** Physically or mentally unable to care for themselves (Form 2441 qualifying person for a spouse). */
+  incapableOfSelfCare?: boolean;
+}
+
+/** Facts for the filing-status tests (Form 1040 instructions, Filing Status). */
+export interface HouseholdInfo {
+  /** Paid over half the cost of keeping up the home (HOH Test 2, QSS, married persons who live apart). */
+  paidOverHalfHomeCost?: boolean;
+  /** HOH Test 1: paid over half the cost of keeping up a parent's main home for the whole year. */
+  paidOverHalfParentHomeCost?: boolean;
+  /** Married at the end of the year and not legally separated (decree of divorce or separate maintenance). */
+  marriedAtYearEnd?: boolean;
+  /** Lived apart from the spouse for the last 6 months of the year. */
+  livedApartFromSpouseLast6Months?: boolean;
+  /** Year the spouse died (QSS: the 2 years before the tax year). */
+  spouseDeathYear?: number;
+  /** Remarried before the end of the tax year (ends QSS). */
+  remarried?: boolean;
+}
+
+/** Relationship of a dependent to the taxpayer (or spouse on a joint return). */
+export type DependentRelationship =
+  | 'son_daughter' // includes an adopted child or a child placed for adoption
+  | 'stepchild'
+  | 'foster_child'
+  | 'sibling' // brother, sister, half brother, half sister
+  | 'step_sibling'
+  | 'grandchild' // or other descendant of a son, daughter, stepchild or foster child
+  | 'niece_nephew' // or other descendant of a sibling or step-sibling
+  | 'parent'
+  | 'grandparent' // or other ancestor
+  | 'aunt_uncle'
+  | 'step_parent'
+  | 'in_law' // son-, daughter-, father-, mother-, brother- or sister-in-law
+  | 'other'; // anyone else; a qualifying relative only if they lived with you all year
+
+/** One person in the Form 1040 Dependents section (or a qualifying person who is not a dependent). */
+export interface DependentPerson {
+  id: number;
+  name?: string;
+  dateOfBirth?: string; // YYYY-MM-DD
+  relationship: DependentRelationship;
+  /**
+   * Months the person's main home was your home (temporary absences count as time at home). A person born
+   * or who died this year: 12 if your home was their home the whole time they were alive.
+   */
+  monthsLivedWithYou: number;
+  /** Your home with this person was in the United States (EIC). Default true. */
+  livedInUnitedStates?: boolean;
+  fullTimeStudent?: boolean;
+  permanentlyDisabled?: boolean;
+  /** Physically or mentally unable to care for themselves (Form 2441). */
+  incapableOfSelfCare?: boolean;
+  idType?: IdType; // default 'ssn'
+  /** 'us' = U.S. citizen, U.S. national or U.S. resident alien. Default 'us'. */
+  citizenship?: 'us' | 'canada_mexico_resident' | 'other';
+  /** Qualifying child support test: the person provided over half of their own support. */
+  providedOverHalfOwnSupport?: boolean;
+  /** Qualifying relative support test: you provided over half of the person's support. */
+  youProvidedOverHalfSupport?: boolean;
+  /** Qualifying relative gross income test. */
+  grossIncome?: number;
+  /** Files a joint return for the year, other than only to claim a refund of withholding or estimated tax. */
+  filesJointReturn?: boolean;
+  /** Is the qualifying child of another taxpayer (qualifying relative test). */
+  qualifyingChildOfAnotherTaxpayer?: boolean;
+  /** Another person who can also claim this child as a qualifying child takes the child under the tie-breaker rules. */
+  claimedByOtherUnderTieBreaker?: boolean;
+  /**
+   * Children of divorced or separated parents: 'received' = you are the noncustodial parent and the custodial
+   * parent released the claim (Form 8332); 'given' = you are the custodial parent and released the claim.
+   */
+  form8332Release?: 'none' | 'received' | 'given';
+}
+
 export interface StateTaxLine {
   id: number;
   state: string; // 2-letter state code, e.g. 'CA', 'NY', 'TX'
@@ -56,6 +147,7 @@ export interface W2Data {
   box14?: string; // Other 14a
   box14bLeft?: string;
   box14bRight?: string;
+  owner?: PersonRole; // whose W-2 on a joint return (default taxpayer)
   states: StateTaxLine[];
 }
 
@@ -83,6 +175,7 @@ export interface IncomeSource {
   taxExemptInterest?: number; // 1099-INT Box 8 municipal bond tax-exempt interest (included in MAGI/SS provisional income)
   earlyDistributionPenalty?: boolean; // 1099-R Code 1 (Form 5329 10% early withdrawal penalty)
   federalTaxWithheld?: number; // Box 4 federal income tax withheld on 1099
+  owner?: PersonRole; // whose document on a joint return (default taxpayer)
   state?: string;
 }
 
@@ -136,8 +229,13 @@ export interface Adjustments {
 }
 
 export interface Dependents {
-  childrenCount: number; // Qualifying children under 17 ($2,000 CTC)
-  otherDependentsCount?: number; // Qualifying older children/relatives ($500 ODC)
+  /**
+   * The people on the Dependents section. When present (even empty) it replaces childrenCount and
+   * otherDependentsCount: each person is tested and the counts for each credit are derived.
+   */
+  list?: DependentPerson[];
+  childrenCount: number; // Legacy count of CTC children, used only when list is absent
+  otherDependentsCount?: number; // Legacy count of ODC dependents, used only when list is absent
   age65OrBlindCount?: number; // Number of Age 65+ or Blind boxes checked on Form 1040 (0 to 4)
   childCareExpenses?: number; // Form 2441 qualifying child/dependent care expenses
   educationExpensesAotc?: number; // Form 8863 American Opportunity Tax Credit qualified tuition
@@ -180,6 +278,9 @@ export interface TaxAppState {
   year: TaxYear;
   filingStatus: FilingStatus;
   residentState?: string;
+  taxpayer?: FilerInfo;
+  spouse?: FilerInfo;
+  household?: HouseholdInfo;
   w2s: W2Data[];
   otherIncome: OtherIncome;
   adjustments: Adjustments;
@@ -441,6 +542,53 @@ export interface AdditionalDeductionsCalculation extends CalculationResult {
   total: number;
 }
 
+/** What the dependent tests found for one person (see src/household.ts). */
+export interface DependentDetermination {
+  id: number;
+  name: string;
+  age: number | null; // at the end of the tax year, by the IRS rule (born January 1 counts as a year older)
+  qualifyingChild: boolean; // for the dependency, CTC and ODC
+  qualifyingRelative: boolean;
+  dependent: boolean;
+  childTaxCredit: boolean;
+  otherDependentCredit: boolean;
+  eicQualifyingChild: boolean;
+  eicChildHasValidSsn: boolean;
+  careQualifyingPerson: boolean;
+  hohQualifyingPerson: boolean;
+  qssQualifyingChild: boolean;
+  notes: string[];
+}
+
+export interface DependentsResult {
+  /** True when dependents.list was given; false for returns that only have the legacy counts. */
+  fromList: boolean;
+  ctcChildren: number;
+  odcDependents: number;
+  eicChildren: number; // qualifying children for the EIC who have valid SSNs
+  careQualifyingPersons: number; // Form 2441, including a spouse unable to care for themselves
+  hohQualifyingPerson: boolean;
+  qssQualifyingChild: boolean;
+  /** A child, stepchild or foster child who makes a married filer living apart "considered unmarried" for HOH. */
+  livedApartChild: boolean;
+  /** Filer (or one spouse on a joint return) meets the SSN rule for the child tax credit. */
+  filerCtcSsnOk: boolean;
+  /** Filer (and spouse on a joint return) has an SSN or ITIN, needed for the credit for other dependents. */
+  filerOdcTinOk: boolean;
+  /** Filer (and spouse on a joint return) has an SSN valid for employment, needed for the EIC. */
+  filerEicSsnOk: boolean;
+  people: DependentDetermination[];
+  notes: string[];
+}
+
+/** Whether the filer meets the tests for the filing status chosen. null = not enough information. */
+export interface FilingStatusCheck {
+  status: FilingStatus;
+  eligible: boolean | null;
+  problems: string[];
+  missing: string[];
+}
+
 export interface TaxCalculationSummary {
   year: TaxYear;
   filingStatus: FilingStatus;
@@ -467,6 +615,8 @@ export interface TaxCalculationSummary {
   stateReturnsCalc: StateReturnCalculation[];
   unifiedSummaryCalc: UnifiedTaxSummary;
   effectiveRateCalc: EffectiveRateCalculation;
+  dependentsCalc: DependentsResult;
+  filingStatusCheck: FilingStatusCheck;
 }
 
 export type ArrowColorCategory =

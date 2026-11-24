@@ -418,12 +418,16 @@
       "form": "sch8812",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
-      "status": "not_modeled",
-      "gap": "Engine trusts a typed count of children under 17 and other dependents. No age, relationship, residency, support or joint-return tests, no tie-breaker rules, no SSN-before-due-date check for the child, no 2025+ requirement that the taxpayer (one spouse on a joint return) has a valid SSN, no ITIN-dependent routing to ODC, no Form 8862 after disallowance.",
+      "status": "partial",
+      "engineFile": "src/household.ts",
+      "engineAnchor": "const ctc = r.dependent && r.dependencyQc && r.age !== null && r.age < 17 && id === 'ssn' && usOnly && filerCtcSsnOk;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.itin_filer_child_odc_not_ctc",
+      "gap": "Per person: qualifying-child tests, under 17 at year end, the child's SSN valid for employment, U.S. citizenship, and the filer SSN rule (2025-2026: the filer or one spouse with an SSN valid for employment and the other with an SSN or ITIN; 2024: an SSN or ITIN for each). A child who fails the CTC tests can still give the $500 ODC. Remaining: Form 8862 after a prior disallowance, the Form 2555 bar on the ACTC, the gaps listed under FED.cross_cutting.dependent_tests, and the app does not collect the dependents list yet. The 2026 SSN rule follows the 2025 instructions ('beginning in 2025') and 2026 Schedule 8812 line 4 ('with the required social security number'); the 2026 instructions are not yet published.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040s8",
-        "finding": "2025: $2,200 CTC, $1,700 refundable; MAGI phase-out over $400,000 MFJ / $200,000 all others; Earned Income Worksheet subtracts Schedule 1 line 15; ACTC = 15% of earned income over $2,500; Credit Limit Worksheet A starts at Form 1040 line 18 and subtracts Schedule 3 credits; valid SSN required from 2025 (one spouse on joint return); Form 2555 filers cannot claim ACTC."
+        "date": "2026-11-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 instructions, Before you begin and Step 3: CTC needs a valid SSN for the filer (one spouse on a joint return, the other an SSN or ITIN) and for the child; ODC needs an SSN or ITIN for the filers and an SSN, ITIN or ATIN for the dependent. 2024 instructions: SSN or ITIN for the filers, child SSN valid for employment."
       }
     },
     {
@@ -466,12 +470,16 @@
       "form": "schEIC",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
-      "status": "not_modeled",
-      "gap": "No taxpayer age input for the 25-64 test, so ineligible childless filers get the credit. The number of qualifying children is the CTC \"children under 17\" count, so 17-18 year olds, full-time students under 24 and disabled children are never counted for EIC; no U.S.-residency (more than half the year) or child SSN test.",
+      "status": "partial",
+      "engineFile": "src/household.ts",
+      "engineAnchor": "const eicQc = r.baseQc && r.residesHalf && p.livedInUnitedStates !== false && !r.received && !r.tieLost;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.dependents_list_ctc_odc",
+      "gap": "The qualifying-child tests for the EIC (relationship; under 19, under 24 and a full-time student, or disabled, and younger than the filer; not filing jointly; lived with the filer in the United States more than half the year; no Form 8332 release to a noncustodial parent) are applied per person, and only children with valid SSNs are counted. Not modeled: the age 25-64 test for filers without a qualifying child (the filer birth date is now an input, WP-F3), and 'could you be a qualifying child of another person'.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040gi",
-        "finding": "2025 Form 1040 instructions line 27a: MFS may claim with a qualifying child if spouses lived apart the last 6 months; Form 2555 filers cannot claim; investment income limit $11,950; childless filers must be 25-64; qualifying child under 19 or under 24 and a student; QSS uses the Single/HOH/QSS column; EIC Table rows are $50 wide."
+        "date": "2026-11-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, line 27a: Qualifying Child box (relationship, age, joint return, lived with you in the United States more than half of 2025); Step 4 age 25-64 for filers without a qualifying child."
       }
     },
     {
@@ -482,7 +490,7 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
       "status": "partial",
-      "engineAnchor": "if (effectiveStatus !== 'married_separate' && earnedIncomeTotal > 0 && investmentIncomeForEitc <= eitcInvCap) {",
+      "engineAnchor": "if (effectiveStatus !== 'married_separate' && dependentsCalc.filerEicSsnOk && earnedIncomeTotal > 0",
       "gap": "MFS is always denied; the separated-spouse exception (in law since 2021) is not modeled.",
       "verified": {
         "date": "2026-11-22",
@@ -509,12 +517,13 @@
       "form": "schEIC",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
-      "status": "not_modeled",
-      "gap": "A filer excluding foreign earned income on Form 2555 still gets the EIC. No SSN validity, \"qualifying child of another taxpayer\" or 8862 recertification checks.",
+      "status": "partial",
+      "engineAnchor": "if (effectiveStatus !== 'married_separate' && dependentsCalc.filerEicSsnOk && earnedIncomeTotal > 0",
+      "gap": "The filer (and spouse on a joint return) must have an SSN valid for employment, now checked. Not modeled: a filer excluding foreign earned income on Form 2555 still gets the EIC; 'qualifying child of another taxpayer'; Form 8862 recertification.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040gi",
-        "finding": "2025 Form 1040 instructions line 27a: MFS may claim with a qualifying child if spouses lived apart the last 6 months; Form 2555 filers cannot claim; investment income limit $11,950; childless filers must be 25-64; qualifying child under 19 or under 24 and a student; QSS uses the Single/HOH/QSS column; EIC Table rows are $50 wide."
+        "date": "2026-11-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, line 27a Step 1: question 2 (SSN that allows work and is valid for EIC purposes), question 3 (Form 2555 filers can't take the credit)."
       }
     },
     {
@@ -525,8 +534,10 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-2441",
       "status": "partial",
-      "engineAnchor": "const careCap = carePersons >= 2 ? 6000 : 3000;",
-      "gap": "Qualifying persons are counted as CTC children + other dependents (should be children under 13 and disabled dependents/spouse). No earned-income limit (expenses cannot exceed the lower-earning spouse's earned income; student/disabled spouse deemed $250/$500 a month). W-2 box 10 dependent care benefits are captured in the UI but never excluded or subtracted from the $3,000/$6,000 limit (Part III); 2026 exclusion rises to $7,500 under OBBBA.",
+      "engineAnchor": "const careCap = carePersons >= 2 ? 6000 : (carePersons === 1 ? 3000 : 0);",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.care_credit_qualifying_person_under_13",
+      "gap": "Qualifying persons now come from the dependents list (a qualifying child under 13 you can claim, a person unable to care for themselves who lived with you over half the year, and a disabled spouse on a joint return); returns with only the old counts still use children plus other dependents with a minimum of 1. A child who turned 13 during the year is counted, but only expenses before the birthday may be entered (not enforced). No earned-income limit (expenses cannot exceed the lower-earning spouse's earned income; student/disabled spouse deemed $250/$500 a month). W-2 box 10 dependent care benefits are captured in the UI but never excluded or subtracted from the $3,000/$6,000 limit (Part III); 2026 exclusion rises to $7,500 under OBBBA.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/instructions/i2441",
@@ -1794,9 +1805,17 @@
       "form": "cross_cutting",
       "tier": "core",
       "authority": "https://www.irs.gov/instructions/i1040gi",
-      "status": "not_modeled",
-      "gap": "The user picks a status; nothing checks HOH eligibility (qualifying person, more than half the cost of the home), considered-unmarried rules, or nonresident spouse elections.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/household.ts",
+      "engineAnchor": "export function checkFilingStatus(",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.hoh_without_qualifying_person",
+      "gap": "The engine checks the status chosen and reports problems and missing facts (filingStatusCheck): marital status at year end for single, MFJ and MFS; HOH Tests 1 and 2 with the person exclusions and the married-persons-who-live-apart rule; QSS spouse death year, remarriage, home cost and a child or stepchild who lived there all year. It does not change the status or the tax. Remaining: nonresident-alien spouse rules (considered unmarried; the election to file jointly), the QSS condition that a joint return could have been filed in the year of death, HOH via a multiple support agreement, and the cost-of-keeping-up-a-home computation are not modeled; the app does not collect the household facts yet.",
+      "verified": {
+        "date": "2026-11-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, Filing Status: Single, MFJ, MFS, HOH (considered unmarried, Test 1, Test 2 and its exclusions, married persons who live apart), QSS (conditions 1-5)."
+      }
     },
     {
       "id": "FED.cross_cutting.dependent_tests",
@@ -1805,9 +1824,17 @@
       "form": "cross_cutting",
       "tier": "core",
       "authority": "https://www.irs.gov/instructions/i1040gi",
-      "status": "not_modeled",
-      "gap": "Dependents are typed counts. No age/relationship/residency/support/gross income ($5,050 for 2024, $5,200 for 2025) tests, joint-return test, citizenship test or tie-breaker rules, and the same count drives CTC, ODC, EIC and Form 2441 even though each credit has its own definition.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/household.ts",
+      "engineAnchor": "const dependencyQc = baseQc && supportQc && (residesHalf || received) && !given && !tieLost;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.dependents_list_ctc_odc",
+      "gap": "Applied per person from the 2025 flowchart (Steps 1-5): relationship, age (IRS January 1 rule, younger than the filer or spouse), residency (more than 6 months), support, joint return, citizenship, the qualifying-relative gross income limit ($5,050 / $5,200 / $5,300) and support, the filer-can-be-claimed rule, and Form 8332 releases. Remaining: the tie-breaker rules are not computed (the user says whether another person takes the child); multiple support agreements, kidnapped children and the sheltered-workshop income exception are not modeled; residency is entered in whole months, so the day count and the birth/death exception rely on the user following the input help; a qualifying relative who is the son or daughter of a step-sibling is accepted; the app does not collect the list yet.",
+      "verified": {
+        "date": "2026-11-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, Who Qualifies as Your Dependent (Steps 1-5, Definitions and Special Rules): gross income under $5,200; tie-breaker, Form 8332, full-time student and disability definitions. 2024 instructions: $5,050. Rev. Proc. 2025-32 section 4.23: $5,300 for 2026."
+      }
     },
     {
       "id": "FED.cross_cutting.dependent_filer",
@@ -1909,12 +1936,16 @@
       "form": "cross_cutting",
       "tier": "core",
       "authority": "https://www.irs.gov/instructions/i1040gi",
-      "status": "not_modeled",
-      "gap": "No identification-number type for filers or dependents, so credits and OBBBA deductions that require a valid work-authorized SSN are never denied to ITIN filers.",
+      "status": "partial",
+      "engineFile": "src/household.ts",
+      "engineAnchor": "export function filerMeetsCtcSsnRule(",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.itin_filer_child_odc_not_ctc",
+      "gap": "Identification type (SSN, SSN not valid for employment, ITIN, ATIN, none) for the taxpayer, spouse and each dependent. Applied: CTC/ACTC (child and filer rules by year), ODC, EIC (filer and spouse SSN valid for employment; only children with valid SSNs counted), Schedule 1-A tips and overtime (at least one filer with a valid SSN) and the senior deduction (per person). Remaining: tips and overtime should test the SSN of the spouse who received them, which is not an input; the AOTC TIN-by-due-date rule (Form 8863) is not checked; an SSN issued only for a federal benefit is approximated by the 'not valid for employment' type; the app does not collect the ID types yet (missing types count as a valid SSN, as before).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040s8",
-        "finding": "2025: $2,200 CTC, $1,700 refundable; MAGI phase-out over $400,000 MFJ / $200,000 all others; Earned Income Worksheet subtracts Schedule 1 line 15; ACTC = 15% of earned income over $2,500; Credit Limit Worksheet A starts at Form 1040 line 18 and subtracts Schedule 3 credits; valid SSN required from 2025 (one spouse on joint return); Form 2555 filers cannot claim ACTC."
+        "date": "2026-11-24",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 instructions: CTC/ODC SSN rules (Before you begin, Step 3, Social security number); line 27a Step 1 question 2 (EIC needs an SSN that allows work for the filer and spouse) and SSN definition for the EIC; Schedule 1-A summary (tips, overtime and senior deduction need a valid SSN)."
       }
     },
     {

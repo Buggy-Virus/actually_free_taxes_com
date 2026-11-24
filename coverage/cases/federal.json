@@ -230,6 +230,457 @@
         "creditsCalc.educationCreditRefundable": 1000,
         "creditsCalc.educationCreditNonRefundable": 1500
       }
+    },
+    {
+      "id": "FED.2025.dependents_list_ctc_odc",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Who Qualifies as Your Dependent, Steps 1-5 (read 2026-11-24). Joint return, both spouses with SSNs valid for employment, wages 100,000 (no CTC phase-out). (1) Son born 2014-06-01, lived with the filers 12 months, SSN: qualifying child (under 19, younger than the filers), age 11 at the end of 2025, under 17 with a valid SSN: child tax credit (Step 3 question 4). (2) Daughter born 2009-01-01, 12 months, SSN: qualifying child; 'A child born on January 1, 2002, is considered to be age 24 at the end of 2025', so a child born January 1, 2009 is age 17 at the end of 2025, not under 17: credit for other dependents (Step 3 question 3). (3) Parent born 1950-02-02, lived elsewhere (0 months), gross income 3,000 (< $5,200), filers provided over half of support, SSN: qualifying relative (Step 4) and credit for other dependents (Step 5). Line 19: 1 x $2,200 + 2 x $500 = 3,200 (tax on 68,500 taxable income is larger). EIC qualifying children: the son and the daughter (under 19, lived with the filers in the United States more than half the year).",
+      "covers": [
+        "FED.f1040.dependents",
+        "FED.cross_cutting.dependent_tests",
+        "FED.sch8812.eligibility",
+        "FED.sch8812.credit_amount",
+        "FED.f1040.19"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1985-05-01",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1987-03-03",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2014-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Daughter",
+              "dateOfBirth": "2009-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 3,
+              "name": "Parent",
+              "dateOfBirth": "1950-02-02",
+              "relationship": "parent",
+              "monthsLivedWithYou": 0,
+              "idType": "ssn",
+              "grossIncome": 3000,
+              "youProvidedOverHalfSupport": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.1.age": 17,
+        "dependentsCalc.ctcChildren": 1,
+        "dependentsCalc.odcDependents": 2,
+        "dependentsCalc.eicChildren": 2,
+        "creditsCalc.childTaxCredit": 2200,
+        "creditsCalc.otherDependentsCredit": 1000
+      }
+    },
+    {
+      "id": "FED.2025.qualifying_relative_gross_income_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Step 4: a qualifying relative must have had 'gross income of less than $5,200 in 2025'. Single filer, wages 60,000. A parent with gross income of exactly 5,200 (supported by the filer) is not a qualifying relative, so no credit for other dependents; a grandparent with gross income 5,199 is, so one $500 credit.",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.f1040.dependents"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Parent",
+              "dateOfBirth": "1952-04-04",
+              "relationship": "parent",
+              "monthsLivedWithYou": 0,
+              "grossIncome": 5200,
+              "youProvidedOverHalfSupport": true
+            },
+            {
+              "id": 2,
+              "name": "Grandparent",
+              "dateOfBirth": "1940-04-04",
+              "relationship": "grandparent",
+              "monthsLivedWithYou": 0,
+              "grossIncome": 5199,
+              "youProvidedOverHalfSupport": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.dependent": false,
+        "dependentsCalc.people.1.dependent": true,
+        "creditsCalc.otherDependentsCredit": 500
+      }
+    },
+    {
+      "id": "FED.2025.itin_filer_child_odc_not_ctc",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions (read 2026-11-24). Before you begin: 'If you want to claim the child tax credit, you must have a valid SSN'; for the credit for other dependents 'you ... must have either an SSN or ITIN'. Line 27a Step 1 question 2: the filer needs an SSN that allows work to take the EIC. Head of household filer with an ITIN, wages 40,000, son born 2016-02-02 with an SSN who lived with the filer all year. Step 3 question 4 'No' leads to Step 5: credit for other dependents $500, no child tax credit, no additional child tax credit, no EIC.",
+      "covers": [
+        "FED.cross_cutting.ssn_itin",
+        "FED.sch8812.eligibility",
+        "FED.f1040.19"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-07-07",
+          "idType": "itin"
+        },
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2016-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.childTaxCredit": 0,
+        "creditsCalc.additionalChildTaxCredit": 0,
+        "creditsCalc.otherDependentsCredit": 500,
+        "creditsCalc.eitc": 0,
+        "filingStatusCheck.eligible": true
+      }
+    },
+    {
+      "id": "FED.2024.itin_filer_child_ctc",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions (read 2026-11-24), Who Qualifies as Your Dependent, Before you begin: 'If you want to claim the child tax credit or the credit for other dependents, you (and your spouse if filing jointly) must have an SSN or ITIN'; Step 3 question 4 asks only whether the child has an SSN valid for employment. Head of household filer with an ITIN, wages 60,000, son born 2016-02-02 with an SSN who lived with the filer all year: child tax credit $2,000 (the 2024 amount), which is below the tax on 38,100 of taxable income.",
+      "covers": [
+        "FED.cross_cutting.ssn_itin",
+        "FED.sch8812.eligibility"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-07-07",
+          "idType": "itin"
+        },
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2016-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.childTaxCredit": 2000,
+        "creditsCalc.otherDependentsCredit": 0
+      }
+    },
+    {
+      "id": "FED.2025.care_credit_qualifying_person_under_13",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2441.pdf",
+      "sourceNote": "2025 Instructions for Form 2441 (read 2026-11-24): a qualifying person is 'A qualifying child under age 13 whom you can claim as a dependent'; line 4 'Enter $3,000 if you had one qualifying person ($6,000 if you had two or more)'; line 8 table: AGI over $43,000, decimal 0.20. Head of household, wages 50,000, children born 2011-03-01 (age 14) and 2017-03-01 (age 8), both lived with the filer all year; care expenses 5,000. One qualifying person: 3,000 x 0.20 = 600.",
+      "covers": [
+        "FED.f2441.expense_limits",
+        "FED.sch3.2",
+        "FED.f1040.dependents"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 5000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Older child",
+              "dateOfBirth": "2011-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            },
+            {
+              "id": 2,
+              "name": "Younger child",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.careQualifyingPersons": 1,
+        "creditsCalc.childCareCredit": 600
+      }
+    },
+    {
+      "id": "FED.2025.hoh_without_qualifying_person",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Head of Household (read 2026-11-24): Test 2 needs a person who lived in the home for more than half of the year, and excludes 'Any person who is your dependent only because the person lived with you for all of 2025'. Unmarried filer who paid over half the cost of the home; the only person listed is a friend (relationship 'other') who lived there 5 months: not a dependent and not a qualifying person, so the filer does not qualify for head of household.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Friend",
+              "dateOfBirth": "1995-01-01",
+              "relationship": "other",
+              "monthsLivedWithYou": 5,
+              "youProvidedOverHalfSupport": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": false,
+        "dependentsCalc.hohQualifyingPerson": false
+      }
+    },
+    {
+      "id": "FED.2025.qss_eligibility_spouse_died_2023",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Qualifying Surviving Spouse (read 2026-11-24): '1. Your spouse died in 2023 or 2024 and you didn't remarry before the end of 2025. 2. You have a child or stepchild (not a foster child) whom you can claim as a dependent ... 3. This child lived in your home for all of 2025. 4. You paid over half the cost of keeping up your home.' Spouse died in 2023, daughter born 2015-09-09 lived in the home all 12 months, filer paid over half the cost: eligible.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "spouseDeathYear": 2023
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Daughter",
+              "dateOfBirth": "2015-09-09",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": true,
+        "dependentsCalc.qssQualifyingChild": true
+      }
+    },
+    {
+      "id": "FED.2025.qss_eligibility_spouse_died_2022",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Qualifying Surviving Spouse (read 2026-11-24): the spouse must have died in 2023 or 2024. Same facts as FED.2025.qss_eligibility_spouse_died_2023 but the spouse died in 2022, and the child is a foster child ('not a foster child'): not eligible on both counts.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "spouseDeathYear": 2022
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Foster child",
+              "dateOfBirth": "2015-09-09",
+              "relationship": "foster_child",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": false,
+        "dependentsCalc.qssQualifyingChild": false
+      }
+    },
+    {
+      "id": "FED.2025.senior_deduction_birth_dates_and_ssn",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "2025 Schedule 1-A Part V (read 2026-11-24): line 36a 'If you have a valid social security number ... and were born before January 2, 1961, enter the amount from line 35'; line 36b the same for the spouse on a joint return. Joint return, MAGI 100,000 (below $150,000, so line 35 = $6,000). Taxpayer born 1958-05-05 with an SSN: 6,000. Spouse born 1961-01-01 (before January 2, 1961) but with an ITIN, not an SSN: 0. Line 37 = 6,000.",
+      "covers": [
+        "FED.sch1a.36a",
+        "FED.sch1a.36b",
+        "FED.sch1a.37",
+        "FED.cross_cutting.ssn_itin"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1958-05-05",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1961-01-01",
+          "idType": "itin"
+        },
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "additionalDeductions": {
+          "seniorCount": 2
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.seniorDeduction": 6000
+      }
+    },
+    {
+      "id": "FED.2025.senior_deduction_born_january_1_1961",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "2025 Schedule 1-A lines 36a and 36b (read 2026-11-24): born before January 2, 1961 with a valid SSN. Joint return, MAGI 100,000, line 35 = $6,000. Taxpayer born 1961-01-01 and spouse born 1961-01-02, both with SSNs: the taxpayer qualifies, the spouse does not. Line 37 = 6,000 (the typed senior count of 2 is ignored once a birth date is given).",
+      "covers": [
+        "FED.sch1a.36a",
+        "FED.sch1a.36b",
+        "FED.sch1a.37"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1961-01-01",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1961-01-02",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "additionalDeductions": {
+          "seniorCount": 2
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.seniorDeduction": 6000
+      }
     }
   ]
 }
