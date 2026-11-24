@@ -6,9 +6,10 @@
   "scripts": {
     "build": "tsc",
     "watch": "tsc --watch",
-    "test": "tsc && node dist/tests/test-tax-engine.js && node scripts/coverage-check.mjs --check",
+    "test": "tsc && node scripts/run-tests.mjs && node scripts/coverage-check.mjs --check",
     "coverage": "node scripts/coverage-check.mjs",
     "coverage:seed": "node scripts/coverage-check.mjs --seed",
+    "coverage:branches": "node scripts/coverage-branches.mjs",
     "start": "python serve.py"
   },
   "keywords": [
@@ -24,6 +25,7 @@
   "license": "MIT",
   "devDependencies": {
     "@types/node": "^14.18.63",
+    "c8": "^7.14.0",
     "typescript": "^4.9.5"
   }
 }

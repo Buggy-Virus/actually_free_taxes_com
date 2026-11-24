@@ -2,12 +2,16 @@
 /**
  * Tax-rule coverage registry: validator and report generator.
  *
- *   node scripts/coverage-check.mjs            validate everything, write docs/coverage_matrix.md and docs/coverage_open_gaps.md
+ *   node scripts/coverage-check.mjs            validate everything, write docs/coverage_matrix.md, docs/coverage_open_gaps.md
+ *                                              and docs/coverage_test_cases.md
  *   node scripts/coverage-check.mjs --check    validate everything, write nothing (used by `npm test`)
  *   node scripts/coverage-check.mjs --file coverage/states/CA.json    validate one file only
+ *                                              (a file under coverage/cases/ is checked against the whole registry)
  *   node scripts/coverage-check.mjs --seed     add an `unreviewed` entry for every cell of the universe that has none, then validate
+ *   --strict-cases                             also fail when an implemented entry has no test case, or a year-sensitive
+ *                                              entry has no case for a year it marks implemented
  *
- * Exit code 1 when the registry is malformed or a cell of the closed universe is unresolved.
+ * Exit code 1 when the registry or a test case is malformed, or a cell of the closed universe is unresolved.
  * Open gaps (not_modeled, partial, passthrough) are reported, never an error. See coverage/README.md.
  * Written for Node 14+.
  */
@@ -22,6 +26,9 @@ const fileArgIndex = args.indexOf('--file');
 const onlyFile = fileArgIndex >= 0 ? path.resolve(args[fileArgIndex + 1] || '') : null;
 const checkOnly = args.includes('--check');
 const seed = args.includes('--seed');
+const strictCases = args.includes('--strict-cases');
+const CASES_DIR = path.join(COV, 'cases');
+const onlyCasesFile = !!onlyFile && onlyFile.startsWith(CASES_DIR + path.sep);
 
 const errors = [];
 const warnings = [];
@@ -114,9 +121,15 @@ function validateEntry(e, where, opts) {
   } else if (isStr(e.engineAnchor)) {
     err(at, 'engineAnchor must be omitted when nothing is in the code');
   }
+  if (e.testFile !== undefined) {
+    if (!isStr(e.testFile)) err(at, 'testFile must be a path relative to the repository root');
+    else if (!isStr(e.testAnchor)) err(at, 'testFile is set but testAnchor is missing');
+  }
   if (isStr(e.testAnchor)) {
-    const t = sourceText(TESTS);
-    if (t === null || !t.includes(e.testAnchor)) err(at, `testAnchor not found in ${TESTS}: "${e.testAnchor}"`);
+    const file = isStr(e.testFile) ? e.testFile : TESTS;
+    const t = sourceText(file);
+    if (t === null) err(at, `testFile not found: ${file}`);
+    else if (!t.includes(e.testAnchor)) err(at, `testAnchor not found in ${file}: "${e.testAnchor}"`);
   }
   const hasGapStatus = ['partial', 'passthrough', 'not_modeled'].includes(e.status);
   if (hasGapStatus && !isStr(e.gap)) err(at, `gap is required when status is ${e.status}`);
@@ -295,8 +308,83 @@ function loadLocal() {
   all.localRegimes = uni.regimes;
 }
 
+// ---------- Test cases ----------
+const CASE_KINDS = Object.keys(taxonomy.caseKinds || {});
+if (!CASE_KINDS.length) err('coverage/taxonomy.json', 'caseKinds is missing');
+const seenCaseIds = new Map();
+
+/** Validate one test case. `jur` is the jurisdiction of the file it is in. */
+function validateCase(c, where, jur) {
+  const at = `${where} [${c && c.id ? c.id : '?'}]`;
+  if (!c || typeof c !== 'object' || Array.isArray(c)) return err(where, 'case is not an object');
+  if (!isStr(c.id) || !/^(FED|[A-Z]{2})\.\d{4}\.[A-Za-z0-9_-]+$/.test(c.id)) err(at, 'id must look like "CA.2025.booklet_example_1" (jurisdiction.year.name)');
+  else {
+    if (!c.id.startsWith(jur + '.')) err(at, `id must start with "${jur}."`);
+    if (c.id.split('.')[1] !== String(c.year)) err(at, 'the year in the id must equal year');
+    if (seenCaseIds.has(c.id)) err(at, `duplicate case id (also in ${seenCaseIds.get(c.id)})`);
+    else seenCaseIds.set(c.id, where);
+  }
+  if (c.jurisdiction !== jur) err(at, `jurisdiction must be "${jur}", the jurisdiction of its file`);
+  if (!Number.isInteger(c.year) || !YEARS.includes(String(c.year))) err(at, `year must be a supported tax year (${YEARS.join(', ')})`);
+  if (!CASE_KINDS.includes(c.kind)) err(at, `kind must be one of ${CASE_KINDS.join(', ')}`);
+  if (!isStr(c.source) || !/^https:\/\//.test(c.source)) err(at, 'source must be an https URL of the page the case comes from');
+  else if (isOfficialHost(c.source) !== true) warn(at, `source host is not .gov/.us or allow-listed: ${c.source}`);
+  if (c.sourceNote !== undefined && !isStr(c.sourceNote)) err(at, 'sourceNote must be text');
+  if (c.kind === 'hand_calculation' && !isStr(c.sourceNote)) err(at, 'a hand_calculation must write its steps in sourceNote');
+  if (!Array.isArray(c.covers) || !c.covers.length) err(at, 'covers must list at least one registry entry id');
+  else {
+    if (new Set(c.covers).size !== c.covers.length) err(at, 'covers lists an entry twice');
+    for (const id of c.covers) if (!seenIds.has(id)) err(at, `covers "${id}", which is not a registry entry`);
+  }
+  if (c.rounding !== undefined && !['dollar', 'cent'].includes(c.rounding)) err(at, 'rounding must be "dollar" or "cent"');
+  if (!c.input || typeof c.input !== 'object' || Array.isArray(c.input)) err(at, 'input must be an object (overrides of the default TaxAppState)');
+  else if ('year' in c.input) err(at, 'input must not set year: the case year is used');
+  if (!c.expect || typeof c.expect !== 'object' || Array.isArray(c.expect) || !Object.keys(c.expect).length) {
+    err(at, 'expect must map at least one result path to its expected value');
+  } else {
+    for (const [p, v] of Object.entries(c.expect)) {
+      if (!['number', 'boolean', 'string'].includes(typeof v)) err(at, `expect.${p} must be a number, boolean or string`);
+      else if (typeof v === 'number' && (c.rounding || 'dollar') === 'dollar' && !Number.isInteger(v)) {
+        err(at, `expect.${p} must be whole dollars, or set rounding to "cent"`);
+      }
+    }
+  }
+}
+
+/** Load coverage/cases/federal.json, cases/states/XX.json and cases/local/XX.json. */
+function loadCases() {
+  all.cases = [];
+  if (!fs.existsSync(CASES_DIR)) return;
+  const files = [];
+  for (const name of fs.readdirSync(CASES_DIR).sort()) {
+    const p = path.join(CASES_DIR, name);
+    if (name === 'federal.json') files.push({ file: p, jur: 'FED', level: 'federal' });
+    else if ((name === 'states' || name === 'local') && fs.statSync(p).isDirectory()) {
+      for (const n of fs.readdirSync(p).sort()) {
+        const q = path.join(p, n);
+        if (/^[A-Z]{2}\.json$/.test(n)) files.push({ file: q, jur: n.slice(0, 2), level: name });
+        else err(rel(q), 'case files are named XX.json after the state code');
+      }
+    } else err(rel(p), 'unexpected file: coverage/cases/ holds federal.json, states/ and local/');
+  }
+  for (const f of files) {
+    const where = rel(f.file);
+    if (f.level === 'states' && !taxonomy.jurisdictions.includes(f.jur)) err(where, `${f.jur} is not a jurisdiction in taxonomy.json`);
+    if (f.level === 'local' && !(all.localRegimes || []).some(r => r.state === f.jur)) err(where, `local/universe.json has no regime in ${f.jur}`);
+    const doc = readJson(f.file);
+    if (!doc) continue;
+    if (doc.jurisdiction !== f.jur) err(where, `jurisdiction must be "${f.jur}"`);
+    if (!Array.isArray(doc.cases)) { err(where, 'cases must be an array'); continue; }
+    doc.cases.forEach(c => {
+      validateCase(c, where, f.jur);
+      if (c && typeof c === 'object' && Array.isArray(c.covers)) all.cases.push(Object.assign({}, c, { file: where }));
+    });
+    if (onlyCasesFile && path.resolve(f.file) === onlyFile) console.log(`${where}: ${doc.cases.length} case(s)`);
+  }
+}
+
 // ---------- Single-file mode ----------
-if (onlyFile) {
+if (onlyFile && !onlyCasesFile) {
   const where = rel(onlyFile);
   const doc = readJson(onlyFile);
   if (doc && Array.isArray(doc.entries)) {
@@ -317,6 +405,8 @@ if (onlyFile) {
 taxonomy.jurisdictions.forEach(loadState);
 loadFederal();
 loadLocal();
+loadCases();
+if (onlyCasesFile) finish();
 
 // ---------- Report ----------
 const ICON = { unreviewed: '❔', implemented: '✅', partial: '🟡', passthrough: '✍️', not_modeled: '❌', not_applicable: '➖' };
@@ -326,6 +416,8 @@ const isOpen = s => ['unreviewed', 'partial', 'passthrough', 'not_modeled'].incl
 const cellText = s => String(s == null ? '' : s).replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 const row = cells => `| ${cells.join(' | ')} |`;
 const statusCounts = entries => { const c = count(entries, e => e.status); return STATUSES.map(s => c[s] || 0); };
+/** Test cases whose `covers` includes at least one of these entries. */
+const casesFor = entries => { const ids = new Set(entries.map(e => e.id)); return (all.cases || []).filter(c => c.covers.some(id => ids.has(id))); };
 
 function readiness(entries, year) {
   const open = entries.filter(e => isOpen(statusFor(e, year)));
@@ -342,16 +434,17 @@ function buildMatrix() {
   out.push('> Generated by `npm run coverage` from the registry in `coverage/`. Do not edit by hand. Edit the registry and regenerate.', '');
   out.push('Legend: ❔ unreviewed (nobody has audited this cell yet) · ✅ implemented · 🟡 partial · ✍️ pass-through (user types the final amount) · ❌ not modeled · ➖ not applicable', '');
   out.push('A jurisdiction is **core-ready** for a year when no core-tier entry is open, and **fully covered** when no entry at all is open. Every open entry is listed in [coverage_open_gaps.md](./coverage_open_gaps.md).', '');
+  out.push('**Cases** counts the test cases in `coverage/cases/` whose `covers` list includes at least one entry of the row. Details are in [coverage_test_cases.md](./coverage_test_cases.md).', '');
 
   out.push('## Totals', '');
-  out.push(row(['Level', 'Entries'].concat(STATUSES.map(s => `${ICON[s]} ${s}`), ['Not verified against a source'])), row(Array(STATUSES.length + 3).fill('---')));
+  out.push(row(['Level', 'Entries'].concat(STATUSES.map(s => `${ICON[s]} ${s}`), ['Not verified against a source', 'Cases'])), row(Array(STATUSES.length + 4).fill('---')));
   for (const [label, list] of [['Federal', all.federal], ['States + DC', stateEntries], ['Local', all.local], ['All', everything]]) {
-    out.push(row([label, list.length].concat(statusCounts(list), [list.filter(e => e.verified === null).length])));
+    out.push(row([label, list.length].concat(statusCounts(list), [list.filter(e => e.verified === null).length, casesFor(list).length])));
   }
   out.push('');
 
   out.push('## Filing readiness by tax year', '');
-  out.push(row(['Tax year', 'Federal core gaps', 'Federal situational gaps', 'Income-tax jurisdictions core-ready', 'Income-tax jurisdictions fully covered', 'Local regimes implemented']), row(Array(6).fill('---')));
+  out.push(row(['Tax year', 'Federal core gaps', 'Federal situational gaps', 'Income-tax jurisdictions core-ready', 'Income-tax jurisdictions fully covered', 'Local regimes implemented', 'Cases for the year']), row(Array(7).fill('---')));
   const taxed = stateDocs.filter(d => d.hasIncomeTax);
   for (const y of YEARS) {
     const fed = readiness(all.federal, y);
@@ -359,30 +452,30 @@ function buildMatrix() {
     const full = taxed.filter(d => { const r = readiness(d.entries, y); return r.coreOpen + r.situationalOpen === 0; }).length;
     const regimes = all.localRegimes || [];
     const localDone = regimes.filter(r => all.local.filter(e => e.regime === r.id).every(e => !isOpen(statusFor(e, y)))).length;
-    out.push(row([y, fed.coreOpen, fed.situationalOpen, `${coreReady} of ${taxed.length}`, `${full} of ${taxed.length}`, `${localDone} of ${regimes.length}`]));
+    out.push(row([y, fed.coreOpen, fed.situationalOpen, `${coreReady} of ${taxed.length}`, `${full} of ${taxed.length}`, `${localDone} of ${regimes.length}`, (all.cases || []).filter(c => String(c.year) === y).length]));
   }
   out.push('');
 
   out.push('## Federal forms', '');
-  out.push(row(['Form', 'Entries'].concat(STATUSES.map(s => ICON[s]), ['Open core', 'Open situational'])), row(Array(STATUSES.length + 4).fill('---')));
+  out.push(row(['Form', 'Entries'].concat(STATUSES.map(s => ICON[s]), ['Open core', 'Open situational', 'Cases'])), row(Array(STATUSES.length + 5).fill('---')));
   for (const f of all.federalForms || []) {
     const mine = all.federal.filter(e => e.form === f.id);
     const open = mine.filter(e => isOpen(e.status));
-    out.push(row([cellText(f.name), mine.length].concat(statusCounts(mine), [open.filter(e => e.tier === 'core').length, open.filter(e => e.tier !== 'core').length])));
+    out.push(row([cellText(f.name), mine.length].concat(statusCounts(mine), [open.filter(e => e.tier === 'core').length, open.filter(e => e.tier !== 'core').length, casesFor(mine).length])));
   }
   out.push('');
 
   out.push('## States and DC: category grid', '');
   out.push('Each cell shows the worst status among that category\'s entries, across all supported tax years.', '');
   out.push('Columns: ' + CATS.map((c, i) => `**${i + 1}** ${c.name}${c.tier === 'core' ? ' (core)' : ''}`).join(' · '), '');
-  out.push(row(['State'].concat(CATS.map((c, i) => String(i + 1)), ['Open core', 'Open situational'])), row(Array(CATS.length + 3).fill('---')));
+  out.push(row(['State'].concat(CATS.map((c, i) => String(i + 1)), ['Open core', 'Open situational', 'Cases'])), row(Array(CATS.length + 4).fill('---')));
   for (const d of stateDocs) {
     const cells = CATS.map(c => {
       const mine = d.entries.filter(e => e.category === c.id);
       return mine.length ? ICON[worst(mine.map(e => e.status))] : (d.hasIncomeTax ? '?' : '➖');
     });
     const open = d.entries.filter(e => isOpen(e.status));
-    out.push(row([d.jurisdiction].concat(cells, [open.filter(e => tierOf(e) === 'core').length, open.filter(e => tierOf(e) !== 'core').length])));
+    out.push(row([d.jurisdiction].concat(cells, [open.filter(e => tierOf(e) === 'core').length, open.filter(e => tierOf(e) !== 'core').length, casesFor(d.entries).length])));
   }
   out.push('');
 
@@ -390,6 +483,7 @@ function buildMatrix() {
   const ys = CATS.filter(c => c.yearSensitive);
   const header = ['State'];
   ys.forEach(c => YEARS.forEach(y => header.push(`${c.name} ${y}`)));
+  YEARS.forEach(y => header.push(`Cases ${y}`));
   out.push(row(header), row(Array(header.length).fill('---')));
   for (const d of taxed) {
     const cells = [d.jurisdiction];
@@ -397,15 +491,17 @@ function buildMatrix() {
       const mine = d.entries.filter(e => e.category === c.id);
       cells.push(mine.length ? ICON[worst(mine.map(e => statusFor(e, y)))] : '?');
     }));
+    const mineCases = casesFor(d.entries.filter(e => ys.some(c => c.id === e.category)));
+    YEARS.forEach(y => cells.push(mineCases.filter(c => String(c.year) === y).length));
     out.push(row(cells));
   }
   out.push('');
 
   out.push('## Local tax regimes', '');
-  out.push(row(['Regime', 'State', 'Entries', 'Worst status', 'Authority']), row(Array(5).fill('---')));
+  out.push(row(['Regime', 'State', 'Entries', 'Worst status', 'Cases', 'Authority']), row(Array(6).fill('---')));
   for (const r of all.localRegimes || []) {
     const mine = all.local.filter(e => e.regime === r.id);
-    out.push(row([cellText(r.name), r.state, mine.length, mine.length ? ICON[worst(mine.map(e => e.status))] : '?', r.authority]));
+    out.push(row([cellText(r.name), r.state, mine.length, mine.length ? ICON[worst(mine.map(e => e.status))] : '?', casesFor(mine).length, r.authority]));
   }
   out.push('');
   return out.join('\n') + '\n';
@@ -434,10 +530,102 @@ function buildGaps() {
   return out.join('\n') + '\n';
 }
 
+// ---------- Test-case coverage ----------
+/** Every registry entry with the label of the jurisdiction or local regime it belongs to. */
+function caseAnalysis() {
+  const stateEntries = taxonomy.jurisdictions.map(c => all.states[c]).filter(Boolean).reduce((a, d) => a.concat(d.entries), []);
+  const everything = all.federal.concat(stateEntries, all.local);
+  const byEntry = new Map();
+  for (const c of all.cases || []) for (const id of c.covers) {
+    if (!byEntry.has(id)) byEntry.set(id, []);
+    byEntry.get(id).push(c);
+  }
+  const casesOf = e => byEntry.get(e.id) || [];
+  const implemented = everything.filter(e => e.status === 'implemented');
+  const noCase = implemented.filter(e => !casesOf(e).length);
+  const handOnly = implemented.filter(e => casesOf(e).length && casesOf(e).every(c => c.kind === 'hand_calculation'));
+  const missingYears = everything.filter(e => e.byYear).map(e => {
+    const yearsImpl = YEARS.filter(y => e.byYear[y] === 'implemented');
+    const missing = yearsImpl.filter(y => !casesOf(e).some(c => String(c.year) === y));
+    return { e, yearsImpl, missing };
+  }).filter(x => x.missing.length);
+  return { stateEntries, everything, casesOf, implemented, noCase, handOnly, missingYears };
+}
+
+function buildCaseReport(a) {
+  const out = ['# Test Case Coverage', '', '> Generated by `npm run coverage` from `coverage/cases/` and the registry. Do not edit by hand.', ''];
+  out.push('A test case is a return worked from an official source, stored as data in `coverage/cases/` and run by `src/tests/test-cases.ts`. Its `covers` list names the registry entries whose rule changes its expected values. Format and rules: [coverage/README.md](../coverage/README.md).', '');
+  out.push('Kinds: ' + CASE_KINDS.map(k => `**${k}**${taxonomy.caseKinds[k].official ? ' (official)' : ' (not official)'}: ${taxonomy.caseKinds[k].description}`).join(' · '), '');
+  const kindCells = cases => CASE_KINDS.map(k => cases.filter(c => c.kind === k).length);
+  const head = ['Cases'].concat(CASE_KINDS, ['Implemented entries', 'Implemented with no case']);
+  const line = (label, entries) => {
+    const cases = casesFor(entries);
+    const impl = entries.filter(e => e.status === 'implemented');
+    return row([label, cases.length].concat(kindCells(cases), [impl.length, impl.filter(e => !a.casesOf(e).length).length]));
+  };
+
+  out.push('## Totals', '');
+  out.push(row(['Level'].concat(head)), row(Array(head.length + 1).fill('---')));
+  out.push(line('Federal', all.federal), line('States + DC', a.stateEntries), line('Local', all.local), line('All', a.everything), '');
+  out.push(row(['Tax year', 'Cases'].concat(CASE_KINDS)), row(Array(CASE_KINDS.length + 2).fill('---')));
+  for (const y of YEARS) {
+    const cases = (all.cases || []).filter(c => String(c.year) === y);
+    out.push(row([y, cases.length].concat(kindCells(cases))));
+  }
+  out.push('');
+
+  out.push('## By jurisdiction', '');
+  out.push('A case is counted for a jurisdiction when it covers at least one of that jurisdiction\'s entries.', '');
+  out.push(row(['Jurisdiction'].concat(head)), row(Array(head.length + 1).fill('---')));
+  out.push(line('Federal', all.federal));
+  for (const code of taxonomy.jurisdictions) {
+    const d = all.states[code];
+    if (d) out.push(line(`${d.name} (${code})`, d.entries));
+  }
+  out.push('');
+  out.push('## By local regime', '');
+  out.push(row(['Regime'].concat(head)), row(Array(head.length + 1).fill('---')));
+  for (const r of all.localRegimes || []) out.push(line(`${cellText(r.name)} \`${r.id}\``, all.local.filter(e => e.regime === r.id)));
+  out.push('');
+
+  const entryCells = e => [`\`${e.id}\``, cellText(e.title)];
+  out.push(`## 1. Implemented entries with no case (${a.noCase.length})`, '');
+  out.push('`--strict-cases` fails on this list.', '');
+  if (a.noCase.length) {
+    out.push(row(['Entry', 'Rule']), row(['---', '---']));
+    a.noCase.forEach(e => out.push(row(entryCells(e))));
+  } else out.push('None.');
+  out.push('');
+
+  out.push(`## 2. Implemented entries whose only cases are hand calculations (${a.handOnly.length})`, '');
+  out.push('A hand calculation is the session\'s own working on the official form, not a figure the authority published. These need an official case, or the owner\'s review of the working.', '');
+  if (a.handOnly.length) {
+    out.push(row(['Entry', 'Rule', 'Cases']), row(['---', '---', '---']));
+    a.handOnly.forEach(e => out.push(row(entryCells(e).concat([a.casesOf(e).map(c => `\`${c.id}\``).join(', ')]))));
+  } else out.push('None.');
+  out.push('');
+
+  out.push(`## 3. Year-sensitive entries with no case for a year they mark implemented (${a.missingYears.length})`, '');
+  out.push('`--strict-cases` fails on this list.', '');
+  if (a.missingYears.length) {
+    out.push(row(['Entry', 'Rule', 'Implemented for', 'No case for']), row(['---', '---', '---', '---']));
+    a.missingYears.forEach(x => out.push(row(entryCells(x.e).concat([x.yearsImpl.join(', '), x.missing.join(', ')]))));
+  } else out.push('None.');
+  out.push('');
+  return out.join('\n') + '\n';
+}
+
+const analysis = caseAnalysis();
+if (strictCases) {
+  analysis.noCase.forEach(e => err('coverage/cases', `${e.id} is implemented but no test case covers it`));
+  analysis.missingYears.forEach(x => err('coverage/cases', `${x.e.id} is implemented for ${x.missing.join(', ')} but no case for that year covers it`));
+}
+
 if (!errors.length && !checkOnly) {
   fs.writeFileSync(path.join(ROOT, 'docs', 'coverage_matrix.md'), buildMatrix());
   fs.writeFileSync(path.join(ROOT, 'docs', 'coverage_open_gaps.md'), buildGaps());
-  console.log('Wrote docs/coverage_matrix.md and docs/coverage_open_gaps.md');
+  fs.writeFileSync(path.join(ROOT, 'docs', 'coverage_test_cases.md'), buildCaseReport(analysis));
+  console.log('Wrote docs/coverage_matrix.md, docs/coverage_open_gaps.md and docs/coverage_test_cases.md');
 }
 finish();
 
@@ -448,6 +636,6 @@ function finish() {
     process.exit(1);
   }
   const n = all.federal.length + all.local.length + Object.values(all.states).reduce((a, d) => a + d.entries.length, 0);
-  console.log(onlyFile ? 'OK' : `Coverage registry OK: ${n} entries, ${Object.keys(all.states).length} jurisdictions, tax years ${YEARS.join(', ')}.`);
+  console.log(onlyFile ? 'OK' : `Coverage registry OK: ${n} entries, ${(all.cases || []).length} test case(s), ${Object.keys(all.states).length} jurisdictions, tax years ${YEARS.join(', ')}.`);
   process.exit(0);
 }

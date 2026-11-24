@@ -6,121 +6,123 @@ Legend: ❔ unreviewed (nobody has audited this cell yet) · ✅ implemented · 
 
 A jurisdiction is **core-ready** for a year when no core-tier entry is open, and **fully covered** when no entry at all is open. Every open entry is listed in [coverage_open_gaps.md](./coverage_open_gaps.md).
 
+**Cases** counts the test cases in `coverage/cases/` whose `covers` list includes at least one entry of the row. Details are in [coverage_test_cases.md](./coverage_test_cases.md).
+
 ## Totals
 
-| Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 442 | 0 | 50 | 123 | 74 | 187 | 8 | 132 |
-| States + DC | 1211 | 0 | 47 | 464 | 154 | 352 | 194 | 889 |
-| Local | 56 | 0 | 3 | 4 | 12 | 37 | 0 | 33 |
-| All | 1709 | 0 | 100 | 591 | 240 | 576 | 202 | 1054 |
+| Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Federal | 442 | 0 | 50 | 123 | 74 | 187 | 8 | 132 | 2 |
+| States + DC | 1211 | 0 | 47 | 464 | 154 | 352 | 194 | 888 | 0 |
+| Local | 56 | 0 | 3 | 4 | 12 | 37 | 0 | 33 | 0 |
+| All | 1709 | 0 | 100 | 591 | 240 | 576 | 202 | 1053 | 2 |
 
 ## Filing readiness by tax year
 
-| Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented |
-| --- | --- | --- | --- | --- | --- |
-| 2024 | 77 | 305 | 0 of 43 | 0 of 43 | 0 of 27 |
-| 2025 | 77 | 305 | 0 of 43 | 0 of 43 | 0 of 27 |
-| 2026 | 77 | 307 | 0 of 43 | 0 of 43 | 0 of 27 |
+| Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2024 | 77 | 305 | 0 of 43 | 0 of 43 | 0 of 27 | 0 |
+| 2025 | 77 | 305 | 0 of 43 | 0 of 43 | 0 of 27 | 1 |
+| 2026 | 77 | 307 | 0 of 43 | 0 of 43 | 0 of 27 | 1 |
 
 ## Federal forms
 
-| Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 21 | 26 | 2 | 26 | 3 | 18 | 36 |
-| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 5 | 9 | 27 | 21 | 1 | 5 | 52 |
-| Schedule 1-A (Additional Deductions) | 48 | 0 | 17 | 17 | 11 | 3 | 0 | 8 | 23 |
-| Schedule 2 (Additional Taxes) | 45 | 0 | 0 | 9 | 1 | 34 | 1 | 2 | 42 |
-| Schedule 3 (Additional Credits and Payments) | 33 | 0 | 0 | 8 | 7 | 17 | 1 | 3 | 29 |
-| Schedule A (Itemized Deductions) | 9 | 0 | 2 | 4 | 3 | 0 | 0 | 4 | 3 |
-| Schedule B (Interest and Ordinary Dividends) | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 1 |
-| Schedule C (Profit or Loss from Business) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
-| Schedule D (Capital Gains and Losses) | 4 | 0 | 1 | 3 | 0 | 0 | 0 | 1 | 2 |
-| Form 8949 (Sales and Other Dispositions of Capital Assets) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| Schedule E (Supplemental Income and Loss) | 2 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 |
-| Schedule F (Profit or Loss from Farming) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| Schedule H (Household Employment Taxes) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| Schedule J (Income Averaging for Farmers and Fishermen) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Schedule R (Credit for the Elderly or the Disabled) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| Schedule SE (Self-Employment Tax) | 4 | 0 | 1 | 2 | 0 | 1 | 0 | 0 | 3 |
-| Schedule 8812 (Credits for Qualifying Children and Other Dependents) | 5 | 0 | 1 | 3 | 0 | 1 | 0 | 4 | 0 |
-| Schedule EIC (Earned Income Credit) | 6 | 0 | 0 | 4 | 0 | 2 | 0 | 6 | 0 |
-| Form 2441 (Child and Dependent Care Expenses) | 3 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 3 |
-| Form 8863 (Education Credits) | 3 | 0 | 1 | 2 | 0 | 0 | 0 | 0 | 2 |
-| Form 8880 (Saver's Credit) | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
-| Form 8889 (Health Savings Accounts) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| Form 8959 (Additional Medicare Tax) | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 2 |
-| Form 8960 (Net Investment Income Tax) | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 |
-| Form 8962 (Premium Tax Credit) | 2 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 2 |
-| Form 6251 (Alternative Minimum Tax) | 4 | 0 | 0 | 3 | 0 | 1 | 0 | 0 | 4 |
-| Form 8995 / 8995-A (Qualified Business Income Deduction) | 3 | 0 | 1 | 2 | 0 | 0 | 0 | 0 | 2 |
-| Form 1116 (Foreign Tax Credit) | 2 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 2 |
-| Form 2555 (Foreign Earned Income) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| Form 5329 (Additional Taxes on Qualified Plans) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| Form 8606 (Nondeductible IRAs) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| Form 4797 (Sales of Business Property) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8582 (Passive Activity Loss Limitations) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| Form 6198 (At-Risk Limitations) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 461 (Limitation on Business Losses) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 4684 (Casualties and Thefts) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| Form 4952 (Investment Interest Expense Deduction) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| Form 8615 (Kiddie Tax) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8814 (Parents' Election to Report Child's Interest and Dividends) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8829 (Business Use of Your Home) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8283 (Noncash Charitable Contributions) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8839 (Qualified Adoption Expenses) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| Form 5695 (Residential Energy Credits) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| Form 8936 (Clean Vehicle Credits) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| Form 8853 (Archer MSAs and Long-Term Care Insurance Contracts) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8801 (Credit for Prior Year Minimum Tax) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 3800 (General Business Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8396 (Mortgage Interest Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 2210 (Underpayment of Estimated Tax) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 4868 (Extension of Time to File) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 1040-X (Amended Return) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 1040-ES (Estimated Tax) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| Form 1040-SR (Return for Seniors) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 1040-NR (Nonresident Alien Return) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8938 and FBAR (Foreign Financial Assets) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8958 (Community Property Allocation) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 3903 (Moving Expenses) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| Form 2106 (Employee Business Expenses) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 4137 (Tax on Unreported Tip Income) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 |
-| Form 8919 (Uncollected Social Security and Medicare Tax on Wages) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8862 (Claiming Credits After Disallowance) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8915-F (Qualified Disaster Retirement Plan Distributions) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 6252 (Installment Sale Income) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8824 (Like-Kind Exchanges) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 7206 (Self-Employed Health Insurance Deduction) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
-| Form 8379 (Injured Spouse Allocation) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 1310 (Refund Due a Deceased Taxpayer) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 9465 (Installment Agreement Request) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 6781 (Gains and Losses From Section 1256 Contracts and Straddles) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 4972 (Tax on Lump-Sum Distributions) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8332 (Release/Revocation of Release of Claim to Exemption for Child by Custodial Parent) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 2120 (Multiple Support Declaration) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8888 (Allocation of Refund, Including Savings Bond Purchases) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 1040-V (Payment Voucher) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 4136 (Credit for Federal Tax Paid on Fuels) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8911 (Alternative Fuel Vehicle Refueling Property Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 5405 (Repayment of the First-Time Homebuyer Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8828 (Recapture of Federal Mortgage Subsidy) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8621 (Passive Foreign Investment Company or Qualified Electing Fund) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8833 (Treaty-Based Return Position Disclosure) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 7203 (S Corporation Shareholder Stock and Debt Basis Limitations) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8990 (Limitation on Business Interest Expense Under Section 163(j)) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 4970 (Tax on Accumulation Distribution of Trusts) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8453 (U.S. Individual Income Tax Transmittal for an IRS e-file Return) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 3520 (Annual Return To Report Transactions With Foreign Trusts and Receipt of Certain Foreign Gifts) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Schedule LEP (Request for Change in Language Preference) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 4835 (Farm Rental Income and Expenses) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 8815 (Exclusion of Interest From Series EE and I U.S. Savings Bonds Issued After 1989) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 982 (Reduction of Tax Attributes Due to Discharge of Indebtedness) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Form 2350 (Application for Extension of Time To File for Citizens and Residents Abroad Expecting To Qualify for Special Tax Treatment) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 |
-| Input documents (W-2 boxes and codes, W-2G, 1099 series, SSA-1099, RRB-1099, 1098 series, 1095-A, Schedule K-1) | 32 | 0 | 0 | 9 | 7 | 14 | 2 | 10 | 20 |
-| Cross-cutting rules (filing status and dependent tests, filing thresholds, Tax Table rounding, capital gain worksheets, Social Security worksheet, kiddie tax, community property, SSN/ITIN rules, penalties, due dates) | 14 | 0 | 0 | 5 | 0 | 9 | 0 | 9 | 5 |
-| Return output (official form PDFs, MeF e-file, signature and PIN, direct deposit) | 4 | 0 | 0 | 1 | 0 | 3 | 0 | 4 | 0 |
+| Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational | Cases |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 21 | 26 | 2 | 26 | 3 | 18 | 36 | 2 |
+| Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 5 | 9 | 27 | 21 | 1 | 5 | 52 | 0 |
+| Schedule 1-A (Additional Deductions) | 48 | 0 | 17 | 17 | 11 | 3 | 0 | 8 | 23 | 0 |
+| Schedule 2 (Additional Taxes) | 45 | 0 | 0 | 9 | 1 | 34 | 1 | 2 | 42 | 0 |
+| Schedule 3 (Additional Credits and Payments) | 33 | 0 | 0 | 8 | 7 | 17 | 1 | 3 | 29 | 0 |
+| Schedule A (Itemized Deductions) | 9 | 0 | 2 | 4 | 3 | 0 | 0 | 4 | 3 | 0 |
+| Schedule B (Interest and Ordinary Dividends) | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 0 |
+| Schedule C (Profit or Loss from Business) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
+| Schedule D (Capital Gains and Losses) | 4 | 0 | 1 | 3 | 0 | 0 | 0 | 1 | 2 | 0 |
+| Form 8949 (Sales and Other Dispositions of Capital Assets) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
+| Schedule E (Supplemental Income and Loss) | 2 | 0 | 0 | 0 | 2 | 0 | 0 | 0 | 2 | 0 |
+| Schedule F (Profit or Loss from Farming) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Schedule H (Household Employment Taxes) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Schedule J (Income Averaging for Farmers and Fishermen) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Schedule R (Credit for the Elderly or the Disabled) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Schedule SE (Self-Employment Tax) | 4 | 0 | 1 | 2 | 0 | 1 | 0 | 0 | 3 | 0 |
+| Schedule 8812 (Credits for Qualifying Children and Other Dependents) | 5 | 0 | 1 | 3 | 0 | 1 | 0 | 4 | 0 | 2 |
+| Schedule EIC (Earned Income Credit) | 6 | 0 | 0 | 4 | 0 | 2 | 0 | 6 | 0 | 0 |
+| Form 2441 (Child and Dependent Care Expenses) | 3 | 0 | 0 | 3 | 0 | 0 | 0 | 0 | 3 | 0 |
+| Form 8863 (Education Credits) | 3 | 0 | 1 | 2 | 0 | 0 | 0 | 0 | 2 | 0 |
+| Form 8880 (Saver's Credit) | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 | 0 |
+| Form 8889 (Health Savings Accounts) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Form 8959 (Additional Medicare Tax) | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 0 | 2 | 0 |
+| Form 8960 (Net Investment Income Tax) | 2 | 0 | 0 | 2 | 0 | 0 | 0 | 0 | 2 | 0 |
+| Form 8962 (Premium Tax Credit) | 2 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 2 | 0 |
+| Form 6251 (Alternative Minimum Tax) | 4 | 0 | 0 | 3 | 0 | 1 | 0 | 0 | 4 | 0 |
+| Form 8995 / 8995-A (Qualified Business Income Deduction) | 3 | 0 | 1 | 2 | 0 | 0 | 0 | 0 | 2 | 0 |
+| Form 1116 (Foreign Tax Credit) | 2 | 0 | 0 | 0 | 1 | 1 | 0 | 0 | 2 | 0 |
+| Form 2555 (Foreign Earned Income) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| Form 5329 (Additional Taxes on Qualified Plans) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| Form 8606 (Nondeductible IRAs) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 4562 (Depreciation and Amortization) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Form 4797 (Sales of Business Property) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8582 (Passive Activity Loss Limitations) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| Form 6198 (At-Risk Limitations) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 461 (Limitation on Business Losses) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 4684 (Casualties and Thefts) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Form 4952 (Investment Interest Expense Deduction) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| Form 8615 (Kiddie Tax) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8814 (Parents' Election to Report Child's Interest and Dividends) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8829 (Business Use of Your Home) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8283 (Noncash Charitable Contributions) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8839 (Qualified Adoption Expenses) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| Form 5695 (Residential Energy Credits) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Form 8936 (Clean Vehicle Credits) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Form 8853 (Archer MSAs and Long-Term Care Insurance Contracts) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8801 (Credit for Prior Year Minimum Tax) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 3800 (General Business Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8396 (Mortgage Interest Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 2210 (Underpayment of Estimated Tax) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 4868 (Extension of Time to File) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 1040-X (Amended Return) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 1040-ES (Estimated Tax) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Form 1040-SR (Return for Seniors) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 1040-NR (Nonresident Alien Return) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8938 and FBAR (Foreign Financial Assets) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8958 (Community Property Allocation) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 3903 (Moving Expenses) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Form 2106 (Employee Business Expenses) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 4137 (Tax on Unreported Tip Income) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 0 | 1 | 0 |
+| Form 8919 (Uncollected Social Security and Medicare Tax on Wages) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8862 (Claiming Credits After Disallowance) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8915-F (Qualified Disaster Retirement Plan Distributions) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 6252 (Installment Sale Income) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8824 (Like-Kind Exchanges) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 7206 (Self-Employed Health Insurance Deduction) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 |
+| Form 8379 (Injured Spouse Allocation) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 1310 (Refund Due a Deceased Taxpayer) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 9465 (Installment Agreement Request) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 6781 (Gains and Losses From Section 1256 Contracts and Straddles) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 4972 (Tax on Lump-Sum Distributions) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8332 (Release/Revocation of Release of Claim to Exemption for Child by Custodial Parent) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 2120 (Multiple Support Declaration) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8888 (Allocation of Refund, Including Savings Bond Purchases) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 1040-V (Payment Voucher) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 4136 (Credit for Federal Tax Paid on Fuels) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8911 (Alternative Fuel Vehicle Refueling Property Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 5405 (Repayment of the First-Time Homebuyer Credit) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8828 (Recapture of Federal Mortgage Subsidy) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8621 (Passive Foreign Investment Company or Qualified Electing Fund) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8833 (Treaty-Based Return Position Disclosure) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 7203 (S Corporation Shareholder Stock and Debt Basis Limitations) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8990 (Limitation on Business Interest Expense Under Section 163(j)) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 4970 (Tax on Accumulation Distribution of Trusts) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8453 (U.S. Individual Income Tax Transmittal for an IRS e-file Return) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 3520 (Annual Return To Report Transactions With Foreign Trusts and Receipt of Certain Foreign Gifts) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Schedule LEP (Request for Change in Language Preference) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 4835 (Farm Rental Income and Expenses) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 8815 (Exclusion of Interest From Series EE and I U.S. Savings Bonds Issued After 1989) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 982 (Reduction of Tax Attributes Due to Discharge of Indebtedness) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Form 2350 (Application for Extension of Time To File for Citizens and Residents Abroad Expecting To Qualify for Special Tax Treatment) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
+| Input documents (W-2 boxes and codes, W-2G, 1099 series, SSA-1099, RRB-1099, 1098 series, 1095-A, Schedule K-1) | 32 | 0 | 0 | 9 | 7 | 14 | 2 | 10 | 20 | 0 |
+| Cross-cutting rules (filing status and dependent tests, filing thresholds, Tax Table rounding, capital gain worksheets, Social Security worksheet, kiddie tax, community property, SSN/ITIN rules, penalties, due dates) | 14 | 0 | 0 | 5 | 0 | 9 | 0 | 9 | 5 | 0 |
+| Return output (official form PDFs, MeF e-file, signature and PIN, direct deposit) | 4 | 0 | 0 | 1 | 0 | 3 | 0 | 4 | 0 | 0 |
 
 ## States and DC: category grid
 
@@ -128,137 +130,137 @@ Each cell shows the worst status among that category's entries, across all suppo
 
 Columns: **1** Filing requirement and filing status (core) · **2** Starting point and IRC conformity (core) · **3** Additions and subtractions (core) · **4** Retirement and Social Security income (core) · **5** Standard deduction (core) · **6** Itemized deductions (core) · **7** Personal and dependent exemptions (core) · **8** Tax rates and brackets (core) · **9** Capital gains treatment · **10** Surtaxes, AMT and recapture · **11** Business and self-employment income · **12** Credit for tax paid to other states · **13** Reciprocal agreements · **14** Nonresident return and income sourcing · **15** Part-year resident return · **16** State earned income credit (core) · **17** Child, dependent and dependent-care credits (core) · **18** Property tax and renter credits · **19** Education and 529 benefits · **20** Other credits · **21** Employee payroll contributions · **22** Local income and wage taxes (core) · **23** Withholding, payments and penalties (core) · **24** Other return lines · **25** Return output and filing path (core)
 
-| State | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | Open core | Open situational |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AL | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ➖ | ➖ | ➖ | 🟡 | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 12 | 8 |
-| AK | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ❌ | ➖ | ➖ | ➖ | ➖ | 0 | 1 |
-| AZ | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ❌ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ➖ | 🟡 | ❌ | ✅ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 11 | 10 |
-| AR | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ❌ | 🟡 | ❌ | ➖ | ❌ | ➖ | 🟡 | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 11 | 10 |
-| CA | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ❌ | 🟡 | ❌ | ❌ | ❌ | ➖ | 🟡 | ❌ | ❌ | 15 | 13 |
-| CO | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ➖ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ❌ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 14 | 11 |
-| CT | 🟡 | 🟡 | ✍️ | ❌ | ➖ | ➖ | 🟡 | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 11 | 10 |
-| DE | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ❌ | ❌ | ➖ | ✍️ | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 14 | 8 |
-| DC | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | 🟡 | ✍️ | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 12 | 10 |
-| FL | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 |
-| GA | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | ❌ | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ➖ | 🟡 | ➖ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 8 |
-| HI | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ❌ | ✍️ | ✍️ | ➖ | ✍️ | ❌ | ➖ | 🟡 | ❌ | ❌ | 12 | 9 |
-| ID | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | ❌ | ➖ | 🟡 | ❌ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ➖ | ✅ | ➖ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 10 | 10 |
-| IL | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | ➖ | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | 🟡 | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 10 | 9 |
-| IN | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ➖ | ✍️ | ✅ | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 12 | 9 |
-| IA | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | ➖ | ✍️ | ✍️ | ➖ | ❌ | 🟡 | ❌ | ❌ | 13 | 10 |
-| KS | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ❌ | 🟡 | ✍️ | ➖ | ❌ | 🟡 | ❌ | ❌ | 14 | 8 |
-| KY | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ❌ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | ➖ | ❌ | ➖ | ❌ | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 13 | 10 |
-| LA | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ❌ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ➖ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 12 | 7 |
-| ME | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ❌ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 14 | 10 |
-| MD | 🟡 | 🟡 | ❌ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | 🟡 | ❌ | ❌ | 🟡 | ❌ | ➖ | 🟡 | 🟡 | ❌ | ❌ | 16 | 10 |
-| MA | 🟡 | 🟡 | ✍️ | ❌ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | 🟡 | ✍️ | ✍️ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 11 | 13 |
-| MI | 🟡 | 🟡 | ❌ | ❌ | 🟡 | ➖ | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | 🟡 | ➖ | ❌ | 🟡 | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 12 | 9 |
-| MN | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | ❌ | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ❌ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 14 | 12 |
-| MS | 🟡 | 🟡 | ✍️ | ❌ | ✅ | ❌ | 🟡 | 🟡 | 🟡 | ➖ | ❌ | 🟡 | ➖ | 🟡 | ❌ | ➖ | ❌ | ➖ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 10 | 8 |
-| MO | 🟡 | 🟡 | ❌ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ❌ | ❌ | 🟡 | ➖ | 🟡 | ❌ | ❌ | ➖ | ✍️ | ✅ | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 15 | 9 |
-| MT | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ➖ | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 12 | 9 |
-| NE | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 9 |
-| NV | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 |
-| NH | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 🟡 | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 1 | 0 |
-| NJ | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | 🟡 | 🟡 | 🟡 | ➖ | ❌ | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ✍️ | ❌ | ➖ | 🟡 | ❌ | ❌ | 14 | 14 |
-| NM | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ❌ | 🟡 | 🟡 | ❌ | ❌ | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ❌ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 14 | 10 |
-| NY | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | 🟡 | ✅ | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ❌ | 🟡 | 🟡 | ❌ | ❌ | 15 | 14 |
-| NC | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ✍️ | ➖ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ➖ | 🟡 | ➖ | ➖ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 11 | 6 |
-| ND | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ➖ | ➖ | ❌ | ✍️ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 10 | 11 |
-| OH | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ➖ | ✍️ | ❌ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 13 | 9 |
-| OK | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ✍️ | 🟡 | 🟡 | ❌ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ❌ | 🟡 | ❌ | ✅ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 9 |
-| OR | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ✍️ | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ❌ | ➖ | 🟡 | ✍️ | ❌ | ✍️ | 🟡 | ❌ | ❌ | 16 | 12 |
-| PA | 🟡 | 🟡 | ✍️ | ❌ | ➖ | ✍️ | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ❌ | 🟡 | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 11 | 11 |
-| RI | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ➖ | ❌ | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ✍️ | ✍️ | ✍️ | ❌ | ➖ | 🟡 | ❌ | ❌ | 12 | 10 |
-| SC | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ✅ | ➖ | ❌ | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ➖ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 8 |
-| SD | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 |
-| TN | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 |
-| TX | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 |
-| UT | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ❌ | 🟡 | ➖ | 🟡 | ❌ | ❌ | ❌ | ❌ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 10 |
-| VT | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ✍️ | ✍️ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 14 | 11 |
-| VA | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ❌ | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | ➖ | 🟡 | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 14 | 10 |
-| WA | 🟡 | 🟡 | ❌ | ➖ | 🟡 | ❌ | ➖ | 🟡 | 🟡 | ➖ | ❌ | ❌ | ➖ | ❌ | ❌ | 🟡 | ➖ | ➖ | ➖ | ❌ | ➖ | ➖ | 🟡 | ➖ | ❌ | 9 | 6 |
-| WV | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ➖ | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ➖ | ❌ | ❌ | ✍️ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 11 | 12 |
-| WI | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ❌ | ✍️ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 14 |
-| WY | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 |
+| State | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 | 21 | 22 | 23 | 24 | 25 | Open core | Open situational | Cases |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AL | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ➖ | ➖ | ➖ | 🟡 | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 12 | 8 | 0 |
+| AK | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ❌ | ➖ | ➖ | ➖ | ➖ | 0 | 1 | 0 |
+| AZ | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ❌ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ➖ | 🟡 | ❌ | ✅ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 11 | 10 | 0 |
+| AR | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ❌ | 🟡 | ❌ | ➖ | ❌ | ➖ | 🟡 | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 11 | 10 | 0 |
+| CA | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ❌ | 🟡 | ❌ | ❌ | ❌ | ➖ | 🟡 | ❌ | ❌ | 15 | 13 | 0 |
+| CO | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ➖ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ❌ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 14 | 11 | 0 |
+| CT | 🟡 | 🟡 | ✍️ | ❌ | ➖ | ➖ | 🟡 | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 11 | 10 | 0 |
+| DE | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ❌ | ❌ | ➖ | ✍️ | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 14 | 8 | 0 |
+| DC | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | 🟡 | ✍️ | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 12 | 10 | 0 |
+| FL | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
+| GA | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | ❌ | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ➖ | 🟡 | ➖ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 8 | 0 |
+| HI | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ❌ | ✍️ | ✍️ | ➖ | ✍️ | ❌ | ➖ | 🟡 | ❌ | ❌ | 12 | 9 | 0 |
+| ID | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | ❌ | ➖ | 🟡 | ❌ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ➖ | ✅ | ➖ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 10 | 10 | 0 |
+| IL | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | ➖ | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | 🟡 | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 10 | 9 | 0 |
+| IN | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ➖ | ✍️ | ✅ | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 12 | 9 | 0 |
+| IA | 🟡 | 🟡 | ✍️ | ✍️ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | ➖ | ✍️ | ✍️ | ➖ | ❌ | 🟡 | ❌ | ❌ | 13 | 10 | 0 |
+| KS | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ❌ | 🟡 | ✍️ | ➖ | ❌ | 🟡 | ❌ | ❌ | 14 | 8 | 0 |
+| KY | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ❌ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | ➖ | ❌ | ➖ | ❌ | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 13 | 10 | 0 |
+| LA | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ❌ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ➖ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 12 | 7 | 0 |
+| ME | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ❌ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 14 | 10 | 0 |
+| MD | 🟡 | 🟡 | ❌ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | 🟡 | ❌ | ❌ | 🟡 | ❌ | ➖ | 🟡 | 🟡 | ❌ | ❌ | 16 | 10 | 0 |
+| MA | 🟡 | 🟡 | ✍️ | ❌ | ➖ | ➖ | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | 🟡 | ✍️ | ✍️ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 11 | 13 | 0 |
+| MI | 🟡 | 🟡 | ❌ | ❌ | 🟡 | ➖ | 🟡 | ✅ | ✅ | ➖ | 🟡 | 🟡 | ✅ | 🟡 | ❌ | 🟡 | ➖ | ❌ | 🟡 | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 12 | 9 | 0 |
+| MN | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ✍️ | 🟡 | 🟡 | ✅ | ❌ | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ❌ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 14 | 12 | 0 |
+| MS | 🟡 | 🟡 | ✍️ | ❌ | ✅ | ❌ | 🟡 | 🟡 | 🟡 | ➖ | ❌ | 🟡 | ➖ | 🟡 | ❌ | ➖ | ❌ | ➖ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 10 | 8 | 0 |
+| MO | 🟡 | 🟡 | ❌ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ❌ | ❌ | 🟡 | ➖ | 🟡 | ❌ | ❌ | ➖ | ✍️ | ✅ | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 15 | 9 | 0 |
+| MT | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ❌ | ➖ | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 12 | 9 | 0 |
+| NE | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ✍️ | ✅ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 9 | 0 |
+| NV | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
+| NH | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 🟡 | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 1 | 0 | 0 |
+| NJ | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | 🟡 | 🟡 | 🟡 | ➖ | ❌ | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ✍️ | ❌ | ➖ | 🟡 | ❌ | ❌ | 14 | 14 | 0 |
+| NM | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ❌ | 🟡 | 🟡 | ❌ | ❌ | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ❌ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 14 | 10 | 0 |
+| NY | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | 🟡 | ✅ | 🟡 | ✅ | ❌ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ❌ | 🟡 | 🟡 | ❌ | ❌ | 15 | 14 | 0 |
+| NC | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ✍️ | ➖ | 🟡 | ✅ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ➖ | 🟡 | ➖ | ➖ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 11 | 6 | 0 |
+| ND | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ➖ | ➖ | ❌ | ✍️ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 10 | 11 | 0 |
+| OH | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ➖ | ✍️ | ❌ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 13 | 9 | 0 |
+| OK | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ✍️ | 🟡 | 🟡 | ❌ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ❌ | 🟡 | ❌ | ✅ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 9 | 0 |
+| OR | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ✍️ | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ❌ | ➖ | 🟡 | ✍️ | ❌ | ✍️ | 🟡 | ❌ | ❌ | 16 | 12 | 0 |
+| PA | 🟡 | 🟡 | ✍️ | ❌ | ➖ | ✍️ | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ❌ | 🟡 | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 11 | 11 | 0 |
+| RI | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ➖ | ❌ | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ✍️ | ✍️ | ✍️ | ❌ | ➖ | 🟡 | ❌ | ❌ | 12 | 10 | 0 |
+| SC | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ✅ | ➖ | ❌ | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ➖ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 8 | 0 |
+| SD | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
+| TN | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
+| TX | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
+| UT | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ❌ | 🟡 | ➖ | 🟡 | ❌ | ❌ | ❌ | ❌ | 🟡 | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 10 | 0 |
+| VT | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ✍️ | ✍️ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 14 | 11 | 0 |
+| VA | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ❌ | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | ➖ | 🟡 | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 14 | 10 | 0 |
+| WA | 🟡 | 🟡 | ❌ | ➖ | 🟡 | ❌ | ➖ | 🟡 | 🟡 | ➖ | ❌ | ❌ | ➖ | ❌ | ❌ | 🟡 | ➖ | ➖ | ➖ | ❌ | ➖ | ➖ | 🟡 | ➖ | ❌ | 9 | 6 | 0 |
+| WV | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ➖ | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ➖ | ❌ | ❌ | ✍️ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 11 | 12 | 0 |
+| WI | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ❌ | ✍️ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 14 | 0 |
+| WY | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
 
 ## States and DC: year-sensitive parameters
 
-| State | Standard deduction 2024 | Standard deduction 2025 | Standard deduction 2026 | Personal and dependent exemptions 2024 | Personal and dependent exemptions 2025 | Personal and dependent exemptions 2026 | Tax rates and brackets 2024 | Tax rates and brackets 2025 | Tax rates and brackets 2026 |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| AL | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| AZ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ |
-| AR | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| CA | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| CO | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ➖ | 🟡 | ✅ | ✅ |
-| CT | ➖ | ➖ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| DE | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| DC | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ➖ | 🟡 | 🟡 | 🟡 |
-| GA | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 |
-| HI | ✅ | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| ID | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ➖ | 🟡 | 🟡 | 🟡 |
-| IL | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ✅ |
-| IN | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 |
-| IA | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| KS | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| KY | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ✅ | ✅ | 🟡 |
-| LA | ✅ | 🟡 | 🟡 | ❌ | ✅ | ✅ | 🟡 | ✅ | ✅ |
-| ME | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| MD | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| MA | ➖ | ➖ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| MI | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ✅ |
-| MN | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| MS | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 |
-| MO | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 |
-| MT | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| NE | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| NJ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| NM | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | 🟡 | 🟡 | 🟡 |
-| NY | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 |
-| NC | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ➖ | ✅ | ✅ | 🟡 |
-| ND | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ➖ | 🟡 | 🟡 | 🟡 |
-| OH | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| OK | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| OR | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| PA | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ |
-| RI | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| SC | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| UT | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| VT | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| VA | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| WA | ✅ | ✅ | 🟡 | ➖ | ➖ | ➖ | ✅ | 🟡 | 🟡 |
-| WV | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
-| WI | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 |
+| State | Standard deduction 2024 | Standard deduction 2025 | Standard deduction 2026 | Personal and dependent exemptions 2024 | Personal and dependent exemptions 2025 | Personal and dependent exemptions 2026 | Tax rates and brackets 2024 | Tax rates and brackets 2025 | Tax rates and brackets 2026 | Cases 2024 | Cases 2025 | Cases 2026 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| AL | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| AZ | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ✅ | ✅ | ✅ | 0 | 0 | 0 |
+| AR | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| CA | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| CO | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ➖ | 🟡 | ✅ | ✅ | 0 | 0 | 0 |
+| CT | ➖ | ➖ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| DE | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| DC | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ➖ | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| GA | ✅ | ✅ | 🟡 | ✅ | ✅ | 🟡 | ✅ | 🟡 | 🟡 | 0 | 0 | 0 |
+| HI | ✅ | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| ID | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ➖ | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| IL | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ✅ | 0 | 0 | 0 |
+| IN | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 0 | 0 | 0 |
+| IA | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| KS | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| KY | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ✅ | ✅ | 🟡 | 0 | 0 | 0 |
+| LA | ✅ | 🟡 | 🟡 | ❌ | ✅ | ✅ | 🟡 | ✅ | ✅ | 0 | 0 | 0 |
+| ME | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| MD | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| MA | ➖ | ➖ | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| MI | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ✅ | 0 | 0 | 0 |
+| MN | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| MS | ✅ | ✅ | ✅ | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 0 | 0 | 0 |
+| MO | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 0 | 0 | 0 |
+| MT | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| NE | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| NJ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| NM | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| NY | 🟡 | 🟡 | 🟡 | ✅ | ✅ | ✅ | ✅ | ✅ | 🟡 | 0 | 0 | 0 |
+| NC | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ➖ | ✅ | ✅ | 🟡 | 0 | 0 | 0 |
+| ND | 🟡 | 🟡 | 🟡 | ➖ | ➖ | ➖ | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| OH | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| OK | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| OR | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| PA | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | 0 | 0 | 0 |
+| RI | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| SC | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| UT | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| VT | 🟡 | 🟡 | 🟡 | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| VA | ✅ | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| WA | ✅ | ✅ | 🟡 | ➖ | ➖ | ➖ | ✅ | 🟡 | 🟡 | 0 | 0 | 0 |
+| WV | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
+| WI | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
 
 ## Local tax regimes
 
-| Regime | State | Entries | Worst status | Authority |
-| --- | --- | --- | --- | --- |
-| New York City resident personal income tax | NY | 6 | ❌ | https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm |
-| Yonkers resident income tax surcharge | NY | 2 | 🟡 | https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm |
-| Yonkers nonresident earnings tax | NY | 1 | ❌ | https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm |
-| Metropolitan Commuter Transportation Mobility Tax on self-employment earnings | NY | 1 | ❌ | https://www.tax.ny.gov/bus/mctmt/ |
-| New York City Unincorporated Business Tax | NY | 1 | ❌ | https://www.nyc.gov/site/finance/taxes/business-unincorporated-business-tax.page |
-| Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax) | MD | 5 | ❌ | https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf |
-| Pennsylvania Act 32 local earned income tax (municipal plus school district) | PA | 4 | ❌ | https://dced.pa.gov/local-government/local-income-tax-information/ |
-| Philadelphia Wage, Earnings and Net Profits taxes | PA | 3 | ❌ | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/ |
-| Philadelphia School Income Tax on residents' unearned income | PA | 1 | ❌ | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/school-income-tax/ |
-| Pennsylvania Local Services Tax | PA | 1 | ❌ | https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/ |
-| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) | OH | 4 | ❌ | https://thefinder.tax.ohio.gov/StreamlineSalesTaxWeb/Download/MuniRateTableInstructions.aspx |
-| Ohio school district income tax | OH | 2 | ❌ | https://www.lsc.ohio.gov/assets/organizations/legislative-service-commission/files/school-district-income-taxes-december-2025.pdf |
-| Indiana county local income tax | IN | 2 | ❌ | https://www.in.gov/dor/files/dn01.pdf |
-| Kentucky city, county and school board occupational license taxes | KY | 3 | ❌ | https://web.sos.ky.gov/occupationaltax/ |
-| Michigan city income taxes | MI | 3 | ❌ | https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/ |
-| Kansas City and St. Louis earnings and profits taxes | MO | 3 | ❌ | https://www.stlouis-mo.gov/government/departments/collector-of-revenue/ |
-| Wilmington earned income and net profits tax | DE | 2 | ❌ | https://www.wilmingtonde.gov/government/city-departments/finance/earned-income-tax |
-| Alabama municipal and county occupational license taxes | AL | 2 | ❌ | https://www.birminghamal.gov/ |
-| Iowa school district income surtax and emergency medical services surtax | IA | 2 | ❌ | https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency |
-| Kansas local intangibles tax | KS | 1 | ❌ | https://www.ksrevenue.gov/pdf/20025.pdf |
-| Metro Supportive Housing Services personal income tax | OR | 1 | ✍️ | https://www.portland.gov/revenue/personal-tax |
-| Multnomah County Preschool for All personal income tax | OR | 1 | ✍️ | https://www.portland.gov/revenue/personal-tax |
-| TriMet and Lane Transit District self-employment taxes | OR | 1 | ❌ | https://trimet.org/taxinfo/ |
-| Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners | OR | 1 | ❌ | https://www.portland.gov/revenue/business-tax |
-| Portland Arts Education and Access Income Tax | OR | 1 | ❌ | https://www.portland.gov/revenue/personal-tax |
-| Colorado municipal occupational privilege taxes | CO | 1 | ❌ | https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Treasury/Business-Tax-Information/Business-Tax-FAQ |
-| West Virginia municipal city service fees | WV | 1 | ❌ | https://www.charlestonwv.gov/government/city-departments/city-collectors-office |
+| Regime | State | Entries | Worst status | Cases | Authority |
+| --- | --- | --- | --- | --- | --- |
+| New York City resident personal income tax | NY | 6 | ❌ | 0 | https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm |
+| Yonkers resident income tax surcharge | NY | 2 | 🟡 | 0 | https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm |
+| Yonkers nonresident earnings tax | NY | 1 | ❌ | 0 | https://www.tax.ny.gov/pit/file/nyc_yonkers_residents.htm |
+| Metropolitan Commuter Transportation Mobility Tax on self-employment earnings | NY | 1 | ❌ | 0 | https://www.tax.ny.gov/bus/mctmt/ |
+| New York City Unincorporated Business Tax | NY | 1 | ❌ | 0 | https://www.nyc.gov/site/finance/taxes/business-unincorporated-business-tax.page |
+| Maryland county and Baltimore City local income tax (and the 2.25% special nonresident tax) | MD | 5 | ❌ | 0 | https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf |
+| Pennsylvania Act 32 local earned income tax (municipal plus school district) | PA | 4 | ❌ | 0 | https://dced.pa.gov/local-government/local-income-tax-information/ |
+| Philadelphia Wage, Earnings and Net Profits taxes | PA | 3 | ❌ | 0 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/ |
+| Philadelphia School Income Tax on residents' unearned income | PA | 1 | ❌ | 0 | https://www.phila.gov/services/payments-assistance-taxes/income-taxes/school-income-tax/ |
+| Pennsylvania Local Services Tax | PA | 1 | ❌ | 0 | https://dced.pa.gov/local-government/local-income-tax-information/local-services-tax/ |
+| Ohio municipal income tax (RITA, CCA, self-administered cities, JEDDs/JEDZs) | OH | 4 | ❌ | 0 | https://thefinder.tax.ohio.gov/StreamlineSalesTaxWeb/Download/MuniRateTableInstructions.aspx |
+| Ohio school district income tax | OH | 2 | ❌ | 0 | https://www.lsc.ohio.gov/assets/organizations/legislative-service-commission/files/school-district-income-taxes-december-2025.pdf |
+| Indiana county local income tax | IN | 2 | ❌ | 0 | https://www.in.gov/dor/files/dn01.pdf |
+| Kentucky city, county and school board occupational license taxes | KY | 3 | ❌ | 0 | https://web.sos.ky.gov/occupationaltax/ |
+| Michigan city income taxes | MI | 3 | ❌ | 0 | https://www.grandrapidsmi.gov/departments/fiscal-services/income-tax/other-michigan-cities-with-income-tax/ |
+| Kansas City and St. Louis earnings and profits taxes | MO | 3 | ❌ | 0 | https://www.stlouis-mo.gov/government/departments/collector-of-revenue/ |
+| Wilmington earned income and net profits tax | DE | 2 | ❌ | 0 | https://www.wilmingtonde.gov/government/city-departments/finance/earned-income-tax |
+| Alabama municipal and county occupational license taxes | AL | 2 | ❌ | 0 | https://www.birminghamal.gov/ |
+| Iowa school district income surtax and emergency medical services surtax | IA | 2 | ❌ | 0 | https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/school-district-surtaxemergency |
+| Kansas local intangibles tax | KS | 1 | ❌ | 0 | https://www.ksrevenue.gov/pdf/20025.pdf |
+| Metro Supportive Housing Services personal income tax | OR | 1 | ✍️ | 0 | https://www.portland.gov/revenue/personal-tax |
+| Multnomah County Preschool for All personal income tax | OR | 1 | ✍️ | 0 | https://www.portland.gov/revenue/personal-tax |
+| TriMet and Lane Transit District self-employment taxes | OR | 1 | ❌ | 0 | https://trimet.org/taxinfo/ |
+| Portland Business License Tax and Multnomah County Business Income Tax on sole proprietors and rental owners | OR | 1 | ❌ | 0 | https://www.portland.gov/revenue/business-tax |
+| Portland Arts Education and Access Income Tax | OR | 1 | ❌ | 0 | https://www.portland.gov/revenue/personal-tax |
+| Colorado municipal occupational privilege taxes | CO | 1 | ❌ | 0 | https://denvergov.org/Government/Agencies-Departments-Offices/Agencies-Departments-Offices-Directory/Department-of-Finance/Our-Divisions/Treasury/Business-Tax-Information/Business-Tax-FAQ |
+| West Virginia municipal city service fees | WV | 1 | ❌ | 0 | https://www.charlestonwv.gov/government/city-departments/city-collectors-office |
 

@@ -355,7 +355,8 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
       "status": "implemented",
       "engineAnchor": "const maxPotentialCtc = numChildren * rules.childTaxCreditPerChild;",
-      "testAnchor": "2026 CTC is 2 × $2,200",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2026.mfj_140k_two_children",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/instructions/i1040s8",

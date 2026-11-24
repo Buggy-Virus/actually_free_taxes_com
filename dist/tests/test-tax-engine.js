@@ -1130,14 +1130,8 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
     assert.strictEqual(s26.deductionCalc.result, 16100, '2026 single standard deduction is $16,100');
     assert.strictEqual(s26.taxableIncomeCalc.result, 58900, '2026 taxable income = 75,000 − 16,100');
     assert.strictEqual(s26.taxBeforeCreditsCalc.result, 7670, '2026 tax: 1,240 + 4,560 + 1,870');
-    // 2026 MFJ $140k with 2 kids: $32,200 standard deduction, $2,200 CTC per child
-    const m26 = calculateTaxes(mk({ year: 2026, filingStatus: 'married_joint', wages: 140000, dependents: { childrenCount: 2 } }));
-    assert.strictEqual(m26.deductionCalc.result, 32200, '2026 MFJ standard deduction is $32,200');
-    assert.strictEqual(m26.taxBeforeCreditsCalc.result, 13140, '2026 MFJ tax on $107,800: 11,600 + 1,540');
-    assert.strictEqual(m26.creditsCalc.childTaxCredit, 4400, '2026 CTC is 2 × $2,200');
-    // 2025 CTC is $2,200 too (OBBBA §70104)
-    const m25 = calculateTaxes(mk({ filingStatus: 'married_joint', wages: 140000, dependents: { childrenCount: 1 } }));
-    assert.strictEqual(m25.creditsCalc.childTaxCredit, 2200, '2025 CTC is $2,200 per child');
+    // The 2025 and 2026 MFJ $140k child tax credit checks moved to coverage/cases/federal.json
+    // (FED.2025.mfj_140k_one_child, FED.2026.mfj_140k_two_children).
     // 2026 additional standard deduction for age 65+/blind: $2,050 unmarried
     const old26 = calculateTaxes(mk({ year: 2026, wages: 50000, dependents: { childrenCount: 0, age65OrBlindCount: 1 } }));
     assert.strictEqual(old26.itemizedCalc.standardDeduction, 18150, '2026 single 65+: 16,100 + 2,050');

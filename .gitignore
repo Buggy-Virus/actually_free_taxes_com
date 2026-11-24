@@ -1,3 +1,5 @@
 node_modules/
 .DS_Store
 Thumbs.db
+# Branch-coverage build and report (npm run coverage:branches)
+.cache/

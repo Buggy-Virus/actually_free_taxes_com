@@ -20,6 +20,24 @@
     "core": "Affects most filers in the jurisdiction. A return cannot be trusted until every core entry is implemented.",
     "situational": "Affects only filers with particular facts (moved mid-year, has a 529, owes AMT, and so on)."
   },
+  "caseKinds": {
+    "vendor_scenario": {
+      "official": true,
+      "description": "A test return the authority publishes for software developers (for example the IRS e-file test scenarios)."
+    },
+    "worked_example": {
+      "official": true,
+      "description": "An example worked in the authority's own instructions or publication."
+    },
+    "tax_table_row": {
+      "official": true,
+      "description": "A row of a tax table or credit table the authority prints."
+    },
+    "hand_calculation": {
+      "official": false,
+      "description": "Worked by a session on the official form or worksheet from published figures. The steps must be written in sourceNote. Not official."
+    }
+  },
   "stateCategories": [
     {
       "id": "filing_status_requirements",

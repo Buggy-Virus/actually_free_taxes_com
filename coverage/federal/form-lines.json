@@ -840,7 +840,8 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "const ctcAfterPhaseout = Math.min(maxPotentialCtc, netCtcOdcAfterPhaseout);",
-      "testAnchor": "2025 CTC is $2,200 per child",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.mfj_140k_one_child",
       "gap": "$2,000 (2024) / $2,200 (2025-2026) per child, $500 ODC and the $50 per $1,000 phase-out over $200,000/$400,000 are right. Gaps: the CTC takes the tax before any Schedule 3 credit (Credit Limit Worksheet A subtracts those credits first), which understates the refundable ACTC when other credits exist; QSS gets the $400,000 joint threshold; no SSN requirements (OBBBA requires a valid SSN for the filer or spouse from 2025, and for each child); children are a bare count.",
       "verified": {
         "date": "2026-11-22",

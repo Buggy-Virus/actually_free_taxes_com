@@ -111,8 +111,12 @@
       "title": "Surtaxes and minimum taxes",
       "authority": "https://dor.wa.gov/taxes-rates/income-tax",
       "status": "not_applicable",
-      "notes": "No AMT or separate surtax for 2024-2026; the 2.9% additional capital gains rate is recorded under WA.rates_brackets. The 9.9% income tax on AGI over $1 million enacted in 2026 starts January 1, 2028, outside the supported years.",
-      "verified": null
+      "notes": "No AMT or separate surtax for 2024-2026; the 2.9% additional capital gains rate is recorded under WA.rates_brackets. The 9.9% income tax on adjusted gross income over $1 million (SB 6346, Chapter 238, Laws of 2026, signed March 30, 2026) starts January 1, 2028, with first returns due April 2029: outside the supported years. Add it as new entries when tax year 2028 is supported; DOR has not yet published who must file, the income base or forms.",
+      "verified": {
+        "date": "2026-11-24",
+        "source": "https://dor.wa.gov/taxes-rates/income-tax/frequently-asked-questions-about-income-tax",
+        "finding": "DOR: Washington does not currently have an individual income tax; a new 9.9% tax on individuals and married couples filing jointly with adjusted gross income over $1 million takes effect January 1, 2028, first returns due April 2029. Bill history (app.leg.wa.gov, SB 6346, 2025-26): governor signed March 30, 2026, Chapter 238, 2026 Laws. No AMT or surtax applies for 2024-2026."
+      }
     },
     {
       "id": "WA.business_income",
