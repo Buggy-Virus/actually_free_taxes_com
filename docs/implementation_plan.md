@@ -1,0 +1,311 @@
+# Implementation Plan: Closing the Coverage Gaps
+
+Written 2026-11-24 as a handoff to implementation sessions. It turns the audit in [coverage_audit_findings.md](./coverage_audit_findings.md) into ordered work packages.
+
+**Goal:** every entry in the [coverage registry](../coverage/README.md) is `implemented` or `not_applicable` for tax years 2024, 2025 and 2026, with `verified` set from an official source.
+
+**Starting point:** 1,709 entries. 100 implemented, 591 partial, 240 passthrough, 576 not modeled, 202 not applicable. 1,054 entries have never been checked against a source.
+
+## How to use this plan
+
+1. Read this file, then [coverage/README.md](../coverage/README.md). Read the findings file once.
+2. Take the first work package (WP) in the progress table whose status is `todo` and whose dependencies are `done`. Do one WP per session. The per-state packages (WP-S) are one batch of states per session.
+3. Follow the rules in the next section.
+4. At the end, update the progress table in this file in the same commit.
+
+The live list of what is open is always [coverage_open_gaps.md](./coverage_open_gaps.md) (regenerate with `npm run coverage`). This plan gives the order and the design. The registry gives the detail: each entry's `gap` text says what is wrong, and `authority` says where the rule is stated.
+
+## Rules for every work package
+
+**Sources**
+
+- Never write a tax figure from memory. Open the official page (IRS, state revenue department, city tax office), read the number, then write it. This applies to rates, thresholds, deduction amounts, phase-out ranges and credit percentages.
+- 62% of registry entries are unverified, and their `gap` text was written from general knowledge. Treat that text as a lead. Confirm it against the source before coding to it. If the source disagrees with the entry, the source wins: correct the entry.
+- If the audit's `verified.finding` and the page you read disagree, re-read the page and record what it says now.
+- If a 2026 figure is not yet published, implement 2024 and 2025, leave `byYear.2026` as `partial`, and say so in `gap`. Do not project or inflate a figure yourself.
+- If a page will not open, try the form instructions PDF for the same year. If no official source can be read, do not implement the rule. Leave the entry open and note what was tried.
+
+**Code**
+
+- Source is in `src/` (strict TypeScript). `dist/` is tracked in git and is what GitHub Pages serves, so run `npm test` (which compiles) and commit the changed `dist/` files with the source.
+- Local Node is v14. CI is Node 20. Do not use syntax or APIs that Node 14 lacks in tests or scripts.
+- There is no bundler. Browser modules are plain ES modules, so imports need the `.js` extension, and every new module is one more HTTP request.
+- Keep amounts in dollars as numbers, and round where the form rounds. Most forms round each line to whole dollars; follow the form's instructions for each state.
+
+**Tests**
+
+- Every rule gets a test with an expected value that comes from the authority: a worked example in the instructions, a row of the tax table, or a hand calculation on the official form whose steps are written in a comment. A test that only repeats the engine's own formula proves nothing.
+- For each state and year, include at least: one filer per filing status in the middle of the schedule, one at a bracket edge, one at zero taxable income, and one for each credit or subtraction added.
+
+**Registry**
+
+- In the same commit as the code: set `status` and `byYear`, set `engineAnchor` (and `engineFile` if the code is outside `src/tax-engine.ts`), set `testAnchor`, clear `gap` when nothing is left, and set `verified` with the date, URL and what you read.
+- Set `implemented` only when the rule is right for every filer the entry covers. Otherwise keep `partial` and rewrite `gap` to say what remains.
+- Run `npm run coverage` to regenerate the two report files, and commit them.
+
+**Git**
+
+- `npm test` must exit 0 before each commit. Check the exit code itself; do not pipe the command into something that hides it.
+- Commit in small steps (one state, one form). Do not push unless the owner asks.
+
+## Decisions the owner must make
+
+These are not blocked on code. Until each is decided, follow the default.
+
+| # | Decision | Default until decided |
+| --- | --- | --- |
+| D1 | **Real e-file.** Sending returns to the IRS needs an authorized e-file provider and IRS software testing, and most states have their own approval. This is a business step, not a coding task. | Do not build transmission. Build printable returns for mailing (WP-O2). |
+| D2 | **State forms on paper.** Many states must approve software-generated forms before they accept them. | For each state, read its substitute-forms rule first. Where approval is needed, fill the state's own official PDF and do not redraw it. |
+| D3 | **Rare forms** (for example Form 1040-NR, 8621, 3520, 8990, 6781). The alternative to implementing them is to detect the situation and tell the user the app cannot prepare their return. That needs a new registry status. | Leave for WP-F9, last. Ask the owner before starting it. |
+| D4 | **Tax year 2024.** Supporting it triples the state data work, and it is now a prior-year return. | Implement all three years. |
+
+## Progress
+
+Update the status column: `todo`, `in progress`, `done`. Add the commit hash when done.
+
+| WP | Title | Depends on | Status |
+| --- | --- | --- | --- |
+| O1 | Remove the false e-file confirmation | none | todo |
+| A1 | Registry and test scaffolding | none | todo |
+| F1 | Federal: filing status, dependents, QSS | A1 | todo |
+| F2 | Federal: standard deduction and tax computation | F1 | todo |
+| F3 | Federal: child tax credit and EITC | F1 | todo |
+| F4 | Federal: income documents and inputs | A1 | todo |
+| F5 | Federal: adjustments and Schedule 1-A | F4 | todo |
+| F6 | Federal: Schedule A, credits, other taxes | F2, F4 | todo |
+| S0 | State framework | A1, F1, F2 | todo |
+| S1 | States batch 1: CA NY PA IL OH GA NC MI NJ VA | S0 | todo |
+| S2 | States batch 2: AZ MA IN MD MO WI CO MN SC AL | S0 | todo |
+| S3 | States batch 3: LA KY OR OK CT UT IA AR MS KS | S0 | todo |
+| S4 | States batch 4: NM NE ID WV HI ME MT RI DE ND VT DC WA | S0 | todo |
+| M1 | Residency inputs and part-year returns | S0 | todo |
+| M2 | Nonresident returns, other-state credit, reciprocity | M1 | todo |
+| L1 | Local tax framework, NYC, Yonkers, Maryland | M1 | todo |
+| L2 | Rate-table localities: PA, OH, IN, KY, MI | L1 | todo |
+| L3 | Remaining local regimes | L1 | todo |
+| P1 | State payroll contributions | S0 | todo |
+| F7 | Federal situational: Form 1040 and Schedules 1, 1-A, 2, 3 | F6 | todo |
+| F8 | Federal situational: supporting forms | F6 | todo |
+| O2 | Printable federal return | F1 to F6 | todo |
+| O3 | Printable state and local returns | S1 to S4, D2 | todo |
+| F9 | Rare forms | D3 | todo |
+
+S1 to S4 touch separate files once S0 is done, so they can run in parallel sessions. So can the F packages and the S packages.
+
+## WP-O1: Remove the false e-file confirmation
+
+`submitMockEfile` in `src/app.ts` tells the user "Your return has been received by the IRS Modernized e-File system". Nothing is sent. This is the only defect that misleads a user about a legal filing, so it goes first.
+
+- Replace the flow with a plain statement that the app does not file electronically and the user must print and mail, or file another way.
+- Remove the email, phone and consent fields that exist only for the simulation.
+- Registry: `FED.output.mef_efile` stays `not_modeled`; update its `gap`. Check each state `return_output` entry that mentions the simulation.
+
+## WP-A1: Registry and test scaffolding
+
+Small, and everything else leans on it.
+
+1. **Test files.** `testAnchor` is checked only against `src/tests/test-tax-engine.ts`, which is already 1,384 lines. Add an optional `testFile` field to `scripts/coverage-check.mjs`, mirroring `engineFile`. Add a runner so `npm test` runs every compiled file under `dist/tests/`. Document both in `coverage/README.md`.
+2. **Test helper.** Add a builder that returns a minimal valid `TaxAppState` with overrides, so a state test is a few lines.
+3. **Washington lead.** The audit heard of a Washington tax on high earners signed in March 2026 and did not check it. Read the Washington Department of Revenue site. If it exists and applies to a supported year, add entries to `coverage/states/WA.json`.
+
+Done when: `npm test` runs more than one test file, and an entry with `testFile` validates.
+
+## Federal core (WP-F1 to F6)
+
+These close the 77 open core entries. Find them with `"tier": "core"` in `coverage/federal/*.json`, or under "Federal" in the open-gaps report. The year constants in `TAX_CONSTANTS` were verified against Rev. Procs. 2023-34, 2024-40 and 2025-32, apart from the saver's credit thresholds, the 2026 SALT figures and the Social Security wage bases, which still need a check.
+
+### WP-F1: Filing status, dependents, qualifying surviving spouse
+
+Entries: `FED.f1040.filing_status`, `FED.f1040.dependents`, `FED.cross_cutting.qss_mapping`, `.filing_status_tests`, `.dependent_tests`, `.ssn_itin`, `.spouse_attribution`, `FED.sch8812.eligibility`.
+
+- Replace the single `childrenCount` with a list of dependents: date of birth, relationship, months lived with the filer, student, disabled, SSN/ITIN/none. Derive from it who counts for each rule: CTC (under 17), ODC, EITC (under 19, under 24 if a student, any age if disabled), dependent care (under 13), HOH qualifying person. Keep reading old saved states that have only a count.
+- Add filer and spouse date of birth and SSN type. Several rules depend on them (age 65, EITC age 25 to 64, Schedule 1-A senior deduction, SSN requirements).
+- `normalizeFilingStatus` maps qualifying surviving spouse to married-joint for every rule. Keep that for brackets and the standard deduction. For every other threshold, read the form instructions and use the figure the law gives QSS. Do it per rule, not with one switch.
+- On joint returns, keep earned income, self-employment income and Social Security wages per spouse. Self-employment tax, excess Social Security credit and IRA limits are per person.
+
+### WP-F2: Standard deduction and tax computation
+
+Entries: `FED.f1040.12a`, `.12d`, `.12e`, `.16`, `.18`, `.22`, `.24`, `FED.cross_cutting.dependent_filer`, `.tax_table`, `.capital_gain_worksheets`, `FED.schD.netting`, `FED.schA.itemize_election`.
+
+- Limited standard deduction for a filer who can be claimed as a dependent.
+- Tax Table for taxable income under $100,000: $50 rows (smaller rows at the very bottom; read the table), tax computed at the row midpoint and rounded. Do not store the table; generate it from the brackets and test against printed rows.
+- Capital gains: implement the Schedule D Tax Worksheet so 25% and 28% gains are taxed at the lower of that rate and the ordinary rate, and the Qualified Dividends and Capital Gain Tax Worksheet line by line.
+- Married filing separately: if one spouse itemizes, the other must.
+
+### WP-F3: Child tax credit and EITC
+
+Entries: `FED.f1040.19`, `.21`, `.27a`, `.28`, all `FED.sch8812.*`, all `FED.schEIC.*`.
+
+- Schedule 8812 line by line, including Credit Limit Worksheet A and the three-or-more-children ACTC method.
+- EITC: the IRS requires the EIC Table ($50 rows), not the formula. Generate the table rows from the parameters and test against printed rows. Add the age test for childless filers, the qualifying-child tests from F1, the investment income limit, the married-filing-separately exception and the disqualifiers.
+
+### WP-F4: Income documents and inputs
+
+Entries: all core `FED.input_docs.*`, `FED.f1040.1z`, `.8`, `FED.sch1.1`, `.3`, `.10`, `FED.schB.interest_dividends`, `FED.schC.net_profit`, `FED.f8949.transactions`, `FED.cross_cutting.ss_worksheet`.
+
+- W-2 box 12 codes and box 13, with their effects (retirement deferrals for the saver's credit, HSA code W, dependent care in box 10, uncollected tax codes, and the rest).
+- 1099-R with gross, taxable amount, distribution code and IRA flag. 1099-INT and 1099-DIV with all boxes that reach the return. 1099-B per sale with basis-reported and term, feeding Form 8949 and Schedule D. SSA-1099 with the full worksheet, including the lump-sum and MFS-lived-together rules.
+- Schedule C with income and expense lines, and allow a loss.
+- State refund taxability (Schedule 1 line 1) from the worksheet.
+- This package changes `src/types.ts` and the UI in `src/app.ts` most. Keep each document type in its own commit.
+
+### WP-F5: Adjustments and Schedule 1-A
+
+Entries: `FED.sch1.20`, `.21`, core `FED.sch1a.*`, `FED.f1040.13b`, and the limits on HSA and SEP.
+
+- IRA deduction with contribution limits, age 50 catch-up and the phase-out for filers covered by a workplace plan. HSA limits by coverage type and months (Form 8889). Student loan interest phase-out. SEP limit.
+- Schedule 1-A for 2025 and 2026: tips, overtime, car loan interest and senior deduction, each with its MAGI phase-out and SSN rule. The amounts must come from W-2 boxes and inputs, not typed totals.
+
+### WP-F6: Schedule A, credits, other taxes
+
+Entries: core `FED.schA.*`, `FED.sch2.4`, `.21`, `FED.sch3.2`, `.3`, `.8`, `FED.f1040.20`, `.23`, and the `partial` entries for Forms 2441, 8863, 8880, 8959, 8960, 6251, 8995 and Schedule SE.
+
+- Schedule A: SALT cap by year (verify the 2025 and 2026 figures and phase-down), mortgage interest debt limits, charity AGI limits and the 2026 floor, medical floor.
+- Additional Medicare Tax: credit the amount employers withheld (Form 8959 Part V).
+- AMT: do not subtract itemized amounts for a standard-deduction filer; let nonrefundable credits offset AMT where the law allows.
+- Credits in the order the forms apply them, each limited by the tax left.
+
+## WP-S0: State framework
+
+This package fixes the engine-wide state defects once, so each state package only supplies data and that state's special rules. It closes few entries by itself.
+
+### Data model
+
+Replace `STATE_TAX_RULES` and `makeBrackets` with one module per state under `src/state-rules/`, each exporting rules keyed by tax year. One file per state lets parallel sessions work without merge conflicts and keeps registry anchors local (`engineFile`).
+
+A sketch, to adapt:
+
+```ts
+export interface StateYearRules {
+  startingPoint: 'federal_agi' | 'federal_taxable_income' | 'state_gross_income';
+  // One schedule per filing status, as published. Never derived by a multiplier.
+  brackets: Record<StateFilingStatus, BracketDef[]>;
+  taxTable?: { below: number; rowWidth: number };   // states that require a tax table
+  standardDeduction: StandardDeductionRule | null;  // null when the state has none
+  personalExemption: ExemptionRule | null;          // deduction or credit, with phase-out
+  additions: ModificationRule[];
+  subtractions: ModificationRule[];                 // incl. retirement and Social Security
+  credits: CreditRule[];                            // each marked refundable or not
+  surtaxes: SurtaxRule[];
+  filingThreshold: FilingThresholdRule;
+  source: string;                                   // URL the figures were read from
+}
+export const CA: Record<TaxYear, StateYearRules> = { 2024: {...}, 2025: {...}, 2026: {...} };
+```
+
+Rules that are plain amounts go in data. Rules with their own logic (a recapture worksheet, a phase-out table, a credit with its own schedule) are functions in the state's module. Do not force every state into one shape.
+
+### Engine changes
+
+1. **Year.** `calculateStateReturnsAndUnifiedSummary` picks rules by `state.year`. A missing year must be an explicit "not supported for this year" result, never a silent fallback to another year.
+2. **Filing status.** States have their own statuses (combined-separate filing on one return, HOH that uses the single schedule, QSS). Map the federal status through each state's own rule.
+3. **Starting point.** Use the real federal figure from the federal calculation: AGI, or federal taxable income including the itemized, QBI and Schedule 1-A deductions actually taken.
+4. **Deductions and exemptions.** Remove the standard deductions that do not exist (NJ, OH, MI, IL, IN, UT, WV) and delete `STATE_PERSONAL_EXEMPTION`. Each state's module says what it has.
+5. **Refundable credits.** Compute tax, subtract nonrefundable credits down to zero, then apply refundable credits and payments, which can produce a refund. Today everything sits inside one `Math.max(0, …)`.
+6. **Withholding and payments.** State withholding from every document that carries it (W-2, 1099-R, 1099-G, 1099-NEC, W-2G), estimated payments and prior-year overpayment applied.
+7. **Massachusetts.** Income over the surtax threshold is taxed at 13% (a 9% top bracket plus a separate 4% surtax). Fix when MA's module is written.
+
+Done when: all existing tests pass or are corrected with a sourced expected value; one pilot state (use Pennsylvania: flat rate, no standard deduction) is fully moved to the new model for all three years; the old table is gone or reduced to states not yet migrated, with a clear marker.
+
+## WP-S1 to S4: Per-state packages
+
+One recipe, repeated for each of the 43 income-tax jurisdictions. Batches are ordered by number of filers. Within a session, finish a state completely before starting the next.
+
+For each state, for each of 2024, 2025 and 2026:
+
+1. Open the resident return and its instruction booklet for that year. Read `coverage/states/XX.json` beside it.
+2. Write the state module: schedules for every filing status as published, the tax table rule if the state requires one, standard deduction, exemptions, filing threshold.
+3. Work down the resident form line by line. Every line maps to an entry in one of the 25 categories. Implement in this order: `starting_point`, `additions_subtractions`, `retirement_income`, `itemized_deductions`, `capital_gains`, `surtaxes_amt_recapture`, `business_income`, `eitc`, `child_dependent_credits`, `property_rent_credits`, `education_529`, `other_credits`, `other_lines`, `withholding_payments`.
+4. Replace generic passthrough panels in `src/state-panel-catalog.ts` with inputs for the underlying facts (for example pension amount and payer type, not "subtraction amount"). A credit that needs facts the app does not collect needs new inputs, not a typed total.
+5. Tests from the booklet's examples and tax table rows.
+6. Update every entry in the state's file. Leave `part_year`, `nonresident_sourcing`, `credit_other_states`, `reciprocity`, `local_income_taxes`, `payroll_contributions` and `return_output` for their own packages.
+
+Size of the work, from the registry (open entries across all states):
+
+| Category | Open | Note |
+| --- | --- | --- |
+| rates_brackets, standard_deduction, personal_exemptions | 40, 39, 35 | Mostly year data and per-status schedules |
+| starting_point, withholding_payments | 43, 43 | Mostly closed by S0, confirmed per state |
+| additions_subtractions | 54 | 42 are passthrough panels |
+| retirement_income | 76 | Largest single gap; nothing is computed today |
+| itemized_deductions | 35 | |
+| eitc, child_dependent_credits | 33, 46 | Need the F1 dependent list |
+| other_credits, other_lines | 64, 47 | Long tail; read each state's credit schedule |
+| property_rent_credits, education_529 | 36, 32 | |
+| capital_gains, surtaxes_amt_recapture, business_income | 28, 23, 45 | |
+
+Known individual errors to fix on the way (confirm each against the source first): Colorado 2024 rate and EITC percentage, California 2025 bracket thresholds, North Dakota, Nebraska and California brackets that are 2023 values, DC taxing nonresident wages, Washington's additional rate on capital gains over $1 million.
+
+## Multi-state (WP-M1, M2)
+
+### WP-M1: Residency inputs and part-year returns
+
+Entries: all 43 `part_year`, plus `filing_status_requirements` where residency is the open part.
+
+- `TaxAppState` has one `residentState` and no dates. Add residency periods (state, locality, from, to) and a way to assign each income item to a period or a state.
+- Each state uses one of a few methods: tax on all income multiplied by a state-source ratio, proration of deductions and exemptions, or a separate part-year schedule. Read each state's part-year or nonresident form and record the method in its module.
+
+### WP-M2: Nonresident returns, other-state credit, reciprocity
+
+Entries: `nonresident_sourcing` (43 open), `credit_other_states` (43), `reciprocity` (16).
+
+- Nonresident returns with each state's proration method, and sourcing rules by income type (wages by work location, business income, rental property, and the convenience-of-the-employer rule where a state has one).
+- Credit for tax paid to other states on each state's own schedule: the limit is usually the lower of the tax paid and the home state's tax on the same income. A few states give the credit in the other direction.
+- Reciprocity applies to wages only. Arizona's arrangement with CA, IN, OR and VA is a credit rule, not wage reciprocity: remove it from `reciprocalWith` and implement it as a credit. Check every pair in the table against both states' published lists.
+
+## Local taxes (WP-L1 to L3)
+
+All 27 regimes in `coverage/local/universe.json` are open. All depend on the resident and work locality from M1.
+
+### WP-L1: Framework, NYC, Yonkers, Maryland
+
+- A local return type alongside state returns, with its own tax, withholding, and refund or balance due. Today most local tax is copied from W-2 Box 19, which cannot produce either.
+- NYC and Yonkers: decide residency from the residency inputs, not from the W-2 locality name. Add NYC credits, the Yonkers nonresident earnings tax, MCTMT on self-employment and the NYC Unincorporated Business Tax.
+- Maryland: a rate per county and Baltimore City per year, and the special nonresident rate. The flat 3.2% is wrong for 10 of 24 jurisdictions in 2026.
+
+### WP-L2: Rate-table localities
+
+Pennsylvania (Act 32 earned income tax, Philadelphia wage and school income taxes, Local Services Tax), Ohio (municipal and school district), Indiana (92 counties), Kentucky (occupational taxes), Michigan (cities).
+
+- These need a lookup from address or locality to rate, by year. Pennsylvania and Ohio have thousands of jurisdictions and publish official rate data. Store the tables as data files loaded on demand, not in the engine module, and record the source and date of each table.
+- Resident and work-location rates differ, with credits between them. Read each regime's rule.
+
+### WP-L3: Remaining regimes
+
+Missouri (Kansas City, St. Louis), Delaware (Wilmington), Alabama occupational taxes, Iowa surtaxes, Kansas intangibles tax, Oregon (Metro SHS, Multnomah PFA, transit district self-employment taxes, Portland business and arts taxes), Colorado occupational privilege taxes, West Virginia city service fees.
+
+Several official pages would not open during the audit (Kansas City, St. Louis, the Michigan city list). Entries for those are unverified.
+
+## WP-P1: State payroll contributions
+
+Seven states have open `payroll_contributions` entries (disability, paid family leave and similar amounts withheld on the W-2). Implement the annual maximum per employer and the credit for excess withholding across two or more employers, and the federal Schedule A treatment where it applies.
+
+## Federal situational (WP-F7, F8, F9)
+
+About 300 open entries. Order by how many filers each reaches.
+
+- **WP-F7:** the remaining lines of Form 1040 and Schedules 1, 1-A, 2 and 3 (about 180 entries; 44 are passthrough fields that need real inputs).
+- **WP-F8:** supporting forms that ordinary filers meet: 8889, 8962 (premium tax credit, which needs Form 1095-A input), 1116 (simple foreign tax credit), 5329, 8606, 8582 and Schedule E rentals, 4562 depreciation, 8829 home office, 5695, 8936, 2210 underpayment penalty, 8615, 8814, Schedule H, Schedule F, Schedule R, 1040-ES, 4868, 1040-X, 8379, 8888, 9465. One form per commit.
+- **WP-F9:** rare forms. See decision D3. Do not start without the owner's answer.
+
+## Output (WP-O2, O3)
+
+Every state `return_output` entry (43) and the four `FED.output.*` entries are open. A correct calculation is not a return until it is on an acceptable form.
+
+### WP-O2: Printable federal return
+
+- Fill the official IRS PDFs (Form 1040 and each schedule and form the return needs) for the tax year, in the browser. This needs a PDF library; the project has no bundler, so vendor one ES module build and load it only on the print step.
+- Map every computed line to its form field. Attach only the schedules the return requires, in attachment sequence order.
+- Signature lines, refund direct deposit fields (which means collecting bank details; keep them in the browser only), payment voucher 1040-V, and the mailing address by state.
+- A return the engine cannot fully compute must not be printable as if complete. Use the registry: if the return touches a rule that is not `implemented`, say so to the user.
+
+### WP-O3: Printable state and local returns
+
+Per state, after its S package: read the state's rule on computer-generated forms (decision D2), then fill its official PDF, including the nonresident and part-year forms from M1 and M2 and the local returns from L1 to L3.
+
+## What "done" means for the whole plan
+
+- `npm run coverage` reports no open entries, or only entries the owner has explicitly accepted under D1 to D4.
+- Every entry has `verified` set.
+- The matrix shows all 43 income-tax jurisdictions fully covered for each supported year.
+- Adding tax year 2027 to `SUPPORTED_TAX_YEARS` fails validation for every year-sensitive entry until its figures are added. That is the intended behaviour, and the yearly update is: add the year, read each authority's new figures, add the data, update `byYear`.
