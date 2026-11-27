@@ -339,6 +339,57 @@
             <span class="more-info-icon">ⓘ</span>
           </button>
         </div>
+        <!-- Household & Dependents Panel (WP-F1) -->
+        <div class="tax-panel panel-size-full input-panel" id="panel-household">
+          <div class="panel-top-row">
+            <h3 class="panel-title">You, Your Spouse &amp; Dependents</h3>
+          </div>
+          <div class="panel-official-title">IRS Form 1040 • Filing Status, Dependents section, identification numbers</div>
+          <div class="household-grid">
+            <fieldset class="household-group">
+              <legend>You</legend>
+              <label>Date of birth <input type="date" id="input-taxpayer-dob" class="w2-input"></label>
+              <label>ID number <select id="select-taxpayer-idtype" class="w2-input">
+                <option value="ssn">SSN valid for employment</option>
+                <option value="ssn_not_valid_for_work">SSN marked "Not Valid for Employment"</option>
+                <option value="itin">ITIN</option>
+                <option value="none">None</option>
+              </select></label>
+              <label class="household-check"><input type="checkbox" id="check-taxpayer-claimable"> Someone else can claim me as a dependent</label>
+            </fieldset>
+            <fieldset class="household-group" id="household-spouse-group">
+              <legend>Spouse (joint return)</legend>
+              <label>Date of birth <input type="date" id="input-spouse-dob" class="w2-input"></label>
+              <label>ID number <select id="select-spouse-idtype" class="w2-input">
+                <option value="ssn">SSN valid for employment</option>
+                <option value="ssn_not_valid_for_work">SSN marked "Not Valid for Employment"</option>
+                <option value="itin">ITIN</option>
+                <option value="none">None</option>
+              </select></label>
+              <label class="household-check"><input type="checkbox" id="check-spouse-selfcare"> Spouse can't care for themselves (Form 2441)</label>
+            </fieldset>
+            <fieldset class="household-group">
+              <legend>Household</legend>
+              <label>Married on December 31? <select id="select-married-year-end" class="w2-input">
+                <option value="">Not answered</option>
+                <option value="yes">Yes (not legally separated)</option>
+                <option value="no">No</option>
+              </select></label>
+              <label class="household-check"><input type="checkbox" id="check-paid-half-home"> I paid over half the cost of keeping up my home</label>
+              <label class="household-check"><input type="checkbox" id="check-paid-half-parent-home"> I paid over half the cost of my parent's home</label>
+              <label class="household-check"><input type="checkbox" id="check-lived-apart"> Lived apart from my spouse for the last 6 months</label>
+              <label>Year spouse died <input type="number" id="input-spouse-death-year" class="w2-input" min="1990" max="2030" placeholder="—"></label>
+              <label class="household-check"><input type="checkbox" id="check-remarried"> Remarried before year end</label>
+            </fieldset>
+          </div>
+          <div class="household-dependents-header">
+            <strong>Dependents</strong>
+            <button type="button" class="btn btn-sm" id="btn-add-dependent">+ Add dependent</button>
+          </div>
+          <div class="panel-short-desc" id="dependents-mode-note"></div>
+          <div id="dependents-list"></div>
+          <div id="filing-status-check-result" class="household-status-check" aria-live="polite"></div>
+        </div>
       </div>
     </section>
 

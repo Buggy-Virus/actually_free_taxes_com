@@ -1,0 +1,220 @@
+/**
+ * UI for the "You, Your Spouse & Dependents" panel (WP-F1): filer birth dates and ID types, the household facts
+ * for the filing-status tests, and the dependents list. The tests themselves are in household.ts.
+ */
+import { DependentPerson, DependentRelationship, FilerInfo, IdType, TaxAppState, TaxCalculationSummary } from './types.js';
+
+const RELATIONSHIPS: [DependentRelationship, string][] = [
+  ['son_daughter', 'Son or daughter (incl. adopted)'],
+  ['stepchild', 'Stepchild'],
+  ['foster_child', 'Foster child'],
+  ['sibling', 'Brother, sister, half-sibling'],
+  ['step_sibling', 'Stepbrother or stepsister'],
+  ['grandchild', 'Grandchild (or other descendant of a child)'],
+  ['niece_nephew', 'Niece or nephew'],
+  ['parent', 'Parent'],
+  ['grandparent', 'Grandparent or other ancestor'],
+  ['aunt_uncle', 'Aunt or uncle'],
+  ['step_parent', 'Stepparent'],
+  ['in_law', 'In-law'],
+  ['other', 'Other (lived with you all year)'],
+];
+const ID_TYPES: [IdType, string][] = [
+  ['ssn', 'SSN valid for employment'],
+  ['ssn_not_valid_for_work', 'SSN "Not Valid for Employment"'],
+  ['itin', 'ITIN'],
+  ['atin', 'ATIN (adoption)'],
+  ['none', 'None'],
+];
+const CHECKS: [keyof DependentPerson, string][] = [
+  ['fullTimeStudent', 'Full-time student (5+ months)'],
+  ['permanentlyDisabled', 'Permanently and totally disabled'],
+  ['incapableOfSelfCare', "Can't care for themselves"],
+  ['providedOverHalfOwnSupport', 'Provided over half of own support'],
+  ['youProvidedOverHalfSupport', 'You provided over half of their support'],
+  ['filesJointReturn', 'Files a joint return (not just for a refund)'],
+  ['qualifyingChildOfAnotherTaxpayer', 'Is the qualifying child of another taxpayer'],
+  ['claimedByOtherUnderTieBreaker', 'Another person claims them under the tie-breaker rules'],
+];
+
+const esc = (v: unknown): string => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const opts = <T extends string>(list: [T, string][], current: T | undefined) =>
+  list.map(([v, label]) => `<option value="${v}" ${v === current ? 'selected' : ''}>${esc(label)}</option>`).join('');
+const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+
+function rowHtml(p: DependentPerson): string {
+  const checks = CHECKS.map(([k, label]) =>
+    `<label class="household-check"><input type="checkbox" data-dep-field="${String(k)}" ${p[k] ? 'checked' : ''}> ${esc(label)}</label>`).join('');
+  return `
+    <div class="dependent-row" data-dep-id="${p.id}">
+      <div class="dependent-row-head">
+        <input type="text" class="w2-input" data-dep-field="name" value="${esc(p.name)}" placeholder="Name" style="text-align: left; max-width: 240px;">
+        <button type="button" class="btn btn-sm" data-dep-remove="${p.id}" title="Remove this person">✕</button>
+      </div>
+      <div class="dependent-row-fields">
+        <label>Date of birth <input type="date" class="w2-input" data-dep-field="dateOfBirth" value="${esc(p.dateOfBirth)}"></label>
+        <label>Relationship <select class="w2-input" data-dep-field="relationship">${opts(RELATIONSHIPS, p.relationship)}</select></label>
+        <label title="Temporary absences (school, medical care, military) count as time at home. Born or died this year: 12 if your home was their home the whole time they were alive.">Months in your home <input type="number" min="0" max="12" class="w2-input" data-dep-field="monthsLivedWithYou" value="${Number(p.monthsLivedWithYou) || 0}"></label>
+        <label>ID number <select class="w2-input" data-dep-field="idType">${opts(ID_TYPES, p.idType || 'ssn')}</select></label>
+        <label>Citizenship <select class="w2-input" data-dep-field="citizenship">
+          <option value="us" ${(p.citizenship || 'us') === 'us' ? 'selected' : ''}>U.S. citizen, national or resident alien</option>
+          <option value="canada_mexico_resident" ${p.citizenship === 'canada_mexico_resident' ? 'selected' : ''}>Resident of Canada or Mexico</option>
+          <option value="other" ${p.citizenship === 'other' ? 'selected' : ''}>Other</option>
+        </select></label>
+        <label>Gross income ($) <input type="number" min="0" step="any" class="w2-input" data-dep-field="grossIncome" value="${Number(p.grossIncome) || 0}"></label>
+        <label>Divorced or separated parents <select class="w2-input" data-dep-field="form8332Release">
+          <option value="none" ${(p.form8332Release || 'none') === 'none' ? 'selected' : ''}>Not applicable</option>
+          <option value="received" ${p.form8332Release === 'received' ? 'selected' : ''}>I'm the noncustodial parent; release received (Form 8332)</option>
+          <option value="given" ${p.form8332Release === 'given' ? 'selected' : ''}>I'm the custodial parent; I released the claim</option>
+        </select></label>
+        <label class="household-check"><input type="checkbox" data-dep-field="livedInUnitedStates" ${p.livedInUnitedStates !== false ? 'checked' : ''}> Our home was in the U.S.</label>
+        ${checks}
+      </div>
+      <div class="dependent-badges" data-dep-badges="${p.id}"></div>
+      <ul class="dependent-notes" data-dep-notes="${p.id}"></ul>
+    </div>`;
+}
+
+/** Draw the dependents list from state (call after load, import, add or remove). */
+export function renderDependentsList(state: TaxAppState): void {
+  const box = byId<HTMLDivElement>('dependents-list');
+  if (!box) return;
+  const list = state.dependents.list;
+  box.innerHTML = Array.isArray(list) ? list.map(rowHtml).join('') : '';
+  const note = byId<HTMLDivElement>('dependents-mode-note');
+  if (note) {
+    const kids = Number(state.dependents.childrenCount) || 0;
+    const others = Number(state.dependents.otherDependentsCount) || 0;
+    note.innerHTML = Array.isArray(list)
+      ? 'Each person is tested for the child tax credit, credit for other dependents, EIC and child care credit. The child and other-dependent counts under Credits are not used. <button type="button" class="inline-link-btn" id="btn-use-dependent-counts">Use counts instead</button>'
+      : `Using the counts under Credits (${kids} qualifying children, ${others} other dependents) without the per-person tests. Add each dependent here to apply the IRS tests.`;
+  }
+}
+
+/** Put the filer and household values from state into the panel inputs. */
+export function syncHouseholdInputs(state: TaxAppState): void {
+  const t = state.taxpayer || {};
+  const sp = state.spouse || {};
+  const h = state.household || {};
+  const setv = (id: string, v: string) => { const el = byId<HTMLInputElement | HTMLSelectElement>(id); if (el) el.value = v; };
+  const setc = (id: string, v: boolean | undefined) => { const el = byId<HTMLInputElement>(id); if (el) el.checked = !!v; };
+  setv('input-taxpayer-dob', t.dateOfBirth || '');
+  setv('select-taxpayer-idtype', t.idType || 'ssn');
+  setc('check-taxpayer-claimable', t.canBeClaimedAsDependent);
+  setv('input-spouse-dob', sp.dateOfBirth || '');
+  setv('select-spouse-idtype', sp.idType || 'ssn');
+  setc('check-spouse-selfcare', sp.incapableOfSelfCare);
+  setv('select-married-year-end', h.marriedAtYearEnd === undefined ? '' : (h.marriedAtYearEnd ? 'yes' : 'no'));
+  setc('check-paid-half-home', h.paidOverHalfHomeCost);
+  setc('check-paid-half-parent-home', h.paidOverHalfParentHomeCost);
+  setc('check-lived-apart', h.livedApartFromSpouseLast6Months);
+  setv('input-spouse-death-year', h.spouseDeathYear ? String(h.spouseDeathYear) : '');
+  setc('check-remarried', h.remarried);
+  renderDependentsList(state);
+}
+
+/** Wire the panel. getState returns the live state; onChange recalculates and saves. */
+export function bindHouseholdPanel(getState: () => TaxAppState, onChange: () => void): void {
+  const filer = (who: 'taxpayer' | 'spouse'): FilerInfo => {
+    const s = getState();
+    if (!s[who]) s[who] = {};
+    return s[who] as FilerInfo;
+  };
+  const household = () => { const s = getState(); if (!s.household) s.household = {}; return s.household; };
+  const on = (id: string, ev: string, fn: (el: HTMLInputElement) => void) => {
+    const el = byId<HTMLInputElement>(id);
+    if (el) el.addEventListener(ev, () => { fn(el); onChange(); });
+  };
+  on('input-taxpayer-dob', 'change', el => { filer('taxpayer').dateOfBirth = el.value || undefined; });
+  on('select-taxpayer-idtype', 'change', el => { filer('taxpayer').idType = el.value as IdType; });
+  on('check-taxpayer-claimable', 'change', el => { filer('taxpayer').canBeClaimedAsDependent = el.checked; });
+  on('input-spouse-dob', 'change', el => { filer('spouse').dateOfBirth = el.value || undefined; });
+  on('select-spouse-idtype', 'change', el => { filer('spouse').idType = el.value as IdType; });
+  on('check-spouse-selfcare', 'change', el => { filer('spouse').incapableOfSelfCare = el.checked; });
+  on('select-married-year-end', 'change', el => { household().marriedAtYearEnd = el.value === '' ? undefined : el.value === 'yes'; });
+  on('check-paid-half-home', 'change', el => { household().paidOverHalfHomeCost = el.checked; });
+  on('check-paid-half-parent-home', 'change', el => { household().paidOverHalfParentHomeCost = el.checked; });
+  on('check-lived-apart', 'change', el => { household().livedApartFromSpouseLast6Months = el.checked; });
+  on('input-spouse-death-year', 'change', el => { const y = parseInt(el.value, 10); household().spouseDeathYear = isNaN(y) ? undefined : y; });
+  on('check-remarried', 'change', el => { household().remarried = el.checked; });
+
+  const addBtn = byId<HTMLButtonElement>('btn-add-dependent');
+  if (addBtn) addBtn.addEventListener('click', () => {
+    const s = getState();
+    const list = Array.isArray(s.dependents.list) ? s.dependents.list : [];
+    const id = list.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0) + 1;
+    list.push({ id, name: '', relationship: 'son_daughter', monthsLivedWithYou: 12, idType: 'ssn' });
+    s.dependents.list = list;
+    renderDependentsList(s);
+    onChange();
+  });
+
+  const box = byId<HTMLDivElement>('dependents-list');
+  const note = byId<HTMLDivElement>('dependents-mode-note');
+  if (note) note.addEventListener('click', e => {
+    if ((e.target as HTMLElement).id !== 'btn-use-dependent-counts') return;
+    const s = getState();
+    if (s.dependents.list && s.dependents.list.length && !window.confirm('Remove the dependents list and use the counts under Credits instead?')) return;
+    delete s.dependents.list;
+    renderDependentsList(s);
+    onChange();
+  });
+  if (!box) return;
+  box.addEventListener('click', e => {
+    const btn = (e.target as HTMLElement).closest('[data-dep-remove]') as HTMLElement | null;
+    if (!btn) return;
+    const s = getState();
+    s.dependents.list = (s.dependents.list || []).filter(p => String(p.id) !== btn.dataset.depRemove);
+    renderDependentsList(s);
+    onChange();
+  });
+  const update = (e: Event) => {
+    const el = e.target as HTMLInputElement | HTMLSelectElement;
+    const field = el.dataset ? el.dataset.depField : undefined;
+    const row = el.closest('[data-dep-id]') as HTMLElement | null;
+    if (!field || !row) return;
+    const p = (getState().dependents.list || []).find(x => String(x.id) === row.dataset.depId);
+    if (!p) return;
+    const rec = p as unknown as Record<string, unknown>;
+    if (el instanceof HTMLInputElement && el.type === 'checkbox') rec[field] = el.checked;
+    else if (field === 'monthsLivedWithYou') rec[field] = Math.max(0, Math.min(12, parseInt(el.value, 10) || 0));
+    else if (field === 'grossIncome') rec[field] = Number(el.value) || 0;
+    else rec[field] = el.value || undefined;
+    if (field === 'relationship' && !el.value) p.relationship = 'other';
+    onChange();
+  };
+  box.addEventListener('change', update);
+  box.addEventListener('input', e => { if ((e.target as HTMLInputElement).dataset?.depField === 'name') update(e); });
+}
+
+/** Show what the tests found: a badge per benefit for each dependent, and the filing-status check. */
+export function renderHouseholdResults(state: TaxAppState, summary: TaxCalculationSummary): void {
+  const spouseGroup = byId<HTMLElement>('household-spouse-group');
+  if (spouseGroup) spouseGroup.style.opacity = state.filingStatus === 'married_joint' ? '1' : '0.55';
+  for (const p of summary.dependentsCalc.people) {
+    const badges = document.querySelector<HTMLElement>(`[data-dep-badges="${p.id}"]`);
+    if (badges) {
+      const b = (on: boolean, label: string) => `<span class="dependent-badge ${on ? '' : 'is-off'}">${label}</span>`;
+      badges.innerHTML = [
+        p.age === null ? '' : `<span class="dependent-badge" style="background:#eff6ff;color:#1e40af;border-color:#bfdbfe;">Age ${p.age} at year end</span>`,
+        b(p.dependent, 'Dependent'),
+        b(p.childTaxCredit, 'Child tax credit'),
+        b(p.otherDependentCredit, 'Other dependent credit'),
+        b(p.eicQualifyingChild, 'EIC child'),
+        b(p.careQualifyingPerson, 'Child care'),
+        b(p.hohQualifyingPerson, 'HOH person'),
+      ].join('');
+    }
+    const notes = document.querySelector<HTMLElement>(`[data-dep-notes="${p.id}"]`);
+    if (notes) notes.innerHTML = p.notes.map(n => `<li>${esc(n)}</li>`).join('');
+  }
+  const out = byId<HTMLDivElement>('filing-status-check-result');
+  if (out) {
+    const c = summary.filingStatusCheck;
+    out.className = 'household-status-check ' + (c.eligible === true ? 'is-ok' : c.eligible === false ? 'is-problem' : 'is-unknown');
+    const items = c.problems.map(x => `<li>${esc(x)}</li>`).concat(c.missing.map(x => `<li>Not answered: ${esc(x)}</li>`));
+    out.innerHTML = c.eligible === true
+      ? '✓ You meet the tests for the filing status you chose.'
+      : `${c.eligible === false ? '⚠ You may not qualify for the filing status you chose.' : 'Filing status not fully checked.'}<ul>${items.join('')}</ul>`;
+  }
+}

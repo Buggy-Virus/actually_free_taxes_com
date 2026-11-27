@@ -24,10 +24,16 @@ import {
   FormulaToken,
   PanelSectionCategory,
   StatePanelItem,
-  AutoPanelItem
+  AutoPanelItem,
+  DependentPerson,
+  DependentRelationship,
+  FilerInfo,
+  HouseholdInfo,
+  IdType
 } from './types.js';
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
+import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -118,6 +124,55 @@ interface SavedDraftEntry {
 interface SavedDraftsStore {
   activeId: string;
   drafts: SavedDraftEntry[];
+}
+
+/* Import helpers for the WP-F1 fields: keep only known values from an imported JSON file. */
+const ID_TYPE_VALUES: IdType[] = ['ssn', 'ssn_not_valid_for_work', 'itin', 'atin', 'none'];
+const RELATIONSHIP_VALUES: DependentRelationship[] = ['son_daughter', 'stepchild', 'foster_child', 'sibling', 'step_sibling', 'grandchild', 'niece_nephew', 'parent', 'grandparent', 'aunt_uncle', 'step_parent', 'in_law', 'other'];
+const dateOrUndef = (v: unknown): string | undefined => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
+const boolOrUndef = (v: unknown): boolean | undefined => (typeof v === 'boolean' ? v : undefined);
+function normalizeFiler(raw: any): FilerInfo | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  return {
+    dateOfBirth: dateOrUndef(raw.dateOfBirth),
+    idType: ID_TYPE_VALUES.includes(raw.idType) ? raw.idType : undefined,
+    canBeClaimedAsDependent: boolOrUndef(raw.canBeClaimedAsDependent),
+    incapableOfSelfCare: boolOrUndef(raw.incapableOfSelfCare)
+  };
+}
+function normalizeHousehold(raw: any): HouseholdInfo | undefined {
+  if (!raw || typeof raw !== 'object') return undefined;
+  const year = parseInt(raw.spouseDeathYear, 10);
+  return {
+    paidOverHalfHomeCost: boolOrUndef(raw.paidOverHalfHomeCost),
+    paidOverHalfParentHomeCost: boolOrUndef(raw.paidOverHalfParentHomeCost),
+    marriedAtYearEnd: boolOrUndef(raw.marriedAtYearEnd),
+    livedApartFromSpouseLast6Months: boolOrUndef(raw.livedApartFromSpouseLast6Months),
+    spouseDeathYear: isNaN(year) ? undefined : year,
+    remarried: boolOrUndef(raw.remarried)
+  };
+}
+function normalizeDependentList(raw: any[]): DependentPerson[] {
+  return raw.filter(p => p && typeof p === 'object').map((p: any, i: number) => ({
+    id: typeof p.id === 'number' ? p.id : i + 1,
+    name: typeof p.name === 'string' ? p.name : undefined,
+    dateOfBirth: dateOrUndef(p.dateOfBirth),
+    relationship: RELATIONSHIP_VALUES.includes(p.relationship) ? p.relationship : 'other',
+    monthsLivedWithYou: Math.max(0, Math.min(12, parseInt(p.monthsLivedWithYou, 10) || 0)),
+    livedInUnitedStates: boolOrUndef(p.livedInUnitedStates),
+    fullTimeStudent: boolOrUndef(p.fullTimeStudent),
+    permanentlyDisabled: boolOrUndef(p.permanentlyDisabled),
+    incapableOfSelfCare: boolOrUndef(p.incapableOfSelfCare),
+    idType: ID_TYPE_VALUES.includes(p.idType) ? p.idType : undefined,
+    citizenship: ['us', 'canada_mexico_resident', 'other'].includes(p.citizenship) ? p.citizenship : undefined,
+    providedOverHalfOwnSupport: boolOrUndef(p.providedOverHalfOwnSupport),
+    youProvidedOverHalfSupport: boolOrUndef(p.youProvidedOverHalfSupport),
+    grossIncome: Number(p.grossIncome) || 0,
+    filesJointReturn: boolOrUndef(p.filesJointReturn),
+    qualifyingChildOfAnotherTaxpayer: boolOrUndef(p.qualifyingChildOfAnotherTaxpayer),
+    claimedByOtherUnderTieBreaker: boolOrUndef(p.claimedByOtherUnderTieBreaker),
+    form8332Release: ['none', 'received', 'given'].includes(p.form8332Release) ? p.form8332Release : undefined
+  }));
 }
 
 function getDefaultTaxAppState(): TaxAppState {
@@ -954,6 +1009,7 @@ class TaxApp {
         box4: Number(w?.box4) || 0,
         box5: Number(w?.box5) || 0,
         box6: Number(w?.box6) || 0,
+        owner: w?.owner === 'spouse' ? 'spouse' : undefined,
         states: statesRaw.map((s: any, sIdx: number) => ({
           id: typeof s?.id === 'number' ? s.id : sIdx,
           state: String(s?.state ?? parsed.residentState ?? base.residentState).toUpperCase().trim(),
@@ -979,7 +1035,8 @@ class TaxApp {
       qbiEligible: Boolean(src?.qbiEligible),
       earlyDistributionPenalty: Boolean(src?.earlyDistributionPenalty),
       federalTaxWithheld: Number(src?.federalTaxWithheld) || 0,
-      state: src?.state ? String(src.state).toUpperCase().trim() : ''
+      state: src?.state ? String(src.state).toUpperCase().trim() : '',
+      owner: src?.owner === 'spouse' ? 'spouse' : undefined
     }));
 
     return {
@@ -1013,7 +1070,11 @@ class TaxApp {
         seHealthInsurance: Number(parsed.adjustments?.seHealthInsurance) || 0,
         alimonyPaid: Number(parsed.adjustments?.alimonyPaid) || 0
       },
+      taxpayer: normalizeFiler(parsed.taxpayer),
+      spouse: normalizeFiler(parsed.spouse),
+      household: normalizeHousehold(parsed.household),
       dependents: {
+        ...(Array.isArray(parsed.dependents?.list) ? { list: normalizeDependentList(parsed.dependents.list) } : {}),
         childrenCount: Number(parsed.dependents?.childrenCount) || 0,
         otherDependentsCount: Number(parsed.dependents?.otherDependentsCount) || 0,
         age65OrBlindCount: Number(parsed.dependents?.age65OrBlindCount) || 0,
@@ -1195,6 +1256,7 @@ class TaxApp {
   }
 
   private syncAllDomInputs(): void {
+    syncHouseholdInputs(this.state);
     const yearSelect = document.getElementById('select-tax-year') as HTMLSelectElement | null;
     if (yearSelect) yearSelect.value = String(this.state.year);
 
@@ -1464,6 +1526,7 @@ class TaxApp {
     bindInput('input-children-count', val => this.state.dependents.childrenCount = val);
     bindInput('input-other-dependents', val => this.state.dependents.otherDependentsCount = val);
     bindInput('input-age65-blind', val => this.state.dependents.age65OrBlindCount = val);
+    bindHouseholdPanel(() => this.state, () => this.recalculateAndRender());
     bindInput('input-child-care', val => this.state.dependents.childCareExpenses = val);
     bindInput('input-edu-aotc', val => this.state.dependents.educationExpensesAotc = val);
     bindInput('input-edu-llc', val => this.state.dependents.educationExpensesLlc = val);
@@ -2313,6 +2376,10 @@ class TaxApp {
             <option value="">Default (Home State)</option>
             ${US_STATES.map(s => `<option value="${s.code}" ${src.state === s.code ? 'selected' : ''}>${s.code} - ${s.name}</option>`).join('')}
           </select>
+          <select class="w2-input" id="select-income-owner-${src.id}" style="flex: 1;" title="Whose form this is (used on a joint return for self-employment tax)">
+            <option value="taxpayer" ${src.owner !== 'spouse' ? 'selected' : ''}>Taxpayer's form</option>
+            <option value="spouse" ${src.owner === 'spouse' ? 'selected' : ''}>Spouse's form</option>
+          </select>
         </div>
 
         <div class="w2-input-wrapper">
@@ -2374,6 +2441,14 @@ class TaxApp {
         typeSelect.addEventListener('change', (e) => {
           src.type = (e.target as HTMLSelectElement).value as any;
           this.renderIncomeSources();
+          this.recalculateAndRender();
+        });
+      }
+
+      const ownerSelect = card.querySelector(`#select-income-owner-${src.id}`) as HTMLSelectElement | null;
+      if (ownerSelect) {
+        ownerSelect.addEventListener('change', (e) => {
+          src.owner = (e.target as HTMLSelectElement).value === 'spouse' ? 'spouse' : 'taxpayer';
           this.recalculateAndRender();
         });
       }
@@ -2992,6 +3067,12 @@ class TaxApp {
               <span class="doc-badge">Federal Form W-2</span>
               <span class="w2-title">${w2.employer || 'Employer'} — Federal Copy</span>
             </div>
+            <div class="toolbar-right">
+              <select class="w2-input" id="select-w2-owner-${w2.id}" data-w2-owner="${w2.id}" style="width: auto; padding: 0.2rem 0.5rem;" title="Whose W-2 this is (used on a joint return for the excess social security credit and self-employment tax)">
+                <option value="taxpayer" ${w2.owner !== 'spouse' ? 'selected' : ''}>Taxpayer's W-2</option>
+                <option value="spouse" ${w2.owner === 'spouse' ? 'selected' : ''}>Spouse's W-2</option>
+              </select>
+            </div>
           </div>
 
           <div class="w2-literal-scroll">
@@ -3243,6 +3324,12 @@ class TaxApp {
           });
         });
       };
+      document.querySelectorAll<HTMLSelectElement>(`[data-w2-owner="${w2.id}"]`).forEach(el => {
+        el.addEventListener('change', () => {
+          w2.owner = el.value === 'spouse' ? 'spouse' : 'taxpayer';
+          this.recalculateAndRender();
+        });
+      });
       bindCheckProp('box13Statutory');
       bindCheckProp('box13Retirement');
       bindCheckProp('box13ThirdPartySick');
@@ -3797,6 +3884,7 @@ class TaxApp {
 
   private recalculateAndRender(): void {
     const taxData = calculateTaxes(this.state);
+    renderHouseholdResults(this.state, taxData);
     this.currentAutoPanels = buildAutoPanels(this.state, taxData);
 
     this.renderFederalAutoPanels();

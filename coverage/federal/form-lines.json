@@ -63,7 +63,7 @@
       "engineAnchor": "const numChildren = dependentsCalc.ctcChildren;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.dependents_list_ctc_odc",
-      "gap": "The engine takes a dependents list (birth date, relationship, months lived with you, full-time student, disabled, SSN/ITIN/ATIN/none, citizenship, support, gross income, joint return, Form 8332 release) and derives who counts for the CTC, ODC, EIC, Form 2441 and the HOH/QSS tests (src/household.ts). Returns saved with only the old counts are computed as before, without the per-person tests. The app does not collect the list yet (UI step of WP-F1).",
+      "gap": "The engine takes a dependents list (birth date, relationship, months lived with you, full-time student, disabled, SSN/ITIN/ATIN/none, citizenship, support, gross income, joint return, Form 8332 release) and derives who counts for the CTC, ODC, EIC, Form 2441 and the HOH/QSS tests (src/household.ts). Returns saved with only the old counts are computed as before, without the per-person tests.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -3097,7 +3097,7 @@
       "engineAnchor": "validSsnFilers.filter(p => (ageAtEndOfYear(p.dateOfBirth, year) ?? 0) >= 65).length",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.senior_deduction_birth_dates_and_ssn",
-      "gap": "With a taxpayer birth date, each filer with a valid SSN born before January 2 of (year - 64) counts. Without one, the typed senior count is used, capped at the number of filers with a valid SSN, which can count the wrong spouse. The app does not collect birth dates or ID types yet.",
+      "gap": "With a taxpayer birth date, each filer with a valid SSN born before January 2 of (year - 64) counts. Without one, the typed senior count is used, capped at the number of filers with a valid SSN, which can count the wrong spouse.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -3116,7 +3116,7 @@
       "engineAnchor": "validSsnFilers.filter(p => (ageAtEndOfYear(p.dateOfBirth, year) ?? 0) >= 65).length",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.senior_deduction_born_january_1_1961",
-      "gap": "The spouse line applies only to married filing jointly and, with birth dates, needs the spouse's valid SSN and a birth date before January 2 of (year - 64). Without a taxpayer birth date the typed count is used (capped at the filers with a valid SSN). The app does not collect birth dates or ID types yet.",
+      "gap": "The spouse line applies only to married filing jointly and, with birth dates, needs the spouse's valid SSN and a birth date before January 2 of (year - 64). Without a taxpayer birth date the typed count is used (capped at the filers with a valid SSN).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -3133,7 +3133,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "seniorDeduction = Math.round(seniors * Math.max(0, s1a.seniorAmount - seniorReduction) * 100) / 100;",
-      "gap": "Formula matches and, with birth dates, lines 36a and 36b are tested per person. Without a taxpayer birth date the typed senior count is used. The app does not collect birth dates or ID types yet.",
+      "gap": "Formula matches and, with birth dates, lines 36a and 36b are tested per person. Without a taxpayer birth date the typed senior count is used.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",

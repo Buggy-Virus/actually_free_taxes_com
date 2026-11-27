@@ -424,7 +424,7 @@
       "engineAnchor": "const ctc = r.dependent && r.dependencyQc && r.age !== null && r.age < 17 && id === 'ssn' && usOnly && filerCtcSsnOk;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.itin_filer_child_odc_not_ctc",
-      "gap": "Per person: qualifying-child tests, under 17 at year end, the child's SSN valid for employment, U.S. citizenship, and the filer SSN rule (2025-2026: the filer or one spouse with an SSN valid for employment and the other with an SSN or ITIN; 2024: an SSN or ITIN for each). A child who fails the CTC tests can still give the $500 ODC. Remaining: Form 8862 after a prior disallowance, the Form 2555 bar on the ACTC, the gaps listed under FED.cross_cutting.dependent_tests, and the app does not collect the dependents list yet. The 2026 SSN rule follows the 2025 instructions ('beginning in 2025') and 2026 Schedule 8812 line 4 ('with the required social security number'); the 2026 instructions are not yet published.",
+      "gap": "Per person: qualifying-child tests, under 17 at year end, the child's SSN valid for employment, U.S. citizenship, and the filer SSN rule (2025-2026: the filer or one spouse with an SSN valid for employment and the other with an SSN or ITIN; 2024: an SSN or ITIN for each). A child who fails the CTC tests can still give the $500 ODC. Remaining: Form 8862 after a prior disallowance, the Form 2555 bar on the ACTC, the gaps listed under FED.cross_cutting.dependent_tests and the gaps listed under FED.cross_cutting.dependent_tests. The 2026 SSN rule follows the 2025 instructions ('beginning in 2025') and 2026 Schedule 8812 line 4 ('with the required social security number'); the 2026 instructions are not yet published.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -1422,7 +1422,7 @@
       "status": "partial",
       "engineAnchor": "const totalW2Wages = box1Values.reduce((sum, val) => sum + val, 0);",
       "testAnchor": "Excess SS tax credit = 13,020 - 10,453.20 = 2,566.80",
-      "gap": "Box 1 to wages and box 2 to withholding are right. Box 3 caps SE social security per person; box 5 feeds Form 8959. Box 6 Additional Medicare withholding is never credited (see FED.f8959.withholding_credit). Each W-2 now has an owner on a joint return, and the excess SS credit is per person; the app does not collect the owner yet.",
+      "gap": "Box 1 to wages and box 2 to withholding are right. Box 3 caps SE social security per person; box 5 feeds Form 8959. Box 6 Additional Medicare withholding is never credited (see FED.f8959.withholding_credit). Each W-2 now has an owner on a joint return, and the excess SS credit is per person.",
       "verified": null
     },
     {
@@ -1811,7 +1811,7 @@
       "engineAnchor": "export function checkFilingStatus(",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.hoh_without_qualifying_person",
-      "gap": "The engine checks the status chosen and reports problems and missing facts (filingStatusCheck): marital status at year end for single, MFJ and MFS; HOH Tests 1 and 2 with the person exclusions and the married-persons-who-live-apart rule; QSS spouse death year, remarriage, home cost and a child or stepchild who lived there all year. It does not change the status or the tax. Remaining: nonresident-alien spouse rules (considered unmarried; the election to file jointly), the QSS condition that a joint return could have been filed in the year of death, HOH via a multiple support agreement, and the cost-of-keeping-up-a-home computation are not modeled; the app does not collect the household facts yet.",
+      "gap": "The engine checks the status chosen and reports problems and missing facts (filingStatusCheck): marital status at year end for single, MFJ and MFS; HOH Tests 1 and 2 with the person exclusions and the married-persons-who-live-apart rule; QSS spouse death year, remarriage, home cost and a child or stepchild who lived there all year. It does not change the status or the tax. Remaining: nonresident-alien spouse rules (considered unmarried; the election to file jointly), the QSS condition that a joint return could have been filed in the year of death, HOH via a multiple support agreement, and the cost-of-keeping-up-a-home computation are not modeled.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -1830,7 +1830,7 @@
       "engineAnchor": "const dependencyQc = baseQc && supportQc && (residesHalf || received) && !given && !tieLost;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.dependents_list_ctc_odc",
-      "gap": "Applied per person from the 2025 flowchart (Steps 1-5): relationship, age (IRS January 1 rule, younger than the filer or spouse), residency (more than 6 months), support, joint return, citizenship, the qualifying-relative gross income limit ($5,050 / $5,200 / $5,300) and support, the filer-can-be-claimed rule, and Form 8332 releases. Remaining: the tie-breaker rules are not computed (the user says whether another person takes the child); multiple support agreements, kidnapped children and the sheltered-workshop income exception are not modeled; residency is entered in whole months, so the day count and the birth/death exception rely on the user following the input help; a qualifying relative who is the son or daughter of a step-sibling is accepted; the app does not collect the list yet.",
+      "gap": "Applied per person from the 2025 flowchart (Steps 1-5): relationship, age (IRS January 1 rule, younger than the filer or spouse), residency (more than 6 months), support, joint return, citizenship, the qualifying-relative gross income limit ($5,050 / $5,200 / $5,300) and support, the filer-can-be-claimed rule, and Form 8332 releases. Remaining: the tie-breaker rules are not computed (the user says whether another person takes the child); multiple support agreements, kidnapped children and the sheltered-workshop income exception are not modeled; residency is entered in whole months, so the day count and the birth/death exception rely on the user following the input help; a qualifying relative who is the son or daughter of a step-sibling is accepted.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -1942,7 +1942,7 @@
       "engineAnchor": "export function filerMeetsCtcSsnRule(",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.itin_filer_child_odc_not_ctc",
-      "gap": "Identification type (SSN, SSN not valid for employment, ITIN, ATIN, none) for the taxpayer, spouse and each dependent. Applied: CTC/ACTC (child and filer rules by year), ODC, EIC (filer and spouse SSN valid for employment; only children with valid SSNs counted), Schedule 1-A tips and overtime (at least one filer with a valid SSN) and the senior deduction (per person). Remaining: tips and overtime should test the SSN of the spouse who received them, which is not an input; the AOTC TIN-by-due-date rule (Form 8863) is not checked; an SSN issued only for a federal benefit is approximated by the 'not valid for employment' type; the app does not collect the ID types yet (missing types count as a valid SSN, as before).",
+      "gap": "Identification type (SSN, SSN not valid for employment, ITIN, ATIN, none) for the taxpayer, spouse and each dependent. Applied: CTC/ACTC (child and filer rules by year), ODC, EIC (filer and spouse SSN valid for employment; only children with valid SSNs counted), Schedule 1-A tips and overtime (at least one filer with a valid SSN) and the senior deduction (per person). Remaining: tips and overtime should test the SSN of the spouse who received them, which is not an input; the AOTC TIN-by-due-date rule (Form 8863) is not checked; an SSN issued only for a federal benefit is approximated by the 'not valid for employment' type; a missing ID type counts as a valid SSN, as before.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -1960,7 +1960,7 @@
       "engineAnchor": "const ownerOf = (x: { owner?: PersonRole }): PersonRole => (isJointReturn && x.owner === 'spouse' ? 'spouse' : 'taxpayer');",
       "testAnchor": "FED.2025.mfj_excess_social_security_per_person",
       "testFile": "coverage/cases/federal.json",
-      "gap": "W-2s and income sources now have an owner (taxpayer or spouse), and each person's wages, social security wages and tax, Medicare wages, self-employment profit and earned income are kept apart (personIncome). Schedule SE and the excess social security credit are figured per person. Remaining consumers still use pooled amounts: Form 8880 and IRA limits (WP-F5), Form 2555, and the Form 2441 earned-income limit (WP-F6). Schedule C expenses are one pool applied to 1099 income in order, not per business or per spouse. The app does not collect the owner yet (a missing owner means the taxpayer, as before).",
+      "gap": "W-2s and income sources now have an owner (taxpayer or spouse), and each person's wages, social security wages and tax, Medicare wages, self-employment profit and earned income are kept apart (personIncome). Schedule SE and the excess social security credit are figured per person. Remaining consumers still use pooled amounts: Form 8880 and IRA limits (WP-F5), Form 2555, and the Form 2441 earned-income limit (WP-F6). Schedule C expenses are one pool applied to 1099 income in order, not per business or per spouse.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
