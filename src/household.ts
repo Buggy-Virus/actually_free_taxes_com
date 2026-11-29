@@ -137,7 +137,8 @@ export function determineDependents(state: TaxAppState, year: TaxYear, filingSta
       incomeOk && (!!p.youProvidedOverHalfSupport || received);
     const citizenshipOk = (p.citizenship || 'us') !== 'other';
     const dependent = (dependencyQc || qualifyingRelative) && citizenshipOk && jointOk && (f.ignoreFilerClaimable || !filerClaimable);
-    return { age, months, residesHalf, received, given, tieLost, baseQc, dependencyQc, householdQc, qualifyingRelative, dependent, citizenshipOk };
+    return { age, months, residesHalf, received, given, tieLost, baseQc, dependencyQc, householdQc, qualifyingRelative, dependent, citizenshipOk,
+      younger, relQc, ageQc, supportQc, relQr, incomeOk };
   };
 
   const strict: Flags = { ignoreGrossIncome: false, ignoreJointReturn: false, ignoreFilerClaimable: false };
@@ -157,6 +158,29 @@ export function determineDependents(state: TaxAppState, year: TaxYear, filingSta
     if (!r.citizenshipOk) n.push('Must be a U.S. citizen, U.S. national, U.S. resident alien, or a resident of Canada or Mexico.');
     if (p.filesJointReturn) n.push('Files a joint return, so can\'t be your dependent.');
     if (r.tieLost) n.push('Claimed by another person under the tie-breaker rules.');
+    // Say which dependent test failed when none of the notes above already explains it.
+    if (!r.dependent && r.citizenshipOk && !p.filesJointReturn && !r.tieLost && !filerClaimable) {
+      if (r.given) {
+        n.push('Not your dependent: you released the claim to the other parent (Form 8332).');
+      } else {
+        const qc: string[] = [];
+        if (r.relQc) {
+          if (!r.ageQc) qc.push(r.younger
+            ? 'age (under 19 at year end, or under 24 and a full-time student, unless permanently and totally disabled)'
+            : 'must be younger than you (or your spouse on a joint return)');
+          if (!r.residesHalf && !r.received) qc.push('must live with you more than half the year');
+          if (!r.supportQc) qc.push('provided over half of their own support');
+        }
+        const qr: string[] = [];
+        if (!r.relQr) qr.push('must be a listed relative, or live with you all year as a member of your household');
+        if (p.qualifyingChildOfAnotherTaxpayer) qr.push('is the qualifying child of another taxpayer');
+        if (!r.incomeOk) qr.push('gross income must be under $' + grossLimit.toLocaleString('en-US'));
+        if (!p.youProvidedOverHalfSupport && !r.received) qr.push('you must provide over half of their support');
+        n.push('Not your dependent.' +
+          (qc.length ? ' Qualifying child test failed: ' + qc.join('; ') + '.' : '') +
+          (qr.length ? ' Qualifying relative test failed: ' + qr.join('; ') + '.' : ''));
+      }
+    }
 
     // Step 3: child tax credit, else Step 5: credit for other dependents.
     const ctc = r.dependent && r.dependencyQc && r.age !== null && r.age < 17 && id === 'ssn' && usOnly && filerCtcSsnOk;
