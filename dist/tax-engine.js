@@ -6,7 +6,7 @@ import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extr
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
 import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest, computeSeniorDeduction } from './adjustments.js';
-import { computeForm8863 } from './credits.js';
+import { computeForm8863, computeForm8880 } from './credits.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 const SCHEDULE_1A_2025_2028 = {
@@ -256,11 +256,12 @@ export const TAX_CONSTANTS = {
         adoptionCreditMax: 17280,
         adoptionCreditRefundableMax: 5000,
         educatorExpenseMax: 300,
+        // Form 8880 (2025) line 9 table (the 20% ceilings differ from the 50% ceilings plus a fixed step).
         saversCreditThresholds: {
-            single: [23750, 25750, 39500],
-            married_joint: [47500, 51500, 79000],
-            married_separate: [23750, 25750, 39500],
-            head_of_household: [35625, 38625, 59250]
+            single: [23750, 25500, 39500],
+            married_joint: [47500, 51000, 79000],
+            married_separate: [23750, 25500, 39500],
+            head_of_household: [35625, 38250, 59250]
         },
         scheduleOneA: SCHEDULE_1A_2025_2028,
         nonItemizerCharityMax: null,
@@ -2856,31 +2857,40 @@ export function calculateTaxes(state) {
         form8863.notes.push('Form 8862 must be attached to claim the American opportunity credit after the earlier disallowance.');
     const educationCreditRefundable = form8863.refundable;
     const educationCreditNonRefundableRaw = form8863.nonrefundable;
-    // Form 8880: Saver's Credit (10% / 20% / 50% of the contributions on line 7). Each person's column is line 1 (that
-    // person's traditional and Roth IRA contributions for the year, from the IRA inputs) plus line 2 (W-2 box 12 elective
-    // deferrals), up to $2,000 (line 6). ABLE contributions have no input. Line 4
-    // takes this year's Form 1099-R distributions (2025 instructions: not rollovers, loans, excess contributions returned,
-    // or a nonspouse beneficiary's inherited plan, approximated by codes G, H, L, 8, P, N, R and 4); "If married filing
-    // jointly, include both spouses' amounts in both columns". Distributions from the two earlier years have no input.
+    // Form 8880 (src/credits.ts). Line 1 is each person's traditional and Roth IRA contributions (IRA inputs) plus ABLE
+    // contributions; line 2 W-2 box 12 elective deferrals. Line 4 is this year's Form 1099-R distributions (not
+    // rollovers, loans, excess contributions returned, or a nonspouse beneficiary's inherited plan, approximated by codes
+    // G, H, L, 8, P, N, R and 4) and the distributions entered for the other years of the testing period. A person born
+    // after January 1 of the year minus 17, claimed as a dependent, or a student for part of 5 months, has no column.
     const excluded8880 = ['G', 'H', 'L', '8', 'P', 'N', 'R', '4'];
     const distributions8880 = (who) => retirementDistributions
-        .filter(r => r.line !== 'none' && !r.codes.some(c => excluded8880.includes(c)) && (isJointReturn || r.owner === who))
+        .filter(r => r.line !== 'none' && !r.codes.some(c => excluded8880.includes(c)) && r.owner === who)
         .reduce((t, r) => t + Math.max(0, r.gross - r.rolledOver), 0);
-    const saversColumn = (who, ira) => Math.min(2000, Math.max(0, ira + w2Summary.electiveDeferrals[who] - distributions8880(who)));
-    const iraYou = iraFacts[0].traditional + iraFacts[0].roth;
-    const iraSpouse = isJointReturn ? iraFacts[1].traditional + iraFacts[1].roth : 0;
-    const saversEligibleContrib = saversColumn('taxpayer', iraYou) + (isJointReturn ? saversColumn('spouse', iraSpouse) : 0);
-    let saversRate = 0;
-    if (saversEligibleContrib > 0) {
-        const [t50, t20, t10] = rules.saversCreditThresholds[jointOnlyStatus] || rules.saversCreditThresholds.single;
-        if (agi <= t50)
-            saversRate = 0.50;
-        else if (agi <= t20)
-            saversRate = 0.20;
-        else if (agi <= t10)
-            saversRate = 0.10;
-    }
-    const saversCreditRaw = Math.round(saversEligibleContrib * saversRate * 100) / 100;
+    const saverPerson = (who, k) => {
+        const info = (who === 'spouse' ? spInfo : tpInfo);
+        const dob = info.dateOfBirth;
+        const why = dob && dob > `${year - 17}-01-01`
+            ? `${who === 'spouse' ? 'Your spouse was' : 'You were'} born after January 1, ${year - 17}: no saver's credit for ${who === 'spouse' ? 'their' : 'your'} contributions.`
+            : claimedBy(info) ? `${who === 'spouse' ? 'Your spouse is' : 'You are'} claimed as a dependent on another return: no saver's credit.`
+                : info.fullTimeStudent ? `${who === 'spouse' ? 'Your spouse was' : 'You were'} a student: no saver's credit.` : null;
+        return {
+            line1: iraFacts[k].traditional + iraFacts[k].roth + Math.max(0, Number(info.ableContributions) || 0),
+            line2: w2Summary.electiveDeferrals[who],
+            distributionsThisYear: distributions8880(who),
+            distributionsOtherYearsJoint: Math.max(0, Number(info.saversOtherYearDistributionsJoint) || 0),
+            distributionsOtherYearsSeparate: Math.max(0, Number(info.saversOtherYearDistributionsSeparate) || 0),
+            ineligible: why,
+        };
+    };
+    const form8880 = computeForm8880({
+        joint: isJointReturn,
+        people: isJointReturn ? [saverPerson('taxpayer', 0), saverPerson('spouse', 1)] : [saverPerson('taxpayer', 0)],
+        agi: r2(agi + foreignEarnedExclusion),
+        thresholds: rules.saversCreditThresholds[jointOnlyStatus] || rules.saversCreditThresholds.single,
+        form1040Line18,
+        creditsBefore: r2(foreignTaxCreditRaw + childCareCreditRaw + educationCreditNonRefundableRaw + elderlyDisabledCreditRaw),
+    });
+    const saversCreditRaw = form8880.credit;
     const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);
     const adoptionCreditTotal = Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
     // 2025+: up to $5,000 ($5,120 for 2026) of the adoption credit is refundable (IRC §23(a)(4))
@@ -2937,6 +2947,7 @@ export function calculateTaxes(state) {
         educationCreditRefundable,
         form8863,
         saversCredit: saversCreditRaw,
+        form8880,
         foreignTaxCredit: foreignTaxCreditRaw,
         cleanEnergyCredit: cleanEnergyCreditRaw,
         adoptionCreditRefundable,

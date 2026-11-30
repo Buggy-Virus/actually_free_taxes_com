@@ -64,6 +64,15 @@ export interface FilerInfo {
   earnedLessThanHalfSupport?: boolean;
   /** Form 8863 line 7 conditions: at least one parent was alive at the end of the year. */
   parentAliveAtYearEnd?: boolean;
+  /** Form 8880 line 1: ABLE account contributions as the designated beneficiary. WP-F6. */
+  ableContributions?: number;
+  /**
+   * Form 8880 line 4: this person's retirement plan, IRA and ABLE distributions in the other years of the testing
+   * period (the two years before, and the next year before the due date), not rollovers or the other exclusions, in
+   * years filed jointly with the present spouse (Joint) or not (Separate). WP-F6.
+   */
+  saversOtherYearDistributionsJoint?: number;
+  saversOtherYearDistributionsSeparate?: number;
 }
 
 /** After a credit was denied for a reason other than a math or clerical error (Form 8862). */
@@ -819,6 +828,8 @@ export interface CreditsCalculation extends CalculationResult {
   form2441?: Record<string, number>;
   /** Form 8863 lines, Credit Limit Worksheet and students (WP-F6). */
   form8863?: import('./credits.js').Form8863Result;
+  /** Form 8880 lines (columns as 1a / 1b ...) (WP-F6). */
+  form8880?: import('./credits.js').Form8880Result;
   educationCreditNonRefundable: number; // Form 8863
   educationCreditRefundable: number; // Form 8863 40% AOTC refundable
   saversCredit: number; // Form 8880 Retirement Savings Contributions Credit

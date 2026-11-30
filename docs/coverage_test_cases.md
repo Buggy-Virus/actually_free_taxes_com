@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 361 | 0 | 123 | 36 | 202 | 108 | 12 |
+| Federal | 370 | 0 | 124 | 41 | 205 | 111 | 13 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 361 | 0 | 123 | 36 | 202 | 158 | 62 |
+| All | 370 | 0 | 124 | 41 | 205 | 161 | 63 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 73 | 0 | 38 | 12 | 23 |
-| 2025 | 215 | 0 | 65 | 12 | 138 |
-| 2026 | 73 | 0 | 20 | 12 | 41 |
+| 2024 | 74 | 0 | 38 | 13 | 23 |
+| 2025 | 221 | 0 | 66 | 15 | 140 |
+| 2026 | 75 | 0 | 20 | 13 | 42 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 361 | 0 | 123 | 36 | 202 | 108 | 12 |
+| Federal | 370 | 0 | 124 | 41 | 205 | 111 | 13 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (62)
+## 1. Implemented entries with no case (63)
 
 `--strict-cases` fails on this list.
 
@@ -128,6 +128,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.f1040.37` | Form 1040 line 37: Amount you owe |
 | `FED.sch1.8b` | Schedule 1 line 8b: Gambling |
 | `FED.sch1a.2b` | Schedule 1-A line 2b: Amount from Form 2555, line 45 (foreign earned income exclusion) |
+| `FED.sch3.4` | Schedule 3 line 4: Retirement savings contributions credit (Form 8880) |
 | `FED.schSE.half_se_deduction` | Deduction for one-half of SE tax (Schedule 1 line 15) |
 | `FED.f8995.minimum_2026` | 2026+ minimum $400 deduction with at least $1,000 of active QBI (IRC §199A(i)) |
 | `AK.filing_status_requirements` | Alaska has no individual income tax return for wages |

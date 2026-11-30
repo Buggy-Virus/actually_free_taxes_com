@@ -136,6 +136,13 @@ export function syncHouseholdInputs(state: TaxAppState): void {
   setc('check-taxpayer-ft-student', t.fullTimeStudent);
   setc('check-taxpayer-half-support', t.earnedLessThanHalfSupport);
   setc('check-taxpayer-parent-alive', t.parentAliveAtYearEnd);
+  setc('check-spouse-ft-student', sp.fullTimeStudent);
+  setv('input-taxpayer-able', t.ableContributions ? String(t.ableContributions) : '');
+  setv('input-taxpayer-savers-dist-joint', t.saversOtherYearDistributionsJoint ? String(t.saversOtherYearDistributionsJoint) : '');
+  setv('input-taxpayer-savers-dist-sep', t.saversOtherYearDistributionsSeparate ? String(t.saversOtherYearDistributionsSeparate) : '');
+  setv('input-spouse-able', sp.ableContributions ? String(sp.ableContributions) : '');
+  setv('input-spouse-savers-dist-joint', sp.saversOtherYearDistributionsJoint ? String(sp.saversOtherYearDistributionsJoint) : '');
+  setv('input-spouse-savers-dist-sep', sp.saversOtherYearDistributionsSeparate ? String(sp.saversOtherYearDistributionsSeparate) : '');
   renderDependentsList(state);
 }
 
@@ -188,6 +195,13 @@ export function bindHouseholdPanel(getState: () => TaxAppState, onChange: () => 
   on('check-taxpayer-ft-student', 'change', el => { filer('taxpayer').fullTimeStudent = el.checked; });
   on('check-taxpayer-half-support', 'change', el => { filer('taxpayer').earnedLessThanHalfSupport = el.checked; });
   on('check-taxpayer-parent-alive', 'change', el => { filer('taxpayer').parentAliveAtYearEnd = el.checked; });
+  on('check-spouse-ft-student', 'change', el => { filer('spouse').fullTimeStudent = el.checked; });
+  on('input-taxpayer-able', 'input', el => { const v = Number(el.value); filer('taxpayer').ableContributions = el.value === '' || isNaN(v) ? undefined : Math.max(0, v); });
+  on('input-taxpayer-savers-dist-joint', 'input', el => { const v = Number(el.value); filer('taxpayer').saversOtherYearDistributionsJoint = el.value === '' || isNaN(v) ? undefined : Math.max(0, v); });
+  on('input-taxpayer-savers-dist-sep', 'input', el => { const v = Number(el.value); filer('taxpayer').saversOtherYearDistributionsSeparate = el.value === '' || isNaN(v) ? undefined : Math.max(0, v); });
+  on('input-spouse-able', 'input', el => { const v = Number(el.value); filer('spouse').ableContributions = el.value === '' || isNaN(v) ? undefined : Math.max(0, v); });
+  on('input-spouse-savers-dist-joint', 'input', el => { const v = Number(el.value); filer('spouse').saversOtherYearDistributionsJoint = el.value === '' || isNaN(v) ? undefined : Math.max(0, v); });
+  on('input-spouse-savers-dist-sep', 'input', el => { const v = Number(el.value); filer('spouse').saversOtherYearDistributionsSeparate = el.value === '' || isNaN(v) ? undefined : Math.max(0, v); });
 
   const addBtn = byId<HTMLButtonElement>('btn-add-dependent');
   if (addBtn) addBtn.addEventListener('click', () => {

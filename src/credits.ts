@@ -11,6 +11,13 @@
  *   Limit Worksheet (line 18 + line 9, limited to Form 1040 line 18 less Schedule 3 lines 1, 2, 6d and 6l), and for 2026
  *   the identification requirement (a valid SSN for the filer or one spouse on a joint return, and for a dependent
  *   student).
+ * - Form 8880 for 2024 (irs-prior/f8880--2024), 2025 (irs-prior/f8880--2025) and 2026 (draft irs-dft/f8880--dft,
+ *   created 3/16/26), which carry their own instructions: who cannot take the credit (born after January 1 of the year
+ *   minus 17, claimed as a dependent, a student during some part of 5 calendar months), lines 1-12, the line 9 table
+ *   (columns: married filing jointly; head of household; single, married filing separately or qualifying surviving
+ *   spouse), the line 4 distributions (after the second year before, through the due date; both spouses' amounts in
+ *   both columns on a joint return, except for a year they did not file jointly) and the Credit Limit Worksheet (line 18
+ *   less Schedule 3 lines 1 through 3, 6d and 6l).
  */
 import { EducationStudent, TaxYear } from './types.js';
 
@@ -133,4 +140,64 @@ export function computeForm8863(i: Form8863Input): Form8863Result {
   C['7'] = Math.min(C['3'], C['6']);
   L['19'] = C['7'];
   return { lines: L, clw: C, students, refundable: L['8'], nonrefundable: L['19'], notes };
+}
+
+export interface SaverPerson {
+  /** Line 1: traditional and Roth IRA contributions for the year, and ABLE contributions as the designated beneficiary. */
+  line1: number;
+  /** Line 2: elective deferrals and voluntary employee contributions (W-2 box 12). */
+  line2: number;
+  /** This year's distributions that count on line 4 (Forms 1099-R, not rollovers and the other exclusions). */
+  distributionsThisYear: number;
+  /** Line 4 distributions in the other years of the testing period, in years filed jointly with this spouse. */
+  distributionsOtherYearsJoint: number;
+  /** The same, in years not filed jointly (they stay in this person's column only). */
+  distributionsOtherYearsSeparate: number;
+  /** Why this person cannot take the credit (under 18, claimed as a dependent, a student), or null. */
+  ineligible: string | null;
+}
+
+export interface Form8880Input {
+  joint: boolean;
+  people: SaverPerson[]; // you, then your spouse on a joint return
+  agi: number; // line 8 (with the Pub. 590-A additions)
+  /** Line 9 ceilings for the 50%, 20% and 10% rates for the filing status column. */
+  thresholds: [number, number, number];
+  form1040Line18: number;
+  creditsBefore: number; // Schedule 3 lines 1 through 3 and 6d
+}
+
+export interface Form8880Result {
+  /** Lines by number; columns (a) and (b) as 'Na' / 'Nb'. */
+  lines: Record<string, number>;
+  credit: number; // line 12
+  notes: string[];
+}
+
+export function computeForm8880(i: Form8880Input): Form8880Result {
+  const L: Record<string, number> = {};
+  const notes: string[] = [];
+  const cols = i.joint ? ['a', 'b'] : ['a'];
+  cols.forEach((c, k) => {
+    const me = i.people[k];
+    const other = i.joint ? i.people[1 - k] : undefined;
+    if (me.ineligible) notes.push(me.ineligible);
+    L['1' + c] = me.ineligible ? 0 : r2(me.line1);
+    L['2' + c] = me.ineligible ? 0 : r2(me.line2);
+    L['3' + c] = r2(L['1' + c] + L['2' + c]);
+    // "If married filing jointly, include both spouses' amounts in both columns", except a spouse's distributions from a
+    // year the two of you did not file jointly.
+    L['4' + c] = r2(me.distributionsThisYear + me.distributionsOtherYearsJoint + me.distributionsOtherYearsSeparate
+      + (other ? other.distributionsThisYear + other.distributionsOtherYearsJoint : 0));
+    L['5' + c] = r2(Math.max(0, L['3' + c] - L['4' + c]));
+    L['6' + c] = Math.min(L['5' + c], 2000);
+  });
+  L['7'] = r2(cols.reduce((t, c) => t + L['6' + c], 0));
+  L['8'] = r2(i.agi);
+  const [t50, t20, t10] = i.thresholds;
+  L['9'] = L['8'] <= t50 ? 0.5 : L['8'] <= t20 ? 0.2 : L['8'] <= t10 ? 0.1 : 0;
+  L['10'] = r2(L['7'] * L['9']);
+  L['11'] = r2(Math.max(0, i.form1040Line18 - i.creditsBefore));
+  L['12'] = Math.min(L['10'], L['11']);
+  return { lines: L, credit: L['12'], notes };
 }

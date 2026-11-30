@@ -726,12 +726,17 @@
       "form": "f8880",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8880",
-      "status": "partial",
-      "engineAnchor": "const excluded8880 = ['G', 'H', 'L', '8', 'P', 'N', 'R', '4'];",
-      "gap": "Line 1 is each person's traditional and Roth IRA contributions from the IRA inputs (FED.2025.savers_credit_ira_roth_per_person), line 2 W-2 box 12 elective deferrals per person and line 4 this year's 1099-R distributions (both spouses' amounts in both columns on a joint return, rollovers and the listed exclusions left out by distribution code); line 6 caps each column at $2,000. Open (WP-F6): ABLE contributions have no input; distributions from the two earlier years of the testing period have no input; the age 18, full-time student and dependent tests are not checked.",
-      "verified": null,
-      "testAnchor": "FED.2025.w2_box12_deferrals_savers_credit",
-      "testFile": "coverage/cases/federal.json"
+      "status": "implemented",
+      "engineAnchor": "L['4' + c] = r2(me.distributionsThisYear + me.distributionsOtherYearsJoint + me.distributionsOtherYearsSeparate",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/f8880--2025.pdf",
+        "finding": "Form 8880 and its instructions for 2024, 2025 and 2026 (draft): who cannot take the credit (born after January 1, 2007 / 2008 / 2009; claimed as a dependent on someone else's return; a student during some part of 5 calendar months); line 1 IRA and ABLE contributions; line 2 elective deferrals and voluntary contributions (W-2 box 12); line 4 distributions after 2021 / 2022 / 2023 through the due date, both spouses' amounts in both columns, the Exception and its example ($5,000 / $7,000); lines 5-7; line 11 Credit Limit Worksheet (line 18 less Schedule 3 lines 1-3, 6d and 6l)."
+      },
+      "testAnchor": "FED.2025.f8880_line4_joint_exception_example",
+      "testFile": "coverage/cases/federal.json",
+      "engineFile": "src/credits.ts",
+      "notes": "Per person columns (creditsCalc.form8880). This year's distributions come from the Forms 1099-R (rollovers and the excluded kinds left out by distribution code); the other years of the testing period are entered per person, split by whether the year was a joint return. W-2 box 12 code G can include employer contributions, which do not count; the W-2 does not separate them (FED.input_docs.w2_box12). Line 8 adds the Form 2555 exclusion; Form 4563 and Puerto Rico have no inputs (WP-F9 / D3)."
     },
     {
       "id": "FED.f8880.rate_tiers",
@@ -740,10 +745,15 @@
       "form": "f8880",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8880",
-      "status": "partial",
-      "engineAnchor": "if (agi <= t50) saversRate = 0.50;",
-      "gap": "The 2025 thresholds in the engine do not match the 2025 Form 8880 line 9 table (read 2026-11-29 from irs-prior/f8880--2025.pdf): the 20% rate ends at $25,500 single / $38,250 head of household / $51,000 joint, where the engine has $25,750 / $38,625 / $51,500 (the 50% and 10% ceilings match). 2024 and 2026 not re-checked. AGI should include Form 2555/4563/Puerto Rico exclusions. Owner WP-F6.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "single: [23750, 25500, 39500],",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/f8880--2025.pdf",
+        "finding": "Form 8880 line 9 tables. 2024: single/MFS/QSS 50% to $23,000, 20% to $25,000, 10% to $38,250; HOH $34,500 / $37,500 / $57,375; MFJ $46,000 / $50,000 / $76,500. 2025: single $23,750 / $25,500 / $39,500; HOH $35,625 / $38,250 / $59,250; MFJ $47,500 / $51,000 / $79,000 (the engine had $25,750, $38,625 and $51,500 for the 20% rate before WP-F6). 2026 draft: single $24,250 / $26,250 / $40,250; HOH $36,375 / $39,375 / $60,375; MFJ $48,500 / $52,500 / $80,500. QSS uses the single column (\"Single, Married filing separately, or Qualifying surviving spouse\")."
+      },
+      "testAnchor": "FED.2025.f8880_line9_single_25600",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8959.tax",
@@ -2068,7 +2078,7 @@
       "engineAnchor": "const dependentLine2 = Math.max(rules.dependentStandardDeduction.minimum, dependentEarnedIncome + rules.dependentStandardDeduction.earnedIncomeAddOn);",
       "testAnchor": "FED.2025.pub501_dependent_example_3",
       "testFile": "coverage/cases/federal.json",
-      "gap": "The limited standard deduction is implemented for 2024-2026 (greater of $1,300 / $1,350 / $1,350 or earned income + $450, not more than the regular amount, plus the line 12d boxes), and a filer who can be claimed cannot claim dependents (WP-F1). Still open: the credit restrictions that turn on being claimed (Form 8863 education credits and Form 8880 saver's credit are not blocked; there is no \"someone claims me\" input, only \"can claim\"), owned by WP-F6; the EIC rule for a filer who is the qualifying child of another person, owned by WP-F3; Form 8615 tax on a child's unearned income, owned by WP-F8.",
+      "gap": "The limited standard deduction is implemented for 2024-2026 (greater of $1,300 / $1,350 / $1,350 or earned income + $450, not more than the regular amount, plus the line 12d boxes); a filer who can be claimed cannot claim dependents (WP-F1); a filer who is claimed on another return gets no education credit (Form 8863) and no saver's credit (Form 8880), from the new \"someone else claims me\" input (which falls back to \"can claim\") (WP-F6); the EIC rule for the qualifying child of another person is in WP-F3's EIC steps. Still open: Form 8615 tax on a child's unearned income, owned by WP-F8.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

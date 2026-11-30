@@ -4137,15 +4137,18 @@
       "form": "sch3",
       "line": "4",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const saversCreditRaw = Math.round(saversEligibleContrib * saversRate * 100) / 100;",
-      "gap": "Rates and AGI tiers are applied, but contributions are taken only from the traditional IRA deduction field (Roth IRA and W-2 box 12 elective deferrals are ignored); no reduction for distributions; no age 18, student or dependent tests; the MFJ $4,000 is pooled instead of $2,000 per spouse. The AGI tiers come from IRS notices that were not checked here.",
+      "engineAnchor": "L['12'] = Math.min(L['10'], L['11']);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 4: \"Retirement savings contributions credit (Form 8880)\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/f8880--2025.pdf",
+        "finding": "Form 8880 line 12 (smaller of line 10 or the Credit Limit Worksheet) to Schedule 3 line 4, 2024, 2025 and 2026 (draft)."
+      },
+      "engineFile": "src/credits.ts",
+      "testAnchor": "FED.2025.f8880_able_contribution",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "See FED.f8880.contributions and FED.f8880.rate_tiers."
     },
     {
       "id": "FED.sch3.5a",

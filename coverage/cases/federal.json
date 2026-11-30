@@ -14058,6 +14058,333 @@
         "creditsCalc.educationCreditNonRefundable": 750
       },
       "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.f8880_line4_joint_exception_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/f8880--2025.pdf",
+      "sourceNote": "Form 8880 (2025) instructions, Line 4, Exception, Example: \"You received a distribution of $5,000 from a qualified retirement plan in 2025. Your spouse received a distribution of $2,000 from a Roth IRA in 2023. You and your spouse file a joint return in 2025, but didn't file a joint return in 2023. You would include $5,000 in column (a) and $7,000 in column (b).\"",
+      "covers": [
+        "FED.f8880.contributions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "spouse": {
+          "saversOtherYearDistributionsSeparate": 2000
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "box12aCode": "D",
+            "box12aAmount": 3000
+          },
+          {
+            "box1": 10000,
+            "owner": "spouse",
+            "box12aCode": "D",
+            "box12aAmount": 3000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 5000,
+              "grossDistribution": 5000,
+              "distributionCode": "7"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8880.lines.4a": 5000,
+        "creditsCalc.form8880.lines.4b": 7000
+      }
+    },
+    {
+      "id": "FED.2025.f8880_line9_single_25600",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/f8880--2025.pdf",
+      "sourceNote": "Form 8880 (2025) line 9 table, row over $25,500 but not over $35,625: single 0.1. Single, W-2 25,600, Roth IRA contribution 1,000: line 7 1,000; line 8 25,600; line 9 0.1; line 10 100 (the engine had 0.2 to $25,750).",
+      "covers": [
+        "FED.f8880.rate_tiers"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 25600
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "roth": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8880.lines.9": 0.1,
+        "creditsCalc.form8880.lines.10": 100
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.f8880_line9_hoh_38400",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/f8880--2025.pdf",
+      "sourceNote": "Form 8880 (2025) line 9 table, row over $38,250 but not over $39,500: head of household 0.1. Head of household, W-2 38,400, Roth 1,000: line 9 0.1, line 10 100.",
+      "covers": [
+        "FED.f8880.rate_tiers"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 38400
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        },
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "roth": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8880.lines.9": 0.1,
+        "creditsCalc.form8880.lines.10": 100
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.f8880_line9_mfj_51200",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/f8880--2025.pdf",
+      "sourceNote": "Form 8880 (2025) line 9 table, row over $51,000 but not over $59,250: married filing jointly 0.1. Joint, W-2s 30,000 and 21,200, Roth 1,000 each: line 7 2,000; line 9 0.1; line 10 200.",
+      "covers": [
+        "FED.f8880.rate_tiers"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000
+          },
+          {
+            "box1": 21200,
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "roth": 1000
+            },
+            {
+              "id": 2,
+              "owner": "spouse",
+              "roth": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8880.lines.7": 2000,
+        "creditsCalc.form8880.lines.9": 0.1,
+        "creditsCalc.form8880.lines.10": 200
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.f8880_line9_single_24500",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/f8880--2024.pdf",
+      "sourceNote": "Form 8880 (2024) line 9 table, row over $23,000 but not over $25,000: single 0.2. Single, W-2 24,500, Roth 1,000: line 10 200 (line 11, the tax less earlier credits, is larger).",
+      "covers": [
+        "FED.f8880.rate_tiers"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 24500
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "roth": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8880.lines.9": 0.2,
+        "creditsCalc.saversCredit": 200
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.f8880_line9_single_40000",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-dft/f8880--dft.pdf",
+      "sourceNote": "Form 8880 (2026 draft) line 9 table, row over $39,375 but not over $40,250: single 0.1. Single, W-2 40,000, Roth 2,000: line 10 200.",
+      "covers": [
+        "FED.f8880.rate_tiers"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "roth": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8880.lines.9": 0.1,
+        "creditsCalc.saversCredit": 200
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.f8880_under_18_and_student_ineligible",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8880--2025.pdf",
+      "sourceNote": "Form 8880 (2025): you cannot take the credit if the person who made the contribution (a) was born after January 1, 2008 ... or (c) was a student. Joint return: you (born 1995) contribute 1,000 to a Roth IRA; your spouse, a full-time student, defers 1,500 (W-2 box 12 D). Column (b) is 0; line 7 1,000; AGI 30,000, line 9 0.5; line 10 500.",
+      "covers": [
+        "FED.f8880.contributions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1995-01-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1999-01-01",
+          "fullTimeStudent": true
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          },
+          {
+            "box1": 10000,
+            "owner": "spouse",
+            "box12aCode": "D",
+            "box12aAmount": 1500
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "roth": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8880.lines.6b": 0,
+        "creditsCalc.form8880.lines.7": 1000,
+        "creditsCalc.form8880.lines.10": 500
+      }
+    },
+    {
+      "id": "FED.2026.f8880_born_after_cutoff",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/f8880--dft.pdf",
+      "sourceNote": "Form 8880 (2026 draft): no credit if the person was born after January 1, 2009. Single, born 2009-03-01, W-2 15,000, Roth 1,000: no credit.",
+      "covers": [
+        "FED.f8880.contributions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "2009-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 15000
+          }
+        ],
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "roth": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.saversCredit": 0
+      }
+    },
+    {
+      "id": "FED.2025.f8880_able_contribution",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8880--2025.pdf",
+      "sourceNote": "Form 8880 (2025) line 1: \"Traditional and Roth IRA contributions, and ABLE account contributions by the designated beneficiary\". Single, W-2 22,000, ABLE contributions 1,200: line 1 1,200; line 9 0.5 (AGI under $23,750); line 10 600; line 11 = Tax Table on 6,250 (row 6,250-6,300) = 628; line 12 600.",
+      "covers": [
+        "FED.f8880.contributions"
+      ],
+      "input": {
+        "taxpayer": {
+          "ableContributions": 1200
+        },
+        "w2s": [
+          {
+            "box1": 22000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.form8880.lines.1a": 1200,
+        "creditsCalc.form8880.lines.11": 628,
+        "creditsCalc.saversCredit": 600
+      }
     }
   ]
 }

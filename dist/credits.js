@@ -84,3 +84,31 @@ export function computeForm8863(i) {
     L['19'] = C['7'];
     return { lines: L, clw: C, students, refundable: L['8'], nonrefundable: L['19'], notes };
 }
+export function computeForm8880(i) {
+    const L = {};
+    const notes = [];
+    const cols = i.joint ? ['a', 'b'] : ['a'];
+    cols.forEach((c, k) => {
+        const me = i.people[k];
+        const other = i.joint ? i.people[1 - k] : undefined;
+        if (me.ineligible)
+            notes.push(me.ineligible);
+        L['1' + c] = me.ineligible ? 0 : r2(me.line1);
+        L['2' + c] = me.ineligible ? 0 : r2(me.line2);
+        L['3' + c] = r2(L['1' + c] + L['2' + c]);
+        // "If married filing jointly, include both spouses' amounts in both columns", except a spouse's distributions from a
+        // year the two of you did not file jointly.
+        L['4' + c] = r2(me.distributionsThisYear + me.distributionsOtherYearsJoint + me.distributionsOtherYearsSeparate
+            + (other ? other.distributionsThisYear + other.distributionsOtherYearsJoint : 0));
+        L['5' + c] = r2(Math.max(0, L['3' + c] - L['4' + c]));
+        L['6' + c] = Math.min(L['5' + c], 2000);
+    });
+    L['7'] = r2(cols.reduce((t, c) => t + L['6' + c], 0));
+    L['8'] = r2(i.agi);
+    const [t50, t20, t10] = i.thresholds;
+    L['9'] = L['8'] <= t50 ? 0.5 : L['8'] <= t20 ? 0.2 : L['8'] <= t10 ? 0.1 : 0;
+    L['10'] = r2(L['7'] * L['9']);
+    L['11'] = r2(Math.max(0, i.form1040Line18 - i.creditsBefore));
+    L['12'] = Math.min(L['10'], L['11']);
+    return { lines: L, credit: L['12'], notes };
+}
