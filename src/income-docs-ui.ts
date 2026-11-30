@@ -337,3 +337,16 @@ export const PRIOR_YEAR_FIELDS: DocListField[] = [
   { key: 'spouseItemizedSeparately', label: 'Filed separately and my spouse itemized', kind: 'check' },
   { key: 'taxableIncome', label: 'Line 15: taxable income (minus if it was a loss)', kind: 'signed' },
 ];
+
+/** Form 1098 fields (one row per statement). */
+export const FORM_1098_FIELDS: DocListField[] = [
+  { key: 'lender', label: 'Lender', kind: 'text' },
+  { key: 'mortgageInterest', label: 'Box 1 Mortgage interest', kind: 'money' },
+  { key: 'outstandingPrincipal', label: 'Box 2 Outstanding principal', kind: 'money' },
+  { key: 'originationDate', label: 'Box 3 Origination date', kind: 'date' },
+  { key: 'refundOfOverpaidInterest', label: 'Box 4 Refund of overpaid interest', kind: 'money' },
+  { key: 'mortgageInsurancePremiums', label: 'Box 5 Mortgage insurance premiums', kind: 'money' },
+  { key: 'points', label: 'Box 6 Points paid on purchase', kind: 'money' },
+  { key: 'realEstateTaxes', label: 'Box 10 Real estate taxes paid from escrow', kind: 'money' },
+  { key: 'acquisitionDate', label: 'Box 11 Acquisition date', kind: 'date' },
+];

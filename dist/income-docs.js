@@ -844,3 +844,27 @@ export function itemizedRecoveries(year, refund, otherRecoveries, p) {
     }
     return out;
 }
+/**
+ * Forms 1098. Sources read 2026-11-29: Form 1098 (Rev. April 2025 and Rev. December 2026) Instructions for Payer/Borrower,
+ * boxes 1-11; Instructions for Schedule A (2024, 2025; the 2026 draft folder still holds the 2025 text) line 8a: "Enter on
+ * line 8a mortgage interest and points reported to you on Form 1098 unless one or more of the limits on home mortgage
+ * interest apply to you" and "If your Form 1098 shows any refund of overpaid interest, don't reduce your deduction by
+ * the refund. Instead, see the instructions for Schedule 1 (Form 1040), line 8z"; line 8d reserved for 2024 and 2025
+ * (mortgage insurance premiums not deductible). The 2026 draft Form 1040 instructions say the mortgage insurance premium
+ * deduction "has been made permanent" from 2026, but the 2026 Schedule A instructions with its rules are not published:
+ * box 5 is recorded and not deducted (WP-F6). The $750,000 / $1,000,000 debt limit (Pub. 936 Table 1) is WP-F6.
+ */
+export function form1098Totals(forms) {
+    const out = { line8a: 0, realEstateTaxes: 0, refunds: 0, mortgageInsurancePremiums: 0 };
+    (forms || []).forEach(f => {
+        out.line8a += pos(f.mortgageInterest) + pos(f.points);
+        out.realEstateTaxes += pos(f.realEstateTaxes);
+        out.refunds += pos(f.refundOfOverpaidInterest);
+        out.mortgageInsurancePremiums += pos(f.mortgageInsurancePremiums);
+    });
+    out.line8a = r2(out.line8a);
+    out.realEstateTaxes = r2(out.realEstateTaxes);
+    out.refunds = r2(out.refunds);
+    out.mortgageInsurancePremiums = r2(out.mortgageInsurancePremiums);
+    return out;
+}

@@ -351,10 +351,10 @@ export const PANEL_CATALOG = [
         key: 'itemized-mortgage',
         section: 'itemized',
         title: 'Mortgage Interest',
-        officialTitle: 'Schedule A • Line 8a (Form 1098)',
+        officialTitle: 'Schedule A • Lines 8a and 5b (Forms 1098, boxes 1-11)',
         shortExplanation: 'Home mortgage interest paid on up to $750k of acquisition debt.',
         ratingKey: 'itemized-mortgage',
-        size: 'sm',
+        size: 'full',
         inputIds: ['input-itemized-mortgage']
     },
     {

@@ -60,7 +60,7 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
       "status": "passthrough",
-      "engineAnchor": "const mortgageInterest = Number(state.itemizedDeductions?.mortgageInterest) || 0;",
+      "engineAnchor": "const mortgageInterest = (Number(state.itemizedDeductions?.mortgageInterest) || 0) + form1098.line8a;",
       "gap": "Any amount typed is deducted in full. No acquisition-debt limit ($750,000/$375,000 MFS for post-12/15/2017 debt, $1,000,000/$500,000 grandfathered) or Pub. 936 worksheet, no use-of-proceeds test for home equity debt, no points (1098 box 6) or seller-paid points, no second-home rule. Mortgage insurance premiums, deductible again as interest from 2026 under OBBBA, have no input.",
       "verified": {
         "date": "2026-11-22",
@@ -1846,10 +1846,17 @@
       "form": "input_docs",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1098",
-      "status": "passthrough",
-      "engineAnchor": "const mortgageInterest = Number(state.itemizedDeductions?.mortgageInterest) || 0;",
-      "gap": "Only box 1 interest (typed). Box 2 outstanding principal and box 3 origination date (needed for the $750,000/$1,000,000 limit), box 4 refund of overpaid interest (income), box 5 mortgage insurance premiums (deductible from 2026), box 6 points and box 10 property tax are not used.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function form1098Totals(forms: Form1098[] | undefined): Form1098Totals {",
+      "gap": "Each Form 1098 is entered box by box: boxes 1 and 6 go to Schedule A line 8a, box 10 escrow real estate taxes to line 5b, box 4 refunds of earlier-year interest through Pub. 525 Worksheet 2 to Schedule 1 line 8z; boxes 2, 3 and 11 are recorded; the older typed mortgage interest still adds. Open (WP-F6): the $750,000 / $1,000,000 home acquisition debt limit (Pub. 936 Table 1, using boxes 2, 3 and 11); box 5 mortgage insurance premiums, which the 2026 draft Form 1040 instructions say are deductible again from 2026 but whose 2026 Schedule A rules are not yet published (not deductible for 2024 and 2025: Schedule A line 8d is reserved); points not reported on Form 1098 and refinancing points.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sca.pdf",
+        "finding": "Form 1098 recipient instructions (Rev. April 2025, Rev. December 2026) boxes 1-11; Instructions for Schedule A (2024, 2025) line 8a (interest and points on Form 1098; a refund of overpaid interest goes to Schedule 1 line 8z) and line 8d reserved; 2026 draft Form 1040 instructions What's New: the mortgage insurance premium deduction made permanent beginning in 2026."
+      },
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.form1098_interest_points_escrow_taxes",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.1098_e",

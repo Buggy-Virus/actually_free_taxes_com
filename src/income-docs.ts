@@ -6,7 +6,7 @@
  * is named at each function. IRS PDFs were read from irs.gov/pub/irs-prior (2024, 2025), irs.gov/pub/irs-pdf (current
  * revision) and irs.gov/pub/irs-dft (2026 drafts) on 2026-11-29.
  */
-import { CapitalAssetSale, FilingStatus, PriorYearDeductions, RecoveryResult, CapitalGainsInput, Form2441PartIII, Form8949Row, IncomeSource, PersonRole, RetirementDistribution, ScheduleBResult, ScheduleCBusiness, ScheduleCResult, ScheduleBRow, ScheduleDResult, SocialSecurityLumpSumYear, SocialSecurityResult, TaxYear, W2Data, W2Summary } from './types.js';
+import { CapitalAssetSale, FilingStatus, Form1098, PriorYearDeductions, RecoveryResult, CapitalGainsInput, Form2441PartIII, Form8949Row, IncomeSource, PersonRole, RetirementDistribution, ScheduleBResult, ScheduleCBusiness, ScheduleCResult, ScheduleBRow, ScheduleDResult, SocialSecurityLumpSumYear, SocialSecurityResult, TaxYear, W2Data, W2Summary } from './types.js';
 
 const r2 = (n: number): number => Math.round(n * 100) / 100;
 const pos = (v: unknown): number => Math.max(0, Number(v) || 0);
@@ -884,5 +884,42 @@ export function itemizedRecoveries(year: TaxYear, refund: number, otherRecoverie
     out.scheduleLine1 = r2(L['11'] * (L['1a'] / L['3']));
     out.scheduleLine8z = r2(L['11'] - out.scheduleLine1);
   }
+  return out;
+}
+
+/** What the Forms 1098 add to the return. */
+export interface Form1098Totals {
+  /** Schedule A line 8a: box 1 interest and box 6 points. */
+  line8a: number;
+  /** Box 10 real estate taxes paid from escrow (Schedule A line 5b). */
+  realEstateTaxes: number;
+  /** Box 4: refunds of interest paid in an earlier year (Pub. 525 Worksheet 2 line 2). */
+  refunds: number;
+  /** Box 5, recorded. */
+  mortgageInsurancePremiums: number;
+}
+
+/**
+ * Forms 1098. Sources read 2026-11-29: Form 1098 (Rev. April 2025 and Rev. December 2026) Instructions for Payer/Borrower,
+ * boxes 1-11; Instructions for Schedule A (2024, 2025; the 2026 draft folder still holds the 2025 text) line 8a: "Enter on
+ * line 8a mortgage interest and points reported to you on Form 1098 unless one or more of the limits on home mortgage
+ * interest apply to you" and "If your Form 1098 shows any refund of overpaid interest, don't reduce your deduction by
+ * the refund. Instead, see the instructions for Schedule 1 (Form 1040), line 8z"; line 8d reserved for 2024 and 2025
+ * (mortgage insurance premiums not deductible). The 2026 draft Form 1040 instructions say the mortgage insurance premium
+ * deduction "has been made permanent" from 2026, but the 2026 Schedule A instructions with its rules are not published:
+ * box 5 is recorded and not deducted (WP-F6). The $750,000 / $1,000,000 debt limit (Pub. 936 Table 1) is WP-F6.
+ */
+export function form1098Totals(forms: Form1098[] | undefined): Form1098Totals {
+  const out: Form1098Totals = { line8a: 0, realEstateTaxes: 0, refunds: 0, mortgageInsurancePremiums: 0 };
+  (forms || []).forEach(f => {
+    out.line8a += pos(f.mortgageInterest) + pos(f.points);
+    out.realEstateTaxes += pos(f.realEstateTaxes);
+    out.refunds += pos(f.refundOfOverpaidInterest);
+    out.mortgageInsurancePremiums += pos(f.mortgageInsurancePremiums);
+  });
+  out.line8a = r2(out.line8a);
+  out.realEstateTaxes = r2(out.realEstateTaxes);
+  out.refunds = r2(out.refunds);
+  out.mortgageInsurancePremiums = r2(out.mortgageInsurancePremiums);
   return out;
 }

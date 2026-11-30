@@ -4,7 +4,7 @@
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
-import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS } from './income-docs-ui.js';
+import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -4497,6 +4497,11 @@ class TaxApp {
         ${renderDocList('business', 'Schedule C businesses', (this.state.otherIncome.scheduleCBusinesses || []), [...BUSINESS_FIELDS, ...BUSINESS_EXPENSE_FIELDS], '+ Add business')}
         <div class="w2-extra-hint">Link each 1099-NEC or 1099-K to its business in the form's panel. Net profit or loss goes to Schedule 1 line 3 and Schedule SE.</div>`;
         }
+        else if (entry.key === 'itemized-mortgage') {
+            inputsHtml = `${numBox(entry.inputIds[0], 'Mortgage interest not on a Form 1098 below')}
+        ${renderDocList('form1098', 'Forms 1098', (this.state.itemizedDeductions?.form1098s || []), FORM_1098_FIELDS, '+ Add Form 1098')}
+        <div class="w2-extra-hint">Boxes 1 and 6 go on Schedule A line 8a and box 10 on line 5b. A box 4 refund of interest deducted last year is figured with last year's figures (Refunds of Last Year's Deductions panel). The $750,000 debt limit and box 5 premiums are not applied yet.</div>`;
+        }
         else if (entry.key === 'prior-year-deductions') {
             const prior = this.state.otherIncome.priorYearDeductions;
             inputsHtml = `${renderDocList('prioryear', 'Last year\'s Schedule A', (prior ? [prior] : []), PRIOR_YEAR_FIELDS, prior ? '' : '+ Enter last year\'s figures')}
@@ -4574,6 +4579,7 @@ class TaxApp {
         bindNum('input-cap-st-carryover', v => getCap().shortTermCarryover = v);
         bindNum('input-cap-lt-carryover', v => getCap().longTermCarryover = v);
         bindDocList('business', () => { var _a; return ((_a = this.state.otherIncome).scheduleCBusinesses ?? (_a.scheduleCBusinesses = [])); }, id => ({ id, name: `Business ${id}`, expenses: {} }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('form1098', () => { var _a; return ((_a = getItemized()).form1098s ?? (_a.form1098s = [])); }, id => ({ id, lender: '', mortgageInterest: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindNum('input-other-recoveries', v => this.state.otherIncome.otherItemizedRecoveries = v);
         bindDocList('prioryear', () => {
             const p = this.state.otherIncome.priorYearDeductions;

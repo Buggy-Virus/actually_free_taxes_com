@@ -8156,6 +8156,242 @@
         "schedule1Lines.1": 0,
         "agiCalc.result": 4000
       }
+    },
+    {
+      "id": "FED.2024.pub525_example30_form1098_box4",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p525--2024.pdf",
+      "sourceNote": "Pub. 525 (2024) Example 30 with the mortgage interest refund entered where it is reported, Form 1098 box 4 ($325), the medical reimbursement ($200) as another recovery and the $400 state refund on Form 1099-G box 2. Joint return for 2023, taxable income $60,000, standard deduction $27,700, itemized deductions $29,200: all $925 is income, $400 on Schedule 1 line 1 and $525 on line 8z.",
+      "covers": [
+        "FED.input_docs.1098",
+        "FED.sch1.1"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "form1098s": [
+            {
+              "id": 1,
+              "lender": "Bank",
+              "mortgageInterest": 0,
+              "refundOfOverpaidInterest": 325
+            }
+          ]
+        },
+        "otherIncome": {
+          "otherItemizedRecoveries": 200,
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 5000,
+            "saltPaid": 8000,
+            "saltDeducted": 8000,
+            "totalItemized": 29200,
+            "filingStatus": "married_joint",
+            "taxableIncome": 60000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 400
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 400,
+        "schedule1Lines.8z": 525
+      }
+    },
+    {
+      "id": "FED.2025.pub525_example30_form1098_box4",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p525.pdf",
+      "sourceNote": "Pub. 525 (2025) Example 30 with the mortgage interest refund entered where it is reported, Form 1098 box 4 ($325), the medical reimbursement ($200) as another recovery and the $400 state refund on Form 1099-G box 2. Joint return for 2024, taxable income $60,000, standard deduction $29,200, itemized deductions $30,700: all $925 is income, $400 on Schedule 1 line 1 and $525 on line 8z.",
+      "covers": [
+        "FED.input_docs.1098",
+        "FED.sch1.1"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "form1098s": [
+            {
+              "id": 1,
+              "lender": "Bank",
+              "mortgageInterest": 0,
+              "refundOfOverpaidInterest": 325
+            }
+          ]
+        },
+        "otherIncome": {
+          "otherItemizedRecoveries": 200,
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 5000,
+            "saltPaid": 8000,
+            "saltDeducted": 8000,
+            "totalItemized": 30700,
+            "filingStatus": "married_joint",
+            "taxableIncome": 60000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 400
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 400,
+        "schedule1Lines.8z": 525
+      }
+    },
+    {
+      "id": "FED.2026.pub525_example30_form1098_box4",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p525--dft.pdf",
+      "sourceNote": "Pub. 525 (2026 draft) Example 30 with the mortgage interest refund entered where it is reported, Form 1098 box 4 ($325), the medical reimbursement ($200) as another recovery and the $400 state refund on Form 1099-G box 2. Joint return for 2025, taxable income $60,000, standard deduction $31,500, itemized deductions $33,000: all $925 is income, $400 on Schedule 1 line 1 and $525 on line 8z.",
+      "covers": [
+        "FED.input_docs.1098",
+        "FED.sch1.1"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "form1098s": [
+            {
+              "id": 1,
+              "lender": "Bank",
+              "mortgageInterest": 0,
+              "refundOfOverpaidInterest": 325
+            }
+          ]
+        },
+        "otherIncome": {
+          "otherItemizedRecoveries": 200,
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 5000,
+            "saltPaid": 8000,
+            "saltDeducted": 8000,
+            "totalItemized": 33000,
+            "filingStatus": "married_joint",
+            "taxableIncome": 60000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 0,
+              "stateRefund": 400
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.1": 400,
+        "schedule1Lines.8z": 525
+      }
+    },
+    {
+      "id": "FED.2025.form1098_interest_points_escrow_taxes",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sca.pdf",
+      "sourceNote": "2025 Instructions for Schedule A line 8a (\"mortgage interest and points reported to you on Form 1098\") and line 5b (real estate taxes; Form 1098 box 10 may show taxes paid from escrow). Single, Texas resident, W-2 $120,000; Form 1098 box 1 $14,000, box 6 $2,000, box 10 $6,000. Line 8a = 16,000; line 5b = 6,000; SALT 6,000 is under the cap; itemized total 22,000 is more than the $15,750 standard deduction, so line 12 = 22,000.",
+      "covers": [
+        "FED.input_docs.1098"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 120000,
+            "box3": 120000
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "form1098s": [
+            {
+              "id": 1,
+              "lender": "Bank",
+              "mortgageInterest": 14000,
+              "points": 2000,
+              "realEstateTaxes": 6000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.mortgage": 16000,
+        "itemizedCalc.saltPaid": 6000,
+        "deductionCalc.result": 22000
+      }
+    },
+    {
+      "id": "FED.2024.form1098_with_typed_interest",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sca--2024.pdf",
+      "sourceNote": "A return with $3,000 of mortgage interest typed as one amount (saved before Forms 1098 had a list) and one Form 1098 box 1 of $9,000 added later: 2024 Schedule A line 8a = 12,000. The typed amount is read as before.",
+      "covers": [
+        "FED.input_docs.1098"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 3000,
+          "charity": 0,
+          "form1098s": [
+            {
+              "id": 1,
+              "lender": "Bank",
+              "mortgageInterest": 9000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.mortgage": 12000
+      }
     }
   ]
 }

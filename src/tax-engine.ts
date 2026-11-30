@@ -54,7 +54,7 @@ import {
 } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
+import { form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
 
@@ -1798,7 +1798,9 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   let necGoldenParachute = 0;
   // Form 1099-G box 2, and recoveries of other itemized deductions (Form 1098 box 4 refunds of interest are added later).
   let stateRefundsReceived = 0;
-  const otherRecoveryAmounts = 0;
+  // Form 1098 box 4: refunds of mortgage interest deducted in an earlier year.
+  const form1098 = form1098Totals(state.itemizedDeductions?.form1098s);
+  const otherRecoveryAmounts = form1098.refunds;
   extraSources.forEach(s => {
     let amt = Number(s.amount) || 0;
     extra1099WithheldTotal += Math.max(0, Number(s.federalTaxWithheld) || 0);
@@ -2218,7 +2220,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
 
   // SALT limitation: $10,000 through 2024; OBBBA raises it to $40,000 (2025) / $40,400 (2026),
   // reduced by 30% of MAGI over $500,000 / $505,000, but never below $10,000 ($5,000 MFS for each figure).
-  const realEstateTax = Number(state.itemizedDeductions?.realEstateTax) || 0;
+  // Schedule A line 5b: the typed amount plus real estate taxes paid from escrow (Form 1098 box 10).
+  const realEstateTax = (Number(state.itemizedDeductions?.realEstateTax) || 0) + form1098.realEstateTaxes;
   const totalSaltPaid = realEstateTax + totalStateTaxWithheld + totalLocalTaxWithheld;
   const saltBaseCap = isMfs ? rules.salt.capMfs : rules.salt.cap;
   const saltPhaseoutStart = isMfs ? rules.salt.phaseoutStartMfs : rules.salt.phaseoutStart;
@@ -2227,7 +2230,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const saltCap = Math.round(Math.max(Math.min(saltFloor, saltBaseCap), saltBaseCap - saltPhaseDown) * 100) / 100;
   const allowableSalt = Math.min(saltCap, totalSaltPaid);
 
-  const mortgageInterest = Number(state.itemizedDeductions?.mortgageInterest) || 0;
+  // Schedule A line 8a: the typed amount plus Form 1098 boxes 1 and 6.
+  const mortgageInterest = (Number(state.itemizedDeductions?.mortgageInterest) || 0) + form1098.line8a;
   const charity = Number(state.itemizedDeductions?.charity) || 0;
   // 2026+: itemized charitable contributions are deductible only above 0.5% of AGI (IRC §170(b)(1)(I))
   const charityAllowed = Math.round(Math.max(0, charity - rules.itemizedCharityAgiFloor * agi) * 100) / 100;

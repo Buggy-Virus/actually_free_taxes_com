@@ -353,6 +353,20 @@ export interface ScheduleERentalInput {
   propertyState?: string; // 2-letter state or 'DC' where rental property is located
 }
 
+/** One Form 1098, Mortgage Interest Statement (WP-F4). */
+export interface Form1098 {
+  id: number;
+  lender: string;
+  mortgageInterest: number; // box 1
+  outstandingPrincipal?: number; // box 2 (for the debt limit, WP-F6)
+  originationDate?: string; // box 3 (for the $750,000 / $1,000,000 limit, WP-F6)
+  refundOfOverpaidInterest?: number; // box 4: a recovery of a prior-year deduction (Pub. 525)
+  mortgageInsurancePremiums?: number; // box 5
+  points?: number; // box 6: points on the purchase of the main home
+  realEstateTaxes?: number; // box 10 (other information): real estate taxes paid from escrow
+  acquisitionDate?: string; // box 11
+}
+
 export interface ItemizedDeductionsInput {
   medicalExpenses: number;
   realEstateTax: number;
@@ -361,6 +375,8 @@ export interface ItemizedDeductionsInput {
   gamblingLosses?: number; // Deductible on Schedule A Line 16 up to W-2G gambling winnings
   investmentInterest?: number; // Form 4952 / Schedule A Line 9 (capped at Net Investment Income)
   casualtyLoss?: number; // Form 4684 / Schedule A Line 15 (federally declared disaster)
+  /** Forms 1098 (WP-F4): boxes 1 and 6 add to line 8a, box 10 escrow taxes to line 5b, box 4 is a recovery. */
+  form1098s?: Form1098[];
 }
 
 /**
