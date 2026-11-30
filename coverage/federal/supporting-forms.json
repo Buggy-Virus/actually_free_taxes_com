@@ -611,14 +611,14 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-2441",
       "status": "partial",
-      "engineAnchor": "const careCap = carePersons >= 2 ? 6000 : (carePersons === 1 ? 3000 : 0);",
+      "engineAnchor": "const deemedPerMonth = careQualifying >= 2 ? 500 : 250;",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.care_credit_qualifying_person_under_13",
-      "gap": "Qualifying persons now come from the dependents list (a qualifying child under 13 you can claim, a person unable to care for themselves who lived with you over half the year, and a disabled spouse on a joint return); returns with only the old counts still use children plus other dependents with a minimum of 1. A child who turned 13 during the year is counted, but only expenses before the birthday may be entered (not enforced). No earned-income limit (expenses cannot exceed the lower-earning spouse's earned income; student/disabled spouse deemed $250/$500 a month). W-2 box 10 dependent care benefits are captured in the UI but never excluded or subtracted from the $3,000/$6,000 limit (Part III); 2026 exclusion rises to $7,500 under OBBBA.",
+      "testAnchor": "FED.2025.pub503_spouse_unable_to_care_11_months",
+      "gap": "The $3,000 / $6,000 limit, qualifying persons from the dependents list, the earned income limit (lines 4-6, per spouse, with combat pay), Part III benefits and the deemed income of a student or disabled person ($250 / $500 a month; months entered, or all 12 for a spouse unable to care for themselves; the months both spouses must share go to one) are implemented. Open: without monthly earnings the deemed months use the larger of the deemed total or the year's actual earnings, which is low for someone who earned less than $250 / $500 in some deemed months and also worked in other months; expenses for a child who turned 13 must be limited by the user to the months before the birthday (WP-F7).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i2441",
-        "finding": "2025 Form 2441 instructions: qualifying person under 13 (or disabled); $3,000/$6,000 limits; each spouse needs earned income (student/disabled spouse deemed $250/$500 a month); dependent care benefit exclusion $5,000 ($2,500 MFS); 35% at AGI to $15,000 falling 1 point per $2,000 to 20% over $43,000; MFS allowed only if lived apart the last 6 months and other tests met."
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
+        "finding": "Pub. 503 (2025) Earned Income Limit and its three examples; Form 2441 instructions 2024, 2025, 2026 draft, lines 3-6."
       }
     },
     {
@@ -628,20 +628,21 @@
       "form": "f2441",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-2441",
-      "status": "partial",
+      "status": "implemented",
       "byYear": {
         "2024": "implemented",
         "2025": "implemented",
-        "2026": "partial"
+        "2026": "implemented"
       },
       "engineAnchor": "const secondStart = careJoint ? 150000 : 75000;",
-      "testAnchor": "2026 care credit = 35% × $3,000",
-      "gap": "2024/2025 table matches. 2026: qualifying surviving spouse is treated as a joint return and gets the $150,000/$4,000 second step instead of $75,000/$2,000.",
+      "testAnchor": "FED.2026.form2441_qss_other_filing_status_column",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i2441",
-        "finding": "2025 Form 2441 instructions: qualifying person under 13 (or disabled); $3,000/$6,000 limits; each spouse needs earned income (student/disabled spouse deemed $250/$500 a month); dependent care benefit exclusion $5,000 ($2,500 MFS); 35% at AGI to $15,000 falling 1 point per $2,000 to 20% over $43,000; MFS allowed only if lived apart the last 6 months and other tests met."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-dft/i2441--dft.pdf",
+        "finding": "2024 and 2025 Form 2441 line 8 table (35% to $15,000, down 1 point per $2,000, 20% over $43,000). 2026 draft instructions, 2026 Phaseout Schedule: married filing jointly .50 to $15,000, .35 from $43,000 to $150,000, then 1 point per $4,000 to .20 over $206,000; any other filing status the same to $43,000, .35 to $75,000, then 1 point per $2,000 to .20 over $103,000."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "notes": "The step formula reproduces every row of the 2024, 2025 and 2026 tables (rows are \"over / but not over\")."
     },
     {
       "id": "FED.f2441.mfs",
@@ -650,14 +651,16 @@
       "form": "f2441",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-2441",
-      "status": "partial",
-      "engineAnchor": "const childCareCreditRaw = effectiveStatus === 'married_separate' ? 0",
-      "gap": "MFS is always denied; the lived-apart exception is not modeled.",
+      "status": "implemented",
+      "engineAnchor": "const careAllowed = effectiveStatus !== 'married_separate' || careTreatedUnmarried;",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i2441",
-        "finding": "2025 Form 2441 instructions: qualifying person under 13 (or disabled); $3,000/$6,000 limits; each spouse needs earned income (student/disabled spouse deemed $250/$500 a month); dependent care benefit exclusion $5,000 ($2,500 MFS); 35% at AGI to $15,000 falling 1 point per $2,000 to 20% over $43,000; MFS allowed only if lived apart the last 6 months and other tests met."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+        "finding": "Instructions for Form 2441 (2024, 2025, 2026 draft), Married Persons Filing Separately: considered unmarried if you lived apart from your spouse during the last 6 months, your home was the qualifying person's main home for more than half the year, and you paid more than half of the cost of keeping it up; otherwise no credit. Line 19 and line 21 for Part III."
+      },
+      "testAnchor": "FED.2025.form2441_mfs_treated_unmarried",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "The household panel's lived-apart and over-half-the-home-cost checkboxes are the tests; the qualifying person's residency comes from the dependents list. A separate filer not treated as unmarried enters the spouse's earned income for Part III line 19, and line 21 is halved."
     },
     {
       "id": "FED.f8863.aotc",
@@ -1555,7 +1558,7 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/instructions/iw2w3",
       "status": "partial",
-      "gap": "Form 2441 Part III lines 12-31 are implemented for 2024-2026 ($5,000 / $2,500 through 2025, $7,500 / $3,750 from 2026): taxable benefits go to Form 1040 line 1e and line 31 replaces the expense limit on line 3. Open (WP-F6, which owns Form 2441): lines 13 and 14 (grace-period carryover, forfeited amounts) and line 22 (benefits from your own sole proprietorship or partnership) have no inputs; a separate filer who must use the spouse's earned income on line 19 has no input for it (the taxpayer's own is used); the deemed earned income of a filer who was a student or disabled (a spouse who can't care for themselves is treated as disabled all 12 months).",
+      "gap": "Form 2441 Part III lines 12-31 are implemented for 2024-2026 ($5,000 / $2,500 through 2025, $7,500 / $3,750 from 2026): taxable benefits go to Form 1040 line 1e and line 31 replaces the expense limit on line 3. Lines 18-19 use the same earned income as lines 4-5 (without the benefits), including deemed income; a separate filer not treated as unmarried enters the spouse's earned income (household panel) and gets the halved line 21. Open: lines 13 and 14 (grace-period carryover, forfeited amounts) and line 22 (benefits from your own sole proprietorship or partnership) have no inputs (WP-F7).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f2441.pdf",
@@ -1998,8 +2001,8 @@
       "status": "partial",
       "engineAnchor": "const jointOnlyStatus: CoreFilingStatus = filingStatus === 'qualifying_surviving_spouse' ? 'single' : effectiveStatus;",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2026.qss_230k_one_child_ctc_phaseout",
-      "gap": "Federal rules now give QSS the joint figure only where the law gives it to a surviving spouse (rate schedules, standard deduction, capital-gain breakpoints, AMT, NIIT, SALT) and the single figure where the form says \"married filing jointly\" (CTC/ODC phase-out, EIC column, Additional Medicare Tax, Forms 8863 and 8880, Social Security worksheet base, educator cap, Schedule 1-A thresholds, caps and senior count). Remaining: the 2026 Form 2441 second step ($150,000/$4,000) and the 2026 non-itemizer charitable deduction ($2,000) still give QSS the joint figures, because the 2026 instructions are not published (the statute text says \"joint return\", read only on a non-official site); state returns still map QSS to MFJ (WP-S0). QSS eligibility is checked under FED.cross_cutting.filing_status_tests.",
+      "testAnchor": "FED.2026.form2441_qss_other_filing_status_column",
+      "gap": "Federal rules give QSS the joint figure only where the law gives it to a surviving spouse (rate schedules, standard deduction, capital-gain breakpoints, AMT, NIIT, SALT) and the single figure where the form says \"married filing jointly\" (CTC/ODC phase-out, EIC column, Additional Medicare Tax, Forms 8863 and 8880, Social Security worksheet base, educator cap, Schedule 1-A thresholds, caps and senior count, the 2026 Form 2441 second step and the 2026 line 12f charity limit). Remaining: state returns still map QSS to MFJ (WP-S0). QSS eligibility is checked under FED.cross_cutting.filing_status_tests.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -2180,7 +2183,7 @@
       "engineAnchor": "const ownerOf = (x: { owner?: PersonRole }): PersonRole => (isJointReturn && x.owner === 'spouse' ? 'spouse' : 'taxpayer');",
       "testAnchor": "FED.2025.mfj_excess_social_security_per_person",
       "testFile": "coverage/cases/federal.json",
-      "gap": "W-2s and income sources now have an owner (taxpayer or spouse), and each person's wages, social security wages and tax, Medicare wages, self-employment profit and earned income are kept apart (personIncome). Schedule SE, the excess social security credit, the IRA deduction (contributions, compensation, coverage and the spousal limit per person) and Form 8880 line 1 are figured per person. Remaining consumers still use pooled amounts: Form 2555, and the Form 2441 earned-income limit (WP-F6). Schedule C expenses are one pool applied to 1099 income in order, not per business or per spouse.",
+      "gap": "W-2s and income sources have an owner (taxpayer or spouse), and each person's wages, social security wages and tax, Medicare wages, self-employment profit and earned income are kept apart (personIncome). Schedule SE, the excess social security credit, the IRA deduction, Form 8880 line 1 and the Form 2441 earned income limit (lines 4-5, 18-19) are figured per person. Remaining consumers that still use pooled amounts: the Form 2555 exclusion and the one Form 4137 tips amount (both counted as the taxpayer's) (WP-F7, WP-F8). Schedule C expenses entered as one pooled amount are applied to unlinked 1099 forms in order, not per spouse (a business row has its own expenses and owner).",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

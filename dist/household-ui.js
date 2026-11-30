@@ -102,6 +102,9 @@ export function syncHouseholdInputs(state) {
     setv('input-spouse-dod', sp.dateOfDeath || '');
     setv('select-spouse-idtype', sp.idType || 'ssn');
     setc('check-spouse-selfcare', sp.incapableOfSelfCare);
+    setv('input-taxpayer-student-months', t.monthsStudentOrDisabled ? String(t.monthsStudentOrDisabled) : '');
+    setv('input-spouse-student-months', sp.monthsStudentOrDisabled ? String(sp.monthsStudentOrDisabled) : '');
+    setv('input-spouse-earned-income', h.spouseEarnedIncome ? String(h.spouseEarnedIncome) : '');
     setv('select-married-year-end', h.marriedAtYearEnd === undefined ? '' : (h.marriedAtYearEnd ? 'yes' : 'no'));
     setc('check-paid-half-home', h.paidOverHalfHomeCost);
     setc('check-paid-half-parent-home', h.paidOverHalfParentHomeCost);
@@ -146,6 +149,9 @@ export function bindHouseholdPanel(getState, onChange) {
     on('check-spouse-no-income', 'change', el => { household().spouseNoIncomeNotFiling = el.checked; });
     on('input-spouse-dob', 'change', el => { filer('spouse').dateOfBirth = el.value || undefined; });
     on('input-spouse-dod', 'change', el => { filer('spouse').dateOfDeath = el.value || undefined; });
+    on('input-taxpayer-student-months', 'input', el => { const m = parseInt(el.value, 10); filer('taxpayer').monthsStudentOrDisabled = isNaN(m) ? undefined : Math.max(0, Math.min(12, m)); });
+    on('input-spouse-earned-income', 'input', el => { const v = Number(el.value); household().spouseEarnedIncome = el.value === '' || isNaN(v) ? undefined : Math.max(0, v); });
+    on('input-spouse-student-months', 'input', el => { const m = parseInt(el.value, 10); filer('spouse').monthsStudentOrDisabled = isNaN(m) ? undefined : Math.max(0, Math.min(12, m)); });
     on('select-spouse-idtype', 'change', el => { filer('spouse').idType = el.value; });
     on('check-spouse-selfcare', 'change', el => { filer('spouse').incapableOfSelfCare = el.checked; });
     on('select-married-year-end', 'change', el => { household().marriedAtYearEnd = el.value === '' ? undefined : el.value === 'yes'; });

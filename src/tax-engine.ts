@@ -1990,19 +1990,47 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   // the spouse's earned income on line 19, which is not an input: the taxpayer's own is used.
   const dcBenefitsTotal = w2Summary.dependentCareBenefits.taxpayer + w2Summary.dependentCareBenefits.spouse;
   const careQualifying = dependentsCalc.careQualifyingPersons;
-  const earnedFor2441 = (who: PersonRole) =>
-    personWages(who, w => w.box1) + seProfitBy[who] - seTaxBy[who] / 2;
-  const deemedMonthly = careQualifying >= 2 ? 500 : 250;
-  const spouseEarned2441 = (state.spouse?.incapableOfSelfCare ? Math.max(earnedFor2441('spouse'), deemedMonthly * 12) : earnedFor2441('spouse'));
-  const mfsNotApart = effectiveStatus === 'married_separate' && !state.household?.livedApartFromSpouseLast6Months;
+  // Earned income for Form 2441 lines 4-5 and 18-19 (the line 18 rule is "the same way as ... lines 4 and 5", without
+  // the box 10 benefits): Form 1040 line 1z (W-2 box 1, the taxpayer's Form 4137 tips, less the Form 2555 exclusion),
+  // Schedule SE line 3 less the line 15 deduction, and nontaxable combat pay (W-2 box 12 code Q; the election can only
+  // raise the credit or exclusion). A person who was a full-time student or could not care for themselves is treated
+  // as earning $250 a month ($500 with two or more qualifying persons) for those months (all 12 for a spouse marked
+  // unable to care for themselves unless months are entered); without monthly figures the larger of the deemed total or
+  // actual earnings is used. "If, in the same month, both you and your spouse were either students or disabled, only
+  // one of you can be treated as having earned income in that month": the months that must overlap (both counts less
+  // 12) go to whichever spouse gives the larger smaller-of-the-two.
+  const careActual = (who: PersonRole) => personWages(who, w => w.box1)
+    + (who === 'taxpayer' ? unreportedTips - foreignEarnedExclusion : 0) + w2Summary.combatPay[who] + seProfitBy[who] - seTaxBy[who] / 2;
+  const careMonthsOf = (who: PersonRole) => {
+    const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
+    const entered = Math.max(0, Math.min(12, Math.floor(Number(info.monthsStudentOrDisabled) || 0)));
+    return entered > 0 ? entered : (info.incapableOfSelfCare ? 12 : 0);
+  };
+  const deemedPerMonth = careQualifying >= 2 ? 500 : 250;
+  const monthsYou = careMonthsOf('taxpayer');
+  const monthsSpouse = isJointReturn ? careMonthsOf('spouse') : 0;
+  const overlapMonths = isJointReturn ? Math.max(0, monthsYou + monthsSpouse - 12) : 0;
+  const deemedPair = (mYou: number, mSpouse: number) => Math.min(Math.max(careActual('taxpayer'), deemedPerMonth * mYou),
+    isJointReturn ? Math.max(careActual('spouse'), deemedPerMonth * mSpouse) : Infinity);
+  const careMonths: Record<PersonRole, number> = deemedPair(monthsYou - overlapMonths, monthsSpouse) > deemedPair(monthsYou, monthsSpouse - overlapMonths)
+    ? { taxpayer: monthsYou - overlapMonths, spouse: monthsSpouse }
+    : { taxpayer: monthsYou, spouse: monthsSpouse - overlapMonths };
+  const careEarned = (who: PersonRole, extra: number) => r2(Math.max(careActual(who) + extra, deemedPerMonth * careMonths[who]));
+  // Married filing separately: treated as unmarried for Form 2441 if you lived apart the last 6 months, your home was the
+  // qualifying person's main home for over half the year and you paid over half the cost of keeping it up. Otherwise
+  // line 19 is the spouse's earned income and the line 21 exclusion is halved (IRC 129(a)(2)).
+  const careTreatedUnmarried = effectiveStatus === 'married_separate' && !!state.household?.livedApartFromSpouseLast6Months
+    && !!state.household?.paidOverHalfHomeCost && careQualifying > 0;
+  const mfsNotUnmarried = effectiveStatus === 'married_separate' && !careTreatedUnmarried;
   const form2441PartIII = dcBenefitsTotal > 0
     ? computeForm2441PartIII({
         year,
         benefits: dcBenefitsTotal,
         expensesIncurred: Math.max(0, Number(state.dependents?.childCareExpenses) || 0),
-        earnedIncomeYou: earnedFor2441('taxpayer'),
-        earnedIncomeLine19: isJointReturn ? spouseEarned2441 : earnedFor2441('taxpayer'),
-        mfsSpouseLine19: mfsNotApart,
+        earnedIncomeYou: careEarned('taxpayer', 0),
+        earnedIncomeLine19: isJointReturn ? careEarned('spouse', 0)
+          : (mfsNotUnmarried ? Math.max(0, Number(state.household?.spouseEarnedIncome) || 0) : careEarned('taxpayer', 0)),
+        mfsSpouseLine19: mfsNotUnmarried,
         qualifyingPersons: careQualifying,
       })
     : undefined;
@@ -2468,10 +2496,12 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   }
   const totalItemized = Math.round((totalItemizedBeforeLimit - itemizedLimitationReduction) * 100) / 100;
 
-  // 2026+: non-itemizers may deduct up to $1,000 ($2,000 MFJ) of cash gifts to charity (IRC §170(p))
+  // 2026+: non-itemizers may deduct cash gifts to charity, "Don't enter more than $1,000 ($2,000 if married filing
+  // jointly)" (2026 draft Form 1040 instructions, line 12f), so a qualifying surviving spouse has the $1,000 limit.
+  // Noncash gifts and carryovers don't qualify; gifts to 509(a)(3) organizations and donor-advised funds are the user's
+  // to leave out of the cash amount.
   const nonItemizerCharityPotential = rules.nonItemizerCharityMax
-    // QSS still gets the joint amount here: the 2026 instructions are not published yet (see FED.cross_cutting.qss_mapping).
-    ? Math.min(rules.nonItemizerCharityMax[effectiveStatus] || 0, charityCurrent.cash60)
+    ? Math.min(rules.nonItemizerCharityMax[jointOnlyStatus] || 0, charityCurrent.cash60)
     : 0;
 
   const method = state.deductionMethod || 'auto';
@@ -2618,6 +2648,13 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
 
   // 6. Taxable Income - Line 15 on Form 1040 (AGI − Line 12 Deduction − Line 13a QBI Deduction − Line 13b Additional Deductions)
   const taxableIncome = Math.round(Math.max(0, agi - chosenDeduction - qbiDeduction - additionalDeductionsTotal) * 100) / 100;
+  // Form 1040 lines 12e-14 as each year's form numbers them: through 2025, 12e the standard or itemized deduction, 13a QBI
+  // and 13b Schedule 1-A; for 2026 (draft Form 1040), 12f the non-itemizer charitable deduction, 13a Schedule 1-A and 13b
+  // QBI.
+  const deductionLines: Record<string, number> = year >= 2026
+    ? { '12e': chosenDeduction, '12f': nonItemizerCharityDeduction, '13a': scheduleOneATotal, '13b': qbiDeduction }
+    : { '12e': chosenDeduction, '13a': qbiDeduction, '13b': scheduleOneATotal };
+  deductionLines['14'] = r2(chosenDeduction + qbiDeduction + additionalDeductionsTotal);
   // Capital loss carried to next year (Capital Loss Carryover Worksheet on this year's Schedule D and line 15).
   const carryoverOut = capitalLossCarryover(agi - chosenDeduction - qbiDeduction - additionalDeductionsTotal, scheduleD.lines);
   if (carryoverOut) scheduleD.carryoverToNextYear = carryoverOut;
@@ -2953,21 +2990,38 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   });
   const eitc = eicCalc.credit;
   incomeLines['1i'] = eicCalc.combatPayElected;
-  // Form 2441: Child & Dependent Care Credit (20% to 35% of up to $3,000 for 1 person / $6,000 for 2+)
+  // Form 2441 Part II (2024, 2025 and 2026 forms and instructions). Line 3: qualified expenses up to $3,000 / $6,000 (or
+  // Part III line 31). Lines 4 and 5: each spouse's earned income on a joint return; on any other return line 5 is
+  // line 4. Earned income is Form 1040 line 1z (W-2 box 1 with the person's share of line 1e; the taxpayer's Form 4137
+  // tips, less the Form 2555 exclusion) plus Schedule SE line 3 less the line 15 deduction, plus nontaxable combat pay
+  // (W-2 box 12 code Q; electing it can only raise the credit). A person who was a full-time student or could not care
+  // for themselves is treated as earning $250 a month ($500 with two or more qualifying persons) for those months (all
+  // 12 for a spouse marked unable to care for themselves unless a number of months is entered); without monthly figures
+  // the larger of the deemed total or actual earnings is used. "If, in the same month, both you and your spouse were
+  // either students or disabled, only one of you can be treated as having earned income in that month": the months that
+  // must overlap (both counts less 12) go to whichever spouse gives the larger credit. Married filing separately: the
+  // credit only when treated as unmarried (lived apart the last 6 months, paid over half the cost of the home that was
+  // the qualifying person's main home for over half the year). Line 9b (prior-year expenses, Worksheet A) has no input.
   const rawCareExpenses = Math.max(0, Number(state.dependents?.childCareExpenses) || 0);
-  // Form 2441 qualifying persons: under 13, or unable to care for themselves (legacy counts: at least 1, as before).
   const carePersons = dependentsCalc.careQualifyingPersons;
   const careCap = carePersons >= 2 ? 6000 : (carePersons === 1 ? 3000 : 0);
-  const eligibleCareExpenses = form2441PartIII ? form2441PartIII.line31 : Math.min(careCap, rawCareExpenses);
+  const form2441: Record<string, number> = {};
+  form2441['3'] = form2441PartIII ? form2441PartIII.line31 : Math.min(careCap, rawCareExpenses);
+  // Line 1e (taxable benefits) is part of line 1z, so each person's share of it counts here.
+  const dcBenefitShare = (who: PersonRole) => dcBenefitsTotal > 0 ? taxableDependentCareBenefits * w2Summary.dependentCareBenefits[who] / dcBenefitsTotal : 0;
+  form2441['4'] = careEarned('taxpayer', dcBenefitShare('taxpayer'));
+  form2441['5'] = isJointReturn ? careEarned('spouse', dcBenefitShare('spouse')) : form2441['4'];
+  form2441['6'] = Math.max(0, Math.min(form2441['3'], form2441['4'], form2441['5']));
+  form2441['7'] = agi;
+  const eligibleCareExpenses = form2441['6'];
   // TCJA schedule: 35% reduced 1 pt per $2,000 of AGI over $15,000 (not below 20%).
-  // OBBBA (2026+): 50% reduced 1 pt per $2,000 over $15,000 (not below 35%), then 1 pt per $2,000 ($4,000 MFJ)
-  // over $75,000 ($150,000 MFJ) (not below 20%).
+  // 2026 (2026 draft instructions, 2026 Phaseout Schedule): 50% reduced 1 pt per $2,000 over $15,000 (not below 35%),
+  // then 1 pt per $4,000 over $150,000 if married filing jointly, or per $2,000 over $75,000 for "any other filing
+  // status" (qualifying surviving spouse included), not below 20%.
   let careRate: number;
   if (rules.dependentCareSchedule === 'obbba') {
     const firstStep = Math.max(0.35, 0.50 - Math.ceil(Math.max(0, agi - 15000) / 2000) * 0.01);
-    // QSS still gets the joint figures here: the 2026 Form 2441 instructions are not published yet
-    // (see FED.cross_cutting.qss_mapping).
-    const careJoint = effectiveStatus === 'married_joint';
+    const careJoint = isJointReturn;
     const secondStart = careJoint ? 150000 : 75000;
     const secondStepSize = careJoint ? 4000 : 2000;
     careRate = Math.max(0.20, firstStep - Math.ceil(Math.max(0, agi - secondStart) / secondStepSize) * 0.01);
@@ -2975,7 +3029,14 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     careRate = agi <= 15000 ? 0.35 : Math.max(0.20, 0.35 - Math.ceil((agi - 15000) / 2000) * 0.01);
   }
   careRate = Math.round(careRate * 100) / 100;
-  const childCareCreditRaw = effectiveStatus === 'married_separate' ? 0 : Math.round(eligibleCareExpenses * careRate * 100) / 100;
+  form2441['8'] = careRate;
+  const careAllowed = effectiveStatus !== 'married_separate' || careTreatedUnmarried;
+  form2441['9a'] = careAllowed ? Math.round(eligibleCareExpenses * careRate * 100) / 100 : 0;
+  form2441['9c'] = form2441['9a'];
+  // Line 10, Credit Limit Worksheet: Form 1040 line 18 less Schedule 3 line 1 (and line 6l, Form 8978, no input).
+  form2441['10'] = r2(Math.max(0, form1040Line18 - foreignTaxCreditRaw));
+  form2441['11'] = Math.min(form2441['9c'], form2441['10']);
+  const childCareCreditRaw = form2441['11'];
 
   // Form 8863: Education Credits (AOTC up to $2,500 w/ 40% refundable + LLC 20% up to $2,000)
   const aotcTuition = Math.max(0, Number(state.dependents?.educationExpensesAotc) || 0);
@@ -3074,6 +3135,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     otherDependentsCredit,
     eitc,
     childCareCredit: childCareCreditRaw,
+    form2441,
     educationCreditNonRefundable: educationCreditNonRefundableRaw,
     educationCreditRefundable,
     saversCredit: saversCreditRaw,
@@ -3329,6 +3391,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     adjustmentsCalc,
     agiCalc,
     deductionCalc,
+    deductionLines,
     qbiDeduction,
     itemizedCalc,
     additionalDeductionsCalc,

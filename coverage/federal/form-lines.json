@@ -177,14 +177,14 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "gap": "Form 2441 line 26 from Part III; see FED.input_docs.w2_box10 for the Part III inputs that are still missing (WP-F6).",
+      "gap": "Form 2441 line 26 from Part III; see FED.input_docs.w2_box10 for the Part III inputs that are still missing (lines 13, 14 and 22, WP-F7).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
         "finding": "2025 Form 1040 instructions line 1e: taxable dependent care benefits from Form 2441 line 26, benefits shown in W-2 box 10. Same in 2024 and the 2026 draft."
       },
       "engineAnchor": "const taxableDependentCareBenefits = form2441PartIII ? form2441PartIII.taxableBenefits : 0;",
-      "testAnchor": "FED.2025.w2_box10_taxable_benefits",
+      "testAnchor": "FED.2025.form2441_part3_mfs_spouse_earned_income",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -789,17 +789,17 @@
       "form": "f1040",
       "line": "13b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "    scheduleOneA: scheduleOneATotal,",
-      "gap": "The Schedule 1-A total is figured from its parts and reported as additionalDeductionsCalc.scheduleOneA; taxable income subtracts it. Open (WP-F6): for 2026 the engine adds the non-itemizer charitable deduction to the same total and labels it line 13b, but the 2026 draft Form 1040 puts that deduction on line 12f and moves Schedule 1-A to line 13a (lines 13a and 13b are swapped); taxable income is not affected.",
+      "engineAnchor": "const deductionLines: Record<string, number> = year >= 2026",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
-        "finding": "2025 Form 1040 line 13b 'Additional deductions from Schedule 1-A, line 38'; 2026 draft instructions (Nov 24, 2026): 'Lines 13a and 13b order flipped ... Additional deductions from Schedule 1-A are now reported on line 13a', and Line 12f Charitable Contribution Deduction for Non-Itemizers."
+        "finding": "2025 Form 1040 line 13b (Schedule 1-A line 38) and line 13a (QBI). 2026 draft Form 1040 and instructions: line 12f charitable contribution deduction for non-itemizers ($1,000; $2,000 if married filing jointly), line 13a Schedule 1-A, line 13b QBI deduction."
       },
-      "testAnchor": "FED.2025.schedule_1a_all_parts_joint",
-      "testFile": "coverage/cases/federal.json"
+      "testAnchor": "FED.2026.form1040_lines_13a_13b_swapped",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "The Schedule 1-A total is figured from its parts (additionalDeductionsCalc.scheduleOneA); summary.deductionLines gives lines 12e, 12f (2026), 13a, 13b and 14 with each year's numbering. Taxable income subtracts all of them."
     },
     {
       "id": "FED.f1040.14",
@@ -4097,14 +4097,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const childCareCreditRaw = effectiveStatus === 'married_separate' ? 0 : Math.round(eligibleCareExpenses * careRate * 100) / 100;",
-      "testAnchor": "2026 care credit = 35% × $3,000",
-      "gap": "Rate schedules (TCJA 35%-20% through 2025; OBBBA 50%-35%-20% for 2026) and the $3,000 / $6,000 limits are right, and qualifying persons come from the dependents list (FED.f2441.expense_limits). Gaps: no earned-income limit (lower-earning spouse); W-2 box 10 benefits do not reduce the expense limit; MFS separated-spouse exception ignored; QSS uses the joint 2026 second-step threshold.",
+      "engineAnchor": "form2441['11'] = Math.min(form2441['9c'], form2441['10']);",
+      "testAnchor": "FED.2025.pub503_remarried_earned_income_limit",
+      "gap": "Form 2441 Part II is figured line by line (creditsCalc.form2441): line 3 with the $3,000 / $6,000 limit or Part III line 31, lines 4-5 each spouse's earned income with nontaxable combat pay and deemed income for a student or disabled spouse, line 8 by year (2026 two-column schedule, QSS in the \"any other filing status\" column), the married-filing-separately unmarried test, and line 10 (Form 1040 line 18 less Schedule 3 line 1). Open: line 9b (Worksheet A, last year's expenses paid this year) has no input (WP-F7); deemed income without monthly earnings takes the larger of the deemed total or actual earnings (FED.f2441.expense_limits).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 2: \"Credit for child and dependent care expenses (Form 2441)\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+        "finding": "Form 2441 and instructions for 2024, 2025 and 2026 (draft): Part II lines 2-11, lines 4 and 5 (earned income; If You or Your Spouse Was a Student or Disabled, $250 / $500 a month, only one spouse in the same month), Married Persons Filing Separately (three tests), line 8 tables (2026: married filing jointly column 50%-35%, then 1 point per $4,000 over $150,000; any other filing status 1 point per $2,000 over $75,000; floor 20%), line 10 Credit Limit Worksheet (line 18 less Schedule 3 lines 1 and 6l). Pub. 503 (2025) Earned Income Limit examples (remarried; Jim and Sharon; Karen and Mark)."
+      },
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.3",

@@ -357,6 +357,7 @@
               </select></label>
               <label class="household-check"><input type="checkbox" id="check-taxpayer-claimable"> Someone else can claim me as a dependent</label>
               <label class="household-check"><input type="checkbox" id="check-taxpayer-blind"> I was blind at the end of the year</label>
+              <label title="Form 2441: for each month you were a full-time student or unable to care for yourself, your earned income counts as at least $250 ($500 with two or more qualifying persons)">Months I was a full-time student or unable to care for myself <input type="number" min="0" max="12" step="1" class="w2-input" style="max-width:5rem;padding-left:0.5rem" id="input-taxpayer-student-months"></label>
               <label class="household-check"><input type="checkbox" id="check-taxpayer-nonresident"> I was a nonresident alien for part of the year</label>
               <label class="household-check" title="Traditional IRA deduction limit (Pub. 590-A). A W-2 with box 13 &quot;Retirement plan&quot; checked, or a self-employed plan entered on Schedule 1 line 16, already counts."><input type="checkbox" id="check-taxpayer-covered-plan"> I was covered by a retirement plan at work or through self-employment not shown on a W-2 here</label>
             </fieldset>
@@ -371,6 +372,8 @@
                 <option value="none">None</option>
               </select></label>
               <label class="household-check"><input type="checkbox" id="check-spouse-selfcare"> Spouse can't care for themselves (Form 2441)</label>
+              <label title="Married filing separately and not treated as unmarried: Form 2441 line 19 (dependent care benefits) uses your spouse's earned income">Spouse's earned income (separate return, Form 2441) <input type="number" min="0" step="any" class="w2-input" style="max-width:8rem;padding-left:0.5rem" id="input-spouse-earned-income"></label>
+              <label title="Form 2441: for each month your spouse was a full-time student or unable to care for themselves, their earned income counts as at least $250 ($500 with two or more qualifying persons). Empty with the box above checked: all 12 months.">Months spouse was a full-time student or unable to care for themselves <input type="number" min="0" max="12" step="1" class="w2-input" style="max-width:5rem;padding-left:0.5rem" id="input-spouse-student-months"></label>
               <label class="household-check"><input type="checkbox" id="check-spouse-claimable"> Someone else can claim my spouse as a dependent</label>
               <label class="household-check"><input type="checkbox" id="check-spouse-blind"> Spouse was blind at the end of the year</label>
               <label class="household-check"><input type="checkbox" id="check-spouse-nonresident"> Spouse was a nonresident alien for part of the year</label>

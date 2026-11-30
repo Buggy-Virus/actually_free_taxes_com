@@ -48,6 +48,11 @@ export interface FilerInfo {
   coveredByRetirementPlan?: boolean;
   /** Date of death, when the person died during the tax year (YYYY-MM-DD). */
   dateOfDeath?: string;
+  /**
+   * Months (0-12) the person was a full-time student or unable to care for themselves (Form 2441 deemed earned income,
+   * $250 / $500 a month). Empty: 12 for a spouse marked unable to care for themselves, otherwise 0. WP-F6.
+   */
+  monthsStudentOrDisabled?: number;
 }
 
 /** After a credit was denied for a reason other than a math or clerical error (Form 8862). */
@@ -63,6 +68,8 @@ export interface HouseholdInfo {
   marriedAtYearEnd?: boolean;
   /** Lived apart from the spouse for the last 6 months of the year. */
   livedApartFromSpouseLast6Months?: boolean;
+  /** Married filing separately: the spouse's earned income (Form 2441 line 19 when not treated as unmarried). WP-F6. */
+  spouseEarnedIncome?: number;
   /** Married filing separately and lived apart from the spouse for all of the year (Form 1040 line 6d). */
   livedApartFromSpouseAllYear?: boolean;
   /** Year the spouse died (QSS: the 2 years before the tax year). */
@@ -774,6 +781,8 @@ export interface CreditsCalculation extends CalculationResult {
   otherDependentsCredit: number; // $500 ODC
   eitc: number; // Earned Income Tax Credit (Schedule EIC)
   childCareCredit: number; // Form 2441
+  /** Form 2441 Part II lines 3-11 by number (WP-F6). */
+  form2441?: Record<string, number>;
   educationCreditNonRefundable: number; // Form 8863
   educationCreditRefundable: number; // Form 8863 40% AOTC refundable
   saversCredit: number; // Form 8880 Retirement Savings Contributions Credit
@@ -1245,6 +1254,8 @@ export interface FilingStatusCheck {
 
 export interface TaxCalculationSummary {
   year: TaxYear;
+  /** Form 1040 lines 12e, 12f (2026), 13a, 13b and 14 with each year's numbering (WP-F6). */
+  deductionLines?: Record<string, number>;
   filingStatus: FilingStatus;
   w2Count: number;
   w2WagesCalc: CalculationResult;

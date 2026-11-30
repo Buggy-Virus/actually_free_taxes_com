@@ -1155,9 +1155,14 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
     const ad24 = calculateTaxes(mk({ year: 2024, wages: 40000, dependents: { childrenCount: 0, adoptionCredit: 12000 } }));
     assert.strictEqual(ad24.creditsCalc.adoptionCreditRefundable, 0, '2024 adoption credit is fully nonrefundable');
     // 2026 dependent care: OBBBA 50%→35% schedule keeps 35% at $100k MFJ (TCJA would be 20%)
-    const dc26 = calculateTaxes(mk({ year: 2026, filingStatus: 'married_joint', wages: 100000, dependents: { childrenCount: 1, childCareExpenses: 3000 } }));
+    // Both spouses work (Form 2441 line 5 is the spouse's earned income; with none the credit would be 0).
+    const dc26Base = mk({ year: 2026, filingStatus: 'married_joint', wages: 60000, dependents: { childrenCount: 1, childCareExpenses: 3000 } });
+    dc26Base.w2s.push({ ...dc26Base.w2s[0], id: 1, owner: 'spouse', box1: 40000, box3: 40000, box5: 40000 });
+    const dc26 = calculateTaxes(dc26Base);
     assert.strictEqual(dc26.creditsCalc.childCareCredit, 1050, '2026 care credit = 35% × $3,000');
-    const dc25 = calculateTaxes(mk({ filingStatus: 'married_joint', wages: 100000, dependents: { childrenCount: 1, childCareExpenses: 3000 } }));
+    const dc25Base = mk({ filingStatus: 'married_joint', wages: 60000, dependents: { childrenCount: 1, childCareExpenses: 3000 } });
+    dc25Base.w2s.push({ ...dc25Base.w2s[0], id: 1, owner: 'spouse', box1: 40000, box3: 40000, box5: 40000 });
+    const dc25 = calculateTaxes(dc25Base);
     assert.strictEqual(dc25.creditsCalc.childCareCredit, 600, '2025 care credit = 20% × $3,000');
     // 2026 educator expense cap is $350
     const ed26 = calculateTaxes(mk({ year: 2026, wages: 50000, adjustments: { studentLoan: 0, ira: 0, hsa: 0, educatorExpenses: 500 } }));

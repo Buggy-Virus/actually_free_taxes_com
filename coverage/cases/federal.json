@@ -3894,7 +3894,7 @@
       "year": 2025,
       "kind": "hand_calculation",
       "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
-      "sourceNote": "Schedule 8812 (2025) and Credit Limit Worksheet A. Joint return, wages $50,000, two children ages 4 and 7 with SSNs, child care expenses $6,000. Taxable income 50,000 - 31,500 = 18,500; Tax Table row 18,500-18,550 (married filing jointly) = 1,853 = Form 1040 line 18. Form 2441: AGI over $43,000, so 20% x $6,000 = 1,200 (Schedule 3 line 2). Credit Limit Worksheet A: line 1 = 1,853, line 2 = 1,200, line 3 = 653, line 4 = 0, line 5 = 653 = Schedule 8812 line 13. Line 12 = 4,400; line 14 = 653. Part II-A: line 16a = 3,747, line 16b = 3,400, line 17 = 3,400; line 18a = 50,000; line 20 = 7,125; line 27 = 3,400. Form 1040 line 21 = 653 + 1,200 = 1,853.",
+      "sourceNote": "Schedule 8812 (2025) and Credit Limit Worksheet A. Joint return, wages $30,000 (you) and $20,000 (spouse), two children ages 4 and 7 with SSNs, child care expenses $6,000. Taxable income 50,000 - 31,500 = 18,500; Tax Table row 18,500-18,550 (married filing jointly) = 1,853 = Form 1040 line 18. Form 2441: line 6 = smallest of 6,000, 30,000 and 20,000 = 6,000; AGI over $43,000, so 20% x $6,000 = 1,200 (Schedule 3 line 2). Credit Limit Worksheet A: line 1 = 1,853, line 2 = 1,200, line 3 = 653, line 4 = 0, line 5 = 653 = Schedule 8812 line 13. Line 12 = 4,400; line 14 = 653. Part II-A: line 16a = 3,747, line 16b = 3,400, line 17 = 3,400; line 18a = 50,000; line 20 = 7,125; line 27 = 3,400. Form 1040 line 21 = 653 + 1,200 = 1,853.",
       "covers": [
         "FED.sch8812.credit_limit",
         "FED.sch8812.actc",
@@ -3939,7 +3939,11 @@
         },
         "w2s": [
           {
-            "box1": 50000
+            "box1": 30000
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse"
           }
         ]
       },
@@ -13382,6 +13386,324 @@
         "taxLines.line17": 31456.5
       },
       "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.pub503_remarried_earned_income_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
+      "sourceNote": "Pub. 503 (2025), Earned Income Limit, Example: \"Your earned income for the year was $18,000. Your new spouse's earned income for the year was $2,000. You paid work-related expenses of $3,000 for the care of your 5-year-old child ... can't be more than $2,000\" (Form 2441 line 6).",
+      "covers": [
+        "FED.f2441.expense_limits",
+        "FED.sch3.2"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 18000
+          },
+          {
+            "box1": 2000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1,
+          "childCareExpenses": 3000
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.4": 18000,
+        "creditsCalc.form2441.5": 2000,
+        "creditsCalc.form2441.6": 2000
+      }
+    },
+    {
+      "id": "FED.2025.pub503_spouse_unable_to_care_11_months",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
+      "sourceNote": "Pub. 503 (2025), You or Your Spouse Is a Student or Not Able To Care for Self, Example 1: Sharon isn't able to care for herself for 11 months; Jim pays $3,300 for her care; AGI $29,000, all Jim's earned income. Earned income limit: smallest of $3,300, $29,000 and 11 x $250 = $2,750. \"Jim and Sharon can use $2,750 to figure the credit\".",
+      "covers": [
+        "FED.f2441.expense_limits",
+        "FED.sch3.2"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "spouse": {
+          "incapableOfSelfCare": true,
+          "monthsStudentOrDisabled": 11
+        },
+        "w2s": [
+          {
+            "box1": 29000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3300
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.5": 2750,
+        "creditsCalc.form2441.6": 2750,
+        "creditsCalc.form2441.8": 0.28
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.pub503_both_spouses_deemed_one_only",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
+      "sourceNote": "Pub. 503 (2025), Example 2: Karen is a full-time student all year and Mark is incapable of self-care; no earned income; $5,000 of expenses for Mark's care. \"earned income may be attributed to only one spouse. Therefore, the lesser of Karen's and Mark's earned income is zero ... may not claim the credit\".",
+      "covers": [
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "monthsStudentOrDisabled": 12
+        },
+        "spouse": {
+          "incapableOfSelfCare": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 5000
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.6": 0,
+        "creditsCalc.childCareCredit": 0
+      }
+    },
+    {
+      "id": "FED.2026.form2441_qss_other_filing_status_column",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i2441--dft.pdf",
+      "sourceNote": "Instructions for Form 2441 (2026 draft) line 8, 2026 Phaseout Schedule: one column \"If your filing status is married filing jointly\", the other \"any other filing status\" (75,000-77,000 .34; 77,000-79,000 .33; 79,000-81,000 .32). Qualifying surviving spouse, AGI 80,000, one child, expenses 3,000: line 8 = .32 (the joint column would give .35); line 9a = 960; line 10 (line 18) is larger, so line 11 = 960.",
+      "covers": [
+        "FED.f2441.applicable_percentage",
+        "FED.cross_cutting.qss_mapping",
+        "FED.sch3.2"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "household": {
+          "spouseDeathYear": 2025
+        },
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1,
+          "childCareExpenses": 3000
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.8": 0.32,
+        "creditsCalc.childCareCredit": 960
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.form2441_mfs_treated_unmarried",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+      "sourceNote": "Instructions for Form 2441 (2025), Married Persons Filing Separately: considered unmarried if you lived apart from your spouse during the last 6 months, your home was the qualifying person's main home for more than half the year, and you paid more than half of the cost of keeping up that home. Married filing separately, W-2 40,000, one child, expenses 3,000, both boxes checked: line 6 3,000; line 8 (over 39,000, not over 41,000) .22; line 11 660.",
+      "covers": [
+        "FED.f2441.mfs",
+        "FED.sch3.2"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "household": {
+          "livedApartFromSpouseLast6Months": true,
+          "paidOverHalfHomeCost": true
+        },
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1,
+          "childCareExpenses": 3000
+        }
+      },
+      "expect": {
+        "creditsCalc.childCareCredit": 660
+      }
+    },
+    {
+      "id": "FED.2024.form2441_mfs_not_apart_no_credit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2441--2024.pdf",
+      "sourceNote": "Instructions for Form 2441 (2024), Married Persons Filing Separately: \"If you don't meet all of the requirements to be treated as unmarried, you can't take the credit.\" Married filing separately, did not live apart: line 11 = 0.",
+      "covers": [
+        "FED.f2441.mfs"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1,
+          "childCareExpenses": 3000
+        }
+      },
+      "expect": {
+        "creditsCalc.childCareCredit": 0
+      }
+    },
+    {
+      "id": "FED.2025.form2441_credit_limit_after_foreign_tax",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+      "sourceNote": "Instructions for Form 2441 (2025), line 10 Credit Limit Worksheet: Form 1040 line 18 less Schedule 3 line 1. Single, W-2 18,000, one child, expenses 3,000, typed foreign tax credit 100. Taxable income 18,000 - 15,750 = 2,250; Tax Table row 2,250-2,275 = 226 (line 18); line 10 = 226 - 100 = 126; line 9a = 3,000 x .33 = 990; line 11 = 126.",
+      "covers": [
+        "FED.sch3.2",
+        "FED.f2441.expense_limits"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 18000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1,
+          "childCareExpenses": 3000,
+          "foreignTaxCredit": 100
+        }
+      },
+      "expect": {
+        "taxLines.line18": 226,
+        "creditsCalc.form2441.10": 126,
+        "creditsCalc.childCareCredit": 126
+      }
+    },
+    {
+      "id": "FED.2025.form2441_part3_mfs_spouse_earned_income",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f2441--2025.pdf",
+      "sourceNote": "2025 Form 2441 Part III; instructions line 19 (married filing separately and not considered unmarried: enter your spouse's earned income) and line 21 ($2,500 if married filing separately and you were required to enter your spouse's earned income on line 19). W-2 box 1 40,000, box 10 2,000; spouse's earned income 1,000; expenses 3,000. Line 12 2,000; 15 2,000; 16 3,000; 17 2,000; 18 40,000; 19 1,000; 20 1,000; 21 2,500; 22 0; 23 2,000; 24 0; 25 1,000; 26 1,000 = Form 1040 line 1e.",
+      "covers": [
+        "FED.input_docs.w2_box10",
+        "FED.f1040.1e"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "household": {
+          "spouseEarnedIncome": 1000
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "box10": 2000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1,
+          "childCareExpenses": 3000
+        }
+      },
+      "expect": {
+        "incomeLines.1e": 1000,
+        "creditsCalc.childCareCredit": 0
+      }
+    },
+    {
+      "id": "FED.2026.line12f_qss_1000_limit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions (draft) line 12f: cash contributions for non-itemizers, \"Don't enter more than $1,000 ($2,000 if married filing jointly)\". Qualifying surviving spouse, one child, W-2 80,000, cash to charity 1,800: line 12e = 32,200 (standard deduction); line 12f = 1,000; line 14 = 33,200; taxable income 46,800.",
+      "covers": [
+        "FED.cross_cutting.qss_mapping",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "household": {
+          "spouseDeathYear": 2025
+        },
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 1800
+        }
+      },
+      "expect": {
+        "deductionLines.12e": 32200,
+        "deductionLines.12f": 1000,
+        "deductionLines.14": 33200,
+        "taxableIncomeCalc.result": 46800
+      }
+    },
+    {
+      "id": "FED.2026.form1040_lines_13a_13b_swapped",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 (draft): line 12f non-itemizer charity, line 13a Schedule 1-A, line 13b qualified business income deduction. Married filing jointly, W-2 120,000, qualified overtime 4,000 entered as one amount, cash to charity 2,500: line 12e 32,200; line 12f 2,000; line 13a 4,000; line 13b 0; line 14 = 38,200.",
+      "covers": [
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 120000
+          }
+        ],
+        "additionalDeductions": {
+          "qualifiedOvertime": 4000
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 2500
+        }
+      },
+      "expect": {
+        "deductionLines.12f": 2000,
+        "deductionLines.13a": 4000,
+        "deductionLines.13b": 0,
+        "deductionLines.14": 38200
+      }
     }
   ]
 }

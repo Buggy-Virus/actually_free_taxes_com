@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 342 | 0 | 117 | 36 | 189 | 101 | 13 |
+| Federal | 352 | 0 | 120 | 36 | 196 | 104 | 13 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 342 | 0 | 117 | 36 | 189 | 151 | 63 |
+| All | 352 | 0 | 120 | 36 | 196 | 154 | 63 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 71 | 0 | 37 | 12 | 22 |
-| 2025 | 203 | 0 | 60 | 12 | 131 |
-| 2026 | 68 | 0 | 20 | 12 | 36 |
+| 2024 | 72 | 0 | 37 | 12 | 23 |
+| 2025 | 209 | 0 | 63 | 12 | 134 |
+| 2026 | 71 | 0 | 20 | 12 | 39 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 342 | 0 | 117 | 36 | 189 | 101 | 13 |
+| Federal | 352 | 0 | 120 | 36 | 196 | 104 | 13 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -182,7 +182,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (55)
+## 2. Implemented entries whose only cases are hand calculations (57)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -241,6 +241,8 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch8812.credit_amount` | Child tax credit per child ($2,000 2024; $2,200 2025-2026) and $500 credit for other dependents | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2025.dependents_list_ctc_odc`, `FED.2024.actc_part_iia_two_children`, `FED.2025.actc_part_iia_two_children`, `FED.2026.actc_part_iia_two_children` |
 | `FED.schEIC.mfs_rule` | Married filing separately may claim EIC if a qualifying child lived with them and spouses lived apart the last 6 months | `FED.2025.eic_mfs_separated_spouse`, `FED.2025.eic_mfs_not_separated` |
 | `FED.schEIC.disqualifiers` | Disqualifiers: Form 2555 filers, no valid SSN, qualifying child of another person, prior disallowance (Form 8862) | `FED.2025.form2555_no_actc_no_eic`, `FED.2025.eic_qualifying_child_of_another`, `FED.2025.credits_banned_after_disallowance`, `FED.2025.eic_nonresident_spouse_no_election`, `FED.2025.eic_nonresident_spouse_election` |
+| `FED.f2441.applicable_percentage` | Credit percentage: 35% down to 20% (2024-2025); OBBBA 50%/35%/20% two-step schedule (2026) | `FED.2026.form2441_qss_other_filing_status_column` |
+| `FED.f2441.mfs` | Married filing separately: credit only if treated as unmarried (lived apart last 6 months) | `FED.2025.form2441_mfs_treated_unmarried`, `FED.2024.form2441_mfs_not_apart_no_credit` |
 | `FED.f8959.withholding_credit` | Additional Medicare Tax withheld by employer (Part V, to Form 1040 line 25c) | `FED.2025.w2_box6_additional_medicare_withheld` |
 | `FED.input_docs.w2_boxes_1_6` | Form W-2 boxes 1-6: wages, withholding, SS and Medicare wages and tax | `FED.2025.mfj_excess_social_security_per_person`, `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2025.w2_box7_schedule_se_line8a` |
 
@@ -250,7 +252,7 @@ A hand calculation is the session's own working on the official form, not a figu
 
 | Entry | Rule | Implemented for | No case for |
 | --- | --- | --- | --- |
-| `FED.f2441.applicable_percentage` | Credit percentage: 35% down to 20% (2024-2025); OBBBA 50%/35%/20% two-step schedule (2026) | 2024, 2025 | 2024, 2025 |
+| `FED.f2441.applicable_percentage` | Credit percentage: 35% down to 20% (2024-2025); OBBBA 50%/35%/20% two-step schedule (2026) | 2024, 2025, 2026 | 2024, 2025 |
 | `FED.f8995.minimum_2026` | 2026+ minimum $400 deduction with at least $1,000 of active QBI (IRC §199A(i)) | 2026 | 2026 |
 | `AZ.rates_brackets` | Flat 2.5% individual income tax rate | 2024, 2025, 2026 | 2024, 2025, 2026 |
 | `CA.standard_deduction` | CA standard deduction | 2024 | 2024 |
