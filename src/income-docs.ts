@@ -1,0 +1,200 @@
+/**
+ * Income documents (WP-F4): what each box of an information return does on Form 1040 and its schedules. The engine
+ * (src/tax-engine.ts) calls these functions and adds their results into the lines of the return.
+ *
+ * Every rule here was read in the official source for tax years 2024, 2025 and 2026 before it was written; the source
+ * is named at each function. IRS PDFs were read from irs.gov/pub/irs-prior (2024, 2025), irs.gov/pub/irs-pdf (current
+ * revision) and irs.gov/pub/irs-dft (2026 drafts) on 2026-11-29.
+ */
+import { Form2441PartIII, PersonRole, TaxYear, W2Data, W2Summary } from './types.js';
+
+const r2 = (n: number): number => Math.round(n * 100) / 100;
+const pos = (v: unknown): number => Math.max(0, Number(v) || 0);
+const byPerson = (): Record<PersonRole, number> => ({ taxpayer: 0, spouse: 0 });
+
+/**
+ * W-2 box 12 codes. Descriptions as the General Instructions for Forms W-2 and W-3 (2024, 2025 and 2026) name them;
+ * TA, TP and TT are new for 2026.
+ */
+export const W2_BOX12_CODES: Record<string, string> = {
+  A: 'Uncollected social security or RRTA tax on tips',
+  B: 'Uncollected Medicare tax on tips',
+  C: 'Taxable cost of group-term life insurance over $50,000',
+  D: 'Elective deferrals to a section 401(k) plan',
+  E: 'Elective deferrals under a section 403(b) salary reduction agreement',
+  F: 'Elective deferrals under a section 408(k)(6) salary reduction SEP',
+  G: 'Elective deferrals and employer contributions to a section 457(b) plan',
+  H: 'Elective deferrals to a section 501(c)(18)(D) plan',
+  J: 'Nontaxable sick pay',
+  K: '20% excise tax on excess golden parachute payments',
+  L: 'Substantiated employee business expense reimbursements',
+  M: 'Uncollected social security or RRTA tax on group-term life insurance over $50,000 (former employees)',
+  N: 'Uncollected Medicare tax on group-term life insurance over $50,000 (former employees)',
+  P: 'Excludable moving expense reimbursements (Armed Forces)',
+  Q: 'Nontaxable combat pay',
+  R: 'Employer contributions to an Archer MSA',
+  S: 'Employee salary reduction contributions to a SIMPLE plan',
+  T: 'Adoption benefits',
+  V: 'Income from the exercise of nonstatutory stock options',
+  W: 'Employer contributions to a health savings account (HSA)',
+  Y: 'Deferrals under a section 409A nonqualified deferred compensation plan',
+  Z: 'Income under a section 409A nonqualified deferred compensation plan',
+  AA: 'Designated Roth contributions to a section 401(k) plan',
+  BB: 'Designated Roth contributions to a section 403(b) plan',
+  DD: 'Cost of employer-sponsored health coverage',
+  EE: 'Designated Roth contributions to a governmental section 457(b) plan',
+  FF: 'Permitted benefits under a QSEHRA',
+  GG: 'Income from qualified equity grants under section 83(i)',
+  HH: 'Aggregate deferrals under section 83(i) elections',
+  II: 'Medicaid waiver payments excluded from gross income',
+  TA: 'Employer contributions to a Trump account (2026)',
+  TP: 'Total cash tips reported to the employer (2026)',
+  TT: 'Total qualified overtime compensation (2026)',
+};
+
+/**
+ * Form 8880 line 2 (2024, 2025, 2026 draft): "Elective deferrals (including designated Roth contributions ...) to a
+ * 401(k), 403(b), governmental 457(b), SEP, SIMPLE, or the federal TSP" and contributions to a 501(c)(18)(D) plan,
+ * which "may be shown in box 12". Code G can also include employer contributions, which do not count; the W-2 does
+ * not separate them.
+ */
+export const ELECTIVE_DEFERRAL_CODES = ['D', 'E', 'F', 'G', 'H', 'S', 'AA', 'BB', 'EE'];
+
+/** The box 12 entries of a W-2 (12a to 12d; returns saved before 12a had its own field use box12Code). */
+export function w2Box12Entries(w: W2Data): { code: string; amount: number }[] {
+  const raw: [string | undefined, number | undefined][] = [
+    [w.box12aCode ?? w.box12Code, w.box12aAmount ?? w.box12Amount],
+    [w.box12bCode, w.box12bAmount],
+    [w.box12cCode, w.box12cAmount],
+    [w.box12dCode, w.box12dAmount],
+  ];
+  return raw
+    .map(([c, a]) => ({ code: (c || '').trim().toUpperCase(), amount: pos(a) }))
+    .filter(e => e.code !== '' && e.amount > 0);
+}
+
+/**
+ * The W-2 boxes beyond wages and withholding, and what each does on the return. Sources read 2026-11-29:
+ * - General Instructions for Forms W-2 and W-3 (2024, 2025, 2026): box 7, 10, 12 codes, 13 and 14.
+ * - Form 1040 instructions (2024, 2025, 2026 draft): line 1a ("Statutory employees report the amount shown in box 1 of
+ *   Form W-2 on a Schedule C"), line 1e (Form 2441 line 26), line 1i; Schedule 2 line 13 ("Uncollected social security
+ *   and Medicare or RRTA tax on tips or group-term life insurance ... box 12 of Form W-2 with codes A and B or M and
+ *   N"), line 17h (code Z: "The tax is 20% of the amount required to be included in income plus an interest amount
+ *   determined under section 409A(a)(1)(B)(ii)"), line 17k (code K: "This tax should be shown in box 12 of Form W-2 with
+ *   code K").
+ * - Schedule SE (2025) line 8a: "Total social security wages and tips (total of boxes 3 and 7 on Form(s) W-2)".
+ * - Instructions for Schedule C (2025): statutory employees enter box 1 on line 1 and "do not report this amount on
+ *   Schedule SE (Form 1040), line 2"; Instructions for Form 8995 (2025): box 1 wages "aren't QBI" except where the
+ *   "Statutory Employee" box is checked.
+ * - Schedule 8812 instructions (2025), Additional Medicare Tax and RRTA Tax Worksheet lines 8 and 9 (tier 1 and Medicare
+ *   tax from box 14); Form 8959 (2024, 2025, 2026 draft) line 14 (RRTA compensation and tips from box 14) and line 23
+ *   (Additional Medicare Tax withheld on RRTA compensation from box 14).
+ */
+export function summarizeW2s(w2s: W2Data[], ownerOf: (w: W2Data) => PersonRole): W2Summary {
+  const s: W2Summary = {
+    line1a: 0,
+    statutoryWages: byPerson(),
+    electiveDeferrals: byPerson(),
+    uncollectedTax: 0,
+    goldenParachuteExcise: 0,
+    section409AIncome: 0,
+    section409ATax: 0,
+    employerHsa: byPerson(),
+    adoptionBenefits: 0,
+    medicaidWaiverPayments: 0,
+    reportedTips: byPerson(),
+    qualifiedOvertime: byPerson(),
+    combatPay: byPerson(),
+    dependentCareBenefits: byPerson(),
+    retirementPlan: { taxpayer: false, spouse: false },
+    socialSecurityTips: byPerson(),
+    rrtaCompensation: 0,
+    rrtaTier1Tax: 0,
+    rrtaMedicareTax: 0,
+    rrtaAdditionalMedicareWithheld: 0,
+    box12ByCode: {},
+  };
+  w2s.forEach(w => {
+    const who = ownerOf(w);
+    const box1 = Number(w.box1) || 0;
+    if (w.box13Statutory) s.statutoryWages[who] += box1;
+    else s.line1a += box1;
+    if (w.box13Retirement) s.retirementPlan[who] = true;
+    s.dependentCareBenefits[who] += pos(w.box10);
+    s.socialSecurityTips[who] += pos(w.box7);
+    w2Box12Entries(w).forEach(({ code, amount }) => {
+      s.box12ByCode[code] = r2((s.box12ByCode[code] || 0) + amount);
+      if (ELECTIVE_DEFERRAL_CODES.includes(code)) s.electiveDeferrals[who] += amount;
+      else if (code === 'A' || code === 'B' || code === 'M' || code === 'N') s.uncollectedTax += amount;
+      else if (code === 'K') s.goldenParachuteExcise += amount;
+      else if (code === 'Z') s.section409AIncome += amount;
+      else if (code === 'W') s.employerHsa[who] += amount;
+      else if (code === 'T') s.adoptionBenefits += amount;
+      else if (code === 'Q') s.combatPay[who] += amount;
+      else if (code === 'II') s.medicaidWaiverPayments += amount;
+      else if (code === 'TP') s.reportedTips[who] += amount;
+      else if (code === 'TT') s.qualifiedOvertime[who] += amount;
+    });
+    (w.box14Items || []).forEach(item => {
+      const amt = pos(item.amount);
+      if (item.kind === 'rrta_compensation') s.rrtaCompensation += amt;
+      else if (item.kind === 'rrta_tier1') s.rrtaTier1Tax += amt;
+      else if (item.kind === 'rrta_medicare') s.rrtaMedicareTax += amt;
+      else if (item.kind === 'rrta_additional_medicare') s.rrtaAdditionalMedicareWithheld += amt;
+    });
+  });
+  s.line1a = r2(s.line1a);
+  s.uncollectedTax = r2(s.uncollectedTax);
+  s.goldenParachuteExcise = r2(s.goldenParachuteExcise);
+  s.section409AIncome = r2(s.section409AIncome);
+  s.section409ATax = r2(s.section409AIncome * 0.20);
+  return s;
+}
+
+export interface Form2441PartIIIInput {
+  year: TaxYear;
+  /** Box 10 of every W-2 (line 12). */
+  benefits: number;
+  /** Line 16: qualified expenses incurred in the year (the Form 2441 expense input). */
+  expensesIncurred: number;
+  /** Line 18 and line 19 (already chosen for the filing status). */
+  earnedIncomeYou: number;
+  earnedIncomeLine19: number;
+  /** Married filing separately and required to enter the spouse's earned income on line 19. */
+  mfsSpouseLine19: boolean;
+  qualifyingPersons: number;
+}
+
+/**
+ * Form 2441 Part III, lines 12 to 31, as printed on the 2024 and 2025 forms and the 2026 draft (read 2026-11-29).
+ * Line 21 is $5,000 ($2,500 married filing separately when the spouse's earned income goes on line 19) for 2024 and
+ * 2025, and $7,500 ($3,750) from 2026 ("The maximum amount is increased to $7,500 (previously $5,000)", 2026 draft
+ * instructions). Lines 13 and 14 (grace-period carryover and forfeitures) and line 22 (benefits from your own sole
+ * proprietorship or partnership) have no inputs and are zero.
+ */
+export function computeForm2441PartIII(inp: Form2441PartIIIInput): Form2441PartIII {
+  const L: Record<string, number> = {};
+  L['12'] = r2(inp.benefits);
+  L['13'] = 0;
+  L['14'] = 0;
+  L['15'] = r2(L['12'] + L['13'] - L['14']);
+  L['16'] = r2(pos(inp.expensesIncurred));
+  L['17'] = Math.min(L['15'], L['16']);
+  L['18'] = r2(Math.max(0, inp.earnedIncomeYou));
+  L['19'] = r2(Math.max(0, inp.earnedIncomeLine19));
+  L['20'] = Math.max(0, Math.min(L['17'], L['18'], L['19']));
+  const cap = inp.year >= 2026 ? 7500 : 5000;
+  L['21'] = inp.mfsSpouseLine19 ? cap / 2 : cap;
+  L['22'] = 0;
+  L['23'] = r2(L['15'] - L['22']);
+  L['24'] = Math.min(L['20'], L['21'], L['22']);
+  L['25'] = Math.max(0, Math.min(L['20'], L['21']) - L['24']);
+  L['26'] = r2(Math.max(0, L['23'] - L['25']));
+  L['27'] = inp.qualifyingPersons >= 2 ? 6000 : (inp.qualifyingPersons === 1 ? 3000 : 0);
+  L['28'] = r2(L['24'] + L['25']);
+  L['29'] = Math.max(0, L['27'] - L['28']);
+  // Line 30: "Complete line 2 on page 1 of this form. Don't include in column (d) any benefits shown on line 28 above."
+  L['30'] = r2(Math.max(0, L['16'] - L['28']));
+  L['31'] = L['29'] > 0 ? Math.min(L['29'], L['30']) : 0;
+  return { lines: L, taxableBenefits: L['26'], line31: L['31'] };
+}

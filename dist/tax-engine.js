@@ -5,6 +5,7 @@
 import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extractSourceIds } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
+import { summarizeW2s, computeForm2441PartIII } from './income-docs.js';
 const SCHEDULE_1A_2025_2028 = {
     tipsMax: 25000,
     overtimeMax: { single: 12500, joint: 25000 },
@@ -1553,8 +1554,16 @@ export function calculateTaxes(state) {
     let retirement1099RTotal = 0;
     let earlyDist1099RTotal = 0;
     let extra1099WithheldTotal = 0;
+    // Where each source goes on the return (Schedule 1 lines 3, 6, 7 and 8z).
+    let scheduleFProfit = 0;
+    let unemployment1099G = 0;
+    let otherSourcesIncome = 0;
     // Whose document each item is. Only a joint return has two people; on any other return everything is the taxpayer's.
     const ownerOf = (x) => (isJointReturn && x.owner === 'spouse' ? 'spouse' : 'taxpayer');
+    // W-2 boxes 7, 10, 12, 13 and 14 (src/income-docs.ts). Statutory employee wages (box 13) leave line 1a for Schedule C
+    // line 1; they are not self-employment income.
+    const w2Summary = summarizeW2s(w2List, ownerOf);
+    const statutoryWagesTotal = Math.round((w2Summary.statutoryWages.taxpayer + w2Summary.statutoryWages.spouse) * 100) / 100;
     const seProfitBy = { taxpayer: 0, spouse: 0 };
     let remainingSchedCExpenses = scheduleCExpenses;
     extraSources.forEach(s => {
@@ -1565,6 +1574,8 @@ export function calculateTaxes(state) {
             remainingSchedCExpenses -= expUsed;
             amt = Math.max(0, amt - expUsed);
             netScheduleCProfit += amt;
+            if (s.type === 'Schedule F')
+                scheduleFProfit += amt;
             seProfitBy[ownerOf(s)] += amt;
             nonSsaExtraSourcesTotal += amt;
         }
@@ -1600,6 +1611,10 @@ export function calculateTaxes(state) {
             ssaGrossTotal += Math.max(0, amt);
         }
         else {
+            if (s.type === '1099-G')
+                unemployment1099G += amt;
+            else
+                otherSourcesIncome += amt;
             nonSsaExtraSourcesTotal += amt;
         }
     });
@@ -1607,26 +1622,62 @@ export function calculateTaxes(state) {
     // and the social security wage base applies to each person's own wages).
     const personWages = (who, pick) => w2List.filter(w => ownerOf(w) === who).reduce((sum, w) => sum + (Number(pick(w)) || 0), 0);
     const ssWagesBy = { taxpayer: personWages('taxpayer', w => w.box3), spouse: personWages('spouse', w => w.box3) };
+    // Schedule SE line 8a: "Total social security wages and tips (total of boxes 3 and 7 on Form(s) W-2)".
+    const seLine8aBy = {
+        taxpayer: ssWagesBy.taxpayer + w2Summary.socialSecurityTips.taxpayer,
+        spouse: ssWagesBy.spouse + w2Summary.socialSecurityTips.spouse,
+    };
     // Schedule SE Self-Employment Tax (15.3% on 92.35% of Net Schedule C Profit when >= $400), per person
     let selfEmploymentTax = 0;
     let halfSelfEmploymentTaxDeduction = 0;
     let seTaxableEarnings = 0;
     let seSSPortion = 0;
     let seMedPortion = 0;
+    const seTaxBy = { taxpayer: 0, spouse: 0 };
     ['taxpayer', 'spouse'].forEach(who => {
         const profit = seProfitBy[who];
         if (profit >= 400) {
             const earnings = profit * 0.9235;
-            const remainingSSCap = Math.max(0, rules.ssWageLimit - ssWagesBy[who]);
+            const remainingSSCap = Math.max(0, rules.ssWageLimit - seLine8aBy[who]);
             seTaxableEarnings += earnings;
-            seSSPortion += Math.round(Math.min(earnings, remainingSSCap) * 0.124 * 100) / 100;
-            seMedPortion += Math.round(earnings * 0.029 * 100) / 100;
+            const ssPart = Math.round(Math.min(earnings, remainingSSCap) * 0.124 * 100) / 100;
+            const medPart = Math.round(earnings * 0.029 * 100) / 100;
+            seSSPortion += ssPart;
+            seMedPortion += medPart;
+            seTaxBy[who] = ssPart + medPart;
         }
     });
     if (seTaxableEarnings > 0) {
         selfEmploymentTax = Math.round((seSSPortion + seMedPortion) * 100) / 100;
         halfSelfEmploymentTaxDeduction = Math.round(selfEmploymentTax * 0.50 * 100) / 100;
     }
+    // Form 2441 Part III: dependent care benefits in W-2 box 10. Line 26 (taxable benefits) is Form 1040 line 1e, and
+    // line 31 replaces the expense limit on Form 2441 line 3. Earned income (lines 18 and 19) is each person's wages
+    // plus net self-employment earnings less half their SE tax, figured without line 1e itself. On a joint return a
+    // spouse who can't care for themselves is treated as earning $250 a month ($500 with two or more qualifying
+    // persons) for all 12 months. A separate filer who did not live apart from the spouse for the last 6 months must use
+    // the spouse's earned income on line 19, which is not an input: the taxpayer's own is used.
+    const dcBenefitsTotal = w2Summary.dependentCareBenefits.taxpayer + w2Summary.dependentCareBenefits.spouse;
+    const careQualifying = dependentsCalc.careQualifyingPersons;
+    const earnedFor2441 = (who) => personWages(who, w => w.box1) + seProfitBy[who] - seTaxBy[who] / 2;
+    const deemedMonthly = careQualifying >= 2 ? 500 : 250;
+    const spouseEarned2441 = (state.spouse?.incapableOfSelfCare ? Math.max(earnedFor2441('spouse'), deemedMonthly * 12) : earnedFor2441('spouse'));
+    const mfsNotApart = effectiveStatus === 'married_separate' && !state.household?.livedApartFromSpouseLast6Months;
+    const form2441PartIII = dcBenefitsTotal > 0
+        ? computeForm2441PartIII({
+            year,
+            benefits: dcBenefitsTotal,
+            expensesIncurred: Math.max(0, Number(state.dependents?.childCareExpenses) || 0),
+            earnedIncomeYou: earnedFor2441('taxpayer'),
+            earnedIncomeLine19: isJointReturn ? spouseEarned2441 : earnedFor2441('taxpayer'),
+            mfsSpouseLine19: mfsNotApart,
+            qualifyingPersons: careQualifying,
+        })
+        : undefined;
+    const taxableDependentCareBenefits = form2441PartIII ? form2441PartIII.taxableBenefits : 0;
+    // Wages for the income totals: every W-2 box 1 (statutory employee wages included; they are on Schedule C line 1
+    // instead of line 1a) plus Form 1040 line 1e.
+    const wageIncome = Math.round((totalW2Wages + taxableDependentCareBenefits) * 100) / 100;
     // Above-the-Line Adjustments (Schedule 1 Part II)
     const studentLoanInterest = Math.min(2500, Math.max(0, Number(state.adjustments?.studentLoan) || 0));
     const iraDeduction = Math.max(0, Number(state.adjustments?.ira) || 0);
@@ -1649,7 +1700,7 @@ export function calculateTaxes(state) {
     const hasScheduleEInput = rentalGross > 0 || rentalExpenses > 0 || rentalDepreciation > 0;
     const rentalNetBeforePal = rentalGross - rentalExpenses - rentalDepreciation;
     // Compute MAGI before passive rental loss for Form 8582 $25,000 active participation allowance phaseout ($100k–$150k)
-    const magiBeforeRental = Math.max(0, totalW2Wages + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - totalAdjustments);
+    const magiBeforeRental = Math.max(0, wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - totalAdjustments);
     let allowableRentalNet = rentalNetBeforePal;
     let disallowedPassiveLoss = 0;
     if (rentalNetBeforePal < 0) {
@@ -1663,7 +1714,7 @@ export function calculateTaxes(state) {
     // IRS Social Security Benefits Worksheet (Form 1040 Lines 6a & 6b: 0% / 50% / 85% taxable based on Provisional Income)
     let taxableSocialSecurity = 0;
     if (ssaGrossTotal > 0) {
-        const provisionalIncome = Math.max(0, totalW2Wages +
+        const provisionalIncome = Math.max(0, wageIncome +
             interestIncome +
             nonSsaExtraSourcesTotal +
             allowableCapitalNet +
@@ -1703,8 +1754,49 @@ export function calculateTaxes(state) {
             : 'Schedule E Net Rental Income = $0'
     };
     const otherIncomeTotal = interestIncome + extraSourcesTotal + allowableCapitalNet + allowableRentalNet + alimonyReceived + unreportedTips - foreignEarnedExclusion;
+    // Form 1040 income lines and Schedule 1 Part I, as the forms add them. Line 9 is the total income below.
+    const r2 = (n) => Math.round(n * 100) / 100;
+    const schedule1Lines = {
+        '1': 0,
+        '2a': alimonyReceived,
+        '3': r2(netScheduleCProfit - scheduleFProfit + statutoryWagesTotal),
+        '4': 0,
+        '5': r2(allowableRentalNet + k1IncomeTotal),
+        '6': r2(scheduleFProfit),
+        '7': r2(unemployment1099G),
+        '8b': r2(gamblingWinningsTotal),
+        '8d': r2(-foreignEarnedExclusion),
+        '8z': r2(otherSourcesIncome),
+    };
+    schedule1Lines['9'] = r2(schedule1Lines['8b'] + schedule1Lines['8d'] + schedule1Lines['8z']);
+    schedule1Lines['10'] = r2(schedule1Lines['1'] + schedule1Lines['2a'] + schedule1Lines['3'] + schedule1Lines['4'] + schedule1Lines['5'] + schedule1Lines['6'] + schedule1Lines['7'] + schedule1Lines['9']);
+    const incomeLines = {
+        '1a': w2Summary.line1a,
+        '1b': 0,
+        '1c': unreportedTips,
+        '1d': 0,
+        '1e': taxableDependentCareBenefits,
+        '1f': 0,
+        '1g': 0,
+        '1h': 0,
+        '1i': 0,
+        '2a': r2(taxExemptInterestTotal),
+        '2b': r2(interestIncome + net1099InterestTotal),
+        '3a': r2(qualifiedDividendsTotal),
+        '3b': r2(total1099Dividends),
+        '4a': 0,
+        '4b': 0,
+        '5a': r2(retirement1099RTotal),
+        '5b': r2(retirement1099RTotal),
+        '6a': r2(ssaGrossTotal),
+        '6b': r2(taxableSocialSecurity),
+        '7': r2(allowableCapitalNet),
+        '8': schedule1Lines['10'],
+    };
+    incomeLines['1z'] = r2(incomeLines['1a'] + incomeLines['1b'] + incomeLines['1c'] + incomeLines['1d'] + incomeLines['1e'] + incomeLines['1f'] + incomeLines['1g'] + incomeLines['1h']);
+    incomeLines['9'] = r2(incomeLines['1z'] + incomeLines['2b'] + incomeLines['3b'] + incomeLines['4b'] + incomeLines['5b'] + incomeLines['6b'] + incomeLines['7'] + incomeLines['8']);
     // 2. Total Gross Income
-    const grossIncome = Math.round(Math.max(0, totalW2Wages + otherIncomeTotal) * 100) / 100;
+    const grossIncome = Math.round(Math.max(0, wageIncome + otherIncomeTotal) * 100) / 100;
     const grossIncomeSourceFields = [
         'calc-total-w2-wages',
         ...(interestIncome > 0 ? ['input-other-interest'] : []),
@@ -1806,7 +1898,7 @@ export function calculateTaxes(state) {
     // Schedule 1, lines 3, 6, 8r, 8t, and 8u minus the amount, if any, on Schedule 1, line 15": here W-2 box 1, Form 4137
     // tips, Schedule C and F profit, less half the self-employment tax. (Lines 8r, 8t and 8u have no inputs.)
     const claimableFiler = !!tpInfo.canBeClaimedAsDependent || (isJointReturn && !!spInfo.canBeClaimedAsDependent);
-    const dependentEarnedIncome = Math.round((totalW2Wages + unreportedTips + netScheduleCProfit - halfSelfEmploymentTaxDeduction) * 100) / 100;
+    const dependentEarnedIncome = Math.round((wageIncome + unreportedTips + netScheduleCProfit - halfSelfEmploymentTaxDeduction) * 100) / 100;
     // Line 12b: married filing separately and the spouse itemizes. "Your standard deduction is zero, even if you were
     // born before January 2, 1961, or were blind" (2025 instructions, Exception 2).
     const spouseItemizesSeparately = effectiveStatus === 'married_separate' && !!state.household?.spouseItemizes;
@@ -1965,7 +2057,8 @@ export function calculateTaxes(state) {
         : 0;
     // Form 8995 line 11: taxable income before the QBI deduction = AGI − Line 12 − Line 13b
     const taxableIncomeBeforeQbi = Math.max(0, agi - chosenDeduction - additionalDeductionsTotal);
-    const activeQbi = Math.max(0, netScheduleCProfit - halfSelfEmploymentTaxDeduction - seRetirement - seHealthInsurance);
+    // Statutory employee wages (W-2 box 13) are QBI; other W-2 wages are not (Instructions for Form 8995).
+    const activeQbi = Math.max(0, netScheduleCProfit - halfSelfEmploymentTaxDeduction - seRetirement - seHealthInsurance) + statutoryWagesTotal;
     const qbiBaseIncome = activeQbi + Math.max(0, k1IncomeTotal);
     const qbiCapBase = Math.max(0, taxableIncomeBeforeQbi - (qualifiedDividendsTotal + netLtcgEligible));
     let qbiDeduction = qbiBaseIncome > 0
@@ -2182,37 +2275,44 @@ export function calculateTaxes(state) {
     const maxAnnualSSTax = Math.round(rules.ssWageLimit * rules.ssRate * 100) / 100;
     // Schedule 3 line 11: per person ("Figure this amount separately for you and your spouse"), only with more than one
     // employer, and an amount one employer withheld above the maximum is not claimable on the return (2025 Form 1040
-    // instructions). Each W-2 is treated as a separate employer.
+    // instructions). W-2s with the same employer EIN (box b) are one employer; a W-2 without an EIN counts as its own.
     const excessSSTaxCredit = Math.round(['taxpayer', 'spouse'].reduce((sum, who) => {
-        const mine = w2List.filter(w => ownerOf(w) === who);
-        if (mine.length < 2)
+        const byEmployer = new Map();
+        w2List.filter(w => ownerOf(w) === who).forEach((w, i) => {
+            const ein = String(w.ein || '').replace(/[^0-9]/g, '');
+            const key = ein.length > 0 && !/^0+$/.test(ein) ? `ein-${ein}` : `w2-${i}`;
+            byEmployer.set(key, (byEmployer.get(key) || 0) + (Number(w.box4) || 0));
+        });
+        if (byEmployer.size < 2)
             return sum;
-        const creditable = mine.reduce((t, w) => t + Math.min(Number(w.box4) || 0, maxAnnualSSTax), 0);
+        const creditable = Array.from(byEmployer.values()).reduce((t, v) => t + Math.min(v, maxAnnualSSTax), 0);
         return sum + Math.max(0, creditable - maxAnnualSSTax);
     }, 0) * 100) / 100;
     // Form 8959: 0.9% Additional Medicare Tax on combined Medicare wages (Box 5) + SE earnings above threshold ($200k Single / $250k MFJ)
     const addMedThreshold = rules.additionalMedicareThreshold[jointOnlyStatus] || 200000;
     const combinedMedAndSeWages = totalMedWages + seTaxableEarnings;
     const excessMedWages = Math.max(0, combinedMedAndSeWages - addMedThreshold);
-    const additionalMedicareTax = Math.round(excessMedWages * rules.additionalMedicareRate * 100) / 100;
+    // Form 8959 Part III (lines 14-17): RRTA compensation from W-2 box 14 over the same threshold, figured on its own.
+    const form8959Line17 = Math.round(Math.max(0, w2Summary.rrtaCompensation - addMedThreshold) * rules.additionalMedicareRate * 100) / 100;
+    const additionalMedicareTax = Math.round((excessMedWages * rules.additionalMedicareRate + form8959Line17) * 100) / 100;
     // Form 8959 parts that Schedule 8812 line 21 uses (Additional Medicare Tax and RRTA Tax Worksheet): line 7 (tax on
     // Medicare wages), line 13 (tax on self-employment income) and line 22 (Additional Medicare Tax withheld: box 6 less
     // 1.45% of box 5). Lines 7 and 13 add up to the combined figure above.
     const form8959Line7 = Math.round(Math.max(0, totalMedWages - addMedThreshold) * rules.additionalMedicareRate * 100) / 100;
-    const form8959Line13 = Math.round((additionalMedicareTax - form8959Line7) * 100) / 100;
+    const form8959Line13 = Math.round((additionalMedicareTax - form8959Line17 - form8959Line7) * 100) / 100;
     const form8959Line22 = Math.round(Math.max(0, totalMedTax - totalMedWages * 0.0145) * 100) / 100;
+    // Form 1040 line 25c: Form 8959 line 24 (line 22, Additional Medicare Tax withheld on Medicare wages: box 6 less 1.45%
+    // of box 5; plus line 23, Additional Medicare Tax withheld on RRTA compensation from W-2 box 14).
+    const form8959Line24 = Math.round((form8959Line22 + w2Summary.rrtaAdditionalMedicareWithheld) * 100) / 100;
     // Nontaxable combat pay: W-2 box 12 code Q, per person (Schedule 8812 line 18b; each spouse's EIC election).
-    const combatPayOf = (w) => [
-        [w.box12aCode ?? w.box12Code, w.box12aAmount ?? w.box12Amount],
-        [w.box12bCode, w.box12bAmount], [w.box12cCode, w.box12cAmount], [w.box12dCode, w.box12dAmount],
-    ].reduce((t, [c, a]) => t + ((c || '').trim().toUpperCase() === 'Q' ? Math.max(0, Number(a) || 0) : 0), 0);
-    const combatPayBy = { taxpayer: 0, spouse: 0 };
-    w2List.forEach(w => { combatPayBy[ownerOf(w)] += combatPayOf(w); });
+    const combatPayBy = w2Summary.combatPay;
     const nontaxableCombatPay = combatPayBy.taxpayer + combatPayBy.spouse;
     // Earned income. Form 1040 line 1z here is W-2 box 1 plus Form 4137 tips (line 1c). Self-employment: EIC Worksheet B
     // lines 1e and 2c and the Schedule 8812 Earned Income Worksheet lines 2b, 2e and 5 both take the net profit less the
     // deductible part of self-employment tax (Schedule 1 line 15).
-    const line1zWages = Math.round((totalW2Wages + unreportedTips) * 100) / 100;
+    // Statutory employee wages are Schedule C line 1, which EIC Worksheet B Part 3 and the Schedule 8812 earned income
+    // count as earned income; they stay in this figure.
+    const line1zWages = Math.round((wageIncome + unreportedTips) * 100) / 100;
     const netSelfEmployment = Math.round((netScheduleCProfit - halfSelfEmploymentTaxDeduction) * 100) / 100;
     const files2555 = foreignEarnedExclusion > 0;
     const hh = state.household || {};
@@ -2232,7 +2332,7 @@ export function calculateTaxes(state) {
         agi,
         wages: line1zWages,
         selfEmployment: netSelfEmployment,
-        selfEmployed: netScheduleCProfit !== 0,
+        selfEmployed: netScheduleCProfit !== 0 || statutoryWagesTotal > 0,
         combatPay: isJointReturn ? [combatPayBy.taxpayer, combatPayBy.spouse] : [combatPayBy.taxpayer],
         investmentIncome: Math.round(investmentIncomeForEitc * 100) / 100,
         hasQualifyingChild: hasEicQualifyingChild,
@@ -2248,12 +2348,13 @@ export function calculateTaxes(state) {
         disallowance: hh.eicDisallowance || 'none',
     });
     const eitc = eicCalc.credit;
+    incomeLines['1i'] = eicCalc.combatPayElected;
     // Form 2441: Child & Dependent Care Credit (20% to 35% of up to $3,000 for 1 person / $6,000 for 2+)
     const rawCareExpenses = Math.max(0, Number(state.dependents?.childCareExpenses) || 0);
     // Form 2441 qualifying persons: under 13, or unable to care for themselves (legacy counts: at least 1, as before).
     const carePersons = dependentsCalc.careQualifyingPersons;
     const careCap = carePersons >= 2 ? 6000 : (carePersons === 1 ? 3000 : 0);
-    const eligibleCareExpenses = Math.min(careCap, rawCareExpenses);
+    const eligibleCareExpenses = form2441PartIII ? form2441PartIII.line31 : Math.min(careCap, rawCareExpenses);
     // TCJA schedule: 35% reduced 1 pt per $2,000 of AGI over $15,000 (not below 20%).
     // OBBBA (2026+): 50% reduced 1 pt per $2,000 over $15,000 (not below 35%), then 1 pt per $2,000 ($4,000 MFJ)
     // over $75,000 ($150,000 MFJ) (not below 20%).
@@ -2287,9 +2388,14 @@ export function calculateTaxes(state) {
     const aotcNonRefundable = Math.round(rawAotc * 0.60 * 100) / 100;
     const llcNonRefundable = Math.round(Math.min(10000, llcTuition) * 0.20 * eduPhaseFactor * 100) / 100;
     const educationCreditNonRefundableRaw = aotcNonRefundable + llcNonRefundable;
-    // Form 8880: Saver's Credit (10% / 20% / 50% of up to $2,000 / $4,000 MFJ IRA contribution for low/mod AGI)
-    const saversMaxContribution = isJointReturn ? 4000 : 2000;
-    const saversEligibleContrib = Math.min(saversMaxContribution, iraDeduction);
+    // Form 8880: Saver's Credit (10% / 20% / 50% of the contributions on line 7). Each person's column is line 1 (IRA
+    // contributions) plus line 2 (W-2 box 12 elective deferrals), up to $2,000 (line 6). The IRA input is one amount for
+    // the return: on a joint return the first $2,000 goes in the taxpayer's column and the rest in the spouse's. Line 4
+    // (distributions received in the testing period) has no input yet.
+    const saversColumn = (who, ira) => Math.min(2000, ira + w2Summary.electiveDeferrals[who]);
+    const iraYou = isJointReturn ? Math.min(2000, iraDeduction) : iraDeduction;
+    const iraSpouse = isJointReturn ? Math.max(0, iraDeduction - 2000) : 0;
+    const saversEligibleContrib = saversColumn('taxpayer', iraYou) + (isJointReturn ? saversColumn('spouse', iraSpouse) : 0);
     let saversRate = 0;
     if (saversEligibleContrib > 0) {
         const [t50, t20, t10] = rules.saversCreditThresholds[jointOnlyStatus] || rules.saversCreditThresholds.single;
@@ -2330,8 +2436,12 @@ export function calculateTaxes(state) {
         files2555,
         earnedIncome: Math.round((line1zWages + nontaxableCombatPay + netSelfEmployment) * 100) / 100,
         nontaxableCombatPay,
-        line21: totalSSTax + totalMedTax + form8959Line7 - form8959Line22 + form8959Line13 / 2,
-        line22: halfSelfEmploymentTaxDeduction + unreportedTipsFicaTax,
+        // Additional Medicare Tax and RRTA Tax Worksheet: lines 1-6 (boxes 4 and 6, Form 8959 lines 7 and 22), line 7
+        // (half of Form 8959 line 13) and lines 8-10 (tier 1 and Medicare RRTA tax from W-2 box 14, Form 8959 line 17).
+        // Lines 12-15 (employee representatives, Form CT-2) have no inputs.
+        line21: totalSSTax + totalMedTax + form8959Line7 - form8959Line22 + form8959Line13 / 2 + w2Summary.rrtaTier1Tax + w2Summary.rrtaMedicareTax + form8959Line17,
+        // Schedule 1 line 15 + Schedule 2 lines 5, 6 and 13 (line 6, Form 8919, has no input).
+        line22: halfSelfEmploymentTaxDeduction + unreportedTipsFicaTax + w2Summary.uncollectedTax,
         line24: eitc + excessSSTaxCredit,
         disallowance: hh.ctcDisallowance || 'none',
     });
@@ -2382,7 +2492,10 @@ export function calculateTaxes(state) {
     // Form 5329: 10% Early Retirement Distribution Penalty + Schedule H Household + Form 4137 Unreported Tips FICA
     const earlyDistributionPenaltyTax = Math.round(earlyDist1099RTotal * 0.10 * 100) / 100;
     const householdEmploymentTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
-    const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + householdEmploymentTax) * 100) / 100;
+    // Schedule 2 line 13 (W-2 box 12 codes A, B, M, N), line 17h (20% of code Z; the section 409A interest is not
+    // figured) and line 17k (code K, the excise tax itself).
+    const w2ScheduleTwoTaxes = Math.round((w2Summary.uncollectedTax + w2Summary.section409ATax + w2Summary.goldenParachuteExcise) * 100) / 100;
+    const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + householdEmploymentTax + w2ScheduleTwoTaxes) * 100) / 100;
     // Form 1040 line 23: Schedule 2 line 21, the Part II taxes (the AMT is in Part I, on line 17).
     const scheduleTwoPartTwoTotal = Math.round((totalOtherTaxes - amt) * 100) / 100;
     const otherTaxParts = [];
@@ -2397,6 +2510,9 @@ export function calculateTaxes(state) {
     }
     if (earlyDistributionPenaltyTax > 0) {
         otherTaxParts.push(`Form 5329 10% Penalty (${formatCurrencyExact(earlyDistributionPenaltyTax)})`);
+    }
+    if (w2ScheduleTwoTaxes > 0) {
+        otherTaxParts.push(`W-2 Box 12 Taxes (${formatCurrencyExact(w2ScheduleTwoTaxes)})`);
     }
     const otherTaxesCalc = {
         result: totalOtherTaxes,
@@ -2422,6 +2538,8 @@ export function calculateTaxes(state) {
         tentativeMinimumTax,
         earlyDist1099RTotal,
         scheduleTwoPartTwoTotal,
+        w2ScheduleTwoTaxes,
+        form8959Line24,
         sourceFields: ['calc-agi', ...w2List.map((w, idx) => `w2-${w.id || idx}-box5`)],
         generalFormula: 'Schedule 2 Other Taxes = Schedule SE (15.3%) + Form 8959 Additional Medicare (0.9% over $200k) + Form 8960 NIIT (3.8%) + Form 6251 AMT',
         pluggedFormula: totalOtherTaxes > 0
@@ -2458,7 +2576,7 @@ export function calculateTaxes(state) {
     const box2Values = w2List.map(w => Number(w.box2) || 0);
     const w2Box2Total = box2Values.reduce((sum, val) => sum + val, 0);
     const estimatedTaxPayments = Math.max(0, Number(state.dependents?.estimatedTaxPayments) || 0);
-    const totalWithheld = Math.round((w2Box2Total + extra1099WithheldTotal + estimatedTaxPayments + totalRefundableCredits + excessSSTaxCredit) * 100) / 100;
+    const totalWithheld = Math.round((w2Box2Total + extra1099WithheldTotal + form8959Line24 + estimatedTaxPayments + totalRefundableCredits + excessSSTaxCredit) * 100) / 100;
     const w2WithheldFieldIds = [
         ...w2List.map((w, idx) => `w2-${w.id || idx}-box2`),
         ...(excessSSTaxCredit > 0 ? ['calc-fica-breakdown'] : []),
@@ -2467,6 +2585,8 @@ export function calculateTaxes(state) {
     const paymentExtras = [];
     if (extra1099WithheldTotal > 0)
         paymentExtras.push(`${formatCurrencyExact(extra1099WithheldTotal)} (1099 WH)`);
+    if (form8959Line24 > 0)
+        paymentExtras.push(`${formatCurrencyExact(form8959Line24)} (Form 8959 Add'l Medicare WH)`);
     if (estimatedTaxPayments > 0)
         paymentExtras.push(`${formatCurrencyExact(estimatedTaxPayments)} (1040-ES)`);
     if (totalRefundableCredits > 0)
@@ -2571,7 +2691,11 @@ export function calculateTaxes(state) {
                 earnedIncome: wages + Math.max(0, seProfitBy[who])
             };
             return acc;
-        }, {})
+        }, {}),
+        incomeLines,
+        schedule1Lines,
+        w2Summary,
+        form2441PartIII
     };
 }
 /**

@@ -328,10 +328,10 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-se-form-1040",
       "status": "partial",
-      "engineAnchor": "const remainingSSCap = Math.max(0, rules.ssWageLimit - ssWagesBy[who]);",
+      "engineAnchor": "const remainingSSCap = Math.max(0, rules.ssWageLimit - seLine8aBy[who]);",
       "testAnchor": "FED.2026.mfj_self_employment_tax_per_spouse",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Rates and wage bases ($168,600/$176,100/$184,500) are right, and on a joint return each spouse's Schedule SE now uses that spouse's own SE income and W-2 wages. Line 8 is only W-2 box 3: SS tips (box 7), Form 4137 tips and Form 8919 wages are not added.",
+      "gap": "Rates and wage bases ($168,600/$176,100/$184,500) are right, each spouse's Schedule SE uses that spouse's own SE income and W-2 wages, and line 8a is W-2 boxes 3 and 7. Open: line 8b (Form 4137 unreported tips, which have no owner on a joint return) and line 8c (Form 8919 wages, no input) are not added (WP-F8).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/instructions/i1040sse",
@@ -426,7 +426,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
       "status": "partial",
       "engineAnchor": "L['26'] = Math.max(L['20'], L['25']);",
-      "gap": "Parts II-A and II-B are implemented: lines 16a-20, the $5,100 test, line 21 from the Additional Medicare Tax and RRTA Tax Worksheet (W-2 boxes 4 and 6, Form 8959 lines 7, 13 and 22), line 22 (Schedule 1 line 15 + Schedule 2 line 5), line 24 (EIC + Schedule 3 line 11); line 18a is wages + Form 4137 tips + all nontaxable combat pay (W-2 box 12 Q) + net self-employment profit less Schedule 1 line 15; Form 2555 filers get no ACTC. Open: Schedule 2 lines 6 (Form 8919) and 13 (W-2 box 12 A, B, M, N) are not figured (WP-F4/F7); tier 1 RRTA tax has no input (WP-F4); bona fide residents of Puerto Rico (Part II-B with fewer than three children) are not modeled (WP-F9); Medicaid waiver payments, clergy and church employee income and the self-employment optional methods have no inputs (see FED.schEIC.earned_income).",
+      "gap": "Parts II-A and II-B are implemented: lines 16a-20, the $5,100 test, line 21 from the Additional Medicare Tax and RRTA Tax Worksheet (W-2 boxes 4 and 6, Form 8959 lines 7, 13, 17 and 22, tier 1 and Medicare RRTA tax from W-2 box 14), line 22 (Schedule 1 line 15 + Schedule 2 lines 5 and 13), line 24 (EIC + Schedule 3 line 11); line 18a is wages + Form 4137 tips + all nontaxable combat pay (W-2 box 12 Q) + net self-employment profit less Schedule 1 line 15; Form 2555 filers get no ACTC. Open: Schedule 2 line 6 (Form 8919) has no input (WP-F8); employee representatives' RRTA (worksheet lines 12-15, Form CT-2) has no input (WP-F9); bona fide residents of Puerto Rico (Part II-B with fewer than three children) are not modeled (WP-F9); Medicaid waiver payments, clergy and church employee income and the self-employment optional methods have no inputs (see FED.schEIC.earned_income).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
@@ -677,9 +677,11 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8880",
       "status": "partial",
-      "engineAnchor": "const saversEligibleContrib = Math.min(saversMaxContribution, iraDeduction);",
-      "gap": "Only the deductible traditional IRA amount counts. Roth IRA contributions, 401(k)/403(b)/457/TSP elective deferrals (W-2 box 12 D, E, F, G, AA, BB, EE), SIMPLE and ABLE contributions are ignored, so most workplace savers get no credit. Distributions in the testing period are not subtracted. The $2,000 limit is per person, but MFJ uses a pooled $4,000. Age 18+, full-time student and dependent tests are not checked.",
-      "verified": null
+      "engineAnchor": "const saversColumn = (who: PersonRole, ira: number) => Math.min(2000, ira + w2Summary.electiveDeferrals[who]);",
+      "gap": "Line 2 now takes W-2 box 12 elective deferrals (D, E, F, G, H, S, AA, BB, EE) per person, and line 6 caps each person's column at $2,000. Open (WP-F6): the IRA input is one amount (deductible traditional IRA) split $2,000 to the taxpayer and the rest to the spouse; Roth IRA and ABLE contributions have no input; testing-period distributions (line 4) are not subtracted; the age 18, full-time student and dependent tests are not checked.",
+      "verified": null,
+      "testAnchor": "FED.2025.w2_box12_deferrals_savers_credit",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8880.rate_tiers",
@@ -717,13 +719,15 @@
       "form": "f8959",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8959",
-      "status": "not_modeled",
-      "gap": "Employers withhold 0.9% on wages over $200,000 (included in W-2 box 6). The engine charges the tax but never credits box 6 in excess of 1.45% of box 5 as a payment, so every employee with wages over $200,000 is billed the 0.9% twice.",
+      "status": "implemented",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i8959",
-        "finding": "2025 Form 8959 instructions: threshold $250,000 MFJ, $125,000 MFS, $200,000 single, HOH and QSS; Part I adds Form 4137 line 6 and Form 8919 line 6 to W-2 box 5; Part II threshold reduced by Medicare wages; Part V Additional Medicare Tax withheld goes to Form 1040 line 25c."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf",
+        "finding": "Form 8959 for 2024, 2025 and the 2026 draft, Part V: line 19 W-2 box 6, line 20 line 1, line 21 = 1.45% of line 20, line 22 = line 19 - line 21 (not below zero), line 23 Additional Medicare Tax withheld on RRTA compensation (W-2 box 14 / 14a), line 24 = lines 22 + 23 to Form 1040 line 25c."
+      },
+      "engineAnchor": "const form8959Line24 = Math.round((form8959Line22 + w2Summary.rrtaAdditionalMedicareWithheld) * 100) / 100;",
+      "testAnchor": "FED.2025.w2_box6_additional_medicare_withheld",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8960.net_investment_income",
@@ -1460,11 +1464,15 @@
       "form": "input_docs",
       "tier": "core",
       "authority": "https://www.irs.gov/instructions/iw2w3",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "const totalW2Wages = box1Values.reduce((sum, val) => sum + val, 0);",
-      "testAnchor": "Excess SS tax credit = 13,020 - 10,453.20 = 2,566.80",
-      "gap": "Box 1 to wages and box 2 to withholding are right. Box 3 caps SE social security per person; box 5 feeds Form 8959. Box 6 Additional Medicare withholding is never credited (see FED.f8959.withholding_credit). Each W-2 now has an owner on a joint return, and the excess SS credit is per person.",
-      "verified": null
+      "testAnchor": "FED.2025.w2_box6_additional_medicare_withheld",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft: line 1a is box 1 (statutory employee W-2s go to Schedule C), line 25a box 2, line 25c includes Form 8959 line 24; Schedule 3 line 11 per person with more than one employer. Form 8959 (2024, 2025, 2026 draft) line 1 box 5 and Part V lines 19-24 (box 6 less 1.45% of box 5). Schedule SE (2025) line 8a is boxes 3 and 7. The engine does each, and groups W-2s by employer EIN for the excess social security credit."
+      },
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.w2_box7_8",
@@ -1484,9 +1492,17 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/instructions/iw2w3",
-      "status": "not_modeled",
-      "gap": "Captured in the UI but unused: benefits over $5,000 ($2,500 MFS; $7,500 from 2026) are not added to wages and do not reduce the Form 2441 expense limit.",
-      "verified": null
+      "status": "partial",
+      "gap": "Form 2441 Part III lines 12-31 are implemented for 2024-2026 ($5,000 / $2,500 through 2025, $7,500 / $3,750 from 2026): taxable benefits go to Form 1040 line 1e and line 31 replaces the expense limit on line 3. Open (WP-F6, which owns Form 2441): lines 13 and 14 (grace-period carryover, forfeited amounts) and line 22 (benefits from your own sole proprietorship or partnership) have no inputs; a separate filer who must use the spouse's earned income on line 19 has no input for it (the taxpayer's own is used); the deemed earned income of a filer who was a student or disabled (a spouse who can't care for themselves is treated as disabled all 12 months).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/f2441.pdf",
+        "finding": "Form 2441 Part III as printed for 2024, 2025 and the 2026 draft (line 21: $5,000 / $2,500, and $7,500 / $3,750 for 2026); 2025 and 2026 draft instructions for lines 13-21 and earned income; Pub. 503 (2024, 2025, 2026 draft) Reduced Dollar Limit Examples 1 and 2, which the cases reproduce."
+      },
+      "engineAnchor": "export function computeForm2441PartIII(inp: Form2441PartIIIInput): Form2441PartIII {",
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2026.pub503_randall_7500_exclusion",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.w2_box11",
@@ -1506,9 +1522,17 @@
       "form": "input_docs",
       "tier": "core",
       "authority": "https://www.irs.gov/instructions/iw2w3",
-      "status": "not_modeled",
-      "gap": "Codes and amounts are captured in the UI but the engine reads none of them: A/B/M/N uncollected tax (Schedule 2 line 13), elective deferrals for Form 8880 and IRA deduction limits, W employer HSA contributions (Form 8889), T adoption benefits (Form 8839), Q combat pay (EIC/ACTC election), P moving reimbursements, K golden parachute excise, Z §409A, II Medicaid waiver payments.",
-      "verified": null
+      "status": "partial",
+      "gap": "Codes with an effect now in the engine: A, B, M, N (Schedule 2 line 13 and Schedule 8812 line 22), K (Schedule 2 line 17k), Z (20% on Schedule 2 line 17h), Q (EIC and Schedule 8812), D, E, F, G, H, S, AA, BB, EE (Form 8880 line 2, per person). Codes C, J, L, P, V, Y, DD, GG, HH and TA need nothing on the employee's return. Open: the section 409A interest on code Z (WP-F7); W employer HSA contributions for Form 8889 line 9 and TP / TT for Schedule 1-A (WP-F5); T adoption benefits for Form 8839 Part III and Form 1040 line 1f (WP-F8); II Medicaid waiver payments for line 1d and Schedule 1 line 8s (WP-F7); FF for Form 8962 (WP-F8); R Archer MSA (WP-F9). Code G can include employer contributions, which do not count on Form 8880; the W-2 does not separate them.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/iw2w3.pdf",
+        "finding": "General Instructions for Forms W-2 and W-3 for 2024, 2025 and 2026: the box 12 code list (TA, TP and TT added for 2026). Form 1040 instructions 2025: Schedule 2 line 13 (codes A, B, M, N), 17h (code Z, 20% plus interest), 17k (code K). Form 8880 (2024, 2025, 2026 draft) line 2 and its 2025 instructions."
+      },
+      "engineAnchor": "export function summarizeW2s(w2s: W2Data[], ownerOf: (w: W2Data) => PersonRole): W2Summary {",
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.w2_box12_uncollected_tax",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.w2_box13",
@@ -1517,9 +1541,17 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/instructions/iw2w3",
-      "status": "not_modeled",
-      "gap": "Checkboxes are captured but unused: statutory employee wages belong on Schedule C (no SE tax), and the retirement-plan box drives the traditional IRA deduction phase-out, which is not applied.",
-      "verified": null
+      "status": "partial",
+      "gap": "Statutory employee: box 1 leaves line 1a for Schedule C line 1 (Schedule 1 line 3), is not subject to SE tax, is QBI, and counts as earned income (EIC Worksheet B, Schedule 8812, Form 2441). Third-party sick pay needs nothing on the return. Open: the retirement plan box is recorded (w2Summary.retirementPlan) but the traditional IRA deduction limit that depends on it is WP-F5; expenses against statutory employee income need the Schedule C input (this package's Schedule C step).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
+        "finding": "Instructions for Schedule C (2024, 2025, 2026 draft): statutory employees enter box 1 on line 1 and do not report the profit on Schedule SE; Form 1040 instructions line 1a; Instructions for Form 8995 (2025): statutory employee wages are QBI."
+      },
+      "engineAnchor": "if (w.box13Statutory) s.statutoryWages[who] += box1;",
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.w2_statutory_employee",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.w2_boxes_14_20",
@@ -1529,9 +1561,16 @@
       "tier": "core",
       "authority": "https://www.irs.gov/instructions/iw2w3",
       "status": "partial",
-      "engineAnchor": "const totalStateTaxWithheld = stateLines.reduce((sum, s) => sum + (Number(s.stateTaxWithheld) || 0), 0);",
-      "gap": "Boxes 17 and 19 feed the SALT deduction. Box 14 (SDI, state taxes, Additional Medicare withheld, union dues, qualified overtime reported by employers for 2025+) is free text and unused.",
-      "verified": null
+      "engineAnchor": "if (item.kind === 'rrta_compensation') s.rrtaCompensation += amt;",
+      "gap": "Box 14 amounts are now entered with what each is: railroad RRTA compensation (Form 8959 Part III), tier 1 and Medicare RRTA tax (Schedule 8812 line 21 worksheet lines 8-9) and Additional Medicare Tax withheld on RRTA compensation (Form 8959 line 23, Form 1040 line 25c) are used. Boxes 17 and 19 feed the SALT deduction. Open: state disability and family leave fund contributions in box 14 for Schedule A line 5a (WP-P1); the 2025 overtime and tips amounts some employers put in box 14 for Schedule 1-A (WP-F5); excess tier 1 / tier 2 RRTA withholding (Schedule 3 line 11, Form 843) (WP-F7); state boxes 15-17 for the state returns (WP-S0) and local boxes 18-20 (WP-L1).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/iw2w3.pdf",
+        "finding": "W-2 instructions 2024, 2025, 2026: box 14 (14a in 2026) is labelled employer information such as state disability taxes and RRTA amounts; 14b (2026) is the Treasury tipped occupation code. Form 8959 (2024, 2025, 2026 draft) lines 14-17 and 23; Schedule 8812 instructions (2025) Additional Medicare Tax and RRTA Tax Worksheet."
+      },
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.w2_box14_rrta_additional_medicare",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.w2g",

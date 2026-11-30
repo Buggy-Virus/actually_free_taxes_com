@@ -4,6 +4,7 @@
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
+import { renderW2Box14Items, bindW2Box14Items } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -948,6 +949,8 @@ class TaxApp {
         const normalizedW2s = rawW2s.map((w, wIdx) => {
             const statesRaw = Array.isArray(w?.states) ? w.states : [];
             return {
+                // Keep every other box (7 to 14) as saved; the engine reads them (WP-F4).
+                ...(w && typeof w === 'object' ? w : {}),
                 id: typeof w?.id === 'number' ? w.id : wIdx,
                 employer: String(w?.employer ?? `Employer ${wIdx + 1}`),
                 ein: String(w?.ein ?? ''),
@@ -972,6 +975,8 @@ class TaxApp {
         });
         const rawSources = Array.isArray(parsed.otherIncome?.sources) ? parsed.otherIncome.sources : [];
         const normalizedSources = rawSources.map((src, idx) => ({
+            // Keep the box-level fields of each document as saved (WP-F4).
+            ...(src && typeof src === 'object' ? src : {}),
             id: typeof src?.id === 'number' ? src.id : idx + 1,
             type: src?.type || '1099-NEC',
             payer: String(src?.payer ?? `Payer ${idx + 1}`),
@@ -991,11 +996,14 @@ class TaxApp {
             residentState: String(parsed.residentState ?? base.residentState).toUpperCase().trim() || 'CA',
             w2s: normalizedW2s,
             otherIncome: {
+                // Lists added by WP-F4 (Form 8949 sales, Schedule C businesses) and the other inputs are kept as saved.
+                ...(parsed.otherIncome && typeof parsed.otherIncome === 'object' ? parsed.otherIncome : {}),
                 interest: Number(parsed.otherIncome?.interest) || 0,
                 sources: normalizedSources,
                 capitalGains: {
                     shortTerm: Number(parsed.otherIncome?.capitalGains?.shortTerm) || 0,
                     longTerm: Number(parsed.otherIncome?.capitalGains?.longTerm) || 0,
+                    ...(parsed.otherIncome?.capitalGains && typeof parsed.otherIncome.capitalGains === 'object' ? parsed.otherIncome.capitalGains : {}),
                     collectiblesGain: Number(parsed.otherIncome?.capitalGains?.collectiblesGain) || 0,
                     unrecaptured1250Gain: Number(parsed.otherIncome?.capitalGains?.unrecaptured1250Gain) || 0
                 },
@@ -1008,6 +1016,7 @@ class TaxApp {
                 }
             },
             adjustments: {
+                ...(parsed.adjustments && typeof parsed.adjustments === 'object' ? parsed.adjustments : {}),
                 studentLoan: Number(parsed.adjustments?.studentLoan) || 0,
                 ira: Number(parsed.adjustments?.ira) || 0,
                 hsa: Number(parsed.adjustments?.hsa) || 0,
@@ -1020,6 +1029,7 @@ class TaxApp {
             spouse: normalizeFiler(parsed.spouse),
             household: normalizeHousehold(parsed.household),
             dependents: {
+                ...(parsed.dependents && typeof parsed.dependents === 'object' ? parsed.dependents : {}),
                 ...(Array.isArray(parsed.dependents?.list) ? { list: normalizeDependentList(parsed.dependents.list) } : {}),
                 childrenCount: Number(parsed.dependents?.childrenCount) || 0,
                 otherDependentsCount: Number(parsed.dependents?.otherDependentsCount) || 0,
@@ -1032,6 +1042,7 @@ class TaxApp {
                 estimatedTaxPayments: Number(parsed.dependents?.estimatedTaxPayments) || 0
             },
             itemizedDeductions: {
+                ...(parsed.itemizedDeductions && typeof parsed.itemizedDeductions === 'object' ? parsed.itemizedDeductions : {}),
                 medicalExpenses: Number(parsed.itemizedDeductions?.medicalExpenses) || 0,
                 realEstateTax: Number(parsed.itemizedDeductions?.realEstateTax) || 0,
                 mortgageInterest: Number(parsed.itemizedDeductions?.mortgageInterest) || 0,
@@ -3153,6 +3164,8 @@ class TaxApp {
           </div>
         </div>
 
+        ${renderW2Box14Items(w2)}
+
         <!-- State W-2 PDF Overlays -->
         ${stateW2CardsHtml}
 
@@ -3207,10 +3220,19 @@ class TaxApp {
             bindTextProp('controlNumber');
             bindTextProp('employeeName');
             bindTextProp('employeeAddress');
-            bindTextProp('box12aCode');
-            bindTextProp('box12bCode');
-            bindTextProp('box12cCode');
-            bindTextProp('box12dCode');
+            // Box 12 codes and amounts, boxes 7 and 10 and the box 13 checkboxes change the return (WP-F4), so they recalculate.
+            const bindCodeProp = (field) => {
+                document.querySelectorAll(`[data-w2-field="${String(field)}"][data-w2-id="${w2.id}"]`).forEach(el => {
+                    el.addEventListener('input', () => {
+                        w2[field] = el.value.trim().toUpperCase();
+                        this.recalculateAndRender();
+                    });
+                });
+            };
+            bindCodeProp('box12aCode');
+            bindCodeProp('box12bCode');
+            bindCodeProp('box12cCode');
+            bindCodeProp('box12dCode');
             bindTextProp('box14');
             bindTextProp('box14bLeft');
             bindTextProp('box14bRight');
@@ -3218,7 +3240,7 @@ class TaxApp {
                 document.querySelectorAll(`input[type="checkbox"][data-w2-field="${String(field)}"][data-w2-id="${w2.id}"]`).forEach(el => {
                     el.addEventListener('change', () => {
                         w2[field] = el.checked;
-                        this.saveDraft();
+                        this.recalculateAndRender();
                     });
                 });
             };
@@ -3235,7 +3257,7 @@ class TaxApp {
                 document.querySelectorAll(`[data-w2-field="${String(field)}"][data-w2-id="${w2.id}"]`).forEach(el => {
                     el.addEventListener('input', (e) => {
                         w2[field] = Number(e.target.value) || 0;
-                        this.saveDraft();
+                        this.recalculateAndRender();
                     });
                 });
             };
@@ -3283,6 +3305,7 @@ class TaxApp {
                     this.recalculateAndRender();
                 });
             };
+            bindW2Box14Items(w2, () => this.recalculateAndRender(), () => this.renderW2Forms());
             bindW2Field(1, 'box1', true);
             bindW2Field(2, 'box2');
             bindW2Field(3, 'box3');

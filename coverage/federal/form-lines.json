@@ -175,14 +175,17 @@
       "form": "f1040",
       "line": "1e",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "W-2 box 10 is collected but unused: benefits above the $5,000 exclusion ($7,500 from 2026 under OBBBA) are not added to wages, and excluded benefits do not reduce the Form 2441 expense limit.",
+      "gap": "Form 2441 line 26 from Part III; see FED.input_docs.w2_box10 for the Part III inputs that are still missing (WP-F6).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040gi",
-        "finding": "Instructions: enter taxable benefits from Form 2441 line 26; benefits are shown in W-2 box 10."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions line 1e: taxable dependent care benefits from Form 2441 line 26, benefits shown in W-2 box 10. Same in 2024 and the 2026 draft."
+      },
+      "engineAnchor": "const taxableDependentCareBenefits = form2441PartIII ? form2441PartIII.taxableBenefits : 0;",
+      "testAnchor": "FED.2025.w2_box10_taxable_benefits",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.1f",
@@ -257,13 +260,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const grossIncome = Math.round(Math.max(0, totalW2Wages + otherIncomeTotal) * 100) / 100;",
-      "gap": "There is no line 1z subtotal; W-2 box 1 and Form 4137 tips flow straight into total income. Only lines 1a and 1c have inputs.",
+      "engineAnchor": "incomeLines['1z'] = r2(incomeLines['1a'] + incomeLines['1b'] + incomeLines['1c'] + incomeLines['1d'] + incomeLines['1e'] + incomeLines['1f'] + incomeLines['1g'] + incomeLines['1h']);",
+      "gap": "Lines 1a (W-2 box 1 less statutory employee wages), 1c (Form 4137 tips), 1e (Form 2441 line 26) and 1i (EIC combat pay election) are figured and line 1z adds them (incomeLines in the result). Lines with no inputs: 1b household employee wages and 1h other earned income such as strike benefits and excess elective deferrals (WP-F7), 1d Medicaid waiver payments (WP-F7), 1f employer adoption benefits from Form 8839 (WP-F8), 1g Form 8919 wages (WP-F8).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 1z: \"Add lines 1a through 1h\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and the 2026 draft, lines 1a-1i and 1z."
+      },
+      "testAnchor": "FED.2025.w2_box10_taxable_benefits",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.2a",
@@ -572,7 +577,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const grossIncome = Math.round(Math.max(0, totalW2Wages + otherIncomeTotal) * 100) / 100;",
+      "engineAnchor": "const grossIncome = Math.round(Math.max(0, wageIncome + otherIncomeTotal) * 100) / 100;",
       "notes": "Total income is floored at $0, while the form allows a negative total (matters only with large losses or an NOL).",
       "verified": {
         "date": "2026-11-22",
@@ -997,13 +1002,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "extra1099WithheldTotal += Math.max(0, Number(s.federalTaxWithheld) || 0);",
-      "gap": "Additional Medicare Tax withheld (Form 8959 line 24, the W-2 box 6 excess over 1.45% of box 5) is never credited, so high earners whose employers withheld it are overcharged. Withholding from 1042-S, 8805, 8288-A, SSA-1099 and RRB-1099 has no input. W-2G withholding is captured through the income-source field.",
+      "engineAnchor": "const form8959Line24 = Math.round((form8959Line22 + w2Summary.rrtaAdditionalMedicareWithheld) * 100) / 100;",
+      "gap": "Form 8959 line 24 is now credited, with 1099 box 4 withholding. Open: withholding from 1042-S, 8805, 8288-A and RRB-1099 has no input (WP-F7); SSA-1099 box 6 is credited through the income-source field.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/instructions/i1040gi",
         "finding": "Instructions line 25c: \"Include the amount shown on Form 8959, line 24\" and W-2G withholding."
-      }
+      },
+      "testAnchor": "FED.2025.w2_box6_additional_medicare_withheld",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.25d",
@@ -1014,7 +1021,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const totalWithheld = Math.round((w2Box2Total + extra1099WithheldTotal + estimatedTaxPayments + totalRefundableCredits + excessSSTaxCredit) * 100) / 100;",
+      "engineAnchor": "const totalWithheld = Math.round((w2Box2Total + extra1099WithheldTotal + form8959Line24 + estimatedTaxPayments + totalRefundableCredits + excessSSTaxCredit) * 100) / 100;",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1186,7 +1193,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const totalWithheld = Math.round((w2Box2Total + extra1099WithheldTotal + estimatedTaxPayments + totalRefundableCredits + excessSSTaxCredit) * 100) / 100;",
+      "engineAnchor": "const totalWithheld = Math.round((w2Box2Total + extra1099WithheldTotal + form8959Line24 + estimatedTaxPayments + totalRefundableCredits + excessSSTaxCredit) * 100) / 100;",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -3468,8 +3475,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const additionalMedicareTax = Math.round(excessMedWages * rules.additionalMedicareRate * 100) / 100;",
-      "gap": "0.9% over $200,000 / $250,000 / $125,000 on Medicare wages plus SE earnings. Gaps: Form 4137 tips and 8919 wages are not included; the tax withheld by employers is not credited on Form 1040 line 25c.",
+      "engineAnchor": "const additionalMedicareTax = Math.round((excessMedWages * rules.additionalMedicareRate + form8959Line17) * 100) / 100;",
+      "gap": "0.9% over $200,000 / $250,000 / $125,000 on Medicare wages plus SE earnings, and RRTA compensation from W-2 box 14 (Form 8959 Part III); the tax withheld by employers is credited on Form 1040 line 25c. Open: Form 4137 tips and Form 8919 wages are not added to Part I (WP-F6).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
@@ -3500,14 +3507,17 @@
       "form": "sch2",
       "line": "13",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "W-2 box 12 codes A, B, M and N are collected but not added to tax.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 13: \"Uncollected social security and Medicare or RRTA tax on tips or group-term life insurance (W-2 box 12)\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, Schedule 2 line 13: the tax shown in W-2 box 12 with codes A and B or M and N."
+      },
+      "engineAnchor": "else if (code === 'A' || code === 'B' || code === 'M' || code === 'N') s.uncollectedTax += amount;",
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.w2_box12_uncollected_tax",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.14",
@@ -3676,14 +3686,18 @@
       "form": "sch2",
       "line": "17h",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "Not modeled.",
+      "gap": "20% of W-2 box 12 code Z is added. The interest under section 409A(a)(1)(B)(ii) is not figured, and amounts from Form 1099-MISC box 15 have no input (WP-F7).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17h: \"Income from a nonqualified deferred compensation plan failing section 409A\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions Schedule 2 line 17h: code Z or 1099-MISC box 15; \"The tax is 20% of the amount required to be included in income plus an interest amount determined under section 409A(a)(1)(B)(ii)\"."
+      },
+      "engineAnchor": "s.section409ATax = r2(s.section409AIncome * 0.20);",
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.w2_box12_golden_parachute_and_409a",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17i",
@@ -3724,14 +3738,18 @@
       "form": "sch2",
       "line": "17k",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "Not modeled.",
+      "gap": "W-2 box 12 code K is added. The 20% of a Form 1099-NEC box 3 excess parachute payment is added by the 1099-NEC step of this package.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 17k: \"Golden parachute payments\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions Schedule 2 line 17k: the 20% tax on an excess parachute payment, shown in W-2 box 12 code K, or 20% of Form 1099-NEC box 3."
+      },
+      "engineAnchor": "else if (code === 'K') s.goldenParachuteExcise += amount;",
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.w2_box12_golden_parachute_and_409a",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.17l",
@@ -3902,8 +3920,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + householdEmploymentTax) * 100) / 100;",
-      "gap": "Sums SE tax, Additional Medicare, NIIT, the 10% early-distribution tax, Form 4137 tax and Schedule H, but also includes AMT, which belongs in Part I. Inherits the gaps of lines 4-20.",
+      "engineAnchor": "const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + householdEmploymentTax + w2ScheduleTwoTaxes) * 100) / 100;",
+      "gap": "Sums SE tax, Additional Medicare, NIIT, the 10% early-distribution tax, Form 4137 tax, Schedule H and the W-2 box 12 taxes (lines 13, 17h, 17k); the AMT is in Part I (Form 1040 line 17). Inherits the gaps of lines 4-20.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
@@ -4317,10 +4335,10 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const creditable = mine.reduce((t, w) => t + Math.min(Number(w.box4) || 0, maxAnnualSSTax), 0);",
+      "engineAnchor": "const creditable = Array.from(byEmployer.values()).reduce((t, v) => t + Math.min(v, maxAnnualSSTax), 0);",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.mfj_excess_social_security_per_person",
-      "gap": "Figured per person, only with two or more W-2s, and with any one W-2's withholding above the maximum left out. Remaining: each W-2 is treated as a separate employer, so two W-2s from the same employer would wrongly qualify; RRTA tier 1 is not modeled.",
+      "gap": "Figured per person, only with two or more employers, and with any one employer's withholding above the maximum left out. W-2s with the same employer EIN are one employer. Remaining: excess tier 1 RRTA tax (W-2 box 14) is not credited (WP-F7).",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

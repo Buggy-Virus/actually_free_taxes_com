@@ -3708,3 +3708,15 @@ input[type="number"] {
 .household-status-check.is-ok { color: #065f46; }
 .household-status-check.is-problem { color: #b91c1c; }
 .household-status-check.is-unknown { color: #64748b; }
+
+/* WP-F4: income document extras (W-2 box 14 amounts, 1099 box fields, Form 8949 sales, Schedule C, Form 1098) */
+.w2-extra-section { border: 1px dashed #cbd5e1; border-radius: 8px; padding: 0.5rem 0.75rem; margin: 0.5rem 0; background: #f8fafc; }
+.w2-extra-title { font-weight: 600; font-size: 0.85rem; margin-bottom: 0.35rem; }
+.w2-extra-row { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; margin-bottom: 0.35rem; }
+.w2-extra-hint { font-size: 0.8rem; color: #64748b; margin: 0.3rem 0; }
+.doc-list-row { border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.4rem 0.6rem; margin-bottom: 0.4rem; }
+.doc-list-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 0.35rem 0.6rem; }
+.doc-list-fields label { display: flex; flex-direction: column; font-size: 0.78rem; color: #475569; gap: 0.15rem; }
+.doc-list-fields label.doc-check { flex-direction: row; align-items: center; gap: 0.35rem; }
+.doc-list-head { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; margin-bottom: 0.3rem; }
+.doc-result-note { font-size: 0.8rem; color: #334155; margin-top: 0.3rem; }

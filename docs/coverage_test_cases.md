@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 120 | 0 | 17 | 36 | 67 | 65 | 45 |
+| Federal | 136 | 0 | 23 | 36 | 77 | 68 | 46 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 120 | 0 | 17 | 36 | 67 | 115 | 95 |
+| All | 136 | 0 | 23 | 36 | 77 | 118 | 96 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 26 | 0 | 6 | 12 | 8 |
-| 2025 | 68 | 0 | 8 | 12 | 48 |
-| 2026 | 26 | 0 | 3 | 12 | 11 |
+| 2024 | 28 | 0 | 8 | 12 | 8 |
+| 2025 | 79 | 0 | 10 | 12 | 57 |
+| 2026 | 29 | 0 | 5 | 12 | 12 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 120 | 0 | 17 | 36 | 67 | 65 | 45 |
+| Federal | 136 | 0 | 23 | 36 | 77 | 68 | 46 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (95)
+## 1. Implemented entries with no case (96)
 
 `--strict-cases` fails on this list.
 
@@ -157,6 +157,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.sch1a.33` | Schedule 1-A line 33: Subtract line 32 from line 31 |
 | `FED.sch1a.34` | Schedule 1-A line 34: Multiply line 33 by 6% |
 | `FED.sch1a.35` | Schedule 1-A line 35: Subtract line 34 from $6,000 |
+| `FED.sch2.13` | Schedule 2 line 13: Uncollected social security and Medicare or RRTA tax on tips or group-term life insurance (W-2 box 12) |
 | `FED.schA.medical_floor` | Medical and dental expenses deductible above 7.5% of AGI (line 1-4) |
 | `FED.schA.salt_cap` | SALT limitation: $10,000 (2024); $40,000/$40,400 with 30% MAGI phase-down to a $10,000 floor (2025/2026); half for MFS |
 | `FED.schD.loss_limit` | Capital loss deduction limited to $3,000 ($1,500 MFS) (line 21) |
@@ -214,7 +215,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (16)
+## 2. Implemented entries whose only cases are hand calculations (18)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -236,6 +237,8 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch8812.credit_amount` | Child tax credit per child ($2,000 2024; $2,200 2025-2026) and $500 credit for other dependents | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2025.dependents_list_ctc_odc`, `FED.2024.actc_part_iia_two_children`, `FED.2025.actc_part_iia_two_children`, `FED.2026.actc_part_iia_two_children` |
 | `FED.schEIC.mfs_rule` | Married filing separately may claim EIC if a qualifying child lived with them and spouses lived apart the last 6 months | `FED.2025.eic_mfs_separated_spouse`, `FED.2025.eic_mfs_not_separated` |
 | `FED.schEIC.disqualifiers` | Disqualifiers: Form 2555 filers, no valid SSN, qualifying child of another person, prior disallowance (Form 8862) | `FED.2025.form2555_no_actc_no_eic`, `FED.2025.eic_qualifying_child_of_another`, `FED.2025.credits_banned_after_disallowance`, `FED.2025.eic_nonresident_spouse_no_election`, `FED.2025.eic_nonresident_spouse_election` |
+| `FED.f8959.withholding_credit` | Additional Medicare Tax withheld by employer (Part V, to Form 1040 line 25c) | `FED.2025.w2_box6_additional_medicare_withheld` |
+| `FED.input_docs.w2_boxes_1_6` | Form W-2 boxes 1-6: wages, withholding, SS and Medicare wages and tax | `FED.2025.mfj_excess_social_security_per_person`, `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2025.w2_box7_schedule_se_line8a` |
 
 ## 3. Year-sensitive entries with no case for a year they mark implemented (31)
 

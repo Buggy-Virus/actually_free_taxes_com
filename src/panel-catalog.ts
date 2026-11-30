@@ -258,7 +258,7 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     section: 'credits',
     title: 'Child & Dependent Care',
     officialTitle: 'Form 2441 • Schedule 3 Line 2',
-    shortExplanation: '20%–35% credit on daycare/after-school expenses (up to $3k / $6k).',
+    shortExplanation: 'Total care expenses for the year, including any paid with W-2 box 10 dependent care benefits (Form 2441 Part III subtracts those).',
     ratingKey: 'credits-child-care',
     size: 'sm',
     inputIds: ['input-child-care']

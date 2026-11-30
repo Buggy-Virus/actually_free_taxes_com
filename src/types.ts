@@ -189,8 +189,35 @@ export interface W2Data {
   box14?: string; // Other 14a
   box14bLeft?: string;
   box14bRight?: string;
+  /**
+   * Box 14 entries that carry an amount, each with what the employer's label means for the return (WP-F4). The free
+   * text in box14 is kept for labels with no effect.
+   */
+  box14Items?: W2Box14Item[];
   owner?: PersonRole; // whose W-2 on a joint return (default taxpayer)
   states: StateTaxLine[];
+}
+
+/**
+ * What a W-2 box 14 amount is. Railroad employers report tier 1 and Medicare RRTA tax and Additional Medicare Tax
+ * withheld on RRTA compensation in box 14 (Schedule 8812 Additional Medicare Tax and RRTA Tax Worksheet lines 8 and 9;
+ * Form 8959 line 23). The other kinds are recorded for later packages: state benefit fund contributions (Schedule A
+ * line 5a, WP-P1) and the 2025 overtime and tips amounts some employers show in box 14 (Schedule 1-A, WP-F5).
+ */
+export type W2Box14Kind =
+  | 'other'
+  | 'rrta_compensation'
+  | 'rrta_tier1'
+  | 'rrta_medicare'
+  | 'rrta_additional_medicare'
+  | 'state_benefit_fund'
+  | 'qualified_overtime'
+  | 'qualified_tips';
+
+export interface W2Box14Item {
+  label: string;
+  amount: number;
+  kind?: W2Box14Kind;
 }
 
 export type IncomeSourceType =
@@ -452,6 +479,10 @@ export interface OtherTaxesCalculation extends CalculationResult {
   earlyDist1099RTotal?: number;
   /** Schedule 2 Part II total (Form 1040 line 23): everything above except the AMT, which is on line 17. */
   scheduleTwoPartTwoTotal?: number;
+  /** Schedule 2 lines 13, 17h and 17k from W-2 box 12 codes A/B/M/N, Z (20%) and K. */
+  w2ScheduleTwoTaxes?: number;
+  /** Form 8959 line 24: Additional Medicare Tax withheld, credited on Form 1040 line 25c. */
+  form8959Line24?: number;
 }
 
 /** Form 1040 lines 16 to 24. */
@@ -623,6 +654,53 @@ export interface AdditionalDeductionsCalculation extends CalculationResult {
   total: number;
 }
 
+/** What the W-2 boxes other than 1 to 6 and 15 to 20 add up to on the return (src/income-docs.ts). */
+export interface W2Summary {
+  /** Form 1040 line 1a: box 1 of every W-2 without the statutory employee box checked. */
+  line1a: number;
+  /** Box 1 of W-2s with box 13 "Statutory employee" checked: Schedule C line 1, not subject to SE tax. */
+  statutoryWages: Record<PersonRole, number>;
+  /** Box 12 codes D, E, F, G, H, S, AA, BB and EE: Form 8880 line 2. */
+  electiveDeferrals: Record<PersonRole, number>;
+  /** Box 12 codes A, B, M and N: Schedule 2 line 13. */
+  uncollectedTax: number;
+  /** Box 12 code K, the 20% excise tax itself: Schedule 2 line 17k. */
+  goldenParachuteExcise: number;
+  /** Box 12 code Z, and 20% of it (Schedule 2 line 17h without the section 409A interest). */
+  section409AIncome: number;
+  section409ATax: number;
+  /** Box 12 code W (Form 8889 line 9), code T (Form 8839), code II, codes TP and TT (2026): recorded, used later. */
+  employerHsa: Record<PersonRole, number>;
+  adoptionBenefits: number;
+  medicaidWaiverPayments: number;
+  reportedTips: Record<PersonRole, number>;
+  qualifiedOvertime: Record<PersonRole, number>;
+  /** Box 12 code Q. */
+  combatPay: Record<PersonRole, number>;
+  /** Box 10 (Form 2441 line 12). */
+  dependentCareBenefits: Record<PersonRole, number>;
+  /** Box 13 "Retirement plan" (traditional IRA deduction limit, WP-F5). */
+  retirementPlan: Record<PersonRole, boolean>;
+  /** Box 7 (Schedule SE line 8a with box 3). */
+  socialSecurityTips: Record<PersonRole, number>;
+  /** Box 14 railroad amounts (Form 8959 line 14: RRTA compensation and tips). */
+  rrtaCompensation: number;
+  rrtaTier1Tax: number;
+  rrtaMedicareTax: number;
+  rrtaAdditionalMedicareWithheld: number;
+  /** Box 12 codes on the W-2s, with the amount for each code. */
+  box12ByCode: Record<string, number>;
+}
+
+/** Form 2441 Part III (dependent care benefits), lines 12 to 31. */
+export interface Form2441PartIII {
+  lines: Record<string, number>;
+  /** Line 26: Form 1040 line 1e. */
+  taxableBenefits: number;
+  /** Line 31 (null when line 29 stopped the credit at zero): the amount for line 3 of Form 2441. */
+  line31: number;
+}
+
 /** One person's own amounts, for the rules applied per person (Schedule SE, excess social security, Form 2441, IRA). */
 export interface PersonIncome {
   wages: number; // W-2 box 1
@@ -712,6 +790,14 @@ export interface TaxCalculationSummary {
   filingStatusCheck: FilingStatusCheck;
   /** Income of each person on a joint return (everything is the taxpayer's on other returns). */
   personIncome: Record<PersonRole, PersonIncome>;
+  /** Form 1040 income lines by line number ('1a' to '1z', '2a' to '9', '11'), as the form adds them. */
+  incomeLines?: Record<string, number>;
+  /** Schedule 1 Part I lines by number ('1' to '10', with '8b', '8d', '8z' for the line 8 items). */
+  schedule1Lines?: Record<string, number>;
+  /** W-2 boxes and their effects. */
+  w2Summary?: W2Summary;
+  /** Form 2441 Part III, when a W-2 shows dependent care benefits in box 10. */
+  form2441PartIII?: Form2441PartIII;
 }
 
 export type ArrowColorCategory =

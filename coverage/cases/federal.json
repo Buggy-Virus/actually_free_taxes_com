@@ -4815,6 +4815,584 @@
         "dependentsCalc.eicChildren": 0,
         "creditsCalc.eitc": 312
       }
+    },
+    {
+      "id": "FED.2025.w2_box12_uncollected_tax",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 2 line 13: \"Uncollected social security and Medicare or RRTA tax on tips or group-term life insurance. This tax should be shown in box 12 of Form W-2 with codes A and B or M and N.\" Single, W-2 box 1 $40,000, box 12a code A $120, box 12b code B $28. Schedule 2 line 13 = 120 + 28 = 148 = Schedule 2 line 21 = Form 1040 line 23. Line 15 = 40,000 - 15,750 = 24,250; Tax Table row 24,250-24,300 (single) = 2,675; line 24 = 2,675 + 148 = 2,823.",
+      "covers": [
+        "FED.input_docs.w2_box12",
+        "FED.f1040.23"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000,
+            "box12aCode": "A",
+            "box12aAmount": 120,
+            "box12bCode": "B",
+            "box12bAmount": 28
+          }
+        ]
+      },
+      "expect": {
+        "otherTaxesCalc.w2ScheduleTwoTaxes": 148,
+        "taxLines.line23": 148,
+        "taxLines.line16": 2675,
+        "taxLines.line24": 2823
+      }
+    },
+    {
+      "id": "FED.2025.w2_box12_legacy_single_field",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Same return as FED.2025.w2_box12_uncollected_tax, saved in the older shape where box 12a was stored as box12Code / box12Amount. Schedule 2 line 13 = 148; line 24 = 2,675 + 148 = 2,823 (identical result).",
+      "covers": [
+        "FED.input_docs.w2_box12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000,
+            "box12Code": "a",
+            "box12Amount": 120,
+            "box12bCode": "B",
+            "box12bAmount": 28
+          }
+        ]
+      },
+      "expect": {
+        "otherTaxesCalc.w2ScheduleTwoTaxes": 148,
+        "taxLines.line24": 2823
+      }
+    },
+    {
+      "id": "FED.2025.w2_box12_golden_parachute_and_409a",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 2 line 17h (code Z: \"The tax is 20% of the amount required to be included in income plus an interest amount determined under section 409A(a)(1)(B)(ii)\"; the interest part is not figured) and line 17k (\"you must pay a 20% tax on it. This tax should be shown in box 12 of Form W-2 with code K\"). Single, W-2 box 1 $300,000, box 12a K $8,000, box 12b Z $50,000. Line 17h = 0.20 x 50,000 = 10,000; line 17k = 8,000; together 18,000.",
+      "covers": [
+        "FED.input_docs.w2_box12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 300000,
+            "box3": 176100,
+            "box12aCode": "K",
+            "box12aAmount": 8000,
+            "box12bCode": "Z",
+            "box12bAmount": 50000
+          }
+        ]
+      },
+      "expect": {
+        "w2Summary.section409ATax": 10000,
+        "w2Summary.goldenParachuteExcise": 8000,
+        "otherTaxesCalc.w2ScheduleTwoTaxes": 18000
+      }
+    },
+    {
+      "id": "FED.2025.w2_statutory_employee",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
+      "sourceNote": "2025 Schedule C instructions: a statutory employee enters W-2 box 1 on Schedule C line 1 and the net profit on Schedule 1 line 3, \"However, do not report this amount on Schedule SE (Form 1040), line 2\". 2025 Form 1040 instructions line 1a: statutory employees report box 1 on Schedule C. 2025 Form 8995 instructions: box 1 wages aren't QBI \"other than amounts reported in box 1 if 'Statutory Employee' on Form W-2, box 13, is checked\". Single, one W-2 box 1 $30,000 with box 13 statutory employee checked. Line 1a = 0; Schedule 1 line 3 = 30,000; SE tax 0; AGI 30,000; Form 8995: QBI 30,000 x 20% = 6,000, limited to 20% x (30,000 - 15,750) = 2,850; line 15 = 30,000 - 15,750 - 2,850 = 11,400.",
+      "covers": [
+        "FED.input_docs.w2_box13",
+        "FED.f1040.1z",
+        "FED.sch1.3"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000,
+            "box13Statutory": true
+          }
+        ]
+      },
+      "expect": {
+        "incomeLines.1a": 0,
+        "incomeLines.1z": 0,
+        "schedule1Lines.3": 30000,
+        "otherTaxesCalc.selfEmploymentTax": 0,
+        "qbiDeduction": 2850,
+        "taxableIncomeCalc.result": 11400
+      }
+    },
+    {
+      "id": "FED.2025.w2_box6_additional_medicare_withheld",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf",
+      "sourceNote": "2025 Form 8959: line 1 Medicare wages (box 5) 250,000; line 4 threshold 200,000 (single); line 7 = 0.9% x 50,000 = 450. Part V: line 19 box 6 = 4,075; line 21 = 1.45% x 250,000 = 3,625; line 22 = 4,075 - 3,625 = 450; line 24 = 450, which goes on Form 1040 line 25c. Box 2 is zero, so total payments = 450.",
+      "covers": [
+        "FED.input_docs.w2_boxes_1_6",
+        "FED.f8959.withholding_credit"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 250000,
+            "box3": 176100,
+            "box4": 10918.2,
+            "box5": 250000,
+            "box6": 4075
+          }
+        ]
+      },
+      "expect": {
+        "otherTaxesCalc.additionalMedicareTax": 450,
+        "otherTaxesCalc.form8959Line24": 450,
+        "withholdingCalc.result": 450
+      }
+    },
+    {
+      "id": "FED.2025.w2_box7_schedule_se_line8a",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040sse.pdf",
+      "sourceNote": "2025 Schedule SE: line 7 maximum $176,100; line 8a \"Total social security wages and tips (total of boxes 3 and 7 on Form(s) W-2)\" = 170,000 + 6,000 = 176,000; line 9 = 176,100 - 176,000 = 100. 1099-NEC $20,000: line 4a = 20,000 x 0.9235 = 18,470; line 10 = 12.4% x smaller of line 6 or 9 = 12.4% x 100 = 12.40; line 11 = 2.9% x 18,470 = 535.63; line 12 = 548.03.",
+      "covers": [
+        "FED.input_docs.w2_boxes_1_6",
+        "FED.schSE.tax_computation"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 176000,
+            "box3": 170000,
+            "box7": 6000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.seSSPortion": 12.4,
+        "otherTaxesCalc.selfEmploymentTax": 548.03
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.w2_box12_deferrals_savers_credit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8880.pdf",
+      "sourceNote": "2025 Form 8880 line 2: elective deferrals to a 401(k) \"may be shown in box 12 of your Form(s) W-2\" (code D). Single, W-2 box 1 $23,000, box 12a D $1,000, no IRA. Line 3 = 1,000; line 6 = smaller of 1,000 or 2,000; line 7 = 1,000; line 8 AGI 23,000 is not over $23,750, so line 9 = 0.5; line 10 = 500. Tax: line 15 = 23,000 - 15,750 = 7,250, Tax Table row 7,250-7,300 = 728; credit 500 is within the limit; line 22 = 228.",
+      "covers": [
+        "FED.input_docs.w2_box12",
+        "FED.f8880.contributions"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 23000,
+            "box12aCode": "D",
+            "box12aAmount": 1000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.saversCredit": 500,
+        "taxLines.line16": 728,
+        "taxLines.line22": 228
+      }
+    },
+    {
+      "id": "FED.2024.pub503_george_reduced_dollar_limit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p503--2024.pdf",
+      "sourceNote": "Pub. 503 (2024), Reduced Dollar Limit, Example 1: George earns $24,000, pays $2,900 of work-related expenses for his 4-year-old, and his employer pays another $1,000 directly under a dependent care benefit plan (W-2 box 10), which is excluded from income. \"George figures his credit on only $2,000\" ($3,000 - $1,000). Form 2441 Part III: line 12 = 1,000, line 16 = 3,900 (expenses incurred), line 25 = 1,000, line 26 = 0, line 29 = 2,000, line 30 = 2,900, line 31 = 2,000.",
+      "covers": [
+        "FED.input_docs.w2_box10"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 24000,
+            "box10": 1000
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3900,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2441PartIII.line31": 2000,
+        "form2441PartIII.taxableBenefits": 0,
+        "incomeLines.1e": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub503_george_reduced_dollar_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
+      "sourceNote": "Pub. 503 (2025), Reduced Dollar Limit, Example 1 (same text as 2024): George, $24,000 earned income, $2,900 of expenses he paid plus $1,000 paid by his employer's dependent care benefit plan; \"George figures his credit on only $2,000\". Form 2441 Part III line 31 = 2,000; no taxable benefits.",
+      "covers": [
+        "FED.input_docs.w2_box10"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 24000,
+            "box10": 1000
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3900,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2021-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2441PartIII.line31": 2000,
+        "form2441PartIII.taxableBenefits": 0,
+        "incomeLines.1e": 0
+      }
+    },
+    {
+      "id": "FED.2026.pub503_george_reduced_dollar_limit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p503--dft.pdf",
+      "sourceNote": "Pub. 503 (2026 draft), Reduced Dollar Limit, Example 1: George, $24,000 earned income, $2,900 of expenses plus $1,000 of employer dependent care benefits; \"George figures his credit on only $2,000 of the $2,900 work-related expenses he paid\". Form 2441 Part III line 31 = 2,000.",
+      "covers": [
+        "FED.input_docs.w2_box10"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 24000,
+            "box10": 1000
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3900,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2022-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2441PartIII.line31": 2000,
+        "form2441PartIII.taxableBenefits": 0
+      }
+    },
+    {
+      "id": "FED.2024.pub503_randall_cafeteria_plan",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p503--2024.pdf",
+      "sourceNote": "Pub. 503 (2024), Reduced Dollar Limit, Example 2: Randall and his wife each earn over $6,000; two children ages 2 and 4; $6,000 of work-related expenses; Randall excludes the maximum $5,000 through his employer's dependent care FSA. \"Randall figures his credit on only $1,000\" ($6,000 - $5,000). Form 2441 Part III: line 12 = 5,000, line 16 = 6,000, line 25 = 5,000, line 26 = 0, line 29 = 1,000, line 30 = 1,000, line 31 = 1,000.",
+      "covers": [
+        "FED.input_docs.w2_box10"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box10": 5000
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Anne",
+              "dateOfBirth": "2022-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Andy",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2441PartIII.line31": 1000,
+        "form2441PartIII.taxableBenefits": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub503_randall_cafeteria_plan",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p503.pdf",
+      "sourceNote": "Pub. 503 (2025), Reduced Dollar Limit, Example 2: Randall and his wife each earn over $6,000; children ages 2 and 4; $6,000 of expenses; $5,000 excluded through the dependent care FSA; \"Randall figures his credit on only $1,000 of the $6,000\". Form 2441 Part III line 31 = 1,000.",
+      "covers": [
+        "FED.input_docs.w2_box10"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box10": 5000
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Anne",
+              "dateOfBirth": "2023-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Andy",
+              "dateOfBirth": "2021-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2441PartIII.line31": 1000,
+        "form2441PartIII.taxableBenefits": 0
+      }
+    },
+    {
+      "id": "FED.2026.pub503_randall_7500_exclusion",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p503--dft.pdf",
+      "sourceNote": "Pub. 503 (2026 draft), Reduced Dollar Limit, Example 2: two children ages 2 and 4, $8,000 of expenses, each spouse earns over $8,000, Randall excludes the maximum $7,500 through his employer's dependent care FSA. \"The $7,500 is excluded from his income\" and \"they can't take the credit\": the $6,000 limit less $7,500 is zero. Form 2441 Part III: line 21 = 7,500, line 25 = 7,500, line 26 = 0, line 29 = 0, so line 31 = 0 and no credit.",
+      "covers": [
+        "FED.input_docs.w2_box10"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box10": 7500
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 8000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Anne",
+              "dateOfBirth": "2024-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Andy",
+              "dateOfBirth": "2022-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2441PartIII.taxableBenefits": 0,
+        "form2441PartIII.line31": 0,
+        "creditsCalc.childCareCredit": 0,
+        "incomeLines.1e": 0
+      }
+    },
+    {
+      "id": "FED.2025.w2_box10_taxable_benefits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f2441.pdf",
+      "sourceNote": "2025 Form 2441 Part III. Single, one child age 5, W-2 box 1 $50,000, box 10 $6,000, expenses incurred $7,000. Line 12 = 6,000; 15 = 6,000; 16 = 7,000; 17 = 6,000; 18 = 19 = 50,000; 20 = 6,000; 21 = $5,000; 25 = 5,000; 26 = 6,000 - 5,000 = 1,000 (Form 1040 line 1e); 27 = 3,000; 28 = 5,000; 29 = 0, so no credit. AGI = 50,000 + 1,000 = 51,000.",
+      "covers": [
+        "FED.input_docs.w2_box10",
+        "FED.f1040.1z"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000,
+            "box10": 6000
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 7000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2441PartIII.taxableBenefits": 1000,
+        "incomeLines.1e": 1000,
+        "incomeLines.1z": 51000,
+        "agiCalc.result": 51000,
+        "creditsCalc.childCareCredit": 0
+      }
+    },
+    {
+      "id": "FED.2026.w2_box10_7500_limit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/f2441--dft.pdf",
+      "sourceNote": "2026 draft Form 2441 Part III line 21: \"Enter $7,500 ($3,750 if married filing separately ...)\". Same facts as FED.2025.w2_box10_taxable_benefits (single, box 10 $6,000, expenses $7,000, wages $50,000): line 20 = 6,000, line 21 = 7,500, line 25 = 6,000, line 26 = 0; AGI 50,000; line 29 = 3,000 - 6,000 = 0, no credit.",
+      "covers": [
+        "FED.input_docs.w2_box10"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000,
+            "box10": 6000
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 7000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2021-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "form2441PartIII.taxableBenefits": 0,
+        "incomeLines.1e": 0,
+        "agiCalc.result": 50000,
+        "creditsCalc.childCareCredit": 0
+      }
+    },
+    {
+      "id": "FED.2025.w2_box14_rrta_additional_medicare",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8959.pdf",
+      "sourceNote": "2025 Form 8959 Part III: line 14 RRTA compensation and tips from W-2 box 14 = 230,000; line 15 = 200,000 (single); line 16 = 30,000; line 17 = 0.9% x 30,000 = 270. Part V line 23 (Additional Medicare Tax withholding on RRTA compensation from box 14) = 270; line 24 = 270 (Form 1040 line 25c). The railroad W-2 has no box 3 or box 5 wages.",
+      "covers": [
+        "FED.input_docs.w2_boxes_14_20"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 230000,
+            "box3": 0,
+            "box5": 0,
+            "box14Items": [
+              {
+                "label": "RRTA comp",
+                "amount": 230000,
+                "kind": "rrta_compensation"
+              },
+              {
+                "label": "Addl Med RRTA",
+                "amount": 270,
+                "kind": "rrta_additional_medicare"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "otherTaxesCalc.additionalMedicareTax": 270,
+        "otherTaxesCalc.form8959Line24": 270
+      }
     }
   ]
 }
