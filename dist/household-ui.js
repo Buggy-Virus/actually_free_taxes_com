@@ -99,6 +99,7 @@ export function syncHouseholdInputs(state) {
     setc('check-spouse-itemizes', h.spouseItemizes);
     setc('check-spouse-no-income', h.spouseNoIncomeNotFiling);
     setv('input-spouse-dob', sp.dateOfBirth || '');
+    setv('input-spouse-dod', sp.dateOfDeath || '');
     setv('select-spouse-idtype', sp.idType || 'ssn');
     setc('check-spouse-selfcare', sp.incapableOfSelfCare);
     setv('select-married-year-end', h.marriedAtYearEnd === undefined ? '' : (h.marriedAtYearEnd ? 'yes' : 'no'));
@@ -144,6 +145,7 @@ export function bindHouseholdPanel(getState, onChange) {
     on('check-spouse-itemizes', 'change', el => { household().spouseItemizes = el.checked; });
     on('check-spouse-no-income', 'change', el => { household().spouseNoIncomeNotFiling = el.checked; });
     on('input-spouse-dob', 'change', el => { filer('spouse').dateOfBirth = el.value || undefined; });
+    on('input-spouse-dod', 'change', el => { filer('spouse').dateOfDeath = el.value || undefined; });
     on('select-spouse-idtype', 'change', el => { filer('spouse').idType = el.value; });
     on('check-spouse-selfcare', 'change', el => { filer('spouse').incapableOfSelfCare = el.checked; });
     on('select-married-year-end', 'change', el => { household().marriedAtYearEnd = el.value === '' ? undefined : el.value === 'yes'; });

@@ -791,13 +791,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const additionalDeductionsTotal = Math.round((scheduleOneATotal + nonItemizerCharityDeduction) * 100) / 100;",
-      "gap": "Schedule 1-A is computed (see sch1a entries) but tips/overtime phase-out is not rounded to whole $1,000 steps, and qualification tests are not checked. For 2026 the engine also puts the non-itemizer charitable deduction here.",
+      "engineAnchor": "    scheduleOneA: scheduleOneATotal,",
+      "gap": "The Schedule 1-A total is figured from its parts and reported as additionalDeductionsCalc.scheduleOneA; taxable income subtracts it. Open (WP-F6): for 2026 the engine adds the non-itemizer charitable deduction to the same total and labels it line 13b, but the 2026 draft Form 1040 puts that deduction on line 12f and moves Schedule 1-A to line 13a (lines 13a and 13b are swapped); taxable income is not affected.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 13b: \"Additional deductions from Schedule 1-A, line 38\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+        "finding": "2025 Form 1040 line 13b 'Additional deductions from Schedule 1-A, line 38'; 2026 draft instructions (Nov 24, 2026): 'Lines 13a and 13b order flipped ... Additional deductions from Schedule 1-A are now reported on line 13a', and Line 12f Charitable Contribution Deduction for Non-Itemizers."
+      },
+      "testAnchor": "FED.2025.schedule_1a_all_parts_joint",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.14",
@@ -3153,12 +3155,13 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const seniorReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.seniorPhaseoutStart)) * s1a.seniorPhaseoutRate;",
+      "engineAnchor": "const line33 = r2(Math.max(0, magi - threshold));",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
         "finding": "2025 Schedule 1-A (form read) shows line 31: \"Amount from line 3 (MAGI)\"."
-      }
+      },
+      "engineFile": "src/adjustments.ts"
     },
     {
       "id": "FED.sch1a.32",
@@ -3187,12 +3190,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const seniorReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.seniorPhaseoutStart)) * s1a.seniorPhaseoutRate;",
+      "engineAnchor": "const line33 = r2(Math.max(0, magi - threshold));",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
         "finding": "2025 Schedule 1-A (form read) shows line 33: \"Subtract line 32 from line 31\"."
-      }
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.senior_joint_phaseout_both",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.34",
@@ -3203,12 +3209,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const seniorReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.seniorPhaseoutStart)) * s1a.seniorPhaseoutRate;",
+      "engineAnchor": "const line34 = r2(line33 * rate);",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
         "finding": "2025 Schedule 1-A (form read) shows line 34: \"Multiply line 33 by 6%\"."
-      }
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.senior_joint_phaseout_both",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.35",
@@ -3233,17 +3242,18 @@
       "form": "sch1a",
       "line": "36a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "validSsnFilers.filter(p => (ageAtEndOfYear(p.dateOfBirth, year) ?? 0) >= 65).length",
+      "engineAnchor": "export function reached65(p: FilerInfo, year: number): boolean | null {",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.senior_deduction_birth_dates_and_ssn",
-      "gap": "With a taxpayer birth date, each filer with a valid SSN born before January 2 of (year - 64) counts. Without one, the typed senior count is used, capped at the number of filers with a valid SSN, which can count the wrong spouse.",
+      "testAnchor": "FED.2025.senior_spouse_died_before_reaching_65",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 36a: \"You: valid SSN and born before January 2, 1961\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, Schedule 1-A Part V (born before January 2, 1961, valid SSN, joint return if married, the death-before-65 rule and its February 13 / February 12 example, $6,000 per person, $75,000 / $150,000 MAGI); 2026 draft Schedule 1-A lines 37-43 (born before January 2, 1962)."
+      },
+      "engineFile": "src/adjustments.ts",
+      "notes": "Line 36a (2026 line 42a) by person from the date of birth: an SSN valid for employment and born before January 2, 1961 (2026: 1962), and for someone who died during the year, alive on the day before the 65th birthday (2025 instructions, Death of a taxpayer). Married filing separately gets nothing. A return with no date of birth for anyone (saved before WP-F1) uses the typed number of seniors, capped at the number of people with a valid SSN; once a date of birth is entered, a person without one is not counted."
     },
     {
       "id": "FED.sch1a.36b",
@@ -3252,17 +3262,18 @@
       "form": "sch1a",
       "line": "36b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "validSsnFilers.filter(p => (ageAtEndOfYear(p.dateOfBirth, year) ?? 0) >= 65).length",
+      "engineAnchor": "const line36b = !fromTypedCount ? (result[1]?.qualifies ? line35 : 0) : (count >= 2 ? line35 : 0);",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.senior_deduction_born_january_1_1961",
-      "gap": "The spouse line applies only to married filing jointly and, with birth dates, needs the spouse's valid SSN and a birth date before January 2 of (year - 64). Without a taxpayer birth date the typed count is used (capped at the filers with a valid SSN).",
+      "testAnchor": "FED.2025.senior_spouse_died_day_before_65th_birthday",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 36b: \"Spouse (MFJ only): valid SSN and born before January 2, 1961\"."
-      }
+        "finding": "2025 Schedule 1-A line 36b; 2026 draft line 42b."
+      },
+      "engineFile": "src/adjustments.ts",
+      "notes": "The spouse on a joint return, with the same tests as line 36a; the spouse's date of death is entered in the household panel when the spouse died during the year."
     },
     {
       "id": "FED.sch1a.37",
@@ -3271,15 +3282,17 @@
       "form": "sch1a",
       "line": "37",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "seniorDeduction = Math.round(seniors * Math.max(0, s1a.seniorAmount - seniorReduction) * 100) / 100;",
-      "gap": "Formula matches and, with birth dates, lines 36a and 36b are tested per person. Without a taxpayer birth date the typed senior count is used.",
+      "engineAnchor": "const deduction = r2(line36a + line36b);",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 37: \"Enhanced deduction for seniors\"."
-      }
+        "finding": "2025 Schedule 1-A lines 31-37 and 2026 draft lines 37-43: $6,000 less 6% of MAGI over $75,000 ($150,000 joint), per qualifying person."
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.senior_joint_phaseout_both",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.38",
@@ -3288,15 +3301,17 @@
       "form": "sch1a",
       "line": "38",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
       "engineAnchor": "const scheduleOneATotal = Math.round((tipsDeduction + overtimeDeduction + carLoanInterestDeduction + seniorDeduction) * 100) / 100;",
-      "gap": "Sum is right, but it inherits the tips/overtime rounding and the unchecked senior count above.",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 38: \"Total additional deductions (to Form 1040, line 13b)\"."
-      }
+        "finding": "2025 Schedule 1-A line 38 'Add lines 13, 21, 30, and 37'; 2026 draft line 44."
+      },
+      "testAnchor": "FED.2025.schedule_1a_all_parts_joint",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Lines 13, 21, 30 and 37 (2026: line 44 from lines 15, 27, 36 and 43), each from its own inputs. What remains in a part is on that part's line (FED.sch1a.5 for business tips on other forms, FED.sch1a.3 for the modified AGI add-backs that have no inputs)."
     },
     {
       "id": "FED.sch2.1a",

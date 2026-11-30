@@ -4784,7 +4784,13 @@ class TaxApp {
           return r ? (r.fails.length ? `Not counted: ${r.fails.map(escapeHtml).join(', ')}.` : `Counted: ${formatCurrency(r.qualified)}.`) : '';
         })}
         ${car ? `<div class="w2-extra-hint">Deduction ${formatCurrency(car.deduction)} (limit $10,000, reduced by $200 per $1,000 or part of modified AGI over $100,000 / $200,000 joint).</div>` : ''}`;
-    } else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind' || entry.key === 's1a-seniors') {
+    } else if (entry.key === 's1a-seniors') {
+      const sr = calculateTaxes(this.state).additionalDeductionsCalc.senior;
+      const names: Record<string, string> = { taxpayer: 'You', spouse: 'Spouse' };
+      const people = sr && !sr.fromTypedCount ? sr.people.map(p => `${names[p.who]}: ${p.qualifies ? 'yes' : `no${p.reason ? ` (${escapeHtml(p.reason)})` : ''}`}`).join('; ') : '';
+      inputsHtml = `${sr?.fromTypedCount ? numBox(entry.inputIds[0], 'Number of you and your spouse age 65 or older (older entry; used until a date of birth is entered in the household panel)', true) : ''}
+        <div class="w2-extra-hint">Each person with an SSN valid for employment who was 65 by the end of the year, from the dates of birth in the household panel. Not allowed when married filing separately.${people ? ` ${people}.` : ''}${sr ? ` Deduction ${formatCurrency(sr.deduction)}.` : ''}</div>`;
+    } else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind') {
       inputsHtml = numBox(entry.inputIds[0], undefined, true);
     } else {
       inputsHtml = numBox(entry.inputIds[0]);

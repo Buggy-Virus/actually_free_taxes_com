@@ -5,7 +5,7 @@
 import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extractSourceIds } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
-import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest } from './adjustments.js';
+import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest, computeSeniorDeduction } from './adjustments.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 const SCHEDULE_1A_2025_2028 = {
     tipsMax: 25000,
@@ -2166,6 +2166,7 @@ export function calculateTaxes(state) {
     };
     let overtimeCalc;
     let carLoanCalc;
+    let seniorCalc;
     // Part III rows: W-2s (line 14a) and Forms 1099-NEC / 1099-MISC (line 14b) of people with a valid SSN.
     const scheduleOneAOvertime = () => {
         const rows = [];
@@ -2195,16 +2196,10 @@ export function calculateTaxes(state) {
             tipsDeduction = tipsCalc.deduction;
             overtimeCalc = scheduleOneAOvertime();
             overtimeDeduction = overtimeCalc.deduction;
-            const maxSeniors = isJointReturn ? 2 : 1;
-            // Lines 36a and 36b: each person with a valid SSN who was born before January 2 of (tax year - 64), i.e. age 65
-            // or older at the end of the year. With a taxpayer date of birth the count comes from the dates; otherwise
-            // the typed count is used, capped at the number of filers with a valid SSN.
-            const seniors = state.taxpayer?.dateOfBirth
-                ? validSsnFilers.filter(p => (ageAtEndOfYear(p.dateOfBirth, year) ?? 0) >= 65).length
-                : Math.max(0, Math.min(maxSeniors, validSsnFilers.length, parseInt(String(s1aInput.seniorCount), 10) || 0));
-            const seniorReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.seniorPhaseoutStart)) * s1a.seniorPhaseoutRate;
-            seniorDeduction = Math.round(seniors * Math.max(0, s1a.seniorAmount - seniorReduction) * 100) / 100;
         }
+        // Part V (src/adjustments.ts): lines 36a and 36b by person, from the dates of birth (and of death) and SSNs.
+        seniorCalc = computeSeniorDeduction((isJointReturn ? ['taxpayer', 'spouse'] : ['taxpayer']).map(who => ({ who, info: (who === 'spouse' ? state.spouse : state.taxpayer) || {} })), year, obbbaMagi, s1a.seniorAmount, pickThreshold(s1a.seniorPhaseoutStart), s1a.seniorPhaseoutRate, isMfs, parseInt(String(s1aInput.seniorCount), 10) || 0);
+        seniorDeduction = seniorCalc.deduction;
         // Part IV (src/adjustments.ts): no filing status or SSN requirement; one row per vehicle.
         carLoanCalc = computeCarLoanInterest(s1aInput.vehicleLoans, obbbaMagi, s1a.carLoanInterestMax, pickThreshold(s1a.carLoanPhaseoutStart), s1a.carLoanReductionPer1000, Number(s1aInput.carLoanInterest) || 0);
         carLoanInterestDeduction = carLoanCalc.deduction;
@@ -2269,9 +2264,11 @@ export function calculateTaxes(state) {
         seniorDeduction,
         nonItemizerCharityDeduction,
         total: additionalDeductionsTotal,
+        scheduleOneA: scheduleOneATotal,
         tips: tipsCalc,
         overtime: overtimeCalc,
         carLoan: carLoanCalc,
+        senior: seniorCalc,
         sourceFields: [
             'input-s1a-tips',
             'input-s1a-overtime',

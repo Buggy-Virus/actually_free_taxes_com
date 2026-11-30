@@ -1,8 +1,8 @@
 /**
  * Schedule 1 Part II adjustments with limits of their own (WP-F5): the traditional IRA deduction (line 20), the HSA
  * deduction (line 13, Form 8889 Part I), the student loan interest deduction (line 21) and the self-employed SEP,
- * SIMPLE and qualified plan deduction (line 16); and Schedule 1-A Parts II to IV (qualified tips, overtime and car
- * loan interest). The engine
+ * SIMPLE and qualified plan deduction (line 16); and Schedule 1-A Parts II to V (qualified tips, overtime, car loan
+ * interest and the enhanced deduction for seniors). The engine
  * (src/tax-engine.ts) gathers each person's facts and the modified AGI; this module does the worksheet arithmetic.
  *
  * Sources, read 2026-11-29:
@@ -33,7 +33,7 @@
  *   (IRS.gov/TippedOccupations, page updated June 28, 2026); the 2026 Instructions for Forms W-2 and W-3 (box 12 code
  *   TP, box 14b).
  */
-import { HsaAccount, PersonRole, SeRetirementPlan, TaxAppState, TaxYear, VehicleLoan, W2Data, W2Summary } from './types.js';
+import { FilerInfo, HsaAccount, PersonRole, SeRetirementPlan, TaxAppState, TaxYear, VehicleLoan, W2Data, W2Summary } from './types.js';
 import { ageAtEndOfYear } from './household.js';
 import { w2Box12Entries } from './income-docs.js';
 
@@ -732,4 +732,65 @@ export function computeCarLoanInterest(loans: VehicleLoan[] | undefined, magi: n
     rows, fromTypedAmount, deduction,
     lines: { '23': line23, '24': line24, '25': r2(magi), '26': threshold, '27': r2(Math.max(0, magi - threshold)), '28': line29 / per1000, '29': line29, '30': deduction },
   };
+}
+
+export interface SeniorPerson {
+  who: PersonRole;
+  qualifies: boolean;
+  reason: string;
+}
+
+export interface SeniorDeductionResult {
+  people: SeniorPerson[];
+  /** 2025 line numbers 31-37 (2026 lines 37-43); 36a and 36b by person. */
+  lines: Record<string, number>;
+  deduction: number;
+  /** A return saved before dates of birth were entered: the typed number of seniors was used. */
+  fromTypedCount: boolean;
+}
+
+/** Whether the person reached 65 by the end of the year: born before January 2 of (year - 64), and, for someone who
+ * died during the year, alive on the day before the 65th birthday ("A person is considered to reach age 65 on the day
+ * before the person's 65th birthday"). Null without a date of birth. */
+export function reached65(p: FilerInfo, year: number): boolean | null {
+  const dob = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(p.dateOfBirth || '').trim());
+  if (!dob) return null;
+  const birth = Date.UTC(Number(dob[1]), Number(dob[2]) - 1, Number(dob[3]));
+  const reaches = new Date(birth);
+  reaches.setUTCFullYear(reaches.getUTCFullYear() + 65);
+  reaches.setUTCDate(reaches.getUTCDate() - 1);
+  if (reaches.getTime() > Date.UTC(year, 11, 31)) return false;
+  const dod = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(p.dateOfDeath || '').trim());
+  if (dod && Number(dod[1]) === year && Date.UTC(Number(dod[1]), Number(dod[2]) - 1, Number(dod[3])) < reaches.getTime()) return false;
+  return true;
+}
+
+/**
+ * Schedule 1-A Part V. Line 35 = $6,000 less 6% of modified AGI over $75,000 ($150,000 joint), not below zero; lines
+ * 36a and 36b take line 35 for each of you (and your spouse on a joint return) who has an SSN valid for employment
+ * and reached 65. Married filing separately gets nothing. A return saved before WP-F1 with no dates of birth uses the
+ * typed number of seniors, capped at the number of people with a valid SSN.
+ */
+export function computeSeniorDeduction(people: { who: PersonRole; info: FilerInfo }[], year: number, magi: number, amount: number, threshold: number, rate: number, separate: boolean, typedCount: number): SeniorDeductionResult {
+  const line33 = r2(Math.max(0, magi - threshold));
+  const line34 = r2(line33 * rate);
+  const line35 = r2(Math.max(0, amount - line34));
+  const anyDate = people.some(p => !!p.info.dateOfBirth);
+  const result: SeniorPerson[] = people.map(({ who, info }) => {
+    if (separate) return { who, qualifies: false, reason: 'married filing separately' };
+    if ((info.idType || 'ssn') !== 'ssn') return { who, qualifies: false, reason: 'no SSN valid for employment' };
+    const r = reached65(info, year);
+    if (r === null) return { who, qualifies: false, reason: anyDate ? 'no date of birth' : '' };
+    return { who, qualifies: r, reason: r ? '' : 'not 65 by the end of the year' };
+  });
+  let count = result.filter(p => p.qualifies).length;
+  const fromTypedCount = !anyDate && !separate;
+  if (fromTypedCount) {
+    const withSsn = people.filter(p => (p.info.idType || 'ssn') === 'ssn').length;
+    count = Math.max(0, Math.min(people.length, withSsn, Math.floor(Number(typedCount) || 0)));
+  }
+  const line36a = !fromTypedCount ? (result[0]?.qualifies ? line35 : 0) : (count >= 1 ? line35 : 0);
+  const line36b = !fromTypedCount ? (result[1]?.qualifies ? line35 : 0) : (count >= 2 ? line35 : 0);
+  const deduction = r2(line36a + line36b);
+  return { people: result, fromTypedCount, deduction, lines: { '31': r2(magi), '32': threshold, '33': line33, '34': line34, '35': line35, '36a': line36a, '36b': line36b, '37': deduction } };
 }

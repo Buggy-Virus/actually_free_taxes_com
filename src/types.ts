@@ -2,7 +2,7 @@
  * Actually Free Taxes - Type Definitions
  */
 import type { EicResult, Schedule8812Result } from './family-credits.js';
-import type { IraResult, Form8889PartI, StudentLoanInterestResult, SeRetirementResult, QualifiedTipsResult, QualifiedOvertimeResult, CarLoanInterestResult } from './adjustments.js';
+import type { IraResult, Form8889PartI, StudentLoanInterestResult, SeRetirementResult, QualifiedTipsResult, QualifiedOvertimeResult, CarLoanInterestResult, SeniorDeductionResult } from './adjustments.js';
 
 export type FilingStatus =
   | 'single'
@@ -46,6 +46,8 @@ export interface FilerInfo {
    * spouse's coverage.
    */
   coveredByRetirementPlan?: boolean;
+  /** Date of death, when the person died during the tax year (YYYY-MM-DD). */
+  dateOfDeath?: string;
 }
 
 /** After a credit was denied for a reason other than a math or clerical error (Form 8862). */
@@ -974,12 +976,16 @@ export interface AdditionalDeductionsCalculation extends CalculationResult {
   seniorDeduction: number;
   nonItemizerCharityDeduction: number;
   total: number;
+  /** Schedule 1-A line 38 (2026 line 44): Form 1040 line 13b (2026 line 13a), without the 2026 line 12f charity. */
+  scheduleOneA: number;
   /** Part II from W-2s, Forms 4137 and 1099s (WP-F5). */
   tips?: QualifiedTipsResult;
   /** Part III from W-2s and 1099s (WP-F5). */
   overtime?: QualifiedOvertimeResult;
   /** Part IV from the vehicle loans (WP-F5). */
   carLoan?: CarLoanInterestResult;
+  /** Part V by person (WP-F5). */
+  senior?: SeniorDeductionResult;
 }
 
 /** What the W-2 boxes other than 1 to 6 and 15 to 20 add up to on the return (src/income-docs.ts). */

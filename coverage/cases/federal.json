@@ -11723,6 +11723,295 @@
         "additionalDeductionsCalc.carLoan.fromTypedAmount": true,
         "additionalDeductionsCalc.carLoanInterestDeduction": 2500
       }
+    },
+    {
+      "id": "FED.2025.senior_spouse_died_day_before_65th_birthday",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 1-A Part V, Death of a taxpayer in 2025, Example: 'Your spouse was born on February 14, 1960, and died on February 13, 2025. Your spouse is considered age 65 at the time of death and would qualify ... However, if your spouse died on February 12, 2025, your spouse isn't considered age 65 and wouldn't qualify.' Joint return, you are 50, wages $70,000 (below $150,000): here the spouse died on 2025-02-13, so line 36b = 6,000 and line 37 = 6,000.",
+      "covers": [
+        "FED.sch1a.36a",
+        "FED.sch1a.37",
+        "FED.sch1a.38",
+        "FED.f1040.13b",
+        "FED.sch1a.36b"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1975-05-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1960-02-14",
+          "dateOfDeath": "2025-02-13"
+        },
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.senior.lines.36b": 6000,
+        "additionalDeductionsCalc.seniorDeduction": 6000
+      }
+    },
+    {
+      "id": "FED.2025.senior_spouse_died_before_reaching_65",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 1-A Part V, Death of a taxpayer in 2025, Example: 'Your spouse was born on February 14, 1960, and died on February 13, 2025. Your spouse is considered age 65 at the time of death and would qualify ... However, if your spouse died on February 12, 2025, your spouse isn't considered age 65 and wouldn't qualify.' Joint return, you are 50, wages $70,000 (below $150,000): here the spouse died on 2025-02-12, so line 36b = 0 and line 37 = 0.",
+      "covers": [
+        "FED.sch1a.36a",
+        "FED.sch1a.37",
+        "FED.sch1a.38",
+        "FED.f1040.13b",
+        "FED.sch1a.36b"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1975-05-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1960-02-14",
+          "dateOfDeath": "2025-02-12"
+        },
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.senior.lines.36b": 0,
+        "additionalDeductionsCalc.seniorDeduction": 0
+      }
+    },
+    {
+      "id": "FED.2025.senior_joint_phaseout_both",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "2025 Schedule 1-A lines 31-37: joint return, both born in 1958 with valid SSNs, MAGI $160,000. Line 33 = 10,000; line 34 = 600; line 35 = 5,400; lines 36a and 36b 5,400 each; line 37 = 10,800.",
+      "covers": [
+        "FED.sch1a.36a",
+        "FED.sch1a.37",
+        "FED.sch1a.38",
+        "FED.f1040.13b",
+        "FED.sch1a.36b",
+        "FED.sch1a.33",
+        "FED.sch1a.34",
+        "FED.sch1a.35"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1958-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1958-07-01"
+        },
+        "w2s": [
+          {
+            "box1": 160000,
+            "box3": 160000
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.senior.lines.35": 5400,
+        "additionalDeductionsCalc.senior.lines.36a": 5400,
+        "additionalDeductionsCalc.seniorDeduction": 10800
+      }
+    },
+    {
+      "id": "FED.2025.senior_spouse_itin",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "2025 Schedule 1-A line 36b: 'If you are married filing jointly, your spouse has a valid social security number ... and your spouse was born before January 2, 1961'. Both born in 1955; the spouse has an ITIN; MAGI $40,000: line 36a 6,000, line 36b 0, line 37 6,000.",
+      "covers": [
+        "FED.sch1a.36a",
+        "FED.sch1a.37",
+        "FED.sch1a.38",
+        "FED.f1040.13b",
+        "FED.sch1a.36b",
+        "FED.cross_cutting.ssn_itin"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1955-07-01",
+          "idType": "itin"
+        },
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.senior.lines.36b": 0,
+        "additionalDeductionsCalc.seniorDeduction": 6000
+      }
+    },
+    {
+      "id": "FED.2026.senior_born_january_1_1962",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/f1040s1a--dft.pdf",
+      "sourceNote": "2026 draft Schedule 1-A line 42a: 'If you have a valid social security number ... and were born before January 2, 1962'. Single, born January 1, 1962 (considered 65 on December 31, 2026), MAGI $85,000: line 39 10,000; line 40 600; line 41 5,400; line 42a 5,400; line 43 5,400.",
+      "covers": [
+        "FED.sch1a.36a",
+        "FED.sch1a.37",
+        "FED.sch1a.38",
+        "FED.f1040.13b",
+        "FED.sch1a.35"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1962-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 85000
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.senior.lines.36a": 5400,
+        "additionalDeductionsCalc.seniorDeduction": 5400
+      }
+    },
+    {
+      "id": "FED.2026.senior_born_january_2_1962_not_yet",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/f1040s1a--dft.pdf",
+      "sourceNote": "2026 draft Schedule 1-A line 42a: born January 2, 1962 is not before January 2, 1962: line 42a 0.",
+      "covers": [
+        "FED.sch1a.36a",
+        "FED.sch1a.37",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1962-01-02"
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.seniorDeduction": 0
+      }
+    },
+    {
+      "id": "FED.2025.senior_older_typed_count",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "Returns saved before WP-F1 hold the number of seniors as a typed count (additionalDeductions.seniorCount) and no dates of birth; it is still used, capped at the number of people with a valid SSN: 1 senior, single, MAGI $50,000: line 37 = 6,000, the same as a date of birth before January 2, 1961.",
+      "covers": [
+        "FED.sch1a.36a",
+        "FED.sch1a.37",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "additionalDeductions": {
+          "seniorCount": 1
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.senior.fromTypedCount": true,
+        "additionalDeductionsCalc.seniorDeduction": 6000
+      }
+    },
+    {
+      "id": "FED.2025.schedule_1a_all_parts_joint",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "2025 Schedule 1-A and Form 1040 lines 12e, 13b and 15 (2025 instructions). Joint return, both valid SSNs. You: born 1959, W-2 $60,000 with $10,000 of box 7 tips as wait staff (TTOC 102). Spouse: born 1970, W-2 $70,000 with a $5,000 FLSA overtime premium. One qualifying new vehicle (2025 loan, first lien, U.S. assembly, personal use) with $3,000 of interest. MAGI = AGI = 130,000. Part II: line 4c 10,000, line 13 10,000 (MAGI under $300,000). Part III: line 14a 5,000, line 21 5,000. Part IV: line 23 3,000, line 30 3,000 (under $200,000). Part V: line 35 6,000 (under $150,000), line 36a 6,000, line 36b 0, line 37 6,000. Line 38 = 24,000 (Form 1040 line 13b). Line 12e = 31,500 + 1,600 (one box on line 12d, married) = 33,100. Line 15 = 130,000 - 33,100 - 24,000 = 72,900.",
+      "covers": [
+        "FED.sch1a.38",
+        "FED.f1040.13b",
+        "FED.sch1a.13",
+        "FED.sch1a.21",
+        "FED.sch1a.30",
+        "FED.sch1a.37",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1959-06-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1970-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "box3": 50000,
+            "box5": 60000,
+            "box7": 10000,
+            "tippedOccupationCodes": "102"
+          },
+          {
+            "box1": 70000,
+            "overtimeAmount": 5000,
+            "owner": "spouse"
+          }
+        ],
+        "additionalDeductions": {
+          "vehicleLoans": [
+            {
+              "id": 1,
+              "vin": "1FTFW1E50PFA12345",
+              "interestPaid": 3000,
+              "loanAfter2024": true,
+              "securedByFirstLien": true,
+              "newVehicle": true,
+              "qualifyingVehicleType": true,
+              "finalAssemblyInUS": true,
+              "personalUse": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.tipsDeduction": 10000,
+        "additionalDeductionsCalc.overtimeDeduction": 5000,
+        "additionalDeductionsCalc.carLoanInterestDeduction": 3000,
+        "additionalDeductionsCalc.seniorDeduction": 6000,
+        "additionalDeductionsCalc.scheduleOneA": 24000,
+        "deductionCalc.result": 33100,
+        "taxableIncomeCalc.result": 72900
+      }
     }
   ]
 }
