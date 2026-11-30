@@ -2,6 +2,7 @@
  * Actually Free Taxes - Type Definitions
  */
 import type { EicResult, Schedule8812Result } from './family-credits.js';
+import type { IraResult } from './adjustments.js';
 
 export type FilingStatus =
   | 'single'
@@ -39,6 +40,12 @@ export interface FilerInfo {
   qualifyingChildOfAnotherPerson?: boolean;
   /** Was a nonresident alien for any part of the year (EIC Step 1 question 4). */
   nonresidentAlienPartOfYear?: boolean;
+  /**
+   * Covered by a retirement plan at work or through self-employment that is not shown by a W-2 box 13 "Retirement
+   * plan" check (traditional IRA deduction limit, Pub. 590-A). For a separate return, the spouse's flag is the
+   * spouse's coverage.
+   */
+  coveredByRetirementPlan?: boolean;
 }
 
 /** After a credit was denied for a reason other than a math or clerical error (Form 8862). */
@@ -462,9 +469,26 @@ export interface OtherIncome {
   unreportedTips?: number; // Form 4137 unreported tip income
 }
 
+/** One person's IRA contributions for the year (Schedule 1 line 20, Pub. 590-A). */
+export interface IraContribution {
+  id: number;
+  owner?: PersonRole; // default taxpayer; spouse rows count on a joint return only
+  /** Traditional IRA contributions made for the year, including those made by the return's due date. */
+  traditional?: number;
+  /** Roth IRA contributions for the year (they lower the other spouse's spousal IRA limit). */
+  roth?: number;
+}
+
 export interface Adjustments {
   studentLoan: number;
+  /**
+   * Traditional IRA contributions entered as one amount (returns saved before WP-F5). Used only when
+   * `iraContributions` is absent: the taxpayer's contributions, and on a joint return any part above the taxpayer's
+   * limit is the spouse's.
+   */
   ira: number;
+  /** IRA contributions per person (WP-F5). When present, `ira` is ignored. */
+  iraContributions?: IraContribution[];
   hsa: number;
   educatorExpenses?: number; // Schedule 1 Line 11 (up to $300 / $600 MFJ)
   seRetirement?: number; // Schedule 1 Line 16 (SEP, SIMPLE, Solo 401k)
@@ -1087,8 +1111,20 @@ export interface TaxCalculationSummary {
   recoveries?: RecoveryResult;
   /** Social Security Benefits Worksheet and the lump-sum election. */
   socialSecurity?: SocialSecurityResult;
+  /** Schedule 1 Part II adjustments figured with their limits (WP-F5). */
+  schedule1Adjustments?: Schedule1Adjustments;
   /** Each Form 1099-R: line, gross and taxable amounts, codes, rollover, QCD, Simplified Method, 10% tax. */
   retirementDistributions?: RetirementDistribution[];
+}
+
+/** Schedule 1 Part II lines with limits of their own, as figured (WP-F5). */
+export interface Schedule1Adjustments {
+  /** Lines 11-19a, 23 and 25: every adjustment except the IRA deduction and student loan interest. */
+  beforeIraAndStudentLoan: number;
+  /** Line 20 and Pub. 590-A Worksheet 1-2 for each person. */
+  ira: IraResult;
+  /** Line 21. */
+  studentLoanInterest: number;
 }
 
 export type ArrowColorCategory =

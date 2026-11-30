@@ -330,3 +330,9 @@ export const FORM_1098_FIELDS = [
     { key: 'realEstateTaxes', label: 'Box 10 Real estate taxes paid from escrow', kind: 'money' },
     { key: 'acquisitionDate', label: 'Box 11 Acquisition date', kind: 'date' },
 ];
+/** IRA contributions for the year, one row per person (Schedule 1 line 20). */
+export const IRA_FIELDS = [
+    { key: 'owner', label: 'Whose IRA', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse (joint return)']] },
+    { key: 'traditional', label: 'Traditional IRA contributions for the year (Form 5498 box 1)', kind: 'money', title: 'Include contributions made by the return due date for this year. Leave out rollovers.' },
+    { key: 'roth', label: 'Roth IRA contributions for the year (Form 5498 box 10)', kind: 'money', title: 'Not deductible; on a joint return they lower the other spouse’s spousal IRA limit.' },
+];

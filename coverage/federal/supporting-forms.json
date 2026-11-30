@@ -701,7 +701,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8880",
       "status": "partial",
       "engineAnchor": "const excluded8880 = ['G', 'H', 'L', '8', 'P', 'N', 'R', '4'];",
-      "gap": "Line 2 takes W-2 box 12 elective deferrals per person and line 4 this year's 1099-R distributions (both spouses' amounts in both columns on a joint return, rollovers and the listed exclusions left out by distribution code); line 6 caps each column at $2,000. Open (WP-F6): the IRA input is one amount (deductible traditional IRA) split $2,000 to the taxpayer and the rest to the spouse; Roth IRA and ABLE contributions have no input; distributions from the two earlier years of the testing period have no input; the age 18, full-time student and dependent tests are not checked.",
+      "gap": "Line 1 is each person's traditional and Roth IRA contributions from the IRA inputs (FED.2025.savers_credit_ira_roth_per_person), line 2 W-2 box 12 elective deferrals per person and line 4 this year's 1099-R distributions (both spouses' amounts in both columns on a joint return, rollovers and the listed exclusions left out by distribution code); line 6 caps each column at $2,000. Open (WP-F6): ABLE contributions have no input; distributions from the two earlier years of the testing period have no input; the age 18, full-time student and dependent tests are not checked.",
       "verified": null,
       "testAnchor": "FED.2025.w2_box12_deferrals_savers_credit",
       "testFile": "coverage/cases/federal.json"
@@ -715,7 +715,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8880",
       "status": "partial",
       "engineAnchor": "if (agi <= t50) saversRate = 0.50;",
-      "gap": "AGI thresholds match for 2024, 2025 and 2026 for single, MFJ, HOH and MFS, and QSS now uses the single column. AGI should include Form 2555/4563/Puerto Rico exclusions.",
+      "gap": "The 2025 thresholds in the engine do not match the 2025 Form 8880 line 9 table (read 2026-11-29 from irs-prior/f8880--2025.pdf): the 20% rate ends at $25,500 single / $38,250 head of household / $51,000 joint, where the engine has $25,750 / $38,625 / $51,500 (the 50% and 10% ceilings match). 2024 and 2026 not re-checked. AGI should include Form 2555/4563/Puerto Rico exclusions. Owner WP-F6.",
       "verified": null
     },
     {
@@ -1565,17 +1565,17 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/instructions/iw2w3",
-      "status": "partial",
-      "gap": "Statutory employee: box 1 leaves line 1a for Schedule C line 1 (Schedule 1 line 3), is not subject to SE tax, is QBI, and counts as earned income (EIC Worksheet B, Schedule 8812, Form 2441). Third-party sick pay needs nothing on the return. Open: the retirement plan box is recorded (w2Summary.retirementPlan) but the traditional IRA deduction limit that depends on it is WP-F5; a Schedule C business marked statutory employee takes the wages with their expenses (FED.2025.schc_statutory_employee_expenses).",
+      "status": "implemented",
       "verified": {
         "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
-        "finding": "Instructions for Schedule C (2024, 2025, 2026 draft): statutory employees enter box 1 on line 1 and do not report the profit on Schedule SE; Form 1040 instructions line 1a; Instructions for Form 8995 (2025): statutory employee wages are QBI."
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025, 2026 draft, line 20 'Were You Covered by a Retirement Plan?': the box 13 'Retirement plan' box is checked if you were covered by a plan at work, even if not vested; Instructions for Schedule C (2024, 2025, 2026 draft): statutory employees enter box 1 on line 1 and do not report the profit on Schedule SE; Instructions for Form 8995 (2025): statutory employee wages are QBI."
       },
       "engineAnchor": "if (w.box13Statutory) s.statutoryWages[who] += box1;",
       "engineFile": "src/income-docs.ts",
       "testAnchor": "FED.2025.w2_statutory_employee",
-      "testFile": "coverage/cases/federal.json"
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Statutory employee: box 1 leaves line 1a for Schedule C line 1 (Schedule 1 line 3), is not subject to SE tax, is QBI, and counts as earned income (EIC Worksheet B, Schedule 8812, Form 2441); a Schedule C business marked statutory employee takes the wages with their expenses (FED.2025.schc_statutory_employee_expenses). Retirement plan: the person is covered for the traditional IRA deduction limit (FED.sch1.20). Third-party sick pay needs nothing on the return."
     },
     {
       "id": "FED.input_docs.w2_boxes_14_20",
@@ -2074,7 +2074,7 @@
       "authority": "https://www.irs.gov/instructions/i1040gi",
       "status": "partial",
       "engineAnchor": "export function socialSecurityWorksheet(inp: SocialSecurityInput): SocialSecurityResult {",
-      "gap": "Pub. 915 Worksheet 1 is implemented line by line for 2024-2026: line 1 is box 5 of all forms (a negative box 5 offsets the other spouse's on a joint return; none taxable at zero or less), line 3 every other income line, line 4 tax-exempt interest, line 5 the Form 2555 exclusion added back, line 7 all Schedule 1 adjustments except student loan interest (line 21; jury duty and the other line 24 items, which reach line 25, are subtracted, so the earlier gap text was wrong on that point), the $25,000 / $32,000 and $9,000 / $12,000 bases, $25,000 for a separate filer who lived apart all year and 85% for one who did not. The lump-sum election (Worksheets 2 and 4) is used when it gives less. Open: when traditional IRA contributions meet a workplace retirement plan, Pub. 590-A worksheets must be used to figure the IRA deduction and taxable benefits together (WP-F5); Form 8815 and excluded adoption benefits (WP-F8); Worksheet 3 for lump sums for years before 1994 (WP-F9).",
+      "gap": "Pub. 915 Worksheet 1 is implemented line by line for 2024-2026: line 1 is box 5 of all forms (a negative box 5 offsets the other spouse's on a joint return; none taxable at zero or less), line 3 every other income line, line 4 tax-exempt interest, line 5 the Form 2555 exclusion added back, line 7 all Schedule 1 adjustments except student loan interest (line 21; jury duty and the other line 24 items, which reach line 25, are subtracted), the $25,000 / $32,000 and $9,000 / $12,000 bases, $25,000 for a separate filer who lived apart all year and 85% for one who did not. The lump-sum election (Worksheets 2 and 4) is used when it gives less. With a traditional IRA contribution and a workplace plan, the IRA deduction and taxable benefits are figured with Pub. 590-A Appendix B (FED.2025.ira_appendix_b_social_security). Open: Form 8815 and excluded adoption benefits as worksheet exclusions (WP-F8); Worksheet 3 for lump sums for years before 1994 (WP-F9).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
@@ -2136,7 +2136,7 @@
       "engineAnchor": "const ownerOf = (x: { owner?: PersonRole }): PersonRole => (isJointReturn && x.owner === 'spouse' ? 'spouse' : 'taxpayer');",
       "testAnchor": "FED.2025.mfj_excess_social_security_per_person",
       "testFile": "coverage/cases/federal.json",
-      "gap": "W-2s and income sources now have an owner (taxpayer or spouse), and each person's wages, social security wages and tax, Medicare wages, self-employment profit and earned income are kept apart (personIncome). Schedule SE and the excess social security credit are figured per person. Remaining consumers still use pooled amounts: Form 8880 and IRA limits (WP-F5), Form 2555, and the Form 2441 earned-income limit (WP-F6). Schedule C expenses are one pool applied to 1099 income in order, not per business or per spouse.",
+      "gap": "W-2s and income sources now have an owner (taxpayer or spouse), and each person's wages, social security wages and tax, Medicare wages, self-employment profit and earned income are kept apart (personIncome). Schedule SE, the excess social security credit, the IRA deduction (contributions, compensation, coverage and the spousal limit per person) and Form 8880 line 1 are figured per person. Remaining consumers still use pooled amounts: Form 2555, and the Form 2441 earned-income limit (WP-F6). Schedule C expenses are one pool applied to 1099 income in order, not per business or per spouse.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

@@ -54,6 +54,7 @@ import {
 } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
+import { computeIraDeduction, iraPersonFacts, IraFilingCategory } from './adjustments.js';
 import { form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
@@ -1973,7 +1974,6 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
 
   // Above-the-Line Adjustments (Schedule 1 Part II)
   const studentLoanInterest = Math.min(2500, Math.max(0, Number(state.adjustments?.studentLoan) || 0));
-  const iraDeduction = Math.max(0, Number(state.adjustments?.ira) || 0);
   const hsaDeduction = Math.max(0, Number(state.adjustments?.hsa) || 0);
   const maxEducator = (isJointReturn ? 2 : 1) * rules.educatorExpenseMax;
   const educatorExpenses = Math.min(maxEducator, Math.max(0, Number(state.adjustments?.educatorExpenses) || 0));
@@ -1985,8 +1985,9 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const earlyWithdrawalPenalty = Math.round((Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0) + form1099EarlyWithdrawalPenalty) * 100) / 100;
   const juryDutyPay = Math.max(0, Number(state.adjustments?.juryDutyPay) || 0);
 
-  const manualAdjustments = studentLoanInterest + iraDeduction + hsaDeduction + educatorExpenses + seRetirement + seHealthInsurance + alimonyPaid + militaryMoving + earlyWithdrawalPenalty + juryDutyPay;
-  const totalAdjustments = Math.round((manualAdjustments + halfSelfEmploymentTaxDeduction) * 100) / 100;
+  // Schedule 1 lines 11-19a, 23 and 25: every adjustment except the IRA deduction (line 20) and student loan interest
+  // (line 21), whose modified AGI limits are figured from total income less these.
+  const adjustmentsBeforeIra = Math.round((hsaDeduction + educatorExpenses + seRetirement + seHealthInsurance + alimonyPaid + militaryMoving + earlyWithdrawalPenalty + juryDutyPay + halfSelfEmploymentTaxDeduction) * 100) / 100;
 
   // Schedule E Rental Real Estate (Schedule 1, Line 5 & Form 8582 Passive Activity Loss Rules)
   const rentalGross = Math.max(0, Number(state.otherIncome?.scheduleERental?.grossRents) || 0);
@@ -1996,8 +1997,10 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const hasScheduleEInput = rentalGross > 0 || rentalExpenses > 0 || rentalDepreciation > 0;
   const rentalNetBeforePal = rentalGross - rentalExpenses - rentalDepreciation;
 
-  // Compute MAGI before passive rental loss for Form 8582 $25,000 active participation allowance phaseout ($100k–$150k)
-  const magiBeforeRental = Math.max(0, wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - totalAdjustments);
+  // Form 8582 line 6 modified AGI for the $25,000 special allowance phase-out ($100k-$150k): the AGI items without the
+  // passive loss, taxable social security, the IRA deduction, the deductible part of self-employment tax and the
+  // student loan interest deduction (Instructions for Form 8582 (2025), line 6).
+  const magiBeforeRental = Math.max(0, wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet - (adjustmentsBeforeIra - halfSelfEmploymentTaxDeduction));
   let allowableRentalNet = rentalNetBeforePal;
   let disallowedPassiveLoss = 0;
 
@@ -2017,16 +2020,32 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const ssBase: 'joint' | 'other' | 'mfs_lived_together' = jointOnlyStatus === 'married_joint'
     ? 'joint'
     : (effectiveStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'mfs_lived_together' : 'other');
+  const incomeBesidesBenefits = wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet + allowableRentalNet + alimonyReceived + unreportedTips - foreignEarnedExclusion;
+  const ssInputs = { netBenefits: ssaGrossTotal, otherIncome: incomeBesidesBenefits, taxExemptInterest: taxExemptInterestTotal, exclusions: foreignEarnedExclusion, base: ssBase };
+
+  // Schedule 1 line 20, the IRA deduction (src/adjustments.ts). Modified AGI is Pub. 590-A Worksheet 1-1: AGI without
+  // the IRA and student loan interest deductions, plus the Form 2555 exclusion. With social security benefits the
+  // taxable benefits in it are Appendix B Worksheet 1 line 17 (the benefits worksheet figured without the IRA
+  // deduction and student loan interest); Appendix B Worksheet 3 is then the regular benefits worksheet below, with the
+  // IRA deduction among the adjustments.
+  const ssForIraMagi = ssaGrossTotal > 0 ? socialSecurityWorksheet({ ...ssInputs, adjustments: adjustmentsBeforeIra, lumpSums: [] }).taxable : 0;
+  // Worksheet 1-1 line 6 adds back employer-provided adoption benefits excluded on Form 8839; the engine leaves every
+  // W-2 box 12 code T amount out of income, so all of it is added back.
+  const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + w2Summary.adoptionBenefits) * 100) / 100;
+  const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, { taxpayer: seRetirement, spouse: 0 }, alimonyReceived + unreportedTips);
+  const iraCategory: IraFilingCategory = isJointReturn ? 'joint'
+    : filingStatus === 'qualifying_surviving_spouse' ? 'qss'
+      : (filingStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'separate' : 'single');
+  const iraCalc = computeIraDeduction(year, iraCategory, iraModifiedAgi, iraFacts, !!state.spouse?.coveredByRetirementPlan);
+  const iraDeduction = iraCalc.deduction;
+
   const socialSecurity = socialSecurityWorksheet({
-    netBenefits: ssaGrossTotal,
-    otherIncome: wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet + allowableRentalNet + alimonyReceived + unreportedTips - foreignEarnedExclusion,
-    taxExemptInterest: taxExemptInterestTotal,
-    exclusions: foreignEarnedExclusion,
-    adjustments: totalAdjustments - studentLoanInterest,
-    base: ssBase,
+    ...ssInputs,
+    adjustments: adjustmentsBeforeIra + iraDeduction,
     lumpSums: state.otherIncome?.socialSecurityLumpSums || [],
   });
   const taxableSocialSecurity = socialSecurity.taxable;
+  const totalAdjustments = Math.round((adjustmentsBeforeIra + iraDeduction + studentLoanInterest) * 100) / 100;
 
   const extraSourcesTotal = Math.round((nonSsaExtraSourcesTotal + taxableSocialSecurity) * 100) / 100;
 
@@ -2722,9 +2741,9 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const llcNonRefundable = Math.round(Math.min(10000, llcTuition) * 0.20 * eduPhaseFactor * 100) / 100;
   const educationCreditNonRefundableRaw = aotcNonRefundable + llcNonRefundable;
 
-  // Form 8880: Saver's Credit (10% / 20% / 50% of the contributions on line 7). Each person's column is line 1 (IRA
-  // contributions) plus line 2 (W-2 box 12 elective deferrals), up to $2,000 (line 6). The IRA input is one amount for
-  // the return: on a joint return the first $2,000 goes in the taxpayer's column and the rest in the spouse's. Line 4
+  // Form 8880: Saver's Credit (10% / 20% / 50% of the contributions on line 7). Each person's column is line 1 (that
+  // person's traditional and Roth IRA contributions for the year, from the IRA inputs) plus line 2 (W-2 box 12 elective
+  // deferrals), up to $2,000 (line 6). ABLE contributions have no input. Line 4
   // takes this year's Form 1099-R distributions (2025 instructions: not rollovers, loans, excess contributions returned,
   // or a nonspouse beneficiary's inherited plan, approximated by codes G, H, L, 8, P, N, R and 4); "If married filing
   // jointly, include both spouses' amounts in both columns". Distributions from the two earlier years have no input.
@@ -2733,8 +2752,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     .filter(r => r.line !== 'none' && !r.codes.some(c => excluded8880.includes(c)) && (isJointReturn || r.owner === who))
     .reduce((t, r) => t + Math.max(0, r.gross - r.rolledOver), 0);
   const saversColumn = (who: PersonRole, ira: number) => Math.min(2000, Math.max(0, ira + w2Summary.electiveDeferrals[who] - distributions8880(who)));
-  const iraYou = isJointReturn ? Math.min(2000, iraDeduction) : iraDeduction;
-  const iraSpouse = isJointReturn ? Math.max(0, iraDeduction - 2000) : 0;
+  const iraYou = iraFacts[0].traditional + iraFacts[0].roth;
+  const iraSpouse = isJointReturn ? iraFacts[1].traditional + iraFacts[1].roth : 0;
   const saversEligibleContrib = saversColumn('taxpayer', iraYou) + (isJointReturn ? saversColumn('spouse', iraSpouse) : 0);
   let saversRate = 0;
   if (saversEligibleContrib > 0) {
@@ -3031,7 +3050,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     isRefund,
     scheduleECalc,
     itemizedCalc,
-    creditsCalc.eitc
+    creditsCalc.eitc,
+    { ira: iraDeduction, hsa: hsaDeduction, studentLoan: studentLoanInterest }
   );
 
   return {
@@ -3082,6 +3102,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     scheduleC,
     recoveries,
     socialSecurity,
+    schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, ira: iraCalc, studentLoanInterest },
     retirementDistributions,
     w2Summary,
     form2441PartIII
@@ -3109,7 +3130,9 @@ export function calculateStateReturnsAndUnifiedSummary(
   federalIsRefund: boolean,
   scheduleECalc?: ScheduleECalculation,
   itemizedCalc?: ItemizedDeductionCalculation,
-  federalEitc: number = 0
+  federalEitc: number = 0,
+  /** The federal Schedule 1 lines 20, 13 and 21 as allowed (states that add them back). Default: the typed amounts. */
+  federalAdjustments?: { ira: number; hsa: number; studentLoan: number }
 ): { stateReturnsCalc: StateReturnCalculation[]; unifiedSummaryCalc: UnifiedTaxSummary } {
   const effectiveStatus = normalizeFilingStatus(filingStatus);
   const year = state.year || 2024;
@@ -3535,10 +3558,11 @@ export function calculateStateReturnsAndUnifiedSummary(
   } else {
     // State-Specific Income Modifications:
     // 1. CA & NJ do not conform to the federal HSA deduction (add back HSA to state income):
-    const hsaAddBack = (residentState === 'CA' || residentState === 'NJ') ? (Number(state.adjustments?.hsa) || 0) : 0;
+    const fedAdj = federalAdjustments || { ira: Number(state.adjustments?.ira) || 0, hsa: Number(state.adjustments?.hsa) || 0, studentLoan: Number(state.adjustments?.studentLoan) || 0 };
+    const hsaAddBack = (residentState === 'CA' || residentState === 'NJ') ? fedAdj.hsa : 0;
     // 2. PA (Form PA-40) taxes gross income classes without federal IRA/HSA/Student Loan adjustments or net capital loss offsets:
     const paAddBack = residentState === 'PA'
-      ? ((Number(state.adjustments?.ira) || 0) + (Number(state.adjustments?.hsa) || 0) + (Number(state.adjustments?.studentLoan) || 0) + (stGain + ltGain < 0 ? Math.abs(Math.max(-3000, stGain + ltGain)) : 0))
+      ? (fedAdj.ira + fedAdj.hsa + fedAdj.studentLoan + (stGain + ltGain < 0 ? Math.abs(Math.max(-3000, stGain + ltGain)) : 0))
       : 0;
     // 3. State Long-Term Capital Gain Exclusions (SC 44%, NM 40%, ND 40%, WI 30%, AR 50%, VT up to $5,000):
     let stateLtcgExclusion = 0;
@@ -4052,7 +4076,9 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
   const rentalDepr = Math.max(0, Number(state.otherIncome?.scheduleERental?.depreciation) || 0);
 
   const adjStudentLoan = Math.max(0, Number(state.adjustments?.studentLoan) || 0);
-  const adjIra = Math.max(0, Number(state.adjustments?.ira) || 0);
+  // Line 20 as allowed by the IRA worksheet; the panel counts as set up when contributions are entered.
+  const adjIra = summary.schedule1Adjustments?.ira.deduction ?? Math.max(0, Number(state.adjustments?.ira) || 0);
+  const adjIraEntered = (Number(state.adjustments?.ira) || 0) !== 0 || (state.adjustments?.iraContributions || []).some(r => (Number(r.traditional) || 0) !== 0);
   const adjHsa = Math.max(0, Number(state.adjustments?.hsa) || 0);
   const adjEducator = Math.max(0, Number(state.adjustments?.educatorExpenses) || 0);
   const adjSeRet = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
@@ -4434,7 +4460,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
 
     const adjContribs: CalcVariableContributor[] = [
       { label: 'Student Loan Interest', sign: '+', amount: adjStudentLoan, amountFormatted: formatCurrency(adjStudentLoan), isSetUp: adjStudentLoan !== 0, targetElementId: 'input-adj-student-loan', panelKey: 'adj-student-loan', panelSection: 'adjustments' },
-      { label: 'Traditional IRA', sign: '+', amount: adjIra, amountFormatted: formatCurrency(adjIra), isSetUp: adjIra !== 0, targetElementId: 'input-adj-ira', panelKey: 'adj-ira', panelSection: 'adjustments' },
+      { label: 'Traditional IRA', sign: '+', amount: adjIra, amountFormatted: formatCurrency(adjIra), isSetUp: adjIraEntered, targetElementId: 'input-adj-ira', panelKey: 'adj-ira', panelSection: 'adjustments' },
       { label: 'HSA Contributions', sign: '+', amount: adjHsa, amountFormatted: formatCurrency(adjHsa), isSetUp: adjHsa !== 0, targetElementId: 'input-adj-hsa', panelKey: 'adj-hsa', panelSection: 'adjustments' },
       { label: 'Educator Expenses', sign: '+', amount: adjEducator, amountFormatted: formatCurrency(adjEducator), isSetUp: adjEducator !== 0, targetElementId: 'input-adj-educator', panelKey: 'adj-educator', panelSection: 'adjustments' },
       { label: 'SEP / Solo 401(k)', sign: '+', amount: adjSeRet, amountFormatted: formatCurrency(adjSeRet), isSetUp: adjSeRet !== 0, targetElementId: 'input-adj-se-retirement', panelKey: 'adj-se-retirement', panelSection: 'adjustments' },

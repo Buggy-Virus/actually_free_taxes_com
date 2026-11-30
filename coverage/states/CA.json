@@ -33,7 +33,7 @@
       "form": "Schedule CA (540), Part I, line 13 column C",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
       "status": "partial",
-      "engineAnchor": "const hsaAddBack = (residentState === 'CA' || residentState === 'NJ') ? (Number(state.adjustments?.hsa) || 0) : 0;",
+      "engineAnchor": "const hsaAddBack = (residentState === 'CA' || residentState === 'NJ') ? fedAdj.hsa : 0;",
       "gap": "The federal HSA deduction is added back automatically, but the catalog also offers a 'ca-hsa-addback' other-income panel, so a user who fills in both is taxed on the HSA twice. Employer HSA contributions (W-2 Box 12 code W, excluded from federal wages) and HSA earnings are not added back.",
       "verified": null
     },

@@ -119,6 +119,8 @@ export function syncHouseholdInputs(state: TaxAppState): void {
   setc('check-remarried', h.remarried);
   setc('check-taxpayer-nonresident', t.nonresidentAlienPartOfYear);
   setc('check-spouse-nonresident', sp.nonresidentAlienPartOfYear);
+  setc('check-taxpayer-covered-plan', t.coveredByRetirementPlan);
+  setc('check-spouse-covered-plan', sp.coveredByRetirementPlan);
   setc('check-taxpayer-qc-of-another', t.qualifyingChildOfAnotherPerson);
   setc('check-main-home-us', h.mainHomeInUnitedStates !== false);
   setc('check-separation-agreement', h.separationAgreementApartAtYearEnd);
@@ -160,6 +162,8 @@ export function bindHouseholdPanel(getState: () => TaxAppState, onChange: () => 
   on('check-remarried', 'change', el => { household().remarried = el.checked; });
   on('check-taxpayer-nonresident', 'change', el => { filer('taxpayer').nonresidentAlienPartOfYear = el.checked; });
   on('check-spouse-nonresident', 'change', el => { filer('spouse').nonresidentAlienPartOfYear = el.checked; });
+  on('check-taxpayer-covered-plan', 'change', el => { filer('taxpayer').coveredByRetirementPlan = el.checked; });
+  on('check-spouse-covered-plan', 'change', el => { filer('spouse').coveredByRetirementPlan = el.checked; });
   on('check-taxpayer-qc-of-another', 'change', el => { filer('taxpayer').qualifyingChildOfAnotherPerson = el.checked; });
   on('check-main-home-us', 'change', el => { household().mainHomeInUnitedStates = el.checked; });
   on('check-separation-agreement', 'change', el => { household().separationAgreementApartAtYearEnd = el.checked; });

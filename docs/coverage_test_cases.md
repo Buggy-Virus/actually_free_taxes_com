@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 212 | 0 | 56 | 36 | 120 | 74 | 34 |
+| Federal | 227 | 0 | 66 | 36 | 125 | 76 | 32 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 212 | 0 | 56 | 36 | 120 | 124 | 84 |
+| All | 227 | 0 | 66 | 36 | 125 | 126 | 82 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 47 | 0 | 18 | 12 | 17 |
-| 2025 | 120 | 0 | 26 | 12 | 82 |
-| 2026 | 45 | 0 | 12 | 12 | 21 |
+| 2024 | 50 | 0 | 20 | 12 | 18 |
+| 2025 | 129 | 0 | 32 | 12 | 85 |
+| 2026 | 48 | 0 | 14 | 12 | 22 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 212 | 0 | 56 | 36 | 120 | 74 | 34 |
+| Federal | 227 | 0 | 66 | 36 | 125 | 76 | 32 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,13 +112,12 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (84)
+## 1. Implemented entries with no case (82)
 
 `--strict-cases` fails on this list.
 
 | Entry | Rule |
 | --- | --- |
-| `FED.f1040.10` | Form 1040 line 10: Adjustments to income from Schedule 1, line 26 |
 | `FED.f1040.11b` | Form 1040 line 11b: Amount from line 11a (adjusted gross income) |
 | `FED.f1040.14` | Form 1040 line 14: Add lines 12e, 13a and 13b |
 | `FED.f1040.25a` | Form 1040 line 25a: Federal income tax withheld from Form(s) W-2 |
@@ -129,7 +128,6 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.f1040.37` | Form 1040 line 37: Amount you owe |
 | `FED.sch1.8b` | Schedule 1 line 8b: Gambling |
 | `FED.sch1.15` | Schedule 1 line 15: Deductible part of self-employment tax |
-| `FED.sch1.26` | Schedule 1 line 26: Adjustments to income (add lines 11 through 23 and 25) |
 | `FED.sch1a.1` | Schedule 1-A line 1: Amount from Form 1040, line 11b |
 | `FED.sch1a.2b` | Schedule 1-A line 2b: Amount from Form 2555, line 45 (foreign earned income exclusion) |
 | `FED.sch1a.7` | Schedule 1-A line 7: Smaller of line 6 or $25,000 |
@@ -203,7 +201,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (33)
+## 2. Implemented entries whose only cases are hand calculations (32)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -218,7 +216,6 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.6d` | Form 1040 line 6d: MFS and lived apart from spouse the entire year checkbox | `FED.2026.ss_mfs_lived_apart_all_year` |
 | `FED.f1040.8` | Form 1040 line 8: Additional income from Schedule 1, line 10 | `FED.2025.schc_loss_spouse_business` |
 | `FED.f1040.9` | Form 1040 line 9: Total income | `FED.2025.qss_social_security_worksheet` |
-| `FED.f1040.11a` | Form 1040 line 11a: Adjusted gross income | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children` |
 | `FED.f1040.12b` | Form 1040 line 12b: Spouse itemizes on a separate return | `FED.2024.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2026.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_small_schedule_a` |
 | `FED.f1040.18` | Form 1040 line 18: Add lines 16 and 17 | `FED.2025.credits_offset_amt_line_18` |
 | `FED.f1040.22` | Form 1040 line 22: Subtract line 21 from line 18 | `FED.2025.credits_offset_amt_line_18` |

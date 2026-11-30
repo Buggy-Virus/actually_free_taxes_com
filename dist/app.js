@@ -4,7 +4,7 @@
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
-import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS } from './income-docs-ui.js';
+import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, IRA_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -4231,7 +4231,7 @@ class TaxApp {
         ensure('prior-year-deductions', Boolean(this.state.otherIncome?.priorYearDeductions) || (Number(this.state.otherIncome?.otherItemizedRecoveries) || 0) !== 0);
         ensure('itemized-mortgage', (this.state.itemizedDeductions?.form1098s || []).length > 0);
         ensure('adj-student-loan', (Number(this.state.adjustments?.studentLoan) || 0) !== 0);
-        ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0);
+        ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0);
         ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0);
         ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0);
         ensure('adj-se-retirement', (Number(this.state.adjustments?.seRetirement) || 0) !== 0);
@@ -4518,6 +4518,15 @@ class TaxApp {
         else if (entry.key === 'ssa-lump-sum') {
             inputsHtml = renderDocList('lumpsum', 'Lump-sum payments for earlier years', (this.state.otherIncome.socialSecurityLumpSums || []), LUMP_SUM_FIELDS, '+ Add earlier year');
         }
+        else if (entry.key === 'adj-ira') {
+            const rows = this.state.adjustments.iraContributions;
+            const ira = calculateTaxes(this.state).schedule1Adjustments?.ira;
+            const who = ['You', 'Spouse'];
+            const result = ira ? ira.persons.map((p, i) => `${who[i]}: deduction ${formatCurrency(p.deduction)}${p.nondeductible > 0 ? `, ${formatCurrency(p.nondeductible)} nondeductible (Form 8606)` : ''}${p.phaseoutEnd !== null ? ` (phase-out ends at ${formatCurrency(p.phaseoutEnd)} of modified AGI ${formatCurrency(ira.modifiedAgi)})` : ''}`).join('; ') : '';
+            inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], 'Traditional IRA contributions as one amount (older entry; counted as yours, and on a joint return the part above your limit as your spouse’s, until rows are added below)')}
+        ${renderDocList('ira', 'IRA contributions by person', (rows || []), IRA_FIELDS, '+ Add IRA contributions')}
+        <div class="w2-extra-hint">The limit and the phase-out for someone covered by a workplace plan (W-2 box 13, a self-employed plan, or the household panel checkbox) are applied per person. Age 50 comes from the date of birth in the household panel.${result ? ` ${result}.` : ''}</div>`;
+        }
         else if (entry.key === 'schedule-e-rental') {
             const propState = this.state.otherIncome?.scheduleERental?.propertyState || '';
             inputsHtml = `<div class="panel-multi-inputs">
@@ -4609,6 +4618,15 @@ class TaxApp {
                 this.recalculateAndRender();
             });
         }
+        bindDocList('ira', () => {
+            if (!this.state.adjustments.iraContributions) {
+                // The first row takes over the older single amount, so nothing entered before is lost.
+                const legacy = Number(this.state.adjustments.ira) || 0;
+                this.state.adjustments.iraContributions = legacy > 0 ? [{ id: 1, owner: 'taxpayer', traditional: legacy }] : [];
+                this.state.adjustments.ira = 0;
+            }
+            return this.state.adjustments.iraContributions;
+        }, id => ({ id, owner: 'taxpayer', traditional: 0, roth: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindNum('input-adj-student-loan', v => this.state.adjustments.studentLoan = v);
         bindNum('input-adj-ira', v => this.state.adjustments.ira = v);
         bindNum('input-adj-hsa', v => this.state.adjustments.hsa = v);
