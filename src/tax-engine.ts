@@ -1776,6 +1776,9 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   let form1099ForeignTax = 0;
   let privateActivityBondInterest = 0;
   let section199aDividendsTotal = 0;
+  // Schedule K-1: passive income or loss (EIC investment income) and box 14 code A self-employment earnings.
+  let k1PassiveNet = 0;
+  let k1SeEarnings = 0;
   // Form 1099-R (src/income-docs.ts): each form's line (IRA 4a/4b or pension 5a/5b), taxable amount and 10% tax.
   const retirementDistributions: RetirementDistribution[] = [];
   const qcdUsed: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
@@ -1841,6 +1844,11 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
       nonSsaExtraSourcesTotal += amt;
     } else if (s.type === 'Schedule K-1') {
       k1IncomeTotal += amt;
+      if (s.k1Passive) k1PassiveNet += amt;
+      // Form 1065 K-1 box 14 code A goes on Schedule SE line 2 (Schedule SE instructions) for the K-1's owner.
+      const seEarnings = Number(s.partnershipSeEarnings) || 0;
+      k1SeEarnings += seEarnings;
+      seProfitBy[ownerOf(s)] += seEarnings;
       nonSsaExtraSourcesTotal += amt;
     } else if (s.type === '1099-R') {
       const who = ownerOf(s);
@@ -2633,14 +2641,17 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   // Statutory employee wages are Schedule C line 1, which EIC Worksheet B Part 3 and the Schedule 8812 earned income
   // count as earned income; they stay in this figure.
   const line1zWages = Math.round((wageIncome + unreportedTips) * 100) / 100;
-  const netSelfEmployment = Math.round((netScheduleCProfit - halfSelfEmploymentTaxDeduction) * 100) / 100;
+  // EIC Worksheet B line 1a/2b and the Schedule 8812 earned income include partnership SE earnings (K-1 box 14 code A).
+  const netSelfEmployment = Math.round((netScheduleCProfit + k1SeEarnings - halfSelfEmploymentTaxDeduction) * 100) / 100;
   const files2555 = foreignEarnedExclusion > 0;
   const hh = state.household || {};
 
   // Line 27a: earned income credit (Steps 1 to 6 of the Form 1040 instructions; src/family-credits.ts).
   // Investment income (Step 2 / Pub. 596 Worksheet 1): taxable and tax-exempt interest, ordinary dividends, capital gain
   // net income, and net passive income (the rental real estate net after the passive loss limit).
-  const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet);
+  // Pub. 596 Worksheet 1 lines 11-13: net income from passive activities, the rental real estate net and K-1 amounts
+  // marked passive, combined and not below zero.
+  const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet + k1PassiveNet);
   const hasEicQualifyingChild = dependentsCalc.fromList
     ? dependentsCalc.people.some(p => p.eicQualifyingChild)
     : dependentsCalc.eicChildren > 0;
@@ -2653,7 +2664,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     agi,
     wages: line1zWages,
     selfEmployment: netSelfEmployment,
-    selfEmployed: netScheduleCProfit !== 0 || statutoryWagesTotal > 0,
+    selfEmployed: netScheduleCProfit !== 0 || statutoryWagesTotal > 0 || k1SeEarnings !== 0,
     combatPay: isJointReturn ? [combatPayBy.taxpayer, combatPayBy.spouse] : [combatPayBy.taxpayer],
     investmentIncome: Math.round(investmentIncomeForEitc * 100) / 100,
     hasQualifyingChild: hasEicQualifyingChild,

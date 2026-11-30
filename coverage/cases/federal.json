@@ -4825,7 +4825,8 @@
       "sourceNote": "2025 Form 1040 instructions, Schedule 2 line 13: \"Uncollected social security and Medicare or RRTA tax on tips or group-term life insurance. This tax should be shown in box 12 of Form W-2 with codes A and B or M and N.\" Single, W-2 box 1 $40,000, box 12a code A $120, box 12b code B $28. Schedule 2 line 13 = 120 + 28 = 148 = Schedule 2 line 21 = Form 1040 line 23. Line 15 = 40,000 - 15,750 = 24,250; Tax Table row 24,250-24,300 (single) = 2,675; line 24 = 2,675 + 148 = 2,823.",
       "covers": [
         "FED.input_docs.w2_box12",
-        "FED.f1040.23"
+        "FED.f1040.23",
+        "FED.sch2.13"
       ],
       "input": {
         "w2s": [
@@ -4853,7 +4854,8 @@
       "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
       "sourceNote": "Same return as FED.2025.w2_box12_uncollected_tax, saved in the older shape where box 12a was stored as box12Code / box12Amount. Schedule 2 line 13 = 148; line 24 = 2,675 + 148 = 2,823 (identical result).",
       "covers": [
-        "FED.input_docs.w2_box12"
+        "FED.input_docs.w2_box12",
+        "FED.sch2.13"
       ],
       "input": {
         "w2s": [
@@ -4937,7 +4939,9 @@
       "sourceNote": "2025 Form 8959: line 1 Medicare wages (box 5) 250,000; line 4 threshold 200,000 (single); line 7 = 0.9% x 50,000 = 450. Part V: line 19 box 6 = 4,075; line 21 = 1.45% x 250,000 = 3,625; line 22 = 4,075 - 3,625 = 450; line 24 = 450, which goes on Form 1040 line 25c. Box 2 is zero, so total payments = 450.",
       "covers": [
         "FED.input_docs.w2_boxes_1_6",
-        "FED.f8959.withholding_credit"
+        "FED.f8959.withholding_credit",
+        "FED.f1040.25d",
+        "FED.f1040.33"
       ],
       "input": {
         "w2s": [
@@ -5405,7 +5409,8 @@
         "FED.input_docs.1099_int",
         "FED.schB.interest_dividends",
         "FED.f1040.2b",
-        "FED.f1040.2a"
+        "FED.f1040.2a",
+        "FED.sch1.18"
       ],
       "input": {
         "w2s": [
@@ -5782,7 +5787,8 @@
       "sourceNote": "Pub. 575 (2024), Simplified Method example and Worksheet A for Bill Smith: annuity starting date January 1, 2024, joint and survivor annuity (Bill and his spouse both 65, combined ages 130), cost $31,000, $1,200 a month. Worksheet A: line 1 = 14,400; line 2 = 31,000; line 3 = 310 (Table 2); line 4 = 100; line 5 = 1,200; line 6 = 0; line 7 = 31,000; line 8 = 1,200; line 9 (taxable) = 13,200. Form 1040 line 5a = 14,400, line 5b = 13,200.",
       "covers": [
         "FED.input_docs.1099_r",
-        "FED.f1040.5b"
+        "FED.f1040.5b",
+        "FED.f1040.5a"
       ],
       "input": {
         "filingStatus": "married_joint",
@@ -5823,7 +5829,8 @@
       "sourceNote": "Pub. 575 (2025), Simplified Method example and Worksheet A for Bill Smith: starting date January 1, 2025, combined ages 130, cost $31,000, $1,200 a month. Line 3 = 310, line 4 = 100, line 5 = 1,200, line 8 = 1,200, line 9 = 14,400 - 1,200 = 13,200.",
       "covers": [
         "FED.input_docs.1099_r",
-        "FED.f1040.5b"
+        "FED.f1040.5b",
+        "FED.f1040.5a"
       ],
       "input": {
         "filingStatus": "married_joint",
@@ -5900,7 +5907,8 @@
       "covers": [
         "FED.input_docs.1099_r",
         "FED.f1040.4b",
-        "FED.sch2.8"
+        "FED.sch2.8",
+        "FED.f1040.4a"
       ],
       "input": {
         "w2s": [
@@ -5939,7 +5947,8 @@
       "sourceNote": "Form 1099-R (2025) recipient instructions, box 2a: \"For a direct rollover, other than ... to a designated Roth account in the same plan or to a Roth IRA, zero should be shown and you must enter zero (-0-) on the 'Taxable amount' line\"; 2025 Form 1040 instructions lines 5a-5c. 401(k) 1099-R box 1 50,000, box 2a 0, code G. Line 5a = 50,000, line 5b = 0, AGI 0.",
       "covers": [
         "FED.input_docs.1099_r",
-        "FED.f1040.5b"
+        "FED.f1040.5b",
+        "FED.f1040.5a"
       ],
       "input": {
         "otherIncome": {
@@ -5970,7 +5979,8 @@
       "sourceNote": "2025 Form 1040 instructions lines 4a-4b Exception 3: a QCD made at age 70 1/2 or older, up to $108,000 for 2025, is left out of line 4b. Single, born 1950-01-01 (75), IRA 1099-R box 1 30,000, box 2a 30,000, code 7, IRA checked; $10,000 paid directly to a charity. Line 4a = 30,000, line 4b = 20,000.",
       "covers": [
         "FED.input_docs.1099_r",
-        "FED.f1040.4b"
+        "FED.f1040.4b",
+        "FED.f1040.4a"
       ],
       "input": {
         "taxpayer": {
@@ -6074,7 +6084,8 @@
       "sourceNote": "2025 Form 1040 instructions lines 4a-4b Exception 2(2)(b): a Roth IRA distribution with code Q: enter the total on line 4a and -0- on line 4b. Box 1 20,000, code Q. Line 4a = 20,000, line 4b = 0.",
       "covers": [
         "FED.input_docs.1099_r",
-        "FED.f1040.4b"
+        "FED.f1040.4b",
+        "FED.f1040.4a"
       ],
       "input": {
         "otherIncome": {
@@ -6419,7 +6430,8 @@
       "sourceNote": "2026 draft Schedule D line 21: if line 16 is a loss, enter the smaller of the loss or ($3,000), ($1,500) if married filing separately. MFS, W-2 $40,000, one short-term 1099-B sale (basis reported) with proceeds 2,000 and basis 7,000: line 16 = -5,000; line 21 = -1,500 = Form 1040 line 7; AGI 38,500.",
       "covers": [
         "FED.f8949.transactions",
-        "FED.schD.netting"
+        "FED.schD.netting",
+        "FED.schD.loss_limit"
       ],
       "input": {
         "filingStatus": "married_separate",
@@ -6569,7 +6581,10 @@
       "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
       "sourceNote": "2026 draft Form 1040 instructions line 25b: federal income tax withheld on Forms 1099, which includes backup withholding in Form 1099-B box 4. One long-term 1099-B sale (basis reported), proceeds 10,000, basis 4,000, box 4 = 2,400. Line 25b = 2,400 = total payments.",
       "covers": [
-        "FED.input_docs.1099_b"
+        "FED.input_docs.1099_b",
+        "FED.f1040.25b",
+        "FED.f1040.25d",
+        "FED.f1040.33"
       ],
       "input": {
         "otherIncome": {
@@ -6721,7 +6736,8 @@
       "covers": [
         "FED.cross_cutting.ss_worksheet",
         "FED.input_docs.ssa_1099",
-        "FED.f1040.6b"
+        "FED.f1040.6b",
+        "FED.f1040.6a"
       ],
       "input": {
         "w2s": [
@@ -6770,7 +6786,8 @@
       "covers": [
         "FED.cross_cutting.ss_worksheet",
         "FED.input_docs.ssa_1099",
-        "FED.f1040.6b"
+        "FED.f1040.6b",
+        "FED.f1040.6a"
       ],
       "input": {
         "w2s": [
@@ -6819,7 +6836,8 @@
       "covers": [
         "FED.cross_cutting.ss_worksheet",
         "FED.input_docs.ssa_1099",
-        "FED.f1040.6b"
+        "FED.f1040.6b",
+        "FED.f1040.6a"
       ],
       "input": {
         "w2s": [
@@ -7243,7 +7261,8 @@
       "sourceNote": "Pub. 915 (2025), Repayments More Than Gross Benefits, example: Ryan's SSA-1099 box 5 is $3,000 and Jordan's is ($500); on their joint return they use $2,500 ($3,000 minus $500) as their net benefits.",
       "covers": [
         "FED.input_docs.ssa_1099",
-        "FED.cross_cutting.ss_worksheet"
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6a"
       ],
       "input": {
         "filingStatus": "married_joint",
@@ -7279,7 +7298,8 @@
       "sourceNote": "2026 draft Form 1040 instructions, Social Security Benefits Worksheet: married filing separately and lived apart from the spouse for all of the year uses $25,000 on line 8 and $9,000 on line 10 (and checks line 6d). W-2 $30,000, box 5 $10,000: line 2 = 5,000; line 5 = 35,000; line 7 = 35,000; line 9 = 10,000; line 11 = 1,000; line 12 = 9,000; line 13 = 4,500; line 14 = 4,500; line 15 = 850; line 16 = 5,350; line 17 = 8,500; line 18 = 5,350.",
       "covers": [
         "FED.cross_cutting.ss_worksheet",
-        "FED.f1040.6b"
+        "FED.f1040.6b",
+        "FED.f1040.6d"
       ],
       "input": {
         "filingStatus": "married_separate",
@@ -8391,6 +8411,86 @@
       },
       "expect": {
         "itemizedCalc.mortgage": 12000
+      }
+    },
+    {
+      "id": "FED.2025.k1_box14a_self_employment",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
+      "sourceNote": "2025 Schedule SE instructions, line 2: include the amount from box 14, code A, of Schedule K-1 (Form 1065). Single; K-1 ordinary income $20,000 (Schedule E) with box 14 code A $20,000. Line 2 = 20,000; line 4a = 18,470; 12.4% = 2,290.28; 2.9% = 535.63; SE tax 2,825.91. 2025 Form 1040 instructions EIC Worksheet B line 2b includes K-1 box 14 code A.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.schSE.tax_computation"
+      ],
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership",
+              "amount": 20000,
+              "partnershipSeEarnings": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.selfEmploymentTax": 2825.91,
+        "creditsCalc.eic.worksheet": "B"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.k1_passive_eic_investment_income",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p596.pdf",
+      "sourceNote": "Pub. 596 (2025) Worksheet 1 lines 11-13: net income from passive activities (Schedule E line 29a) is investment income; line 15: more than $11,950 and you cannot take the credit. Single, one qualifying child (age 5), W-2 $20,000, K-1 passive income $12,000: investment income 12,000 > 11,950, so no EIC.",
+      "covers": [
+        "FED.schEIC.investment_income_limit"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "LP",
+              "amount": 12000,
+              "k1Passive": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eic.investmentIncome": 12000,
+        "creditsCalc.eitc": 0
       }
     }
   ]

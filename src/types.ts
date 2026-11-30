@@ -287,6 +287,9 @@ export interface IncomeSource {
   // Form 1099-G. `amount` is box 1 (unemployment compensation, Schedule 1 line 7). WP-F4.
   stateRefund?: number; // box 2: state or local income tax refunds, credits, or offsets
   refundTaxYear?: number; // box 3: the tax year of the refund
+  // Schedule K-1. `amount` is the income or loss reported on Schedule E Part II. WP-F4.
+  k1Passive?: boolean; // a passive activity (Pub. 596 Worksheet 1 lines 11-12 for the EIC investment income limit)
+  partnershipSeEarnings?: number; // Form 1065 Schedule K-1 box 14 code A: Schedule SE line 2, EIC Worksheet B
   owner?: PersonRole; // whose document on a joint return (default taxpayer)
   state?: string;
 }

@@ -4586,7 +4586,7 @@ class TaxApp {
       : '';
     // Self-employment income is taxed per person on a joint return (Schedule SE), so say whose form it is.
     // Also per person: QCD limit and Form 8880 (1099-R), the lump-sum election (SSA-1099).
-    const ownerInput = (src.type === '1099-NEC' || src.type === '1099-K' || src.type === 'Schedule F' || src.type === '1099-R' || src.type === 'SSA-1099')
+    const ownerInput = (src.type === '1099-NEC' || src.type === '1099-K' || src.type === 'Schedule F' || src.type === '1099-R' || src.type === 'SSA-1099' || src.type === 'Schedule K-1')
       ? `<div><label class="panel-input-label">Whose Form</label><select class="w2-input" id="select-income-owner-${src.id}" data-src-id="${src.id}" data-src-field="owner" title="Whose income this is (used on a joint return for self-employment tax)">
           <option value="taxpayer" ${src.owner !== 'spouse' ? 'selected' : ''}>Taxpayer</option>
           <option value="spouse" ${src.owner === 'spouse' ? 'selected' : ''}>Spouse</option>

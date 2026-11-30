@@ -504,8 +504,8 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
       "status": "partial",
-      "engineAnchor": "const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends",
-      "gap": "Limits ($11,600 / $11,950 / $12,200) and the Step 2 sum are right: taxable and tax-exempt interest, ordinary dividends, capital gain net income (not below 0), and net passive income from the rental real estate input after the passive loss limit (Pub. 596 Worksheet 1 lines 11-13). Open: Schedule K-1 amounts carry no passive or royalty flag, so they are left out (WP-F4); royalties, rental of personal property, Form 8814 and Form 4797 have no inputs (WP-F8).",
+      "engineAnchor": "const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet + k1PassiveNet);",
+      "gap": "Limits ($11,600 / $11,950 / $12,200) and the Step 2 sum are right: taxable and tax-exempt interest (1099-INT box 8, 1099-DIV box 12), ordinary dividends, capital gain net income (not below 0), and net passive income, combining the rental real estate net after the passive loss limit with Schedule K-1 amounts marked passive (Pub. 596 Worksheet 1 lines 11-13). Open (WP-F8): royalties and rental of personal property (lines 5-10), Form 8814 and Form 4797 have no inputs; K-1 royalties are not separated from the K-1 amount.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p596.pdf",
@@ -558,8 +558,8 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
       "status": "partial",
-      "engineAnchor": "const netSelfEmployment = Math.round((netScheduleCProfit - halfSelfEmploymentTaxDeduction) * 100) / 100;",
-      "gap": "Step 5 and Worksheet B are implemented for the inputs the app has: Form 1040 line 1z (W-2 box 1 and Form 4137 tips), net self-employment profit less the Schedule 1 line 15 deduction (Worksheet B lines 1e and 2c), and the nontaxable combat pay election (W-2 box 12 code Q, chosen per spouse for the larger credit). Open: Medicaid waiver payments (Schedule 1 line 8s) have no input (WP-F4); clergy and church employee income and the Schedule SE optional methods have no inputs (WP-F8); partnership self-employment earnings (K-1 box 14 code A) are not treated as self-employment income (WP-F4).",
+      "engineAnchor": "const netSelfEmployment = Math.round((netScheduleCProfit + k1SeEarnings - halfSelfEmploymentTaxDeduction) * 100) / 100;",
+      "gap": "Step 5 and Worksheet B are implemented for the inputs the app has: Form 1040 line 1z (W-2 box 1, Form 4137 tips, Form 2441 line 26), net self-employment profit or loss from every Schedule C and from Schedule K-1 box 14 code A less the Schedule 1 line 15 deduction (Worksheet B lines 1a-1e and 2a-2c), statutory employee wages (Part 3), and the nontaxable combat pay election (W-2 box 12 code Q, chosen per spouse for the larger credit). Open: Medicaid waiver payments (Schedule 1 line 8s, W-2 box 12 code II) have no election input (WP-F7); clergy and church employee income and the Schedule SE optional methods have no inputs (WP-F8).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -1566,7 +1566,7 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/instructions/iw2w3",
       "status": "partial",
-      "gap": "Statutory employee: box 1 leaves line 1a for Schedule C line 1 (Schedule 1 line 3), is not subject to SE tax, is QBI, and counts as earned income (EIC Worksheet B, Schedule 8812, Form 2441). Third-party sick pay needs nothing on the return. Open: the retirement plan box is recorded (w2Summary.retirementPlan) but the traditional IRA deduction limit that depends on it is WP-F5; expenses against statutory employee income need the Schedule C input (this package's Schedule C step).",
+      "gap": "Statutory employee: box 1 leaves line 1a for Schedule C line 1 (Schedule 1 line 3), is not subject to SE tax, is QBI, and counts as earned income (EIC Worksheet B, Schedule 8812, Form 2441). Third-party sick pay needs nothing on the return. Open: the retirement plan box is recorded (w2Summary.retirementPlan) but the traditional IRA deduction limit that depends on it is WP-F5; a Schedule C business marked statutory employee takes the wages with their expenses (FED.2025.schc_statutory_employee_expenses).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
@@ -1911,10 +1911,16 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1065",
-      "status": "passthrough",
-      "engineAnchor": "k1IncomeTotal += amt;",
-      "gap": "One amount per K-1 treated as nonpassive ordinary income and QBI (see FED.schE.k1_income). Box-level items (interest, dividends, capital gains, §1231, guaranteed payments, SE earnings, §199A W-2 wages/UBIA, credits, foreign transactions, AMT items) are not captured.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "if (s.k1Passive) k1PassiveNet += amt;",
+      "gap": "One income or loss amount per K-1 (Schedule E Part II, treated as QBI), with a passive flag (EIC investment income) and Form 1065 box 14 code A self-employment earnings (Schedule SE line 2, EIC and Schedule 8812 earned income) for the K-1's owner. Open (WP-F8): the passive loss limits for K-1 losses (Form 8582), box-level items (interest, dividends, capital gains, section 1231, guaranteed payments, section 199A W-2 wages and UBIA, credits, foreign transactions, AMT items) and S corporation and estate K-1 boxes.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2025.pdf",
+        "finding": "2025 Schedule SE instructions line 2 (Schedule K-1 (Form 1065) box 14 code A); 2025 Form 1040 instructions EIC Worksheet B (K-1 box 14 code A in lines 1a and 2b); Pub. 596 (2025) Worksheet 1 lines 11-13 (passive income from Schedule E line 29a)."
+      },
+      "testAnchor": "FED.2025.k1_box14a_self_employment",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.3921_3922",

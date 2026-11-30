@@ -10,15 +10,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 210 | 0 | 56 | 36 | 118 | 74 | 44 |
+| Federal | 212 | 0 | 56 | 36 | 120 | 74 | 34 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 210 | 0 | 56 | 36 | 118 | 124 | 94 |
+| All | 212 | 0 | 56 | 36 | 120 | 124 | 84 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 47 | 0 | 18 | 12 | 17 |
-| 2025 | 118 | 0 | 26 | 12 | 80 |
+| 2025 | 120 | 0 | 26 | 12 | 82 |
 | 2026 | 45 | 0 | 12 | 12 | 21 |
 
 ## By jurisdiction
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 210 | 0 | 56 | 36 | 118 | 74 | 44 |
+| Federal | 212 | 0 | 56 | 36 | 120 | 74 | 34 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,31 +112,23 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (94)
+## 1. Implemented entries with no case (84)
 
 `--strict-cases` fails on this list.
 
 | Entry | Rule |
 | --- | --- |
-| `FED.f1040.4a` | Form 1040 line 4a: IRA distributions (gross) |
-| `FED.f1040.5a` | Form 1040 line 5a: Pensions and annuities (gross) |
-| `FED.f1040.6a` | Form 1040 line 6a: Social security benefits (gross) |
-| `FED.f1040.6d` | Form 1040 line 6d: MFS and lived apart from spouse the entire year checkbox |
 | `FED.f1040.10` | Form 1040 line 10: Adjustments to income from Schedule 1, line 26 |
 | `FED.f1040.11b` | Form 1040 line 11b: Amount from line 11a (adjusted gross income) |
 | `FED.f1040.14` | Form 1040 line 14: Add lines 12e, 13a and 13b |
 | `FED.f1040.25a` | Form 1040 line 25a: Federal income tax withheld from Form(s) W-2 |
-| `FED.f1040.25b` | Form 1040 line 25b: Federal income tax withheld from Form(s) 1099 |
-| `FED.f1040.25d` | Form 1040 line 25d: Add lines 25a through 25c |
 | `FED.f1040.26` | Form 1040 line 26: Estimated tax payments and amount applied from prior-year return |
 | `FED.f1040.32` | Form 1040 line 32: Total other payments and refundable credits |
-| `FED.f1040.33` | Form 1040 line 33: Total payments |
 | `FED.f1040.34` | Form 1040 line 34: Amount overpaid |
 | `FED.f1040.35a` | Form 1040 line 35a: Amount of line 34 you want refunded to you (Form 8888 checkbox) |
 | `FED.f1040.37` | Form 1040 line 37: Amount you owe |
 | `FED.sch1.8b` | Schedule 1 line 8b: Gambling |
 | `FED.sch1.15` | Schedule 1 line 15: Deductible part of self-employment tax |
-| `FED.sch1.18` | Schedule 1 line 18: Penalty on early withdrawal of savings |
 | `FED.sch1.26` | Schedule 1 line 26: Adjustments to income (add lines 11 through 23 and 25) |
 | `FED.sch1a.1` | Schedule 1-A line 1: Amount from Form 1040, line 11b |
 | `FED.sch1a.2b` | Schedule 1-A line 2b: Amount from Form 2555, line 45 (foreign earned income exclusion) |
@@ -155,10 +147,8 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.sch1a.33` | Schedule 1-A line 33: Subtract line 32 from line 31 |
 | `FED.sch1a.34` | Schedule 1-A line 34: Multiply line 33 by 6% |
 | `FED.sch1a.35` | Schedule 1-A line 35: Subtract line 34 from $6,000 |
-| `FED.sch2.13` | Schedule 2 line 13: Uncollected social security and Medicare or RRTA tax on tips or group-term life insurance (W-2 box 12) |
 | `FED.schA.medical_floor` | Medical and dental expenses deductible above 7.5% of AGI (line 1-4) |
 | `FED.schA.salt_cap` | SALT limitation: $10,000 (2024); $40,000/$40,400 with 30% MAGI phase-down to a $10,000 floor (2025/2026); half for MFS |
-| `FED.schD.loss_limit` | Capital loss deduction limited to $3,000 ($1,500 MFS) (line 21) |
 | `FED.schSE.half_se_deduction` | Deduction for one-half of SE tax (Schedule 1 line 15) |
 | `FED.f8863.llc` | Lifetime learning credit: 20% of up to $10,000 per return, nonrefundable |
 | `FED.f8995.minimum_2026` | 2026+ minimum $400 deduction with at least $1,000 of active QBI (IRC §199A(i)) |
@@ -213,7 +203,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (25)
+## 2. Implemented entries whose only cases are hand calculations (33)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -224,6 +214,8 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.2b` | Form 1040 line 2b: Taxable interest | `FED.2025.int_schedule_b_part1_adjustments` |
 | `FED.f1040.3a` | Form 1040 line 3a: Qualified dividends | `FED.2025.div_boxes_schedule_b_part2`, `FED.2024.div_legacy_amount_and_qualified` |
 | `FED.f1040.3b` | Form 1040 line 3b: Ordinary dividends | `FED.2025.div_boxes_schedule_b_part2` |
+| `FED.f1040.4a` | Form 1040 line 4a: IRA distributions (gross) | `FED.2025.r_ira_code1_partial_rollover`, `FED.2025.r_qcd_exclusion`, `FED.2025.r_roth_qualified_code_q` |
+| `FED.f1040.6d` | Form 1040 line 6d: MFS and lived apart from spouse the entire year checkbox | `FED.2026.ss_mfs_lived_apart_all_year` |
 | `FED.f1040.8` | Form 1040 line 8: Additional income from Schedule 1, line 10 | `FED.2025.schc_loss_spouse_business` |
 | `FED.f1040.9` | Form 1040 line 9: Total income | `FED.2025.qss_social_security_worksheet` |
 | `FED.f1040.11a` | Form 1040 line 11a: Adjusted gross income | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children` |
@@ -231,14 +223,20 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.18` | Form 1040 line 18: Add lines 16 and 17 | `FED.2025.credits_offset_amt_line_18` |
 | `FED.f1040.22` | Form 1040 line 22: Subtract line 21 from line 18 | `FED.2025.credits_offset_amt_line_18` |
 | `FED.f1040.24` | Form 1040 line 24: Total tax | `FED.2025.credits_offset_amt_line_18` |
+| `FED.f1040.25b` | Form 1040 line 25b: Federal income tax withheld from Form(s) 1099 | `FED.2026.b_box4_withholding` |
+| `FED.f1040.25d` | Form 1040 line 25d: Add lines 25a through 25c | `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2026.b_box4_withholding` |
+| `FED.f1040.33` | Form 1040 line 33: Total payments | `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2026.b_box4_withholding` |
 | `FED.sch1.7` | Schedule 1 line 7: Unemployment compensation | `FED.2025.g_state_refund_partly_taxable`, `FED.2024.g_legacy_amount_is_box1` |
 | `FED.sch1.10` | Schedule 1 line 10: Additional income (combine lines 1 through 7 and 9) | `FED.2025.schc_loss_spouse_business` |
+| `FED.sch1.18` | Schedule 1 line 18: Penalty on early withdrawal of savings | `FED.2025.int_schedule_b_part1_adjustments` |
 | `FED.sch1a.9` | Schedule 1-A line 9: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.15` | Schedule 1-A line 15: Smaller of line 14c or $12,500 ($25,000 if MFJ) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.17` | Schedule 1-A line 17: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.26` | Schedule 1-A line 26: $100,000 ($200,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.32` | Schedule 1-A line 32: $75,000 ($150,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
+| `FED.sch2.13` | Schedule 2 line 13: Uncollected social security and Medicare or RRTA tax on tips or group-term life insurance (W-2 box 12) | `FED.2025.w2_box12_uncollected_tax`, `FED.2025.w2_box12_legacy_single_field` |
 | `FED.schA.itemize_election` | Choice between itemized and standard deduction; MFS spouses must both itemize if one does | `FED.2024.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2026.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_small_schedule_a` |
+| `FED.schD.loss_limit` | Capital loss deduction limited to $3,000 ($1,500 MFS) (line 21) | `FED.2026.b_mfs_loss_limit` |
 | `FED.sch8812.credit_amount` | Child tax credit per child ($2,000 2024; $2,200 2025-2026) and $500 credit for other dependents | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2025.dependents_list_ctc_odc`, `FED.2024.actc_part_iia_two_children`, `FED.2025.actc_part_iia_two_children`, `FED.2026.actc_part_iia_two_children` |
 | `FED.schEIC.mfs_rule` | Married filing separately may claim EIC if a qualifying child lived with them and spouses lived apart the last 6 months | `FED.2025.eic_mfs_separated_spouse`, `FED.2025.eic_mfs_not_separated` |
 | `FED.schEIC.disqualifiers` | Disqualifiers: Form 2555 filers, no valid SSN, qualifying child of another person, prior disallowance (Form 8862) | `FED.2025.form2555_no_actc_no_eic`, `FED.2025.eic_qualifying_child_of_another`, `FED.2025.credits_banned_after_disallowance`, `FED.2025.eic_nonresident_spouse_no_election`, `FED.2025.eic_nonresident_spouse_election` |

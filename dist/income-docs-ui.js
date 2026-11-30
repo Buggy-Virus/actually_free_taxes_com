@@ -74,6 +74,10 @@ export const SOURCE_AMOUNT_LABEL = {
 };
 /** The box fields of each document beyond the main amount, the payer and federal withholding (box 4). */
 export const SOURCE_BOX_FIELDS = {
+    'Schedule K-1': [
+        { field: 'k1Passive', label: 'Passive activity', kind: 'check' },
+        { field: 'partnershipSeEarnings', label: 'Box 14 code A Self-employment earnings (Form 1065)', kind: 'money' },
+    ],
     '1099-G': [
         { field: 'stateRefund', label: 'Box 2 State or local income tax refund', kind: 'money', title: 'Taxable only if you itemized last year; enter last year\'s Schedule A figures in the Prior-Year Deductions panel.' },
         { field: 'refundTaxYear', label: 'Box 3 Tax year of the refund', kind: 'number' },

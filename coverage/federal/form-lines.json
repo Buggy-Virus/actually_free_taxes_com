@@ -1094,7 +1094,7 @@
       "tier": "core",
       "engineAnchor": "const eicCalc: EicResult = computeEic({",
       "testAnchor": "FED.2025.pub596_example2_grey",
-      "gap": "Steps 1 to 6 and the EIC Table (generated, matching every printed row) are implemented for 2024-2026 (src/family-credits.ts); the Pub. 596 detailed examples pass for all three years. Open, as listed in the FED.schEIC entries: investment income from K-1s, royalties, Form 8814 and Form 4797 (FED.schEIC.investment_income_limit, WP-F4/F8); Medicaid waiver payments, clergy and church employee income, optional methods and partnership self-employment earnings (FED.schEIC.earned_income, WP-F4/F8); the age test after a spouse's death (FED.schEIC.age_and_child_tests, WP-F7).",
+      "gap": "Steps 1 to 6 and the EIC Table (generated, matching every printed row) are implemented for 2024-2026 (src/family-credits.ts); the Pub. 596 detailed examples pass for all three years. Open, as listed in the FED.schEIC entries: royalties, Form 8814 and Form 4797 in investment income (FED.schEIC.investment_income_limit, WP-F8); Medicaid waiver payments (WP-F7), clergy and church employee income and the optional methods (WP-F8) in earned income (FED.schEIC.earned_income); the age test after a spouse's death (FED.schEIC.age_and_child_tests, WP-F7).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -3790,7 +3790,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "situational",
-      "gap": "W-2 box 12 code K is added. The 20% of a Form 1099-NEC box 3 excess parachute payment is added by the 1099-NEC step of this package.",
+      "gap": "W-2 box 12 code K and 20% of Form 1099-NEC box 3 (2025 revision on) are added. For 2024 the excess parachute payment was in Form 1099-MISC box 14, which has no input (WP-F7).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
