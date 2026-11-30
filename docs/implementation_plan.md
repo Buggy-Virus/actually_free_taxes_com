@@ -55,6 +55,7 @@ Do these two steps when the last rule of a state, a local regime or the federal 
 
 - `npm test` must exit 0 before each commit. Check the exit code itself; do not pipe the command into something that hides it.
 - Commit in small steps (one state, one form). Do not push unless the owner asks.
+- When a step needs the owner's own work (a document a site will not let you download, a registration, a signature, a decision, an approval at the desktop), do not work around it. Add a row to [owner_actions.md](./owner_actions.md) saying what to do, why a session cannot, and what it unblocks, then carry on with the rest.
 
 ## Decisions the owner must make
 
