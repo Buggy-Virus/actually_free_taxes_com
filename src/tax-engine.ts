@@ -809,18 +809,7 @@ export const STATE_TAX_RULES: Record<string, StateTaxRuleDefinition> = {
     isFlat: true, flatRate: 0.05695,
     notes: 'Idaho imposes a flat 5.695% income tax rate.'
   },
-  IL: {
-    code: 'IL',
-    name: 'Illinois',
-    hasIncomeTax: true,
-    formResident: 'Form IL-1040',
-    formNonResident: 'Form IL-1040 Schedule NR',
-    standardDeduction: { single: 2775, married_joint: 5550, married_separate: 2775, head_of_household: 2775 },
-    isFlat: true,
-    flatRate: 0.0495,
-    reciprocalWith: ['IA', 'KY', 'MI', 'WI'],
-    notes: 'Flat 4.95% individual income tax rate. Reciprocal agreements with IA, KY, MI, WI.'
-  },
+  // IL: figured by src/state-rules/il.ts (WP-S1). Not in this legacy table.
   IN: {
     code: 'IN', name: 'Indiana', hasIncomeTax: true,
     formResident: 'Form IT-40', formNonResident: 'Form IT-40PNR',
