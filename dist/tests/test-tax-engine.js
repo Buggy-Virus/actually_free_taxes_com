@@ -1016,8 +1016,12 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
     };
     const azRes = calculateTaxes(azState);
     const azRet = azRes.stateReturnsCalc.find(r => r.state === 'AZ');
-    assert.strictEqual(azRet.modifications?.some(m => m.amount === -5000), true, 'AZ excludes 25% of $20,000 LTCG = -$5,000');
-    assert.strictEqual(azRet.stateExemptionCredit, 100, 'AZ grants $100 dependent tax credit');
+    // AZ module (WP-S1): a long-term gain entered as a total has no acquisition date, so it does not qualify for the 25%
+    // subtraction (Form 140 instructions, line 23: "If the date of acquisition cannot be determined, the asset is
+    // considered to have been acquired before January 1, 2012"). Dated sales are covered by AZ.2025.long_term_gain_after_2011.
+    assert.strictEqual(azRet.lines?.['22'], 20000, 'AZ line 22: net long-term gain $20,000');
+    assert.strictEqual(azRet.lines?.['24'], 0, 'AZ line 24: no 25% subtraction without an acquisition date after 2011');
+    assert.strictEqual(azRet.lines?.['49'], 100, 'AZ grants $100 dependent tax credit');
     // MA Rent Deduction (50% of $12,000 = $6,000 -> capped at $4,000)
     const maRentState = {
         ...azState,
@@ -1102,7 +1106,8 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
     const azRet = gapRes.stateReturnsCalc.find(r => r.state === 'AZ');
     const azBlocks = buildStateCalcBlocks(azRet, gapRes.stateReturnsCalc);
     const azTaxableBlock = azBlocks.find(b => b.id === 'calc-state-az-taxable');
-    assert.ok(azTaxableBlock.sourceIds.includes('auto-state-az-ltcg-excl'), 'calc-state-az-taxable links auto-state-az-ltcg-excl');
+    // AZ has a module (WP-S1): its blocks are built from the Form 140 lines, not from the legacy LTCG auto-panel.
+    assert.ok(azTaxableBlock && azRet.engine === 'module', 'calc-state-az-taxable is built from the AZ module');
     const ilState = { ...gapState, residentState: 'IL', w2s: [{ ...gapState.w2s[0], states: [{ id: 0, state: 'IL', stateId: 'IL-1', stateWages: 80000, stateTaxWithheld: 2000, localWages: 0, localTaxWithheld: 0, localityName: '' }] }] };
     const ilRes = calculateTaxes(ilState);
     const ilAutoPanels = buildAutoPanels(ilState, ilRes);

@@ -11,9 +11,16 @@
       "form": "Form 140, lines 4-7; Form 140 instructions 'Do you have to file'",
       "authority": "https://azdor.gov/individual-income-tax-information",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "The federal filing status is reused, which matches AZ's general rule. Missing: the AZ gross-income filing threshold (equal to the AZ standard deduction for the status), the community-property split AZ requires when spouses file separately, and the rule that a nonresident spouse may file separately.",
-      "verified": null
+      "engineAnchor": "export function azFilingStatus",
+      "gap": "Statuses 4-7 (head of household also for a federal qualifying surviving spouse) and the filing requirement note (Arizona gross income, after the income Arizona does not tax, more than the standard deduction) are figured. Left: married filing separately must report half of the community income (line 18A / 36A), which the user enters by hand (WP-S1 follow-up); a couple with a nonresident or part-year spouse files Form 140NR or 140PY jointly (WP-M1); a joint Arizona return when the federal returns were separate is not offered.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Instructions pp. 1 and 5-6 (2024 and 2025): file if gross income is more than $14,600 / $29,200 / $14,600 / $21,900 (2024) and $15,750 / $31,500 / $15,750 / $23,625 (2025); boxes 4-7; head of household if federal head of household or qualifying widow(er); community property rules for separate returns."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.qss_files_head_of_household"
     },
     {
       "id": "AZ.starting_point",
@@ -21,10 +28,17 @@
       "title": "Federal AGI starting point; annual IRC conformity",
       "form": "Form 140, line 12",
       "authority": "https://azdor.gov/forms/individual-income-tax-highlights",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Uses the larger of state wages plus 1099 amounts, federal AGI or federal wages instead of federal AGI. AZ conforms to the IRC as of a fixed date set by annual legislation; decoupled items (bonus depreciation, some OBBBA provisions) need additions/subtractions that are not modeled. The OBBBA tips/overtime/senior deductions are below the line federally, so they are correctly not in AZ income; any AZ-specific subtraction for them is not modeled.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "L['12'] = dollars(fed.agiCalc.result);",
+      "gap": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Line 12: \"Your federal adjusted gross income is your Arizona gross income\" (instructions p. 8). Line 13 (Form 140-SBI small business income) is left at zero: the election is not offered (see AZ.business_income)."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.us_obligations_and_non_arizona_municipal_interest"
     },
     {
       "id": "AZ.additions_subtractions",
@@ -32,10 +46,17 @@
       "title": "AZ additions and subtractions (US obligation interest, state refunds, non-AZ muni interest, military pay)",
       "form": "Form 140, lines 13-35; Form 140 Schedule A additions/subtractions",
       "authority": "https://azdor.gov/forms/individual/form-140-resident-personal-income-tax-form-fillable",
-      "status": "passthrough",
-      "engineAnchor": "+ (Number(state.stateSpecific?.[residentState]?.adjustments) || 0);",
-      "gap": "No automatic subtraction of US government obligation interest, AZ state income tax refunds included in federal AGI, or active-duty military pay (fully exempt in AZ), and no automatic addition of non-AZ municipal bond interest. All must be typed into the generic state panels.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "L['15'] = dollars(Math.max(0, Math.max(0, exemptInterest)",
+      "gap": "Figured from documents and facts: non-Arizona municipal interest (line 15, 1099-INT box 8 and 1099-DIV box 12 less the Arizona bonds part), U.S. obligation interest (line 28, 1099-INT box 3), active military pay (line 32), 529 and ABLE contributions per beneficiary (line 34), the line 36 limits for adoption ($40,000), fireplaces ($500) and long-term care premiums (only without itemizing). Left (WP-S1 follow-up): the other page 5 and page 6 items (depreciation lines 17 / 26, partnership lines 16 / 27, fiduciary, claim of right, community income, NOL, credit-related items, tribal wages) are typed amounts by item; 529 recapture (18I) is typed.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Instructions pp. 8-20 (2024 and 2025): lines 15-36 and the Other Additions (A-S) and Other Subtractions (A-V) schedules."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.us_obligations_and_non_arizona_municipal_interest"
     },
     {
       "id": "AZ.retirement_income.social_security",
@@ -43,9 +64,17 @@
       "title": "Social Security and Railroad Retirement benefits fully exempt",
       "form": "Form 140, subtraction for Social Security / RRB",
       "authority": "https://azdor.gov/individual-income-tax-information",
-      "status": "not_modeled",
-      "gap": "Taxable Social Security stays in the AGI the engine taxes; AZ subtracts all of it.",
-      "verified": null
+      "status": "implemented",
+      "gap": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Line 30: Social Security and railroad retirement benefits, \"Enter only the taxable amount\" (instructions p. 15, 2024 and 2025)."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "engineAnchor": "L['30'] = dollars(pos(fed.socialSecurity?.taxable));",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.social_security_and_arizona_pension"
     },
     {
       "id": "AZ.retirement_income.pensions",
@@ -53,9 +82,17 @@
       "title": "US government / AZ public pension subtraction ($2,500) and military retirement exclusion",
       "form": "Form 140 subtractions",
       "authority": "https://azdor.gov/individual-income-tax-information",
-      "status": "not_modeled",
-      "gap": "The $2,500 per-person subtraction for US civil service, AZ state and local government pensions and the full exclusion of military retirement pay (and Uniformed Services survivor benefits) are not modeled; private pensions and IRA distributions are taxed through AGI, which is correct.",
-      "verified": null
+      "status": "implemented",
+      "gap": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Line 29a: U.S. government, Arizona state or local government pensions, the amount received or $2,500, per spouse (other states' public pensions do not qualify); line 29b: 100% of uniformed services retired or retainer pay and survivor payments (instructions pp. 14-15, 2024 and 2025). The 2026 Form 140ES worksheet line 8 keeps $2,500. The payer type is a fact the user gives per 1099-R."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "engineAnchor": "L['29a'] = people.reduce((s, p) => s + Math.min(rules.pensionExclusion, dollars(gov[p])), 0);",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.social_security_and_arizona_pension"
     },
     {
       "id": "AZ.standard_deduction",
@@ -64,10 +101,21 @@
       "form": "Form 140, line 43; standard deduction increase for charitable contributions",
       "authority": "https://azdor.gov/forms/individual-income-tax-highlights",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "isFlat: true, flatRate: 0.025,",
-      "gap": "Engine uses $14,600 single/MFS, $29,200 MFJ, $21,900 HOH for every year (the 2024 amounts). 2025 official: $15,750 / $31,500 / $23,625. 2026: AZ follows the federal amounts once its conformity bill passes; not verified here (federal 2026 is $16,100 / $32,200 / $24,150). The standard-deduction increase for charitable contributions (33% of qualifying gifts for 2024, 34% for 2025) is not modeled in any year, so 2024 is only partly right.",
-      "verified": { "date": "2026-11-22", "source": "https://azdor.gov/forms/individual-income-tax-highlights", "finding": "TY2025 standard deduction $15,750 single/MFS, $31,500 MFJ, $23,625 HOH; charitable increase 34% (up from 33%)." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "standardDeduction: { single: 15750, joint: 31500, separate: 15750, hoh: 23625 }, // 2025 instructions p. 21",
+      "gap": "2024 and 2025 are figured: the standard deduction by status and the line 44 increase (33% for 2024, 34% for 2025) of the gifts that would be allowed if itemized, less gifts used for Arizona credits. The 2026 Form 140 is not published (checked 2026-11-30); 2026 uses the 2025 figure, flagged on every 2026 return, until it is. Carried for 2026: $15,750 / $31,500 / $15,750 / $23,625 and 34%.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Line 43 (instructions p. 21): 2024 $14,600 / $29,200 / $14,600 / $21,900, 2025 $15,750 / $31,500 / $15,750 / $23,625; line 44 and Form 140 page 3: 33% (2024), 34% (2025). The 2026 Form 140ES says to see the instructions for the standard deduction and gives no amount."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.standard_deduction_charitable_increase"
     },
     {
       "id": "AZ.itemized_deductions",
@@ -75,9 +123,22 @@
       "title": "AZ itemized deductions (Arizona Schedule A)",
       "form": "Form 140 Schedule A",
       "authority": "https://azdor.gov/individuals/income-tax-filing-assistance/deductions-and-exemptions",
-      "status": "not_modeled",
-      "gap": "AZ is not in the engine's state-itemized list, so AZ always gets the standard deduction. AZ lets filers itemize even when they took the federal standard deduction, using federal Schedule A amounts with AZ adjustments (no deduction for AZ income tax, adjustments for credits claimed for the same payments such as charitable and school credits).",
-      "verified": { "date": "2026-11-22", "source": "https://azdor.gov/individuals/income-tax-filing-assistance/deductions-and-exemptions", "finding": "Taxpayers may claim AZ itemized deductions even if they take the federal standard deduction; attach federal Schedule A and AZ Schedule A." }
+      "status": "partial",
+      "gap": "Form 140 Schedule A is figured from the federal Schedule A (whether or not itemized federally): all medical expenses (no AGI floor), mortgage credit certificate interest, less contributions and state taxes used for Arizona credits and expenses for income Arizona does not tax (entered), and the larger of itemized or standard is used. Left: separate returns must split community deductions (WP-S1 follow-up); 2026 starts from the 2026 federal Schedule A (charity floor, overall limitation) until the 2026 Arizona Schedule A says how Arizona treats them.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140SCHAi.pdf",
+        "finding": "2025 Form 140 Schedule A and instructions; 2024 Form 140 Schedule A (same lines 1-15): itemize even with the federal standard deduction; lines 1-4 medical; 5 MCC interest; 6 contributions for credits; 7 state income taxes for credits (worksheet with the $40,000 / $20,000 federal limit for 2025); 8 expenses for exempt income."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "engineAnchor": "A['15'] = Math.max(0, A['13'] - (A['6'] + A['7'] + A['8']));",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.itemized_medical_without_floor",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      }
     },
     {
       "id": "AZ.personal_exemptions",
@@ -85,10 +146,22 @@
       "title": "Age 65, blind, other-person and qualifying-parent exemptions",
       "form": "Form 140, lines 8-11 and 38-41",
       "authority": "https://azdor.gov/individuals/income-tax-filing-assistance/deductions-and-exemptions",
-      "status": "not_modeled",
-      "byYear": { "2024": "not_modeled", "2025": "not_modeled", "2026": "not_modeled" },
-      "gap": "AZ has no personal exemption for the filer, but allows $2,100 for each filer age 65+, $1,500 for each blind filer, $10,000 for each qualifying parent or grandparent, and $2,300 for other persons age 65+ in care (amounts from statute, not indexed; not verified here). None is applied although age65OrBlindCount is an input.",
-      "verified": null
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "gap": "Lines 38-41 are figured: $2,100 for each filer 65 or over not claimed as a dependent (from birth dates), $1,500 for each blind filer, $2,300 per other exemption and $10,000 per qualifying parent or grandparent (counts entered). The 2026 Form 140 is not published (checked 2026-11-30); 2026 uses the 2025 figure, flagged on every 2026 return, until it is. Carried for 2026: the four amounts. Left: a separate return may claim the blind exemption for a spouse with no Arizona income (not offered).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Instructions pp. 6-7 and 20-21 (2024 and 2025): boxes 8, 9, 11a, 40E; $2,100, $1,500, $2,300, $10,000."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "engineAnchor": "exemptions: { age65: 2100, blind: 1500, other: 2300, parent: 10000 },",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.age_65_and_blind_exemptions"
     },
     {
       "id": "AZ.rates_brackets",
@@ -97,10 +170,22 @@
       "form": "Form 140, line 46",
       "authority": "https://azdor.gov/forms/individual-income-tax-highlights",
       "status": "implemented",
-      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "implemented" },
-      "engineAnchor": "isFlat: true, flatRate: 0.025,",
-      "notes": "2.5% applies to all filing statuses and income levels from 2023 under A.R.S. 43-1011; no rate change enacted for 2026.",
-      "verified": { "date": "2026-11-22", "source": "https://azdor.gov/forms/individual-income-tax-highlights", "finding": "TY2025 flat 2.5% for all income levels and filing statuses; optional tax tables obsolete." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "rate: 0.025,",
+      "notes": "Each line is rounded to whole dollars, as the form's \"00\" cents columns ask.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Line 46: \"Multiply line 45 by 2.5% (.025)\" (2024 and 2025 instructions p. 21); 2026 Form 140ES worksheet line 19: 2.5%. Highlights 2025: one rate for all income levels and statuses; the optional tax tables are obsolete."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.single_60000",
+      "gap": null
     },
     {
       "id": "AZ.capital_gains",
@@ -108,10 +193,17 @@
       "title": "25% subtraction of net long-term capital gain on assets acquired after 2011",
       "form": "Form 140 subtraction for net long-term capital gain",
       "authority": "https://azdor.gov/forms/individual/form-140-resident-personal-income-tax-form-fillable",
-      "status": "partial",
-      "engineAnchor": "else if (residentState === 'AZ') stateLtcgExclusion = Math.round(netLtcg * 0.25 * 100) / 100;",
-      "gap": "Applies 25% to all net long-term gain; AZ limits the subtraction to gain from assets acquired after December 31, 2011 (no acquisition-date input exists). The separate subtraction for gain on legal-tender exchanges and the subtraction for qualified small business investments are not modeled.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "L['24'] = dollars(L['23'] * 0.25);",
+      "gap": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Lines 20-24 and the worksheet (instructions pp. 12-13 and 32): 25% of net long-term gain from assets acquired after December 31, 2011; an asset without a verifiable date (including fund capital gain distributions) or inherited without the decedent's date does not qualify; line 25 qualified small business gain and legal tender exchanges are entered as facts."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.long_term_gain_after_2011"
     },
     {
       "id": "AZ.surtaxes_amt_recapture",
@@ -129,9 +221,15 @@
       "form": "Form 140-SBI; Form 140 additions for depreciation",
       "authority": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140-SBI_f.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income flows through federal AGI only. Not modeled: the Form 140-SBI separate small business income tax election, AZ depreciation and Section 179 adjustments where AZ decouples, and the credit for AZ pass-through entity tax paid.",
-      "verified": null
+      "engineAnchor": "L['13'] = 0;",
+      "gap": "Business income comes through FAGI. Left (WP-S1 follow-up): the Form 140-SBI small business income election (line 13 and a separate return at its own rate); the depreciation add-back and recalculated Arizona depreciation (lines 17 / 26) and partnership adjustments are typed amounts; the entity-level tax credit (Form 355) and its add-back (18P) are typed.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Instructions pp. 8-9 and 14: Form 140-SBI election, lines 13, 16, 17, 26, 27; page 5 item P (entity-level income tax payment)."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "testAnchor": null
     },
     {
       "id": "AZ.credit_other_states",
@@ -140,9 +238,15 @@
       "form": "Form 309",
       "authority": "https://azdor.gov/individual-income-tax-information",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Generic ratio credit. AZ residents may not take Form 309 credit for tax paid to CA, IN, OR or VA (those states credit AZ tax instead); the engine instead zeroes those states' tax entirely (see reciprocity). The Form 309 limit uses income taxed by both states over AZ AGI, not the engine's income figure.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, L['46'], L['42']);",
+      "gap": "Form 309 is still the pre-M2 generic formula (common legacyOtherStateCredit), limited with lines 49-51 to the tax. Arizona residents get no Form 309 credit for tax paid to CA, IN, OR or VA (those states credit Arizona tax); the old table instead zeroes those states' tax through reciprocalWith (see AZ.reciprocity). WP-M2.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Instructions p. 24: credit for taxes paid to another state on Form 309, a nonrefundable credit on line 51. Form 309 itself not re-read (WP-M2)."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "testAnchor": null
     },
     {
       "id": "AZ.reciprocity",
@@ -152,8 +256,14 @@
       "authority": "https://azdor.gov/individual-income-tax-information",
       "status": "partial",
       "engineAnchor": "reciprocalWith: ['CA', 'IN', 'OR', 'VA'],",
-      "gap": "These are reverse-credit arrangements, not true reciprocity. A CA/IN/OR/VA resident working in AZ files Form 140NR and takes a credit for home-state tax on the same income; an AZ resident with income from those states pays their tax and gets their nonresident credit for AZ tax. The engine treats both directions as a full exemption from the nonresident state, so an AZ resident with CA wages is shown owing no CA tax although CA tax above the AZ tax on that income is due.",
-      "verified": null
+      "gap": "Kept as the pre-M2 hook: the module still lists CA, IN, OR and VA in reciprocalWith, so wages of an Arizona resident in those states (and of their residents in Arizona) are shown as exempt. That is wrong: the arrangement is a credit rule (the other state's resident claims a credit for Arizona tax on Form 140NR, and those states credit Arizona tax for their residents), not wage reciprocity. WP-M2 removes the four states and implements the credit.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Module comment and plan WP-M2: Arizona's arrangement with CA, IN, OR and VA is a credit rule. Form 140NR / 309 not re-read for this package."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "testAnchor": null
     },
     {
       "id": "AZ.nonresident_sourcing",
@@ -162,9 +272,15 @@
       "form": "Form 140NR",
       "authority": "https://azdor.gov/forms/individual/arizona-part-year-resident-personal-income-tax-booklet",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "Engine subtracts the full AZ standard deduction from AZ-source income. Form 140NR prorates the standard deduction, exemptions and dependent credit by the AZ-income ratio, which the engine does not do (nonresident tax is understated).",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
+      "gap": "Pre-M2 approximation in the module: income sourced to Arizona less the whole standard deduction for the year, at 2.5%. Form 140NR (deductions, exemptions and the dependent credit prorated by the Arizona income ratio) is WP-M2.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Form 140NR not re-read (WP-M2); the deduction and rate are the resident figures read for this package."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "testAnchor": null
     },
     {
       "id": "AZ.part_year",
@@ -192,9 +308,21 @@
       "form": "Form 140, line 49",
       "authority": "https://azdor.gov/individuals/income-tax-filing-assistance/deductions-and-exemptions",
       "status": "partial",
-      "engineAnchor": "stateExemptionCredit = numChildrenDep * 100 + (Number(state.dependents?.otherDependentsCount) || 0) * 25;",
-      "gap": "Amounts match. The phase-out is missing: the credit is reduced 5% for each $1,000 of federal AGI over $200,000 ($400,000 MFJ) (thresholds from statute, not verified here). The credit is nonrefundable and the engine nets it against total tax correctly.",
-      "verified": { "date": "2026-11-22", "source": "https://azdor.gov/individuals/income-tax-filing-assistance/deductions-and-exemptions", "finding": "Credit is $100 per dependent under 17 and $25 for each other dependent, subject to a phase-out for higher incomes (thresholds not stated)." }
+      "engineAnchor": "export function azDependentCreditFactor",
+      "gap": "Line 49 is figured: $100 per dependent under 17 and $25 per dependent 17 or older (ages from the dependent list), reduced 5% per $1,000 or part of FAGI over $200,000 ($400,000 joint), none past $19,000; people claimed as parents or other exemptions are excluded when the user says so. The 2026 Form 140 is not published (checked 2026-11-30); 2026 uses the 2025 figure, flagged on every 2026 return, until it is. Carried for 2026: the amounts and thresholds.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Instructions pp. 7 and 21-22 (2024 and 2025): boxes 10a-10b, Tables I-V, $100 / $25, $200,000 / $400,000, Table V factors .95 to .00."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.dependent_credit_table_v_example",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      }
     },
     {
       "id": "AZ.property_rent_credits",
@@ -202,9 +330,22 @@
       "title": "Property tax credit (Form 140PTC) for low-income seniors and disabled",
       "form": "Form 140PTC",
       "authority": "https://azdor.gov/individual-income-tax-information",
-      "status": "not_modeled",
-      "gap": "The refundable property tax/rent credit for residents 65+ or on SSI with income under $3,751 (single) / $5,501 (household) is not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Form 140PTC is figured for a filer 65 or older (from the birth date) or receiving SSI: the Schedule 1 or 2 credit for the household income entered, limited to the property taxes and rent taxes paid, refundable on line 57. The 2026 Form 140 is not published (checked 2026-11-30); 2026 uses the 2025 figure, flagged on every 2026 return, until it is. Carried for 2026: the Schedule 1 and 2 tables. Left: household income (Part 1, which counts income of everyone in the household and nontaxable income) is entered as one total.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PTC_f.pdf",
+        "finding": "Form 140PTC 2024 and 2025 page 2: Schedule 1 $0-1,750 $502 down to $3,651-3,750 $56, $3,751 and up $0; Schedule 2 $0-2,500 $502 down to $5,351-5,500 $56; lines 11-15."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "engineAnchor": "export function azPropertyTaxCreditTable",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.property_tax_credit_lived_alone",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      }
     },
     {
       "id": "AZ.education_529",
@@ -213,9 +354,17 @@
       "form": "Form 140 subtraction for 529 contributions",
       "authority": "https://azdor.gov/individual-income-tax-information",
       "status": "implemented",
-      "engineAnchor": "case 'az-529-deduction': return Math.min(isMfj ? 4000 : 2000, amt);",
-      "notes": "User enters contributions to any state's 529 plan; the cap is applied. Recapture of prior subtractions on nonqualified withdrawals is not modeled.",
-      "verified": null
+      "engineAnchor": "s529 += Math.min(perBen, dollars(pos(r.contributed529)));",
+      "notes": "Married filing separately may split the $4,000 per beneficiary between the spouses; each separate return here is limited to $2,000, the single amount.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Line 34 (instructions p. 16, 2024 and 2025): 529 and ABLE contributions each up to $2,000 per beneficiary ($4,000 married filing jointly); the Jorge and Kate example ($10,000 for two children, $8,000 subtracted). A nonqualified withdrawal is addition 18I (typed)."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.booklet_jorge_kate_529",
+      "gap": null
     },
     {
       "id": "AZ.other_credits.school_charitable",
@@ -224,10 +373,16 @@
       "form": "Form 301 and Forms 321/322/323/348/352",
       "authority": "https://azdor.gov/forms/individual-income-tax-highlights",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'az-public-school-credit',",
-      "gap": "User types the total; no caps applied. 2025 caps: QCO $495 / $987 MFJ, QFCO $618 / $1,234, private school tuition $769 / $1,535, switcher $766 / $1,527, public school $200 / $400. Carryforwards and Form 301 nonrefundable ordering are not modeled.",
-      "verified": { "date": "2026-11-22", "source": "https://azdor.gov/forms/individual-income-tax-highlights", "finding": "TY2025 caps: Form 321 $495/$987, Form 352 $618/$1,234, Form 323 $769/$1,535, Form 348 $766/$1,527." }
+      "engineFile": "src/state-rules/az.ts",
+      "engineAnchor": "const form301 = dollars(pos(panelSum(ctx, 'az-credits-301', 'credits')));",
+      "gap": "Form 301 credits (321, 322, 323, 348, 352 and the rest) are one typed total, limited with lines 49-50 to the tax. Their caps (2025: QCO $495 / $987, QFCO $618 / $1,234, Form 323 $769 / $1,535, Form 348 $766 / $1,527), the January 1 - April 15 election, carryforwards and Form 301 ordering are not figured (WP-S1 follow-up).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/forms/individual-income-tax-highlights",
+        "finding": "Instructions pp. 23-25: line 51 is Form 301 Part 2; Individual Income Tax Highlights 2025: the 2025 caps above, and the 2026 QCO $506 / $1,009 and QFCO $632 / $1,262."
+      },
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.form_301_credits_typed"
     },
     {
       "id": "AZ.other_credits.family_excise",
@@ -235,9 +390,22 @@
       "title": "Family income tax credit and increased excise tax credit",
       "form": "Form 140, lines 50 and 56",
       "authority": "https://azdor.gov/individual-income-tax-information",
-      "status": "not_modeled",
-      "gap": "The low-income family income tax credit and the refundable increased excise tax credit ($25 per person, up to $100, for low-income households) are not computed.",
-      "verified": null
+      "status": "partial",
+      "gap": "Line 50 (family income tax credit, Tables I-III and Worksheet II) and line 56 (increased excise tax credit, $25 per person up to $100, FAGI $25,000 / $12,500, not a dependent, SSN) are figured. The 2026 Form 140 is not published (checked 2026-11-30); 2026 uses the 2025 figure, flagged on every 2026 return, until it is. Carried for 2026: both tables. Left: the $100 limit per household across returns and the incarceration rule are notes, not inputs.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Instructions pp. 22-23 and 25-26 (2024 and 2025): family credit maximum incomes (joint $20,000 / 23,600 / 27,300 / 31,000; HOH $20,000 / 20,135 / 23,800 / 25,200 / 26,575; single and separate $10,000), $40 per person up to $240 / $120; excise credit worksheet."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "engineAnchor": "L['56'] = exciseEligible ?",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.increased_excise_tax_credit",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      }
     },
     {
       "id": "AZ.payroll_contributions",
@@ -264,9 +432,16 @@
       "form": "Form 140, lines 53-55; Form 140ES; Form 221",
       "authority": "https://azdor.gov/individual-income-tax-information",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "gap": "Only W-2 Box 17 counts. AZ withholding on 1099-R/1099-G, Form 140ES estimated payments, extension payments (Form 204) and the Form 221 underpayment penalty are not modeled.",
-      "verified": null
+      "engineAnchor": "const other = paymentsFromPanel(ctx, { estimated: '54a', priorYearOverpayment: '54a', extension: '55' });",
+      "gap": "Arizona withholding on every W-2 and 1099 (line 53), estimated payments and the prior-year amount (54a), and the extension payment (55) are figured. Left: the claim of right credit (54b) and the Form 221 estimated payment penalty (line 76) are not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Instructions pp. 25 and 28 (2025): lines 53-55, 76-77."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.payments_gifts_apply_next_year"
     },
     {
       "id": "AZ.other_lines",
@@ -274,9 +449,17 @@
       "title": "Use tax, voluntary gifts and refund to next year's estimate",
       "form": "Form 140, lines 61-78",
       "authority": "https://azdor.gov/forms/individual/form-140-resident-personal-income-tax-form-fillable",
-      "status": "not_modeled",
-      "gap": "Use tax on out-of-state purchases, voluntary gift check-offs, and applying an overpayment to next year's estimate are not modeled.",
-      "verified": null
+      "status": "implemented",
+      "gap": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+        "finding": "Lines 60-80 (instructions pp. 27-29): tax due, overpayment, amount applied to 2026, voluntary gifts (64-74, a total) reduce the refund or add to the amount owed, refund and amount owed. Arizona Form 140 has no use tax line."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "engineAnchor": "L['62'] = Math.min(L['61'], dollars(pos(payPanel.applyNextYear)));",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.payments_gifts_apply_next_year"
     },
     {
       "id": "AZ.return_output",

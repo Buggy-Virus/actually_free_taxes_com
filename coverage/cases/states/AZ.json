@@ -1,0 +1,1407 @@
+{
+  "jurisdiction": "AZ",
+  "cases": [
+    {
+      "id": "AZ.2025.booklet_jorge_kate_529",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Instructions p. 16, line 34a example: Jorge and Kate, married, two children, contributed $5,000 to a 529 plan for each child: \"they may subtract only $8,000\". Joint wages 100,000: line 35 = 92,000; line 45 = 92,000 - 31,500 = 60,500; tax 2.5% = 1,512.50 -> 1,513; dependent credit 2 x $100 = 200; line 52 = 1,313.",
+      "covers": [
+        "AZ.education_529",
+        "AZ.rates_brackets",
+        "AZ.standard_deduction",
+        "AZ.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "adjustments",
+            "itemKey": "az-529-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "beneficiary": "Child 1",
+                "contributed529": 5000
+              },
+              {
+                "id": 2,
+                "beneficiary": "Child 2",
+                "contributed529": 5000
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.34a": 8000,
+        "stateReturnsCalc.AZ.lines.45": 60500,
+        "stateReturnsCalc.AZ.lines.46": 1513,
+        "stateReturnsCalc.AZ.lines.49": 200,
+        "stateReturnsCalc.AZ.lines.52": 1313
+      }
+    },
+    {
+      "id": "AZ.2024.dependent_credit_table_v_example",
+      "jurisdiction": "AZ",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2024_140i.pdf",
+      "sourceNote": "Instructions p. 22, Table V: \"if line 3 is $1,500, enter .90\". Head of household, one dependent under 17, FAGI 201,500: Table III line 3 = 201,500 - 200,000 = 1,500; line 5 .90; credit 100 x .90 = 90. Tax: 201,500 - 21900 = 179600; 2.5% = 4490.00.",
+      "covers": [
+        "AZ.child_dependent_credits",
+        "AZ.rates_brackets",
+        "AZ.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 201500,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 201500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        },
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.49-factor-pct": 90,
+        "stateReturnsCalc.AZ.lines.49": 90,
+        "stateReturnsCalc.AZ.lines.45": 179600,
+        "stateReturnsCalc.AZ.lines.46": 4490
+      }
+    },
+    {
+      "id": "AZ.2025.dependent_credit_table_v_example",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Instructions p. 22, Table V: \"if line 3 is $1,500, enter .90\". Head of household, one dependent under 17, FAGI 201,500: Table III line 3 = 201,500 - 200,000 = 1,500; line 5 .90; credit 100 x .90 = 90. Tax: 201,500 - 23625 = 177875; 2.5% = 4446.88.",
+      "covers": [
+        "AZ.child_dependent_credits",
+        "AZ.rates_brackets",
+        "AZ.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 201500,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 201500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        },
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.49-factor-pct": 90,
+        "stateReturnsCalc.AZ.lines.49": 90,
+        "stateReturnsCalc.AZ.lines.45": 177875,
+        "stateReturnsCalc.AZ.lines.46": 4447
+      }
+    },
+    {
+      "id": "AZ.2025.single_60000",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Single wages 60,000, AZ withholding 2,500: line 45 = 60,000 - 15,750 = 44,250; tax 2.5% = 1,106.25 -> 1,106; refund 2,500 - 1,106 = 1,394.",
+      "covers": [
+        "AZ.rates_brackets",
+        "AZ.standard_deduction",
+        "AZ.filing_status_requirements",
+        "AZ.withholding_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.stateFilingStatus": "7",
+        "stateReturnsCalc.AZ.lines.43": 15750,
+        "stateReturnsCalc.AZ.lines.45": 44250,
+        "stateReturnsCalc.AZ.lines.46": 1106,
+        "stateReturnsCalc.AZ.lines.53": 2500,
+        "stateReturnsCalc.AZ.lines.79": 1394,
+        "stateReturnsCalc.AZ.refund": 1394
+      }
+    },
+    {
+      "id": "AZ.2025.mfj_120000",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Joint wages 120,000: line 45 = 120,000 - 31,500 = 88,500; tax 2,212.50 -> 2,213.",
+      "covers": [
+        "AZ.rates_brackets",
+        "AZ.standard_deduction",
+        "AZ.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 70000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.stateFilingStatus": "4",
+        "stateReturnsCalc.AZ.lines.45": 88500,
+        "stateReturnsCalc.AZ.lines.46": 2213
+      }
+    },
+    {
+      "id": "AZ.2025.mfs_50000",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Married filing separately wages 50,000: 50,000 - 15,750 = 34,250; tax 856.25 -> 856.",
+      "covers": [
+        "AZ.rates_brackets",
+        "AZ.standard_deduction",
+        "AZ.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.stateFilingStatus": "6",
+        "stateReturnsCalc.AZ.lines.45": 34250,
+        "stateReturnsCalc.AZ.lines.46": 856
+      }
+    },
+    {
+      "id": "AZ.2024.hoh_60000",
+      "jurisdiction": "AZ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2024_140i.pdf",
+      "sourceNote": "2024 head of household, no dependents claimed: 60,000 - 21,900 = 38,100; tax 952.50 -> 953.",
+      "covers": [
+        "AZ.rates_brackets",
+        "AZ.standard_deduction",
+        "AZ.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.stateFilingStatus": "5",
+        "stateReturnsCalc.AZ.lines.43": 21900,
+        "stateReturnsCalc.AZ.lines.46": 953
+      }
+    },
+    {
+      "id": "AZ.2025.qss_files_head_of_household",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Instructions p. 5, box 5: head of household if \"You qualify to file as a qualifying widow or widower on your federal return\". Wages 60,000, no dependents: 60,000 - 23,625 = 36,375; tax 909.38 -> 909.",
+      "covers": [
+        "AZ.filing_status_requirements",
+        "AZ.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.stateFilingStatus": "5",
+        "stateReturnsCalc.AZ.lines.43": 23625,
+        "stateReturnsCalc.AZ.lines.46": 909
+      }
+    },
+    {
+      "id": "AZ.2024.single_60000",
+      "jurisdiction": "AZ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2024_140i.pdf",
+      "sourceNote": "2024 single wages 60,000: 60,000 - 14,600 = 45,400; tax 1,135.",
+      "covers": [
+        "AZ.rates_brackets",
+        "AZ.standard_deduction"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.43": 14600,
+        "stateReturnsCalc.AZ.lines.45": 45400,
+        "stateReturnsCalc.AZ.lines.46": 1135
+      }
+    },
+    {
+      "id": "AZ.2026.single_60000",
+      "jurisdiction": "AZ",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2026_140ES_f.pdf",
+      "sourceNote": "2026: 2.5% from the 2026 Form 140ES worksheet line 19; standard deduction 15,750 carried from 2025 (2026 Form 140 not published): 60,000 - 15,750 = 44,250; tax 1,106.",
+      "covers": [
+        "AZ.rates_brackets",
+        "AZ.standard_deduction"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.43": 15750,
+        "stateReturnsCalc.AZ.lines.46": 1106
+      }
+    },
+    {
+      "id": "AZ.2024.zero_income",
+      "jurisdiction": "AZ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2024_140i.pdf",
+      "sourceNote": "No income: line 45 = 0, tax 0. The increased excise tax credit (line 56) has no minimum income: FAGI 0 <= $12,500, not a dependent, 1 x $25 = 25, refundable, so the refund is 25.",
+      "covers": [
+        "AZ.rates_brackets",
+        "AZ.filing_status_requirements",
+        "AZ.other_credits.family_excise"
+      ],
+      "input": {
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.42": 0,
+        "stateReturnsCalc.AZ.lines.45": 0,
+        "stateReturnsCalc.AZ.lines.46": 0,
+        "stateReturnsCalc.AZ.lines.56": 25,
+        "stateReturnsCalc.AZ.refund": 25,
+        "stateReturnsCalc.AZ.amountOwed": 0
+      }
+    },
+    {
+      "id": "AZ.2025.zero_income",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "No income: line 45 = 0, tax 0. The increased excise tax credit (line 56) has no minimum income: FAGI 0 <= $12,500, not a dependent, 1 x $25 = 25, refundable, so the refund is 25.",
+      "covers": [
+        "AZ.rates_brackets",
+        "AZ.filing_status_requirements",
+        "AZ.other_credits.family_excise"
+      ],
+      "input": {
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.42": 0,
+        "stateReturnsCalc.AZ.lines.45": 0,
+        "stateReturnsCalc.AZ.lines.46": 0,
+        "stateReturnsCalc.AZ.lines.56": 25,
+        "stateReturnsCalc.AZ.refund": 25,
+        "stateReturnsCalc.AZ.amountOwed": 0
+      }
+    },
+    {
+      "id": "AZ.2026.zero_income",
+      "jurisdiction": "AZ",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2026_140ES_f.pdf",
+      "sourceNote": "No income: line 45 = 0, tax 0. The increased excise tax credit (line 56) has no minimum income: FAGI 0 <= $12,500, not a dependent, 1 x $25 = 25, refundable, so the refund is 25.",
+      "covers": [
+        "AZ.rates_brackets",
+        "AZ.filing_status_requirements",
+        "AZ.other_credits.family_excise"
+      ],
+      "input": {
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.42": 0,
+        "stateReturnsCalc.AZ.lines.45": 0,
+        "stateReturnsCalc.AZ.lines.46": 0,
+        "stateReturnsCalc.AZ.lines.56": 25,
+        "stateReturnsCalc.AZ.refund": 25,
+        "stateReturnsCalc.AZ.amountOwed": 0
+      }
+    },
+    {
+      "id": "AZ.2025.age_65_and_blind_exemptions",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Single born 1955 (65 or over) and blind: line 38 = $2,100, line 39 = $1,500. Wages 40,000: line 42 = 36,400; line 45 = 36,400 - 15,750 = 20,650; tax 516.25 -> 516.",
+      "covers": [
+        "AZ.personal_exemptions",
+        "AZ.rates_brackets"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.8": 1,
+        "stateReturnsCalc.AZ.lines.9": 1,
+        "stateReturnsCalc.AZ.lines.38": 2100,
+        "stateReturnsCalc.AZ.lines.39": 1500,
+        "stateReturnsCalc.AZ.lines.42": 36400,
+        "stateReturnsCalc.AZ.lines.46": 516
+      }
+    },
+    {
+      "id": "AZ.2025.qualifying_parent_exemption",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Box 11a: one qualifying parent: line 41 = $10,000. Single wages 60,000: line 42 = 50,000; line 45 = 34,250; tax 856.25 -> 856.",
+      "covers": [
+        "AZ.personal_exemptions"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "credits",
+            "itemKey": "az-exemptions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "qualifyingParents": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.41": 10000,
+        "stateReturnsCalc.AZ.lines.42": 50000,
+        "stateReturnsCalc.AZ.lines.46": 856
+      }
+    },
+    {
+      "id": "AZ.2025.social_security_and_arizona_pension",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Single born 1955; Arizona state pension 30,000 (1099-R code 7) and Social Security 20,000. Federal taxable benefits: provisional income 30,000 + 10,000 = 40,000; lesser of 85% x 20,000 = 17,000 or 85% x (40,000 - 34,000) + 4,500 = 9,600 -> 9,600; FAGI 39,600. Line 29a = $2,500; line 30 = 9,600; line 35 = 27,500; line 38 = 2,100; line 42 = 25,400; line 45 = 9,650; tax 241.25 -> 241.",
+      "covers": [
+        "AZ.retirement_income.social_security",
+        "AZ.retirement_income.pensions",
+        "AZ.personal_exemptions",
+        "AZ.rates_brackets"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "ASRS",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "other-income",
+            "itemKey": "az-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "government"
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.12": 39600,
+        "stateReturnsCalc.AZ.lines.29a": 2500,
+        "stateReturnsCalc.AZ.lines.30": 9600,
+        "stateReturnsCalc.AZ.lines.42": 25400,
+        "stateReturnsCalc.AZ.lines.46": 241
+      }
+    },
+    {
+      "id": "AZ.2025.uniformed_services_retired_pay",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Line 29b: 100% of uniformed services retired pay. Wages 30,000 + military retired pay 40,000 (1099-R code 7): FAGI 70,000; line 35 = 30,000; line 45 = 14,250; tax 356.25 -> 356.",
+      "covers": [
+        "AZ.retirement_income.pensions",
+        "AZ.rates_brackets"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "other-income",
+            "itemKey": "az-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "uniformed"
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.29b": 40000,
+        "stateReturnsCalc.AZ.lines.35": 30000,
+        "stateReturnsCalc.AZ.lines.46": 356
+      }
+    },
+    {
+      "id": "AZ.2025.active_military_pay",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Line 32: active duty pay 45,000 in FAGI is subtracted: line 35 = 0; tax 0.",
+      "covers": [
+        "AZ.additions_subtractions"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 45000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "adjustments",
+            "itemKey": "az-military-pay",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "amount": 45000
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.32": 45000,
+        "stateReturnsCalc.AZ.lines.35": 0,
+        "stateReturnsCalc.AZ.lines.46": 0
+      }
+    },
+    {
+      "id": "AZ.2025.us_obligations_and_non_arizona_municipal_interest",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Wages 50,000; 1099-INT box 1 1,000, box 3 2,000, box 8 1,500 of which 500 is from Arizona bonds. FAGI 53,000. Line 15 = 1,000; line 19 = 54,000; line 28 = 2,000; line 35 = 52,000; line 45 = 36,250; tax 906.25 -> 906.",
+      "covers": [
+        "AZ.additions_subtractions",
+        "AZ.starting_point"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "other-income",
+            "itemKey": "az-interest-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "arizonaExemptInterest": 500
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.12": 53000,
+        "stateReturnsCalc.AZ.lines.15": 1000,
+        "stateReturnsCalc.AZ.lines.28": 2000,
+        "stateReturnsCalc.AZ.lines.35": 52000,
+        "stateReturnsCalc.AZ.lines.46": 906
+      }
+    },
+    {
+      "id": "AZ.2025.long_term_gain_after_2011",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Line 23 worksheet: stock bought 2015 sold 2025, gain 20,000, counts; stock bought 2010, gain 10,000, does not. Wages 50,000: FAGI 80,000; line 22 = 30,000; line 23 = 20,000; line 24 = 25% = 5,000; line 35 = 75,000; line 45 = 59,250; tax 1,481.25 -> 1,481.",
+      "covers": [
+        "AZ.capital_gains",
+        "AZ.rates_brackets"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock A",
+              "dateAcquired": "2015-03-01",
+              "dateSold": "2025-06-01",
+              "proceeds": 30000,
+              "costBasis": 10000,
+              "term": "long"
+            },
+            {
+              "id": 2,
+              "description": "Stock B",
+              "dateAcquired": "2010-01-04",
+              "dateSold": "2025-06-01",
+              "proceeds": 15000,
+              "costBasis": 5000,
+              "term": "long"
+            }
+          ]
+        },
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.22": 30000,
+        "stateReturnsCalc.AZ.lines.23": 20000,
+        "stateReturnsCalc.AZ.lines.24": 5000,
+        "stateReturnsCalc.AZ.lines.46": 1481
+      }
+    },
+    {
+      "id": "AZ.2025.savings_529_and_able_single",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Line 34: single, one beneficiary: 529 contributions 3,000 limited to $2,000; ABLE 1,000. Line 34c = 3,000. Wages 50,000: line 45 = 50,000 - 3,000 - 15,750 = 31,250; tax 781.25 -> 781.",
+      "covers": [
+        "AZ.education_529"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "adjustments",
+            "itemKey": "az-529-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "beneficiary": "A",
+                "contributed529": 3000,
+                "contributedAble": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.34a": 2000,
+        "stateReturnsCalc.AZ.lines.34b": 1000,
+        "stateReturnsCalc.AZ.lines.34c": 3000,
+        "stateReturnsCalc.AZ.lines.46": 781
+      }
+    },
+    {
+      "id": "AZ.2025.itemized_medical_without_floor",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Form 140 Schedule A: joint wages 100,000; medical 10,000 (federal allows 10,000 - 7,500 = 2,500), real estate tax 6,000, state income tax 3,000, mortgage 20,000, charity 4,000. Federal Schedule A total 2,500 + 9,000 + 20,000 + 4,000 = 35,500. Arizona: line 3 = 10,000 - 2,500 = 7,500; line 15 = 43,000, more than 31,500, so itemize. Line 45 = 57,000; tax 1,425.",
+      "covers": [
+        "AZ.itemized_deductions",
+        "AZ.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 10000,
+          "realEstateTax": 6000,
+          "stateLocalIncomeTaxPaid": 3000,
+          "mortgageInterest": 20000,
+          "charity": 4000
+        },
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.A-3": 7500,
+        "stateReturnsCalc.AZ.lines.A-11": 35500,
+        "stateReturnsCalc.AZ.lines.A-15": 43000,
+        "stateReturnsCalc.AZ.lines.43": 43000,
+        "stateReturnsCalc.AZ.lines.45": 57000,
+        "stateReturnsCalc.AZ.lines.46": 1425
+      }
+    },
+    {
+      "id": "AZ.2025.standard_deduction_charitable_increase",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Form 140 page 3: single, standard deduction, gifts 2,000: 34% = 680 on line 44. Wages 50,000: line 45 = 50,000 - 15,750 - 680 = 33,570; tax 839.25 -> 839.",
+      "covers": [
+        "AZ.standard_deduction"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 2000
+        },
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.P3-4C": 2000,
+        "stateReturnsCalc.AZ.lines.44": 680,
+        "stateReturnsCalc.AZ.lines.45": 33570,
+        "stateReturnsCalc.AZ.lines.46": 839
+      }
+    },
+    {
+      "id": "AZ.2024.standard_deduction_charitable_increase",
+      "jurisdiction": "AZ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2024_140i.pdf",
+      "sourceNote": "2024: 33% of gifts 2,000 = 660. Wages 50,000: line 45 = 50,000 - 14,600 - 660 = 34,740; tax 868.50 -> 869.",
+      "covers": [
+        "AZ.standard_deduction"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 2000
+        },
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.44": 660,
+        "stateReturnsCalc.AZ.lines.45": 34740,
+        "stateReturnsCalc.AZ.lines.46": 869
+      }
+    },
+    {
+      "id": "AZ.2025.family_income_tax_credit_line",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Line 50, Table II (head of household): 5 dependents, maximum income $26,575; Worksheet I line 8 = 26,000. Worksheet II: (5 + 1) x $40 = 240, limit $240. Line 45 = 26,000 - 23,625 = 2,375; tax 59.38 -> 59; the dependent credit (5 x $100) uses the tax first, so the family credit allowed is 0.",
+      "covers": [
+        "AZ.other_credits.family_excise",
+        "AZ.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 26000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 26000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 5
+        },
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.46": 59,
+        "stateReturnsCalc.AZ.lines.49": 500,
+        "stateReturnsCalc.AZ.lines.50": 240,
+        "stateReturnsCalc.AZ.lines.52": 0
+      }
+    },
+    {
+      "id": "AZ.2025.increased_excise_tax_credit",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Line 56: joint, two children, FAGI 24,000 <= $25,000: (2 + 2) x $25 = $100 (the maximum). Tax 0 (24,000 < 31,500). Refund 100.",
+      "covers": [
+        "AZ.other_credits.family_excise"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 24000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 24000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.56": 100,
+        "stateReturnsCalc.AZ.lines.46": 0,
+        "stateReturnsCalc.AZ.refund": 100
+      }
+    },
+    {
+      "id": "AZ.2025.property_tax_credit_lived_alone",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PTC_f.pdf",
+      "sourceNote": "Form 140PTC 2025 Schedule 1 (lived alone): household income 1,951-2,050 -> credit $435; property taxes paid 600, so line 15 = 435. Born 1950, no taxable income (FAGI 0). Increased excise tax credit: FAGI 0 <= $12,500, 1 x $25. Refund 435 + 25 = 460.",
+      "covers": [
+        "AZ.property_rent_credits",
+        "AZ.other_credits.family_excise"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1950-05-01"
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "credits",
+            "itemKey": "az-property-tax-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "livedAlone": true,
+                "householdIncome": 2000,
+                "propertyTaxesPaid": 600
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.PTC-11": 435,
+        "stateReturnsCalc.AZ.lines.57": 435,
+        "stateReturnsCalc.AZ.lines.56": 25,
+        "stateReturnsCalc.AZ.refund": 460
+      }
+    },
+    {
+      "id": "AZ.2025.property_tax_credit_with_others_row_edge",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PTC_f.pdf",
+      "sourceNote": "Form 140PTC 2025 Schedule 2 (lived with others): household income 5,351-5,500 -> $56; rent property taxes (Form 201) 300, so the credit is 56. Born 1950; joint return with no taxable income. Excise credit: 2 x $25 = 50. Refund 106.",
+      "covers": [
+        "AZ.property_rent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1950-05-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1951-05-01"
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "credits",
+            "itemKey": "az-property-tax-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "livedAlone": false,
+                "householdIncome": 5500,
+                "rentPropertyTaxes": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.57": 56,
+        "stateReturnsCalc.AZ.lines.56": 50,
+        "stateReturnsCalc.AZ.refund": 106
+      }
+    },
+    {
+      "id": "AZ.2025.form_301_credits_typed",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Line 51: Form 301 credits typed (300) limited to the tax. Single wages 60,000: tax 1,106; line 52 = 806.",
+      "covers": [
+        "AZ.other_credits.school_charitable"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "credits",
+            "itemKey": "az-credits-301",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "credits": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.51": 300,
+        "stateReturnsCalc.AZ.lines.52": 806
+      }
+    },
+    {
+      "id": "AZ.2025.payments_gifts_apply_next_year",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
+      "sourceNote": "Single wages 60,000 (tax 1,106), withholding 1,000, estimated 500: line 59 = 1,500; line 61 = 394; line 62 applied to 2026 100; line 63 = 294; gifts 50; line 79 = 244.",
+      "covers": [
+        "AZ.withholding_payments",
+        "AZ.other_lines"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "credits",
+            "itemKey": "az-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 500,
+                "applyNextYear": 100
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "AZ",
+            "section": "credits",
+            "itemKey": "az-gifts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "amount": 50
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.54c": 500,
+        "stateReturnsCalc.AZ.lines.59": 1500,
+        "stateReturnsCalc.AZ.lines.61": 394,
+        "stateReturnsCalc.AZ.lines.62": 100,
+        "stateReturnsCalc.AZ.lines.63": 294,
+        "stateReturnsCalc.AZ.lines.79": 244
+      }
+    },
+    {
+      "id": "AZ.2024.itemized_medical_without_floor",
+      "jurisdiction": "AZ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2024_140SCHA_f.pdf",
+      "sourceNote": "2024, same facts as the 2025 case (2024 Form 140 Schedule A has the same lines): federal Schedule A 2,500 + 9,000 (under the $10,000 cap) + 20,000 + 4,000 = 35,500; Arizona line 15 = 35,500 + 7,500 = 43,000 > 29,200. Line 45 = 57,000; tax 1,425.",
+      "covers": [
+        "AZ.itemized_deductions",
+        "AZ.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 10000,
+          "realEstateTax": 6000,
+          "stateLocalIncomeTaxPaid": 3000,
+          "mortgageInterest": 20000,
+          "charity": 4000
+        },
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.A-15": 43000,
+        "stateReturnsCalc.AZ.lines.43": 43000,
+        "stateReturnsCalc.AZ.lines.46": 1425
+      }
+    },
+    {
+      "id": "AZ.2024.age_65_and_blind_exemptions",
+      "jurisdiction": "AZ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2024_140i.pdf",
+      "sourceNote": "2024: single born 1955 (65 or over) and blind: $2,100 + $1,500. Wages 40,000: line 42 = 36,400; line 45 = 36,400 - 14,600 = 21,800; tax 545.",
+      "covers": [
+        "AZ.personal_exemptions",
+        "AZ.rates_brackets"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.38": 2100,
+        "stateReturnsCalc.AZ.lines.39": 1500,
+        "stateReturnsCalc.AZ.lines.42": 36400,
+        "stateReturnsCalc.AZ.lines.46": 545
+      }
+    },
+    {
+      "id": "AZ.2024.property_tax_credit_lived_alone",
+      "jurisdiction": "AZ",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2024_140PTC_f.pdf",
+      "sourceNote": "Form 140PTC 2024 Schedule 1 (lived alone): household income 1,951-2,050 -> $435; property taxes 600; excise credit 25; refund 460.",
+      "covers": [
+        "AZ.property_rent_credits"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1950-05-01"
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "section": "credits",
+            "itemKey": "az-property-tax-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "livedAlone": true,
+                "householdIncome": 2000,
+                "propertyTaxesPaid": 600
+              }
+            ]
+          }
+        ],
+        "residentState": "AZ"
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.57": 435,
+        "stateReturnsCalc.AZ.refund": 460
+      }
+    }
+  ]
+}

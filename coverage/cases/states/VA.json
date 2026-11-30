@@ -1,0 +1,1925 @@
+{
+  "jurisdiction": "VA",
+  "cases": [
+    {
+      "id": "VA.2024.rate_schedule_example_90000",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf",
+      "sourceNote": "Booklet p. 35, Tax Rate Schedule example: taxable income $90,000, tax $720 + 0.0575 x 73,000 = $4,917.50, rounded to $4,918. Single wages 99430 less the standard deduction 8500 and one $930 exemption = line 15 90,000.",
+      "covers": [
+        "VA.rates_brackets",
+        "VA.standard_deduction",
+        "VA.personal_exemptions",
+        "VA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 99430,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 99430,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 90000,
+        "stateReturnsCalc.VA.lines.16": 4918,
+        "stateReturnsCalc.VA.lines.18": 4918
+      }
+    },
+    {
+      "id": "VA.2024.sta_smiths_example",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf",
+      "sourceNote": "Booklet p. 13, Line 17 example: the Smiths, combined Virginia taxable income $47,000 (one spouse $35,000, the other $12,000): tax $2,445, STA $220, tax $2,225. Inputs: spouse VAGI 12,930 (less the spouse's own $930 exemption = STA worksheet line 3 of 12,000, entered as the spouse's share of FAGI); joint VAGI 47,000 + 17000 + 1,860 = 65860. Worksheet: line 5 12,000; line 6 35,000; line 7 23,500; line 8 tax(12,000) 470; line 9 tax(35,000) 1,755; line 10 2,225; line 12 2,445 - 2,225 = 220.",
+      "covers": [
+        "VA.rates_brackets",
+        "VA.rates_brackets.spouse_tax_adjustment",
+        "VA.standard_deduction",
+        "VA.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 52930,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 52930,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 12930,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 12930,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VA",
+            "section": "credits",
+            "itemKey": "va-sta",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "spouseFagi": 12930
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 47000,
+        "stateReturnsCalc.VA.lines.16": 2445,
+        "stateReturnsCalc.VA.lines.17": 220,
+        "stateReturnsCalc.VA.lines.18": 2225,
+        "stateReturnsCalc.VA.lines.STA-5": 12000,
+        "stateReturnsCalc.VA.lines.STA-8": 470,
+        "stateReturnsCalc.VA.lines.STA-9": 1755
+      }
+    },
+    {
+      "id": "VA.2025.rate_schedule_example_90000",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Booklet p. 35, Tax Rate Schedule example: taxable income $90,000, tax $720 + 0.0575 x 73,000 = $4,917.50, rounded to $4,918. Single wages 99680 less the standard deduction 8750 and one $930 exemption = line 15 90,000.",
+      "covers": [
+        "VA.rates_brackets",
+        "VA.standard_deduction",
+        "VA.personal_exemptions",
+        "VA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 99680,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 99680,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 90000,
+        "stateReturnsCalc.VA.lines.16": 4918,
+        "stateReturnsCalc.VA.lines.18": 4918
+      }
+    },
+    {
+      "id": "VA.2025.sta_smiths_example",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Booklet p. 13, Line 17 example: the Smiths, combined Virginia taxable income $47,000 (one spouse $35,000, the other $12,000): tax $2,445, STA $220, tax $2,225. Inputs: spouse VAGI 12,930 (less the spouse's own $930 exemption = STA worksheet line 3 of 12,000, entered as the spouse's share of FAGI); joint VAGI 47,000 + 17500 + 1,860 = 66360. Worksheet: line 5 12,000; line 6 35,000; line 7 23,500; line 8 tax(12,000) 470; line 9 tax(35,000) 1,755; line 10 2,225; line 12 2,445 - 2,225 = 220.",
+      "covers": [
+        "VA.rates_brackets",
+        "VA.rates_brackets.spouse_tax_adjustment",
+        "VA.standard_deduction",
+        "VA.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 53430,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 53430,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 12930,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 12930,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VA",
+            "section": "credits",
+            "itemKey": "va-sta",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "spouseFagi": 12930
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 47000,
+        "stateReturnsCalc.VA.lines.16": 2445,
+        "stateReturnsCalc.VA.lines.17": 220,
+        "stateReturnsCalc.VA.lines.18": 2225,
+        "stateReturnsCalc.VA.lines.STA-5": 12000,
+        "stateReturnsCalc.VA.lines.STA-8": 470,
+        "stateReturnsCalc.VA.lines.STA-9": 1755
+      }
+    },
+    {
+      "id": "VA.2025.tax_table_single_3383_3417",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/tax-table-2025.pdf",
+      "sourceNote": "2025 Virginia tax table: Virginia taxable income at least 3383 but less than 3417, tax 72. Line 15 = 3400 (wages 13080 less the standard deduction and exemptions 9680); the Tax Rate Schedule on 3400 rounds to the same amount (every row of the 2025 table is the schedule at the row midpoint).",
+      "covers": [
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 13080,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 13080,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 3400,
+        "stateReturnsCalc.VA.lines.16": 72
+      }
+    },
+    {
+      "id": "VA.2025.tax_table_single_5040_5080",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/tax-table-2025.pdf",
+      "sourceNote": "2025 Virginia tax table: Virginia taxable income at least 5040 but less than 5080, tax 123. Line 15 = 5060 (wages 14740 less the standard deduction and exemptions 9680); the Tax Rate Schedule on 5060 rounds to the same amount (every row of the 2025 table is the schedule at the row midpoint).",
+      "covers": [
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 14740,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 14740,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 5060,
+        "stateReturnsCalc.VA.lines.16": 123
+      }
+    },
+    {
+      "id": "VA.2025.tax_table_single_16920_16960",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/tax-table-2025.pdf",
+      "sourceNote": "2025 Virginia tax table: Virginia taxable income at least 16920 but less than 16960, tax 717. Line 15 = 16940 (wages 26620 less the standard deduction and exemptions 9680); the Tax Rate Schedule on 16940 rounds to the same amount (every row of the 2025 table is the schedule at the row midpoint).",
+      "covers": [
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 26620,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 26620,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 16940,
+        "stateReturnsCalc.VA.lines.16": 717
+      }
+    },
+    {
+      "id": "VA.2025.tax_table_single_17000_17035",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/tax-table-2025.pdf",
+      "sourceNote": "2025 Virginia tax table: Virginia taxable income at least 17000 but less than 17035, tax 721. Line 15 = 17017 (wages 26697 less the standard deduction and exemptions 9680); the Tax Rate Schedule on 17017 rounds to the same amount (every row of the 2025 table is the schedule at the row midpoint).",
+      "covers": [
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 26697,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 26697,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 17017,
+        "stateReturnsCalc.VA.lines.16": 721
+      }
+    },
+    {
+      "id": "VA.2025.tax_table_single_92096_92130",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/tax-table-2025.pdf",
+      "sourceNote": "2025 Virginia tax table: Virginia taxable income at least 92096 but less than 92130, tax 5039. Line 15 = 92113 (wages 101793 less the standard deduction and exemptions 9680); the Tax Rate Schedule on 92113 rounds to the same amount (every row of the 2025 table is the schedule at the row midpoint).",
+      "covers": [
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 101793,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 101793,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 92113,
+        "stateReturnsCalc.VA.lines.16": 5039
+      }
+    },
+    {
+      "id": "VA.2025.tax_table_married_joint_5040_5080",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/tax-table-2025.pdf",
+      "sourceNote": "2025 Virginia tax table: Virginia taxable income at least 5040 but less than 5080, tax 123. Line 15 = 5060 (wages 24420 less the standard deduction and exemptions 19360); the Tax Rate Schedule on 5060 rounds to the same amount (every row of the 2025 table is the schedule at the row midpoint).",
+      "covers": [
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 24420,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 24420,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 5060,
+        "stateReturnsCalc.VA.lines.16": 123
+      }
+    },
+    {
+      "id": "VA.2025.single_bracket_edge_3000",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Single wages 12,680 - 8,750 - 930 = line 15 3,000; tax 2% x 3,000 = 60 (Tax Rate Schedule p. 35). VAGI 12,680 is over the $11,950 threshold.",
+      "covers": [
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 12680,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 12680,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 3000,
+        "stateReturnsCalc.VA.lines.16": 60
+      }
+    },
+    {
+      "id": "VA.2025.single_bracket_edge_5000",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Single wages 14,680 - 9,680 = line 15 5,000; tax $60 + 3% x 2,000 = 120.",
+      "covers": [
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 14680,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 14680,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 5000,
+        "stateReturnsCalc.VA.lines.16": 120
+      }
+    },
+    {
+      "id": "VA.2024.single_bracket_edge_17000",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf",
+      "sourceNote": "Single wages 26430 less the standard deduction 8500 and exemption 930 = line 15 17,000; tax $120 + 5% x 12,000 = 720 (booklet p. 35).",
+      "covers": [
+        "VA.rates_brackets",
+        "VA.standard_deduction",
+        "VA.personal_exemptions"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 26430,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 26430,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.11": 8500,
+        "stateReturnsCalc.VA.lines.12": 930,
+        "stateReturnsCalc.VA.lines.15": 17000,
+        "stateReturnsCalc.VA.lines.16": 720
+      }
+    },
+    {
+      "id": "VA.2026.single_bracket_edge_17000",
+      "jurisdiction": "VA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760es-2026-2025.pdf",
+      "sourceNote": "Single wages 26680 less the standard deduction 8750 and exemption 930 = line 15 17,000; tax $120 + 5% x 12,000 = 720 (2026 Form 760ES Tax Rate Schedule; $8,750 for 2025 and 2026 per the 2025 booklet p. 11).",
+      "covers": [
+        "VA.rates_brackets",
+        "VA.standard_deduction",
+        "VA.personal_exemptions"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 26680,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 26680,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.11": 8750,
+        "stateReturnsCalc.VA.lines.12": 930,
+        "stateReturnsCalc.VA.lines.15": 17000,
+        "stateReturnsCalc.VA.lines.16": 720
+      }
+    },
+    {
+      "id": "VA.2024.zero_income",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf",
+      "sourceNote": "No income: VAGI 0 is under the filing threshold, so the tax is $0 (booklet p. 3; 2026 Form 760ES section I); no credit or payment.",
+      "covers": [
+        "VA.rates_brackets",
+        "VA.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.9": 0,
+        "stateReturnsCalc.VA.lines.16": 0,
+        "stateReturnsCalc.VA.lines.18": 0,
+        "stateReturnsCalc.VA.refund": 0,
+        "stateReturnsCalc.VA.amountOwed": 0
+      }
+    },
+    {
+      "id": "VA.2025.zero_income",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "No income: VAGI 0 is under the filing threshold, so the tax is $0 (booklet p. 3; 2026 Form 760ES section I); no credit or payment.",
+      "covers": [
+        "VA.rates_brackets",
+        "VA.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.9": 0,
+        "stateReturnsCalc.VA.lines.16": 0,
+        "stateReturnsCalc.VA.lines.18": 0,
+        "stateReturnsCalc.VA.refund": 0,
+        "stateReturnsCalc.VA.amountOwed": 0
+      }
+    },
+    {
+      "id": "VA.2026.zero_income",
+      "jurisdiction": "VA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760es-2026-2025.pdf",
+      "sourceNote": "No income: VAGI 0 is under the filing threshold, so the tax is $0 (booklet p. 3; 2026 Form 760ES section I); no credit or payment.",
+      "covers": [
+        "VA.rates_brackets",
+        "VA.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.9": 0,
+        "stateReturnsCalc.VA.lines.16": 0,
+        "stateReturnsCalc.VA.lines.18": 0,
+        "stateReturnsCalc.VA.refund": 0,
+        "stateReturnsCalc.VA.amountOwed": 0
+      }
+    },
+    {
+      "id": "VA.2025.single_60000_withholding",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Single wages 60,000, VA withholding 2,500. Line 15 = 60,000 - 8,750 - 930 = 50,320; tax 720 + 5.75% x 33,320 = 2,635.90 -> 2,636; line 27 owed 2,636 - 2,500 = 136.",
+      "covers": [
+        "VA.rates_brackets",
+        "VA.standard_deduction",
+        "VA.personal_exemptions",
+        "VA.withholding_payments"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 50320,
+        "stateReturnsCalc.VA.lines.16": 2636,
+        "stateReturnsCalc.VA.lines.19a": 2500,
+        "stateReturnsCalc.VA.lines.27": 136,
+        "stateReturnsCalc.VA.amountOwed": 136
+      }
+    },
+    {
+      "id": "VA.2026.single_60000",
+      "jurisdiction": "VA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760es-2026-2025.pdf",
+      "sourceNote": "2026 Form 760ES rate schedule and $930 exemption; $8,750 standard deduction (\"Taxable Years 2025 and 2026\", 2025 booklet p. 11): wages 60,000 - 8,750 - 930 = 50,320; tax 720 + 5.75% x 33,320 = 2,636.",
+      "covers": [
+        "VA.rates_brackets",
+        "VA.standard_deduction",
+        "VA.personal_exemptions"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.11": 8750,
+        "stateReturnsCalc.VA.lines.15": 50320,
+        "stateReturnsCalc.VA.lines.16": 2636
+      }
+    },
+    {
+      "id": "VA.2026.mfj_two_earners_sta_max",
+      "jurisdiction": "VA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760es-2026-2025.pdf",
+      "sourceNote": "2026 joint wages 70,000 + 50,000: line 15 = 120,000 - 17,500 - 1,860 = 100,640; tax 720 + 5.75% x 83,640 = 5,529.30 -> 5,529; STA: spouse 50,000 - 930 = 49,070 > $17,000 and line 4 > $34,000: $259; line 18 5,270.",
+      "covers": [
+        "VA.rates_brackets",
+        "VA.rates_brackets.spouse_tax_adjustment",
+        "VA.standard_deduction",
+        "VA.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 70000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.11": 17500,
+        "stateReturnsCalc.VA.lines.15": 100640,
+        "stateReturnsCalc.VA.lines.16": 5529,
+        "stateReturnsCalc.VA.lines.17": 259,
+        "stateReturnsCalc.VA.lines.18": 5270
+      }
+    },
+    {
+      "id": "VA.2025.mfs_50000",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Married filing separately (Filing Status 3): wages 50,000 - standard deduction 8,750 - own exemption 930 = 40,320; tax 720 + 5.75% x 23,320 = 2,060.90 -> 2,061. No spouse exemption and no STA on Filing Status 3.",
+      "covers": [
+        "VA.filing_status_requirements",
+        "VA.rates_brackets",
+        "VA.standard_deduction",
+        "VA.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.stateFilingStatus": "3",
+        "stateReturnsCalc.VA.lines.11": 8750,
+        "stateReturnsCalc.VA.lines.12": 930,
+        "stateReturnsCalc.VA.lines.15": 40320,
+        "stateReturnsCalc.VA.lines.16": 2061,
+        "stateReturnsCalc.VA.lines.17": 0
+      }
+    },
+    {
+      "id": "VA.2024.mfj_two_earners_sta_max",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf",
+      "sourceNote": "Joint wages 70,000 + spouse 50,000 = VAGI 120,000; line 15 = 120,000 - 17,000 - 1,860 = 101,140; tax 720 + 5.75% x 84,140 = 5,558.05 -> 5,558. STA: spouse 50,000 - 930 = 49,070 (smaller), over $17,000 with line 4 over $34,000: $259; line 18 5,299. Withholding 3,000 (19a) + 2,000 (19b): owed 299.",
+      "covers": [
+        "VA.rates_brackets",
+        "VA.rates_brackets.spouse_tax_adjustment",
+        "VA.standard_deduction",
+        "VA.personal_exemptions",
+        "VA.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 70000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 70000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.stateFilingStatus": "2",
+        "stateReturnsCalc.VA.lines.15": 101140,
+        "stateReturnsCalc.VA.lines.16": 5558,
+        "stateReturnsCalc.VA.lines.17": 259,
+        "stateReturnsCalc.VA.lines.18": 5299,
+        "stateReturnsCalc.VA.lines.19a": 3000,
+        "stateReturnsCalc.VA.lines.19b": 2000,
+        "stateReturnsCalc.VA.lines.27": 299
+      }
+    },
+    {
+      "id": "VA.2025.hoh_files_single",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Federal head of household files Filing Status 1 (tax.virginia.gov/filing-status: \"Single, Head of Household, or Qualifying Widow(er) ... Filing Status 1\"); one schedule for every status. Wages 40,000, no dependents: 40,000 - 8,750 - 930 = 30,320; tax 720 + 5.75% x 13,320 = 1,485.90 -> 1,486.",
+      "covers": [
+        "VA.filing_status_requirements",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.stateFilingStatus": "1",
+        "stateReturnsCalc.VA.lines.15": 30320,
+        "stateReturnsCalc.VA.lines.16": 1486
+      }
+    },
+    {
+      "id": "VA.2025.below_threshold_interest_income",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Single, taxable interest 11,000 only (no earned income, so no EIC): VAGI 11,000 is under $11,950, so the tax is $0 (booklet p. 3 and line 9 note). The low-income credit is nonrefundable and worth nothing on a $0 tax.",
+      "covers": [
+        "VA.filing_status_requirements",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 11000
+        },
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.9": 11000,
+        "stateReturnsCalc.VA.lines.16": 0,
+        "stateReturnsCalc.VA.lines.23": 0
+      }
+    },
+    {
+      "id": "VA.2025.age_deduction_income_tested_single",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Born 1958-03-01 (between January 2, 1939 and January 1, 1961): income-tested. Worksheet: AFAGI = FAGI 55,000; limit 50,000; line 11 = 5,000; line 12 = 12,000; deduction 7,000. VAGI 48,000; exemptions 930 + 800 (65 or over) = 1,730; line 15 = 48,000 - 8,750 - 1,730 = 37,520; tax 720 + 5.75% x 20,520 = 1,899.90 -> 1,900.",
+      "covers": [
+        "VA.retirement_income.age_deduction",
+        "VA.personal_exemptions",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1958-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 55000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 55000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.4": 7000,
+        "stateReturnsCalc.VA.lines.AGE-11": 5000,
+        "stateReturnsCalc.VA.lines.12": 1730,
+        "stateReturnsCalc.VA.lines.15": 37520,
+        "stateReturnsCalc.VA.lines.16": 1900
+      }
+    },
+    {
+      "id": "VA.2025.age_deduction_full_born_1938_social_security",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Born 1938-12-15 (on or before January 1, 1939): $12,000, not income-tested. Pension 70,000 (1099-R code 7) and Social Security 30,000: federal taxable benefits = lesser of 85% x 30,000 = 25,500 or 85% x (70,000 + 15,000 - 34,000) + 4,500 = 47,850, so 25,500; FAGI 95,500. Line 5 = 25,500; VAGI = 95,500 - 12,000 - 25,500 = 58,000; line 15 = 58,000 - 8,750 - 1,730 = 47,520; tax 720 + 5.75% x 30,520 = 2,474.90 -> 2,475.",
+      "covers": [
+        "VA.retirement_income.age_deduction",
+        "VA.retirement_income.social_security",
+        "VA.starting_point",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1938-12-15"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 70000,
+              "grossDistribution": 70000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            }
+          ]
+        },
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.1": 95500,
+        "stateReturnsCalc.VA.lines.4": 12000,
+        "stateReturnsCalc.VA.lines.5": 25500,
+        "stateReturnsCalc.VA.lines.9": 58000,
+        "stateReturnsCalc.VA.lines.15": 47520,
+        "stateReturnsCalc.VA.lines.16": 2475
+      }
+    },
+    {
+      "id": "VA.2025.age_deduction_married_both_income_tested",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Both born 1955: worksheet line 1 = 2; joint AFAGI 90,000; limit 75,000; line 11 15,000; line 12 24,000; line 14 9,000; line 15 4,500 each. VAGI 81,000; exemptions 2 x 930 + 2 x 800 = 3,460; line 15 = 81,000 - 17,500 - 3,460 = 60,040; tax 720 + 5.75% x 43,040 = 3,194.80 -> 3,195. STA: spouse VAGI 40,000 - 4,500 = 35,500, less 930 + 800 = 33,770 > $17,000 and line 4 > $34,000: $259; line 18 2,936.",
+      "covers": [
+        "VA.retirement_income.age_deduction",
+        "VA.personal_exemptions",
+        "VA.rates_brackets",
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-04-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1955-09-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.4": 9000,
+        "stateReturnsCalc.VA.lines.4-you": 4500,
+        "stateReturnsCalc.VA.lines.4-spouse": 4500,
+        "stateReturnsCalc.VA.lines.12": 3460,
+        "stateReturnsCalc.VA.lines.15": 60040,
+        "stateReturnsCalc.VA.lines.16": 3195,
+        "stateReturnsCalc.VA.lines.17": 259,
+        "stateReturnsCalc.VA.lines.18": 2936
+      }
+    },
+    {
+      "id": "VA.2024.age_deduction_income_tested_single",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf",
+      "sourceNote": "2024: born 1959-06-01 (on or before January 1, 1960). AFAGI 52,000 - 50,000 = 2,000; deduction 10,000. VAGI 42,000; line 15 = 42,000 - 8,500 - 1,730 = 31,770; tax 720 + 5.75% x 14,770 = 1,569.28 -> 1,569.",
+      "covers": [
+        "VA.retirement_income.age_deduction",
+        "VA.personal_exemptions",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1959-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 52000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 52000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.4": 10000,
+        "stateReturnsCalc.VA.lines.15": 31770,
+        "stateReturnsCalc.VA.lines.16": 1569
+      }
+    },
+    {
+      "id": "VA.2025.born_1961_01_02_not_65",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Born 1961-01-02: not 65 on or before January 1, 2026 (booklet p. 9 cut-off \"born on or before January 1, 1961\"): no age deduction, no 65-or-over exemption. Wages 55,000: line 15 = 55,000 - 9,680 = 45,320; tax 720 + 5.75% x 28,320 = 2,348.40 -> 2,348.",
+      "covers": [
+        "VA.retirement_income.age_deduction",
+        "VA.personal_exemptions"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1961-01-02"
+        },
+        "w2s": [
+          {
+            "box1": 55000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 55000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.4": 0,
+        "stateReturnsCalc.VA.lines.12": 930,
+        "stateReturnsCalc.VA.lines.16": 2348
+      }
+    },
+    {
+      "id": "VA.2025.unemployment_treasury_and_other_state_muni",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Wages 40,000; 1099-G unemployment 5,000; 1099-INT box 1 1,000, box 3 Treasury interest 600, box 8 tax-exempt 400 of which 100 is from Virginia obligations. FAGI 46,600. ADJ line 1 = 400 - 100 = 300; line 3 = 46,900; ADJ line 4 (U.S. obligations) 600 + code 37 unemployment 5,000 = line 7 5,600; VAGI 41,300; line 15 = 41,300 - 9,680 = 31,620; tax 720 + 5.75% x 14,620 = 1,560.65 -> 1,561.",
+      "covers": [
+        "VA.additions_subtractions",
+        "VA.starting_point",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "VEC",
+              "amount": 5000
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 600,
+              "taxExemptInterest": 400
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VA",
+            "section": "other-income",
+            "itemKey": "va-interest-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "virginiaExemptInterest": 100
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.1": 46600,
+        "stateReturnsCalc.VA.lines.2": 300,
+        "stateReturnsCalc.VA.lines.ADJ-4": 600,
+        "stateReturnsCalc.VA.lines.ADJ-code-37": 5000,
+        "stateReturnsCalc.VA.lines.7": 5600,
+        "stateReturnsCalc.VA.lines.9": 41300,
+        "stateReturnsCalc.VA.lines.16": 1561
+      }
+    },
+    {
+      "id": "VA.2024.military_benefits_30000_and_low_income_credit",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf",
+      "sourceNote": "Born 1975, military retirement 45,000 (1099-R code 7); code 60 subtraction limited to $30,000 for 2024: VAGI 15,000; line 15 = 15,000 - 8,500 - 930 = 5,570; tax 120 + 5% x 570 = 148.50 -> 149. Credit for Low-Income Individuals: family VAGI 15,000 <= $15,060 (1 person): $300, nonrefundable, limited to line 18 (149). Tax after credits 0.",
+      "covers": [
+        "VA.retirement_income.military_retirement",
+        "VA.other_credits.low_income",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1975-01-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 45000,
+              "grossDistribution": 45000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VA",
+            "section": "adjustments",
+            "itemKey": "va-military",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "kind": "benefits",
+                "amount": 45000
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.ADJ-code-60": 30000,
+        "stateReturnsCalc.VA.lines.9": 15000,
+        "stateReturnsCalc.VA.lines.16": 149,
+        "stateReturnsCalc.VA.lines.ADJ-13": 300,
+        "stateReturnsCalc.VA.lines.23": 149,
+        "stateReturnsCalc.VA.totalTax": 0
+      }
+    },
+    {
+      "id": "VA.2025.military_benefits_40000",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "The same retiree in 2025: code 60 up to $40,000 (\"$40,000 for Taxable Year 2025 and after\"): VAGI 5,000, under $11,950: tax $0.",
+      "covers": [
+        "VA.retirement_income.military_retirement",
+        "VA.filing_status_requirements"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1975-01-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 45000,
+              "grossDistribution": 45000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VA",
+            "section": "adjustments",
+            "itemKey": "va-military",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "kind": "benefits",
+                "amount": 45000
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.ADJ-code-60": 40000,
+        "stateReturnsCalc.VA.lines.9": 5000,
+        "stateReturnsCalc.VA.lines.16": 0
+      }
+    },
+    {
+      "id": "VA.2025.military_basic_pay_phaseout",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Code 38: basic pay 20,000 is 5,000 over $15,000, so the subtraction is 15,000 - 5,000 = 10,000. Wages 40,000: VAGI 30,000; line 15 = 30,000 - 9,680 = 20,320; tax 720 + 5.75% x 3,320 = 910.90 -> 911.",
+      "covers": [
+        "VA.additions_subtractions",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VA",
+            "section": "adjustments",
+            "itemKey": "va-military",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "kind": "basicPay",
+                "amount": 20000
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.ADJ-code-38": 10000,
+        "stateReturnsCalc.VA.lines.9": 30000,
+        "stateReturnsCalc.VA.lines.16": 911
+      }
+    },
+    {
+      "id": "VA.2025.savers_529_two_accounts",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Code 104: account A 5,000 (limited to $4,000; 1,000 carries forward), account B 3,000: deduction 7,000. Wages 60,000: line 15 = 60,000 - 8,750 - 930 - 7,000 = 43,320; tax 720 + 5.75% x 26,320 = 2,233.40 -> 2,233.",
+      "covers": [
+        "VA.education_529",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1985-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VA",
+            "section": "adjustments",
+            "itemKey": "va-529-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "account": "A",
+                "owner": "taxpayer",
+                "contributed": 5000
+              },
+              {
+                "id": 2,
+                "account": "B",
+                "owner": "taxpayer",
+                "contributed": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.ADJ-ded-104": 7000,
+        "stateReturnsCalc.VA.lines.13": 7000,
+        "stateReturnsCalc.VA.lines.15": 43320,
+        "stateReturnsCalc.VA.lines.16": 2233
+      }
+    },
+    {
+      "id": "VA.2025.savers_529_owner_70",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Code 104: owner born 1950 (75 by December 31) deducts all 10,000 contributed. Pension 60,000 (1099-R code 7). Age deduction: AFAGI 60,000 - 50,000 = 10,000; 12,000 - 10,000 = 2,000. VAGI 58,000; exemptions 1,730; line 15 = 58,000 - 8,750 - 1,730 - 10,000 = 37,520; tax 1,900.",
+      "covers": [
+        "VA.education_529",
+        "VA.retirement_income.age_deduction",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1950-06-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VA",
+            "section": "adjustments",
+            "itemKey": "va-529-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "account": "A",
+                "owner": "taxpayer",
+                "contributed": 10000
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.4": 2000,
+        "stateReturnsCalc.VA.lines.ADJ-ded-104": 10000,
+        "stateReturnsCalc.VA.lines.15": 37520,
+        "stateReturnsCalc.VA.lines.16": 1900
+      }
+    },
+    {
+      "id": "VA.2025.child_care_deduction_form_2441",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Code 101, \"the amount on federal Form 2441 that is multiplied by the decimal\" (line 6): one child under 13, expenses 5,000 limited to 3,000; earned incomes 60,000 and 30,000. Joint VAGI 90,000; exemptions 3 x 930 = 2,790; line 15 = 90,000 - 17,500 - 2,790 - 3,000 = 66,710; tax 720 + 5.75% x 49,710 = 3,578.33 -> 3,578. STA: spouse 30,000 - 930 = 29,070 > 17,000 and line 4 > 34,000: $259; line 18 3,319.",
+      "covers": [
+        "VA.child_dependent_credits",
+        "VA.rates_brackets",
+        "VA.rates_brackets.spouse_tax_adjustment"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 5000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2018-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        },
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.ADJ-ded-101": 3000,
+        "stateReturnsCalc.VA.lines.12": 2790,
+        "stateReturnsCalc.VA.lines.15": 66710,
+        "stateReturnsCalc.VA.lines.16": 3578,
+        "stateReturnsCalc.VA.lines.17": 259,
+        "stateReturnsCalc.VA.lines.18": 3319
+      }
+    },
+    {
+      "id": "VA.2025.dependent_standard_deduction_earned_income",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Can be claimed as a dependent: standard deduction limited to earned income (booklet p. 13): wages 3,000 + interest 10,000 = VAGI 13,000; line 11 = 3,000; line 15 = 13,000 - 3,000 - 930 = 9,070; tax 120 + 5% x 4,070 = 323.50 -> 324. A dependent cannot claim the low-income credit or the Virginia EIC.",
+      "covers": [
+        "VA.standard_deduction",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 3000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 3000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 10000
+        },
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.11": 3000,
+        "stateReturnsCalc.VA.lines.15": 9070,
+        "stateReturnsCalc.VA.lines.16": 324,
+        "stateReturnsCalc.VA.lines.23": 0
+      }
+    },
+    {
+      "id": "VA.2025.schedule_a_medical_10pct_property_taxes",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Virginia Schedule A (itemized federally): medical 20,000 - 10% x FAGI 150,000 = 5,000; 5a income tax 9,000, 5b real estate 12,000, 5c personal property 3,000 (no cap) = 24,000; mortgage 20,000; charity 5,000; line 17 = 54,000; line 18 = 9,000; line 19 = 45,000. Exemptions 1,860; line 15 = 150,000 - 45,000 - 1,860 = 103,140; tax 720 + 5.75% x 86,140 = 5,673.05 -> 5,673.",
+      "covers": [
+        "VA.itemized_deductions",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 20000,
+          "realEstateTax": 12000,
+          "personalPropertyTax": 3000,
+          "stateLocalIncomeTaxPaid": 9000,
+          "mortgageInterest": 20000,
+          "charity": 5000
+        },
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.A-4": 5000,
+        "stateReturnsCalc.VA.lines.A-7": 24000,
+        "stateReturnsCalc.VA.lines.A-17": 54000,
+        "stateReturnsCalc.VA.lines.A-18": 9000,
+        "stateReturnsCalc.VA.lines.10": 45000,
+        "stateReturnsCalc.VA.lines.11": 0,
+        "stateReturnsCalc.VA.lines.15": 103140,
+        "stateReturnsCalc.VA.lines.16": 5673
+      }
+    },
+    {
+      "id": "VA.2025.schedule_a_limited_itemized_worksheet",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "FAGI 400,000 single, over $332,700: worksheet line 1 = 25,000 + 10,000 + 15,000 + 10,000 = 60,000; line 3 60,000; line 4 48,000; line 7 67,300; line 8 2,019; line 9 2,019; line 11 = 2,019 / 60,000 = 0.034; line 12a 57,981; Part B: 25,000 x 0.034 = 850; line 15 24,150. Schedule A line 19 = 57,981 - 24,150 = 33,831; line 15 = 400,000 - 33,831 - 930 = 365,239; tax 720 + 5.75% x 348,239 = 20,743.74 -> 20,744.",
+      "covers": [
+        "VA.itemized_deductions",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 400000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 400000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 10000,
+          "stateLocalIncomeTaxPaid": 25000,
+          "mortgageInterest": 15000,
+          "charity": 10000
+        },
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.ALW-9": 2019,
+        "stateReturnsCalc.VA.lines.A-17": 57981,
+        "stateReturnsCalc.VA.lines.A-18": 24150,
+        "stateReturnsCalc.VA.lines.10": 33831,
+        "stateReturnsCalc.VA.lines.15": 365239,
+        "stateReturnsCalc.VA.lines.16": 20744
+      }
+    },
+    {
+      "id": "VA.2024.schedule_a_limited_itemized_worksheet",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-schedule-a-instructions.pdf",
+      "sourceNote": "2024 threshold $323,650 single (2024 Schedule A instructions). Same facts as the 2025 case. Line 7 = 400,000 - 323,650 = 76,350; line 8 = 2,290.50 -> 2,291. Worksheet lines 1 and 13 use Schedule A line 5a no more than $10,000 (2024 instructions): 10,000 + 10,000 + 15,000 + 10,000 = 45,000; line 3 45,000; line 4 36,000; line 9 2,291; line 11 = 2,291 / 45,000 = 0.051; line 12a 42,709; Part B 10,000 x 0.051 = 510, line 15 9,490; line 19 = 42,709 - 9,490 = 33,219; line 15 = 400,000 - 33,219 - 930 = 365,851; tax 720 + 5.75% x 348,851 = 20,778.93 -> 20,779.",
+      "covers": [
+        "VA.itemized_deductions",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 400000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 400000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 10000,
+          "stateLocalIncomeTaxPaid": 25000,
+          "mortgageInterest": 15000,
+          "charity": 10000
+        },
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.ALW-1": 45000,
+        "stateReturnsCalc.VA.lines.ALW-9": 2291,
+        "stateReturnsCalc.VA.lines.A-17": 42709,
+        "stateReturnsCalc.VA.lines.A-18": 9490,
+        "stateReturnsCalc.VA.lines.10": 33219,
+        "stateReturnsCalc.VA.lines.16": 20779
+      }
+    },
+    {
+      "id": "VA.2025.hoh_two_children_refundable_eic",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Head of household, two children, wages 22,000; federal EIC 7,152 (pinned from the federal return). Line 12 = 3 x 930 = 2,790; line 15 = 22,000 - 8,750 - 2,790 = 10,460; tax 120 + 5% x 5,460 = 393. Schedule ADJ: family of 3, VAGI 22,000 <= 26,650, line 13 = 900; line 16b = 20% x 7,152 = 1,430.40 -> 1,430 refundable, chosen over the 900 nonrefundable credit; refund 1,430 - 393 = 1,037.",
+      "covers": [
+        "VA.eitc",
+        "VA.other_credits.low_income",
+        "VA.personal_exemptions",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 22000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 22000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "VA"
+      },
+      "expect": {
+        "creditsCalc.eitc": 7152,
+        "stateReturnsCalc.VA.lines.16": 393,
+        "stateReturnsCalc.VA.lines.ADJ-13": 900,
+        "stateReturnsCalc.VA.lines.ADJ-16b": 1430,
+        "stateReturnsCalc.VA.lines.23": 1430,
+        "stateReturnsCalc.VA.refund": 1037
+      }
+    },
+    {
+      "id": "VA.2024.hoh_two_children_refundable_eic_15pct",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760-instructions.pdf",
+      "sourceNote": "2024: federal EIC 6,960 (pinned). Line 15 = 22,000 - 8,500 - 2,790 = 10,710; tax 120 + 5% x 5,710 = 405.50 -> 406. Schedule ADJ 2024: line 15 = 20% x 6,960 = 1,392; line 16a = greater of 900 and 1,392 = 1,392, nonrefundable, worth at most the 406 tax; line 16b = 15% x 6,960 = 1,044 refundable, chosen; refund 1,044 - 406 = 638.",
+      "covers": [
+        "VA.eitc",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 22000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 22000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "VA"
+      },
+      "expect": {
+        "creditsCalc.eitc": 6960,
+        "stateReturnsCalc.VA.lines.16": 406,
+        "stateReturnsCalc.VA.lines.ADJ-15": 1392,
+        "stateReturnsCalc.VA.lines.ADJ-16a": 1392,
+        "stateReturnsCalc.VA.lines.ADJ-16b": 1044,
+        "stateReturnsCalc.VA.lines.23": 1044,
+        "stateReturnsCalc.VA.refund": 638
+      }
+    },
+    {
+      "id": "VA.2025.low_income_credit_interest_income",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Single, interest income 14,000 only: line 15 = 14,000 - 9,680 = 4,320; tax 60 + 3% x 1,320 = 99.60 -> 100. Family VAGI 14,000 <= $15,650: 1 x $300, nonrefundable, limited to 100. Tax after credits 0.",
+      "covers": [
+        "VA.other_credits.low_income",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 14000
+        },
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.16": 100,
+        "stateReturnsCalc.VA.lines.ADJ-13": 300,
+        "stateReturnsCalc.VA.lines.23": 100,
+        "stateReturnsCalc.VA.totalTax": 0
+      }
+    },
+    {
+      "id": "VA.2026.low_income_credit_interest_income",
+      "jurisdiction": "VA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760es-2026-2025.pdf",
+      "sourceNote": "2026 with the 2025 Poverty Guideline Table carried (the 2026 Form 760 is not published): interest 14,000, tax 100, low-income credit 300 limited to 100.",
+      "covers": [
+        "VA.other_credits.low_income",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 14000
+        },
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.16": 100,
+        "stateReturnsCalc.VA.lines.23": 100,
+        "stateReturnsCalc.VA.totalTax": 0
+      }
+    },
+    {
+      "id": "VA.2025.low_income_credit_over_poverty_line",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Single, interest income 16,000: family VAGI 16,000 > $15,650 for 1 person: no low-income credit. Line 15 = 16,000 - 9,680 = 6,320; tax 120 + 5% x 1,320 = 186.",
+      "covers": [
+        "VA.other_credits.low_income",
+        "VA.rates_brackets"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 16000
+        },
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.16": 186,
+        "stateReturnsCalc.VA.lines.23": 0,
+        "stateReturnsCalc.VA.totalTax": 186
+      }
+    },
+    {
+      "id": "VA.2025.age_deduction_kept_when_credit_no_better",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Born 1958, interest income 14,000. With the age deduction: AFAGI under 50,000, deduction 12,000, VAGI 2,000, tax $0. With the low-income credit instead: tax 100 less credit 100 = 0. Neither is better; the age deduction is kept (line 4 = 12,000, line 23 = 0).",
+      "covers": [
+        "VA.retirement_income.age_deduction",
+        "VA.other_credits.low_income"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1958-03-01"
+        },
+        "otherIncome": {
+          "interest": 14000
+        },
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.4": 12000,
+        "stateReturnsCalc.VA.lines.16": 0,
+        "stateReturnsCalc.VA.lines.23": 0
+      }
+    },
+    {
+      "id": "VA.2025.payments_use_tax_contributions",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Wages 60,000 (tax 2,636), withholding 3,000, estimated 500: line 26 = 3,500; line 28 = 864. Line 33 use tax 1,000 x 6% = 60; line 31 contribution 25; line 34 = 85; line 36 refund 864 - 85 = 779.",
+      "covers": [
+        "VA.withholding_payments",
+        "VA.other_lines"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VA",
+            "section": "credits",
+            "itemKey": "va-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 500
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "VA",
+            "section": "credits",
+            "itemKey": "va-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "generalPurchases": 1000,
+                "rate": "0.06"
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "state": "VA",
+            "section": "credits",
+            "itemKey": "va-contributions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "other": 25
+              }
+            ]
+          }
+        ],
+        "residentState": "VA"
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.20": 500,
+        "stateReturnsCalc.VA.lines.26": 3500,
+        "stateReturnsCalc.VA.lines.28": 864,
+        "stateReturnsCalc.VA.lines.33": 60,
+        "stateReturnsCalc.VA.lines.34": 85,
+        "stateReturnsCalc.VA.lines.36": 779,
+        "stateReturnsCalc.VA.refund": 779
+      }
+    }
+  ]
+}
