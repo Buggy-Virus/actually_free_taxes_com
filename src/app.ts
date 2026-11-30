@@ -4583,11 +4583,10 @@ class TaxApp {
   private createSourcePanelElement(entry: PanelCatalogEntry, src: IncomeSource): HTMLElement {
     const extraInputs = src.type === '1099-DIV'
       ? `<div><label class="panel-input-label">Box 1b Qualified dividends</label><div class="w2-input-wrapper"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" data-src-id="${src.id}" data-src-field="qualifiedDividends" value="${src.qualifiedDividends || 0}" placeholder="0"></div></div>`
-      : src.type === '1099-R'
-        ? `<div><label class="panel-input-label">Early Withdrawal (10% Penalty)</label><label style="display:flex;align-items:center;gap:0.4rem;font-size:0.82rem;margin-top:0.35rem;"><input type="checkbox" data-src-id="${src.id}" data-src-field="earlyDistributionPenalty" ${src.earlyDistributionPenalty ? 'checked' : ''}><span>Code 1 Early Distribution</span></label></div>`
-        : '';
+      : '';
     // Self-employment income is taxed per person on a joint return (Schedule SE), so say whose form it is.
-    const ownerInput = (src.type === '1099-NEC' || src.type === '1099-K' || src.type === 'Schedule F')
+    // Also per person: QCD limit and Form 8880 (1099-R), the lump-sum election (SSA-1099).
+    const ownerInput = (src.type === '1099-NEC' || src.type === '1099-K' || src.type === 'Schedule F' || src.type === '1099-R' || src.type === 'SSA-1099')
       ? `<div><label class="panel-input-label">Whose Form</label><select class="w2-input" id="select-income-owner-${src.id}" data-src-id="${src.id}" data-src-field="owner" title="Whose income this is (used on a joint return for self-employment tax)">
           <option value="taxpayer" ${src.owner !== 'spouse' ? 'selected' : ''}>Taxpayer</option>
           <option value="spouse" ${src.owner === 'spouse' ? 'selected' : ''}>Spouse</option>

@@ -262,6 +262,23 @@ export interface IncomeSource {
   nondividendDistributions?: number; // box 3: return of capital (reduces basis; not income)
   section199aDividends?: number; // box 5: qualified REIT dividends for Form 8995
   exemptInterestDividends?: number; // box 12: Form 1040 line 2a
+  // Form 1099-R. `amount` is box 2a (the taxable amount; returns saved before box 1 had a field used it as the one
+  // amount, both gross and taxable). WP-F4.
+  grossDistribution?: number; // box 1
+  taxableNotDetermined?: boolean; // box 2b, first checkbox
+  employeeContributions?: number; // box 5
+  distributionCode?: string; // box 7 code(s), e.g. "7", "1", "G", "4D"
+  iraSepSimple?: boolean; // box 7 IRA/SEP/SIMPLE checkbox
+  rolledOver?: number; // part rolled over within 60 days (Form 1040 line 4c / 5c box 1)
+  qcdAmount?: number; // qualified charitable distribution paid straight to a charity (line 4c box 2)
+  rothFiveYearMet?: boolean; // code T: a Roth IRA contribution or conversion was made for (tax year - 5) or earlier
+  // Simplified Method Worksheet (Form 1040 lines 5a and 5b) for a pension with after-tax cost and no box 2a.
+  costInPlan?: number; // cost (investment in the contract) at the annuity starting date, often box 9b
+  annuityStartDate?: string; // YYYY-MM-DD
+  ageAtAnnuityStart?: number; // your age (the retiree's age if you are the survivor)
+  combinedAgesAtAnnuityStart?: number; // when the annuity is for your life and your beneficiary's (start after 1997)
+  monthsPaid?: number; // months this year's payments were for
+  previouslyRecovered?: number; // amount recovered tax free in earlier years (line 10 of last year's worksheet)
   owner?: PersonRole; // whose document on a joint return (default taxpayer)
   state?: string;
 }
@@ -733,6 +750,25 @@ export interface ScheduleBResult {
   reasons: string[];
 }
 
+/** What one Form 1099-R puts on the return. */
+export interface RetirementDistribution {
+  id: number;
+  payer: string;
+  owner: PersonRole;
+  /** 'ira' = Form 1040 lines 4a / 4b; 'pension' = lines 5a / 5b; 'none' = not reported (codes 6 and W). */
+  line: 'ira' | 'pension' | 'none';
+  gross: number;
+  taxable: number;
+  codes: string[];
+  rolledOver: number;
+  qcd: number;
+  /** Simplified Method Worksheet lines 1-11 when it was used. */
+  simplifiedMethod?: Record<string, number>;
+  /** Schedule 2 line 8: 10% of the taxable amount for code 1. */
+  additionalTax: number;
+  notes: string[];
+}
+
 /** Form 2441 Part III (dependent care benefits), lines 12 to 31. */
 export interface Form2441PartIII {
   lines: Record<string, number>;
@@ -841,6 +877,8 @@ export interface TaxCalculationSummary {
   form2441PartIII?: Form2441PartIII;
   /** Schedule B Parts I and II. */
   scheduleB?: ScheduleBResult;
+  /** Each Form 1099-R: line, gross and taxable amounts, codes, rollover, QCD, Simplified Method, 10% tax. */
+  retirementDistributions?: RetirementDistribution[];
 }
 
 export type ArrowColorCategory =

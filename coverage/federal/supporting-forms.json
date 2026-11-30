@@ -684,8 +684,8 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8880",
       "status": "partial",
-      "engineAnchor": "const saversColumn = (who: PersonRole, ira: number) => Math.min(2000, ira + w2Summary.electiveDeferrals[who]);",
-      "gap": "Line 2 now takes W-2 box 12 elective deferrals (D, E, F, G, H, S, AA, BB, EE) per person, and line 6 caps each person's column at $2,000. Open (WP-F6): the IRA input is one amount (deductible traditional IRA) split $2,000 to the taxpayer and the rest to the spouse; Roth IRA and ABLE contributions have no input; testing-period distributions (line 4) are not subtracted; the age 18, full-time student and dependent tests are not checked.",
+      "engineAnchor": "const excluded8880 = ['G', 'H', 'L', '8', 'P', 'N', 'R', '4'];",
+      "gap": "Line 2 takes W-2 box 12 elective deferrals per person and line 4 this year's 1099-R distributions (both spouses' amounts in both columns on a joint return, rollovers and the listed exclusions left out by distribution code); line 6 caps each column at $2,000. Open (WP-F6): the IRA input is one amount (deductible traditional IRA) split $2,000 to the taxpayer and the rest to the spouse; Roth IRA and ABLE contributions have no input; distributions from the two earlier years of the testing period have no input; the age 18, full-time student and dependent tests are not checked.",
       "verified": null,
       "testAnchor": "FED.2025.w2_box12_deferrals_savers_credit",
       "testFile": "coverage/cases/federal.json"
@@ -1004,10 +1004,11 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-5329",
       "status": "partial",
-      "engineAnchor": "const earlyDistributionPenaltyTax = Math.round(earlyDist1099RTotal * 0.10 * 100) / 100;",
+      "engineAnchor": "if (has('1')) out.additionalTax = r2(taxable * 0.10);",
       "testAnchor": "Form 5329 10% early withdrawal penalty on $10,000 1099-R = $1,000",
-      "gap": "10% is applied to the whole amount of any 1099-R flagged code 1. No exception codes (Part I line 2: separation after 55, SEPP, disability, medical, education, first home $10,000, birth/adoption $5,000, emergency $1,000, domestic abuse, etc.), no 25% rate for SIMPLE in first 2 years, no Roth/rollover/basis exclusion, no 6% excess-contribution taxes (Parts III-VII) or 25%/10% RMD excise tax (Part IX).",
-      "verified": null
+      "gap": "10% of the taxable amount of each 1099-R with code 1 (after rollovers and QCDs). No exception codes (Part I line 2: separation after 55, SEPP, disability, medical, education, first home $10,000, birth/adoption $5,000, emergency $1,000, domestic abuse, etc.), no 25% rate for SIMPLE in first 2 years, no Roth early-distribution handling (code J).",
+      "verified": null,
+      "engineFile": "src/income-docs.ts"
     },
     {
       "id": "FED.f8606.form",
@@ -1695,10 +1696,17 @@
       "form": "input_docs",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-r",
-      "status": "passthrough",
-      "engineAnchor": "retirement1099RTotal += amt;",
-      "gap": "One amount is added to income, with a single \"code 1\" checkbox for the 10% tax. No gross (box 1) vs taxable (box 2a) split, no distribution codes (G/H rollovers, Q qualified Roth, 4 death, 3 disability, 2 exceptions), no Simplified Method for pension basis, no IRA vs pension line (4a/4b vs 5a/5b), no QCD exclusion (up to $105,000 2024, $108,000 2025), no public safety officer $3,000 exclusion. Box 4 withholding is credited.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function retirementFromForm(s: IncomeSource, year: TaxYear, owner: PersonRole, qcdRoom: number): RetirementDistribution {",
+      "gap": "Box 1 (gross), 2a (taxable), 2b, 4, 5, 7 codes and the IRA/SEP/SIMPLE box are used: IRA distributions go to lines 4a/4b and the rest to 5a/5b; codes G and H take box 2a (zero unless rolled into a Roth account), Q is not taxable, T is not taxable after the five-year contribution, 6 and W are not reported; 60-day rollovers and QCDs (limit $105,000 / $108,000 / $111,000 per person, age 70 1/2) are subtracted; the Simplified Method Worksheet runs when the payer did not figure the taxable amount and a cost is entered; code 1 adds 10% of the taxable amount on Schedule 2 line 8; this year's distributions reduce Form 8880 line 4. Open: Form 8606 (IRA basis, Roth conversions, codes J and T before five years) (WP-F8); Form 5329 exceptions and the 25% SIMPLE rate for code S (WP-F8); Form 4972 for code A (WP-F9); the $3,000 retired public safety officer exclusion and disability pensions on line 1h (WP-F7); net unrealized appreciation (box 6) (WP-F8); the General Rule (Pub. 939) for annuities not under the Simplified Method (WP-F9).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1099-R recipient instructions (2024, 2025, 2026 revision); Form 1040 instructions 2024, 2025 and 2026 draft lines 4a-4c (Exceptions 1-4; QCD limit $105,000 / $108,000 / $111,000), 5a-5c (Simplified Method Worksheet and Tables 1 and 2, rollovers), Schedule 2 line 8 (code 1, 10%); Pub. 575 (2024, 2025, 2026 draft) Worksheet A for Bill Smith."
+      },
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.pub575_bill_smith_simplified_method",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.ssa_1099",

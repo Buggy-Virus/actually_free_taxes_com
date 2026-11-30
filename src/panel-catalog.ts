@@ -98,7 +98,7 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     key: '1099-r',
     section: 'other-income',
     title: 'Retirement Distributions',
-    officialTitle: 'Form 1099-R • Box 2a',
+    officialTitle: 'Form 1099-R • Boxes 1, 2a, 2b, 5, 7 (lines 4a-5b)',
     shortExplanation: 'Taxable distributions from 401(k), IRA, pension, or annuity plans.',
     ratingKey: 'income-1099-r',
     size: 'lg',

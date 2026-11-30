@@ -369,14 +369,16 @@
       "form": "f1040",
       "line": "4a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Only the taxable amount (1099-R box 2a) is collected; the gross IRA distribution is not, so rollovers and nontaxable portions cannot be shown.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 4a: \"IRA distributions (gross)\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Line 4a: total IRA distributions from 1099-R box 1 when an exception applies (rollover, Form 8606, QCD, HFD); lines 4a-4b instructions for 2024, 2025, 2026 draft."
+      },
+      "engineAnchor": "'4a': r2(retirementDistributions.filter(r => r.line === 'ira').reduce((t, r) => t + r.gross, 0)),",
+      "testAnchor": "FED.2025.r_ira_code1_partial_rollover",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.4b",
@@ -385,15 +387,17 @@
       "form": "f1040",
       "line": "4b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "passthrough",
+      "status": "partial",
       "tier": "situational",
-      "engineAnchor": "retirement1099RTotal += amt;",
-      "gap": "The user types the 1099-R taxable amount and it is added in full. No Form 8606 basis recovery, rollover, Roth qualified-distribution or QCD logic, and IRA and pension distributions are not distinguished.",
+      "engineAnchor": "'4b': r2(retirementDistributions.filter(r => r.line === 'ira').reduce((t, r) => t + r.taxable, 0)),",
+      "gap": "Taxable IRA distributions with rollovers, QCDs, codes G, H, Q and T handled. Open: Form 8606 basis recovery and Roth distributions before five years (WP-F8); health savings account funding distributions (Exception 4) have no input (WP-F8).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 4b: \"IRA distributions, taxable amount\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025, 2026 draft lines 4a and 4b, Exceptions 1-4."
+      },
+      "testAnchor": "FED.2025.r_qcd_exclusion",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.4c",
@@ -402,14 +406,18 @@
       "form": "f1040",
       "line": "4c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "No rollover or qualified charitable distribution flags, so a QCD (up to the indexed annual limit) cannot be excluded.",
+      "gap": "Rollover and QCD amounts are inputs on each 1099-R and lower line 4b; the line 4c checkboxes themselves are for the printed return (WP-O2). HFD (box 3) has no input (WP-F8).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
         "finding": "2025 Form 1040 (form read) shows line 4c: \"IRA distribution checkboxes (rollover, QCD, other)\"."
-      }
+      },
+      "engineAnchor": "const rolled = Math.min(taxable, pos(s.rolledOver));",
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.r_ira_code1_partial_rollover",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.5a",
@@ -418,14 +426,16 @@
       "form": "f1040",
       "line": "5a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "Gross pension amount is not collected; only the taxable amount.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 5a: \"Pensions and annuities (gross)\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Line 5a: total pension and annuity payments from 1099-R box 1; lines 5a-5b instructions for 2024, 2025, 2026 draft."
+      },
+      "engineAnchor": "'5a': r2(retirementDistributions.filter(r => r.line === 'pension').reduce((t, r) => t + r.gross, 0)),",
+      "testAnchor": "FED.2025.r_direct_rollover_code_g",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.5b",
@@ -434,15 +444,17 @@
       "form": "f1040",
       "line": "5b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "passthrough",
+      "status": "partial",
       "tier": "situational",
-      "engineAnchor": "retirement1099RTotal += amt;",
-      "gap": "The user types the taxable amount; no Simplified Method for after-tax contributions, no rollover handling, and no public-safety-officer $3,000 exclusion.",
+      "engineAnchor": "'5b': r2(retirementDistributions.filter(r => r.line === 'pension').reduce((t, r) => t + r.taxable, 0)),",
+      "gap": "Box 2a, the Simplified Method Worksheet (when box 2a is blank and a cost is entered) and rollovers are implemented. Open: the $3,000 retired public safety officer exclusion and disability pensions before minimum retirement age (line 1h) (WP-F7); the General Rule (Pub. 939) and Form 4972 (WP-F9).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 5b: \"Pensions and annuities, taxable amount\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025, 2026 draft lines 5a-5b: fully and partially taxable pensions, Simplified Method Worksheet with Tables 1 and 2, rollovers (box 1 less box 5 less the rollover)."
+      },
+      "testAnchor": "FED.2025.pub575_bill_smith_simplified_method",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.5c",
@@ -451,14 +463,18 @@
       "form": "f1040",
       "line": "5c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "No rollover or PSO flags.",
+      "gap": "Rollovers lower line 5b; the line 5c checkboxes are for the printed return (WP-O2); the public safety officer exclusion has no input (WP-F7).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
         "finding": "2025 Form 1040 (form read) shows line 5c: \"Pension checkboxes (rollover, PSO, other)\"."
-      }
+      },
+      "engineAnchor": "const rolled = Math.min(taxable, pos(s.rolledOver));",
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.r_direct_rollover_code_g",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.6a",
@@ -3435,13 +3451,16 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const earlyDistributionPenaltyTax = Math.round(earlyDist1099RTotal * 0.10 * 100) / 100;",
-      "gap": "10% of 1099-R amounts flagged as code 1 with no Form 5329 exceptions (age 55 separation, disability, medical, first home, birth/adoption and so on), no 25% SIMPLE rate, and none of the excess-contribution, education-account, ABLE or missed-RMD taxes.",
+      "engineAnchor": "if (has('1')) out.additionalTax = r2(taxable * 0.10);",
+      "gap": "10% of the taxable amount (after rollovers) of each 1099-R with distribution code 1, as the Schedule 2 line 8 exception allows without Form 5329. Open (WP-F8): Form 5329 exceptions, the 25% SIMPLE rate (code S), code J, and the excess-contribution, education-account, ABLE and missed-RMD taxes.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
-        "finding": "2025 Schedule 2 (form read) shows line 8: \"Additional tax on IRAs or other tax-favored accounts (Form 5329)\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025, 2026 draft Schedule 2 line 8: \"If only item (1) applies and distribution code 1 is correctly shown in box 7 of all your Forms 1099-R ... multiply the taxable amount of the distribution by 10%\"."
+      },
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.r_ira_code1_partial_rollover",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.9",

@@ -5772,6 +5772,396 @@
         "agiCalc.result": 70000,
         "taxBeforeCreditsCalc.method": "schedule_d_worksheet"
       }
+    },
+    {
+      "id": "FED.2024.pub575_bill_smith_simplified_method",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p575--2024.pdf",
+      "sourceNote": "Pub. 575 (2024), Simplified Method example and Worksheet A for Bill Smith: annuity starting date January 1, 2024, joint and survivor annuity (Bill and his spouse both 65, combined ages 130), cost $31,000, $1,200 a month. Worksheet A: line 1 = 14,400; line 2 = 31,000; line 3 = 310 (Table 2); line 4 = 100; line 5 = 1,200; line 6 = 0; line 7 = 31,000; line 8 = 1,200; line 9 (taxable) = 13,200. Form 1040 line 5a = 14,400, line 5b = 13,200.",
+      "covers": [
+        "FED.input_docs.1099_r",
+        "FED.f1040.5b"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 0,
+              "grossDistribution": 14400,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "costInPlan": 31000,
+              "annuityStartDate": "2024-01-01",
+              "ageAtAnnuityStart": 65,
+              "combinedAgesAtAnnuityStart": 130,
+              "monthsPaid": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.simplifiedMethod.3": 310,
+        "retirementDistributions.0.simplifiedMethod.4": 100,
+        "retirementDistributions.0.simplifiedMethod.8": 1200,
+        "retirementDistributions.0.taxable": 13200,
+        "incomeLines.5a": 14400,
+        "incomeLines.5b": 13200
+      }
+    },
+    {
+      "id": "FED.2025.pub575_bill_smith_simplified_method",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p575.pdf",
+      "sourceNote": "Pub. 575 (2025), Simplified Method example and Worksheet A for Bill Smith: starting date January 1, 2025, combined ages 130, cost $31,000, $1,200 a month. Line 3 = 310, line 4 = 100, line 5 = 1,200, line 8 = 1,200, line 9 = 14,400 - 1,200 = 13,200.",
+      "covers": [
+        "FED.input_docs.1099_r",
+        "FED.f1040.5b"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 0,
+              "grossDistribution": 14400,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "costInPlan": 31000,
+              "annuityStartDate": "2025-01-01",
+              "ageAtAnnuityStart": 65,
+              "combinedAgesAtAnnuityStart": 130,
+              "monthsPaid": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.simplifiedMethod.4": 100,
+        "retirementDistributions.0.taxable": 13200,
+        "incomeLines.5a": 14400,
+        "incomeLines.5b": 13200
+      }
+    },
+    {
+      "id": "FED.2026.pub575_bill_smith_simplified_method",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p575--dft.pdf",
+      "sourceNote": "Pub. 575 (2026 draft), Simplified Method example and Worksheet A for Bill Smith: starting date January 1, 2026, combined ages 130, cost $31,000, $1,200 a month. Line 3 = 310, line 4 = 100, line 8 = 1,200, taxable 13,200.",
+      "covers": [
+        "FED.input_docs.1099_r",
+        "FED.f1040.5b"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 0,
+              "grossDistribution": 14400,
+              "taxableNotDetermined": true,
+              "distributionCode": "7",
+              "costInPlan": 31000,
+              "annuityStartDate": "2026-01-01",
+              "ageAtAnnuityStart": 65,
+              "combinedAgesAtAnnuityStart": 130,
+              "monthsPaid": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.taxable": 13200,
+        "incomeLines.5b": 13200
+      }
+    },
+    {
+      "id": "FED.2025.r_ira_code1_partial_rollover",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions lines 4a-4b Exception 1 (\"If the total distribution wasn't rolled over, enter the part not rolled over on line 4b\") and Schedule 2 line 8 (code 1: \"multiply the taxable amount of the distribution by 10%\"). Single, W-2 $50,000; IRA 1099-R box 1 10,000, box 2a 10,000, code 1, IRA/SEP/SIMPLE checked; $4,000 rolled over within 60 days. Line 4a = 10,000; line 4b = 6,000; Schedule 2 line 8 = 600.",
+      "covers": [
+        "FED.input_docs.1099_r",
+        "FED.f1040.4b",
+        "FED.sch2.8"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA Custodian",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "1",
+              "iraSepSimple": true,
+              "rolledOver": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.4a": 10000,
+        "incomeLines.4b": 6000,
+        "otherTaxesCalc.earlyDistributionPenaltyTax": 600,
+        "agiCalc.result": 56000
+      }
+    },
+    {
+      "id": "FED.2025.r_direct_rollover_code_g",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1099r.pdf",
+      "sourceNote": "Form 1099-R (2025) recipient instructions, box 2a: \"For a direct rollover, other than ... to a designated Roth account in the same plan or to a Roth IRA, zero should be shown and you must enter zero (-0-) on the 'Taxable amount' line\"; 2025 Form 1040 instructions lines 5a-5c. 401(k) 1099-R box 1 50,000, box 2a 0, code G. Line 5a = 50,000, line 5b = 0, AGI 0.",
+      "covers": [
+        "FED.input_docs.1099_r",
+        "FED.f1040.5b"
+      ],
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401k Plan",
+              "amount": 0,
+              "grossDistribution": 50000,
+              "distributionCode": "G"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.5a": 50000,
+        "incomeLines.5b": 0,
+        "agiCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2025.r_qcd_exclusion",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions lines 4a-4b Exception 3: a QCD made at age 70 1/2 or older, up to $108,000 for 2025, is left out of line 4b. Single, born 1950-01-01 (75), IRA 1099-R box 1 30,000, box 2a 30,000, code 7, IRA checked; $10,000 paid directly to a charity. Line 4a = 30,000, line 4b = 20,000.",
+      "covers": [
+        "FED.input_docs.1099_r",
+        "FED.f1040.4b"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1950-01-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7",
+              "iraSepSimple": true,
+              "qcdAmount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.4a": 30000,
+        "incomeLines.4b": 20000
+      }
+    },
+    {
+      "id": "FED.2024.r_qcd_limit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions lines 4a-4b Exception 3: \"your total QCDs for the year can't be more than $105,000\". Single, born 1948, IRA box 1 and 2a 150,000, code 7, $120,000 sent to charities. QCD = 105,000; line 4b = 150,000 - 105,000 = 45,000.",
+      "covers": [
+        "FED.input_docs.1099_r",
+        "FED.f1040.4b"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1948-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 150000,
+              "grossDistribution": 150000,
+              "distributionCode": "7",
+              "iraSepSimple": true,
+              "qcdAmount": 120000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.qcd": 105000,
+        "incomeLines.4b": 45000
+      }
+    },
+    {
+      "id": "FED.2026.r_qcd_under_70_not_allowed",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions lines 4a-4b Exception 3: \"You must have been at least age 70 1/2 when the distribution was made.\" Single, born 1960-06-01 (66 at the end of 2026), IRA box 1 and 2a 20,000, code 7, $5,000 sent to a charity: not a QCD; line 4b = 20,000.",
+      "covers": [
+        "FED.input_docs.1099_r"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1960-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7",
+              "iraSepSimple": true,
+              "qcdAmount": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "retirementDistributions.0.qcd": 0,
+        "incomeLines.4b": 20000
+      }
+    },
+    {
+      "id": "FED.2025.r_roth_qualified_code_q",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions lines 4a-4b Exception 2(2)(b): a Roth IRA distribution with code Q: enter the total on line 4a and -0- on line 4b. Box 1 20,000, code Q. Line 4a = 20,000, line 4b = 0.",
+      "covers": [
+        "FED.input_docs.1099_r",
+        "FED.f1040.4b"
+      ],
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Roth IRA",
+              "amount": 0,
+              "grossDistribution": 20000,
+              "distributionCode": "Q"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.4a": 20000,
+        "incomeLines.4b": 0
+      }
+    },
+    {
+      "id": "FED.2025.r_legacy_single_amount_code1_checkbox",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "A 1099-R saved before the box fields existed: one amount 12,000 and the \"Code 1 early distribution\" checkbox. It is read as box 1 = box 2a = 12,000 with code 1: line 5b = 12,000 and Schedule 2 line 8 = 10% x 12,000 = 1,200, the same result as before the change.",
+      "covers": [
+        "FED.input_docs.1099_r",
+        "FED.sch2.8"
+      ],
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Old Plan",
+              "amount": 12000,
+              "earlyDistributionPenalty": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.5b": 12000,
+        "otherTaxesCalc.earlyDistributionPenaltyTax": 1200,
+        "agiCalc.result": 12000
+      }
+    },
+    {
+      "id": "FED.2025.r_savers_credit_line4_distribution",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f8880.pdf",
+      "sourceNote": "2025 Form 8880: line 2 elective deferrals (W-2 box 12 D) 1,500; line 4 distributions received after 2022 and before the due date of the 2025 return from an IRA = 1,000 (this year's 1099-R, code 7); line 5 = 500; line 7 = 500; AGI 21,000 is not over 23,750: line 9 = 0.5; credit 250. Line 15 = 21,000 - 15,750 = 5,250; Tax Table row 5,250-5,300 = 528; line 22 = 278.",
+      "covers": [
+        "FED.f8880.contributions"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000,
+            "box12aCode": "D",
+            "box12aAmount": 1500
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 1000,
+              "grossDistribution": 1000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.saversCredit": 250,
+        "taxLines.line16": 528,
+        "taxLines.line22": 278
+      }
     }
   ]
 }

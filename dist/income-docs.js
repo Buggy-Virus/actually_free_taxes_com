@@ -300,3 +300,139 @@ export function dividendFromForm(s) {
         privateActivityBond: Math.min(pos(s.exemptInterestDividends), pos(s.privateActivityBondInterest)),
     };
 }
+/**
+ * Qualified charitable distribution limit per person: "your total QCDs for the year can't be more than" $105,000 (2024),
+ * $108,000 (2025) and $111,000 (2026 draft), Form 1040 instructions lines 4a and 4b, Exception 3.
+ */
+export const QCD_LIMIT = { 2024: 105000, 2025: 108000, 2026: 111000 };
+/**
+ * Simplified Method Worksheet (Form 1040 instructions lines 5a and 5b, 2024, 2025 and 2026 draft; Pub. 575 Worksheet A).
+ * Table 1 by age at the annuity starting date, before November 19, 1996 / after November 18, 1996: 55 or under 300 /
+ * 360, 56-60 260 / 310, 61-65 240 / 260, 66-70 170 / 210, 71 or older 120 / 160. Table 2 (start after 1997, payments
+ * for your life and your beneficiary's) by combined ages: 110 or under 410, 111-120 360, 121-130 310, 131-140 260, 141
+ * or older 210. For a start before 1987, line 5 goes straight to line 8 (no recovery limit).
+ */
+export function simplifiedMethod(inp) {
+    const L = {};
+    L['1'] = r2(inp.payments);
+    L['2'] = r2(inp.cost);
+    const start = inp.startDate || '';
+    const after1996 = start === '' || start > '1996-11-18';
+    const after1997 = start === '' || start >= '1998-01-01';
+    const before1987 = start !== '' && start < '1987-01-01';
+    if (after1997 && (Number(inp.combinedAges) || 0) > 0) {
+        const c = Number(inp.combinedAges);
+        L['3'] = c <= 110 ? 410 : c <= 120 ? 360 : c <= 130 ? 310 : c <= 140 ? 260 : 210;
+    }
+    else {
+        const a = Number(inp.age) || 0;
+        const row = a <= 55 ? 0 : a <= 60 ? 1 : a <= 65 ? 2 : a <= 70 ? 3 : 4;
+        L['3'] = (after1996 ? [360, 310, 260, 210, 160] : [300, 260, 240, 170, 120])[row];
+    }
+    L['4'] = r2(L['2'] / L['3']);
+    L['5'] = r2(L['4'] * Math.max(0, Math.min(12, Number(inp.months) || 0)));
+    if (before1987) {
+        L['8'] = L['5'];
+    }
+    else {
+        L['6'] = r2(pos(inp.recovered));
+        L['7'] = r2(Math.max(0, L['2'] - L['6']));
+        L['8'] = Math.min(L['5'], L['7']);
+    }
+    L['9'] = r2(Math.max(0, L['1'] - L['8']));
+    if (!before1987) {
+        L['10'] = r2(L['6'] + L['8']);
+        L['11'] = r2(Math.max(0, L['2'] - L['10']));
+    }
+    return L;
+}
+/**
+ * One Form 1099-R. Sources read 2026-11-29: Form 1099-R for 2024, 2025 and the 2026 revision, Instructions for
+ * Recipient (boxes 1, 2a, 2b, 5, 7 and the distribution code list); Form 1040 instructions (2024, 2025, 2026 draft)
+ * lines 4a-4c (fully taxable IRA distributions; Exception 1 rollovers; Exception 2 Form 8606, with code Q and code T
+ * after the five-year Roth contribution entering -0-; Exception 3 QCDs), lines 5a-5c (fully and partially taxable
+ * pensions, the Simplified Method, rollovers: box 1 less box 5 less the rollover) and Schedule 2 line 8 (code 1: "multiply
+ * the taxable amount of the distribution by 10%" without Form 5329). Box 2a for a direct rollover (code G or H) is zero
+ * unless the rollover went to a Roth account, and that amount is used.
+ *
+ * Not modeled here (the box 2a figure is used, with a note): Form 8606 for traditional IRA basis and for Roth IRA
+ * distributions with code J or T before the five-year point; Form 4972 (code A); Form 5329 exceptions and the 25% SIMPLE
+ * rate (code S); the $3,000 retired public safety officer exclusion.
+ */
+export function retirementFromForm(s, year, owner, qcdRoom) {
+    const notes = [];
+    const legacy = s.grossDistribution === undefined;
+    const box2a = pos(s.amount);
+    const gross = legacy ? box2a : pos(s.grossDistribution);
+    const codes = String(s.distributionCode || '').toUpperCase().replace(/[^0-9A-Z]/g, '').split('');
+    // Returns saved before box 7 had a field: the "code 1" checkbox stands for code 1.
+    if (s.earlyDistributionPenalty && codes.length === 0)
+        codes.push('1');
+    const has = (c) => codes.includes(c);
+    const rothIra = has('J') || has('Q') || has('T');
+    const out = {
+        id: s.id, payer: s.payer || 'Payer', owner, line: (s.iraSepSimple || rothIra) ? 'ira' : 'pension',
+        gross, taxable: 0, codes, rolledOver: 0, qcd: 0, additionalTax: 0, notes,
+    };
+    if (has('6') || has('W')) {
+        // "You need not report these amounts on your tax return."
+        out.line = 'none';
+        out.gross = 0;
+        return out;
+    }
+    let taxable;
+    if (has('G') || has('H')) {
+        taxable = box2a; // direct rollover: zero unless rolled into a Roth account
+    }
+    else if (has('Q')) {
+        taxable = 0; // qualified Roth IRA distribution
+    }
+    else if (has('T') && s.rothFiveYearMet) {
+        taxable = 0;
+    }
+    else if (s.taxableNotDetermined && box2a === 0) {
+        const cost = pos(s.costInPlan);
+        if (out.line === 'pension' && cost > 0) {
+            out.simplifiedMethod = simplifiedMethod({
+                payments: gross, cost, startDate: s.annuityStartDate, age: s.ageAtAnnuityStart,
+                combinedAges: s.combinedAgesAtAnnuityStart, months: Number(s.monthsPaid) || 0, recovered: pos(s.previouslyRecovered),
+            });
+            taxable = out.simplifiedMethod['9'];
+        }
+        else if (out.line === 'pension') {
+            taxable = r2(Math.max(0, gross - pos(s.employeeContributions)));
+            notes.push('Taxable amount not determined by the payer: box 1 less box 5 is used. Enter your cost in the plan to use the Simplified Method.');
+        }
+        else {
+            taxable = gross;
+            if (rothIra)
+                notes.push('Roth IRA distribution: the taxable part is figured on Form 8606 Part III, which is not modeled; the whole distribution is treated as taxable.');
+        }
+    }
+    else {
+        taxable = box2a;
+        if (has('J') || has('T'))
+            notes.push('Roth IRA distribution before the five-year point: Form 8606 Part III figures the taxable part; box 2a is used.');
+    }
+    // Exception 1 (IRA) / lines 5a-5b rollovers: subtract the part rolled over within 60 days.
+    const rolled = Math.min(taxable, pos(s.rolledOver));
+    taxable = r2(taxable - rolled);
+    out.rolledOver = rolled;
+    // Exception 3: QCDs from an IRA, up to the yearly limit per person, and only out of the taxable amount.
+    if (out.line === 'ira' && !rothIra) {
+        const want = has('Y') && s.qcdAmount === undefined ? gross : pos(s.qcdAmount);
+        const qcd = Math.min(want, taxable, Math.max(0, qcdRoom));
+        if (qcd < want)
+            notes.push(`QCD limited to the $${QCD_LIMIT[year].toLocaleString('en-US')} yearly limit and to the taxable amount.`);
+        out.qcd = r2(qcd);
+        taxable = r2(taxable - qcd);
+    }
+    out.taxable = taxable;
+    if (has('1'))
+        out.additionalTax = r2(taxable * 0.10);
+    if (has('S') || has('J'))
+        notes.push('Codes S and J need Form 5329 for the additional tax (25% for a SIMPLE IRA in its first 2 years), which is not modeled.');
+    if (has('A'))
+        notes.push('Code A: you may be able to use Form 4972 (10-year tax option), which is not modeled.');
+    return out;
+}

@@ -38,7 +38,8 @@ import {
   CalcVariableContributor,
   FormulaToken,
   StateModificationItem,
-  AutoPanelItem
+  AutoPanelItem,
+  RetirementDistribution
 } from './types.js';
 import {
   FormulaNode,
@@ -52,7 +53,7 @@ import {
 } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm } from './income-docs.js';
+import { summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
 
@@ -1763,6 +1764,9 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   let form1099ForeignTax = 0;
   let privateActivityBondInterest = 0;
   let section199aDividendsTotal = 0;
+  // Form 1099-R (src/income-docs.ts): each form's line (IRA 4a/4b or pension 5a/5b), taxable amount and 10% tax.
+  const retirementDistributions: RetirementDistribution[] = [];
+  const qcdUsed: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
 
   // Whose document each item is. Only a joint return has two people; on any other return everything is the taxpayer's.
   const ownerOf = (x: { owner?: PersonRole }): PersonRole => (isJointReturn && x.owner === 'spouse' ? 'spouse' : 'taxpayer');
@@ -1810,10 +1814,17 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
       k1IncomeTotal += amt;
       nonSsaExtraSourcesTotal += amt;
     } else if (s.type === '1099-R') {
+      const who = ownerOf(s);
+      const ownerInfo = who === 'spouse' ? state.spouse : state.taxpayer;
+      const ownerAge = ownerInfo?.dateOfBirth ? ageAtEndOfYear(ownerInfo.dateOfBirth, year) : null;
+      // A QCD can be made only at age 70 1/2 or older: with a birth date, no QCD before the year the person turns 70.
+      const qcdRoom = ownerAge !== null && ownerAge < 70 ? 0 : QCD_LIMIT[year] - qcdUsed[who];
+      const r = retirementFromForm(s, year, who, qcdRoom);
+      qcdUsed[who] += r.qcd;
+      retirementDistributions.push(r);
+      amt = r.taxable;
       retirement1099RTotal += amt;
-      if (s.earlyDistributionPenalty) {
-        earlyDist1099RTotal += Math.max(0, amt);
-      }
+      earlyDist1099RTotal += r.additionalTax > 0 ? r.taxable : 0;
       nonSsaExtraSourcesTotal += amt;
     } else if (s.type === 'W-2G') {
       gamblingWinningsTotal += Math.max(0, amt);
@@ -2011,10 +2022,10 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     '2b': r2(interestIncome + net1099InterestTotal),
     '3a': r2(qualifiedDividendsTotal),
     '3b': r2(total1099Dividends),
-    '4a': 0,
-    '4b': 0,
-    '5a': r2(retirement1099RTotal),
-    '5b': r2(retirement1099RTotal),
+    '4a': r2(retirementDistributions.filter(r => r.line === 'ira').reduce((t, r) => t + r.gross, 0)),
+    '4b': r2(retirementDistributions.filter(r => r.line === 'ira').reduce((t, r) => t + r.taxable, 0)),
+    '5a': r2(retirementDistributions.filter(r => r.line === 'pension').reduce((t, r) => t + r.gross, 0)),
+    '5b': r2(retirementDistributions.filter(r => r.line === 'pension').reduce((t, r) => t + r.taxable, 0)),
     '6a': r2(ssaGrossTotal),
     '6b': r2(taxableSocialSecurity),
     '7': r2(allowableCapitalNet),
@@ -2052,6 +2063,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
         amt = interestFromForm(s).taxable;
       } else if (s.type === '1099-DIV') {
         amt = dividendFromForm(s).ordinary;
+      } else if (s.type === '1099-R') {
+        amt = retirementDistributions.find(r => r.id === s.id)?.taxable ?? amt;
       } else if (s.type === 'SSA-1099') {
         amt = taxableSocialSecurity;
       }
@@ -2645,8 +2658,14 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   // Form 8880: Saver's Credit (10% / 20% / 50% of the contributions on line 7). Each person's column is line 1 (IRA
   // contributions) plus line 2 (W-2 box 12 elective deferrals), up to $2,000 (line 6). The IRA input is one amount for
   // the return: on a joint return the first $2,000 goes in the taxpayer's column and the rest in the spouse's. Line 4
-  // (distributions received in the testing period) has no input yet.
-  const saversColumn = (who: PersonRole, ira: number) => Math.min(2000, ira + w2Summary.electiveDeferrals[who]);
+  // takes this year's Form 1099-R distributions (2025 instructions: not rollovers, loans, excess contributions returned,
+  // or a nonspouse beneficiary's inherited plan, approximated by codes G, H, L, 8, P, N, R and 4); "If married filing
+  // jointly, include both spouses' amounts in both columns". Distributions from the two earlier years have no input.
+  const excluded8880 = ['G', 'H', 'L', '8', 'P', 'N', 'R', '4'];
+  const distributions8880 = (who: PersonRole) => retirementDistributions
+    .filter(r => r.line !== 'none' && !r.codes.some(c => excluded8880.includes(c)) && (isJointReturn || r.owner === who))
+    .reduce((t, r) => t + Math.max(0, r.gross - r.rolledOver), 0);
+  const saversColumn = (who: PersonRole, ira: number) => Math.min(2000, Math.max(0, ira + w2Summary.electiveDeferrals[who] - distributions8880(who)));
   const iraYou = isJointReturn ? Math.min(2000, iraDeduction) : iraDeduction;
   const iraSpouse = isJointReturn ? Math.max(0, iraDeduction - 2000) : 0;
   const saversEligibleContrib = saversColumn('taxpayer', iraYou) + (isJointReturn ? saversColumn('spouse', iraSpouse) : 0);
@@ -2991,6 +3010,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     incomeLines,
     schedule1Lines,
     scheduleB,
+    retirementDistributions,
     w2Summary,
     form2441PartIII
   };

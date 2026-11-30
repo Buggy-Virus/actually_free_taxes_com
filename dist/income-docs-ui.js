@@ -68,9 +68,26 @@ export function bindW2Box14Items(w2, onChange, rerender) {
 export const SOURCE_AMOUNT_LABEL = {
     '1099-INT': 'Box 1 Interest income',
     '1099-DIV': 'Box 1a Total ordinary dividends',
+    '1099-R': 'Box 2a Taxable amount',
 };
 /** The box fields of each document beyond the main amount, the payer and federal withholding (box 4). */
 export const SOURCE_BOX_FIELDS = {
+    '1099-R': [
+        { field: 'grossDistribution', label: 'Box 1 Gross distribution', kind: 'money' },
+        { field: 'taxableNotDetermined', label: 'Box 2b Taxable amount not determined', kind: 'check' },
+        { field: 'employeeContributions', label: 'Box 5 Employee contributions', kind: 'money' },
+        { field: 'distributionCode', label: 'Box 7 Distribution code(s)', kind: 'text', title: 'For example 7 (normal), 1 (early, no exception), 2, 3, 4, G (direct rollover), Q (qualified Roth), T.' },
+        { field: 'iraSepSimple', label: 'Box 7 IRA/SEP/SIMPLE checked', kind: 'check' },
+        { field: 'rolledOver', label: 'Amount you rolled over within 60 days', kind: 'money' },
+        { field: 'qcdAmount', label: 'Paid directly to charity (QCD, age 70 1/2+)', kind: 'money' },
+        { field: 'rothFiveYearMet', label: 'Code T: Roth IRA funded at least 5 years before this year', kind: 'check' },
+        { field: 'costInPlan', label: 'Simplified Method: your cost in the plan (box 9b)', kind: 'money', title: 'Only for a pension or annuity with after-tax contributions when box 2a is blank.' },
+        { field: 'annuityStartDate', label: 'Simplified Method: annuity starting date', kind: 'date' },
+        { field: 'ageAtAnnuityStart', label: 'Simplified Method: age at annuity start', kind: 'number' },
+        { field: 'combinedAgesAtAnnuityStart', label: 'Simplified Method: combined ages (joint and survivor)', kind: 'number' },
+        { field: 'monthsPaid', label: 'Simplified Method: months paid this year', kind: 'number' },
+        { field: 'previouslyRecovered', label: 'Simplified Method: recovered tax free in earlier years', kind: 'money' },
+    ],
     '1099-DIV': [
         { field: 'capitalGainDistributions', label: 'Box 2a Total capital gain distributions', kind: 'money' },
         { field: 'unrecaptured1250Distributions', label: 'Box 2b Unrecaptured sec. 1250 gain', kind: 'money' },
@@ -111,8 +128,11 @@ export function renderSourceBoxFields(src) {
             const opts = (f.options || []).map(([val, label]) => `<option value="${esc(val)}" ${String(v ?? '') === val ? 'selected' : ''}>${esc(label)}</option>`).join('');
             return `<div${title}><label class="panel-input-label">${esc(f.label)}</label><select class="w2-input" ${attrs}>${opts}</select></div>`;
         }
-        if (f.kind === 'text') {
-            return `<div${title}><label class="panel-input-label">${esc(f.label)}</label><input type="text" class="w2-input" style="padding-left:0.65rem;" ${attrs} value="${esc(v)}"></div>`;
+        if (f.kind === 'text' || f.kind === 'date') {
+            return `<div${title}><label class="panel-input-label">${esc(f.label)}</label><input type="${f.kind}" class="w2-input" style="padding-left:0.65rem;" ${attrs} value="${esc(v)}"></div>`;
+        }
+        if (f.kind === 'number') {
+            return `<div${title}><label class="panel-input-label">${esc(f.label)}</label><input type="number" step="1" min="0" class="w2-input" style="padding-left:0.65rem;" ${attrs} value="${Number(v) || 0}"></div>`;
         }
         return `<div${title}><label class="panel-input-label">${esc(f.label)}</label><div class="w2-input-wrapper"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" ${attrs} value="${Number(v) || 0}" placeholder="0"></div></div>`;
     }).join('');
