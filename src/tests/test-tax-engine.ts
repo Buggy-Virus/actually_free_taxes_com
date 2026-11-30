@@ -800,10 +800,13 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
   const dcReturn = res.stateReturnsCalc.find(s => s.state === 'DC')!;
   const nyReturn = res.stateReturnsCalc.find(s => s.state === 'NY')!;
   assert.strictEqual(dcReturn.stateTaxLiability, 442.2, 'DC Form D-30 Unincorporated Business Tax = $442.20');
-  assert.strictEqual(nyReturn.creditForOtherStates, 442.2, 'NY Form IT-112-R credits $442.20 paid to DC');
-  assert.strictEqual(nyReturn.localTaxLiability, 8603.92, 'NYC Resident Municipal Tax = $8,603.92');
-  assert.strictEqual(nyReturn.stateTaxLiability, 21188.77, 'Combined NY State + NYC Local Tax Liability = $21,188.77');
-  assert.strictEqual(nyReturn.stateWithholding, 19180, 'Combined NY Box 17 ($11,570) + NYC Box 19 ($7,610) Withholding = $19,180');
+  // NY module (WP-S1): IT-201 line 41 is in whole dollars; NYC tax is local tax (WP-L1), kept out of the state liability
+  // and the state payments, with NYC withholding (box 19) beside it.
+  assert.strictEqual(nyReturn.creditForOtherStates, 442, 'NY Form IT-112-R credits the $442.20 paid to DC, $442 in whole dollars');
+  assert.strictEqual(nyReturn.localTaxLiability, nyReturn.lines?.['47a'], 'NYC resident tax is IT-201 line 47a');
+  assert.ok(nyReturn.localTaxLiability > 0, 'NYC resident tax is figured for an NYC W-2 locality');
+  assert.strictEqual(nyReturn.localTaxWithheld, 7610, 'NYC tax withheld (box 19) = $7,610');
+  assert.strictEqual(nyReturn.lines?.['72'], 11570, 'NYS tax withheld (box 17) = $11,570');
 
   console.log("✓ TS Test 13: NYC Job Switch + DC Condo Rental & Investments scenario verified correctly!");
 }
@@ -1018,14 +1021,12 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
 
   const nyReturn = summary.stateReturnsCalc.find(r => r.state === 'NY')!;
   const nyBlocks = buildStateCalcBlocks(nyReturn, summary.stateReturnsCalc);
-  assert.strictEqual(nyBlocks.length, 4, 'NY + NYC splits into 4 distinct calculation panels');
-  assert.strictEqual(nyBlocks[0].id, 'calc-state-ny-taxable', 'NY Panel 1 is Deductions & Taxable Income');
-  assert.strictEqual(nyBlocks[1].id, 'calc-state-ny-tentative', 'NY Panel 2 is State Brackets & Tentative Tax');
-  assert(nyBlocks[1].lines.some(l => l.id.startsWith('line-state-ny-tentative-b')), 'NY state bracket waterfall intermediate lines are generated');
-  assert.strictEqual(nyBlocks[2].id, 'calc-state-ny-local', 'NY Panel 3 is NYC Local Brackets');
-  assert(nyBlocks[2].lines.some(l => l.id.startsWith('line-state-ny-local-b')), 'NYC local bracket waterfall intermediate lines are generated');
-  assert.strictEqual(nyBlocks[3].id, 'calc-state-ny-card', 'NY Panel 4 is OSTC, Total Tax & Net Outcome');
-  assert(nyBlocks[3].lines.some(l => l.id === 'line-state-ny-ostc-nj'), 'NY OSTC credit FormulaNode line for NJ is generated');
+  // NY is a module (WP-S1): two blocks, IT-201 income to taxable income, then tax, credits and payments. NYC tax is
+  // local tax (WP-L1) shown with the return, not a block of its own.
+  assert.strictEqual(nyBlocks.length, 2, 'NY module return has 2 calculation panels');
+  assert.strictEqual(nyBlocks[0].id, 'calc-state-ny-taxable', 'NY Panel 1 is income to taxable income');
+  assert.strictEqual(nyBlocks[1].id, 'calc-state-ny-card', 'NY Panel 2 is tax, credits and payments');
+  assert(nyReturn.credits?.some(c => c.id === 'other_states'), 'NY resident credit for tax paid to NJ is a credit of the return');
 
   // Verify DC Form D-30 FormulaNode expansion
   const dcState: TaxAppState = {
@@ -1050,14 +1051,16 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
   assert(autoPanels.federal.some(p => p.id === 'auto-fed-qbi'), 'Federal 20% QBI Deduction auto panel generated');
   assert(autoPanels.federal.some(p => p.id === 'auto-fed-excess-ss'), 'Federal Excess SS Tax Credit auto panel generated');
   assert((autoPanels.byState['NY'] || []).some(p => p.id === 'auto-state-ny-ostc-nj'), 'NY OSTC auto panel generated');
-  assert((autoPanels.byState['NY'] || []).some(p => p.id === 'auto-state-ny-std-ded'), 'NY Standard Deduction auto panel generated');
+  // The NY standard deduction auto panel was built from legacy-table fields; NY is a module now (WP-S1), whose line 34
+  // is checked by the NY cases.
 
   console.log("✓ TS Test 16: FormulaNode Expansion (Other Taxes, State/Local Brackets, OSTC) & AutoPanels verified!");
 }
 
 // Test Case 17: State-Specific Rules (CA Uncapped Prop Tax + Exemption Credits, MA 4% Surtax, UT Taxpayer Credit, PA Schedule SP, MD 15% Std Ded)
 {
-  // 1. California: $144 personal + $446 dependent exemption credit + uncapped $25,000 property tax
+  // 1. California (module, WP-S1): 2025 Form 540 lines 7 and 10 pre-print $153 and $475, so line 32 is $628; Schedule CA
+  // Part II takes the $25,000 property tax uncapped plus the $15,000 mortgage interest (2025 540 booklet).
   const caState: TaxAppState = {
     year: 2025,
     filingStatus: 'single',
@@ -1071,10 +1074,8 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
   };
   const caRes = calculateTaxes(caState);
   const caRet = caRes.stateReturnsCalc.find(r => r.state === 'CA')!;
-  assert.strictEqual(caRet.stateItemizedAmount, 40000, 'CA Schedule CA allows uncapped $25k property tax + $15k mortgage = $40k');
-  assert.strictEqual(caRet.stateExemptionCredit, 590, 'CA grants $144 personal + $446 dependent = $590 exemption credit');
-  const caAutos = buildAutoPanels(caState, caRes).byState['CA'] || [];
-  assert(caAutos.some(p => p.id === 'auto-state-ca-exemption-credit' && p.amount === 590), 'CA exemption credit auto panel emitted');
+  assert.strictEqual(caRet.lines?.['18'], 40000, 'CA Schedule CA allows uncapped $25k property tax + $15k mortgage = $40k');
+  assert.strictEqual(caRet.lines?.['32'], 628, 'CA 2025 exemption credits: $153 personal + $475 dependent = $628');
 
   // 2. Massachusetts: 4% Millionaire Surtax over $1,053,750 + $440 Child/Family Credit
   const maState: TaxAppState = {

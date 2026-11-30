@@ -11,9 +11,16 @@
       "form": "Form 540, lines 1-5; filing requirement chart in Form 540 booklet",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "The federal filing status is reused (QSS mapped to MFJ), which matches CA's general rule that the CA status follows the federal one. Missing: the indexed gross/AGI filing-requirement thresholds by age and dependents (no 'must you file' test), the RDP rules (RDPs file as married in CA but single federally), and the military/nonresident-spouse exception that lets a federally joint couple file MFS in CA.",
-      "verified": null
+      "engineAnchor": "export function caFilingStatus",
+      "gap": "CA status follows the federal one (QSS is status 5 on Schedule Y; HOH Schedule Z) and the 2024 and 2025 California AGI filing requirement chart is shown as a note. Not done (still WP-S1): the gross income test of the chart, registered domestic partners (they file as married for California but single federally; the app has no RDP input), and the military / nonresident-spouse exception that lets a federally joint couple file separate California returns. 2026: the filing requirement chart is not published.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+        "finding": "Booklet p. 4 filing requirement charts (2024 and 2025), p. 12 line 1-5 filing status rules, RDP rules and the separate-return exception."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.tax_table_head_of_household_81900"
     },
     {
       "id": "CA.starting_point",
@@ -22,9 +29,16 @@
       "form": "Form 540, line 13; Schedule CA (540)",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "The engine starts from the larger of CA W-2 wages plus 1099 amounts, federal AGI, or federal wages, instead of federal AGI (Form 540 line 13) followed by Schedule CA adjustments. Taking the maximum can overstate CA income (for example when W-2 Box 16 exceeds federal AGI because of pre-tax deductions). CA's fixed 2015 IRC conformity date means many post-2015 federal changes (TCJA, CARES, SECURE, OBBBA items that change AGI) need Schedule CA adjustments that are not modeled. OBBBA tips/overtime/senior/car-loan deductions are below the line federally, so they correctly do not reduce CA income.",
-      "verified": null
+      "engineAnchor": "lines['13'] = dollars(fedAgi);",
+      "gap": "Line 13 is federal AGI and lines 14-17 come from Schedule CA (540) Part I: U.S. obligation interest, other-state bond interest, employer and federal HSA amounts, Social Security, unemployment, state refunds, California lottery, post-2018 alimony, educator expenses, student loan interest by California's own worksheet, military retirement (2025 on); other column B / C items are entered as totals. Not done (still WP-S1): the employee / independent contractor reclassification, NOL (FTB 3805V), RDP pro forma AGI, foreign earned income and treaty items, and the Schedule CA lines tied to OBBBA nonconformity beyond those above.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+        "finding": "Form 540 lines 12-17 and Schedule CA (540) Part I instructions (pp. 58-66): column B and C items listed; \"In general, California R&TC does not conform to the OBBBA\"; IRC conformity date January 1, 2025 for 2025 on (Tax News Oct. 2026, SB 711 / SB 1435)."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.schedule_ca_interest_unemployment_hsa"
     },
     {
       "id": "CA.additions_subtractions.hsa",
@@ -33,9 +47,16 @@
       "form": "Schedule CA (540), Part I, line 13 column C",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
       "status": "partial",
-      "engineAnchor": "const hsaAddBack = (residentState === 'CA' || residentState === 'NJ') ? fedAdj.hsa : 0;",
-      "gap": "The federal HSA deduction is added back automatically, but the catalog also offers a 'ca-hsa-addback' other-income panel, so a user who fills in both is taxed on the HSA twice. Employer HSA contributions (W-2 Box 12 code W, excluded from federal wages) and HSA earnings are not added back.",
-      "verified": null
+      "engineAnchor": "add(Cc, '1h', e.amount)",
+      "gap": "The federal HSA deduction is added back (Section C line 13 column B) and employer HSA contributions from W-2 box 12 code W are added (line 1h column C); the old one-amount 'ca-hsa-addback' panel is gone, so nothing is added twice. Not done (still WP-S1): HSA interest and earnings (taxable in California as earned, line 2 column C) and HSA distributions, which need inputs the app does not collect.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+        "finding": "Schedule CA instructions: line 1h \"Employer health savings account (HSA) contribution ... box 12, code W ... column C\"; Section C line 13 \"California law does not conform. Enter the amount from line 13, column A, on line 13, column B\"; line 2 HSA earnings taxable."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.schedule_ca_interest_unemployment_hsa"
     },
     {
       "id": "CA.additions_subtractions.other",
@@ -43,10 +64,18 @@
       "title": "Other Schedule CA modifications (US obligation interest, unemployment, state refund, other-state muni interest, military pay)",
       "form": "Schedule CA (540), Parts I and II",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
-      "status": "passthrough",
-      "engineAnchor": "+ (Number(state.stateSpecific?.[residentState]?.adjustments) || 0);",
-      "gap": "No automatic subtraction of US Treasury interest, unemployment compensation (exempt in CA), or CA state income tax refunds, and no automatic addition of non-CA municipal bond interest (1099-INT Box 8 is captured but not added). Active-duty military pay of nonresidents and other Schedule CA items must be typed into the generic state subtraction/addition panels.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "add(B, 's1-7', pos(s1['7']));",
+      "gap": "Figured: U.S. obligation interest (1099-INT box 3) and U.S.-obligation fund dividends subtracted, other states' bond interest (box 8) and nonqualifying exempt-interest dividends (1099-DIV box 12) added less the California part entered per form, state refunds and unemployment subtracted, California lottery winnings and losses, post-2018 alimony received, educator expenses added back, student loan interest by the California worksheet (2024 phase-out $60,000 / $120,000). Other Schedule CA items are entered as column B / C totals. Not done (still WP-S1): active-duty pay of nonresident servicemembers (WP-M2), mortgage debt forgiveness, ridesharing and CQSO exclusions as separate inputs.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+        "finding": "Schedule CA Part I line 2, line 6, Section B lines 1, 2a, 7, 8b, Section C lines 11, 13, 21 (worksheet with $85,000 / $170,000 in 2025 and $60,000 / $120,000 in 2024)."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.social_security_educator_expenses",
+      "notes": "The student loan worksheet only prints a column C result (line 9); when the California amount is smaller, the difference is put in column B. That is this module's reading."
     },
     {
       "id": "CA.retirement_income.social_security",
@@ -54,9 +83,21 @@
       "title": "Social Security and Railroad Retirement Tier 1 benefits fully excluded",
       "form": "Schedule CA (540), Part I, line 6b column B",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
-      "status": "not_modeled",
-      "gap": "Taxable Social Security is included in federal AGI, which the engine uses as CA income, and nothing subtracts it. CA fully exempts Social Security, so every CA resident with taxable benefits is overtaxed.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+        "finding": "Schedule CA line 6: \"California excludes U.S. social security benefits or equivalent Tier 1 railroad retirement benefits ... Enter in column B the amount of taxable U.S. social security benefits\". Same in the 2024 booklet."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "engineAnchor": "add(B, '6', pos(inc['6b']));",
+      "testAnchor": "CA.2025.social_security_educator_expenses",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      }
     },
     {
       "id": "CA.retirement_income.pensions",
@@ -65,9 +106,16 @@
       "form": "Schedule CA (540), Part I, lines 4-5",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Pensions and IRA/401(k) distributions are taxed through federal AGI, which matches CA in the common case. Missing: basis differences (pre-1987 contributions, CA-nonconforming IRA rollovers), the CA 2.5% additional tax on early distributions (Form 5805/FTB 3805P) instead of the federal 10%, and the military retirement pay exclusion California enacted for 2025 onward (up to $20,000 with AGI limits; not verified here).",
-      "verified": null
+      "engineAnchor": "if ((retire || sbp) && fedAgi <= limit)",
+      "gap": "Pensions and IRA distributions are taxed as in federal AGI; the military retirement and Survivor Benefit Plan exclusion (2025 through 2029, up to $20,000 per type, federal AGI $125,000 / $250,000) is figured from the 1099-R facts panel. Not done (still WP-S1): California basis differences (FTB Pub. 1005), Tier 2 railroad retirement (RRB-1099-R is not an input), and the FTB 3805P 2.5% additional tax, which is only a typed line 63 amount.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+        "finding": "Schedule CA lines 4-5 instructions and the 2025 booklet \"Military Retirement Exclusion - For taxable years beginning on or after January 1, 2025, and before January 1, 2030 ... not to exceed $20,000\"."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.military_retirement_exclusion"
     },
     {
       "id": "CA.standard_deduction",
@@ -76,10 +124,21 @@
       "form": "Form 540, line 18",
       "authority": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2025/10.html",
       "status": "partial",
-      "byYear": { "2024": "implemented", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "single: 5540,",
-      "gap": "One 2024 table is used for every year: single/MFS $5,540, MFJ/HOH $11,080 (correct for 2024). 2025 official: $5,706 / $11,412. 2026 official: $5,900 / $11,800. The dependent-of-another-taxpayer limited standard deduction is not modeled.",
-      "verified": { "date": "2026-11-22", "source": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html", "finding": "FTB indexing tables: 2024 $5,540/$11,080; 2025 $5,706/$11,412; 2026 $5,900/$11,800 (2024 and 2025 also read in the 2024/10 and 2025/10 Tax News editions)." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "const stdFull = joint ||",
+      "gap": "2024 $5,540 / $11,080, 2025 $5,706 / $11,412, 2026 $5,900 / $11,800, and the Standard Deduction Worksheet for Dependents (minimum $1,300 in 2024, $1,350 in 2025). 2026: the dependent minimum is carried from 2025 until the 2026 booklet is published.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+        "finding": "2024 and 2025 booklets p. 13 (chart and worksheet); Tax News Oct. 2026: 2026 standard deduction $5,900 and $11,800."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.dependent_standard_deduction"
     },
     {
       "id": "CA.itemized_deductions",
@@ -88,9 +147,16 @@
       "form": "Schedule CA (540), Part II; Form 540, line 18",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-ca-instructions.html",
       "status": "partial",
-      "engineAnchor": "const propTax = residentState === 'CA' ? rawPropTax : Math.min(10000, rawPropTax);",
-      "gap": "Uses federal medical + uncapped real estate tax + federal mortgage + federal charity, and only when the federal itemized calculation ran. Missing: the CA itemized-deduction limitation for high AGI (6% of AGI over the indexed threshold, $244,857 single for 2024), the $1M (not $750K) mortgage acquisition-debt limit, 50% (not 60%) cash charity AGI limit, miscellaneous 2%-floor deductions CA still allows, personal property taxes such as vehicle license fees, and exclusion of SDI/state income tax. CA itemizing is allowed even if the federal return takes the standard deduction; the engine requires the federal itemized calculation object.",
-      "verified": null
+      "engineAnchor": "export function caItemized",
+      "gap": "Schedule CA Part II from the federal Schedule A lines: no state income, SDI or sales tax, property taxes without the federal cap, mortgage interest on up to $1,000,000 of acquisition debt, charity limited to 50% of federal AGI, the miscellaneous deductions over 2% of AGI (lines 19-25, entered), California lottery losses removed, the line 29 limitation; California may itemize when the federal return does not; MFS spouse-itemizes rule by a check. Not done (still WP-S1): home equity interest California still allows, non-disaster casualty losses, FTB 3526 investment interest, conservation easement limits, the 2026 mortgage insurance premium treatment. 2026: the line 29 threshold is carried from 2025.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+        "finding": "Schedule CA Part II instructions (pp. 66-68): lines 5a, 5e, 6, 8, 11-12 (50% of federal AGI), 15, 16, 19-21, line 29 Itemized Deductions Worksheet with $252,203 / $378,310 / $504,411 (2024: $244,857 / $367,291 / $489,719)."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.itemized_limitation_single_400000"
     },
     {
       "id": "CA.personal_exemptions",
@@ -99,10 +165,21 @@
       "form": "Form 540, lines 7-11, 32",
       "authority": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2025/10.html",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "const caRawExemp = taxPayerCount * 144 + totalDependents * 446;",
-      "gap": "The engine uses the 2023 amounts for every year: $144 personal (x2 for MFJ = $288) and $446 per dependent. Official: 2024 $149/$298 and $461; 2025 $153/$306 and $475; 2026 $158/$316 and $491. The phase-out threshold is also the 2023 figure ($237,035 / $474,075) and is applied to adjusted income instead of federal AGI. The senior (65+) and blind exemption credits are not modeled although age65OrBlindCount is an input.",
-      "verified": { "date": "2026-11-22", "source": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2025/10.html", "finding": "Personal exemption credit 2024 $149 / 2025 $153 (joint $298 / $306), dependent $461 / $475; 2026 edition lists $158 / $316 / $491." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function caExemptionCredits",
+      "gap": "Lines 7-11 (personal, blind, senior from date of birth, dependents) with the line 6 dependent rules and the AGI Limitation Worksheet. 2026: $158 / $316 / $491 are published; the phase-out thresholds are carried from 2025 until the 2026 booklet is published.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+        "finding": "Form 540 2024 \"X $149\" / \"X $461\", 2025 \"X $153\" / \"X $475\"; booklet line 32 worksheet; Tax News Oct. 2026: 2026 $158, $316, $491."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.exemptions_senior_blind_dependents"
     },
     {
       "id": "CA.rates_brackets",
@@ -111,10 +188,21 @@
       "form": "Form 540, line 31",
       "authority": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2025/10.html",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.093, min: 68350, max: 349137 }",
-      "gap": "Rates are right but every threshold is the 2023 schedule, used for all years. Single/MFS: engine 9.3% bracket starts at $68,350 and 12.3% at $698,271; official 2024 $70,606 / $721,314, 2025 $72,724 / $742,953, 2026 $75,197 / $768,213. MFJ: engine first bracket ends $20,824; official 2024 $21,512, 2025 $22,158, 2026 $22,912. HOH: engine first bracket ends $20,839; official 2024 $21,527, 2025 $22,173, 2026 $22,927. Tax-table rounding for taxable income up to $100,000 is not used. Taxpayers are pushed into higher brackets sooner in every year.",
-      "verified": { "date": "2026-11-22", "source": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2024/10.html", "finding": "2024 Schedule X first bracket $0-$10,756, 9.3% from $70,606, 12.3% over $721,314; Schedule Y first $21,512. 2025/10 and 2026/10 editions read for 2025 ($11,079; $72,724) and 2026 ($11,456; $75,197)." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function caTax(",
+      "gap": "Schedules X, Y, Z as printed for 2024, 2025 and 2026, and the tax table rule (schedule tax at the middle of each $100 row, rounded), checked against all 1,000 printed rows of the 2024 and 2025 tables for all three columns. 2026: the schedules are published but the 2026 tax table is not; it is built by the same rule.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2026/2026-540-tax-rate-schedules.pdf",
+        "finding": "2024, 2025 and 2026 tax rate schedules (with the Chris and Pat Smith examples: $4,920, $4,768, $4,590); 2024 and 2025 tax tables pp. 69-74."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.tax_table_single_81900"
     },
     {
       "id": "CA.capital_gains",
@@ -123,20 +211,34 @@
       "form": "Schedule D (540)",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-d-instructions.html",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Gains flow in through federal AGI at ordinary rates, which matches CA (no preferential rate). Not modeled: CA Schedule D basis differences, a separate CA capital loss carryover, and the 50% QSBS exclusion CA does not allow (federal Section 1202 exclusions are not added back).",
-      "verified": null
+      "engineAnchor": "lines['13'] = dollars(fedAgi);",
+      "gap": "Gains are taxed as ordinary income through federal AGI, as California does. Not done (still WP-S1): California Schedule D (540) basis differences, a separate California capital loss carryover, and the QSBS exclusion California does not allow (entered as column C totals today).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+        "finding": "Schedule CA line 7a: \"California taxes long and short term capital gains as regular income\"; differences go through Schedule D (540)."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.no_income"
     },
     {
       "id": "CA.surtaxes_amt_recapture.mhst",
       "category": "surtaxes_amt_recapture",
-      "title": "1% Mental Health Services Tax on taxable income over $1,000,000",
+      "title": "1% Behavioral (Mental) Health Services Tax on taxable income over $1,000,000",
       "form": "Form 540, line 62",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html",
       "status": "implemented",
-      "engineAnchor": "CA 1% Mental Health Services Tax (Over $1M)",
+      "engineAnchor": "lines['62'] = lines['19'] > 1000000",
       "notes": "Threshold is fixed at $1,000,000 for all filing statuses (not indexed), as the engine applies it.",
-      "verified": null
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+        "finding": "Line 62 worksheet: taxable income less $1,000,000 times 1% (\"Behavioral Health Services Tax\" in 2025, \"Mental Health Services Tax\" in 2024); 2026 540-ES instructions keep it."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.behavioral_health_tax_1100000"
     },
     {
       "id": "CA.surtaxes_amt_recapture.amt",
@@ -145,8 +247,12 @@
       "form": "Schedule P (540); Form 540, line 61",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-p-instructions.html",
       "status": "not_modeled",
-      "gap": "No CA AMT computation (7% of AMTI over the indexed exemption) and no credit-limitation ordering under Schedule P.",
-      "verified": null
+      "gap": "No California AMT (Schedule P (540), line 61) and no credit limitation by tentative minimum tax; a note warns when the federal return has AMT. Not done (still WP-S1).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+        "finding": "Line 61 and Box A-C (credit limitation) instructions; Schedule P (540)."
+      }
     },
     {
       "id": "CA.business_income",
@@ -155,9 +261,12 @@
       "form": "Schedule CA (540); FTB 3885A; FTB 3893 / Form 540 PTE credit",
       "authority": "https://www.ftb.ca.gov/file/business/credits/pass-through-entity-elective-tax/index.html",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income flows through federal AGI only. Not modeled: CA nonconformity to bonus depreciation and the higher Section 179 limit (FTB 3885A), the CA passive loss and rental differences, the CA $800 LLC/franchise items, and the pass-through entity elective tax credit claimed by owners.",
-      "verified": null
+      "engineAnchor": "lines['13'] = dollars(fedAgi);",
+      "gap": "Business income flows through federal AGI. Not done (still WP-S1): California depreciation differences (FTB 3885A, no bonus depreciation), passive loss and rental differences, the employee / contractor reclassification, and the pass-through entity elective tax credit (only through the other credits total).",
+      "verified": null,
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.no_income"
     },
     {
       "id": "CA.credit_other_states",
@@ -166,9 +275,10 @@
       "form": "Schedule S; Form 540, credit code 187",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-s-instructions.html",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Generic credit: min(other-state tax, CA tax x other-state income / CA income). Schedule S rules missing: CA residents get no credit for tax paid to AZ, GU, OR or VA (those states give the credit instead), but the engine still credits OR and VA tax because neither CA nor OR rules mark them as reverse-credit states; the limit should use double-taxed income over CA AGI, not the engine's max-based income figure; and no credit is allowed for local taxes or for income not sourced to the other state.",
-      "verified": null
+      "engineAnchor": "legacyOtherStateCredit(ctx, lines['35'], lines['17'])",
+      "gap": "Until WP-M2 the module uses the old generic formula (lower of the other state's tax and CA tax times the share of income) on line 43. Schedule S rules (no credit for tax paid to AZ, GU, OR, VA; double-taxed income over CA AGI) are WP-M2.",
+      "verified": null,
+      "engineFile": "src/state-rules/ca.ts"
     },
     {
       "id": "CA.reciprocity",
@@ -177,9 +287,10 @@
       "form": "Form 540NR, Schedule S",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-s-instructions.html",
       "status": "partial",
-      "engineAnchor": "reciprocalWith: ['CA', 'IN', 'OR', 'VA'],",
-      "gap": "CA has no wage reciprocity with any state. The AZ rule lists CA as reciprocal, so the engine treats a CA resident's AZ wages as exempt from AZ tax and an AZ resident's CA wages as exempt from CA tax. In law both states tax the income and the nonresident state (AZ for CA residents, CA for AZ residents via 540NR other-state credit) grants a credit, which differs whenever the two taxes differ. OR and VA reverse-credit treatment for CA is not modeled.",
-      "verified": null
+      "engineAnchor": "reciprocalWith: [],",
+      "gap": "The CA module lists no reciprocal states. The legacy AZ rule still lists CA, so a CA resident's AZ wages are treated as exempt from AZ tax; the reverse-credit arrangements with AZ, OR, VA and GU are WP-M2.",
+      "verified": null,
+      "engineFile": "src/state-rules/ca.ts"
     },
     {
       "id": "CA.nonresident_sourcing",
@@ -188,9 +299,10 @@
       "form": "Form 540NR, Schedule CA (540NR)",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.html",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "The engine taxes only CA-source wages through the brackets after subtracting the full standard deduction. Form 540NR computes tax on total (worldwide) taxable income, multiplies by the CA-source / total AGI ratio, and prorates exemption credits by the same ratio; the engine's method understates CA tax for nonresidents with other income. No exemption credits, MHST or other-state credit are applied on the nonresident path.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) =>",
+      "gap": "Until WP-M2 the module keeps the old approximation: CA-source income less the standard deduction through the year's schedule. Form 540NR (tax on all income times the CA ratio, prorated exemption credits) is WP-M2.",
+      "verified": null,
+      "engineFile": "src/state-rules/ca.ts"
     },
     {
       "id": "CA.part_year",
@@ -209,9 +321,21 @@
       "form": "FTB 3514; Form 540, line 75",
       "authority": "https://www.ftb.ca.gov/file/personal/credits/california-earned-income-tax-credit.html",
       "status": "partial",
-      "engineAnchor": "(residentState !== 'CA' || resAdjustedIncome <= 31950)",
-      "gap": "Engine computes 45% of the federal EITC when adjusted income is at most $31,950. CalEITC has its own phase-in/phase-out schedule based on CA earned income (not a percentage of the federal credit), is available to filers with no federal EITC (ITIN filers, ages 18-24 and 65+ without children), and its earned-income limit is indexed each year ($31,950 is the 2024 limit, reused for 2025 and 2026). The result is wrong in amount for most claimants.",
-      "verified": null
+      "engineAnchor": "export function caEitcLookup",
+      "gap": "CalEITC from the EITC Table (every printed cell of the 2024 and 2025 tables), with the AGI lookup of Part II, California earned income (wages subject to California withholding, IHSS, inmate and combat pay facts, Worksheet 3 business income), qualifying children from the federal EIC test (ITIN allowed), the 18-or-older rule, the AGI and investment income limits and the separated-spouse rule. Not done (still WP-S1): investment income Worksheet 1 lines 2, 4, 6, 8 and 9-11 (Form 8814, Form 4797, passive and personal property rental income), the nonresident alien and Form 2555 disqualifications. 2026: no 2026 FTB 3514 or EITC Table is published, so the credit is not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.pdf",
+        "finding": "FTB 3514 booklet 2025 (and 2024): Steps 1-6, Worksheets 1 and 3, the California EITC Worksheet and the EITC Table (pp. 22-30)."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "testAnchor": "CA.2025.caleitc_yctc_one_child_10000"
     },
     {
       "id": "CA.child_dependent_credits.yctc",
@@ -219,11 +343,22 @@
       "title": "Young Child Tax Credit (FTB 3514)",
       "form": "FTB 3514; Form 540, line 76",
       "authority": "https://www.ftb.ca.gov/file/personal/credits/yctc.html",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'ca-yctc',",
-      "gap": "The user types the YCTC amount into a credit panel; the engine does not check CalEITC eligibility, a child under 6, the indexed maximum ($1,154 for 2024) or the phase-out above $25,000 of earned income.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/ca.ts",
+      "engineAnchor": "export function caYoungChildCredit",
+      "gap": "YCTC is figured: allowed the CalEITC (or zero earned income within the wage and net loss limits), a qualifying child under 6, $1,154 / $1,189 less $21.67 / $21.71 per $100 of earned income over $26,626 / $27,425. 2026: no 2026 FTB 3514 is published, so it is not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-3514.pdf",
+        "finding": "FTB 3514 2025 Part VII lines 23-28 and booklet Step 8; 2024 form with $1,154, $26,626, $21.67, $34,602."
+      },
+      "testFile": "coverage/cases/states/CA.json",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "testAnchor": "CA.2025.caleitc_yctc_one_child_30000"
     },
     {
       "id": "CA.child_dependent_credits.child_care",
@@ -231,9 +366,17 @@
       "title": "Nonrefundable child and dependent care expenses credit (FTB 3506)",
       "form": "FTB 3506; Form 540, credit code 232",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-3506-instructions.html",
-      "status": "not_modeled",
-      "gap": "Not computed from childCareExpenses. CA allows 34%-50% of the federal credit for federal AGI of $100,000 or less, with care required to be in California.",
-      "verified": null
+      "status": "partial",
+      "gap": "FTB 3506 Part III from the federal Form 2441 lines 3-6, less care given outside California, the line 7 chart (35% to 20% by federal AGI) and the line 9 chart (50% / 43% / 34%, none over $100,000), nonrefundable on line 40. Not done (still WP-S1): line 11 credit for prior-year expenses paid this year. 2026: the charts are the 2024 and 2025 ones (no 2026 form yet).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-3506-instructions.html",
+        "finding": "FTB 3506 2025 and 2024 instructions, line 7 and line 9 charts; Form 540 line 40 instructions (care in California, federal AGI $100,000 or less)."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "engineAnchor": "const CARE_LINE9",
+      "testAnchor": "CA.2025.child_care_ftb3506"
     },
     {
       "id": "CA.property_rent_credits",
@@ -241,11 +384,22 @@
       "title": "Nonrefundable renter's credit ($60 / $120)",
       "form": "Form 540, line 46",
       "authority": "https://www.ftb.ca.gov/file/personal/credits/nonrefundable-renters-credit.html",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "case 'ca-renters-credit': return Math.min(isMfj ? 120 : 60, amt);",
-      "gap": "The panel amount is capped at $60 (MFJ $120), but HOH and QSS should also get $120 (engine gives HOH $60), and the AGI limit is not enforced: 2024 $52,421 / $104,842, 2025 $53,994 / $107,988, 2026 $55,830 / $111,660. The half-year CA rent requirement is left to the user.",
-      "verified": { "date": "2026-11-22", "source": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html", "finding": "Renter's credit AGI limits: 2025 $53,994 single / $107,988 joint; 2026 $55,830 / $111,660; 2024 ($52,421 / $104,842) read in the 2025/10 edition." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "lines['46'] = renters;",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+        "finding": "Renter's Credit Qualification Record (2024 and 2025 booklets): CA AGI line 17 limits $52,421 / $104,842 and $53,994 / $107,988, questions 3-10, $60 / $120 by status; Tax News Oct. 2026: $55,830 / $111,660."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.renters_credit_single",
+      "notes": "Questions 1, 3 and 6-10 are answered on the renter's credit panel; a one-amount panel saved before WP-S1 counts as having paid rent."
     },
     {
       "id": "CA.education_529",
@@ -253,9 +407,11 @@
       "title": "No 529 deduction; 2.5% additional tax on nonqualified ScholarShare/529 distributions",
       "form": "FTB 5805 / Form 540, line 63 (other taxes)",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html",
-      "status": "not_modeled",
-      "gap": "CA allows no deduction or credit for 529 contributions (so none is owed), but the 2.5% CA additional tax on the earnings part of nonqualified 529/Coverdell distributions is not modeled, and the CA nonconformity on 529 use for K-12 tuition and student loans (taxable in CA) is not added back.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "California has no 529 deduction. The 2.5% additional tax on nonqualified 529 / Coverdell distributions (FTB 3805P) can only be typed on line 63, and 529 money used for K-12 tuition or student loans (taxable in California) is not added back automatically. Not done (still WP-S1).",
+      "verified": null,
+      "engineFile": "src/state-rules/ca.ts",
+      "engineAnchor": "key: 'otherTaxes', label: 'Line 63"
     },
     {
       "id": "CA.other_credits.senior_hoh_dependent_parent",
@@ -263,9 +419,22 @@
       "title": "Senior head of household, joint custody head of household and dependent parent credits",
       "form": "Form 540, credit codes 163, 170, 173",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html",
-      "status": "not_modeled",
-      "gap": "None of these nonrefundable credits is computed.",
-      "verified": null
+      "status": "partial",
+      "gap": "Codes 163, 170 and 173 are figured from the household credit facts: senior HOH 2% of line 19 (caps $1,806 / $1,860, AGI $95,779 / $98,652), joint custody HOH and dependent parent 30% of line 35 (caps $592 / $610). 2026: these amounts are carried from 2025 until the 2026 booklet is published.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+        "finding": "Form 540 lines 43-45 instructions, credit worksheets for codes 163, 170, 173 (2024 and 2025 booklets)."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "lines['code-163'] = seniorHohCredit;",
+      "testAnchor": "CA.2025.senior_hoh_credit"
     },
     {
       "id": "CA.other_credits.general",
@@ -273,10 +442,13 @@
       "title": "Other CA credits (foster youth, college access, PTE credit, prior-year AMT credit and others)",
       "form": "Form 540, lines 40-47 and 75-79; Form 540 credit chart",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html",
-      "status": "passthrough",
-      "engineAnchor": "const resSpCred = resSpList.filter(p => p.section === 'credits').reduce((s, p) => s + evalStatePanelAmt(p), 0)",
-      "gap": "Only a generic credit panel exists; the user must compute each credit. Refundable and nonrefundable credits are not separated, so a refundable credit (for example the Foster Youth Tax Credit) cannot reduce tax below zero.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "if (fy.length && out.eitc > 0)",
+      "gap": "The Foster Youth Tax Credit (line 77) is figured (both spouses: twice the credit and the reduction). Other special credits (child adoption costs, college access, PTE elective tax, carryovers) are one typed nonrefundable total. Not done (still WP-S1): each credit's own form, Schedule P credit limitation. 2026: FYTC not figured (no 2026 FTB 3514).",
+      "verified": null,
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.caleitc_fytc_no_child_5000"
     },
     {
       "id": "CA.payroll_contributions",
@@ -304,9 +476,16 @@
       "form": "Form 540, lines 71-73, 113; Form 540-ES; FTB 5805",
       "authority": "https://www.ftb.ca.gov/pay/estimated-tax-payments.html",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "gap": "Only W-2 Box 17 withholding counts. Missing: CA withholding on 1099-R, 1099-G, 1099-MISC and 592-B/593 real estate withholding, Form 540-ES estimated payments (federal estimated payments are not reused for CA), extension payments (FTB 3519), and the FTB 5805 underpayment penalty with CA's 30/40/0/30 installment pattern.",
-      "verified": null
+      "engineAnchor": "lines['73'] = dollars(",
+      "gap": "Line 71 takes California withholding from every document (W-2 box 17, 1099s, W-2G); line 72 estimated, extension and prior-year overpayment payments; line 73 Form 592-B / 593 withholding; line 98 amount applied to next year. Not done (still WP-S1): the FTB 5805 underpayment penalty (line 113). Excess SDI is WP-P1.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+        "finding": "Form 540 lines 71-78 and 98 instructions."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.payments_592b_contribution"
     },
     {
       "id": "CA.other_lines",
@@ -314,9 +493,17 @@
       "title": "Use tax, individual shared responsibility (health coverage) penalty, voluntary contributions",
       "form": "Form 540, lines 91, 92, 110; FTB 3853",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.html",
-      "status": "not_modeled",
-      "gap": "Use tax (line 91), the CA individual mandate penalty for months without minimum essential coverage (FTB 3853, line 92), voluntary contributions, and applying an overpayment to next year's estimated tax are not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Line 91 use tax by the Use Tax Worksheet (purchases times the entered rate, less tax paid to another state), voluntary contributions (line 110) and line 98 come out of the overpayment (lines 93-115 are figured). Not done (still WP-S1): the Estimated Use Tax Lookup Table and the Individual Shared Responsibility penalty (FTB 3853, line 92); the shared engine's refund figure does not subtract lines 98 and 110 (framework).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+        "finding": "Form 540 lines 91-115 instructions and the Use Tax Worksheet (pp. 17-19)."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "engineAnchor": "lines['91'] = ut ?",
+      "testAnchor": "CA.2025.use_tax_purchases"
     },
     {
       "id": "CA.return_output",
