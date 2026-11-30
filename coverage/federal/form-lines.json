@@ -594,15 +594,17 @@
       "form": "f1040",
       "line": "8",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const otherIncomeTotal = interestIncome + extraSourcesTotal + allowableCapitalNet + allowableRentalNet + alimonyReceived + unreportedTips - foreignEarnedExclusion;",
-      "gap": "No Schedule 1 line 10 total exists; the Schedule 1 income items flow straight into total income. See the Schedule 1 entries for what each item is missing.",
+      "engineAnchor": "'8': schedule1Lines['10'],",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 8: \"Additional income from Schedule 1, line 10\"."
-      }
+        "finding": "Form 1040 (2024, 2025; 2026 draft instructions) line 8: additional income from Schedule 1, line 10."
+      },
+      "testAnchor": "FED.2025.schc_loss_spouse_business",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Line 8 is Schedule 1 line 10; the Schedule 1 line entries track what each component still misses."
     },
     {
       "id": "FED.f1040.9",
@@ -1440,13 +1442,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "if (s.type === '1099-NEC' || s.type === '1099-K' || s.type === 'Schedule F') {",
-      "gap": "1099-NEC, 1099-K and Schedule F gross amounts less one pooled expense field. Each source is floored at $0, so a business loss is impossible; no Schedule C detail (cost of goods sold, home office, vehicle, depreciation, section 179); Schedule F farm income is mixed into the same total.",
+      "engineAnchor": "'3': r2(netScheduleCProfit - scheduleFProfit + statutoryWagesTotal + statutoryScheduleCAdjustment),",
+      "gap": "Line 3 is the sum of every Schedule C line 31 (profit or loss), the statutory employee Schedules C and the 1099-NEC / 1099-K forms not linked to a business; Schedule F is now on line 6. See FED.schC.net_profit for what remains.",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 3: \"Business income or (loss) (Schedule C)\"."
-      }
+        "finding": "Schedule 1 (2024, 2025, 2026 draft) line 3: business income or (loss) from Schedule C."
+      },
+      "testAnchor": "FED.2025.schc_loss_spouse_business",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1.4",
@@ -1491,7 +1495,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "if (s.type === '1099-NEC' || s.type === '1099-K' || s.type === 'Schedule F') {",
-      "gap": "Schedule F gross is pooled with Schedule C income and shares its single expense field and SE tax; no farm losses, farm optional SE method or income averaging (Schedule J).",
+      "gap": "Schedule F is on Schedule 1 line 6 but still shares the single Business Expenses field and is netted like a 1099; no Schedule F lines, farm losses, farm optional SE method or income averaging (Schedule J) (WP-F8).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
@@ -1927,15 +1931,17 @@
       "form": "sch1",
       "line": "10",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const otherIncomeTotal = interestIncome + extraSourcesTotal + allowableCapitalNet + allowableRentalNet + alimonyReceived + unreportedTips - foreignEarnedExclusion;",
-      "gap": "No Schedule 1 line 10 figure; components flow straight into total income.",
+      "engineAnchor": "schedule1Lines['10'] = r2(schedule1Lines['1'] + schedule1Lines['2a'] + schedule1Lines['3'] + schedule1Lines['4'] + schedule1Lines['5'] + schedule1Lines['6'] + schedule1Lines['7'] + schedule1Lines['9']);",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 10: \"Additional income (combine lines 1 through 7 and 9)\"."
-      }
+        "finding": "Schedule 1 for 2024, 2025 and the 2026 draft: line 9 totals lines 8a-8z, line 10 combines lines 1 through 7 and 9 and goes to Form 1040 line 8."
+      },
+      "testAnchor": "FED.2025.schc_loss_spouse_business",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Line 10 adds lines 1-7 and 9 as the form says; what is missing on any one line is tracked in that line's entry (lines 1, 3, 5, 6, 8a-8z)."
     },
     {
       "id": "FED.sch1.11",

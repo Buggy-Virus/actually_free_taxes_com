@@ -90,6 +90,13 @@ export const SOURCE_AMOUNT_LABEL: Partial<Record<IncomeSourceType, string>> = {
 
 /** The box fields of each document beyond the main amount, the payer and federal withholding (box 4). */
 export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[]>> = {
+  '1099-NEC': [
+    { field: 'businessId', label: 'Schedule C business', kind: 'select', title: 'Link the form to a business to deduct that business\'s expenses (and allow a loss).' },
+    { field: 'goldenParachutePayments', label: 'Box 3 Excess golden parachute payments', kind: 'money' },
+  ],
+  '1099-K': [
+    { field: 'businessId', label: 'Schedule C business', kind: 'select' },
+  ],
   '1099-R': [
     { field: 'grossDistribution', label: 'Box 1 Gross distribution', kind: 'money' },
     { field: 'taxableNotDetermined', label: 'Box 2b Taxable amount not determined', kind: 'check' },
@@ -134,9 +141,12 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
 };
 
 /** HTML for the box fields of a document panel. */
-export function renderSourceBoxFields(src: IncomeSource): string {
+export function renderSourceBoxFields(src: IncomeSource, businesses: { id: number; name: string }[] = []): string {
   const fields = SOURCE_BOX_FIELDS[src.type] || [];
   return fields.map(f => {
+    if (f.field === 'businessId') {
+      f = { ...f, options: [['', 'Not linked (Business Expenses total applies)'], ...businesses.map(b => [String(b.id), b.name || `Business ${b.id}`] as [string, string])] };
+    }
     const v = (src as unknown as Record<string, unknown>)[String(f.field)];
     const attrs = `data-src-id="${src.id}" data-src-field="${String(f.field)}"`;
     const title = f.title ? ` title="${esc(f.title)}"` : '';
@@ -170,7 +180,7 @@ export interface DocListField {
 export function renderDocList(list: string, title: string, rows: Record<string, unknown>[], fields: DocListField[], addLabel: string, rowNote?: (i: number) => string): string {
   const body = rows.map((row, i) => {
     const cells = fields.map(f => {
-      const v = row[f.key];
+      const v = f.key.includes('.') ? (row[f.key.split('.')[0]] as Record<string, unknown> | undefined)?.[f.key.split('.')[1]] : row[f.key];
       const a = `data-doclist="${list}" data-doc-index="${i}" data-doc-field="${f.key}" data-doc-kind="${f.kind}"`;
       const t = f.title ? ` title="${esc(f.title)}"` : '';
       if (f.kind === 'check') return `<label class="doc-check"${t}><input type="checkbox" ${a} ${v ? 'checked' : ''}> ${esc(f.label)}</label>`;
@@ -208,9 +218,16 @@ export function bindDocList(list: string, getRows: () => Record<string, unknown>
     el.addEventListener(el.tagName === 'SELECT' || kind === 'check' ? 'change' : 'input', () => {
       const row = getRows()[i];
       if (!row) return;
-      if (kind === 'check') row[key] = (el as HTMLInputElement).checked;
-      else if (kind === 'money' || kind === 'signed' || kind === 'number') row[key] = Number(el.value) || 0;
-      else row[key] = el.value;
+      let target: Record<string, unknown> = row;
+      let k = key;
+      if (key.includes('.')) {
+        const [outer, inner] = key.split('.');
+        target = (row[outer] ??= {}) as Record<string, unknown>;
+        k = inner;
+      }
+      if (kind === 'check') target[k] = (el as HTMLInputElement).checked;
+      else if (kind === 'money' || kind === 'signed' || kind === 'number') target[k] = Number(el.value) || 0;
+      else target[k] = el.value;
       onChange();
     });
   });
@@ -267,3 +284,36 @@ export const LUMP_SUM_FIELDS: DocListField[] = [
   { key: 'earlierYearTaxableBenefits', label: 'Taxable benefits reported for that year', kind: 'money' },
   { key: 'earlierYearStatus', label: 'Filing status that year', kind: 'select', options: [['other', 'Single, HOH, QSS, or MFS living apart all year'], ['joint', 'Married filing jointly'], ['mfs_lived_together', 'MFS, lived with spouse']] },
 ];
+
+/** Schedule C business fields (one row per business). */
+export const BUSINESS_FIELDS: DocListField[] = [
+  { key: 'name', label: 'Business name', kind: 'text' },
+  { key: 'owner', label: 'Whose business', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse']] },
+  { key: 'statutoryEmployee', label: 'Statutory employee (W-2 box 13)', kind: 'check' },
+  { key: 'otherReceipts', label: '1 Receipts not on a linked 1099', kind: 'money' },
+  { key: 'returnsAllowances', label: '2 Returns and allowances', kind: 'money' },
+  { key: 'beginningInventory', label: '35 Inventory at start of year', kind: 'money' },
+  { key: 'purchases', label: '36 Purchases', kind: 'money' },
+  { key: 'costOfLabor', label: '37 Cost of labor', kind: 'money' },
+  { key: 'materialsSupplies', label: '38 Materials and supplies', kind: 'money' },
+  { key: 'otherCosts', label: '39 Other costs', kind: 'money' },
+  { key: 'endingInventory', label: '41 Inventory at end of year', kind: 'money' },
+  { key: 'otherIncome', label: '6 Other income', kind: 'signed' },
+  { key: 'businessMiles', label: '9 Business miles (2026: Jan-Jun)', kind: 'number' },
+  { key: 'businessMilesJulDec', label: '9 Business miles Jul-Dec (2026)', kind: 'number' },
+  { key: 'homeOfficeSquareFeet', label: '30 Home office sq. ft. (simplified, max 300)', kind: 'number' },
+  { key: 'homeOfficeForm8829', label: '30 Home office from Form 8829', kind: 'money' },
+  { key: 'notAtRisk', label: '32b Some investment not at risk', kind: 'check' },
+];
+
+/** Schedule C Part II expense fields, stored under business.expenses. */
+export const BUSINESS_EXPENSE_FIELDS: DocListField[] = [
+  ['advertising', '8 Advertising'], ['carTruckActual', '9 Car and truck (actual)'], ['commissions', '10 Commissions and fees'],
+  ['contractLabor', '11 Contract labor'], ['depletion', '12 Depletion'], ['depreciation', '13 Depreciation / sec. 179'],
+  ['employeeBenefits', '14 Employee benefit programs'], ['insurance', '15 Insurance'], ['mortgageInterest', '16a Mortgage interest'],
+  ['vehicleLoanInterest', 'Vehicle loan interest (2026 line 16b)'], ['otherInterest', 'Other interest'], ['legal', '17 Legal and professional'],
+  ['office', '18 Office expense'], ['pensionPlans', '19 Pension and profit-sharing'], ['rentVehicles', '20a Rent: vehicles, equipment'],
+  ['rentOther', '20b Rent: other property'], ['repairs', '21 Repairs'], ['supplies', '22 Supplies'], ['taxesLicenses', '23 Taxes and licenses'],
+  ['travel', '24a Travel'], ['meals', '24b Deductible meals (usually 50%)'], ['utilities', '25 Utilities'], ['wages', '26 Wages'],
+  ['energyEfficientBuildings', '27a Energy efficient buildings'], ['otherExpenses', '27b Other expenses'],
+].map(([key, label]) => ({ key: `expenses.${key}`, label, kind: 'money' as const }));

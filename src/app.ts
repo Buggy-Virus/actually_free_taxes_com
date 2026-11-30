@@ -34,7 +34,7 @@ import {
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
-import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS } from './income-docs-ui.js';
+import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -4607,7 +4607,7 @@ class TaxApp {
           </div>
         </div>
         ${extraInputs}
-        ${renderSourceBoxFields(src)}
+        ${renderSourceBoxFields(src, this.state.otherIncome.scheduleCBusinesses || [])}
         ${ownerInput}
         <div>
           <label class="panel-input-label">Federal Tax Withheld</label>
@@ -4697,6 +4697,10 @@ class TaxApp {
       </div>
       ${renderDocList('sales', 'Sales from Form 1099-B / 1099-DA (Form 8949)', (this.state.otherIncome.capitalSales || []) as unknown as Record<string, unknown>[], SALE_FIELDS, '+ Add sale')}
       <div class="w2-extra-hint">Use the totals above only for sales you do not enter one by one; both are added.</div>`;
+    } else if (entry.key === 'schedule-c-expenses') {
+      inputsHtml = `${numBox(entry.inputIds[0], 'Business expenses for 1099 forms not linked to a business (cannot create a loss)')}
+        ${renderDocList('business', 'Schedule C businesses', (this.state.otherIncome.scheduleCBusinesses || []) as unknown as Record<string, unknown>[], [...BUSINESS_FIELDS, ...BUSINESS_EXPENSE_FIELDS], '+ Add business')}
+        <div class="w2-extra-hint">Link each 1099-NEC or 1099-K to its business in the form's panel. Net profit or loss goes to Schedule 1 line 3 and Schedule SE.</div>`;
     } else if (entry.key === 'ssa-lump-sum') {
       inputsHtml = renderDocList('lumpsum', 'Lump-sum payments for earlier years', (this.state.otherIncome.socialSecurityLumpSums || []) as unknown as Record<string, unknown>[], LUMP_SUM_FIELDS, '+ Add earlier year');
     } else if (entry.key === 'schedule-e-rental') {
@@ -4766,6 +4770,9 @@ class TaxApp {
     bindNum('input-cap-1250', v => getCap().unrecaptured1250Gain = v);
     bindNum('input-cap-st-carryover', v => getCap().shortTermCarryover = v);
     bindNum('input-cap-lt-carryover', v => getCap().longTermCarryover = v);
+    bindDocList('business', () => (this.state.otherIncome.scheduleCBusinesses ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, name: `Business ${id}`, expenses: {} }),
+      () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('lumpsum', () => (this.state.otherIncome.socialSecurityLumpSums ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, year: this.state.year - 1, lumpSumAmount: 0, earlierYearBenefits: 0, earlierYearAgi: 0, earlierYearExclusions: 0, earlierYearTaxExemptInterest: 0, earlierYearTaxableBenefits: 0, earlierYearStatus: 'other' }),
       () => this.recalculateAndRender(), () => this.renderFederalPanelSections());

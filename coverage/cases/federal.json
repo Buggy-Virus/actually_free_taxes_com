@@ -7343,6 +7343,302 @@
         "socialSecurity.worksheet1.7": 300,
         "incomeLines.6b": 2850
       }
+    },
+    {
+      "id": "FED.2025.schc_full_business",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
+      "sourceNote": "2025 Schedule C and instructions (line 9 standard mileage rate 70 cents; line 30 Simplified Method Worksheet, $5 a square foot). Single. 1099-NEC box 1 $40,000 linked to the business, other receipts 5,000: line 1 = 45,000; line 2 = 1,000; line 3 = 44,000; Part III: 35 = 2,000, 36 = 6,000, 41 = 3,000, line 42 = line 4 = 5,000; line 5 = line 7 = 39,000; expenses: line 8 = 1,200, line 9 = 1,000 miles x 0.70 = 700, line 22 = 800, line 24b = 300; line 28 = 3,000; line 29 = 36,000; line 30 = 200 sq ft x $5 = 1,000; line 31 = 35,000 (Schedule 1 line 3). Schedule SE: 35,000 x 0.9235 = 32,322.50; 12.4% = 4,007.99; 2.9% = 937.35; SE tax 4,945.34.",
+      "covers": [
+        "FED.schC.net_profit",
+        "FED.sch1.3",
+        "FED.input_docs.1099_nec"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Design",
+              "otherReceipts": 5000,
+              "returnsAllowances": 1000,
+              "beginningInventory": 2000,
+              "purchases": 6000,
+              "endingInventory": 3000,
+              "businessMiles": 1000,
+              "homeOfficeSquareFeet": 200,
+              "expenses": {
+                "advertising": 1200,
+                "supplies": 800,
+                "meals": 300
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 40000,
+              "businessId": 1
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.lines.4": 5000,
+        "scheduleC.0.lines.9": 700,
+        "scheduleC.0.lines.28": 3000,
+        "scheduleC.0.lines.30": 1000,
+        "scheduleC.0.netProfit": 35000,
+        "schedule1Lines.3": 35000,
+        "otherTaxesCalc.selfEmploymentTax": 4945.34
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.schc_loss_spouse_business",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
+      "sourceNote": "2025 Schedule C line 31: \"If a loss, you must go to line 32\"; with all investment at risk (32a) the loss goes on Schedule 1 line 3 and Schedule SE line 2. MFJ: taxpayer W-2 $80,000; spouse's business has a linked 1099-NEC of $10,000 and $16,000 of other expenses: line 31 = -6,000. Schedule 1 line 3 = -6,000; AGI = 74,000; the spouse's Schedule SE has a loss, so no SE tax.",
+      "covers": [
+        "FED.schC.net_profit",
+        "FED.sch1.3",
+        "FED.sch1.10",
+        "FED.f1040.8"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Crafts",
+              "owner": "spouse",
+              "expenses": {
+                "otherExpenses": 16000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Shop",
+              "amount": 10000,
+              "businessId": 1,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.netProfit": -6000,
+        "schedule1Lines.3": -6000,
+        "schedule1Lines.10": -6000,
+        "incomeLines.8": -6000,
+        "agiCalc.result": 74000,
+        "otherTaxesCalc.selfEmploymentTax": 0
+      }
+    },
+    {
+      "id": "FED.2024.schc_loss_offsets_se_income",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sse--2024.pdf",
+      "sourceNote": "2024 Schedule SE line 2 combines net profit or (loss) from Schedule C (and F): a $20,000 1099-NEC not linked to a business (Schedule C profit 20,000) and a second business with a $5,000 loss (no income, $5,000 of supplies) give line 2 = 15,000; line 4a = 13,852.50; 12.4% = 1,717.71; 2.9% = 401.72; SE tax 2,119.43.",
+      "covers": [
+        "FED.schC.net_profit",
+        "FED.schSE.tax_computation"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 7,
+              "name": "Side shop",
+              "expenses": {
+                "supplies": 5000
+              }
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.3": 15000,
+        "otherTaxesCalc.selfEmploymentTax": 2119.43
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.schc_legacy_pooled_expenses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
+      "sourceNote": "A return saved before Schedule C businesses existed: a 1099-NEC of $10,000 and $15,000 in the one Business Expenses field. The engine keeps the older rule for forms not linked to a business (expenses come off each form but no form goes below zero), so Schedule 1 line 3 is 0 and AGI 0, the same as before; the loss shows only when the expenses are entered on a Schedule C business (FED.2025.schc_loss_spouse_business).",
+      "covers": [
+        "FED.input_docs.1099_nec"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleCExpenses": 15000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Lines.3": 0,
+        "agiCalc.result": 0,
+        "otherTaxesCalc.selfEmploymentTax": 0
+      }
+    },
+    {
+      "id": "FED.2025.schc_statutory_employee_expenses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
+      "sourceNote": "2025 Schedule C instructions: a statutory employee reports W-2 box 1 on line 1 with the related business expenses, and the net profit is not reported on Schedule SE. W-2 box 1 $30,000 with box 13 statutory employee; business marked statutory employee with $4,000 travel: line 31 = 26,000 = Schedule 1 line 3; AGI 26,000; no SE tax; Form 8995: 20% x 26,000 = 5,200, limited to 20% x (26,000 - 15,750) = 2,050.",
+      "covers": [
+        "FED.schC.net_profit",
+        "FED.input_docs.w2_box13"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000,
+            "box13Statutory": true
+          }
+        ],
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Insurance agent",
+              "statutoryEmployee": true,
+              "expenses": {
+                "travel": 4000
+              }
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.lines.1": 30000,
+        "scheduleC.0.netProfit": 26000,
+        "schedule1Lines.3": 26000,
+        "agiCalc.result": 26000,
+        "otherTaxesCalc.selfEmploymentTax": 0,
+        "qbiDeduction": 2050
+      }
+    },
+    {
+      "id": "FED.2025.nec_box3_golden_parachute",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 2 line 17k: \"If you received a Form 1099-NEC, the tax is 20% of the EPP shown in box 3.\" 1099-NEC box 1 $300,000, box 3 $100,000: line 17k = 20,000.",
+      "covers": [
+        "FED.input_docs.1099_nec",
+        "FED.sch2.17k"
+      ],
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Former company",
+              "amount": 300000,
+              "goldenParachutePayments": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.w2ScheduleTwoTaxes": 20000
+      }
+    },
+    {
+      "id": "FED.2026.schc_mileage_two_rates",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040sc--dft.pdf",
+      "sourceNote": "2026 draft Schedule C instructions: \"The business standard mileage rate from January 1, 2026, to June 30, 2026, is 72.5 cents per mile. The business standard mileage rate from July 1, 2026, to December 31, 2026, is 76 cents per mile.\" 1,000 business miles in each half: line 9 = 725 + 760 = 1,485. Receipts 10,000: line 31 = 8,515.",
+      "covers": [
+        "FED.schC.net_profit"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Delivery",
+              "otherReceipts": 10000,
+              "businessMiles": 1000,
+              "businessMilesJulDec": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.lines.9": 1485,
+        "scheduleC.0.netProfit": 8515
+      }
+    },
+    {
+      "id": "FED.2024.schc_home_office_income_limit",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sc--2024.pdf",
+      "sourceNote": "2024 Schedule C instructions, Simplified Method Worksheet: line 2 at most 300 square feet; line 4 = $5 x 300 = 1,500; line 5 = smaller of line 1 (gross income limitation = line 29 = 800, all income from the home business) or line 4 = 800. Receipts 800, no other expenses: line 30 = 800, line 31 = 0.",
+      "covers": [
+        "FED.schC.net_profit"
+      ],
+      "input": {
+        "otherIncome": {
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Tutoring",
+              "otherReceipts": 800,
+              "homeOfficeSquareFeet": 350
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleC.0.lines.30": 800,
+        "scheduleC.0.netProfit": 0
+      }
     }
   ]
 }

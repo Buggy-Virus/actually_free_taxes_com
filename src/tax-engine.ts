@@ -39,7 +39,8 @@ import {
   FormulaToken,
   StateModificationItem,
   AutoPanelItem,
-  RetirementDistribution
+  RetirementDistribution,
+  ScheduleCResult
 } from './types.js';
 import {
   FormulaNode,
@@ -53,7 +54,7 @@ import {
 } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
+import { computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
 
@@ -1787,11 +1788,23 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const statutoryWagesTotal = Math.round((w2Summary.statutoryWages.taxpayer + w2Summary.statutoryWages.spouse) * 100) / 100;
   const seProfitBy: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
   let remainingSchedCExpenses = scheduleCExpenses;
+  // Schedule C businesses (src/income-docs.ts). A 1099-NEC or 1099-K linked to one is that business's line 1 income;
+  // forms not linked to a business keep the older rule: the one Business Expenses amount is taken from them in entry
+  // order and no form goes below zero.
+  const businesses = state.otherIncome?.scheduleCBusinesses || [];
+  const businessIds = new Set(businesses.map(b => Number(b.id)));
+  const linkedReceipts = new Map<number, number>();
+  // 1099-NEC box 3: excess golden parachute payments; the 20% excise tax goes on Schedule 2 (line 17k; 13k in 2026).
+  let necGoldenParachute = 0;
   extraSources.forEach(s => {
     let amt = Number(s.amount) || 0;
     extra1099WithheldTotal += Math.max(0, Number(s.federalTaxWithheld) || 0);
+    if (s.type === '1099-NEC') necGoldenParachute += Math.max(0, Number(s.goldenParachutePayments) || 0);
+    const linkedTo = s.businessId === undefined || s.businessId === '' ? NaN : Number(s.businessId);
 
-    if (s.type === '1099-NEC' || s.type === '1099-K' || s.type === 'Schedule F') {
+    if ((s.type === '1099-NEC' || s.type === '1099-K') && businessIds.has(linkedTo)) {
+      linkedReceipts.set(linkedTo, (linkedReceipts.get(linkedTo) || 0) + amt);
+    } else if (s.type === '1099-NEC' || s.type === '1099-K' || s.type === 'Schedule F') {
       const expUsed = Math.min(Math.max(0, amt), remainingSchedCExpenses);
       remainingSchedCExpenses -= expUsed;
       amt = Math.max(0, amt - expUsed);
@@ -1848,6 +1861,27 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
       else otherSourcesIncome += amt;
       nonSsaExtraSourcesTotal += amt;
     }
+  });
+
+  // Each Schedule C: net profit or loss to Schedule 1 line 3 and, except for a statutory employee, to the owner's
+  // Schedule SE. A statutory employee business takes the owner's statutory W-2 wages as its line 1 (once per person);
+  // those wages are already in the wage total, so only the difference is added.
+  const statutoryInBusiness: Record<PersonRole, boolean> = { taxpayer: false, spouse: false };
+  let statutoryScheduleCAdjustment = 0;
+  const scheduleC: ScheduleCResult[] = businesses.map(b => {
+    const owner: PersonRole = isJointReturn && b.owner === 'spouse' ? 'spouse' : 'taxpayer';
+    const wages = b.statutoryEmployee && !statutoryInBusiness[owner] ? w2Summary.statutoryWages[owner] : 0;
+    if (b.statutoryEmployee) statutoryInBusiness[owner] = true;
+    const c = computeScheduleC(b, year, owner, linkedReceipts.get(Number(b.id)) || 0, wages);
+    if (c.statutoryEmployee) {
+      statutoryScheduleCAdjustment += c.netProfit - wages;
+      nonSsaExtraSourcesTotal += c.netProfit - wages;
+    } else {
+      netScheduleCProfit += c.netProfit;
+      seProfitBy[owner] += c.netProfit;
+      nonSsaExtraSourcesTotal += c.netProfit;
+    }
+    return c;
   });
 
   // Form 1099-B / 1099-DA box 4 (backup withholding) on sales entered row by row: Form 1040 line 25b.
@@ -2003,7 +2037,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const schedule1Lines: Record<string, number> = {
     '1': 0, // state and local income tax refunds: the legacy 1099-G amount is box 1 unemployment (line 7)
     '2a': alimonyReceived,
-    '3': r2(netScheduleCProfit - scheduleFProfit + statutoryWagesTotal),
+    '3': r2(netScheduleCProfit - scheduleFProfit + statutoryWagesTotal + statutoryScheduleCAdjustment),
     '4': 0,
     '5': r2(allowableRentalNet + k1IncomeTotal),
     '6': r2(scheduleFProfit),
@@ -2314,7 +2348,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   // Form 8995 line 11: taxable income before the QBI deduction = AGI − Line 12 − Line 13b
   const taxableIncomeBeforeQbi = Math.max(0, agi - chosenDeduction - additionalDeductionsTotal);
   // Statutory employee wages (W-2 box 13) are QBI; other W-2 wages are not (Instructions for Form 8995).
-  const activeQbi = Math.max(0, netScheduleCProfit - halfSelfEmploymentTaxDeduction - seRetirement - seHealthInsurance) + statutoryWagesTotal;
+  const activeQbi = Math.max(0, netScheduleCProfit - halfSelfEmploymentTaxDeduction - seRetirement - seHealthInsurance + statutoryWagesTotal + statutoryScheduleCAdjustment);
   const qbiBaseIncome = activeQbi + Math.max(0, k1IncomeTotal);
   const qbiCapBase = Math.max(0, taxableIncomeBeforeQbi - (qualifiedDividendsTotal + netLtcgEligible));
   // Form 8995 lines 6-9: qualified REIT dividends (1099-DIV box 5) earn their own 20% component; line 10 adds it to the
@@ -2797,7 +2831,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
 
   // Schedule 2 line 13 (W-2 box 12 codes A, B, M, N), line 17h (20% of code Z; the section 409A interest is not
   // figured) and line 17k (code K, the excise tax itself).
-  const w2ScheduleTwoTaxes = Math.round((w2Summary.uncollectedTax + w2Summary.section409ATax + w2Summary.goldenParachuteExcise) * 100) / 100;
+  // The 20% of a 1099-NEC box 3 excess parachute payment joins line 17k.
+  const w2ScheduleTwoTaxes = Math.round((w2Summary.uncollectedTax + w2Summary.section409ATax + w2Summary.goldenParachuteExcise + necGoldenParachute * 0.20) * 100) / 100;
   const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + householdEmploymentTax + w2ScheduleTwoTaxes) * 100) / 100;
   // Form 1040 line 23: Schedule 2 line 21, the Part II taxes (the AMT is in Part I, on line 17).
   const scheduleTwoPartTwoTotal = Math.round((totalOtherTaxes - amt) * 100) / 100;
@@ -3020,6 +3055,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     schedule1Lines,
     scheduleB,
     scheduleD,
+    scheduleC,
     socialSecurity,
     retirementDistributions,
     w2Summary,

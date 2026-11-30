@@ -52,10 +52,10 @@ export const PANEL_CATALOG = [
         key: 'schedule-c-expenses',
         section: 'other-income',
         title: 'Business Expenses',
-        officialTitle: 'Schedule C • Part II Expenses',
+        officialTitle: 'Schedule C • Parts I-III (income, cost of goods sold, expenses, home office)',
         shortExplanation: 'Deductible business costs that directly offset your 1099-NEC freelance income.',
         ratingKey: 'sched-c-expenses',
-        size: 'sm',
+        size: 'full',
         inputIds: ['input-sched-c-expenses']
     },
     {

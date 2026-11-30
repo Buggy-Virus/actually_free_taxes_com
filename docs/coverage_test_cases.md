@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 183 | 0 | 43 | 36 | 104 | 72 | 45 |
+| Federal | 191 | 0 | 43 | 36 | 112 | 74 | 45 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 183 | 0 | 43 | 36 | 104 | 122 | 95 |
+| All | 191 | 0 | 43 | 36 | 112 | 124 | 95 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 39 | 0 | 14 | 12 | 13 |
-| 2025 | 105 | 0 | 21 | 12 | 72 |
-| 2026 | 39 | 0 | 8 | 12 | 19 |
+| 2024 | 41 | 0 | 14 | 12 | 15 |
+| 2025 | 110 | 0 | 21 | 12 | 77 |
+| 2026 | 40 | 0 | 8 | 12 | 20 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 183 | 0 | 43 | 36 | 104 | 72 | 45 |
+| Federal | 191 | 0 | 43 | 36 | 112 | 74 | 45 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -214,7 +214,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (22)
+## 2. Implemented entries whose only cases are hand calculations (24)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -225,12 +225,14 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.2b` | Form 1040 line 2b: Taxable interest | `FED.2025.int_schedule_b_part1_adjustments` |
 | `FED.f1040.3a` | Form 1040 line 3a: Qualified dividends | `FED.2025.div_boxes_schedule_b_part2`, `FED.2024.div_legacy_amount_and_qualified` |
 | `FED.f1040.3b` | Form 1040 line 3b: Ordinary dividends | `FED.2025.div_boxes_schedule_b_part2` |
+| `FED.f1040.8` | Form 1040 line 8: Additional income from Schedule 1, line 10 | `FED.2025.schc_loss_spouse_business` |
 | `FED.f1040.9` | Form 1040 line 9: Total income | `FED.2025.qss_social_security_worksheet` |
 | `FED.f1040.11a` | Form 1040 line 11a: Adjusted gross income | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children` |
 | `FED.f1040.12b` | Form 1040 line 12b: Spouse itemizes on a separate return | `FED.2024.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2026.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_small_schedule_a` |
 | `FED.f1040.18` | Form 1040 line 18: Add lines 16 and 17 | `FED.2025.credits_offset_amt_line_18` |
 | `FED.f1040.22` | Form 1040 line 22: Subtract line 21 from line 18 | `FED.2025.credits_offset_amt_line_18` |
 | `FED.f1040.24` | Form 1040 line 24: Total tax | `FED.2025.credits_offset_amt_line_18` |
+| `FED.sch1.10` | Schedule 1 line 10: Additional income (combine lines 1 through 7 and 9) | `FED.2025.schc_loss_spouse_business` |
 | `FED.sch1a.9` | Schedule 1-A line 9: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.15` | Schedule 1-A line 15: Smaller of line 14c or $12,500 ($25,000 if MFJ) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.17` | Schedule 1-A line 17: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |

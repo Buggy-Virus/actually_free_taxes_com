@@ -6,7 +6,7 @@
  * is named at each function. IRS PDFs were read from irs.gov/pub/irs-prior (2024, 2025), irs.gov/pub/irs-pdf (current
  * revision) and irs.gov/pub/irs-dft (2026 drafts) on 2026-11-29.
  */
-import { CapitalAssetSale, CapitalGainsInput, Form2441PartIII, Form8949Row, IncomeSource, PersonRole, RetirementDistribution, ScheduleBResult, ScheduleBRow, ScheduleDResult, SocialSecurityLumpSumYear, SocialSecurityResult, TaxYear, W2Data, W2Summary } from './types.js';
+import { CapitalAssetSale, CapitalGainsInput, Form2441PartIII, Form8949Row, IncomeSource, PersonRole, RetirementDistribution, ScheduleBResult, ScheduleCBusiness, ScheduleCResult, ScheduleBRow, ScheduleDResult, SocialSecurityLumpSumYear, SocialSecurityResult, TaxYear, W2Data, W2Summary } from './types.js';
 
 const r2 = (n: number): number => Math.round(n * 100) / 100;
 const pos = (v: unknown): number => Math.max(0, Number(v) || 0);
@@ -758,4 +758,62 @@ export function socialSecurityWorksheet(inp: SocialSecurityInput): SocialSecurit
     out.taxable = W4['21'];
   }
   return out;
+}
+
+/**
+ * Business standard mileage rate (Schedule C instructions, line 9): 67 cents (2024), 70 cents (2025); for 2026 the
+ * draft instructions give 72.5 cents from January 1 to June 30 and 76 cents from July 1 to December 31.
+ */
+export const MILEAGE_RATE: Record<TaxYear, { first: number; second: number }> = {
+  2024: { first: 0.67, second: 0.67 },
+  2025: { first: 0.70, second: 0.70 },
+  2026: { first: 0.725, second: 0.76 },
+};
+
+/**
+ * One Schedule C. Sources read 2026-11-29: Schedule C (2024, 2025, 2026 draft) Parts I-III and lines 28-32; Instructions
+ * for Schedule C (2024, 2025, 2026 draft): line 1 (statutory employee box), line 9 standard mileage rates, line 30 and
+ * the Simplified Method Worksheet ($5 a square foot, at most 300 square feet, limited to the gross income limitation,
+ * which is line 29 when all of the business's income is from the home), line 31 (profit or loss to Schedule 1 line 3
+ * and, except for a statutory employee, Schedule SE line 2) and line 32 (a loss with some investment not at risk needs
+ * Form 6198).
+ */
+export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: PersonRole, linkedReceipts: number, statutoryWages: number): ScheduleCResult {
+  const L: Record<string, number> = {};
+  const notes: string[] = [];
+  L['1'] = r2(pos(b.otherReceipts) + linkedReceipts + (b.statutoryEmployee ? statutoryWages : 0));
+  L['2'] = r2(pos(b.returnsAllowances));
+  L['3'] = r2(L['1'] - L['2']);
+  L['35'] = r2(pos(b.beginningInventory));
+  L['36'] = r2(pos(b.purchases));
+  L['37'] = r2(pos(b.costOfLabor));
+  L['38'] = r2(pos(b.materialsSupplies));
+  L['39'] = r2(pos(b.otherCosts));
+  L['40'] = r2(L['35'] + L['36'] + L['37'] + L['38'] + L['39']);
+  L['41'] = r2(pos(b.endingInventory));
+  L['42'] = r2(L['40'] - L['41']);
+  L['4'] = L['42'];
+  L['5'] = r2(L['3'] - L['4']);
+  L['6'] = r2(Number(b.otherIncome) || 0);
+  L['7'] = r2(L['5'] + L['6']);
+  const e = b.expenses || {};
+  const rate = MILEAGE_RATE[year];
+  const mileage = r2(pos(b.businessMiles) * rate.first + (year === 2026 ? pos(b.businessMilesJulDec) * rate.second : 0));
+  L['9'] = r2(mileage + pos(e.carTruckActual));
+  if (mileage > 0 && pos(e.carTruckActual) > 0) notes.push('Line 9 has both standard mileage and actual car expenses; use one method for each vehicle.');
+  const other = (['advertising', 'commissions', 'contractLabor', 'depletion', 'depreciation', 'employeeBenefits', 'insurance', 'mortgageInterest',
+    'vehicleLoanInterest', 'otherInterest', 'legal', 'office', 'pensionPlans', 'rentVehicles', 'rentOther', 'repairs', 'supplies', 'taxesLicenses',
+    'travel', 'meals', 'utilities', 'wages', 'energyEfficientBuildings', 'otherExpenses'] as const)
+    .reduce((t, k) => t + pos(e[k]), 0);
+  L['28'] = r2(L['9'] + other);
+  L['29'] = r2(L['7'] - L['28']);
+  const sqft = Math.min(300, pos(b.homeOfficeSquareFeet));
+  if (sqft > 0) {
+    L['30'] = Math.max(0, Math.min(Math.max(0, L['29']), r2(5 * sqft)));
+  } else {
+    L['30'] = r2(pos(b.homeOfficeForm8829));
+  }
+  L['31'] = r2(L['29'] - L['30']);
+  if (L['31'] < 0 && b.notAtRisk) notes.push('Some investment is not at risk: Form 6198 may limit the loss, which is not figured.');
+  return { id: b.id, name: b.name || 'Business', owner, statutoryEmployee: !!b.statutoryEmployee, lines: L, netProfit: L['31'], notes };
 }

@@ -202,10 +202,16 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-c-form-1040",
       "status": "partial",
-      "engineAnchor": "if (s.type === '1099-NEC' || s.type === '1099-K' || s.type === 'Schedule F') {",
-      "testAnchor": "Schedule SE tax on $8,000 NEC is $1,130.36",
-      "gap": "One \"Business Expenses\" total is subtracted from 1099-NEC, 1099-K and Schedule F amounts in entry order. Expenses above income are discarded, so a Schedule C loss can never reach Form 1040 (wrong for anyone with a business loss). No COGS (Part III), returns/allowances, cash receipts not on a 1099, multiple businesses, spouse attribution, statutory employee W-2s (box 13), 1099-MISC box 6/10 business receipts, vehicle (Part IV) or home office (line 30). 1099-K gross is treated as profit with no personal-item or double-reporting adjustment.",
-      "verified": null
+      "engineAnchor": "export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: PersonRole, linkedReceipts: number, statutoryWages: number): ScheduleCResult {",
+      "testAnchor": "FED.2025.schc_full_business",
+      "gap": "Each business is a Schedule C: line 1 (linked 1099-NEC and 1099-K forms, other receipts, and for a statutory employee the W-2 box 1), lines 2-7 with Part III cost of goods sold, every Part II expense line, line 9 at the standard mileage rate for the year (two 2026 rates), line 30 by the simplified method (up to 300 square feet, limited to line 29) or a Form 8829 amount, and line 31 profit or loss, per spouse, to Schedule 1 line 3 and Schedule SE (losses included). Open: Form 4562 depreciation, Form 8829 and Part IV vehicle detail are typed amounts (WP-F8); Form 6198 at-risk and Form 461 excess business loss limits (WP-F8); a QBI loss carryforward (WP-F6); 1099-K amounts for personal items (WP-F7); the older single Business Expenses field for forms not linked to a business still cannot make a loss, as before.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
+        "finding": "Schedule C (2024, 2025, 2026 draft) Parts I-III and lines 28-32; Instructions for Schedule C (2024, 2025, 2026 draft): line 1 statutory employees, line 9 standard mileage (67 cents 2024, 70 cents 2025, 72.5 / 76 cents 2026), line 30 Simplified Method Worksheet ($5 a square foot, 300 square feet, gross income limitation), lines 31-32."
+      },
+      "engineFile": "src/income-docs.ts",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.schD.loss_limit",
@@ -1610,9 +1616,15 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-nec",
       "status": "partial",
-      "engineAnchor": "if (s.type === '1099-NEC' || s.type === '1099-K' || s.type === 'Schedule F') {",
-      "gap": "Box 1 goes to Schedule C and SE tax; box 4 withholding credited. Limitations of Schedule C apply (no losses, single expense pool, no hobby/non-business option).",
-      "verified": null
+      "engineAnchor": "if ((s.type === '1099-NEC' || s.type === '1099-K') && businessIds.has(linkedTo)) {",
+      "gap": "Box 1 goes to the Schedule C business the form is linked to (or, not linked, to the older pooled rule); box 2 needs nothing on the return; box 3 (2025 revision on) adds 20% on Schedule 2 line 17k; box 4 is credited on line 25b. Open: no option to report box 1 that is not self-employment income on Schedule 1 line 8z, or Medicaid waiver payments on line 1d (WP-F7).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/f1099nec.pdf",
+        "finding": "Form 1099-NEC Rev. January 2024 (box 3 reserved), Rev. April 2025 and Rev. December 2026 (box 3 excess golden parachute payments) Instructions for Recipient; Form 1040 instructions 2025 Schedule 2 line 17k (20% of 1099-NEC box 3; 2024: 1099-MISC box 14)."
+      },
+      "testAnchor": "FED.2025.schc_full_business",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.1099_k",

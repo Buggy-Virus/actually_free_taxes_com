@@ -281,6 +281,9 @@ export interface IncomeSource {
   combinedAgesAtAnnuityStart?: number; // when the annuity is for your life and your beneficiary's (start after 1997)
   monthsPaid?: number; // months this year's payments were for
   previouslyRecovered?: number; // amount recovered tax free in earlier years (line 10 of last year's worksheet)
+  // Form 1099-NEC / 1099-K. WP-F4.
+  businessId?: number | string; // the Schedule C business this form's income belongs to
+  goldenParachutePayments?: number; // 1099-NEC box 3 (2025 revision on): excess golden parachute payments
   owner?: PersonRole; // whose document on a joint return (default taxpayer)
   state?: string;
 }
@@ -357,11 +360,50 @@ export interface ItemizedDeductionsInput {
   casualtyLoss?: number; // Form 4684 / Schedule A Line 15 (federally declared disaster)
 }
 
+/** Schedule C Part II expense lines (2025 numbering; 2026 adds vehicle loan interest as line 16b). */
+export type ScheduleCExpenseKey =
+  | 'advertising' | 'carTruckActual' | 'commissions' | 'contractLabor' | 'depletion' | 'depreciation'
+  | 'employeeBenefits' | 'insurance' | 'mortgageInterest' | 'vehicleLoanInterest' | 'otherInterest' | 'legal'
+  | 'office' | 'pensionPlans' | 'rentVehicles' | 'rentOther' | 'repairs' | 'supplies' | 'taxesLicenses' | 'travel'
+  | 'meals' | 'utilities' | 'wages' | 'energyEfficientBuildings' | 'otherExpenses';
+
+/** One Schedule C business (WP-F4). */
+export interface ScheduleCBusiness {
+  id: number;
+  name: string;
+  owner?: PersonRole;
+  /** Line 1 box: statutory employee. The owner's statutory employee W-2 wages are this business's line 1 income. */
+  statutoryEmployee?: boolean;
+  /** Line 1 receipts not on a 1099-NEC or 1099-K linked to this business. */
+  otherReceipts?: number;
+  returnsAllowances?: number; // line 2
+  // Part III cost of goods sold, lines 35-41.
+  beginningInventory?: number;
+  purchases?: number;
+  costOfLabor?: number;
+  materialsSupplies?: number;
+  otherCosts?: number;
+  endingInventory?: number;
+  otherIncome?: number; // line 6
+  /** Part II expenses by line (amounts as deductible; meals at the deductible percentage). */
+  expenses?: Partial<Record<ScheduleCExpenseKey, number>>;
+  /** Line 9 by the standard mileage rate: business miles (for 2026, January to June). */
+  businessMiles?: number;
+  businessMilesJulDec?: number; // 2026 only: July to December, at the second-half rate
+  /** Line 30: simplified method square footage (up to 300), or the Form 8829 amount. */
+  homeOfficeSquareFeet?: number;
+  homeOfficeForm8829?: number;
+  /** Line 32b: some investment is not at risk (Form 6198). */
+  notAtRisk?: boolean;
+}
+
 export interface OtherIncome {
   interest: number;
   sources?: IncomeSource[];
   /** Form 1099-B / 1099-DA sales, one per row of Form 8949 (WP-F4). */
   capitalSales?: CapitalAssetSale[];
+  /** Schedule C businesses (WP-F4). 1099-NEC and 1099-K forms link to one by businessId. */
+  scheduleCBusinesses?: ScheduleCBusiness[];
   /** Lump-sum social security payments for earlier years (Pub. 915 lump-sum election). */
   socialSecurityLumpSums?: SocialSecurityLumpSumYear[];
   capitalGains?: CapitalGainsInput;
@@ -803,6 +845,18 @@ export interface ScheduleBResult {
   reasons: string[];
 }
 
+/** One Schedule C as figured. */
+export interface ScheduleCResult {
+  id: number;
+  name: string;
+  owner: PersonRole;
+  statutoryEmployee: boolean;
+  lines: Record<string, number>;
+  /** Line 31: net profit or (loss). */
+  netProfit: number;
+  notes: string[];
+}
+
 /** Social Security Benefits Worksheet (Pub. 915 Worksheet 1) and, with an earlier-year lump sum, Worksheets 2 and 4. */
 export interface SocialSecurityResult {
   worksheet1: Record<string, number>;
@@ -970,6 +1024,8 @@ export interface TaxCalculationSummary {
   scheduleB?: ScheduleBResult;
   /** Form 8949 rows and Schedule D lines. */
   scheduleD?: ScheduleDResult;
+  /** Each Schedule C business (forms not linked to a business use the older pooled-expense rule). */
+  scheduleC?: ScheduleCResult[];
   /** Social Security Benefits Worksheet and the lump-sum election. */
   socialSecurity?: SocialSecurityResult;
   /** Each Form 1099-R: line, gross and taxable amounts, codes, rollover, QCD, Simplified Method, 10% tax. */
