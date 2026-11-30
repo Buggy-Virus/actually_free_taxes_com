@@ -1,0 +1,1353 @@
+{
+ "jurisdiction": "AL",
+ "cases": [
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2024.single_50k_wages",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "Line 5b wages 50,000 = line 10. Line 11 Standard Deduction Chart (single, AL AGI 50,000) = 2,500. Line 12 Federal Income Tax Deduction Worksheet: federal taxable income 50,000 - 14,600 = 35,400; IRS 2024 Tax Table row 35,400-35,450 (single): 4,019 = Form 1040 line 22 (no credits) = worksheet line 6. Line 13 personal exemption 1,500. Line 15 = 8,019; line 16 = 41,981; line 17 Form 40 tax table row \"41,900 - 42,000\", single / MFS / head of family column: 2,058. Line 22 withholding 1,500.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point",
+    "AL.withholding_payments",
+    "AL.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 50000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.10": 50000,
+    "stateReturnsCalc.AL.lines.11": 2500,
+    "taxLines.line22": 4019,
+    "stateReturnsCalc.AL.lines.12": 4019,
+    "stateReturnsCalc.AL.lines.13": 1500,
+    "stateReturnsCalc.AL.lines.16": 41981,
+    "stateReturnsCalc.AL.lines.17": 2058,
+    "stateReturnsCalc.AL.lines.22": 1500,
+    "stateReturnsCalc.AL.stateFilingStatus": "1",
+    "stateReturnsCalc.AL.amountOwed": 558
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2024.mfj_90k_wages",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "Line 5b wages 90,000 = line 10. Line 11 Standard Deduction Chart (married_joint, AL AGI 90,000) = 5,000. Line 12 Federal Income Tax Deduction Worksheet: federal taxable income 90,000 - 29,200 = 60,800; IRS 2024 Tax Table row 60,800-60,850 (married_joint): 6,835 = Form 1040 line 22 (no credits) = worksheet line 6. Line 13 personal exemption 3,000. Line 15 = 14,835; line 16 = 75,165; line 17 Form 40 tax table row \"75,100 - 75,200\", married filing jointly column: 3,678. Line 22 withholding 1,500.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point",
+    "AL.withholding_payments",
+    "AL.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 90000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 90000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.10": 90000,
+    "stateReturnsCalc.AL.lines.11": 5000,
+    "taxLines.line22": 6835,
+    "stateReturnsCalc.AL.lines.12": 6835,
+    "stateReturnsCalc.AL.lines.13": 3000,
+    "stateReturnsCalc.AL.lines.16": 75165,
+    "stateReturnsCalc.AL.lines.17": 3678,
+    "stateReturnsCalc.AL.lines.22": 1500,
+    "stateReturnsCalc.AL.stateFilingStatus": "2",
+    "stateReturnsCalc.AL.amountOwed": 2178
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2024.mfs_30k_wages",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "Line 5b wages 30,000 = line 10. Line 11 Standard Deduction Chart (married_separate, AL AGI 30,000) = 2,500. Line 12 Federal Income Tax Deduction Worksheet: federal taxable income 30,000 - 14,600 = 15,400; IRS 2024 Tax Table row 15,400-15,450 (single): 1,619 = Form 1040 line 22 (no credits) = worksheet line 6. Line 13 personal exemption 1,500. Line 15 = 5,619; line 16 = 24,381; line 17 Form 40 tax table row \"24,300 - 24,400\", single / MFS / head of family column: 1,178. Line 22 withholding 1,500.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point",
+    "AL.withholding_payments",
+    "AL.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "married_separate",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 30000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.10": 30000,
+    "stateReturnsCalc.AL.lines.11": 2500,
+    "taxLines.line22": 1619,
+    "stateReturnsCalc.AL.lines.12": 1619,
+    "stateReturnsCalc.AL.lines.13": 1500,
+    "stateReturnsCalc.AL.lines.16": 24381,
+    "stateReturnsCalc.AL.lines.17": 1178,
+    "stateReturnsCalc.AL.lines.22": 1500,
+    "stateReturnsCalc.AL.stateFilingStatus": "3",
+    "stateReturnsCalc.AL.refund": 322
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2024.single_30k_wages_chart_band",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "Line 5b wages 30,000 = line 10. Line 11 Standard Deduction Chart (single, AL AGI 30,000) = 2,775. Line 12 Federal Income Tax Deduction Worksheet: federal taxable income 30,000 - 14,600 = 15,400; IRS 2024 Tax Table row 15,400-15,450 (single): 1,619 = Form 1040 line 22 (no credits) = worksheet line 6. Line 13 personal exemption 1,500. Line 15 = 5,894; line 16 = 24,106; line 17 Form 40 tax table row \"24,100 - 24,200\", single / MFS / head of family column: 1,168. Line 22 withholding 1,500.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point",
+    "AL.withholding_payments",
+    "AL.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 30000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.10": 30000,
+    "stateReturnsCalc.AL.lines.11": 2775,
+    "taxLines.line22": 1619,
+    "stateReturnsCalc.AL.lines.12": 1619,
+    "stateReturnsCalc.AL.lines.13": 1500,
+    "stateReturnsCalc.AL.lines.16": 24106,
+    "stateReturnsCalc.AL.lines.17": 1168,
+    "stateReturnsCalc.AL.lines.22": 1500,
+    "stateReturnsCalc.AL.stateFilingStatus": "1",
+    "stateReturnsCalc.AL.refund": 332
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.single_50k_wages",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Line 5b wages 50,000 = line 10. Line 11 Standard Deduction Chart (single, AL AGI 50,000) = 2,500. Line 12 Federal Income Tax Deduction Worksheet: federal taxable income 50,000 - 15,750 = 34,250; IRS 2025 Tax Table row 34,250-34,300 (single): 3,875 = Form 1040 line 22 (no credits) = worksheet line 6. Line 13 personal exemption 1,500. Line 15 = 7,875; line 16 = 42,125; line 17 Form 40 tax table row \"42,100 - 42,200\", single / MFS / head of family column: 2,068. Line 22 withholding 1,500.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point",
+    "AL.withholding_payments",
+    "AL.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 50000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.10": 50000,
+    "stateReturnsCalc.AL.lines.11": 2500,
+    "taxLines.line22": 3875,
+    "stateReturnsCalc.AL.lines.12": 3875,
+    "stateReturnsCalc.AL.lines.13": 1500,
+    "stateReturnsCalc.AL.lines.16": 42125,
+    "stateReturnsCalc.AL.lines.17": 2068,
+    "stateReturnsCalc.AL.lines.22": 1500,
+    "stateReturnsCalc.AL.stateFilingStatus": "1",
+    "stateReturnsCalc.AL.amountOwed": 568
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.mfj_90k_wages",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Line 5b wages 90,000 = line 10. Line 11 Standard Deduction Chart (married_joint, AL AGI 90,000) = 5,000. Line 12 Federal Income Tax Deduction Worksheet: federal taxable income 90,000 - 31,500 = 58,500; IRS 2025 Tax Table row 58,500-58,550 (married_joint): 6,546 = Form 1040 line 22 (no credits) = worksheet line 6. Line 13 personal exemption 3,000. Line 15 = 14,546; line 16 = 75,454; line 17 Form 40 tax table row \"75,400 - 75,500\", married filing jointly column: 3,693. Line 22 withholding 1,500.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point",
+    "AL.withholding_payments",
+    "AL.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 90000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 90000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.10": 90000,
+    "stateReturnsCalc.AL.lines.11": 5000,
+    "taxLines.line22": 6546,
+    "stateReturnsCalc.AL.lines.12": 6546,
+    "stateReturnsCalc.AL.lines.13": 3000,
+    "stateReturnsCalc.AL.lines.16": 75454,
+    "stateReturnsCalc.AL.lines.17": 3693,
+    "stateReturnsCalc.AL.lines.22": 1500,
+    "stateReturnsCalc.AL.stateFilingStatus": "2",
+    "stateReturnsCalc.AL.amountOwed": 2193
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.mfs_30k_wages",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Line 5b wages 30,000 = line 10. Line 11 Standard Deduction Chart (married_separate, AL AGI 30,000) = 2,500. Line 12 Federal Income Tax Deduction Worksheet: federal taxable income 30,000 - 15,750 = 14,250; IRS 2025 Tax Table row 14,250-14,300 (single): 1,475 = Form 1040 line 22 (no credits) = worksheet line 6. Line 13 personal exemption 1,500. Line 15 = 5,475; line 16 = 24,525; line 17 Form 40 tax table row \"24,500 - 24,600\", single / MFS / head of family column: 1,188. Line 22 withholding 1,500.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point",
+    "AL.withholding_payments",
+    "AL.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "married_separate",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 30000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.10": 30000,
+    "stateReturnsCalc.AL.lines.11": 2500,
+    "taxLines.line22": 1475,
+    "stateReturnsCalc.AL.lines.12": 1475,
+    "stateReturnsCalc.AL.lines.13": 1500,
+    "stateReturnsCalc.AL.lines.16": 24525,
+    "stateReturnsCalc.AL.lines.17": 1188,
+    "stateReturnsCalc.AL.lines.22": 1500,
+    "stateReturnsCalc.AL.stateFilingStatus": "3",
+    "stateReturnsCalc.AL.refund": 312
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.single_30k_wages_chart_band",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Line 5b wages 30,000 = line 10. Line 11 Standard Deduction Chart (single, AL AGI 30,000) = 2,775. Line 12 Federal Income Tax Deduction Worksheet: federal taxable income 30,000 - 15,750 = 14,250; IRS 2025 Tax Table row 14,250-14,300 (single): 1,475 = Form 1040 line 22 (no credits) = worksheet line 6. Line 13 personal exemption 1,500. Line 15 = 5,750; line 16 = 24,250; line 17 Form 40 tax table row \"24,200 - 24,300\", single / MFS / head of family column: 1,173. Line 22 withholding 1,500.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point",
+    "AL.withholding_payments",
+    "AL.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 30000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.10": 30000,
+    "stateReturnsCalc.AL.lines.11": 2775,
+    "taxLines.line22": 1475,
+    "stateReturnsCalc.AL.lines.12": 1475,
+    "stateReturnsCalc.AL.lines.13": 1500,
+    "stateReturnsCalc.AL.lines.16": 24250,
+    "stateReturnsCalc.AL.lines.17": 1173,
+    "stateReturnsCalc.AL.lines.22": 1500,
+    "stateReturnsCalc.AL.stateFilingStatus": "1",
+    "stateReturnsCalc.AL.refund": 327
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2024.hof_40k_one_child",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "Federal: taxable income 40,000 - 21,900 = 18,100; IRS 2024 Tax Table row 18,100-18,150 (head_of_household): 1,844; the $2,000 child tax credit reduces line 22 to 0 (worksheet line 6 = 0; EIC and ACTC only make it more negative). Alabama: line 10 = 40,000; line 11 chart (head of family, 40,000) 2,500; line 12 = 0; line 13 = 3,000 (Head of Family, box 4); line 14 = 1 dependent x 1,000 (AGI not over 50,000); line 16 = 33,500; line 17 Form 40 tax table row \"33,500 - 33,600\", single / MFS / head of family column: 1,638.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2015-02-02",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.11": 2500,
+    "stateReturnsCalc.AL.lines.12": 0,
+    "stateReturnsCalc.AL.lines.13": 3000,
+    "stateReturnsCalc.AL.lines.14": 1000,
+    "stateReturnsCalc.AL.lines.16": 33500,
+    "stateReturnsCalc.AL.lines.17": 1638,
+    "stateReturnsCalc.AL.stateFilingStatus": "4"
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.mfj_100k_two_children",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Federal: taxable income 100,000 - 31,500 = 68,500; IRS 2025 Tax Table row 68,500-68,550 (married_joint): 7,746; child tax credit 2 x 2,200 = 4,400; line 22 = 3,346. Alabama: line 10 = 100,000; line 11 chart (MFJ, 35,500 and above) 5,000; line 12 = 3,346; line 13 = 3,000; line 14 = 2 x 500 (\"50,001 - 100,000 500\"); line 15 = 12,346; line 16 = 87,654; line 17 Form 40 tax table row \"87,600 - 87,700\", married filing jointly column: 4,303.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 80000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     },
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 20000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2020-02-02",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Kid2",
+       "dateOfBirth": "2016-02-02",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "AL"
+   },
+   "expect": {
+    "taxLines.line22": 3346,
+    "stateReturnsCalc.AL.lines.11": 5000,
+    "stateReturnsCalc.AL.lines.12": 3346,
+    "stateReturnsCalc.AL.lines.14": 1000,
+    "stateReturnsCalc.AL.lines.16": 87654,
+    "stateReturnsCalc.AL.lines.17": 4303
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2024.single_150k_over_100k_worksheet",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "Federal: taxable income 150,000 - 14,600 = 135,400; tax by the 2024 rate schedule = 25,539 (line 22). Alabama: line 11 = 2,500; line 12 = 25,539; line 13 = 1,500; line 16 = 120,461; line 17 over $100,000 worksheet: (120,461 - 100,000) x 5% + 4,958 = 5,981.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 150000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 150000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.12": 25539,
+    "stateReturnsCalc.AL.lines.16": 120461,
+    "stateReturnsCalc.AL.lines.17": 5981
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2024.mfj_160k_one_child_over_100k",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "Federal: taxable income 160,000 - 29,200 = 130,800; IRS 2024 Tax Computation (married_joint) on 130,800: 18,882; child tax credit 2,000; line 22 = 16,882. Alabama: line 11 = 5,000; line 12 = 16,882; line 13 = 3,000; line 14 = 1 x 300 (AGI over 100,000); line 16 = 134,818; line 17 over $100,000 worksheet: (134,818 - 100,000) x 5% + 4,918 = 6,659.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 100000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 100000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     },
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2014-02-02",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.12": 16882,
+    "stateReturnsCalc.AL.lines.14": 300,
+    "stateReturnsCalc.AL.lines.16": 134818,
+    "stateReturnsCalc.AL.lines.17": 6659
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2024.single_zero_income",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "No income: line 10 = 0; line 16 = 0 - (3,000 + 0 + 1,500) = -4,500; no tax.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.10": 0,
+    "stateReturnsCalc.AL.lines.11": 3000,
+    "stateReturnsCalc.AL.lines.16": -4500,
+    "stateReturnsCalc.AL.lines.17": 0,
+    "stateReturnsCalc.AL.refund": 0,
+    "stateReturnsCalc.AL.amountOwed": 0
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.single_zero_income",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "No income: line 10 = 0; line 16 = 0 - (3,000 + 0 + 1,500) = -4,500; no tax.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.10": 0,
+    "stateReturnsCalc.AL.lines.11": 3000,
+    "stateReturnsCalc.AL.lines.16": -4500,
+    "stateReturnsCalc.AL.lines.17": 0,
+    "stateReturnsCalc.AL.refund": 0,
+    "stateReturnsCalc.AL.amountOwed": 0
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2026.single_zero_income",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/individual-corporate/overtime-premium-deduction-act-2026-604/",
+   "sourceNote": "No income: line 10 = 0; line 16 = 0 - (3,000 + 0 + 1,500) = -4,500; no tax.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.10": 0,
+    "stateReturnsCalc.AL.lines.11": 3000,
+    "stateReturnsCalc.AL.lines.16": -4500,
+    "stateReturnsCalc.AL.lines.17": 0,
+    "stateReturnsCalc.AL.refund": 0,
+    "stateReturnsCalc.AL.amountOwed": 0
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.single_50k_itemized_fica",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "W-2 box 4 3,100 and box 6 725. Schedule A line 6 (FICA withheld) = 3,825 = line 27, more than the 2,500 standard deduction: line 11 = 3,825. Line 12: IRS 2025 Tax Table row 34,250-34,300 (single): 3,875. Line 16 = 50,000 - 3,825 - 3,875 - 1,500 = 40,800; line 17 Form 40 tax table row \"40,800 - 40,900\", single / MFS / head of family column: 2,003.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point",
+    "AL.itemized_deductions"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "box4": 3100,
+      "box6": 725
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.A-6": 3825,
+    "stateReturnsCalc.AL.lines.11": 3825,
+    "stateReturnsCalc.AL.lines.11-itemized": 1,
+    "stateReturnsCalc.AL.lines.16": 40800,
+    "stateReturnsCalc.AL.lines.17": 2003
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.mfj_120k_schedule_a",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Wages 120,000 (box 4 7,440, box 6 1,740, AL tax withheld 5,000), medical 6,000, real estate tax 3,000, mortgage interest 12,000, charity 2,000. Federal itemized 22,000 is less than 31,500: standard; IRS 2025 Tax Table row 88,500-88,550 (married_joint): 10,146 = line 12. Alabama Schedule A: line 4 = 6,000 - 4% x 120,000 = 1,200; line 9 = 3,000 + 9,180 FICA = 12,180 (state income tax not deductible); line 14 = 12,000; line 18 = 2,000; line 27 = 27,380 > 5,000 standard. Line 16 = 120,000 - 27,380 - 10,146 - 3,000 = 79,474; line 17 Form 40 tax table row \"79,400 - 79,500\", married filing jointly column: 3,893.",
+   "covers": [
+    "AL.rates_brackets",
+    "AL.standard_deduction",
+    "AL.personal_exemptions",
+    "AL.additions_subtractions.federal_tax",
+    "AL.starting_point",
+    "AL.itemized_deductions"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 120000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 120000,
+        "stateTaxWithheld": 5000
+       }
+      ],
+      "box4": 7440,
+      "box6": 1740
+     }
+    ],
+    "itemizedDeductions": {
+     "medicalExpenses": 6000,
+     "realEstateTax": 3000,
+     "mortgageInterest": 12000,
+     "charity": 2000
+    },
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.A-4": 1200,
+    "stateReturnsCalc.AL.lines.A-9": 12180,
+    "stateReturnsCalc.AL.lines.A-14": 12000,
+    "stateReturnsCalc.AL.lines.A-18": 2000,
+    "stateReturnsCalc.AL.lines.A-27": 27380,
+    "stateReturnsCalc.AL.lines.11": 27380,
+    "stateReturnsCalc.AL.lines.12": 10146,
+    "stateReturnsCalc.AL.lines.16": 79474,
+    "stateReturnsCalc.AL.lines.17": 3893
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2024.single_69_ira_exempt_pension_ss",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "Born 1955. IRA distribution 30,000 (taxable), Alabama ERS pension 20,000 marked exempt, Social Security 20,000 (not reported). Schedule RS line 9 = 30,000; line 10 = 6,000 (65 or older); line 11 = 24,000 = Part I line 4 = line 10 AGI. Line 11 chart (single, under 26,000) = 3,000.",
+   "covers": [
+    "AL.retirement_income",
+    "AL.starting_point",
+    "AL.standard_deduction"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1955-05-05"
+    },
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "IRA",
+       "amount": 30000,
+       "grossDistribution": 30000,
+       "distributionCode": "7"
+      },
+      {
+       "id": 2,
+       "type": "1099-R",
+       "payer": "RSA",
+       "amount": 20000,
+       "grossDistribution": 20000,
+       "distributionCode": "7"
+      },
+      {
+       "id": 3,
+       "type": "SSA-1099",
+       "payer": "SSA",
+       "amount": 20000
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "AL",
+      "section": "adjustments",
+      "itemKey": "al-retirement",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "sourceId": 2,
+        "kind": "government"
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.RS-P-9": 30000,
+    "stateReturnsCalc.AL.lines.RS-P-10": 6000,
+    "stateReturnsCalc.AL.lines.RS-P-11": 24000,
+    "stateReturnsCalc.AL.lines.10": 24000,
+    "stateReturnsCalc.AL.lines.11": 3000
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.mfj_spouse_65_retirement_exclusion",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Joint return: taxpayer born 1970 with IRA distribution 10,000 (no exclusion, under 65); spouse born 1958 with 401(k) distribution 4,000: exclusion limited to the 4,000 taxable (Schedule RS: \"up to $6,000 not to exceed the Retirement Income Taxable\"). Part I line 4 = 10,000 + 0 = 10,000.",
+   "covers": [
+    "AL.retirement_income"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "taxpayer": {
+     "dateOfBirth": "1970-05-05"
+    },
+    "spouse": {
+     "dateOfBirth": "1958-05-05"
+    },
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "IRA",
+       "amount": 10000,
+       "grossDistribution": 10000,
+       "distributionCode": "7"
+      },
+      {
+       "id": 2,
+       "type": "1099-R",
+       "payer": "401k",
+       "amount": 4000,
+       "grossDistribution": 4000,
+       "distributionCode": "7",
+       "owner": "spouse"
+      }
+     ]
+    },
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.RS-P-10": 0,
+    "stateReturnsCalc.AL.lines.RS-S-9": 4000,
+    "stateReturnsCalc.AL.lines.RS-S-10": 4000,
+    "stateReturnsCalc.AL.lines.P1-4": 10000
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2024.unemployment_not_income",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "Booklet p. 7, \"Examples of Income You DO NOT Report\": unemployment compensation. W-2 30,000 plus 1099-G unemployment 5,000: Alabama line 8 = 30,000.",
+   "covers": [
+    "AL.additions_subtractions.other",
+    "AL.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-G",
+       "payer": "ADOL",
+       "amount": 5000
+      }
+     ]
+    },
+    "residentState": "AL"
+   },
+   "expect": {
+    "agiCalc.result": 35000,
+    "stateReturnsCalc.AL.lines.8": 30000,
+    "stateReturnsCalc.AL.lines.10": 30000
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.capital_loss_entire_loss",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Schedule D (booklet p. 23): \"the entire loss is deductible in the year in which it occurs\". Long-term loss 8,000: federal allows 3,000; Alabama Part I line 3 = -8,000; line 10 = 50,000 - 8,000 = 42,000.",
+   "covers": [
+    "AL.capital_gains"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "capitalGains": {
+      "shortTerm": 0,
+      "longTerm": -8000
+     }
+    },
+    "residentState": "AL"
+   },
+   "expect": {
+    "agiCalc.result": 47000,
+    "stateReturnsCalc.AL.lines.P1-3": -8000,
+    "stateReturnsCalc.AL.lines.10": 42000
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.interest_schedule_b",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Schedule B (booklet p. 21): interest on U.S. obligations is exempt, interest on other states' obligations is taxable. 1099-INT box 1 1,000, box 3 500, box 8 300; 1099-DIV box 1a 400. Federal taxable interest 1,500; Alabama line 6 = 1,500 - 500 + 300 + 400 = 1,700.",
+   "covers": [
+    "AL.additions_subtractions.other"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-INT",
+       "payer": "Bank",
+       "amount": 1000,
+       "treasuryInterest": 500,
+       "taxExemptInterest": 300
+      },
+      {
+       "id": 2,
+       "type": "1099-DIV",
+       "payer": "Fund",
+       "amount": 400
+      }
+     ]
+    },
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.6": 1700
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.college_counts_529_cap",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Part II line 8: College Counts contributions 8,000, limited to $5,000 for a single filer (booklet p. 15).",
+   "covers": [
+    "AL.education_529"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "AL",
+      "section": "adjustments",
+      "itemKey": "al-529",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "amount": 8000
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P2-8": 5000,
+    "stateReturnsCalc.AL.lines.9": 5000,
+    "stateReturnsCalc.AL.lines.10": 55000
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2024.college_counts_529_joint",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "Part II line 8: contributions 12,000 on a joint return, limited to $10,000.",
+   "covers": [
+    "AL.education_529"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 80000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "AL",
+      "section": "adjustments",
+      "itemKey": "al-529",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "amount": 12000
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P2-8": 10000
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.ira_deduction",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Part II line 1a: traditional IRA contribution 6,000 (no workplace plan), deducted as federally: line 9 = 6,000, line 10 = 44,000.",
+   "covers": [
+    "AL.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "adjustments": {
+     "iraContributions": [
+      {
+       "id": 1,
+       "owner": "taxpayer",
+       "traditional": 6000
+      }
+     ]
+    },
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P2-1a": 6000,
+    "stateReturnsCalc.AL.lines.9": 6000,
+    "stateReturnsCalc.AL.lines.10": 44000
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.use_tax_worksheet",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Alabama Use Tax Worksheet (booklet p. 9): 1,000 x 0.04 = 40; food after September 1, 2025: 500 x 0.02 = 10; Schedule ATP line 1 = 50 = Form 40 line 19.",
+   "covers": [
+    "AL.other_lines"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "AL",
+      "section": "credits",
+      "itemKey": "al-use-tax",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "general": 1000,
+        "foodFromSep2025": 500
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.ATP-1": 50,
+    "stateReturnsCalc.AL.lines.19": 50
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2025.foster_child_not_dependent",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "Booklet p. 9: \"You cannot claim a foster child ... as a dependent under Alabama law.\" A foster child who is a federal dependent: line 14 = 0.",
+   "covers": [
+    "AL.personal_exemptions"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2015-02-02",
+       "relationship": "foster_child",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P3-1": 0,
+    "stateReturnsCalc.AL.lines.14": 0
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2026.overtime_premium_deduction",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/individual-corporate/overtime-premium-deduction-act-2026-604/",
+   "sourceNote": "Act 2026-604 (ALDOR page): the lesser of the overtime premium (W-2 box 12 code TT, 2,000) or $1,000 per taxpayer: 1,000, shown as a Part II adjustment.",
+   "covers": [
+    "AL.additions_subtractions.other"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "box12aCode": "TT",
+      "box12aAmount": 2000
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P2-OT": 1000,
+    "stateReturnsCalc.AL.lines.9": 1000,
+    "stateReturnsCalc.AL.lines.10": 59000
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2026.mfj_overtime_both_spouses",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/individual-corporate/overtime-premium-deduction-act-2026-604/",
+   "sourceNote": "Act 2026-604: each taxpayer up to $1,000: taxpayer TT 700, spouse TT 1,500: 700 + 1,000 = 1,700.",
+   "covers": [
+    "AL.additions_subtractions.other"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "box12aCode": "TT",
+      "box12aAmount": 700
+     },
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "owner": "spouse",
+      "box12aCode": "TT",
+      "box12aAmount": 1500
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.P2-OT": 1700
+   }
+  },
+  {
+   "jurisdiction": "AL",
+   "id": "AL.2026.single_50k_chart_and_table_carried",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "2026 with the statutory 2025 amounts carried (no 2026 Form 40 published): line 10 = 50,000; line 11 chart 2,500; line 13 = 1,500; line 17 from the 2025 table on line 16 (line 12 depends on the 2026 federal return and is not checked here).",
+   "covers": [
+    "AL.standard_deduction",
+    "AL.personal_exemptions"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "residentState": "AL"
+   },
+   "expect": {
+    "stateReturnsCalc.AL.lines.10": 50000,
+    "stateReturnsCalc.AL.lines.11": 2500,
+    "stateReturnsCalc.AL.lines.13": 1500
+   }
+  }
+ ]
+}

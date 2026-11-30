@@ -1,0 +1,1511 @@
+{
+ "jurisdiction": "LA",
+ "cases": [
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.single_40k",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+   "sourceNote": "Line 7 federal AGI 40,000 = line 9 tax table income; exemptions 6A 1 + 6C 0 dependents = 6F 1; line 10: 2024 tax table (single) row 40,000-40,250, column 1: 1,115. Withholding 1,000 on line 26.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point",
+    "LA.personal_exemptions",
+    "LA.filing_status_requirements",
+    "LA.withholding_payments"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 40000,
+        "stateTaxWithheld": 1000
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": []
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.6F": 1,
+    "stateReturnsCalc.LA.lines.9": 40000,
+    "stateReturnsCalc.LA.lines.10": 1115,
+    "stateReturnsCalc.LA.lines.26": 1000,
+    "stateReturnsCalc.LA.stateFilingStatus": "1",
+    "stateReturnsCalc.LA.amountOwed": 115
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.mfs_30k",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+   "sourceNote": "Line 7 federal AGI 30,000 = line 9 tax table income; exemptions 6A 1 + 6C 0 dependents = 6F 1; line 10: 2024 tax table (single) row 30,000-30,250, column 1: 765. Withholding 1,000 on line 26.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point",
+    "LA.personal_exemptions",
+    "LA.filing_status_requirements",
+    "LA.withholding_payments"
+   ],
+   "input": {
+    "filingStatus": "married_separate",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 30000,
+        "stateTaxWithheld": 1000
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": []
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.6F": 1,
+    "stateReturnsCalc.LA.lines.9": 30000,
+    "stateReturnsCalc.LA.lines.10": 765,
+    "stateReturnsCalc.LA.lines.26": 1000,
+    "stateReturnsCalc.LA.stateFilingStatus": "3",
+    "stateReturnsCalc.LA.refund": 235
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.mfj_80k_two_children",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+   "sourceNote": "Line 7 federal AGI 80,000 = line 9 tax table income; exemptions 6A 2 + 6C 2 dependents = 6F 4; line 10: 2024 tax table (mfj) row 80,000-80,250, column 4: 2,188. Withholding 1,000 on line 26.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point",
+    "LA.personal_exemptions",
+    "LA.filing_status_requirements",
+    "LA.withholding_payments"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 80000,
+        "stateTaxWithheld": 1000
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2014-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Kid2",
+       "dateOfBirth": "2013-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.6F": 4,
+    "stateReturnsCalc.LA.lines.9": 80000,
+    "stateReturnsCalc.LA.lines.10": 2188,
+    "stateReturnsCalc.LA.lines.26": 1000,
+    "stateReturnsCalc.LA.stateFilingStatus": "2"
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.hoh_45k_one_child",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+   "sourceNote": "Line 7 federal AGI 45,000 = line 9 tax table income; exemptions 6A 1 + 6C 1 dependents = 6F 2; line 10: 2024 tax table (hoh) row 45,000-45,250, column 2: 1,188. Withholding 1,000 on line 26.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point",
+    "LA.personal_exemptions",
+    "LA.filing_status_requirements",
+    "LA.withholding_payments"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 45000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 45000,
+        "stateTaxWithheld": 1000
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2014-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.6F": 2,
+    "stateReturnsCalc.LA.lines.9": 45000,
+    "stateReturnsCalc.LA.lines.10": 1188,
+    "stateReturnsCalc.LA.lines.26": 1000,
+    "stateReturnsCalc.LA.stateFilingStatus": "4"
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.qss_50k_one_child",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+   "sourceNote": "Line 7 federal AGI 50,000 = line 9 tax table income; exemptions 6A 2 + 6C 1 dependents = 6F 3; line 10: 2024 tax table (mfj) row 50,000-50,250, column 3: 1,157. Withholding 1,000 on line 26.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point",
+    "LA.personal_exemptions",
+    "LA.filing_status_requirements",
+    "LA.withholding_payments"
+   ],
+   "input": {
+    "filingStatus": "qualifying_surviving_spouse",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 50000,
+        "stateTaxWithheld": 1000
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2014-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.6F": 3,
+    "stateReturnsCalc.LA.lines.9": 50000,
+    "stateReturnsCalc.LA.lines.10": 1157,
+    "stateReturnsCalc.LA.lines.26": 1000,
+    "stateReturnsCalc.LA.stateFilingStatus": "5"
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.single_66_age_exemption",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+   "sourceNote": "Born 1958 (66): line 6B counts the 65-or-older box, 6F = 2; line 9 = 30,000; line 10: 2024 tax table (single) row 30,000-30,250, column 2: 746.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point",
+    "LA.personal_exemptions"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1958-03-03"
+    },
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.6B": 1,
+    "stateReturnsCalc.LA.lines.6F": 2,
+    "stateReturnsCalc.LA.lines.10": 746
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.mfj_nine_exemptions",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+   "sourceNote": "Joint return with 7 dependents: 6F = 9. \"If your total number of exemptions exceeds eight, reduce your tax table income by $1,000 for each exemption over eight\": 60,000 - 1,000 = 59,000, column 8: 2024 tax table (mfj) row 59,000-59,250, column 8: 1,379.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point",
+    "LA.personal_exemptions"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2010-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Kid2",
+       "dateOfBirth": "2011-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 3,
+       "name": "Kid3",
+       "dateOfBirth": "2012-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 4,
+       "name": "Kid4",
+       "dateOfBirth": "2013-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 5,
+       "name": "Kid5",
+       "dateOfBirth": "2014-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 6,
+       "name": "Kid6",
+       "dateOfBirth": "2015-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 7,
+       "name": "Kid7",
+       "dateOfBirth": "2016-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.6F": 9,
+    "stateReturnsCalc.LA.lines.10": 1379
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.single_80100_over_table",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+   "sourceNote": "Line 9 = 80,100, above the single table (\"Plus 4.25% of Tax Table Income in Excess of $51,000\"). Tax at 51,000 with one exemption: 12,500 x 1.85% + 37,500 x 3.5% + 1,000 x 4.25% = 1,586.25, less 4,500 x 1.85% = 83.25: 1,503.00; plus 29,100 x 4.25% = 1,236.75; line 10 = 2,740.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 80100,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 80100,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.9": 80100,
+    "stateReturnsCalc.LA.lines.10": 2740
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.single_zero_income",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+   "sourceNote": "No income: line 9 = 0, line 10 = 0.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.9": 0,
+    "stateReturnsCalc.LA.lines.10": 0,
+    "stateReturnsCalc.LA.refund": 0,
+    "stateReturnsCalc.LA.amountOwed": 0
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.itemizer_excess_medical",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+   "sourceNote": "Federal itemizer (wages 100,000, medical 25,000, mortgage interest 20,000, LA tax withheld 3,000). Line 8A = Schedule A line 17; 8B = Schedule A line 4 = 25,000 - 7,500 = 17,500; 8C = 14,600 (status 1); 8D = 2,900; line 9 = 97,100 (above the table): tax = schedule on 97,100 less 4,500 x 1.85% = 3,462.",
+   "covers": [
+    "LA.itemized_deductions",
+    "LA.rates_brackets"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 100000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 100000,
+        "stateTaxWithheld": 3000
+       }
+      ]
+     }
+    ],
+    "itemizedDeductions": {
+     "medicalExpenses": 25000,
+     "realEstateTax": 0,
+     "mortgageInterest": 20000,
+     "charity": 0
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.8B": 17500,
+    "stateReturnsCalc.LA.lines.8C": 14600,
+    "stateReturnsCalc.LA.lines.8D": 2900,
+    "stateReturnsCalc.LA.lines.9": 97100,
+    "stateReturnsCalc.LA.lines.10": 3462
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.single_66_retirement_schedule_e",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+   "sourceNote": "Born 1958. IRA 20,000, LASERS pension 30,000 (02E), Social Security 10,000: taxable 8,500 (provisional income 55,000; 0.85 x 21,000 + 4,500 = 22,350, limited to 0.85 x 10,000). Federal AGI 58,500. Schedule E: 02E 30,000; 06E = lesser of 20,000 and $6,000; 07E 8,500; line 5 = 58,500 - 44,500 = 14,000 = line 7. 6F = 2 (65 or older); line 10: 2024 tax table (single) row 14,000-14,250, column 2: 186.",
+   "covers": [
+    "LA.retirement_income",
+    "LA.starting_point",
+    "LA.additions_subtractions"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1958-03-03"
+    },
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "IRA",
+       "amount": 20000,
+       "grossDistribution": 20000,
+       "distributionCode": "7"
+      },
+      {
+       "id": 2,
+       "type": "1099-R",
+       "payer": "LASERS",
+       "amount": 30000,
+       "grossDistribution": 30000,
+       "distributionCode": "7"
+      },
+      {
+       "id": 3,
+       "type": "SSA-1099",
+       "payer": "SSA",
+       "amount": 10000
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "LA",
+      "section": "adjustments",
+      "itemKey": "la-retirement",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "sourceId": 2,
+        "kind": "02E"
+       }
+      ]
+     }
+    ],
+    "residentState": "LA"
+   },
+   "expect": {
+    "socialSecurity.taxable": 8500,
+    "stateReturnsCalc.LA.lines.E-02E": 30000,
+    "stateReturnsCalc.LA.lines.E-06E": 6000,
+    "stateReturnsCalc.LA.lines.E-07E": 8500,
+    "stateReturnsCalc.LA.lines.E-5": 14000,
+    "stateReturnsCalc.LA.lines.7": 14000,
+    "stateReturnsCalc.LA.lines.10": 186
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.use_tax_845",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+   "sourceNote": "Consumer use tax worksheet: 1,000 x 8.45% = 84.50, rounded 85 on line 22A.",
+   "covers": [
+    "LA.other_lines"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "LA",
+      "section": "credits",
+      "itemKey": "la-use-tax",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "purchases": 1000
+       }
+      ]
+     }
+    ],
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.22A": 85
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.single_50k",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Line 7 = 50,000; line 8 standard deduction 12,500 (status 1; no dependent exemption from 2025); line 10 = 37,500; line 11 = 37,500 x .03 = 1,125.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point",
+    "LA.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.8": 12500,
+    "stateReturnsCalc.LA.lines.10": 37500,
+    "stateReturnsCalc.LA.lines.11": 1125,
+    "stateReturnsCalc.LA.stateFilingStatus": "1"
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.mfj_80k",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Line 7 = 80,000; line 8 standard deduction 25,000 (status 2; no dependent exemption from 2025); line 10 = 55,000; line 11 = 55,000 x .03 = 1,650.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point",
+    "LA.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 80000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.8": 25000,
+    "stateReturnsCalc.LA.lines.10": 55000,
+    "stateReturnsCalc.LA.lines.11": 1650,
+    "stateReturnsCalc.LA.stateFilingStatus": "2"
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.hoh_45k",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Line 7 = 45,000; line 8 standard deduction 25,000 (status 4; no dependent exemption from 2025); line 10 = 20,000; line 11 = 20,000 x .03 = 600.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point",
+    "LA.filing_status_requirements",
+    "LA.personal_exemptions"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 45000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 45000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2012-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.8": 25000,
+    "stateReturnsCalc.LA.lines.10": 20000,
+    "stateReturnsCalc.LA.lines.11": 600,
+    "stateReturnsCalc.LA.stateFilingStatus": "4"
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.mfs_30k",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Line 7 = 30,000; line 8 standard deduction 12,500 (status 3; no dependent exemption from 2025); line 10 = 17,500; line 11 = 17,500 x .03 = 525.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point",
+    "LA.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "married_separate",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.8": 12500,
+    "stateReturnsCalc.LA.lines.10": 17500,
+    "stateReturnsCalc.LA.lines.11": 525,
+    "stateReturnsCalc.LA.stateFilingStatus": "3"
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.qss_60k",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Line 7 = 60,000; line 8 standard deduction 25,000 (status 5; no dependent exemption from 2025); line 10 = 35,000; line 11 = 35,000 x .03 = 1,050.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point",
+    "LA.filing_status_requirements",
+    "LA.personal_exemptions"
+   ],
+   "input": {
+    "filingStatus": "qualifying_surviving_spouse",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2012-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.8": 25000,
+    "stateReturnsCalc.LA.lines.10": 35000,
+    "stateReturnsCalc.LA.lines.11": 1050,
+    "stateReturnsCalc.LA.stateFilingStatus": "5"
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.single_zero_income",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "No income: line 10 = 0, line 11 = 0.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.10": 0,
+    "stateReturnsCalc.LA.lines.11": 0,
+    "stateReturnsCalc.LA.refund": 0,
+    "stateReturnsCalc.LA.amountOwed": 0
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.single_12500_edge",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Line 7 = 12,500 = the standard deduction: line 10 = 0, line 11 = 0; the 100 withheld is on line 27 (the refund also carries the LA EIC).",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 12500,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 12500,
+        "stateTaxWithheld": 100
+       }
+      ]
+     }
+    ],
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.10": 0,
+    "stateReturnsCalc.LA.lines.11": 0,
+    "stateReturnsCalc.LA.lines.27": 100
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.itemizer_excess_medical",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Federal itemizer (wages 100,000, medical 25,010, mortgage interest 10,000, LA tax withheld 3,000). 9B = 25,010 - 7,500 = 17,510; 9C = 15,750; 9D = 1,760; line 10 = 100,000 - 12,500 - 1,760 = 85,740; line 11 = 85,740 x .03 = 2,572.",
+   "covers": [
+    "LA.itemized_deductions",
+    "LA.rates_brackets"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 100000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 100000,
+        "stateTaxWithheld": 3000
+       }
+      ]
+     }
+    ],
+    "itemizedDeductions": {
+     "medicalExpenses": 25010,
+     "realEstateTax": 0,
+     "mortgageInterest": 10000,
+     "charity": 0
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.9B": 17510,
+    "stateReturnsCalc.LA.lines.9C": 15750,
+    "stateReturnsCalc.LA.lines.9D": 1760,
+    "stateReturnsCalc.LA.lines.10": 85740,
+    "stateReturnsCalc.LA.lines.11": 2572
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.single_70_retirement_12000",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Born 1955. IRA 40,000, LASERS pension 30,000 (02E), Social Security 10,000 (taxable 8,500). Federal AGI 78,500. Schedule E: 02E 30,000; 06E = lesser of 40,000 and $12,000 (2025); 07E 8,500; line 5 = 28,000 = line 7; line 10 = 28,000 - 12,500 = 15,500; line 11 = 465.",
+   "covers": [
+    "LA.retirement_income",
+    "LA.additions_subtractions"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1955-03-03"
+    },
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "IRA",
+       "amount": 40000,
+       "grossDistribution": 40000,
+       "distributionCode": "7"
+      },
+      {
+       "id": 2,
+       "type": "1099-R",
+       "payer": "LASERS",
+       "amount": 30000,
+       "grossDistribution": 30000,
+       "distributionCode": "7"
+      },
+      {
+       "id": 3,
+       "type": "SSA-1099",
+       "payer": "SSA",
+       "amount": 10000
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "LA",
+      "section": "adjustments",
+      "itemKey": "la-retirement",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "sourceId": 2,
+        "kind": "02E"
+       }
+      ]
+     }
+    ],
+    "residentState": "LA"
+   },
+   "expect": {
+    "agiCalc.result": 78500,
+    "stateReturnsCalc.LA.lines.E-06E": 12000,
+    "stateReturnsCalc.LA.lines.E-5": 28000,
+    "stateReturnsCalc.LA.lines.7": 28000,
+    "stateReturnsCalc.LA.lines.10": 15500,
+    "stateReturnsCalc.LA.lines.11": 465
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.eic_and_refundable_child_care",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Head of household, one child (born 2019), wages 20,000, child care 2,000. Line 10 = 0. LA EIC = 5% of the federal EIC 4,328 (one child, plateau) = 216 (line 16). Refundable child care worksheet: line 3 = 2,000; line 6 = lesser of 2,000 and earned income 20,000; line 8 decimal for federal AGI 20,000 (over 19,000 not over 21,000) = .32; 2,000 x .32 = 640 x 50% = 320 (line 14). Refund = 216 + 320 = 536.",
+   "covers": [
+    "LA.eitc",
+    "LA.child_dependent_credits"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 20000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "childCareExpenses": 2000,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2019-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "creditsCalc.eitc": 4328,
+    "stateReturnsCalc.LA.lines.16": 216,
+    "stateReturnsCalc.LA.lines.14B": 2000,
+    "stateReturnsCalc.LA.lines.14": 320,
+    "stateReturnsCalc.LA.lines.20": 536,
+    "stateReturnsCalc.LA.refund": 536
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.nonrefundable_child_care_10pct",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Head of household, one child, wages 40,000, child care 3,000. Federal Form 2441: 35% less 13 points (25,000 over 15,000, each $2,000 or part) = 22% x 3,000 = 660 (Schedule 3 line 2). Schedule J line 1A: federal AGI 35,001 - 60,000: 10%; line 2 = 66 = line 21 (line 19 is more than 66).",
+   "covers": [
+    "LA.child_dependent_credits"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "childCareExpenses": 3000,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2019-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "creditsCalc.childCareCredit": 660,
+    "stateReturnsCalc.LA.lines.J-2": 66,
+    "stateReturnsCalc.LA.lines.21": 66
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.nonrefundable_child_care_cap_25",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+   "sourceNote": "Joint return, wages 90,000, one child, child care 3,000: federal credit 20% x 3,000 = 600. Federal AGI over 60,000: \"the LESSER of $25.00, or 10 percent of the federal credit\" = 25 (Schedule J line 2A, 2024 line 20).",
+   "covers": [
+    "LA.child_dependent_credits"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     },
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "childCareExpenses": 3000,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2018-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "creditsCalc.childCareCredit": 600,
+    "stateReturnsCalc.LA.lines.J-2": 25,
+    "stateReturnsCalc.LA.lines.20": 25
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.start_contributions",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Code 09E: START contributions 3,000 and 1,000 for two beneficiaries, single: 2,400 + 1,000 = 3,400.",
+   "covers": [
+    "LA.education_529"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "LA",
+      "section": "adjustments",
+      "itemKey": "la-start",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "amount": 3000
+       },
+       {
+        "id": 2,
+        "amount": 1000
+       }
+      ]
+     }
+    ],
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.E-09E": 3400,
+    "stateReturnsCalc.LA.lines.7": 46600
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.interest_schedule_e",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Schedule E: 1099-INT box 3 U.S. Treasury interest 1,000 (01E) and box 8 other-state bond interest 500 (line 2A). Federal AGI 41,000; line 3 = 41,500; line 5 = 40,500.",
+   "covers": [
+    "LA.additions_subtractions"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-INT",
+       "payer": "Bank",
+       "amount": 0,
+       "treasuryInterest": 1000,
+       "taxExemptInterest": 500
+      }
+     ]
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.E-2A": 500,
+    "stateReturnsCalc.LA.lines.E-01E": 1000,
+    "stateReturnsCalc.LA.lines.E-5": 40500,
+    "stateReturnsCalc.LA.lines.7": 40500
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.use_tax_9pct",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Consumer use tax worksheet: 1,000 x 9% = 90 on line 23A.",
+   "covers": [
+    "LA.other_lines"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "LA",
+      "section": "credits",
+      "itemKey": "la-use-tax",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "purchases": 1000
+       }
+      ]
+     }
+    ],
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.23A": 90
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.withholding_and_estimates",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Line 27 withholding 1,000; line 29 estimated payments 500; line 30 extension 200. Tax: (40,000 - 12,500) x 3% = 825; line 31 = 1,700; line 32 = 875 refund.",
+   "covers": [
+    "LA.withholding_payments"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 40000,
+        "stateTaxWithheld": 1000
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "LA",
+      "section": "credits",
+      "itemKey": "la-payments",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "estimated": 500,
+        "extension": 200
+       }
+      ]
+     }
+    ],
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.11": 825,
+    "stateReturnsCalc.LA.lines.27": 1000,
+    "stateReturnsCalc.LA.lines.29": 500,
+    "stateReturnsCalc.LA.lines.30": 200,
+    "stateReturnsCalc.LA.lines.31": 1700,
+    "stateReturnsCalc.LA.lines.32": 875,
+    "stateReturnsCalc.LA.refund": 875
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2026.single_50k",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540ESi-2026.pdf",
+   "sourceNote": "IT-540ESi (2026) worksheet: standard deduction 12,875; (50,000 - 12,875) x .03 = 1,114.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.8": 12875,
+    "stateReturnsCalc.LA.lines.10": 37125,
+    "stateReturnsCalc.LA.lines.11": 1114
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2026.mfj_80k",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540ESi-2026.pdf",
+   "sourceNote": "IT-540ESi (2026) worksheet: standard deduction 25,750; (80,010 - 25,750) x .03 = 1,628.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 80010,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 80010,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.8": 25750,
+    "stateReturnsCalc.LA.lines.10": 54260,
+    "stateReturnsCalc.LA.lines.11": 1628
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2026.hoh_45k",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540ESi-2026.pdf",
+   "sourceNote": "IT-540ESi (2026) worksheet: standard deduction 25,750; (45,010 - 25,750) x .03 = 578.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 45010,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 45010,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2012-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.8": 25750,
+    "stateReturnsCalc.LA.lines.10": 19260,
+    "stateReturnsCalc.LA.lines.11": 578
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2026.single_zero_income",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540ESi-2026.pdf",
+   "sourceNote": "No income: line 10 = 0, line 11 = 0.",
+   "covers": [
+    "LA.rates_brackets",
+    "LA.standard_deduction",
+    "LA.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.10": 0,
+    "stateReturnsCalc.LA.lines.11": 0
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.capital_gain_ordinary",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+   "sourceNote": "Wages 40,000 and long-term gain 10,000: federal AGI 50,000 includes the gain, taxed like other income: line 10 = 50,000 - 12,500 = 37,500; line 11 = 1,125.",
+   "covers": [
+    "LA.capital_gains"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "capitalGains": {
+      "shortTerm": 0,
+      "longTerm": 10000
+     }
+    },
+    "residentState": "LA"
+   },
+   "expect": {
+    "stateReturnsCalc.LA.lines.7": 50000,
+    "stateReturnsCalc.LA.lines.11": 1125
+   }
+  }
+ ]
+}

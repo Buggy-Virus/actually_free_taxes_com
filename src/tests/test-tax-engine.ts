@@ -880,8 +880,8 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
   assert.ok(res14A.withholdingCalc.pluggedFormula.includes('$1,000 (1099 WH)'), 'Includes 1099 Box 4 withholding');
   assert.ok(res14A.withholdingCalc.pluggedFormula.includes('$1,500 (1040-ES)'), 'Includes Form 1040-ES estimated payments');
   const scRet = res14A.stateReturnsCalc.find(s => s.state === 'SC')!;
-  // SC starts from Federal AGI and excludes 44% of $10,000 LTCG ($4,400)
-  assert.strictEqual(scRet.stateWages, res14A.agiCalc.result - 4400, 'SC applies 44% net long-term capital gain exclusion ($4,400)');
+  // SC1040 (src/state-rules/sc.ts) line i: 44% of the $10,000 net capital gain held more than one year ($4,400)
+  assert.strictEqual(scRet.lines?.['i'], 4400, 'SC1040 line i: 44% net capital gain deduction ($4,400)');
 
   // 14B: Washington 7% Long-Term Capital Gains Excise Tax (> $270,000) & New Hampshire 3% Interest & Dividends Tax (Form DP-10)
   const stateWA: TaxAppState = {

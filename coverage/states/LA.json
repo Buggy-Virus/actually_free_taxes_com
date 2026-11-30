@@ -11,9 +11,16 @@
       "form": "Form IT-540, filing status",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
       "status": "partial",
-      "engineAnchor": "if (status === 'qualifying_surviving_spouse') return 'married_joint';",
-      "gap": "Statuses follow federal and QSS is treated as joint, which matches LA. No LA filing requirement test (must file if required to file federally or LA tax is withheld), and no rule for spouses who file differently federally.",
-      "verified": null
+      "engineAnchor": "export function laFilingStatus(status: FilingStatus)",
+      "gap": "Filing status 1-5 is the federal one (qualifying surviving spouse on the joint table with two base exemptions in 2024). Not modeled: the filing requirement itself (a return is due when a federal return is required or Louisiana tax was withheld), the \"not required to file a federal return\" path (line 13 zero), spouses with different residency.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+        "finding": "Instructions 2024 and 2025: \"You must use the same filing status on your Louisiana return as you did on your federal return\"; who must file p. 1."
+      },
+      "testAnchor": "LA.2024.qss_50k_one_child",
+      "engineFile": "src/state-rules/la.ts",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.starting_point",
@@ -21,10 +28,16 @@
       "title": "Federal AGI starting point",
       "form": "Form IT-540 (federal AGI)",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "LA starts from federal AGI; engine uses max(W-2 state wages + 1099 amounts, federal AGI, federal wages), which can overstate income. Schedule E adjustments to income are not computed.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "K['7'] = Math.max(0, scheduleE ? E['5'] : fagi);",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+        "finding": "Line 7: federal AGI (Form 1040 line 11), zero if negative, or Schedule E line 5 Louisiana adjusted gross income when Schedule E is filed."
+      },
+      "testAnchor": "LA.2025.single_70_retirement_12000",
+      "engineFile": "src/state-rules/la.ts",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.additions_subtractions",
@@ -32,11 +45,17 @@
       "title": "Schedule E adjustments (US obligation interest, other-state muni interest, military pay, etc.)",
       "form": "Schedule E (IT-540)",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "No Schedule E logic (add non-LA muni interest; subtract US obligation interest, military pay exclusion, recreational/teacher items); user types amounts into the generic panels.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/la.ts",
+      "engineAnchor": "E['4H'] = exemptCodes.reduce((s, c) => s + (E[c] || 0), 0);",
+      "gap": "Schedule E figured from federal inputs: line 2A other states' bond interest, 01E U.S. obligation interest, 02E-06E retirement, 07E Social Security, 09E START (per beneficiary limit). Typed per code: lines 2B-2E and 08E, 10E-24E, 28E-32E, 49E (military pay exclusion, school tuition and expenses, pass-through entity exclusion, bonus depreciation, ...), without their own limits.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+        "finding": "Schedule E instructions pp. 5-9: lines 1-5 and codes 01E-49E (2025 adds 31E, 32E and line 2E; removes 25E)."
+      },
+      "testAnchor": "LA.2025.interest_schedule_e",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.retirement_income",
@@ -44,9 +63,16 @@
       "title": "Social Security, government pension and age 65+ retirement income exclusions",
       "form": "Schedule E (IT-540)",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
-      "status": "not_modeled",
-      "gap": "LA exempts Social Security, federal, state and LA public retirement benefits, and excludes up to $6,000 (2024) / $12,000 (2025+) of other retirement income per person age 65 or older; engine taxes all of it via AGI.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+        "finding": "Schedule E 02E-05E exempt retirement systems (marked per 1099-R), 06E up to $6,000 (2024) / $12,000 (2025) of other retirement income (Form 1040 lines 4b and 5b) for each person 65 or older (worksheet), 07E taxable Social Security."
+      },
+      "engineAnchor": "E['06E-a'] = is65('taxpayer') ? Math.min(rules.retirementExemption65, dollars(otherRet.taxpayer)) : 0;",
+      "testAnchor": "LA.2024.single_66_retirement_schedule_e",
+      "engineFile": "src/state-rules/la.ts",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.standard_deduction",
@@ -57,16 +83,19 @@
       "status": "partial",
       "byYear": {
         "2024": "implemented",
-        "2025": "partial",
+        "2025": "implemented",
         "2026": "partial"
       },
-      "engineAnchor": "baseStdDed = effectiveStatus === 'married_joint' ? 25000 : 12500;",
-      "gap": "2024: combined personal exemption-standard deduction $4,500 single/MFS, $9,000 MFJ/QSS/HOH matches. 2025: $12,500 single/MFS and $25,000 MFJ/QSS/HOH; engine gives HOH only $12,500. 2026: amount is CPI-indexed and the 2026 figure is unpublished and unverified; engine uses the 2025 amounts (HOH still wrong). Nonresident pass still uses the 2024 $4,500/$9,000 for 2025-2026. A DOR FAQ also mentions a constitutional amendment doubling the deduction for filers 65 and older; its status was not verified and the engine does not apply it.",
+      "engineAnchor": "K['8'] = (rules.standardDeduction as Record<LaGroup, number>)[status.group];",
+      "gap": "2024: the combined personal exemption-standard deduction ($4,500; $9,000 joint, qualifying surviving spouse and head of household) is built into the tax table. 2025: line 8 $12,500 / $25,000 (head of household $25,000). 2026: $12,875 / $25,750 from the 2026 IT-540ES; the 2026 IT-540 instructions are not published (partial).",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.louisiana.gov/tax-education-and-faqs/faqs/income-tax-reform/are-there-any-changes-to-the-combined-personal-exemption-standard-deduction/",
-        "finding": "From 2025, standard deduction $12,500 single/MFS, double for MFJ, QSS and HOH; indexed annually by prior-year CPI-U."
-      }
+        "date": "2026-11-30",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540ESi-2026.pdf",
+        "finding": "2024 tax table headers ($4,500 / $9,000); 2025 line 8 \"$12,500 if filing status is 1 or 3; $25,000 if 2, 4, or 5\"; IT-540ESi (2026): $12,875 single and MFS, $25,750 MFJ, HOH, QSS."
+      },
+      "testAnchor": "LA.2025.hoh_45k",
+      "engineFile": "src/state-rules/la.ts",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.itemized_deductions",
@@ -74,14 +103,22 @@
       "title": "Excess federal itemized deductions (through 2024; repealed 2025)",
       "form": "Form IT-540 (2024 excess itemized deductions)",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
-      "status": "not_modeled",
+      "status": "partial",
       "byYear": {
-        "2024": "not_modeled",
-        "2025": "not_applicable",
-        "2026": "not_applicable"
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
       },
-      "gap": "2024: LA allowed the excess of federal itemized deductions over the federal standard deduction; not modeled. Repealed from 2025 by Act 11 of 2024 (3rd Ex. Sess.).",
-      "verified": null
+      "gap": "Federal itemizers deduct the federal medical deduction (Schedule A line 4) above the federal standard deduction printed on the form (2024 line 8C $14,600 / $29,200 / $21,900; 2025 line 9C $15,750 / $31,500 / $23,625). 2026: the federal return's basic standard deduction is used until the 2026 IT-540 prints the amounts (partial).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+        "finding": "Lines 9A-9D (2024 8A-8D): 9B Schedule A line 4, 9C the printed federal standard deduction, 9D = 9B - 9C, not less than zero."
+      },
+      "engineAnchor": "K['9D'] = Math.max(0, K['9B'] - K['9C']);",
+      "testAnchor": "LA.2025.itemizer_excess_medical",
+      "engineFile": "src/state-rules/la.ts",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.personal_exemptions",
@@ -89,36 +126,46 @@
       "title": "Dependent and age/blind exemptions ($1,000 each through 2024)",
       "form": "Form IT-540 (2024 exemptions)",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
-      "status": "not_modeled",
+      "status": "partial",
       "byYear": {
-        "2024": "not_modeled",
+        "2024": "implemented",
         "2025": "implemented",
-        "2026": "implemented"
+        "2026": "partial"
       },
-      "engineAnchor": "const depExemp = totalDependents > 0 && STATE_DEPENDENT_EXEMPTION[residentState]",
-      "gap": "2024: $1,000 exemption per dependent and per filer age 65+ or blind is not applied (LA is not in STATE_DEPENDENT_EXEMPTION). 2025-2026: these exemptions were repealed by Act 11 of 2024 and the engine applies none, which matches.",
-      "verified": null,
-      "notes": "The personal exemption itself was combined into the standard deduction (see LA.standard_deduction)."
+      "engineAnchor": "K['6F'] = K['6D'] - K['6E'];",
+      "gap": "2024: lines 6A-6F (yourself and spouse, 65 or older and blind boxes, federal dependents, less certain-adoption dependents) select the tax table column; over eight exemptions the table income is reduced $1,000 each. 2025: exemptions repealed (Act 11), nothing to figure. 2026: the IT-540 is not published; the 2025 figure is carried (partial).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+        "finding": "2024 lines 6A-6F and tax table instructions; 2025 What's New: \"repealed the exemption for an additional $1,000 deduction for persons 65 and older, blind, and dependents\"."
+      },
+      "notes": "The personal exemption itself was combined into the standard deduction (see LA.standard_deduction).",
+      "testAnchor": "LA.2024.mfj_nine_exemptions",
+      "engineFile": "src/state-rules/la.ts",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.rates_brackets",
       "category": "rates_brackets",
       "title": "LA tax rates (graduated through 2024; flat 3% from 2025)",
       "form": "Form IT-540, tax table",
-      "authority": "https://revenue.louisiana.gov/tax-education-and-faqs/faqs/income-tax-reform/what-are-the-individual-income-tax-rates-and-brackets/",
+      "authority": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
       "status": "partial",
       "byYear": {
-        "2024": "partial",
+        "2024": "implemented",
         "2025": "implemented",
-        "2026": "implemented"
+        "2026": "partial"
       },
-      "engineAnchor": "resTentativeTax = resTaxable * 0.03;",
-      "gap": "2024: single, MFS and MFJ/QSS brackets (1.85% to $12,500 / $25,000, 3.5% to $50,000 / $100,000, 4.25% above) match, but HOH is derived as single x 1.4 ($17,500 / $70,000); LA taxes HOH on the single schedule. 2025-2026: resident pass applies flat 3%, which matches; the nonresident pass still uses the 2024 brackets.",
+      "engineAnchor": "export function laTableTax2024(income: number, group: LaGroup, exemptions: number",
+      "gap": "2024: the tax tables (all 10,862 printed cells reproduced: 1.85% / 3.5% / 4.25% on the $250 row midpoint less the same schedule on the exemption total; head of household on the single brackets with $9,000), above the table 4.25% of the excess. 2025: 3% of line 10, rounded. 2026: 3% (IT-540ES 2026); form not published (partial).",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.louisiana.gov/tax-education-and-faqs/faqs/income-tax-reform/what-are-the-individual-income-tax-rates-and-brackets/",
-        "finding": "2022-2024: 1.85%/3.5%/4.25% at $12,500/$50,000 for single, MFS and HOH; $25,000/$100,000 for MFJ and QSS. 2025 and after: flat 3%, brackets repealed."
-      }
+        "date": "2026-11-30",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540i%20WEB%20(2024)D18%20INSTRUCTIONS.pdf",
+        "finding": "2024 Louisiana tax tables (booklet pp. 17-21) for single/MFS, MFJ/QSS and HOH by 1-8 exemptions; 2025 line 11 \"Multiply Line 10 by .03\"; IT-540ESi (2026) \"tax rate of 3 percent\"."
+      },
+      "testAnchor": "LA.2024.single_40k",
+      "engineFile": "src/state-rules/la.ts",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.capital_gains",
@@ -127,9 +174,12 @@
       "form": "Form IT-540",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
       "status": "implemented",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "engineAnchor": "const fagi = Math.max(0, dollars(num(fed.agiCalc.result)));",
       "verified": null,
-      "notes": "Gains are taxed at the ordinary rate through AGI. The LA-business capital gain exclusion (Schedule E) is situational and not modeled."
+      "notes": "Capital gains are in federal AGI and taxed as other income; the Louisiana business sale exclusion is Schedule E code 20E (typed).",
+      "testAnchor": "LA.2025.capital_gain_ordinary",
+      "engineFile": "src/state-rules/la.ts",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.surtaxes_amt_recapture",
@@ -147,9 +197,10 @@
       "form": "Form IT-540; Schedule E",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income enters only via federal AGI. No exclusion of income from an electing pass-through entity that paid LA entity-level tax and no depreciation adjustments.",
-      "verified": null
+      "engineAnchor": "TYPED_ADD.forEach(([c]) => { E[c] = typed(c); });",
+      "gap": "Business income enters through federal AGI. The pass-through entity exclusion (24E) and loss add-back (2D), entity-level taxes paid to other states (23E) and the 2025 bonus depreciation election (32E, 2E) are typed, not figured from Form R-6981 or R-90158.",
+      "verified": null,
+      "engineFile": "src/state-rules/la.ts"
     },
     {
       "id": "LA.credit_other_states",
@@ -158,9 +209,10 @@
       "form": "Schedule G (IT-540)",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Engine limits the credit to LA tax x (other-state wages / LA income). LA limits the credit to the LA tax on the double-taxed income and denies it when the other state grants a credit to LA residents; not modeled.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, K['11'], Math.max(0, K['7']));",
+      "gap": "Schedule C line 1 uses the generic pre-M2 formula; Form R-10606 is for WP-M2.",
+      "verified": null,
+      "engineFile": "src/state-rules/la.ts"
     },
     {
       "id": "LA.reciprocity",
@@ -178,9 +230,10 @@
       "form": "Form IT-540B",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
       "status": "partial",
-      "engineAnchor": "const taxable = Math.max(0, adjStateWages - stdDed);",
-      "gap": "Engine taxes LA-source wages less the full 2024 deduction on the 2024 brackets in every year (2025-2026 should be flat 3% with $12,500/$25,000). IT-540B computes tax on total income and prorates by LA income / federal AGI.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
+      "gap": "IT-540B is not built (WP-M2): the nonresident tax is Louisiana-source income less the year's deduction at the year's rates (2024 schedule; 3% from 2025), not the IT-540B ratio method.",
+      "verified": null,
+      "engineFile": "src/state-rules/la.ts"
     },
     {
       "id": "LA.part_year",
@@ -198,10 +251,16 @@
       "title": "LA refundable earned income credit (5% of federal)",
       "form": "Form IT-540, refundable credits",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
-      "status": "partial",
-      "engineAnchor": "const stateEitcRate = STATE_EITC_MULTIPLIERS[residentState] || 0;",
-      "gap": "5% of federal matches, but the LA EITC is refundable and The engine floors net state tax at zero (netStateOnlyLiability = max(0, ...)), so any refundable portion beyond tax liability is lost.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "K['16'] = dollars(pos(fed.creditsCalc.eitc) * rules.eicRate);",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+        "finding": "Line 16 (2024 line 15): \"The refundable credit is equal to 5 percent of your Federal EIC\"; a Priority 2 refundable credit that can produce a refund (line 20)."
+      },
+      "testAnchor": "LA.2025.eic_and_refundable_child_care",
+      "engineFile": "src/state-rules/la.ts",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.child_dependent_credits",
@@ -209,9 +268,17 @@
       "title": "Child care credit and school readiness credit",
       "form": "Form IT-540; Schedule F",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
-      "status": "not_modeled",
-      "gap": "LA child care credit (percentage of federal credit, refundable at low FAGI) and school readiness credit (by quality rating of the child care center) are not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Refundable child care credit (federal AGI up to $25,000: expenses for children under 13 limited to $3,000 / $6,000 and earned income, times the .35-.30 decimal, times 50%) and nonrefundable credit (federal AGI over $25,000: 30% / 10% of the federal credit, over $60,000 the lesser of $25 or 10%) are figured. Partial: the refundable worksheet uses the Form 2441 expenses (all qualifying persons, not only children under 13); carryforwards of unused credit and the school readiness credits are typed.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+        "finding": "2024 and 2025 Refundable Child Care Credit Worksheet (decimals .35 to .30 by federal AGI, line 10 x 50%) and Nonrefundable Child Care Credit Worksheet (30% for $25,001-$35,000, 10% above; over $60,000 lesser of $25 or 10%)."
+      },
+      "engineAnchor": "K['14'] = dollars(K['14B'] * laChildCareDecimal(fagi, rc) * rc.share);",
+      "testAnchor": "LA.2025.nonrefundable_child_care_10pct",
+      "engineFile": "src/state-rules/la.ts",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.property_rent_credits",
@@ -228,11 +295,17 @@
       "title": "START Saving Program contribution deduction",
       "form": "Schedule E (IT-540)",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-529-general'",
-      "gap": "No LA-specific 529 logic; the generic panel subtracts any amount, without the $2,400 per beneficiary ($4,800 joint) annual limit and carryforward, or the K-12 tuition/fees deductions.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/la.ts",
+      "engineAnchor": "E['09E'] = dollars(panelRows(ctx, 'la-start').reduce((s, r) => s + Math.min(startCap, pos(r.amount)), 0));",
+      "gap": "START contributions (09E) up to $2,400 per beneficiary ($4,800 joint); the doubling in certain situations (RIB 06-003), carryforward of excess contributions, START K12 (28E) and recaptures (2B, 2C) are typed.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+        "finding": "Code 09E: \"up to $2,400 per beneficiary ... married filing jointly ... up to $4,800 per beneficiary\"."
+      },
+      "testAnchor": "LA.2025.start_contributions",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.other_credits",
@@ -241,9 +314,9 @@
       "form": "Schedules F and J",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "No logic; user types credits into the generic state credit panel. Refundable credits are capped at liability by the engine.",
+      "engineFile": "src/state-rules/la.ts",
+      "engineAnchor": "const Cother = dollars(pos(cr.priority1));",
+      "gap": "Schedule C, F, I and J credits other than the other-state, EIC and child care credits are typed by priority; the priority order (P1 against tax, P2 refundable, P3 against what is left, P4 refundable) is applied.",
       "verified": null
     },
     {
@@ -271,9 +344,16 @@
       "form": "Form IT-540 payments; Form R-210",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
       "status": "partial",
-      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
-      "gap": "Only W-2 box 17 is credited. No estimated or extension payments, no 1099/PTE withholding, no R-210 underpayment penalty or interest.",
-      "verified": null
+      "engineAnchor": "K['27'] = dollars(wh.amount);",
+      "gap": "Withholding (W-2 and 1099), credit carried forward from last year, estimated and extension payments are figured. Not modeled: the underpayment penalty (line 33, Form R-210R), interest and late penalties (lines 43-46).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+        "finding": "Lines 27-30 (2024 lines 26-29) and 31-39."
+      },
+      "testAnchor": "LA.2025.withholding_and_estimates",
+      "engineFile": "src/state-rules/la.ts",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.other_lines",
@@ -281,9 +361,17 @@
       "title": "Consumer use tax, donations, refund applied forward",
       "form": "Form IT-540 use tax and donation lines",
       "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
-      "status": "not_modeled",
-      "gap": "No consumer use tax line, no donation checkoffs, no overpayment credited to next year.",
-      "verified": null
+      "status": "partial",
+      "gap": "Consumer use tax at 8.45% (2024) / 9% (2025; carried to 2026), the electric and hybrid vehicle road usage fee (typed from Form R-19000A), donations and credit to next year are figured; the additional donations on lines 40-42 are not offered.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540i-WEB-2025-Revised-7-26.pdf",
+        "finding": "Consumer Use Tax Worksheet: 2024 \"8.45 percent\", 2025 \"9 percent\"; line 23B road usage fee from Form R-19000A."
+      },
+      "engineAnchor": "K['23A'] = dollars(pos(ut.purchases) * rules.useTaxRate);",
+      "testAnchor": "LA.2024.use_tax_845",
+      "engineFile": "src/state-rules/la.ts",
+      "testFile": "coverage/cases/states/LA.json"
     },
     {
       "id": "LA.return_output",

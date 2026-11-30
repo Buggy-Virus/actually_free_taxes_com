@@ -3,12 +3,14 @@
  * parallel state sessions only ever add a line. A state listed here is figured by its module; every other state goes
  * through the legacy table (STATE_TAX_RULES in src/tax-engine.ts). See docs/state_module_guide.md.
  */
+export { AL } from './al.js';
 export { AZ } from './az.js';
 export { CA } from './ca.js';
 export { CO } from './co.js';
 export { GA } from './ga.js';
 export { IL } from './il.js';
 export { IN } from './in.js';
+export { LA } from './la.js';
 export { MD } from './md.js';
 export { MI } from './mi.js';
 export { MN } from './mn.js';
@@ -18,5 +20,6 @@ export { NJ } from './nj.js';
 export { NY } from './ny.js';
 export { OH } from './oh.js';
 export { PA } from './pa.js';
+export { SC } from './sc.js';
 export { VA } from './va.js';
 export { WI } from './wi.js';
