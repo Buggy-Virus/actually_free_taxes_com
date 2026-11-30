@@ -1,0 +1,2468 @@
+{
+  "jurisdiction": "CO",
+  "cases": [
+    {
+      "id": "CO.2024.single_60000",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "Line 1 federal taxable income 60,000 - 14600 standard deduction = 45400; line 12 from the Colorado Income Tax Table row over 45300 not over 45400 = 1927; withholding 2,000; TABOR refund for modified AGI 60,000, single: 240 (line 35 table); refund = 2,000 + 240 - 1927.",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction",
+        "CO.withholding_payments",
+        "CO.other_lines.tabor",
+        "CO.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.1": 45400,
+        "stateReturnsCalc.CO.lines.11": 45400,
+        "stateReturnsCalc.CO.lines.12": 1927,
+        "stateReturnsCalc.CO.lines.21": 2000,
+        "stateReturnsCalc.CO.lines.35": 240,
+        "stateReturnsCalc.CO.lines.39": 313
+      }
+    },
+    {
+      "id": "CO.2024.mfj_120000_over_50000",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "Federal taxable income 120,000 - 29200 = 90800; over $50,000: worksheet for taxable incomes over $50,000: 90800 x 0.0425 = 3859. TABOR joint, modified AGI 120,000: 554.",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction",
+        "CO.other_lines.tabor"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 70000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.11": 90800,
+        "stateReturnsCalc.CO.lines.12": 3859,
+        "stateReturnsCalc.CO.lines.35": 554
+      }
+    },
+    {
+      "id": "CO.2024.hoh_45000",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "Head of household: federal taxable income 45,000 - 21900 = 23100; Colorado Income Tax Table row over 23000 not over 23100 = 980.",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 45000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "otherDependentsCount": 1
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.11": 23100,
+        "stateReturnsCalc.CO.lines.12": 980
+      }
+    },
+    {
+      "id": "CO.2024.mfs_35000",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "Married filing separately: federal taxable income 35,000 - 14600 = 20400; Colorado Income Tax Table row over 20300 not over 20400 = 865.",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 35000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 35000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.11": 20400,
+        "stateReturnsCalc.CO.lines.12": 865
+      }
+    },
+    {
+      "id": "CO.2024.single_10000_zero_tax",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "Wages 10,000 are under the standard deduction: federal taxable income is 0, Colorado tax 0; the TABOR refund is still paid (lowest tier: 177).",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction",
+        "CO.other_lines.tabor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.11": 0,
+        "stateReturnsCalc.CO.lines.12": 0,
+        "stateReturnsCalc.CO.lines.35": 177
+      }
+    },
+    {
+      "id": "CO.2024.eitc_one_child",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "DR 0104CR line 5: 50% of the federal EITC (line 4, 4213, from the federal EIC Table at earned income 18,000) = 2107.",
+      "covers": [
+        "CO.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 18000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 18000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4213,
+        "stateReturnsCalc.CO.lines.CR-4": 4213,
+        "stateReturnsCalc.CO.lines.CR-5": 2107
+      }
+    },
+    {
+      "id": "CO.2024.child_tax_credit_and_fatc",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.colorado.gov/sites/tax/files/documents/DR0104CN_2024.pdf",
+      "sourceNote": "DR 0104CN: head of household, federal AGI 30,000; one child age 3, one age 8. Regular CTC table (single column, $25,001-50,000) $600 x 1 = 600; family affordability tables $25,001-30,000 row: under 6 2540, ages 6-16 1905. Total 5045.",
+      "covers": [
+        "CO.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2021-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.CR-CN-4": 600,
+        "stateReturnsCalc.CO.lines.CR-CN-7": 2540,
+        "stateReturnsCalc.CO.lines.CR-CN-10": 1905,
+        "stateReturnsCalc.CO.lines.CR-1": 5045
+      }
+    },
+    {
+      "id": "CO.2024.child_care_half_of_federal",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "DR 0347: federal AGI 50,000 is $60,000 or less; line 8 federal Form 2441 line 11 = 600; line 9 = 0.50 x 600 = 300.",
+      "covers": [
+        "CO.child_dependent_credits.child_care"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "creditsCalc.form2441.11": 600,
+        "stateReturnsCalc.CO.lines.CR-2": 300
+      }
+    },
+    {
+      "id": "CO.2024.state_income_tax_addback_worksheet",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/ITT_State_Income_Tax_Addback_Nov_2025.pdf",
+      "sourceNote": "Worksheet: (1) Schedule A line 5e 8,000 (state income tax only); (5) 8,000; (6) total itemized 20000; (7) standard deduction 14600; (8) 5400; (9) the smaller = 5400 (line 2).",
+      "covers": [
+        "CO.additions_subtractions.state_tax_addback",
+        "CO.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 12000,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 8000
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.17": 20000,
+        "stateReturnsCalc.CO.lines.2": 5400,
+        "stateReturnsCalc.CO.lines.1": 130000
+      }
+    },
+    {
+      "id": "CO.2024.deduction_addback_agi_400000",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "Line 4: federal AGI 400,000 exceeds $300,000; line 12e standard deduction 14600 less $12,000 = 2600 added back.",
+      "covers": [
+        "CO.standard_deduction",
+        "CO.additions_subtractions.overtime_qbi"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 400000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 400000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.4": 2600
+      }
+    },
+    {
+      "id": "CO.2024.pension_subtraction_age_70",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "DR 0104AD line 4: age 70, no social security; taxable pension 30,000; the smaller of $24,000 - 0 or 30,000 = 24,000.",
+      "covers": [
+        "CO.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1954-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-4": 24000
+      }
+    },
+    {
+      "id": "CO.2024.social_security_age_60",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "DR 0104AD line 3: age 60; taxable social security (Form 1040 line 6b) 25500; federal AGI 75500. 2024: under 65 limited to $20,000 = 20000.",
+      "covers": [
+        "CO.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1964-05-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "socialSecurity.taxable": 25500,
+        "stateReturnsCalc.CO.lines.AD-3": 20000
+      }
+    },
+    {
+      "id": "CO.2024.military_retirement_under_55",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "DR 0104AD line 7: age 45 at year end; taxable military retirement 20,000; the smaller of $15,000 or 20,000 = 15,000.",
+      "covers": [
+        "CO.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1979-05-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-7": 15000
+      }
+    },
+    {
+      "id": "CO.2024.us_interest_and_bond_interest",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "DR 0104AD line 2: U.S. government interest 2,000. Line 8 other additions: bond interest from other states (Form 1040 line 2a) 1,500; line 33 nontaxable bond interest 1,500 for the TABOR modified AGI.",
+      "covers": [
+        "CO.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 3000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-2": 2000,
+        "stateReturnsCalc.CO.lines.8": 1500,
+        "stateReturnsCalc.CO.lines.33": 1500
+      }
+    },
+    {
+      "id": "CO.2024.collegeinvest_limit_single",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "DR 0104AD line 10: contribution 30,000 for one beneficiary, limited to the 2024 single-filer limit = 22700.",
+      "covers": [
+        "CO.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-529",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "beneficiary": "Kid",
+                "collegeInvest": 30000
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-10": 22700
+      }
+    },
+    {
+      "id": "CO.2024.charity_subtraction_non_itemizer",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "DR 0104AD line 12 worksheet: did not itemize; (c) charitable contributions 2,000; (d) $500; (e) 1,500.",
+      "covers": [
+        "CO.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 2000
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-12": 1500
+      }
+    },
+    {
+      "id": "CO.2024.estimated_and_carryforward_payments",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "Prior-year carryforward 300 (line 22) and estimated payments 1,200 (line 23).",
+      "covers": [
+        "CO.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "credits",
+            "itemKey": "co-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1200,
+                "priorYearOverpayment": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.22": 300,
+        "stateReturnsCalc.CO.lines.23": 1200
+      }
+    },
+    {
+      "id": "CO.2025.single_60000",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "Line 1 federal taxable income 60,000 - 15750 standard deduction = 44250; line 13 from the Colorado Income Tax Table row over 44200 not over 44300 = 1947; withholding 2,000; TABOR refund for modified AGI 60,000, single: 25 (line 38 table); refund = 2,000 + 25 - 1947.",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction",
+        "CO.withholding_payments",
+        "CO.other_lines.tabor",
+        "CO.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.1": 44250,
+        "stateReturnsCalc.CO.lines.12": 44250,
+        "stateReturnsCalc.CO.lines.13": 1947,
+        "stateReturnsCalc.CO.lines.24": 2000,
+        "stateReturnsCalc.CO.lines.38": 25,
+        "stateReturnsCalc.CO.lines.42": 78
+      }
+    },
+    {
+      "id": "CO.2025.mfj_120000_over_50000",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "Federal taxable income 120,000 - 31500 = 88500; over $50,000: worksheet for taxable incomes over $50,000: 88500 x 0.044 = 3894. TABOR joint, modified AGI 120,000: 58.",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction",
+        "CO.other_lines.tabor"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 70000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.12": 88500,
+        "stateReturnsCalc.CO.lines.13": 3894,
+        "stateReturnsCalc.CO.lines.38": 58
+      }
+    },
+    {
+      "id": "CO.2025.hoh_45000",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "Head of household: federal taxable income 45,000 - 23625 = 21375; Colorado Income Tax Table row over 21300 not over 21400 = 939.",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 45000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "otherDependentsCount": 1
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.12": 21375,
+        "stateReturnsCalc.CO.lines.13": 939
+      }
+    },
+    {
+      "id": "CO.2025.mfs_35000",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "Married filing separately: federal taxable income 35,000 - 15750 = 19250; Colorado Income Tax Table row over 19200 not over 19300 = 847.",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 35000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 35000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.12": 19250,
+        "stateReturnsCalc.CO.lines.13": 847
+      }
+    },
+    {
+      "id": "CO.2025.single_10000_zero_tax",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "Wages 10,000 are under the standard deduction: federal taxable income is 0, Colorado tax 0; the TABOR refund is still paid (lowest tier: 19).",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction",
+        "CO.other_lines.tabor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.12": 0,
+        "stateReturnsCalc.CO.lines.13": 0,
+        "stateReturnsCalc.CO.lines.38": 19
+      }
+    },
+    {
+      "id": "CO.2025.eitc_one_child",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "DR 0104CR line 5: 50% of the federal EITC (line 4, 4328, from the federal EIC Table at earned income 18,000) = 2164.",
+      "covers": [
+        "CO.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 18000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 18000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4328,
+        "stateReturnsCalc.CO.lines.CR-4": 4328,
+        "stateReturnsCalc.CO.lines.CR-5": 2164
+      }
+    },
+    {
+      "id": "CO.2025.child_tax_credit_and_fatc",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR_0104CN_2025.pdf",
+      "sourceNote": "DR 0104CN: head of household, federal AGI 30,000; one child age 3, one age 8. Regular CTC table (single column, $26,001-51,000) $600 x 1 = 600; family affordability tables $25,001-30,000 row: under 6 2598, ages 6-16 1949. Total 5147.",
+      "covers": [
+        "CO.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2022-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.CR-CN-4": 600,
+        "stateReturnsCalc.CO.lines.CR-CN-7": 2598,
+        "stateReturnsCalc.CO.lines.CR-CN-10": 1949,
+        "stateReturnsCalc.CO.lines.CR-1": 5147
+      }
+    },
+    {
+      "id": "CO.2025.child_care_half_of_federal",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0347_2025.pdf",
+      "sourceNote": "DR 0347: federal AGI 50,000 is $60,000 or less; line 8 federal Form 2441 line 11 = 600; line 9 = 0.50 x 600 = 300.",
+      "covers": [
+        "CO.child_dependent_credits.child_care"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2021-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "creditsCalc.form2441.11": 600,
+        "stateReturnsCalc.CO.lines.CR-2": 300
+      }
+    },
+    {
+      "id": "CO.2025.state_income_tax_addback_worksheet",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/ITT_State_Income_Tax_Addback_Nov_2025.pdf",
+      "sourceNote": "Worksheet: (1) Schedule A line 5e 8,000 (state income tax only); (5) 8,000; (6) total itemized 20000; (7) standard deduction 15750; (8) 4250; (9) the smaller = 4250 (line 2).",
+      "covers": [
+        "CO.additions_subtractions.state_tax_addback",
+        "CO.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 12000,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 8000
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.17": 20000,
+        "stateReturnsCalc.CO.lines.2": 4250,
+        "stateReturnsCalc.CO.lines.1": 130000
+      }
+    },
+    {
+      "id": "CO.2025.deduction_addback_agi_400000",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "Line 4: federal AGI 400,000 exceeds $300,000; line 12e standard deduction 15750 less $12,000 = 3750 added back.",
+      "covers": [
+        "CO.standard_deduction",
+        "CO.additions_subtractions.overtime_qbi"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 400000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 400000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.4": 3750
+      }
+    },
+    {
+      "id": "CO.2025.pension_subtraction_age_70",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "DR 0104AD line 4: age 70, no social security; taxable pension 30,000; the smaller of $24,000 - 0 or 30,000 = 24,000.",
+      "covers": [
+        "CO.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-4": 24000
+      }
+    },
+    {
+      "id": "CO.2025.social_security_age_60",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "DR 0104AD line 3: age 60; taxable social security (Form 1040 line 6b) 25500; federal AGI 75500. From 2025, 55-64 with AGI at most $75,000 single subtract all of it; otherwise $20,000 = 20000.",
+      "covers": [
+        "CO.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1965-05-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "socialSecurity.taxable": 25500,
+        "stateReturnsCalc.CO.lines.AD-3": 20000
+      }
+    },
+    {
+      "id": "CO.2025.military_retirement_under_55",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "DR 0104AD line 7: age 45 at year end; taxable military retirement 20,000; the smaller of $15,000 or 20,000 = 15,000.",
+      "covers": [
+        "CO.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1980-05-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-7": 15000
+      }
+    },
+    {
+      "id": "CO.2025.us_interest_and_bond_interest",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "DR 0104AD line 2: U.S. government interest 2,000. Line 9 other additions: bond interest from other states (Form 1040 line 2a) 1,500; line 36 nontaxable bond interest 1,500 for the TABOR modified AGI.",
+      "covers": [
+        "CO.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 3000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-2": 2000,
+        "stateReturnsCalc.CO.lines.9": 1500,
+        "stateReturnsCalc.CO.lines.36": 1500
+      }
+    },
+    {
+      "id": "CO.2025.collegeinvest_limit_single",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "DR 0104AD line 10: contribution 30,000 for one beneficiary, limited to the 2025 single-filer limit = 25400.",
+      "covers": [
+        "CO.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-529",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "beneficiary": "Kid",
+                "collegeInvest": 30000
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-10": 25400
+      }
+    },
+    {
+      "id": "CO.2025.charity_subtraction_non_itemizer",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "DR 0104AD line 12 worksheet: did not itemize; (c) charitable contributions 2,000; (d) $500; (e) 1,500.",
+      "covers": [
+        "CO.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 2000
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-12": 1500
+      }
+    },
+    {
+      "id": "CO.2025.estimated_and_carryforward_payments",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "Prior-year carryforward 300 (line 25) and estimated payments 1,200 (line 26).",
+      "covers": [
+        "CO.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "credits",
+            "itemKey": "co-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1200,
+                "priorYearOverpayment": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.25": 300,
+        "stateReturnsCalc.CO.lines.26": 1200
+      }
+    },
+    {
+      "id": "CO.2026.single_60000",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "Line 1 federal taxable income 60,000 - 16100 standard deduction = 43900; line 13 from the rate 0.044 at the midpoint of the row over 43800 not over 43900 (2025 table rule; no 2026 table published) = 1929; withholding 2,000; TABOR refund for modified AGI 60,000, single: 0 (no 2026 TABOR refund figured); refund = 2,000 + 0 - 1929.",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction",
+        "CO.withholding_payments",
+        "CO.other_lines.tabor",
+        "CO.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.1": 43900,
+        "stateReturnsCalc.CO.lines.12": 43900,
+        "stateReturnsCalc.CO.lines.13": 1929,
+        "stateReturnsCalc.CO.lines.24": 2000,
+        "stateReturnsCalc.CO.lines.38": 0,
+        "stateReturnsCalc.CO.lines.42": 71
+      }
+    },
+    {
+      "id": "CO.2026.mfj_120000_over_50000",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "Federal taxable income 120,000 - 32200 = 87800; over $50,000: worksheet for taxable incomes over $50,000: 87800 x 0.044 = 3863. TABOR joint, modified AGI 120,000: 0.",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction",
+        "CO.other_lines.tabor"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 70000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.12": 87800,
+        "stateReturnsCalc.CO.lines.13": 3863,
+        "stateReturnsCalc.CO.lines.38": 0
+      }
+    },
+    {
+      "id": "CO.2026.hoh_45000",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "Head of household: federal taxable income 45,000 - 24150 = 20850; rate 0.044 at the midpoint of the row over 20800 not over 20900 (2025 table rule; no 2026 table published) = 917.",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 45000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "otherDependentsCount": 1
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.12": 20850,
+        "stateReturnsCalc.CO.lines.13": 917
+      }
+    },
+    {
+      "id": "CO.2026.mfs_35000",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "Married filing separately: federal taxable income 35,000 - 16100 = 18900; rate 0.044 at the midpoint of the row over 18800 not over 18900 (2025 table rule; no 2026 table published) = 829.",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 35000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 35000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.12": 18900,
+        "stateReturnsCalc.CO.lines.13": 829
+      }
+    },
+    {
+      "id": "CO.2026.single_10000_zero_tax",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "Wages 10,000 are under the standard deduction: federal taxable income is 0, Colorado tax 0; the TABOR refund is still paid (lowest tier: 0).",
+      "covers": [
+        "CO.starting_point",
+        "CO.rates_brackets",
+        "CO.standard_deduction",
+        "CO.other_lines.tabor"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.12": 0,
+        "stateReturnsCalc.CO.lines.13": 0,
+        "stateReturnsCalc.CO.lines.38": 0
+      }
+    },
+    {
+      "id": "CO.2026.eitc_one_child",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/ctc-eitc-faqs",
+      "sourceNote": "DR 0104CR line 5: 25% of the federal EITC (line 4, 4427, from the federal EIC Table at earned income 18,000) = 1107.",
+      "covers": [
+        "CO.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 18000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 18000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2018-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4427,
+        "stateReturnsCalc.CO.lines.CR-4": 4427,
+        "stateReturnsCalc.CO.lines.CR-5": 1107
+      }
+    },
+    {
+      "id": "CO.2026.child_tax_credit_and_fatc",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/ctc-eitc-faqs",
+      "sourceNote": "DR 0104CN: head of household, federal AGI 30,000; one child age 3, one age 8. Regular CTC table (single column, $26,001-51,000) $600 x 1 = 600; family affordability tables $25,001-30,000 row: under 6 0, ages 6-16 0. Total 600. 2026: the family affordability credit is paused; the CTC table is carried from 2025.",
+      "covers": [
+        "CO.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2023-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid",
+              "dateOfBirth": "2018-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.CR-CN-4": 600,
+        "stateReturnsCalc.CO.lines.CR-CN-7": 0,
+        "stateReturnsCalc.CO.lines.CR-CN-10": 0,
+        "stateReturnsCalc.CO.lines.CR-1": 600
+      }
+    },
+    {
+      "id": "CO.2026.child_care_half_of_federal",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0347_2025.pdf",
+      "sourceNote": "DR 0347: federal AGI 50,000 is $60,000 or less; line 8 federal Form 2441 line 11 = 1050; line 9 = 0.50 x 1050 = 525. 2026 carried from 2025 (HB 24-1134 changes not published as a form).",
+      "covers": [
+        "CO.child_dependent_credits.child_care"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2022-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "creditsCalc.form2441.11": 1050,
+        "stateReturnsCalc.CO.lines.CR-2": 525
+      }
+    },
+    {
+      "id": "CO.2026.state_income_tax_addback_worksheet",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/ITT_State_Income_Tax_Addback_Nov_2025.pdf",
+      "sourceNote": "Worksheet: (1) Schedule A line 5e 8,000 (state income tax only); (5) 8,000; (6) total itemized 20000; (7) standard deduction 16100; (8) 3900; (9) the smaller = 3900 (line 2).",
+      "covers": [
+        "CO.additions_subtractions.state_tax_addback",
+        "CO.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 12000,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 8000
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.17": 20000,
+        "stateReturnsCalc.CO.lines.2": 3900,
+        "stateReturnsCalc.CO.lines.1": 130000
+      }
+    },
+    {
+      "id": "CO.2026.deduction_addback_agi_400000",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "Line 4: federal AGI 400,000 exceeds $300,000; line 12e standard deduction 16100 less $1,000 = 15100 added back.",
+      "covers": [
+        "CO.standard_deduction",
+        "CO.additions_subtractions.overtime_qbi"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 400000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 400000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.4": 15100
+      }
+    },
+    {
+      "id": "CO.2026.pension_subtraction_age_70",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "DR 0104AD line 4: age 70, no social security; taxable pension 30,000; the smaller of $24,000 - 0 or 30,000 = 24,000.",
+      "covers": [
+        "CO.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1956-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-4": 24000
+      }
+    },
+    {
+      "id": "CO.2026.social_security_age_60",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "DR 0104AD line 3: age 60; taxable social security (Form 1040 line 6b) 25500; federal AGI 75500. From 2025, 55-64 with AGI at most $75,000 single subtract all of it; otherwise $20,000 = 20000.",
+      "covers": [
+        "CO.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1966-05-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "socialSecurity.taxable": 25500,
+        "stateReturnsCalc.CO.lines.AD-3": 20000
+      }
+    },
+    {
+      "id": "CO.2026.military_retirement_under_55",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "DR 0104AD line 7: age 45 at year end; taxable military retirement 20,000; the smaller of $15,000 or 20,000 = 15,000.",
+      "covers": [
+        "CO.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1981-05-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-7": 15000
+      }
+    },
+    {
+      "id": "CO.2026.us_interest_and_bond_interest",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "DR 0104AD line 2: U.S. government interest 2,000. Line 9 other additions: bond interest from other states (Form 1040 line 2a) 1,500; line 36 nontaxable bond interest 1,500 for the TABOR modified AGI.",
+      "covers": [
+        "CO.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 3000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-2": 2000,
+        "stateReturnsCalc.CO.lines.9": 1500,
+        "stateReturnsCalc.CO.lines.36": 1500
+      }
+    },
+    {
+      "id": "CO.2026.collegeinvest_limit_single",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "DR 0104AD line 10: contribution 30,000 for one beneficiary, limited to the 2025 single-filer limit = 25400.",
+      "covers": [
+        "CO.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "adjustments",
+            "itemKey": "co-529",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "beneficiary": "Kid",
+                "collegeInvest": 30000
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-10": 25400
+      }
+    },
+    {
+      "id": "CO.2026.charity_subtraction_non_itemizer",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "DR 0104AD line 12 worksheet: did not itemize; (c) charitable contributions 2,000; (d) $500; (e) 1,500.",
+      "covers": [
+        "CO.additions_subtractions.other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 2000
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.AD-12": 1500
+      }
+    },
+    {
+      "id": "CO.2026.estimated_and_carryforward_payments",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "Prior-year carryforward 300 (line 25) and estimated payments 1,200 (line 26).",
+      "covers": [
+        "CO.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CO",
+            "section": "credits",
+            "itemKey": "co-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1200,
+                "priorYearOverpayment": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.25": 300,
+        "stateReturnsCalc.CO.lines.26": 1200
+      }
+    },
+    {
+      "id": "CO.2024.low_income_child_care",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "DR 0347 Part IV: federal AGI 20,000 ($25,000 or less) and no federal tax (Form 1040 line 18 = 0, so no federal credit); line 3 the smallest of expenses 2,400 and earned income 20,000 = 2,400; line 11 = 25% = 600; Table A one child $500; line 12 = 500.",
+      "covers": [
+        "CO.child_dependent_credits.child_care"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 2400,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "creditsCalc.form2441.11": 0,
+        "stateReturnsCalc.CO.lines.CR-2": 500
+      }
+    },
+    {
+      "id": "CO.2025.low_income_child_care",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "DR 0347 Part IV: federal AGI 20,000 ($25,000 or less) and no federal tax (Form 1040 line 18 = 0, so no federal credit); line 3 the smallest of expenses 2,400 and earned income 20,000 = 2,400; line 11 = 25% = 600; Table A one child $500; line 12 = 500.",
+      "covers": [
+        "CO.child_dependent_credits.child_care"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 2400,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2021-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "creditsCalc.form2441.11": 0,
+        "stateReturnsCalc.CO.lines.CR-2": 500
+      }
+    },
+    {
+      "id": "CO.2024.tabor_top_tier_joint",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "TABOR State Sales Tax Refund table, joint filers, top tier (modified AGI over 302,000): 1130.",
+      "covers": [
+        "CO.other_lines.tabor"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 350000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 350000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.35": 1130
+      }
+    },
+    {
+      "id": "CO.2025.tabor_top_tier_joint",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "TABOR State Sales Tax Refund table, joint filers, top tier (modified AGI over 299,000): 118.",
+      "covers": [
+        "CO.other_lines.tabor"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 350000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 350000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CO"
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.38": 118
+      }
+    },
+    {
+      "id": "CO.2026.overtime_deduction_addback",
+      "jurisdiction": "CO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/individual-income-tax-guide",
+      "sourceNote": "HB 25-1296: for 2026 the federal overtime deduction (Schedule 1-A, 5000) is added back (shown on line 8 until the 2026 form is published).",
+      "covers": [
+        "CO.additions_subtractions.overtime_qbi"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "additionalDeductions": {
+          "qualifiedOvertime": 5000
+        },
+        "residentState": "CO"
+      },
+      "expect": {
+        "additionalDeductionsCalc.overtimeDeduction": 5000,
+        "stateReturnsCalc.CO.lines.8": 5000
+      }
+    }
+  ]
+}

@@ -11,9 +11,16 @@
       "form": "DR 0104, filing status boxes; DR 0104 booklet 'Who must file'",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "CO requires the same filing status as the federal return, which the engine reuses. The filing-requirement test (required to file a federal return and have CO-source income or CO tax liability) is not checked.",
-      "verified": null
+      "engineAnchor": "filingStatus: joint ? 'MFJ'",
+      "gap": "Colorado uses the federal filing status, which the module takes as is (\"joint filers\" for the credits and the TABOR refund means married filing jointly). The filing requirement (a federal return required and Colorado-source income or tax) is not checked.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+        "finding": "Book 104 2025: the DR 0104 uses the federal filing status; credits treat single, head of household and married filing separately as single filers."
+      },
+      "engineFile": "src/state-rules/co.ts",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.single_60000"
     },
     {
       "id": "CO.starting_point",
@@ -21,10 +28,16 @@
       "title": "Federal taxable income starting point (DR 0104 line 1)",
       "form": "DR 0104, line 1",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
-      "status": "partial",
-      "engineAnchor": "isFlat: true, flatRate: 0.044,",
-      "gap": "CO starts from federal taxable income (Form 1040 line 15). The engine instead takes the larger of CO wages plus 1099s, federal AGI or federal wages and subtracts a fixed 2024 federal standard deduction. This ignores the actual federal deduction taken: itemized deductions, the extra standard deduction for 65+/blind, the QBI deduction, and the 2025+ Schedule 1-A deductions (tips, overtime, senior, car-loan interest) that CO accepts (tips; overtime only through 2025) all fail to reduce CO income.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.colorado.gov/individual-income-tax-guide", "finding": "Colorado tax is based generally on federal taxable income, modified by CO additions and subtractions." }
+      "status": "implemented",
+      "engineAnchor": "L.fti = dollars(pos(fed.taxableIncomeCalc.result));",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+        "finding": "Line 1: federal taxable income from Form 1040 line 15 (2024 and 2025 booklets)."
+      },
+      "engineFile": "src/state-rules/co.ts",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.single_60000"
     },
     {
       "id": "CO.additions_subtractions.state_tax_addback",
@@ -32,10 +45,17 @@
       "title": "Addback of state income tax deducted on federal Schedule A",
       "form": "DR 0104AD, line 2",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
-      "status": "partial",
-      "engineAnchor": "const coSaltAddBack = (residentState === 'CO' && itemizedCalc?.chosenMethod === 'itemized')",
-      "gap": "Adds back allowable SALT minus real estate tax whenever the federal return itemizes. The statutory addback is the lesser of the state income tax deducted and the amount by which federal itemized deductions exceed the federal standard deduction; and because the engine never subtracts the federal itemized deduction for CO, adding the tax back overstates CO income for every itemizer.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "w9 = Math.min(w5, w8);",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/sites/default/files/documents/ITT_State_Income_Tax_Addback_Nov_2025.pdf",
+        "finding": "Income Tax Topics: State Income Tax Addback (Nov. 2025): worksheet lines 1-9 and Examples A and B; no addback for sales, local income, real estate or personal property taxes."
+      },
+      "engineFile": "src/state-rules/co.ts",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.state_income_tax_addback_worksheet",
+      "notes": "Income Tax Topics worksheet: the smaller of Schedule A line 5e less local income, real estate and personal property taxes, or itemized deductions over the standard deduction (0 for married filing separately when either spouse itemizes); none with the sales tax election. Local income tax and pass-through entity state tax (DR 0106K line 9) are typed."
     },
     {
       "id": "CO.additions_subtractions.overtime_qbi",
@@ -43,10 +63,17 @@
       "title": "Addbacks of the federal overtime deduction (2026+) and of the QBI deduction for high AGI",
       "form": "DR 0104AD",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
-      "status": "partial",
-      "engineAnchor": "isFlat: true, flatRate: 0.044,",
-      "gap": "These addbacks are only 'right' by accident: the engine never subtracts the overtime or QBI deductions, so it behaves as if both were always added back. Correct rule: no overtime addback for 2025, full addback of the Schedule 1-A overtime deduction from 2026; QBI addback only when AGI exceeds $500,000 single / $1,000,000 joint (and not with Schedule F). Most filers below those thresholds are overtaxed.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.colorado.gov/individual-income-tax-guide", "finding": "Overtime addback required for tax years 2026 and later; QBI addback for AGI over $500,000 single / $1,000,000 joint; no addback for the tips deduction." }
+      "status": "implemented",
+      "engineAnchor": "L.qbi = dollars((agi > (joint ? 1000000 : 500000) && !scheduleF) || opts.saltParity ? qbi : 0);",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/individual-income-tax-guide",
+        "finding": "Individual Income Tax Guide: QBI addback over $500,000 / $1,000,000 AGI, not with Schedule F; overtime deduction addback for tax years 2026 and later (HB 25-1296); no addback for tips. 2025 booklet line 3."
+      },
+      "engineFile": "src/state-rules/co.ts",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2026.overtime_deduction_addback",
+      "notes": "QBI addback when AGI exceeds $500,000 ($1,000,000 joint) unless a Schedule F is filed, or with a SALT Parity Election entity; the full Schedule 1-A overtime deduction is added back from 2026 (shown on line 8 until the 2026 DR 0104 is published); no addback for tips."
     },
     {
       "id": "CO.additions_subtractions.other",
@@ -54,10 +81,17 @@
       "title": "Other subtractions and additions (US obligation interest, state refund, non-CO muni interest, military retirement, PERA/railroad)",
       "form": "DR 0104AD",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
-      "status": "passthrough",
-      "engineAnchor": "+ (Number(state.stateSpecific?.[residentState]?.adjustments) || 0);",
-      "gap": "US Treasury interest, state income tax refunds, non-CO municipal interest addback and the other DR 0104AD lines must be typed into the generic panels; none is computed.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "const bondInterest = dollars(Math.max(0, exemptInterest - pos(opts.coloradoBondInterest)));",
+      "gap": "Computed: state income tax refund (AD line 1), U.S. government interest (AD line 2, with a typed fund share), other-state bond interest addition, charitable subtraction for non-itemizers (AD line 12, contributions over $500). Typed: business meals, nonqualified CollegeInvest/ABLE distributions, PERA/DPSRS, FAMLI, agricultural land gain, reservation income and other lines. 2026 subtractions repealed or added by HB 24-1036, HB 24-1240 and SB 25-310 are not reflected.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+        "finding": "Book 104 2025 DR 0104AD lines 1-22 and 2024 booklet lines 1-25 read."
+      },
+      "engineFile": "src/state-rules/co.ts",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.us_interest_and_bond_interest"
     },
     {
       "id": "CO.retirement_income",
@@ -65,9 +99,17 @@
       "title": "Pension and annuity subtraction and Social Security subtraction",
       "form": "DR 0104AD, pension/annuity and Social Security lines",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
-      "status": "not_modeled",
-      "gap": "Not modeled: the pension/annuity/IRA subtraction ($20,000 ages 55-64, $24,000 65+, per person), the full subtraction of federally taxed Social Security at 65+ and, from 2025, for ages 55-64 within AGI limits, and the military retirement subtraction for under-55 filers. Taxable Social Security and pensions are fully taxed.",
-      "verified": null
+      "status": "partial",
+      "gap": "Implemented by person and age at year end: social security (65+ all; 55-64 limited to $20,000 in 2024, all of it from 2025 when AGI is at most $75,000 / $95,000; under 55 survivor benefits up to $20,000), pension, annuity and IRA income ($24,000 at 65+, $20,000 at 55-64, less the social security subtracted; under 55 beneficiary income), military retirement under 55 up to $15,000, railroad retirement. The taxable social security of a joint return is split between spouses in proportion to their benefits (an assumption; the DOR publication for that case was not read). PERA/DPSRS is typed. 2026 is carried from 2025.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+        "finding": "Book 104 2025 DR 0104AD lines 3-8 and 15; 2024 booklet lines 3-8 (55-64 social security limited to $20,000)."
+      },
+      "engineFile": "src/state-rules/co.ts",
+      "engineAnchor": "pensionSub[p] = Math.min(Math.max(0, cap - ssSub[p]), other + military);",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.pension_subtraction_age_70"
     },
     {
       "id": "CO.standard_deduction",
@@ -75,11 +117,22 @@
       "title": "Federal standard deduction carried into CO via federal taxable income, and the high-income deduction addback",
       "form": "DR 0104, line 1; DR 0104AD (standard or itemized deduction addback)",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 14600, married_joint: 29200, married_separate: 14600, head_of_household: 21900 },\n    isFlat: true, flatRate: 0.044,",
-      "gap": "CO has no own standard deduction; the federal deduction flows in. Engine uses $14,600 / $29,200 / $14,600 / $21,900 for every year (2024 federal amounts). 2025 federal (OBBBA): $15,750 / $31,500 / $15,750 / $23,625; 2026: $16,100 / $32,200 / $16,100 / $24,150. Missing in every year: the federal 65+/blind additions and the CO addback for filers with AGI over $300,000 of the deduction above $12,000 single / $16,000 joint (2023-2025) or $1,000 / $2,000 (2026+).",
-      "verified": { "date": "2026-11-23", "source": "https://tax.colorado.gov/individual-income-tax-guide", "finding": "Deduction addback for AGI over $300,000: limits $12,000 single / $16,000 joint for 2023-2025 and $1,000 / $2,000 for 2026 and later." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "L.dedAddback = agi > rules.deductionAddback.agiOver",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/individual-income-tax-guide",
+        "finding": "Individual Income Tax Guide deduction addback table: 2023-2025 $12,000 single / $16,000 joint, 2026 and later $1,000 / $2,000, AGI over $300,000; 2024 and 2025 booklets line 4."
+      },
+      "engineFile": "src/state-rules/co.ts",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.deduction_addback_agi_400000",
+      "notes": "Colorado has no deduction of its own: the federal standard or itemized deduction flows in through federal taxable income. Line 4 adds back the line 12e deduction above $12,000 / $16,000 (2024-2025) or $1,000 / $2,000 (2026) when AGI exceeds $300,000, less the state income tax addback."
     },
     {
       "id": "CO.itemized_deductions",
@@ -87,9 +140,17 @@
       "title": "Federal itemized deductions carried into CO via federal taxable income",
       "form": "DR 0104, line 1",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
-      "status": "not_modeled",
-      "gap": "CO has no own itemized schedule; a federal itemizer's taxable income already reflects Schedule A. The engine always subtracts the fixed standard amount for CO, so a federal itemizer's larger deduction is lost (and the SALT addback is then applied on top).",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+        "finding": "Line 1 federal taxable income after the federal standard or itemized deduction."
+      },
+      "engineFile": "src/state-rules/co.ts",
+      "engineAnchor": "const itemized = fed.itemizedCalc.chosenMethod === 'itemized';",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.state_income_tax_addback_worksheet",
+      "notes": "Federal itemized deductions flow in through federal taxable income (line 1); the module adds back state income tax (line 2) and the high-AGI deduction addback (line 4)."
     },
     {
       "id": "CO.personal_exemptions",
@@ -97,7 +158,11 @@
       "title": "Personal and dependent exemptions",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
       "status": "not_applicable",
-      "byYear": { "2024": "not_applicable", "2025": "not_applicable", "2026": "not_applicable" },
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
+      },
       "notes": "Colorado has no personal or dependent exemption; it starts from federal taxable income, which has had no federal personal exemption since 2018. The engine correctly applies none.",
       "verified": null
     },
@@ -108,10 +173,21 @@
       "form": "DR 0104, line 9",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "implemented", "2026": "implemented" },
-      "engineAnchor": "isFlat: true, flatRate: 0.044,",
-      "gap": "Engine uses 4.4% for all years. 2024 was temporarily reduced to 4.25% (TABOR trigger), so 2024 tax is overstated by 0.15% of taxable income. 2025 is 4.4%. 2026 statutory rate is 4.4% (no temporary reduction is expected since the state paused other TABOR refund mechanisms for 2026; not yet confirmed on the DOR rate table).",
-      "verified": { "date": "2026-11-23", "source": "https://tax.colorado.gov/individual-income-tax-guide", "finding": "Rate table: 2024 4.25%, 2025 4.4%; table ends at 2025." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function coTax(",
+      "gap": "2026: no DR 0104 booklet or tax table is published and the Individual Income Tax Guide lists no 2026 rate; the statutory 4.4% is used. A 2026 temporary rate reduction under C.R.S. 39-22-627, if certified, is not applied.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+        "finding": "2024 table at 4.25% and 2025 table at 4.4% (504 rows each) equal the rate at the row midpoint, rounded; \"Worksheet for taxable incomes over $50,000\": line x rate."
+      },
+      "engineFile": "src/state-rules/co.ts",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.single_60000"
     },
     {
       "id": "CO.capital_gains",
@@ -120,9 +196,14 @@
       "form": "DR 0104",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Gains flow in through AGI at the flat rate, which matches CO. The former CO-source qualifying capital gain subtraction (DR 1316) and any CO-specific basis differences are not modeled; their availability for 2024-2026 was not verified.",
-      "verified": null
+      "engineAnchor": "['9', 'Colorado agricultural land capital gain (DR 1316)']",
+      "gap": "Capital gains flow in through federal taxable income at the flat rate. The Colorado agricultural land capital gain subtraction (DR 1316, Schedule F filers, up to $100,000) is a typed amount.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+        "finding": "DR 0104AD line 9: Colorado agricultural land capital gain subtraction, limited to $100,000, Schedule F filers."
+      },
+      "engineFile": "src/state-rules/co.ts"
     },
     {
       "id": "CO.surtaxes_amt_recapture",
@@ -130,9 +211,11 @@
       "title": "Colorado alternative minimum tax (DR 0104AMT)",
       "form": "DR 0104AMT; DR 0104, line 10",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
-      "status": "not_modeled",
-      "gap": "CO AMT (3.47% of CO alternative minimum taxable income, owed when it exceeds regular CO tax, generally when federal AMT applies) is not computed.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "The alternative minimum tax (DR 0104AMT) and credit recapture are typed amounts; the DR 0104AMT is not figured.",
+      "verified": null,
+      "engineFile": "src/state-rules/co.ts",
+      "engineAnchor": "L.amt = dollars(pos(opts.amt));"
     },
     {
       "id": "CO.business_income",
@@ -141,9 +224,10 @@
       "form": "DR 0104AD; DR 0104CR",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income flows through AGI, but the federal QBI deduction (which CO accepts below $500,000 / $1,000,000 AGI) never reduces CO income. The SALT-parity PTE credit for owners and CO depreciation differences are not modeled.",
-      "verified": null
+      "engineAnchor": "L.meals = dollars(pos(opts.businessMeals));",
+      "gap": "Business income flows in through federal taxable income with the QBI addback rule implemented. Business meals, the SALT Parity Election credit (DR 0106K) and business credits are typed amounts.",
+      "verified": null,
+      "engineFile": "src/state-rules/co.ts"
     },
     {
       "id": "CO.credit_other_states",
@@ -152,9 +236,10 @@
       "form": "DR 0104CR, Part I",
       "authority": "https://tax.colorado.gov/sites/tax/files/documents/DR0104CR_2025.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Generic ratio credit using the engine's income figure. CO limits the credit to CO tax times other-state income over modified federal taxable income, computed per state, and allows no credit for local taxes; the engine's denominator is AGI-based.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, L.tax, Math.max(0, L.taxable));",
+      "gap": "The module uses the old generic formula (legacyOtherStateCredit) until WP-M2 implements the DR 0104CR credit for tax paid to other states (limited per state to Colorado tax times other-state income over modified federal taxable income).",
+      "verified": null,
+      "engineFile": "src/state-rules/co.ts"
     },
     {
       "id": "CO.reciprocity",
@@ -172,9 +257,10 @@
       "form": "DR 0104PN",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "DR 0104PN computes CO tax on full modified federal taxable income and multiplies by CO-source income over modified federal AGI. The engine taxes CO wages minus the full fixed standard amount, which misstates tax for anyone with non-CO income.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
+      "gap": "DR 0104PN is not implemented (WP-M2). The module keeps the old approximation: Colorado-source income less the year's federal basic standard deduction, at the year's rate.",
+      "verified": null,
+      "engineFile": "src/state-rules/co.ts"
     },
     {
       "id": "CO.part_year",
@@ -193,10 +279,21 @@
       "form": "DR 0104CR, EITC line",
       "authority": "https://tax.colorado.gov/CTC-EITC",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "IN: 0.10, NE: 0.10, LA: 0.05, SC: 1.25, VT: 0.38, CO: 0.38, OR: 0.09,",
-      "gap": "Engine uses 38% of the federal EITC for every year. Official: 50% for 2024 and 2025, 25% for 2026. ITIN filers who would qualify but for SSN rules are also eligible in CO and are not modeled. The credit is subtracted from tax but cannot produce a refund in the engine (the net is floored at zero), although CO EITC is refundable.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.colorado.gov/CTC-EITC", "finding": "Colorado EITC was 50% of the federal EITC for tax years 2024 and 2025 and drops to 25% for 2026." }
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineAnchor": "CR['5'] = dollars(CR['4'] * rules.eitcRate);",
+      "gap": "Refundable Colorado EITC at 50% (2024, 2025) and 25% (2026) of the federal credit is implemented. The EITC for ITIN filers and certain filers under 25 (DR 0104TN, CR line 9) is a typed amount.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/ctc-eitc-faqs",
+        "finding": "DR 0104CR line 5: 50% for 2024 and 2025 (booklets); CTC & EITC FAQ: \"reduce the Colorado Earned Income Tax Credit (EITC) from 50% to 25%\" for tax year 2026."
+      },
+      "engineFile": "src/state-rules/co.ts",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.eitc_one_child"
     },
     {
       "id": "CO.child_dependent_credits.ctc",
@@ -204,9 +301,17 @@
       "title": "Colorado child tax credit and Family Affordability Tax Credit",
       "form": "DR 0104CR; DR 0104FATC",
       "authority": "https://tax.colorado.gov/CTC-EITC",
-      "status": "not_modeled",
-      "gap": "The refundable Colorado CTC for children under 6 (a percentage of the federal CTC set by income tier) and the Family Affordability Tax Credit (2024 and 2025; paused for 2026) are not computed.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.colorado.gov/CTC-EITC", "finding": "CO CTC covers children under age 6 with income at or under the threshold; the Family Affordability Tax Credit is paused for tax year 2026." }
+      "status": "partial",
+      "gap": "DR 0104CN 2024 and 2025 (regular credit for children under 6 and the family affordability tax credit for children under 17, by AGI band) is implemented for children on the dependents list for whom the federal CTC is claimed. 2026: the family affordability credit is paused (0); the regular credit table is carried from 2025 until the 2026 DR 0104CN is published (the DOR says amounts are inflation-adjusted).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/sites/default/files/documents/DR_0104CN_2025.pdf",
+        "finding": "DR 0104CN 2024 and 2025 tables read (2025: $1,200 / $600 / $200 to $26,000 / $51,000 / $77,000 single; FATC $3,273 and $2,455 at the top). FATC paused for 2026 (CTC & EITC FAQ, Income Tax Topics Jan. 2026)."
+      },
+      "engineFile": "src/state-rules/co.ts",
+      "engineAnchor": "CR['CN-11'] = CR['CN-4'] + CR['CN-7'] + CR['CN-10'];",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.child_tax_credit_and_fatc"
     },
     {
       "id": "CO.child_dependent_credits.child_care",
@@ -214,9 +319,17 @@
       "title": "Child and dependent care expenses credit and low-income child care credit",
       "form": "DR 0347",
       "authority": "https://tax.colorado.gov/sites/tax/files/documents/ITT_Child_and_Dependent_Care_Expenses_Credit_Jan_2026.pdf",
-      "status": "not_modeled",
-      "gap": "Not computed from childCareExpenses: CO allows a percentage of the federal credit (50%/30%/10% by AGI) and a separate refundable low-income child care credit.",
-      "verified": null
+      "status": "partial",
+      "gap": "DR 0347 2024 and 2025: AGI $60,000 or less, 50% of federal Form 2441 line 11, or the low-income credit (25% of expenses, $500 / $1,000) when there is no federal credit and AGI is $25,000 or less. 2026: HB 24-1134 repeals the low-income credit and changes the credit; the 2025 Part III rule is used until the 2026 DR 0347 is published.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/sites/default/files/documents/DR0347_2025.pdf",
+        "finding": "DR 0347 2025 (and the 2024 booklet copy): line 7 0.50, line 10 0.25, Table A $500 / $1,000, AGI limit $60,000; not married filing separately."
+      },
+      "engineFile": "src/state-rules/co.ts",
+      "engineAnchor": "if (fedCredit > 0) childCare = fedCredit * rules.childCare.federalShare;",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.child_care_half_of_federal"
     },
     {
       "id": "CO.property_rent_credits",
@@ -234,11 +347,17 @@
       "title": "CollegeInvest 529 contribution subtraction",
       "form": "DR 0104AD, CollegeInvest line",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'co-529-deduction',",
-      "gap": "The user types the amount and it is subtracted with no cap. CO caps the subtraction per beneficiary at an indexed amount ($25,400 single / $38,100 joint for 2024; not verified) and recaptures it on nonqualified withdrawals.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/co.ts",
+      "engineAnchor": "const c = Math.min(limit, pos(r.collegeInvest));",
+      "gap": "Per-beneficiary limit on CollegeInvest and ABLE contributions together ($22,700 / $34,000 for 2024, $25,400 / $38,100 for 2025) is implemented; the 2026 limit is not published and the 2025 one is used.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+        "finding": "Book 104 2025 lines 10-11: \"Single Filers: $25,400, Joint Filers: $38,100\"; 2024 booklet: $22,700 / $34,000."
+      },
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.collegeinvest_limit_single"
     },
     {
       "id": "CO.other_credits",
@@ -247,9 +366,10 @@
       "form": "DR 0104CR",
       "authority": "https://tax.colorado.gov/sites/tax/files/documents/DR0104CR_2025.pdf",
       "status": "passthrough",
-      "engineAnchor": "const resSpCred = resSpList.filter(p => p.section === 'credits').reduce((s, p) => s + evalStatePanelAmt(p), 0)",
-      "gap": "Only the generic credit panel; refundable credits cannot create a refund because net tax is floored at zero.",
-      "verified": null
+      "engineAnchor": "const crNonref = dollars(pos(credits.nonrefundable));",
+      "gap": "Other DR 0104CR credits, zone credits, the gross conservation easement and innovative vehicle credits are typed amounts; refundable ones do produce a refund.",
+      "verified": null,
+      "engineFile": "src/state-rules/co.ts"
     },
     {
       "id": "CO.payroll_contributions",
@@ -276,9 +396,12 @@
       "form": "DR 0104, payments lines; DR 0104EP; DR 0158-I; DR 0204",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "gap": "Only W-2 Box 17 withholding counts. CO withholding on 1099s and real estate sales, estimated and extension payments, and the DR 0204 underpayment penalty are not modeled.",
-      "verified": null
+      "engineAnchor": "L.paySubtotal = L.withheld + L.carryPrior",
+      "gap": "Withholding from every W-2, 1099 and W-2G for Colorado, prior-year carryforward, estimated and extension payments and other prepayments are implemented. Delinquent payment penalty and interest and the DR 0204 estimated tax penalty are not figured.",
+      "verified": null,
+      "engineFile": "src/state-rules/co.ts",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.estimated_and_carryforward_payments"
     },
     {
       "id": "CO.other_lines.tabor",
@@ -286,9 +409,17 @@
       "title": "TABOR state sales tax refund",
       "form": "DR 0104, state sales tax refund line",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
-      "status": "not_modeled",
-      "gap": "The TABOR sales tax refund (income-tiered for 2024; depends on the surplus each year) is not added to the CO refund.",
-      "verified": null
+      "status": "partial",
+      "gap": "The TABOR state sales tax refund tables for 2024 and 2025 (six modified AGI tiers, single and joint) are implemented, with the age and incarceration conditions partly (a typed ineligibility box). No 2026 refund is figured: the 2026 amount depends on the surplus and is not published.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+        "finding": "DR 0104 2025 line 38 table ($52,000 or less $19 / $38 ... $299,001 or more $59 / $118) and 2024 line 35 table ($177 / $354 ... $565 / $1,130)."
+      },
+      "engineFile": "src/state-rules/co.ts",
+      "engineAnchor": "export function coTabor(",
+      "testFile": "coverage/cases/states/CO.json",
+      "testAnchor": "CO.2025.single_60000"
     },
     {
       "id": "CO.other_lines.use_tax_contributions",
@@ -297,7 +428,7 @@
       "form": "DR 0104US; DR 0104 contributions lines",
       "authority": "https://tax.colorado.gov/individual-income-tax-guide",
       "status": "not_modeled",
-      "gap": "Consumer use tax (DR 0104US), voluntary check-off contributions and applying an overpayment to next year are not modeled.",
+      "gap": "Consumer use tax (DR 0104US) and voluntary contributions are not modeled. Carrying part of an overpayment to next year (line 41) is implemented.",
       "verified": null
     },
     {
