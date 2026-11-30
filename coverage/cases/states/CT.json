@@ -1,0 +1,3310 @@
+{
+  "jurisdiction": "CT",
+  "cases": [
+    {
+      "id": "CT.2024.tax_table_s_75020",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-income-tax-tables.pdf",
+      "sourceNote": "2024 Connecticut income tax tables (\"All exemptions and credits are included\"), p. 8 row 75,000-75,050, single: 3476. Wages 75020 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75020,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 75020,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 75020,
+        "stateReturnsCalc.CT.lines.6": 3476,
+        "stateReturnsCalc.CT.stateFilingStatus": "S"
+      }
+    },
+    {
+      "id": "CT.2024.tax_table_mfj_78020",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-income-tax-tables.pdf",
+      "sourceNote": "2024 Connecticut income tax tables (\"All exemptions and credits are included\"), p. 8 row 78,000-78,050, married_joint: 2710. Wages 78020 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 78020,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 78020,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 78020,
+        "stateReturnsCalc.CT.lines.6": 2710,
+        "stateReturnsCalc.CT.stateFilingStatus": "MFJ"
+      }
+    },
+    {
+      "id": "CT.2024.tax_table_mfs_81020",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-income-tax-tables.pdf",
+      "sourceNote": "2024 Connecticut income tax tables (\"All exemptions and credits are included\"), p. 8 row 81,000-81,050, married_separate: 3956. Wages 81020 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 81020,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 81020,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 81020,
+        "stateReturnsCalc.CT.lines.6": 3956,
+        "stateReturnsCalc.CT.stateFilingStatus": "MFS"
+      }
+    },
+    {
+      "id": "CT.2024.tax_table_hoh_76520",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-income-tax-tables.pdf",
+      "sourceNote": "2024 Connecticut income tax tables (\"All exemptions and credits are included\"), p. 8 row 76,500-76,550, head_of_household: 2922. Wages 76520 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 76520,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 76520,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 76520,
+        "stateReturnsCalc.CT.lines.6": 2922,
+        "stateReturnsCalc.CT.stateFilingStatus": "HOH"
+      }
+    },
+    {
+      "id": "CT.2024.tax_table_s_15720",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-income-tax-tables.pdf",
+      "sourceNote": "2024 Connecticut income tax tables (\"All exemptions and credits are included\"), p. 1 row 15,700-15,750, single: 4. Wages 15720 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15720,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 15720,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 15720,
+        "stateReturnsCalc.CT.lines.6": 4,
+        "stateReturnsCalc.CT.stateFilingStatus": "S"
+      }
+    },
+    {
+      "id": "CT.2024.tax_table_mfs_18820",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-income-tax-tables.pdf",
+      "sourceNote": "2024 Connecticut income tax tables (\"All exemptions and credits are included\"), p. 1 row 18,800-18,850, married_separate: 89. Wages 18820 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 18820,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 18820,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 18820,
+        "stateReturnsCalc.CT.lines.6": 89,
+        "stateReturnsCalc.CT.stateFilingStatus": "MFS"
+      }
+    },
+    {
+      "id": "CT.2025.tax_table_s_78020",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-income-tax-tables.pdf",
+      "sourceNote": "2025 Connecticut income tax tables (\"All exemptions and credits are included\"), p. 8 row 78,000-78,050, single: 3666. Wages 78020 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 78020,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 78020,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 78020,
+        "stateReturnsCalc.CT.lines.6": 3666,
+        "stateReturnsCalc.CT.stateFilingStatus": "S"
+      }
+    },
+    {
+      "id": "CT.2025.tax_table_mfj_81020",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-income-tax-tables.pdf",
+      "sourceNote": "2025 Connecticut income tax tables (\"All exemptions and credits are included\"), p. 8 row 81,000-81,050, married_joint: 2832. Wages 81020 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 81020,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 81020,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 81020,
+        "stateReturnsCalc.CT.lines.6": 2832,
+        "stateReturnsCalc.CT.stateFilingStatus": "MFJ"
+      }
+    },
+    {
+      "id": "CT.2025.tax_table_mfs_75020",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-income-tax-tables.pdf",
+      "sourceNote": "2025 Connecticut income tax tables (\"All exemptions and credits are included\"), p. 8 row 75,000-75,050, married_separate: 3626. Wages 75020 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 75020,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 75020,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 75020,
+        "stateReturnsCalc.CT.lines.6": 3626,
+        "stateReturnsCalc.CT.stateFilingStatus": "MFS"
+      }
+    },
+    {
+      "id": "CT.2025.tax_table_hoh_82520",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-income-tax-tables.pdf",
+      "sourceNote": "2025 Connecticut income tax tables (\"All exemptions and credits are included\"), p. 8 row 82,500-82,550, head_of_household: 3419. Wages 82520 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 82520,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 82520,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 82520,
+        "stateReturnsCalc.CT.lines.6": 3419,
+        "stateReturnsCalc.CT.stateFilingStatus": "HOH"
+      }
+    },
+    {
+      "id": "CT.2026.tax_table_s_18820",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-income-tax-tables.pdf",
+      "sourceNote": "2026 Connecticut income tax tables (\"All exemptions and credits are included\"), row 18,800-18,850, single: 23. Wages 18820 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 18820,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 18820,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 18820,
+        "stateReturnsCalc.CT.lines.6": 23,
+        "stateReturnsCalc.CT.stateFilingStatus": "S"
+      }
+    },
+    {
+      "id": "CT.2026.tax_table_mfs_15520",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-income-tax-tables.pdf",
+      "sourceNote": "2026 Connecticut income tax tables (\"All exemptions and credits are included\"), row 15,500-15,550, married_separate: 25. Wages 15520 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 15520,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 15520,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 15520,
+        "stateReturnsCalc.CT.lines.6": 25,
+        "stateReturnsCalc.CT.stateFilingStatus": "MFS"
+      }
+    },
+    {
+      "id": "CT.2026.tax_table_hoh_19320",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-income-tax-tables.pdf",
+      "sourceNote": "2026 Connecticut income tax tables (\"All exemptions and credits are included\"), row 19,300-19,350, head_of_household: 2. Wages 19320 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 19320,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 19320,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 19320,
+        "stateReturnsCalc.CT.lines.6": 2,
+        "stateReturnsCalc.CT.stateFilingStatus": "HOH"
+      }
+    },
+    {
+      "id": "CT.2026.tax_table_mfj_30020",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-income-tax-tables.pdf",
+      "sourceNote": "2026 Connecticut income tax tables (\"All exemptions and credits are included\"), row 30,000-30,050, married_joint: 36. Wages 30020 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30020,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 30020,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 30020,
+        "stateReturnsCalc.CT.lines.6": 36,
+        "stateReturnsCalc.CT.stateFilingStatus": "MFJ"
+      }
+    },
+    {
+      "id": "CT.2026.tax_table_mfj_93020",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-income-tax-tables.pdf",
+      "sourceNote": "2026 Connecticut income tax tables (\"All exemptions and credits are included\"), row 93,000-93,050, married_joint: 3318. Wages 93020 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 93020,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 93020,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 93020,
+        "stateReturnsCalc.CT.lines.6": 3318,
+        "stateReturnsCalc.CT.stateFilingStatus": "MFJ"
+      }
+    },
+    {
+      "id": "CT.2026.tax_table_s_93020",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-income-tax-tables.pdf",
+      "sourceNote": "2026 Connecticut income tax tables (\"All exemptions and credits are included\"), row 93,000-93,050, single: 4566. Wages 93020 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 93020,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 93020,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 93020,
+        "stateReturnsCalc.CT.lines.6": 4566,
+        "stateReturnsCalc.CT.stateFilingStatus": "S"
+      }
+    },
+    {
+      "id": "CT.2026.tax_table_hoh_99020",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-income-tax-tables.pdf",
+      "sourceNote": "2026 Connecticut income tax tables (\"All exemptions and credits are included\"), row 99,000-99,050, head_of_household: 4486. Wages 99020 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 99020,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 99020,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 99020,
+        "stateReturnsCalc.CT.lines.6": 4486,
+        "stateReturnsCalc.CT.stateFilingStatus": "HOH"
+      }
+    },
+    {
+      "id": "CT.2026.tax_table_mfs_96020",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-income-tax-tables.pdf",
+      "sourceNote": "2026 Connecticut income tax tables (\"All exemptions and credits are included\"), row 96,000-96,050, married_separate: 4781. Wages 96020 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 96020,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 96020,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 96020,
+        "stateReturnsCalc.CT.lines.6": 4781,
+        "stateReturnsCalc.CT.stateFilingStatus": "MFS"
+      }
+    },
+    {
+      "id": "CT.2026.tax_table_s_101990",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-income-tax-tables.pdf",
+      "sourceNote": "2026 Connecticut income tax tables (\"All exemptions and credits are included\"), row 101,950-102,000 (the last row), single: 5119. Wages 101990 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 101990,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 101990,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 101990,
+        "stateReturnsCalc.CT.lines.6": 5119,
+        "stateReturnsCalc.CT.stateFilingStatus": "S"
+      }
+    },
+    {
+      "id": "CT.2026.tax_table_qss_93020",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-income-tax-tables.pdf",
+      "sourceNote": "2026 Connecticut income tax tables (\"All exemptions and credits are included\"), row 93,000-93,050, \"*Married Filing Jointly\" column (includes qualifying surviving spouse), qualifying_surviving_spouse: 3318. Wages 93020 = federal AGI = CT AGI (line 5).",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.other_credits",
+        "CT.starting_point",
+        "CT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "w2s": [
+          {
+            "box1": 93020,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 93020,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 93020,
+        "stateReturnsCalc.CT.lines.6": 3318,
+        "stateReturnsCalc.CT.stateFilingStatus": "QSS"
+      }
+    },
+    {
+      "id": "CT.2024.tcs_table_b_example_s_28000",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/ct-1040-tcs_1224.pdf",
+      "sourceNote": "Form CT-1040 TCS 2024, Table B: Single example \"Line 3 is $13,000, Line 4 is $335\"; CT AGI 28,000 less the Table A exemption 15,000 = 13,000.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 28000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 28000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-3": 13000,
+        "stateReturnsCalc.CT.lines.TCS-4": 335
+      }
+    },
+    {
+      "id": "CT.2024.tcs_table_b_example_s_525000",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/ct-1040-tcs_1224.pdf",
+      "sourceNote": "Form CT-1040 TCS 2024, Table B: Single example \"Line 3 is $525,000, Line 4 is $32,998\"; no exemption over $44,000.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 525000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 525000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-3": 525000,
+        "stateReturnsCalc.CT.lines.TCS-4": 32998
+      }
+    },
+    {
+      "id": "CT.2025.tcs_table_b_example_s_28000",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+      "sourceNote": "Form CT-1040 TCS 2025, Table B: Single example \"Line 3 is $13,000, Line 4 is $335\"; CT AGI 28,000 less the Table A exemption 15,000 = 13,000.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 28000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 28000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-3": 13000,
+        "stateReturnsCalc.CT.lines.TCS-4": 335
+      }
+    },
+    {
+      "id": "CT.2025.tcs_table_b_example_mfj_46500",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+      "sourceNote": "Form CT-1040 TCS 2025, Table B: Married filing jointly example \"Line 3 is $22,500, Line 4 is $513\"; CT AGI 46,500 less the Table A exemption 24,000.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 46500,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 46500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-3": 22500,
+        "stateReturnsCalc.CT.lines.TCS-4": 513
+      }
+    },
+    {
+      "id": "CT.2025.tcs_table_b_example_s_525000",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+      "sourceNote": "Form CT-1040 TCS 2025, Table B: Single example \"Line 3 is $525,000, Line 4 is $32,998\"; no exemption over $44,000.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 525000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 525000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-3": 525000,
+        "stateReturnsCalc.CT.lines.TCS-4": 32998
+      }
+    },
+    {
+      "id": "CT.2025.tcs_table_b_example_mfj_1100000",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+      "sourceNote": "Form CT-1040 TCS 2025, Table B: Married filing jointly example \"Line 3 is $1,100,000, Line 4 is $69,490\".",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 1100000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 1100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-3": 1100000,
+        "stateReturnsCalc.CT.lines.TCS-4": 69490
+      }
+    },
+    {
+      "id": "CT.2025.tcs_table_b_example_hoh_825000",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+      "sourceNote": "Form CT-1040 TCS 2025, Table B: Head of household example \"Line 3 is $825,000, Line 4 is $51,748\".",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 825000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 825000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-3": 825000,
+        "stateReturnsCalc.CT.lines.TCS-4": 51748
+      }
+    },
+    {
+      "id": "CT.2026.tcs_table_b_example_s_28000",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040-tcs_1226.pdf",
+      "sourceNote": "Form CT-1040 TCS 2026, Table B: Single example \"Line 3 is $13,000, Line 4 is $335\"; CT AGI 28,000 less the Table A exemption 15,000 = 13,000.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 28000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 28000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-3": 13000,
+        "stateReturnsCalc.CT.lines.TCS-4": 335
+      }
+    },
+    {
+      "id": "CT.2026.tcs_table_b_example_s_525000",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040-tcs_1226.pdf",
+      "sourceNote": "Form CT-1040 TCS 2026, Table B: Single example \"Line 3 is $525,000, Line 4 is $32,998\"; no exemption over $44,000.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 525000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 525000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-3": 525000,
+        "stateReturnsCalc.CT.lines.TCS-4": 32998
+      }
+    },
+    {
+      "id": "CT.2024.tcs_s_150000",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/ct-1040-tcs_1224.pdf",
+      "sourceNote": "Tax Calculation Schedule (2024 TCS; CT AGI over $102,000, so not the tax tables): line 1 150000; Table A exemption 0; line 3 150000; Table B line 4 7750; Table C add-back line 5 250; Table D recapture line 6 225; line 7 8225; Table E decimal 0; line 10 = 8225.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-4": 7750,
+        "stateReturnsCalc.CT.lines.TCS-5": 250,
+        "stateReturnsCalc.CT.lines.TCS-6": 225,
+        "stateReturnsCalc.CT.lines.6": 8225
+      }
+    },
+    {
+      "id": "CT.2025.tcs_mfj_250000",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+      "sourceNote": "Tax Calculation Schedule (2025 TCS; CT AGI over $102,000, so not the tax tables): line 1 250000; Table A exemption 0; line 3 250000; Table B line 4 12500; Table C add-back line 5 500; Table D recapture line 6 200; line 7 13200; Table E decimal 0; line 10 = 13200.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 250000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 250000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-4": 12500,
+        "stateReturnsCalc.CT.lines.TCS-5": 500,
+        "stateReturnsCalc.CT.lines.TCS-6": 200,
+        "stateReturnsCalc.CT.lines.6": 13200
+      }
+    },
+    {
+      "id": "CT.2026.tcs_hoh_345000",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040-tcs_1226.pdf",
+      "sourceNote": "Tax Calculation Schedule (2026 TCS; CT AGI over $102,000, so not the tax tables): line 1 345000; Table A exemption 0; line 3 345000; Table B line 4 18825; Table C add-back line 5 400; Table D recapture line 6 960; line 7 20185; Table E decimal 0; line 10 = 20185.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 345000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 345000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-4": 18825,
+        "stateReturnsCalc.CT.lines.TCS-5": 400,
+        "stateReturnsCalc.CT.lines.TCS-6": 960,
+        "stateReturnsCalc.CT.lines.6": 20185
+      }
+    },
+    {
+      "id": "CT.2025.tcs_s_200001",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+      "sourceNote": "Tax Calculation Schedule (2025 TCS; CT AGI over $102,000, so not the tax tables): line 1 200001; Table A exemption 0; line 3 200001; Table B line 4 10750; Table C add-back line 5 250; Table D recapture line 6 340; line 7 11340; Table E decimal 0; line 10 = 11340.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 200001,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 200001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-4": 10750,
+        "stateReturnsCalc.CT.lines.TCS-5": 250,
+        "stateReturnsCalc.CT.lines.TCS-6": 340,
+        "stateReturnsCalc.CT.lines.6": 11340
+      }
+    },
+    {
+      "id": "CT.2026.tcs_mfs_300000",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040-tcs_1226.pdf",
+      "sourceNote": "Tax Calculation Schedule (2026 TCS; CT AGI over $102,000, so not the tax tables): line 1 300000; Table A exemption 0; line 3 300000; Table B line 4 17450; Table C add-back line 5 250; Table D recapture line 6 2050; line 7 19750; Table E decimal 0; line 10 = 19750.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 300000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 300000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-4": 17450,
+        "stateReturnsCalc.CT.lines.TCS-5": 250,
+        "stateReturnsCalc.CT.lines.TCS-6": 2050,
+        "stateReturnsCalc.CT.lines.6": 19750
+      }
+    },
+    {
+      "id": "CT.2024.tcs_mfj_1100000",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/ct-1040-tcs_1224.pdf",
+      "sourceNote": "Tax Calculation Schedule (2024 TCS; CT AGI over $102,000, so not the tax tables): line 1 1100000; Table A exemption 0; line 3 1100000; Table B line 4 69490; Table C add-back line 5 500; Table D recapture line 6 6800; line 7 76790; Table E decimal 0; line 10 = 76790.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 1100000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 1100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-4": 69490,
+        "stateReturnsCalc.CT.lines.TCS-5": 500,
+        "stateReturnsCalc.CT.lines.TCS-6": 6800,
+        "stateReturnsCalc.CT.lines.6": 76790
+      }
+    },
+    {
+      "id": "CT.2025.tcs_s_525000",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+      "sourceNote": "Tax Calculation Schedule (2025 TCS; CT AGI over $102,000, so not the tax tables): line 1 525000; Table A exemption 0; line 3 525000; Table B line 4 32998; Table C add-back line 5 250; Table D recapture line 6 3200; line 7 36448; Table E decimal 0; line 10 = 36448.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 525000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 525000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-4": 32998,
+        "stateReturnsCalc.CT.lines.TCS-5": 250,
+        "stateReturnsCalc.CT.lines.TCS-6": 3200,
+        "stateReturnsCalc.CT.lines.6": 36448
+      }
+    },
+    {
+      "id": "CT.2026.tcs_hoh_560000",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040-tcs_1226.pdf",
+      "sourceNote": "Tax Calculation Schedule (2026 TCS; CT AGI over $102,000, so not the tax tables): line 1 560000; Table A exemption 0; line 3 560000; Table B line 4 33440; Table C add-back line 5 400; Table D recapture line 6 4600; line 7 38440; Table E decimal 0; line 10 = 38440.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 560000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 560000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-4": 33440,
+        "stateReturnsCalc.CT.lines.TCS-5": 400,
+        "stateReturnsCalc.CT.lines.TCS-6": 4600,
+        "stateReturnsCalc.CT.lines.6": 38440
+      }
+    },
+    {
+      "id": "CT.2024.tcs_hoh_200000",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/ct-1040-tcs_1224.pdf",
+      "sourceNote": "Tax Calculation Schedule (2024 TCS; CT AGI over $102,000, so not the tax tables): line 1 200000; Table A exemption 0; line 3 200000; Table B line 4 10000; Table C add-back line 5 400; Table D recapture line 6 160; line 7 10560; Table E decimal 0; line 10 = 10560.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.surtaxes_amt_recapture.recapture",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 200000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-4": 10000,
+        "stateReturnsCalc.CT.lines.TCS-5": 400,
+        "stateReturnsCalc.CT.lines.TCS-6": 160,
+        "stateReturnsCalc.CT.lines.6": 10560
+      }
+    },
+    {
+      "id": "CT.2025.table_a_s_30000",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+      "sourceNote": "TCS Table A, single: CT AGI 30000 is in the row (\"more than\" / \"less than or equal to\") that gives 15000; the exemption falls $1,000 for each $1,000 or part of $1,000 over the start.",
+      "covers": [
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-2": 15000,
+        "stateReturnsCalc.CT.stateExemptionAmount": 15000
+      }
+    },
+    {
+      "id": "CT.2025.table_a_s_30001",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+      "sourceNote": "TCS Table A, single: CT AGI 30001 is in the row (\"more than\" / \"less than or equal to\") that gives 14000; the exemption falls $1,000 for each $1,000 or part of $1,000 over the start.",
+      "covers": [
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30001,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 30001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-2": 14000,
+        "stateReturnsCalc.CT.stateExemptionAmount": 14000
+      }
+    },
+    {
+      "id": "CT.2024.table_a_mfs_24500",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/ct-1040-tcs_1224.pdf",
+      "sourceNote": "TCS Table A, married_separate: CT AGI 24500 is in the row (\"more than\" / \"less than or equal to\") that gives 11000; the exemption falls $1,000 for each $1,000 or part of $1,000 over the start.",
+      "covers": [
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 24500,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 24500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-2": 11000,
+        "stateReturnsCalc.CT.stateExemptionAmount": 11000
+      }
+    },
+    {
+      "id": "CT.2026.table_a_hoh_38500",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040-tcs_1226.pdf",
+      "sourceNote": "TCS Table A, head_of_household: CT AGI 38500 is in the row (\"more than\" / \"less than or equal to\") that gives 18000; the exemption falls $1,000 for each $1,000 or part of $1,000 over the start.",
+      "covers": [
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 38500,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 38500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-2": 18000,
+        "stateReturnsCalc.CT.stateExemptionAmount": 18000
+      }
+    },
+    {
+      "id": "CT.2025.table_a_mfj_71000",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+      "sourceNote": "TCS Table A, married_joint: CT AGI 71000 is in the row (\"more than\" / \"less than or equal to\") that gives 1000; the exemption falls $1,000 for each $1,000 or part of $1,000 over the start.",
+      "covers": [
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 71000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 71000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-2": 1000,
+        "stateReturnsCalc.CT.stateExemptionAmount": 1000
+      }
+    },
+    {
+      "id": "CT.2025.table_a_mfj_71001",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+      "sourceNote": "TCS Table A, married_joint: CT AGI 71001 is in the row (\"more than\" / \"less than or equal to\") that gives 0; the exemption falls $1,000 for each $1,000 or part of $1,000 over the start.",
+      "covers": [
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 71001,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 71001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.TCS-2": 0,
+        "stateReturnsCalc.CT.stateExemptionAmount": 0
+      }
+    },
+    {
+      "id": "CT.2025.single_zero_income",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "No income: line 5 = 0; line 6 instructions: CT AGI $15,000 or less (single) -> enter 0.",
+      "covers": [
+        "CT.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.5": 0,
+        "stateReturnsCalc.CT.lines.6": 0,
+        "stateReturnsCalc.CT.totalTax": 0
+      }
+    },
+    {
+      "id": "CT.2024.single_at_15000_no_tax",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf",
+      "sourceNote": "Line 6 instructions: \"$15,000 or less for single ... enter 0\". CT AGI 15,000 -> 0.",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 15000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.6": 0
+      }
+    },
+    {
+      "id": "CT.2026.mfs_at_12000_no_tax",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf",
+      "sourceNote": "Line 6 instructions: \"$12,000 or less for married filing separately ... enter 0\".",
+      "covers": [
+        "CT.rates_brackets",
+        "CT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 12000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 12000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.6": 0
+      }
+    },
+    {
+      "id": "CT.2025.single_50000_withholding_estimates",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Single wages 50,000: tax table row 49,950-50,000 at its midpoint 49,975: Table A 0, Table B 200 + 4.5% x 39,975 = 1,998.875, Table E .10 -> 1,799. Line 18 withholding 2,500, line 19 estimated 300; line 22 overpayment 2,800 - 1,799 = 1,001.",
+      "covers": [
+        "CT.withholding_payments",
+        "CT.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CT",
+            "section": "credits",
+            "itemKey": "ct-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.6": 1799,
+        "stateReturnsCalc.CT.lines.18": 2500,
+        "stateReturnsCalc.CT.lines.19": 300,
+        "stateReturnsCalc.CT.lines.21": 2800,
+        "stateReturnsCalc.CT.lines.22": 1001,
+        "stateReturnsCalc.CT.refund": 1001
+      }
+    },
+    {
+      "id": "CT.2024.booklet_example_anna_teachers_pension",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf",
+      "sourceNote": "Line 48b Example 1: single, $30,000 from the Teachers' Retirement System and $38,000 pension from XYZ Corporation, federal AGI under $75,000: subtract $68,000 on line 48b and nothing on line 45.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "CT Teachers Retirement Board",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "XYZ Corporation",
+              "amount": 38000,
+              "grossDistribution": 38000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "CT",
+            "section": "adjustments",
+            "itemKey": "ct-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "ct_teachers"
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.1": 68000,
+        "stateReturnsCalc.CT.lines.48b": 68000,
+        "stateReturnsCalc.CT.lines.45": 0,
+        "stateReturnsCalc.CT.lines.5": 0
+      }
+    },
+    {
+      "id": "CT.2024.booklet_example_aubrey_teachers_pension",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf",
+      "sourceNote": "Line 48b Example 2: single, $40,000 from the Teachers' Retirement System and $25,000 pension from ABC Company, federal AGI over $100,000 (wages 40,000 added here): subtract $20,000 ($40,000 x 50%) on line 45 and $0 on line 48b.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "CT Teachers Retirement Board",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "ABC Company",
+              "amount": 25000,
+              "grossDistribution": 25000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "CT",
+            "section": "adjustments",
+            "itemKey": "ct-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "ct_teachers"
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.1": 105000,
+        "stateReturnsCalc.CT.lines.45": 20000,
+        "stateReturnsCalc.CT.lines.48b": 0,
+        "stateReturnsCalc.CT.lines.5": 85000
+      }
+    },
+    {
+      "id": "CT.2025.booklet_example_anna_teachers_pension",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Line 48b Example 1: single, $30,000 from the Teachers' Retirement System and $38,000 pension from XYZ Corporation, federal AGI under $75,000: subtract $68,000 on line 48b and nothing on line 45.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "CT Teachers Retirement Board",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "XYZ Corporation",
+              "amount": 38000,
+              "grossDistribution": 38000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "CT",
+            "section": "adjustments",
+            "itemKey": "ct-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "ct_teachers"
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.1": 68000,
+        "stateReturnsCalc.CT.lines.48b": 68000,
+        "stateReturnsCalc.CT.lines.45": 0,
+        "stateReturnsCalc.CT.lines.5": 0
+      }
+    },
+    {
+      "id": "CT.2025.booklet_example_aubrey_teachers_pension",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Line 48b Example 2: single, $40,000 from the Teachers' Retirement System and $25,000 pension from ABC Company, federal AGI over $100,000 (wages 40,000 added here): subtract $20,000 ($40,000 x 50%) on line 45 and $0 on line 48b.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "CT Teachers Retirement Board",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "ABC Company",
+              "amount": 25000,
+              "grossDistribution": 25000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "CT",
+            "section": "adjustments",
+            "itemKey": "ct-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "ct_teachers"
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.1": 105000,
+        "stateReturnsCalc.CT.lines.45": 20000,
+        "stateReturnsCalc.CT.lines.48b": 0,
+        "stateReturnsCalc.CT.lines.5": 85000
+      }
+    },
+    {
+      "id": "CT.2026.booklet_example_anna_teachers_pension",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf",
+      "sourceNote": "Line 48b Example 1: single, $30,000 from the Teachers' Retirement System and $38,000 pension from XYZ Corporation, federal AGI under $75,000: subtract $68,000 on line 48b and nothing on line 45.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "CT Teachers Retirement Board",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "XYZ Corporation",
+              "amount": 38000,
+              "grossDistribution": 38000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "CT",
+            "section": "adjustments",
+            "itemKey": "ct-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "ct_teachers"
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.1": 68000,
+        "stateReturnsCalc.CT.lines.48b": 68000,
+        "stateReturnsCalc.CT.lines.45": 0,
+        "stateReturnsCalc.CT.lines.5": 0
+      }
+    },
+    {
+      "id": "CT.2026.booklet_example_aubrey_teachers_pension",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf",
+      "sourceNote": "Line 48b Example 2: single, $40,000 from the Teachers' Retirement System and $25,000 pension from ABC Company, federal AGI over $100,000 (wages 40,000 added here): subtract $20,000 ($40,000 x 50%) on line 45 and $0 on line 48b.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "CT Teachers Retirement Board",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "ABC Company",
+              "amount": 25000,
+              "grossDistribution": 25000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "CT",
+            "section": "adjustments",
+            "itemKey": "ct-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "ct_teachers"
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.1": 105000,
+        "stateReturnsCalc.CT.lines.45": 20000,
+        "stateReturnsCalc.CT.lines.48b": 0,
+        "stateReturnsCalc.CT.lines.5": 85000
+      }
+    },
+    {
+      "id": "CT.2024.ira_share_single",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf",
+      "sourceNote": "Pension and Annuity Worksheet: single, wages 30,000 + IRA distribution 20,000 (Form 1040 line 4b): federal AGI 50,000 is under $75,000; line 48b instructions \"add 50% of ... Line 4b\" -> 10000.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.48b": 10000,
+        "stateReturnsCalc.CT.lines.5": 40000
+      }
+    },
+    {
+      "id": "CT.2025.ira_share_single",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Pension and Annuity Worksheet: single, wages 30,000 + IRA distribution 20,000 (Form 1040 line 4b): federal AGI 50,000 is under $75,000; line 48b instructions \"add 75% of ... Line 4b\" -> 15000.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.48b": 15000,
+        "stateReturnsCalc.CT.lines.5": 35000
+      }
+    },
+    {
+      "id": "CT.2026.ira_share_single",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf",
+      "sourceNote": "Pension and Annuity Worksheet: single, wages 30,000 + IRA distribution 20,000 (Form 1040 line 4b): federal AGI 50,000 is under $75,000; line 48b instructions \"add 100% of ... Line 4b\" -> 20000.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.48b": 20000,
+        "stateReturnsCalc.CT.lines.5": 30000
+      }
+    },
+    {
+      "id": "CT.2025.pension_phaseout_single_80000",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Pension and Annuity Worksheet: single, wages 60,000 + pension 20,000: line 1 federal AGI 80,000 ($75,000 or more); line 2 = 20,000; Phase-Out Table $80,000-$82,499 = .55; line 4 = 11,000. CT AGI 69,000.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            }
+          ]
+        },
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.PA-3-permille": 550,
+        "stateReturnsCalc.CT.lines.48b": 11000,
+        "stateReturnsCalc.CT.lines.5": 69000
+      }
+    },
+    {
+      "id": "CT.2026.pension_phaseout_mfj_105000",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf",
+      "sourceNote": "Pension and Annuity Worksheet: married filing jointly, wages 90,000 + pension 15,000: federal AGI 105,000; Phase-Out Table married filing jointly $105,000-$109,999 = .70; line 4 = 10,500. CT AGI 94,500.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 15000,
+              "grossDistribution": 15000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            }
+          ]
+        },
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.PA-3-permille": 700,
+        "stateReturnsCalc.CT.lines.48b": 10500,
+        "stateReturnsCalc.CT.lines.5": 94500
+      }
+    },
+    {
+      "id": "CT.2024.pension_phaseout_mfj_139999",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf",
+      "sourceNote": "Pension and Annuity Worksheet: married filing jointly, wages 99,999 + IRA 40,000 (2024: 50% counts, line 2 = 20,000): federal AGI 139,999; Phase-Out Table, married filing jointly, $130,000-$139,999 = .05 (the next row, $140,000-$149,999, is .025); line 4 = 20,000 x .05 = 1,000.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 99999,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 99999,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.PA-3-permille": 50,
+        "stateReturnsCalc.CT.lines.48b": 1000
+      }
+    },
+    {
+      "id": "CT.2025.military_retirement",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Line 44: single, wages 40,000 + military retirement pay 20,000 (1099-R marked military): line 44 = 20,000; the pension worksheet leaves it out (line 48b = 0). CT AGI 40,000.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "CT",
+            "section": "adjustments",
+            "itemKey": "ct-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.44": 20000,
+        "stateReturnsCalc.CT.lines.48b": 0,
+        "stateReturnsCalc.CT.lines.5": 40000
+      }
+    },
+    {
+      "id": "CT.2024.railroad_retirement",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf",
+      "sourceNote": "Line 43: single, wages 90,000 + Tier 2 railroad retirement 15,000 on a 1099-R (marked railroad): line 43 = 15,000; federal AGI 105,000, so no pension subtraction. CT AGI 90,000.",
+      "covers": [
+        "CT.retirement_income.pensions_ira"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "RRB",
+              "amount": 15000,
+              "grossDistribution": 15000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "CT",
+            "section": "adjustments",
+            "itemKey": "ct-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "railroad"
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.43": 15000,
+        "stateReturnsCalc.CT.lines.48b": 0,
+        "stateReturnsCalc.CT.lines.5": 90000
+      }
+    },
+    {
+      "id": "CT.2025.social_security_single_under_75000",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Line 41: single, wages 40,000, Social Security 20,000. Federal worksheet: 10,000 + 40,000 = 50,000, 25,000 over the base; 4,500 + 85% x 16,000 = 18,100, limited to 85% x 20,000 = 17,000 taxable. Federal AGI 57,000 is less than $75,000, so line 41 = 17,000 and CT AGI = 40,000; tax table row 39,950-40,000: 1191.",
+      "covers": [
+        "CT.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 5,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.1": 57000,
+        "stateReturnsCalc.CT.lines.41": 17000,
+        "stateReturnsCalc.CT.lines.5": 40000,
+        "stateReturnsCalc.CT.lines.6": 1191
+      }
+    },
+    {
+      "id": "CT.2025.social_security_mfj_worksheet",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Social Security Benefit Adjustment Worksheet: married filing jointly, wages 120,000, benefits 40,000. Federal worksheet line 1 40,000; line 7 = 20,000 + 120,000 = 140,000; line 9 = 140,000 - 32,000 = 108,000; line 18 taxable = min(6,000 + 85% x 96,000, 85% x 40,000) = 34,000. Federal AGI 154,000 (not under $100,000). CT: A 40,000; B 108,000; C 40,000; D 25% = 10,000; E 34,000; F = 24,000 = line 41. CT AGI 130,000; TCS: Table B 4,000 + 5.5% x 30,000 = 5,650, Table C 300 (6 steps of $5,000 over $100,500), Table D 0 -> 5,950.",
+      "covers": [
+        "CT.retirement_income.social_security",
+        "CT.rates_brackets",
+        "CT.surtaxes_amt_recapture.recapture"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 120000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 5,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 40000
+            }
+          ]
+        },
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.1": 154000,
+        "stateReturnsCalc.CT.lines.SS-A": 40000,
+        "stateReturnsCalc.CT.lines.SS-B": 108000,
+        "stateReturnsCalc.CT.lines.SS-D": 10000,
+        "stateReturnsCalc.CT.lines.SS-E": 34000,
+        "stateReturnsCalc.CT.lines.41": 24000,
+        "stateReturnsCalc.CT.lines.5": 130000,
+        "stateReturnsCalc.CT.lines.6": 5950
+      }
+    },
+    {
+      "id": "CT.2025.interest_modifications",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Lines 31 and 39: 1099-INT box 1 1,000, box 3 (U.S. Treasury) 2,000, box 8 1,500 of which 500 is from Connecticut bonds. Federal AGI = 50,000 + 3,000 = 53,000; line 31 = 1,000; line 39 = 2,000; CT AGI = 52,000.",
+      "covers": [
+        "CT.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CT",
+            "section": "adjustments",
+            "itemKey": "ct-interest",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "ctBondInterest": 500
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.1": 53000,
+        "stateReturnsCalc.CT.lines.31": 1000,
+        "stateReturnsCalc.CT.lines.39": 2000,
+        "stateReturnsCalc.CT.lines.5": 52000
+      }
+    },
+    {
+      "id": "CT.2025.capital_gain_distribution_in_agi",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Line 1 is federal AGI, with capital gains in it (Connecticut has no capital gain modification on Schedule 1): wages 50,000 + 1099-DIV box 1a 5,000 with box 2a capital gain distributions 5,000 (Form 1040 line 7) -> federal AGI 60,000 = CT AGI; tax table row 59,950-60,000: 2316.",
+      "covers": [
+        "CT.capital_gains",
+        "CT.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 5000,
+              "capitalGainDistributions": 5000
+            }
+          ]
+        },
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.1": 60000,
+        "stateReturnsCalc.CT.lines.5": 60000,
+        "stateReturnsCalc.CT.lines.6": 2316
+      }
+    },
+    {
+      "id": "CT.2025.chet_able_mfj_limit",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Lines 48 and 48d: married filing jointly, CHET contributions 12,000 limited to $10,000; ABLE contributions 3,000. CT AGI = 100,000 - 13,000 = 87,000.",
+      "covers": [
+        "CT.education_529",
+        "CT.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CT",
+            "section": "adjustments",
+            "itemKey": "ct-chet-able",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "chetContributions": 12000,
+                "ableContributions": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.48": 10000,
+        "stateReturnsCalc.CT.lines.48d": 3000,
+        "stateReturnsCalc.CT.lines.5": 87000
+      }
+    },
+    {
+      "id": "CT.2026.chet_single_with_carryforward",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf",
+      "sourceNote": "Line 48: single, CHET contributions 3,000 this year plus 4,000 carried forward: the subtraction is limited to $5,000. CT AGI 55,000.",
+      "covers": [
+        "CT.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CT",
+            "section": "adjustments",
+            "itemKey": "ct-chet-able",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "chetContributions": 3000,
+                "chetCarryforward": 4000
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.48": 5000,
+        "stateReturnsCalc.CT.lines.5": 55000
+      }
+    },
+    {
+      "id": "CT.2024.chet_legacy_panel_single",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf",
+      "sourceNote": "Line 48: a CHET amount of 6,000 saved in the old one-amount panel is read as this year's contributions; single limit $5,000.",
+      "covers": [
+        "CT.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CT",
+            "section": "adjustments",
+            "itemKey": "ct-529-deduction",
+            "amount": 6000
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.48": 5000,
+        "stateReturnsCalc.CT.lines.5": 55000
+      }
+    },
+    {
+      "id": "CT.2025.property_tax_credit_single_55000",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Schedule 3: single, CT AGI 55,000, residence property tax 2,000. Line 65 = min(2,000, 300) = 300; Property Tax Credit Table $49,500-$59,500 = .15; line 67 = 45; line 68 = 255. Tax (table row 54,950-55,000) 2046; line 12 = 1791.",
+      "covers": [
+        "CT.property_rent_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 55000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 55000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 3,
+            "state": "CT",
+            "section": "credits",
+            "itemKey": "ct-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "residence": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.65": 300,
+        "stateReturnsCalc.CT.lines.66-pct": 15,
+        "stateReturnsCalc.CT.lines.68": 255,
+        "stateReturnsCalc.CT.lines.11": 255,
+        "stateReturnsCalc.CT.lines.12": 1791
+      }
+    },
+    {
+      "id": "CT.2024.property_tax_credit_mfj_two_cars",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf",
+      "sourceNote": "Schedule 3: married filing jointly, CT AGI 60,000 (no reduction up to $70,500), auto 1 tax 200 and auto 2 tax 150: line 63 = 350, line 65 = 300, line 68 = 300.",
+      "covers": [
+        "CT.property_rent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 3,
+            "state": "CT",
+            "section": "credits",
+            "itemKey": "ct-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "auto1": 200,
+                "auto2": 150
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.63": 350,
+        "stateReturnsCalc.CT.lines.68": 300,
+        "stateReturnsCalc.CT.lines.11": 300
+      }
+    },
+    {
+      "id": "CT.2026.property_tax_credit_single_one_car",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf",
+      "sourceNote": "Schedule 3: single filers are limited to one motor vehicle (line 62 is for joint and surviving spouse returns only): auto 1 100, auto 2 200 -> line 63 = 100, line 68 = 100.",
+      "covers": [
+        "CT.property_rent_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 3,
+            "state": "CT",
+            "section": "credits",
+            "itemKey": "ct-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "auto1": 100,
+                "auto2": 200
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.62": 0,
+        "stateReturnsCalc.CT.lines.68": 100
+      }
+    },
+    {
+      "id": "CT.2026.property_tax_credit_hoh_phased_out",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf",
+      "sourceNote": "Property Tax Credit Table, head of household: CT AGI 120,000 is over $114,500 -> 1.00; line 67 = 300; line 68 = 0.",
+      "covers": [
+        "CT.property_rent_credits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 120000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 3,
+            "state": "CT",
+            "section": "credits",
+            "itemKey": "ct-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "residence": 5000
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.66-pct": 100,
+        "stateReturnsCalc.CT.lines.68": 0
+      }
+    },
+    {
+      "id": "CT.2025.use_tax",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Schedule 4: 1,000 of purchases at 6.35% = 63.50 (Sample Use Tax Table: $1,000 -> 63.50), rounded 64; 2,000 of luxury goods at 7.75% = 155 less 50 sales tax paid to another state = 105. Line 69 = 169 = line 15; line 17 = 1,799 + 169.",
+      "covers": [
+        "CT.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 4,
+            "state": "CT",
+            "section": "credits",
+            "itemKey": "ct-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rate": "0.0635",
+                "price": 1000
+              },
+              {
+                "id": 2,
+                "rate": "0.0775",
+                "price": 2000,
+                "taxPaid": 50
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.69b": 64,
+        "stateReturnsCalc.CT.lines.69c": 105,
+        "stateReturnsCalc.CT.lines.15": 169,
+        "stateReturnsCalc.CT.lines.17": 1968
+      }
+    },
+    {
+      "id": "CT.2024.eitc_hoh_one_child",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040-instructions_1224.pdf",
+      "sourceNote": "Schedule CT-EITC: head of household, one qualifying child, wages 12360; federal EIC 4213 (federal EIC Table, one child, as in case FED.2024.eic_table_hoh_1_*). Line 10 = 40% x 4213 = 1685; line 15a 0 (2024 has no line 15a); line 16 = 1685. CT AGI 12360: no tax (head of household, $19,000 or less). Refund 1685.",
+      "covers": [
+        "CT.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12360,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 12360,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.EITC-8": 4213,
+        "stateReturnsCalc.CT.lines.EITC-10": 1685,
+        "stateReturnsCalc.CT.lines.EITC-15a": 0,
+        "stateReturnsCalc.CT.lines.20a": 1685,
+        "stateReturnsCalc.CT.lines.6": 0,
+        "stateReturnsCalc.CT.refund": 1685
+      }
+    },
+    {
+      "id": "CT.2025.eitc_hoh_one_child",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+      "sourceNote": "Schedule CT-EITC: head of household, one qualifying child, wages 12710; federal EIC 4328 (federal EIC Table, one child, as in case FED.2025.eic_table_hoh_1_*). Line 10 = 40% x 4328 = 1731; line 15a 250 ($250 with a qualifying child, from 2025); line 16 = 1981. CT AGI 12710: no tax (head of household, $19,000 or less). Refund 1981.",
+      "covers": [
+        "CT.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12710,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 12710,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.EITC-8": 4328,
+        "stateReturnsCalc.CT.lines.EITC-10": 1731,
+        "stateReturnsCalc.CT.lines.EITC-15a": 250,
+        "stateReturnsCalc.CT.lines.20a": 1981,
+        "stateReturnsCalc.CT.lines.6": 0,
+        "stateReturnsCalc.CT.refund": 1981
+      }
+    },
+    {
+      "id": "CT.2026.eitc_hoh_one_child",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf",
+      "sourceNote": "Schedule CT-EITC: head of household, one qualifying child, wages 13010; federal EIC 4427 (federal EIC Table, one child, as in case FED.2026.eic_table_hoh_1_*). Line 10 = 40% x 4427 = 1771; line 15a 250 ($250 with a qualifying child, from 2025); line 16 = 2021. CT AGI 13010: no tax (head of household, $19,000 or less). Refund 2021.",
+      "covers": [
+        "CT.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 13010,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 13010,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.EITC-8": 4427,
+        "stateReturnsCalc.CT.lines.EITC-10": 1771,
+        "stateReturnsCalc.CT.lines.EITC-15a": 250,
+        "stateReturnsCalc.CT.lines.20a": 2021,
+        "stateReturnsCalc.CT.lines.6": 0,
+        "stateReturnsCalc.CT.refund": 2021
+      }
+    },
+    {
+      "id": "CT.2026.family_child_care_home_credit",
+      "jurisdiction": "CT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-ct-1040-instructions_1226.pdf",
+      "sourceNote": "2026 line 20e: \"Enter $500 if you are an owner of a licensed family child care home\". Refundable: added to payments (line 21).",
+      "covers": [
+        "CT.other_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 5,
+            "state": "CT",
+            "section": "credits",
+            "itemKey": "ct-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "familyChildCareHome": true
+              }
+            ]
+          }
+        ],
+        "residentState": "CT"
+      },
+      "expect": {
+        "stateReturnsCalc.CT.lines.20e": 500,
+        "stateReturnsCalc.CT.lines.21": 500
+      }
+    }
+  ]
+}
