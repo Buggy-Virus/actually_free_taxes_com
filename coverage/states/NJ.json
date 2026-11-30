@@ -10,14 +10,17 @@
       "title": "NJ filing threshold and filing status",
       "form": "Form NJ-1040, filing status lines 1-5; filing threshold table",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
-      "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
-      "gap": "Federal filing status is reused as NJ status (qualifying surviving spouse mapped to MFJ, which also gives it two $1,000 personal exemptions instead of one). No check of the NJ filing threshold (NJ gross income over $10,000 single/MFS, $20,000 MFJ/HOH/QSS), so a return is always produced; civil-union partners and the NJ-only MFS/MFJ choice rules are not handled.",
+      "status": "implemented",
+      "engineAnchor": "export function njFilingStatus(",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "2025 NJ-1040 instructions: must file if NJ gross income exceeds $10,000 (single, MFS) or $20,000 (MFJ, HOH, qualifying widow(er))."
-      }
+        "finding": "Lines 1-5 (p. 6): same status as federal (civil union partners file as spouses); HOH and qualifying widow(er) use Table B. Threshold (p. 3): gross income over $10,000 single / MFS, $20,000 MFJ / HOH / QW; at or under it \"Do not complete lines 30 through 50\" (p. 23). 2024 the same."
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.single_under_threshold_no_tax",
+      "notes": "Qualifying surviving spouse: one regular exemption and Table B. Civil union and domestic partner filing choices that differ from the federal status are not offered."
     },
     {
       "id": "NJ.starting_point",
@@ -25,10 +28,17 @@
       "title": "NJ gross income (sum of NJ income categories), not federal AGI",
       "form": "Form NJ-1040, lines 15-29",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "NJ does not start from federal AGI: it adds up separate income categories (wages, interest, dividends, net business profits, net gains, pensions, etc.), losses in one category cannot offset another, and most federal above-the-line adjustments (IRA deduction, student loan interest, educator expenses, SE tax half) are not allowed. The engine starts from max(state wages + 1099s, federal AGI, federal wages), so it keeps federal adjustments and cross-category loss netting. Only the HSA add-back is applied.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "lines['27'] = ['15', '16a', '17', '18', '19', '20a', '21', '22', '23', '24', '25', '26'].reduce(",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+        "finding": "Lines 15-27 (pp. 7-20): wages from W-2 box 16, taxable and tax-exempt interest, dividends, net profits, net gains (NJ-DOP), pensions, partnership, S corporation, rents, gambling, alimony, other; a category with a net loss has no entry and offsets nothing."
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.social_security_and_unemployment_excluded",
+      "notes": "Built from the income documents, not from federal AGI. Business, K-1 and pension computations that differ from federal are in NJ.business_income.categories and NJ.retirement_income.pension_exclusion."
     },
     {
       "id": "NJ.additions_subtractions",
@@ -36,10 +46,17 @@
       "title": "NJ income inclusions and exclusions (HSA, unemployment, US obligations, other-state bonds)",
       "form": "Form NJ-1040, lines 15-28; Schedule NJ-BUS",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
-      "engineAnchor": "const hsaAddBack = (residentState === 'CA' || residentState === 'NJ')",
-      "gap": "HSA deduction is added back automatically (correct, NJ does not conform). Everything else is missing: unemployment compensation and NJ FLI/DI benefits are exempt in NJ but stay in via federal AGI; interest on US obligations must be subtracted and other-state municipal interest added through the generic state panels (passthrough); employee 403(b)/457 and other deferral differences rely on W-2 box 16.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "lines['16a'] = Math.max(0, dollars(interest));",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+        "finding": "Taxable (p. 8): interest from other states' obligations, 403(b)/457/TSP contributions (in box 16). Exempt (pp. 8-9): Social Security, railroad retirement, military pensions, unemployment, FLI and DI benefits, NJ and U.S. obligation interest, income tax refunds. No HSA deduction."
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.interest_categories",
+      "notes": "Other-state bond interest is added to line 16a and NJ / U.S. obligation interest moved to 16b; benefits, refunds and federal adjustments never enter the categories."
     },
     {
       "id": "NJ.retirement_income.social_security",
@@ -47,9 +64,17 @@
       "title": "Social Security and Railroad Retirement fully exempt",
       "form": "Form NJ-1040 (not reported)",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "not_modeled",
-      "gap": "NJ excludes all Social Security and Tier 1/Tier 2 railroad retirement benefits. The engine starts from federal AGI, which includes taxable Social Security, and has no subtraction, so retirees are overtaxed.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+        "finding": "p. 8: Social Security, Tier 1 and Tier 2 railroad retirement, U.S. military pensions and survivor's benefits are exempt."
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "engineAnchor": "if (f.military) taxable = 0;",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.pension_exclusion_full_military_exempt",
+      "notes": "SSA-1099 benefits never enter line 27; a 1099-R marked as a military pension is excluded."
     },
     {
       "id": "NJ.retirement_income.pension_exclusion",
@@ -57,29 +82,41 @@
       "title": "Pension/retirement income exclusion and other retirement income exclusion",
       "form": "Form NJ-1040, lines 28a-28c",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "not_modeled",
-      "gap": "Age 62+/disabled filers with income up to $150,000 can exclude pension, annuity and IRA income: up to $100,000 MFJ, $75,000 single/HOH/QSS, $50,000 MFS when income is $100,000 or less, then 50%/37.5%/25% and 25%/18.75%/12.5% of those caps in the $100,001-$125,000 and $125,001-$150,000 bands; plus line 28b other-retirement-income exclusion ($6,000 MFJ/HOH/QSS, $3,000 single/MFS). Military pensions are fully exempt. None is computed and there is no NJ panel for it.",
+      "status": "partial",
+      "gap": "Line 28a (chart by line 27, the spouse 62+ or disabled only), Worksheet D (unclaimed exclusion when earned income is $3,000 or less; maximum figured as printed, as a share of line 27) and the Special Exclusion are figured. The NJ taxable pension amount (Worksheets A, B, C: Three-Year Rule, General Rule, IRA basis) is not computed: the federal taxable amount is used unless the NJ amount is entered. 2026: the NJ-1040 is not published; the amounts are the 2025 ones (fixed in the Gross Income Tax Act, shown in a note on every 2026 return) until the 2026 booklet confirms them (WP-S1 follow-up).",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "2025 line 28a table: $100,000 MFJ, $75,000 single/HOH/QW, $50,000 MFS for income $0-$100,000, tapering to $150,000; line 28b $6,000/$3,000."
-      }
+        "finding": "Line 28a chart (p. 20): $100,000 / $75,000 / $50,000 up to $100,000 of line 27, then 50% / 37.5% / 25% and 25% / 18.75% / 12.5% of line 20a to $150,000; Worksheet D (p. 21) prints the same shares \"of line 27\"; Special Exclusion $6,000 / $3,000. 2024 the same."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "engineAnchor": "export function njPensionExclusionMax(",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.pension_exclusion_and_worksheet_d"
     },
     {
       "id": "NJ.standard_deduction",
       "category": "standard_deduction",
-      "title": "No standard deduction in NJ",
+      "title": "Standard deduction (none in New Jersey)",
       "form": "Form NJ-1040 (none)",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "married_joint: 2000,",
-      "gap": "NJ has no standard deduction, only exemptions. The engine's NJ standardDeduction table ($1,000 single/MFS/HOH, $2,000 MFJ) is subtracted in addition to the $1,000-per-taxpayer personal exemption in STATE_PERSONAL_EXEMPTION, so every NJ filer gets the personal exemption twice ($2,000 single, $4,000 MFJ instead of $1,000/$2,000). Wrong for every filing status in 2024, 2025 and 2026; the correct value is $0.",
+      "status": "not_applicable",
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
+      },
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
         "finding": "The 2025 NJ-1040 instructions never mention a standard deduction; taxable income is gross income minus exemptions (lines 6-13) and the listed deductions."
-      }
+      },
+      "notes": "New Jersey has no standard deduction: taxable income is gross income less exemptions and the listed deductions (lines 30-39). The old table's $1,000 / $2,000 \"standard deduction\" is gone with the module."
     },
     {
       "id": "NJ.itemized_deductions",
@@ -87,10 +124,17 @@
       "title": "NJ deductions: medical over 2%, alimony, conservation, HEZ, NJBEST, etc.",
       "form": "Form NJ-1040, lines 31-37",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "passthrough",
-      "engineAnchor": "case 'nj-medical-2pct':",
-      "gap": "NJ has no Schedule A. The medical panel takes user-entered expenses and subtracts 2% of the engine's income figure (federal-AGI based, after the property tax deduction) instead of 2% of NJ gross income. Alimony paid, qualified conservation contributions, health enterprise zone deduction, organ/bone marrow donation and the self-employed health insurance deduction have no logic; users must use the generic itemized panel.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "lines['F-3'] = Math.max(0, dollars(medical - lines['29'] * rules.medicalFloor));",
+      "gap": "Line 31 (Worksheet F: medical expenses over 2% of NJ gross income, Archer MSA, self-employed health insurance) and line 32 (alimony) are figured; lines 33-36 are entered amounts (conservation contribution, Health Enterprise Zone, the NJ-BUS-2 alternative business calculation, organ donation up to $10,000). NJ-BUS-2 needs business detail (WP-F8).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+        "finding": "Lines 31-36 and Worksheet F (pp. 23-24), 2024 the same."
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.medical_over_2_percent"
     },
     {
       "id": "NJ.personal_exemptions",
@@ -98,15 +142,22 @@
       "title": "Regular, age 65+, blind/disabled, veteran, dependent and college student exemptions",
       "form": "Form NJ-1040, lines 6-13 and 30",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "NY: 1000, NJ: 1500",
-      "gap": "Regular $1,000 per taxpayer (x2 MFJ) and $1,500 per dependent match for single, MFJ, MFS and HOH in all years, but the duplicate standard deduction (see NJ.standard_deduction) doubles the taxpayer amount. Missing: $1,000 age 65+ and $1,000 blind/disabled per taxpayer/spouse, veteran exemption ($3,000 for 2024, $6,000 from 2025), $1,000 per dependent attending college full time. Qualifying surviving spouse gets two $1,000 exemptions instead of one. 2026 amounts unpublished; enacted law leaves them at 2025 levels.",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "lines['13'] = lines['6'] + lines['7'] + lines['8'] + lines['9'] + lines['10+11'] + lines['12'];",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "2025: $1,000 self/spouse, $1,000 age 65+, $1,000 blind/disabled, $6,000 veteran, $1,500 per dependent, extra $1,000 per dependent college student."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+        "finding": "Booklet 2024 and 2025 pp. 6-7: $1,000 regular (self, spouse, domestic partner), $1,000 age 65+, $1,000 blind or disabled, $6,000 veteran (2024 and 2025), $1,500 per dependent, $1,000 per dependent under 22 in college full time. The 2026 NJ-1040-ES lists the same amounts."
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.senior_blind_veteran_exemptions",
+      "notes": "Age from the birth date; blindness from the household; disability and veteran status from the NJ panel; college students from the dependent list (full-time student, under 22)."
     },
     {
       "id": "NJ.rates_brackets",
@@ -115,14 +166,21 @@
       "form": "Form NJ-1040, line 43; NJ-1040 Tax Rate Schedules",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/njtaxratesch.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.0245, min: 50000, max: 70000 }",
-      "gap": "Single, MFS (Table A: 1.4% to $20k, 1.75% to $35k, 3.5% to $40k, 5.525% to $75k, 6.37% to $500k, 8.97% to $1M, 10.75%) and MFJ/QSS (Table B: 1.4% to $20k, 1.75% to $50k, 2.45% to $70k, 3.5% to $80k, 5.525% to $150k, 6.37% to $500k, 8.97% to $1M, 10.75%) match in every year. Head of household is wrong: the engine gives HOH the Table A single schedule, but NJ HOH uses Table B (for example HOH taxable $60,000: Table A taxes $35k-$40k at 3.5% and $40k-$60k at 5.525%, Table B taxes it at 1.75%/2.45%). NJ brackets are not indexed and no 2026 change is enacted, so the 2026 schedule is presumed unchanged (unverified).",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function njTax(",
+      "gap": "2026: the rate schedules are confirmed by the 2026 NJ-1040-ES; the Tax Table for income under $100,000 is not published, so the 2025 table rule (each $50 row taxed at its midpoint, which reproduces every printed 2024 and 2025 row) is used.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.nj.gov/treasury/taxation/pdf/current/njtaxratesch.pdf",
-        "finding": "Schedule used for 2020 and after: Table A single/MFS; Table B MFJ, head of household, qualifying widow(er), with the brackets above."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+        "finding": "Line 43 (p. 31): Tax Table under $100,000, Tax Rate Schedules at $100,000 or more. Table A (single, MFS) and Table B (MFJ, HOH, QW) as printed; head of household is on Table B. All 2,000 rows of the 2024 and 2025 Tax Tables were checked against the midpoint rule with no difference."
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.tax_table_single_39875"
     },
     {
       "id": "NJ.capital_gains",
@@ -130,10 +188,17 @@
       "title": "Net gains from disposition of property (no loss offset, no carryover)",
       "form": "Form NJ-1040, line 19; Schedule NJ-BUS / Schedule B",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Gains are taxed as ordinary income through federal AGI (correct for net gains), but NJ does not allow a net capital loss to reduce other income and has no loss carryforward. The engine inherits the federal $3,000 loss deduction and federal carryovers.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "lines['19'] = Math.max(0, lines['DOP-4']);",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+        "finding": "Schedule NJ-DOP (p. 12): sales, capital gain distributions and other gains netted; a net loss gives no entry on line 19; no carryback or carryover; no distinction for passive losses."
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.capital_loss_not_netted",
+      "notes": "Uses the federal basis; NJ basis differences for S corporation shares and partnership interests are entered on the NJ income panel."
     },
     {
       "id": "NJ.surtaxes_amt_recapture",
@@ -151,9 +216,10 @@
       "form": "Form NJ-1040, lines 18, 21, 22; Schedule NJ-BUS-1",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income comes in only through federal AGI. NJ categories (net profits, distributive share of partnership income, net pro rata share of S corp income) cannot offset each other except through the Schedule NJ-BUS-2 alternative business calculation; NJ depreciation and the 179 limit differ from federal. None of this is modeled.",
-      "verified": null
+      "engineAnchor": "lines['18'] = Math.max(0, dollars(num(s1['3']) + num(s1['6']) + typedLine('18')));",
+      "gap": "Line 18 uses the federal Schedule C and F results; federal K-1 amounts go to line 21 unless NJ K-1 amounts replace them (lines 21-22 by NJ line on the panel); rents use Schedule E before the passive limit. Not figured: NJ depreciation adjustments (GIT-DEP), NJ-BUS-1 per-entity netting and NJ-BUS-2 (needs Form 4562 and K-1 detail, WP-F8).",
+      "verified": null,
+      "engineFile": "src/state-rules/nj.ts"
     },
     {
       "id": "NJ.business_income.bait_credit",
@@ -161,9 +227,11 @@
       "title": "Pass-Through Business Alternative Income Tax (BAIT) credit",
       "form": "Form NJ-1040, line 63",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "not_modeled",
-      "gap": "Refundable credit for the member's share of PTE BAIT paid by an electing entity (Schedule PTE-K-1). No input or logic.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "Line 63 (refundable) is the amount entered from Schedule PTE-K-1 / NJ-BUS-1; nothing figures it.",
+      "verified": null,
+      "engineFile": "src/state-rules/nj.ts",
+      "engineAnchor": "lines['63'] = dollars(pos(cr.baitCredit));"
     },
     {
       "id": "NJ.credit_other_states",
@@ -172,9 +240,10 @@
       "form": "Schedule NJ-COJ; Form NJ-1040, line 44",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Uses the NJ-COJ shape (lesser of other-state tax or NJ tax x other-state income / total income), but the other-state tax is the engine's rough nonresident calculation, local income taxes of other jurisdictions (for example NYC, Philadelphia wage tax), which NJ-COJ allows, are excluded, and the ratio uses the engine's federal-AGI-based income rather than NJ gross income. NJ-COJ is computed after the property tax deduction/credit choice in Worksheet I; the engine does not run that joint optimisation.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['43'], lines['29']);",
+      "gap": "Line 44 uses the old generic formula until WP-M2 implements Schedule NJ-COJ (and Worksheet I for the property tax choice with a COJ credit), including other jurisdictions' local income taxes.",
+      "verified": null,
+      "engineFile": "src/state-rules/nj.ts"
     },
     {
       "id": "NJ.reciprocity",
@@ -185,7 +254,8 @@
       "status": "partial",
       "engineAnchor": "reciprocalWith: ['PA'],",
       "gap": "PA is correctly the only reciprocal state. The engine exempts all PA-sourced income except rentals, but the agreement covers only compensation (wages, salaries); PA-source business income or gambling winnings stay taxable in PA and creditable on NJ-COJ.",
-      "verified": null
+      "verified": null,
+      "engineFile": "src/state-rules/nj.ts"
     },
     {
       "id": "NJ.nonresident_sourcing",
@@ -194,9 +264,10 @@
       "form": "Form NJ-1040NR",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040nri.pdf",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "NJ-1040NR computes tax on income from everywhere as if a resident, then multiplies by NJ-source income / total income, with no NJ filing if NJ gross income from everywhere is under the threshold. The engine taxes only NJ-sourced amounts at the bracket rates after subtracting the (non-existent) NJ standard deduction, which understates tax for most nonresidents, and does not prorate exemptions.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
+      "gap": "NJ-1040NR (tax on income from everywhere times the NJ share) is WP-M2. Until then the module approximates: NJ-source income less one $1,000 exemption per filer, at the schedule rates.",
+      "verified": null,
+      "engineFile": "src/state-rules/nj.ts"
     },
     {
       "id": "NJ.part_year",
@@ -215,13 +286,21 @@
       "form": "Form NJ-1040, line 58",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "partial",
-      "engineAnchor": "NY: 0.30, NJ: 0.40",
-      "gap": "40% of federal EIC matches for 2024-2026, but the engine subtracts it inside a max(0, ...) so the refundable part above NJ tax is lost. NJ-only eligibility (filers 18-24 or 65+ without children, ITIN filers, MFS filers who meet NJ rules) is not modeled; MFS filers get no federal EIC and so get no NJ EITC.",
+      "engineAnchor": "lines['58'] = dollars(fedEic * rules.eitc.share);",
+      "gap": "40% of the federal EIC, refundable. The fixed amount for filers who meet every federal rule but age ($253 for 2024, $260 for 2025) and the MFS exception rely on the filer's answers on the panel. 2026: the age-exception amount is not published; $260 is carried.",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "2025 instructions: 'The NJEITC is 40% of the federal EIC'; available to some filers age 18+ who miss the federal age test."
-      }
+        "finding": "Line 58 (p. 42): \"The NJEITC is 40% of the federal EIC\"; filers 18 or older without a qualifying child who miss only the federal age test enter $260 (2024 booklet: $253); MFS only with a qualifying child and living apart the last six months."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.eitc_40_percent"
     },
     {
       "id": "NJ.child_dependent_credits.ctc",
@@ -229,14 +308,22 @@
       "title": "NJ Child Tax Credit for children age 5 and under",
       "form": "Form NJ-1040, line 65",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "passthrough",
-      "engineAnchor": "case 'nj-child-credit':",
-      "gap": "User types the credit; the engine only caps it at $1,000 x child count and zeroes it above $80,000 of its own income figure. The tiered amount ($1,000 up to $30k taxable income, $800 to $40k, $600 to $50k, $400 to $60k, $200 to $80k per child age 5 or under), the MFS ineligibility and the taxable-income (not gross income) test are not computed, and the refundable excess is lost to the max(0, ...) floor.",
+      "status": "partial",
+      "engineAnchor": "lines['65'] = !mfs && ctcRow ? young * ctcRow.amount : 0;",
+      "gap": "Figured per dependent 5 or younger from the dependent list, by NJ taxable income, not for MFS; refundable. 2026: the NJ-1040 is not published; the amounts are the 2025 ones (fixed in the Gross Income Tax Act, shown in a note on every 2026 return) until the 2026 booklet confirms them (WP-S1 follow-up).",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "2025 line 65: taxable income $80,000 or less, child age 5 or younger, $1,000/$800/$600/$400/$200 by $30k/$40k/$50k/$60k/$80k band; MFS not eligible."
-      }
+        "finding": "Line 65 (p. 44): taxable income $80,000 or less; per dependent age 5 or younger: $1,000 to $30,000, $800 to $40,000, $600 to $50,000, $400 to $60,000, $200 to $80,000; MFS not eligible. 2024 the same."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.child_care_and_child_tax_credits"
     },
     {
       "id": "NJ.child_dependent_credits.cdcc",
@@ -244,13 +331,22 @@
       "title": "NJ Child and Dependent Care Credit",
       "form": "Form NJ-1040, line 64",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "not_modeled",
-      "gap": "Credit is 50%/40%/30%/20%/10% of the federal child and dependent care credit for NJ taxable income up to $30k/$60k/$90k/$120k/$150k; none above $150,000. Not computed (only the generic state credit panel).",
+      "status": "partial",
+      "gap": "Worksheet J share of the federal credit by NJ taxable income, refundable; civil union couples who file separate federal returns (mock joint federal credit) are not figured. 2026: the NJ-1040 is not published; the amounts are the 2025 ones (fixed in the Gross Income Tax Act, shown in a note on every 2026 return) until the 2026 booklet confirms them (WP-S1 follow-up).",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "2025 worksheet: 50% up to $30,000, 40% to $60,000, 30% to $90,000, 20% to $120,000, 10% to $150,000 of the federal credit."
-      }
+        "finding": "Worksheet J (p. 43): 50% / 40% / 30% / 20% / 10% of the federal credit to $30,000 / $60,000 / $90,000 / $120,000 / $150,000 of line 42; none above."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "engineAnchor": "lines['64'] = careRow && (!mfs || !!cr.mfsCareQualifies)",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.child_care_and_child_tax_credits"
     },
     {
       "id": "NJ.property_rent_credits.deduction",
@@ -259,13 +355,21 @@
       "form": "Form NJ-1040, lines 40a-41, 56; Worksheet H/I",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "partial",
-      "engineAnchor": "const njPropertyTaxDed = residentState === 'NJ' ? Math.min(15000, Number(state.itemizedDeductions?.realEstateTax) || 0) : 0;",
-      "gap": "The engine always takes min($15,000, federal Schedule A real estate tax) as a deduction. Missing: the $7,500 cap for MFS spouses sharing a home, the choice of the $50 refundable property tax credit when it is worth more (Worksheet H), the eligibility tests (main home in NJ, income over the filing threshold or age 65+/disabled), tenants' 18% of rent (only via the 'nj-property-tax-deduction' panel, which is also capped at $15,000 and stacks with the automatic deduction, so a homeowner who also fills the panel deducts twice), and the federal real estate tax field may include non-NJ property.",
+      "engineAnchor": "lines['H-7'] = taxWithout - taxWith;",
+      "gap": "Worksheet H is figured (deduction up to $15,000, $7,500 for MFS sharing a home; 18% of rent; the $50 / $25 credit when the deduction saves less; eligibility over the threshold or 65+/disabled). Not figured: Worksheet I (when a COJ credit is claimed, WP-M2), Senior Freeze base-year amounts, part-year proration; Worksheet G shares are entered. 2026: the NJ-1040 is not published; the amounts are the 2025 ones (fixed in the Gross Income Tax Act, shown in a note on every 2026 return) until the 2026 booklet confirms them (WP-S1 follow-up).",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "2025: deduction up to $15,000 ($7,500 MFS same home) or Property Tax Credit; tenants enter 18% of rent paid."
-      }
+        "finding": "Lines 40a-41, 56 and Worksheets G, H (pp. 25-30); 2024 the same."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.property_tax_credit_tenant"
     },
     {
       "id": "NJ.property_rent_credits.senior_freeze_anchor",
@@ -283,10 +387,17 @@
       "title": "NJBEST 529 contribution deduction (up to $10,000, gross income up to $200,000)",
       "form": "Form NJ-1040, line 37a",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
-      "engineAnchor": "case 'nj-529-deduction':",
-      "gap": "Cap of $10,000 and the $200,000 gross income limit are applied, but the income test uses the engine's federal-AGI-based figure after the property tax deduction, not NJ gross income. NJCLASS loan interest deduction and the NJ College Affordability (NJBEST tuition) deductions are not modeled.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "lines['37a'] = caOk ? Math.min(ca.njbest, dollars(pos(ded.njbest) + legacy529)) : 0;",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+        "finding": "Lines 37a-37c (p. 24): gross income $200,000 or less; NJBEST contributions up to $10,000, NJCLASS payments up to $2,500, NJ tuition up to $10,000."
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.njbest_deduction_limit",
+      "notes": "The MFS combined limit across both spouses' returns is not checked."
     },
     {
       "id": "NJ.other_credits",
@@ -295,9 +406,9 @@
       "form": "Form NJ-1040, lines 46-48 and 62",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general',",
-      "gap": "No specific logic: Wounded Warrior Caregivers credit, Gold Star family counseling credit, sheltered workshop credit and the other business-related NJ credits can only be typed into the generic state credit panel.",
+      "engineFile": "src/state-rules/nj.ts",
+      "engineAnchor": "lines['49'] = Math.min(lines['45'], lines['46'] + lines['47'] + lines['48']);",
+      "gap": "Lines 46-48 (sheltered workshop, Gold Star family counseling, organ donor employer) and 62 (Wounded Warrior Caregivers, refundable) are entered amounts; 46-48 are limited to the tax.",
       "verified": null
     },
     {
@@ -330,9 +441,16 @@
       "form": "Form NJ-1040, lines 52, 55, 57; Form NJ-2210",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "gap": "W-2 box 17 NJ withholding is summed. 1099 NJ withholding, NJ-1040-ES estimated payments, NJ-630 extension payments and the NJ-2210 underpayment interest are not inputs or calculations.",
-      "verified": null
+      "engineAnchor": "lines['55'] = dollars(wh.amount);",
+      "gap": "Line 55 (W-2, W-2G and 1099 NJ withholding) and 57 (estimated, extension, prior-year credit) are figured; NJ-2210 underpayment interest (line 52) is not; no package owns it yet.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+        "finding": "Lines 55 and 57 (pp. 41-42)."
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.payments_credit_forward_contributions"
     },
     {
       "id": "NJ.other_lines.use_tax",
@@ -340,13 +458,22 @@
       "title": "Use tax due on out-of-state purchases",
       "form": "Form NJ-1040, line 51",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "not_modeled",
-      "gap": "Line 51 must show use tax or 0.00; the estimated use tax chart (for example $14 for income up to $15,000) is not offered.",
+      "status": "partial",
+      "gap": "Worksheet K (6.625%, the Estimated Use Tax Chart or exact purchases, purchases of $1,000 or more, other states' tax) is figured. 2026: the NJ-1040 is not published; the amounts are the 2025 ones (fixed in the Gross Income Tax Act, shown in a note on every 2026 return) until the 2026 booklet confirms them (WP-S1 follow-up).",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-        "finding": "2025 line 51 use tax with an estimated chart by NJ gross income; enter 0.00 if none due."
-      }
+        "finding": "Worksheet K and the Estimated Use Tax Chart (pp. 35-36): $14 to $15,000 ... $170 to $200,000, then 0.0852% up to $494; same in 2024."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "engineAnchor": "export function njUseTaxChart(",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.use_tax_chart_and_large_purchase"
     },
     {
       "id": "NJ.other_lines.shared_responsibility",
@@ -354,13 +481,15 @@
       "title": "NJ health insurance shared responsibility payment",
       "form": "Form NJ-1040, line 53c; Schedule NJ-HCC",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "not_modeled",
-      "gap": "NJ's individual mandate penalty for months without minimum essential coverage is not computed and there is no coverage input.",
+      "status": "passthrough",
+      "gap": "Line 53c is the amount entered from Schedule NJ-HCC; the coverage questions and the payment worksheet are not built. No package owns it yet.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
         "finding": "2025 instructions line 53c Shared Responsibility Payment worksheet still applies."
-      }
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "engineAnchor": "lines['53c'] = dollars(pos(cr.sharedResponsibility));"
     },
     {
       "id": "NJ.other_lines.contributions_carryforward",
@@ -368,9 +497,17 @@
       "title": "Charitable fund check-offs and credit of overpayment to next year",
       "form": "Form NJ-1040, lines 69-77",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "not_modeled",
-      "gap": "No input for the refund credited to the next year's tax or the fund donations (Endangered Wildlife, Children's Trust and others), which reduce the refund.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+        "finding": "Lines 69-80 (pp. 44-45): credit to next year and charitable contributions reduce the refund or increase the balance due."
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "engineAnchor": "lines['78'] = lines['69'] + lines['70-77'];",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.payments_credit_forward_contributions",
+      "notes": "The engine's refund is line 68; lines 79 and 80 show the amounts after line 78."
     },
     {
       "id": "NJ.return_output",

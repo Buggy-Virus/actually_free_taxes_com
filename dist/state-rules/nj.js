@@ -1,0 +1,547 @@
+import { bracketTax, dollars, legacyOtherStateCredit, num, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+const TAXATION = 'https://www.nj.gov/treasury/taxation/pdf';
+// Tax Rate Schedules (njtaxratesch.pdf, "Schedule used for 2020 and after"; the 2026 NJ-1040-ES prints the same).
+const TABLE_A = [
+    { rate: 0.014, min: 0, max: 20000 }, { rate: 0.0175, min: 20000, max: 35000 }, { rate: 0.035, min: 35000, max: 40000 },
+    { rate: 0.05525, min: 40000, max: 75000 }, { rate: 0.0637, min: 75000, max: 500000 }, { rate: 0.0897, min: 500000, max: 1000000 },
+    { rate: 0.1075, min: 1000000, max: Infinity },
+];
+const TABLE_B = [
+    { rate: 0.014, min: 0, max: 20000 }, { rate: 0.0175, min: 20000, max: 50000 }, { rate: 0.0245, min: 50000, max: 70000 },
+    { rate: 0.035, min: 70000, max: 80000 }, { rate: 0.05525, min: 80000, max: 150000 }, { rate: 0.0637, min: 150000, max: 500000 },
+    { rate: 0.0897, min: 500000, max: 1000000 }, { rate: 0.1075, min: 1000000, max: Infinity },
+];
+const COMMON = {
+    schedules: { A: TABLE_A, B: TABLE_B },
+    taxTableBelow: 100000,
+    // Lines 6-12 (2024 and 2025 booklets pp. 6-7; 2026 NJ-1040-ES): $1,000, $1,000, $1,000, $6,000, $1,500, $1,000.
+    exemptions: { regular: 1000, senior: 1000, blindDisabled: 1000, veteran: 6000, dependent: 1500, college: 1000 },
+    filingThreshold: { single: 10000, joint: 20000 },
+    // Line 28a chart (p. 20): $100,000 / $75,000 / $50,000 up to $100,000 of income; 50% / 37.5% / 25% to $125,000;
+    // 25% / 18.75% / 12.5% to $150,000.
+    pensionExclusion: {
+        limit: 150000, midTo: 125000,
+        full: { income: 100000, joint: 100000, single: 75000, mfs: 50000 },
+        mid: { joint: 0.5, single: 0.375, mfs: 0.25 }, high: { joint: 0.25, single: 0.1875, mfs: 0.125 },
+    },
+    otherRetirementEarnedLimit: 3000,
+    specialExclusion: { joint: 6000, single: 3000 },
+    medicalFloor: 0.02,
+    collegeAffordability: { incomeLimit: 200000, njbest: 10000, njclass: 2500, tuition: 10000 },
+    propertyTax: { deductionCap: 15000, credit: 50, rentShare: 0.18 },
+    // Worksheet J (p. 43).
+    careCredit: [{ upTo: 30000, share: 0.5 }, { upTo: 60000, share: 0.4 }, { upTo: 90000, share: 0.3 }, { upTo: 120000, share: 0.2 }, { upTo: 150000, share: 0.1 }],
+    // Line 65 (p. 44): "$30,000 or less $1,000; Over $30,000 Not over $40,000 $800; ... $60,000 - $80,000 $200".
+    childTaxCredit: [{ upTo: 30000, amount: 1000 }, { upTo: 40000, amount: 800 }, { upTo: 50000, amount: 600 }, { upTo: 60000, amount: 400 }, { upTo: 80000, amount: 200 }],
+    // Worksheet K (pp. 35-36): 6.625%; Estimated Use Tax Chart by NJ gross income, ".0852% ... or $494, whichever is less".
+    useTax: {
+        rate: 0.06625,
+        chart: [{ upTo: 15000, amount: 14 }, { upTo: 30000, amount: 44 }, { upTo: 50000, amount: 64 }, { upTo: 75000, amount: 84 }, { upTo: 100000, amount: 106 }, { upTo: 150000, amount: 134 }, { upTo: 200000, amount: 170 }],
+        overShare: 0.000852, overMax: 494,
+    },
+};
+export const NJ_RULES = {
+    2024: {
+        sources: [`${TAXATION}/other_forms/tgi-ee/2024/1040i.pdf`, `${TAXATION}/other_forms/tgi-ee/2024/1040.pdf`, `${TAXATION}/current/njtaxratesch.pdf`],
+        ...COMMON,
+        eitc: { share: 0.40, ageException: 253 },
+        provisional: [],
+    },
+    2025: {
+        sources: [`${TAXATION}/current/1040i.pdf`, `${TAXATION}/current/1040.pdf`, `${TAXATION}/current/njtaxratesch.pdf`],
+        ...COMMON,
+        eitc: { share: 0.40, ageException: 260 },
+        provisional: [],
+    },
+    // 2026: rates and exemptions from the 2026 NJ-1040-ES; the rest are the Act's fixed amounts as printed for 2025, except
+    // the NJEITC amount for filers who miss only the federal age test (adjusted each year; 2025 figure carried).
+    2026: {
+        sources: [`${TAXATION}/current/1040esi.pdf`, `${TAXATION}/current/1040i.pdf`],
+        ...COMMON,
+        eitc: { share: 0.40, ageException: 260 },
+        provisional: [
+            'The 2026 NJ-1040 is not published: the rates and exemptions are from the 2026 NJ-1040-ES; the Tax Table rule, the retirement exclusions, property tax deduction and credit, child, child care and earned income credit tables and the use tax chart are the 2025 figures. The $260 NJEITC for filers who miss only the federal age test is the 2025 amount.',
+        ],
+    },
+};
+/** NJ-1040 filing status (lines 1-5) and its rate schedule. */
+export function njFilingStatus(status) {
+    switch (status) {
+        case 'married_joint': return { code: '2', label: 'Married/CU couple, filing joint return', schedule: 'B', band: 'joint' };
+        case 'married_separate': return { code: '3', label: 'Married/CU partner, filing separate return', schedule: 'A', band: 'mfs' };
+        case 'head_of_household': return { code: '4', label: 'Head of household', schedule: 'B', band: 'single' };
+        case 'qualifying_surviving_spouse': return { code: '5', label: 'Qualifying widow(er)/surviving CU partner', schedule: 'B', band: 'single' };
+        default: return { code: '1', label: 'Single', schedule: 'A', band: 'single' };
+    }
+}
+/**
+ * Line 43: tax on NJ taxable income. Under $100,000 the Tax Table: each $50 row's tax is the rate schedule applied to
+ * the middle of the row, rounded to whole dollars (checked against the booklet's rows and its Evans example: $39,850 -
+ * $39,900, filing status 2, $628). At $100,000 or more, the rate schedule itself.
+ */
+export function njTax(taxable, schedule, rules) {
+    const ti = Math.max(0, taxable);
+    if (ti < rules.taxTableBelow)
+        return dollars(bracketTax(Math.floor(ti / 50) * 50 + 25, rules.schedules[schedule]));
+    return dollars(bracketTax(ti, rules.schedules[schedule]));
+}
+/** Line 28a chart (and Worksheet D line 1 with `base` = line 27): the maximum exclusion for the income on line 27. */
+export function njPensionExclusionMax(line27, base, band, r) {
+    if (line27 > r.limit)
+        return 0;
+    if (line27 <= r.full.income)
+        return r.full[band];
+    return dollars(base * (line27 <= r.midTo ? r.mid[band] : r.high[band]));
+}
+/** Worksheet K line 2: Estimated Use Tax Chart by NJ gross income. */
+export function njUseTaxChart(grossIncome, t) {
+    const row = t.chart.find(c => grossIncome <= c.upTo);
+    return row ? row.amount : Math.min(t.overMax, dollars(grossIncome * t.overShare));
+}
+function computeNj(ctx, rules) {
+    const fed = ctx.federal;
+    const input = ctx.input;
+    const year = ctx.year;
+    const status = njFilingStatus(input.filingStatus);
+    const joint = input.filingStatus === 'married_joint';
+    const mfs = status.band === 'mfs';
+    const notes = [];
+    const lines = {};
+    const sources = input.otherIncome?.sources || [];
+    const ownerOf = (x) => (joint && x.owner === 'spouse' ? 'spouse' : 'taxpayer');
+    const birthYear = (dob) => { const m = /^(\d{4})/.exec(String(dob || '')); return m ? Number(m[1]) : null; };
+    const people = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
+    const dobOf = (p) => (p === 'spouse' ? input.spouse?.dateOfBirth : input.taxpayer?.dateOfBirth);
+    const ageAtLeast = (p, age) => { const b = birthYear(dobOf(p)); return b !== null && b <= year - age; };
+    // ---- Lines 6-13: exemptions.
+    const ex = panelRows(ctx, 'nj-exemptions')[0] || {};
+    lines['6'] = (people.length + (ex.domesticPartner ? 1 : 0)) * rules.exemptions.regular;
+    lines['7'] = people.filter(p => ageAtLeast(p, 65)).length * rules.exemptions.senior;
+    const blindOrDisabled = (p) => (p === 'spouse' ? !!input.spouse?.blind || !!ex.spouseDisabled : !!input.taxpayer?.blind || !!ex.disabled);
+    lines['8'] = people.filter(blindOrDisabled).length * rules.exemptions.blindDisabled;
+    lines['9'] = ((ex.veteran ? 1 : 0) + (joint && ex.spouseVeteran ? 1 : 0)) * rules.exemptions.veteran;
+    const deps = fed.dependentsCalc.people.filter(d => d.dependent);
+    const list = input.dependents?.list || [];
+    const depInfo = deps.map(d => list.find(x => x.id === d.id)).filter(Boolean);
+    const depCount = fed.dependentsCalc.fromList ? deps.length : pos(input.dependents?.childrenCount) + pos(input.dependents?.otherDependentsCount);
+    lines['10+11'] = depCount * rules.exemptions.dependent;
+    const collegeKids = fed.dependentsCalc.fromList
+        ? depInfo.filter(d => d.fullTimeStudent && (birthYear(d.dateOfBirth) ?? 0) >= year - 21).length
+        : Math.floor(pos(ex.collegeDependents));
+    lines['12'] = collegeKids * rules.exemptions.college;
+    lines['13'] = lines['6'] + lines['7'] + lines['8'] + lines['9'] + lines['10+11'] + lines['12'];
+    // ---- Lines 15-27: income by category. A category with a net loss is reported as nothing.
+    const facts = panelRows(ctx, 'nj-income-facts')[0] || {};
+    // Line 15: State wages (W-2 box 16) from all employment; a W-2 with no state line: box 1.
+    lines['15'] = dollars((input.w2s || []).reduce((s, w) => {
+        const st = w.states || [];
+        const nj = st.find(x => (x.state || '').toUpperCase().trim() === 'NJ');
+        if (nj)
+            return s + num(nj.stateWages);
+        if (st.length)
+            return s + num(st[0].stateWages);
+        return s + num(w.box1);
+    }, 0));
+    // Line 16a: taxable interest (box 1 less the early withdrawal penalty, plus tax-exempt interest from other states'
+    // obligations); 16b: tax-exempt interest (NJ obligations, U.S. obligations in box 3).
+    let interest = pos(input.otherIncome?.interest);
+    let exemptNj = 0;
+    sources.filter(s => s.type === '1099-INT').forEach(s => {
+        interest += Math.max(0, num(s.amount) - pos(s.accruedInterestPaid) - pos(s.nomineeAmount)) - pos(s.earlyWithdrawalPenalty) + pos(s.taxExemptInterest);
+        exemptNj += pos(s.treasuryInterest);
+    });
+    const njMuni = Math.min(pos(facts.njObligationInterest), sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.taxExemptInterest) : 0), 0));
+    interest -= njMuni;
+    exemptNj += njMuni;
+    lines['16a'] = Math.max(0, dollars(interest));
+    lines['16b'] = dollars(exemptNj);
+    // Line 17: dividends (box 1a) less the part paid from U.S. obligations, plus exempt-interest dividends from funds not
+    // holding NJ obligations (box 12 less the NJ part). Capital gain distributions are net gains (Schedule NJ-DOP line 2).
+    let dividends = 0;
+    let exemptDivs = 0;
+    let cgDist = 0;
+    sources.filter(s => s.type === '1099-DIV').forEach(s => {
+        dividends += Math.max(0, num(s.amount) - pos(s.nomineeAmount));
+        exemptDivs += pos(s.exemptInterestDividends);
+        cgDist += pos(s.capitalGainDistributions);
+    });
+    lines['17'] = Math.max(0, dollars(dividends - pos(facts.usObligationDividends) + Math.max(0, exemptDivs - pos(facts.njExemptDividends))));
+    // Typed income by NJ line (NJ K-1 amounts, estates and trusts, other income).
+    const typed = panelRows(ctx, 'nj-income-by-line');
+    const typedLine = (l) => typed.filter(r => String(r.line) === l).reduce((s, r) => s + num(r.amount), 0);
+    const replaceK1 = typed.some(r => r.replacesFederalK1);
+    // Line 18: net profits from business (Schedule NJ-BUS-1 Part I): Schedule C and F as figured federally.
+    const s1 = fed.schedule1Lines || {};
+    lines['18'] = Math.max(0, dollars(num(s1['3']) + num(s1['6']) + typedLine('18')));
+    // Line 19: Schedule NJ-DOP: sales (no $3,000 limit, no carryover), capital gain distributions, other gains.
+    let gains = cgDist;
+    (input.otherIncome?.capitalSales || []).forEach(sale => { gains += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount) + pos(sale.washSaleLossDisallowed); });
+    const cg = input.otherIncome?.capitalGains;
+    if (cg)
+        gains += num(cg.shortTerm) + num(cg.longTerm);
+    lines['DOP-4'] = dollars(gains + typedLine('19'));
+    lines['19'] = Math.max(0, lines['DOP-4']);
+    // Lines 20a / 20b: pensions, annuities and IRA withdrawals: the federally taxable amount unless the NJ amount
+    // (Worksheets A-C) is entered; military pensions are not taxable.
+    const retireFacts = panelRows(ctx, 'nj-retirement');
+    const pension = { taxpayer: 0, spouse: 0 };
+    let excludable = 0;
+    (fed.retirementDistributions || []).forEach(d => {
+        const f = retireFacts.find(r => String(r.sourceId) === String(d.id)) || {};
+        const gross = pos(d.gross) - pos(d.rolledOver);
+        let taxable = pos(d.taxable);
+        if (f.military)
+            taxable = 0;
+        else if (f.njTaxable !== undefined && f.njTaxable !== '')
+            taxable = pos(f.njTaxable);
+        pension[ownerOf(d)] += taxable;
+        excludable += Math.max(0, gross - taxable);
+    });
+    lines['20a'] = dollars(pension.taxpayer + pension.spouse);
+    lines['20b'] = dollars(excludable);
+    // Lines 21 and 22: partnership and S corporation income (federal K-1s go to line 21 unless NJ amounts replace them).
+    const k1 = replaceK1 ? 0 : sources.filter(s => s.type === 'Schedule K-1').reduce((s, x) => s + num(x.amount), 0);
+    lines['21'] = Math.max(0, dollars(k1 + typedLine('21')));
+    lines['22'] = Math.max(0, dollars(typedLine('22')));
+    // Line 23: rents and royalties, before the federal passive loss limit.
+    const se = fed.scheduleECalc;
+    lines['23'] = Math.max(0, dollars((se && (se.grossRents || se.netBeforePal) ? num(se.netBeforePal) : 0) + typedLine('23')));
+    // Line 24: gambling winnings less losses (NJ lottery prizes of $10,000 or less are not taxable: enter them under facts).
+    const gambling = sources.filter(s => s.type === 'W-2G').reduce((s, x) => s + pos(x.amount), 0) - pos(facts.njLotteryUnder10k);
+    lines['24'] = Math.max(0, dollars(gambling - pos(input.itemizedDeductions?.gamblingLosses) + typedLine('24')));
+    // Line 25: alimony received (all court-ordered alimony, whatever the date of the divorce).
+    lines['25'] = dollars(pos(input.otherIncome?.alimonyReceived) + pos(facts.alimonyNotFederal));
+    lines['26'] = Math.max(0, dollars(typedLine('26')));
+    lines['27'] = ['15', '16a', '17', '18', '19', '20a', '21', '22', '23', '24', '25', '26'].reduce((s, k) => s + lines[k], 0);
+    // ---- Lines 28a-28c: retirement exclusions.
+    const pe = rules.pensionExclusion;
+    const eligible = (p) => ageAtLeast(p, 62) || blindOrDisabled(p);
+    const lineA = dollars(people.filter(eligible).reduce((s, p) => s + pension[p], 0));
+    const lineB = njPensionExclusionMax(lines['27'], lines['20a'], status.band, pe);
+    lines['28a'] = people.some(eligible) ? Math.min(lineA, lineB) : 0;
+    // Worksheet D: 62 or older, line 27 not over $150,000, earned income (lines 15, 18, 21, 22) not over $3,000.
+    let wsD = 0;
+    if (people.some(p => ageAtLeast(p, 62)) && lines['27'] <= pe.limit) {
+        const unused = Math.max(0, njPensionExclusionMax(lines['27'], lines['27'], status.band, pe) - lines['28a']);
+        const earned = lines['15'] + lines['18'] + lines['21'] + lines['22'];
+        if (unused > 0 && earned <= rules.otherRetirementEarnedLimit)
+            wsD = unused;
+    }
+    const special = facts.specialExclusion ? (status.band === 'joint' || input.filingStatus === 'head_of_household' || input.filingStatus === 'qualifying_surviving_spouse' ? rules.specialExclusion.joint : rules.specialExclusion.single) : 0;
+    lines['28b'] = wsD + special;
+    lines['28c'] = lines['28a'] + lines['28b'];
+    lines['29'] = Math.max(0, lines['27'] - lines['28c']);
+    const threshold = status.band === 'joint' || input.filingStatus === 'head_of_household' || input.filingStatus === 'qualifying_surviving_spouse' ? rules.filingThreshold.joint : rules.filingThreshold.single;
+    // ---- Lines 30-39: exemptions and deductions.
+    const ded = panelRows(ctx, 'nj-deductions')[0] || {};
+    lines['30'] = lines['13'];
+    const legacyMedical = panelItems(ctx, 'nj-medical-2pct').reduce((s, p) => s + (p.rows && p.rows.length ? 0 : pos(p.amount)), 0);
+    const medical = pos(input.itemizedDeductions?.medicalExpenses) + legacyMedical;
+    lines['F-3'] = Math.max(0, dollars(medical - lines['29'] * rules.medicalFloor));
+    lines['31'] = lines['F-3'] + dollars(pos(ded.archerMsa)) + dollars(pos(input.adjustments?.seHealthInsurance));
+    lines['32'] = dollars(pos(input.adjustments?.alimonyPaid) + pos(ded.alimonyPaidNotFederal));
+    lines['33'] = dollars(pos(ded.conservation));
+    lines['34'] = dollars(pos(ded.healthEnterpriseZone));
+    lines['35'] = dollars(pos(ded.alternativeBusiness));
+    lines['36'] = Math.min(10000, dollars(pos(ded.organDonation)));
+    const ca = rules.collegeAffordability;
+    const caOk = lines['29'] <= ca.incomeLimit;
+    const legacy529 = panelItems(ctx, 'nj-529-deduction').reduce((s, p) => s + (p.rows && p.rows.length ? 0 : pos(p.amount)), 0);
+    lines['37a'] = caOk ? Math.min(ca.njbest, dollars(pos(ded.njbest) + legacy529)) : 0;
+    lines['37b'] = caOk ? Math.min(ca.njclass, dollars(pos(ded.njclass))) : 0;
+    lines['37c'] = caOk ? Math.min(ca.tuition, dollars(pos(ded.tuition))) : 0;
+    if (!caOk && (pos(ded.njbest) + pos(ded.njclass) + pos(ded.tuition) + legacy529) > 0)
+        notes.push('Gross income is over $200,000: the college affordability deductions (lines 37a-37c) are not allowed.');
+    lines['38'] = ['30', '31', '32', '33', '34', '35', '36', '37a', '37b', '37c'].reduce((s, k) => s + lines[k], 0);
+    lines['39'] = Math.max(0, lines['29'] - lines['38']);
+    // ---- Lines 40a-43: property tax deduction or credit (Worksheet H), tax.
+    const pt = panelRows(ctx, 'nj-property-tax')[0];
+    const legacyPt = panelItems(ctx, 'nj-property-tax-deduction').reduce((s, p) => s + (p.rows && p.rows.length ? 0 : pos(p.amount)), 0);
+    const sharedMfs = mfs && !!pt?.sharedHomeWithSpouse;
+    let paid = 0;
+    if (pt)
+        paid = pos(pt.propertyTaxes) + pos(pt.rentPaid) * rules.propertyTax.rentShare;
+    else if (legacyPt > 0)
+        paid = legacyPt;
+    else if (pos(input.itemizedDeductions?.realEstateTax) > 0) {
+        paid = pos(input.itemizedDeductions?.realEstateTax);
+        notes.push('Property tax deduction: the real estate taxes on your federal Schedule A were taken as the property taxes on your New Jersey main home; enter them under "NJ property tax deduction or credit" if that is not right.');
+    }
+    lines['40a'] = dollars(sharedMfs ? paid / 2 : paid);
+    const seniorOrDisabled = people.some(p => ageAtLeast(p, 65) || blindOrDisabled(p));
+    const overThreshold = lines['29'] > threshold;
+    const ptEligible = lines['40a'] > 0 && (overThreshold || seniorOrDisabled);
+    const capDed = sharedMfs ? rules.propertyTax.deductionCap / 2 : rules.propertyTax.deductionCap;
+    const credit = sharedMfs ? rules.propertyTax.credit / 2 : rules.propertyTax.credit;
+    lines['H-2'] = Math.min(lines['40a'], capDed);
+    const taxWith = njTax(lines['39'] - lines['H-2'], status.schedule, rules);
+    const taxWithout = njTax(lines['39'], status.schedule, rules);
+    lines['H-7'] = taxWithout - taxWith;
+    let useDeduction = false;
+    // A filer at or under the threshold (65+ or disabled) gets the credit; otherwise the deduction when it saves at least
+    // the credit (Worksheet H line 8). Until WP-M2, the comparison ignores the credit for taxes paid to other jurisdictions.
+    if (ptEligible)
+        useDeduction = overThreshold && lines['H-7'] >= credit;
+    lines['41'] = ptEligible && useDeduction ? lines['H-2'] : 0;
+    lines['56'] = ptEligible && !useDeduction ? credit : 0;
+    lines['42'] = lines['39'] - lines['41'];
+    lines['43'] = njTax(lines['42'], status.schedule, rules);
+    // Gross income at or under the filing threshold: "Do not complete lines 30 through 50. Continue completing the return
+    // with line 51" (booklet p. 23): no tax and no property tax deduction (65+ or disabled filers may take the credit).
+    if (!overThreshold)
+        ['30', '31', '32', '33', '34', '35', '36', '37a', '37b', '37c', '38', '39', '41', '42', '43'].forEach(k => { lines[k] = 0; });
+    // ---- Lines 44-54.
+    const osc = legacyOtherStateCredit(ctx, lines['43'], lines['29']);
+    lines['44'] = overThreshold ? Math.min(lines['43'], dollars(osc.total)) : 0;
+    lines['45'] = lines['43'] - lines['44'];
+    const cr = panelRows(ctx, 'nj-credits')[0] || {};
+    lines['46'] = dollars(pos(cr.shelteredWorkshop));
+    lines['47'] = dollars(pos(cr.goldStar));
+    lines['48'] = dollars(pos(cr.organDonorEmployer));
+    if (!overThreshold) {
+        lines['46'] = 0;
+        lines['47'] = 0;
+        lines['48'] = 0;
+    }
+    lines['49'] = Math.min(lines['45'], lines['46'] + lines['47'] + lines['48']);
+    lines['50'] = lines['45'] - lines['49'];
+    const ut = panelRows(ctx, 'nj-use-tax')[0];
+    let useTax = 0;
+    if (ut) {
+        const small = ut.useChart ? njUseTaxChart(lines['29'], rules.useTax) : Math.max(0, pos(ut.smallPurchases) * rules.useTax.rate - pos(ut.smallOtherStateTax));
+        const large = Math.max(0, pos(ut.largePurchases) * rules.useTax.rate - pos(ut.largeOtherStateTax));
+        useTax = dollars(small + large);
+    }
+    lines['51'] = useTax;
+    lines['52'] = 0; // NJ-2210 interest: not figured
+    lines['53c'] = dollars(pos(cr.sharedResponsibility)); // Schedule NJ-HCC: entered
+    lines['54'] = lines['50'] + lines['51'] + lines['52'] + lines['53c'];
+    // ---- Lines 55-65: withholding, payments and refundable credits.
+    const wh = stateWithholding(ctx);
+    lines['55'] = dollars(wh.amount);
+    const other = paymentsFromPanel(ctx, { estimated: '57', priorYearOverpayment: '57', extension: '57' });
+    lines['57'] = dollars(other.reduce((s, p) => s + p.amount, 0));
+    // Line 58: NJEITC, 40% of the federal EIC; or the fixed amount for a filer who meets every federal requirement but age.
+    const fedEic = pos(fed.creditsCalc.eitc);
+    const mfsEicOk = !mfs || !!cr.mfsEicQualifies;
+    if (fedEic > 0 && mfsEicOk)
+        lines['58'] = dollars(fedEic * rules.eitc.share);
+    else if (cr.eicAgeException && fed.dependentsCalc.eicChildren === 0 && !input.taxpayer?.canBeClaimedAsDependent)
+        lines['58'] = rules.eitc.ageException;
+    else
+        lines['58'] = 0;
+    lines['59'] = 0;
+    lines['60'] = 0;
+    lines['61'] = 0; // excess UI/WF/SWF, DI, FLI (Form NJ-2450): WP-P1
+    lines['62'] = dollars(pos(cr.woundedWarrior));
+    lines['63'] = dollars(pos(cr.baitCredit));
+    // Line 64: Worksheet J.
+    const careRow = rules.careCredit.find(r => lines['42'] <= r.upTo);
+    lines['J-3-pct'] = careRow ? Math.round(careRow.share * 100) : 0;
+    lines['64'] = careRow && (!mfs || !!cr.mfsCareQualifies) ? dollars(pos(fed.creditsCalc.childCareCredit) * careRow.share) : 0;
+    // Line 65: child tax credit for each dependent 5 or younger at year end, NJ taxable income $80,000 or less; not MFS.
+    const young = fed.dependentsCalc.fromList
+        ? depInfo.filter(d => (birthYear(d.dateOfBirth) ?? 0) >= year - 5).length
+        : Math.floor(pos(ex.childrenFiveOrYounger));
+    const ctcRow = rules.childTaxCredit.find(r => lines['42'] <= r.upTo);
+    lines['65-count'] = young;
+    lines['65'] = !mfs && ctcRow ? young * ctcRow.amount : 0;
+    lines['66'] = ['55', '56', '57', '58', '59', '60', '61', '62', '63', '64', '65'].reduce((s, k) => s + lines[k], 0);
+    lines['67'] = Math.max(0, lines['54'] - lines['66']);
+    lines['68'] = Math.max(0, lines['66'] - lines['54']);
+    const pay = panelRows(ctx, 'nj-payments')[0] || {};
+    lines['69'] = Math.min(lines['68'], dollars(pos(pay.creditForward)));
+    lines['70-77'] = dollars(pos(pay.contributions));
+    lines['78'] = lines['69'] + lines['70-77'];
+    lines['79'] = lines['67'] > 0 ? lines['67'] + lines['78'] : 0;
+    lines['80'] = lines['68'] > 0 ? Math.max(0, lines['68'] - lines['78']) : 0;
+    if (lines['29'] <= threshold && lines['55'] === 0 && lines['57'] === 0 && lines['58'] === 0 && lines['56'] === 0)
+        notes.push(`New Jersey gross income is not more than $${threshold.toLocaleString('en-US')}: a return is not required (booklet p. 3).`);
+    if (lines['DOP-4'] < 0)
+        notes.push('Net loss from the disposition of property: New Jersey reports nothing on line 19, and the loss cannot be carried to another year or category.');
+    if (lines['70-77'] > 0 && lines['68'] === 0)
+        notes.push('Charitable contributions on lines 70-77 increase your balance due.');
+    rules.provisional.forEach(n => notes.push(n));
+    const credits = [
+        { id: 'other_states', line: '44', label: 'Credit for income taxes paid to other jurisdictions (generic formula until WP-M2)', amount: lines['44'], refundable: false },
+        { id: 'nj_business_credits', line: '49', label: 'Sheltered workshop, Gold Star family counseling and organ donor employer credits', amount: lines['49'], refundable: false },
+        { id: 'property_tax_credit', line: '56', label: 'Property tax credit', amount: lines['56'], refundable: true },
+        { id: 'eitc', line: '58', label: 'New Jersey earned income tax credit', amount: lines['58'], refundable: true },
+        { id: 'wounded_warrior', line: '62', label: 'Wounded Warrior Caregivers credit', amount: lines['62'], refundable: true },
+        { id: 'bait', line: '63', label: 'Pass-Through Business Alternative Income Tax credit', amount: lines['63'], refundable: true },
+        { id: 'child_care', line: '64', label: 'Child and dependent care credit', amount: lines['64'], refundable: true },
+        { id: 'child_tax_credit', line: '65', label: 'New Jersey child tax credit', amount: lines['65'], refundable: true },
+    ].filter(c => c.amount > 0);
+    const payments = [];
+    if (lines['55'])
+        payments.push({ id: 'withholding', line: '55', label: 'New Jersey income tax withheld', amount: lines['55'], sourceIds: wh.sourceIds });
+    other.forEach(p => payments.push({ ...p, amount: dollars(p.amount) }));
+    const otherTaxes = [
+        { line: '51', label: 'Use tax', amount: lines['51'] },
+        { line: '53c', label: 'Shared responsibility payment', amount: lines['53c'] },
+    ].filter(l => l.amount > 0);
+    const step = (line, label) => ({ line, label, amount: lines[line] || 0 });
+    const steps = [
+        step('15', 'Wages (W-2 box 16)'), step('16a', 'Taxable interest'), step('17', 'Dividends'), step('18', 'Net profits from business'),
+        step('19', 'Net gains from disposition of property'), step('20a', 'Taxable pensions, annuities and IRA withdrawals'),
+        step('27', 'Total income'), step('28c', 'Retirement exclusions'), step('29', 'New Jersey gross income'),
+        step('38', 'Exemptions and deductions'), step('39', 'Taxable income'), step('41', 'Property tax deduction'),
+        step('42', 'New Jersey taxable income'), step('43', 'Tax'), step('50', 'Balance of tax after credits'),
+        step('54', 'Total tax due'), step('66', 'Withholding, credits and payments'), step('67', 'Amount you owe'), step('68', 'Overpayment'),
+    ];
+    return {
+        filingStatus: status.code,
+        filingStatusLabel: status.label,
+        startingPoint: { label: 'NJ-1040 line 27: total income (categories; not federal AGI)', amount: lines['27'] },
+        stateIncome: lines['29'],
+        deductions: r2(lines['38'] - lines['30'] + lines['41']),
+        exemptions: lines['30'],
+        taxableIncome: lines['42'],
+        taxBeforeCredits: lines['43'],
+        credits,
+        otherTaxes,
+        payments,
+        lines,
+        steps,
+        notes,
+        creditedStates: osc.credited,
+    };
+}
+const PANELS = [
+    {
+        key: 'nj-exemptions', section: 'adjustments', title: 'New Jersey exemptions (NJ-1040 lines 6-12)',
+        officialTitle: 'NJ-1040 lines 6-12',
+        shortExplanation: 'Regular, age 65 and dependent exemptions come from your household. Enter what it does not hold: disability, veteran status, a domestic partner and, if you did not list dependents, the counts.',
+        ratingKey: 'adj-ira', size: 'lg',
+        fields: [
+            { key: 'disabled', label: 'Line 8: I am totally and permanently disabled (blindness is read from your household)', kind: 'check' },
+            { key: 'spouseDisabled', label: 'Line 8: my spouse is totally and permanently disabled', kind: 'check' },
+            { key: 'veteran', label: 'Line 9: I am an honorably discharged veteran', kind: 'check' },
+            { key: 'spouseVeteran', label: 'Line 9: my spouse is an honorably discharged veteran', kind: 'check' },
+            { key: 'domesticPartner', label: 'Line 6: registered NJ domestic partner who does not file a NJ return', kind: 'check' },
+            { key: 'collegeDependents', label: 'Line 12: dependents under 22 attending college full time (only if dependents are not listed)', kind: 'number' },
+            { key: 'childrenFiveOrYounger', label: 'Line 65: dependents 5 or younger (only if dependents are not listed)', kind: 'number' },
+        ],
+    },
+    {
+        key: 'nj-income-facts', section: 'other-income', title: 'New Jersey income facts',
+        officialTitle: 'NJ-1040 lines 16a-17, 24-25, 28b',
+        shortExplanation: 'New Jersey taxes interest from other states\' bonds but not New Jersey or U.S. obligations. Enter the parts your 1099s do not show separately, and other facts the federal return does not hold.',
+        ratingKey: 'income-1099-misc', size: 'lg',
+        fields: [
+            { key: 'njObligationInterest', label: 'Part of 1099-INT box 8 tax-exempt interest from New Jersey obligations', kind: 'money' },
+            { key: 'njExemptDividends', label: 'Part of 1099-DIV box 12 exempt-interest dividends from New Jersey obligations', kind: 'money' },
+            { key: 'usObligationDividends', label: 'Part of fund dividends paid from U.S. government obligations', kind: 'money' },
+            { key: 'njLotteryUnder10k', label: 'NJ lottery prizes of $10,000 or less included in W-2G amounts', kind: 'money' },
+            { key: 'alimonyNotFederal', label: 'Alimony received not reported federally (divorce after 2018)', kind: 'money' },
+            { key: 'specialExclusion', label: 'Line 28b Special Exclusion: neither of us will ever be eligible for Social Security or Railroad Retirement', kind: 'check' },
+        ],
+    },
+    {
+        key: 'nj-retirement', section: 'other-income', title: 'New Jersey treatment of a 1099-R',
+        officialTitle: 'NJ-1040 lines 20a / 20b • Worksheets A-C',
+        shortExplanation: 'New Jersey taxes pensions and IRA withdrawals only above contributions already taxed by New Jersey, and never U.S. military pensions. Enter the NJ taxable amount from Worksheet A, B or C when it differs from the federal amount.',
+        ratingKey: 'income-1099-misc', size: 'lg', repeatable: true, addLabel: '+ Add 1099-R facts',
+        fields: [
+            { key: 'sourceId', label: '1099-R (its number in the income list)', kind: 'number' },
+            { key: 'njTaxable', label: 'NJ taxable amount (empty: the federal taxable amount)', kind: 'money' },
+            { key: 'military', label: 'U.S. military pension or survivor\'s benefit (not taxable)', kind: 'check' },
+        ],
+    },
+    {
+        key: 'nj-income-by-line', section: 'other-income', title: 'New Jersey income by line (NJ K-1s, estates and trusts, other)',
+        officialTitle: 'NJ-1040 lines 18-26 • Schedules NJ-BUS-1, NJ-DOP, NJK-1',
+        shortExplanation: 'Income the federal forms do not classify for New Jersey: NJ K-1 amounts (partnership, S corporation), estate or trust distributions, prizes and other income, each on its NJ line.',
+        ratingKey: 'income-1099-misc', size: 'lg', repeatable: true, addLabel: '+ Add amount',
+        fields: [
+            { key: 'line', label: 'NJ-1040 line', kind: 'select', options: [['18', '18 Net profits from business'], ['19', '19 Net gains (NJ-DOP)'], ['21', '21 Partnership income'], ['22', '22 S corporation income'], ['23', '23 Rents and royalties'], ['24', '24 Gambling'], ['26', '26 Other (estates, trusts, prizes)']] },
+            { key: 'amount', label: 'Amount (minus for a loss)', kind: 'signed' },
+            { key: 'replacesFederalK1', label: 'These NJ K-1 amounts replace my federal K-1 amounts', kind: 'check' },
+        ],
+    },
+    {
+        key: 'nj-deductions', section: 'adjustments', title: 'New Jersey deductions (NJ-1040 lines 31-37)',
+        officialTitle: 'NJ-1040 lines 31-37c',
+        shortExplanation: 'Medical expenses over 2% of NJ gross income are read from your federal Schedule A entry, and the self-employed health insurance and alimony from your adjustments. Enter the other deductions here.',
+        ratingKey: 'adj-ira', size: 'lg',
+        fields: [
+            { key: 'archerMsa', label: 'Line 31: qualified Archer MSA contributions (Form 8853)', kind: 'money' },
+            { key: 'alimonyPaidNotFederal', label: 'Line 32: court-ordered alimony paid not deducted federally', kind: 'money' },
+            { key: 'conservation', label: 'Line 33: qualified conservation contribution', kind: 'money' },
+            { key: 'healthEnterpriseZone', label: 'Line 34: Health Enterprise Zone deduction', kind: 'money' },
+            { key: 'alternativeBusiness', label: 'Line 35: alternative business calculation adjustment (NJ-BUS-2 line 11)', kind: 'money' },
+            { key: 'organDonation', label: 'Line 36: organ or bone marrow donation expenses (up to $10,000)', kind: 'money' },
+            { key: 'njbest', label: 'Line 37a: NJBEST contributions (up to $10,000)', kind: 'money' },
+            { key: 'njclass', label: 'Line 37b: NJCLASS loan principal and interest paid (up to $2,500)', kind: 'money' },
+            { key: 'tuition', label: 'Line 37c: tuition paid to a NJ institution of higher education (up to $10,000)', kind: 'money' },
+        ],
+    },
+    {
+        key: 'nj-property-tax', section: 'credits', title: 'New Jersey property tax deduction or credit',
+        officialTitle: 'NJ-1040 lines 40a, 41, 56 • Worksheets G and H',
+        shortExplanation: 'For your New Jersey main home: property taxes paid (your share), or rent paid (18% counts as property tax). The return takes the deduction or the $50 credit, whichever is worth more.',
+        ratingKey: 'itemized-mortgage', size: 'lg',
+        fields: [
+            { key: 'propertyTaxes', label: 'Property taxes paid on your main home (your share; Worksheet G)', kind: 'money' },
+            { key: 'rentPaid', label: 'Rent paid for your main home (your share)', kind: 'money' },
+            { key: 'sharedHomeWithSpouse', label: 'Married filing separately and my spouse lived in the same main home', kind: 'check' },
+        ],
+    },
+    {
+        key: 'nj-credits', section: 'credits', title: 'Other New Jersey credits and amounts',
+        officialTitle: 'NJ-1040 lines 46-48, 53c, 58, 62-64',
+        shortExplanation: 'Credits from their own schedules, and the facts some credits need.',
+        ratingKey: 'credits-other-dependents', size: 'lg',
+        fields: [
+            { key: 'shelteredWorkshop', label: 'Line 46: sheltered workshop tax credit', kind: 'money' },
+            { key: 'goldStar', label: 'Line 47: Gold Star family counseling credit', kind: 'money' },
+            { key: 'organDonorEmployer', label: 'Line 48: credit for employer of organ / bone marrow donor', kind: 'money' },
+            { key: 'sharedResponsibility', label: 'Line 53c: shared responsibility payment (Schedule NJ-HCC)', kind: 'money' },
+            { key: 'eicAgeException', label: 'Line 58: no qualifying child, 18 or older, and I meet every federal EIC rule except the age test', kind: 'check' },
+            { key: 'mfsEicQualifies', label: 'Line 58 (married filing separately): a qualifying child lived with me over half the year and I lived apart from my spouse the last six months', kind: 'check' },
+            { key: 'mfsCareQualifies', label: 'Line 64 (married filing separately): I meet the federal exception for the child care credit', kind: 'check' },
+            { key: 'woundedWarrior', label: 'Line 62: Wounded Warrior Caregivers credit (Schedule NJ-WWC)', kind: 'money' },
+            { key: 'baitCredit', label: 'Line 63: Pass-Through Business Alternative Income Tax credit', kind: 'money' },
+        ],
+    },
+    {
+        key: 'nj-use-tax', section: 'credits', title: 'New Jersey use tax',
+        officialTitle: 'NJ-1040 line 51 • Worksheet K',
+        shortExplanation: 'Use tax (6.625%) on purchases where no New Jersey sales tax was collected. Items under $1,000 each may be estimated from the chart by your gross income; items of $1,000 or more must be listed.',
+        ratingKey: 'credits-other-dependents', size: 'lg',
+        fields: [
+            { key: 'useChart', label: 'Part I: estimate purchases under $1,000 from the chart', kind: 'check' },
+            { key: 'smallPurchases', label: 'Line 1a: purchases under $1,000 each (if not using the chart)', kind: 'money' },
+            { key: 'smallOtherStateTax', label: 'Line 1c: sales tax collected by other states on them', kind: 'money' },
+            { key: 'largePurchases', label: 'Line 3a: purchases of $1,000 or more each', kind: 'money' },
+            { key: 'largeOtherStateTax', label: 'Line 3c: sales tax collected by other states on them', kind: 'money' },
+        ],
+    },
+    {
+        ...paymentsPanel('NJ'),
+        title: 'New Jersey estimated and other payments',
+        officialTitle: 'NJ-1040 lines 57, 69-77',
+        fields: [
+            ...(paymentsPanel('NJ').fields || []),
+            { key: 'creditForward', label: 'Line 69: part of the overpayment to credit to next year', kind: 'money' },
+            { key: 'contributions', label: 'Lines 70-77: charitable fund contributions', kind: 'money' },
+        ],
+    },
+];
+export const NJ = {
+    code: 'NJ',
+    name: 'New Jersey',
+    forms: { resident: 'Form NJ-1040', nonresident: 'Form NJ-1040NR' },
+    years: NJ_RULES,
+    computeResident: computeNj,
+    // Pre-M2: NJ-source income less one $1,000 exemption per filer, at the schedule rates (the old table subtracted a
+    // non-existent standard deduction).
+    legacyNonresidentTax: (sourced, status, rules) => {
+        const s = njFilingStatus(status);
+        const deduction = rules.exemptions.regular * (status === 'married_joint' ? 2 : 1);
+        const taxable = Math.max(0, sourced - deduction);
+        return { taxable, tax: bracketTax(taxable, rules.schedules[s.schedule]), deduction };
+    },
+    reciprocalWith: ['PA'],
+    panels: PANELS,
+};

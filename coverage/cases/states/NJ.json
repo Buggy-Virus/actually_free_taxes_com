@@ -1,0 +1,1930 @@
+{
+  "jurisdiction": "NJ",
+  "cases": [
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.tax_table_single_39875",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "NJ-1040 Tax Table (2024 booklet p. 54 on): wages 40,875 less exemptions 1,000 = line 42 39,875; row 39,850 - 39,900, filing status 1: 713.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.personal_exemptions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40875,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 40875,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 40875,
+        "stateReturnsCalc.NJ.lines.42": 39875,
+        "stateReturnsCalc.NJ.lines.43": 713,
+        "stateReturnsCalc.NJ.stateFilingStatus": "1"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.tax_table_single_52000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "NJ-1040 Tax Table (2024 booklet p. 54 on): wages 53,000 less exemptions 1,000 = line 42 52,000; row 52,000 - 52,050, filing status 1: 1,382.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.personal_exemptions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 53000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 53000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 53000,
+        "stateReturnsCalc.NJ.lines.42": 52000,
+        "stateReturnsCalc.NJ.lines.43": 1382,
+        "stateReturnsCalc.NJ.stateFilingStatus": "1"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.tax_table_mfj_65000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "NJ-1040 Tax Table (2024 booklet p. 54 on): wages 67,000 less exemptions 2,000 = line 42 65,000; row 65,000 - 65,050, filing status 2: 1,173.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.personal_exemptions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 67000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 67000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 67000,
+        "stateReturnsCalc.NJ.lines.42": 65000,
+        "stateReturnsCalc.NJ.lines.43": 1173,
+        "stateReturnsCalc.NJ.stateFilingStatus": "2"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.tax_table_single_99950",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "NJ-1040 Tax Table (2024 booklet p. 54 on): wages 100,950 less exemptions 1,000 = line 42 99,950; row 99,950 - 100,000, filing status 1: 4,242.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.personal_exemptions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100950,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 100950,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 100950,
+        "stateReturnsCalc.NJ.lines.42": 99950,
+        "stateReturnsCalc.NJ.lines.43": 4242,
+        "stateReturnsCalc.NJ.stateFilingStatus": "1"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.hoh_table_b",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "Head of household uses filing status 4 and Table B / the \"2, 4, or 5\" column: wages 22,450 less exemptions 1,000 + 1,500 (one dependent) = line 42 19,950; row 19,950 - 20,000 = 280.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.filing_status_requirements",
+        "NJ.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 22450,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 22450,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.13": 2500,
+        "stateReturnsCalc.NJ.lines.42": 19950,
+        "stateReturnsCalc.NJ.lines.43": 280,
+        "stateReturnsCalc.NJ.stateFilingStatus": "4"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.single_rate_schedule_150000",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/njtaxratesch.pdf",
+      "sourceNote": "Line 42 = 151,000 - 1,000 = 150,000 is $100,000 or more: Tax Rate Schedule Table A, \"$75,000 - $500,000 x .0637 - $2,126.25\": 9,555 - 2,126.25 = 7,428.75, rounded 7,429.",
+      "covers": [
+        "NJ.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 151000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 151000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 150000,
+        "stateReturnsCalc.NJ.lines.43": 7429
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.mfs_table_a",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "Married/CU partner filing separately (status 3) uses Table A: wages 50,000 less 1,000 = 49,000; tax = 1,216 (Table A at the row midpoint 49,025).",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 49000,
+        "stateReturnsCalc.NJ.lines.43": 1216,
+        "stateReturnsCalc.NJ.stateFilingStatus": "3"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.single_under_threshold_no_tax",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "Single, interest of 9,000 (no earned income, so no EITC) with 100 of NJ tax withheld on the 1099-INT: gross income (line 29) 9,000 is not more than the $10,000 threshold (p. 3), so lines 30-50 are not completed (\"Do not complete lines 30 through 50\", p. 23): tax 0, the 100 withheld is refunded.",
+      "covers": [
+        "NJ.filing_status_requirements",
+        "NJ.withholding_payments"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 9000,
+              "state": "NJ",
+              "stateTaxWithheld": 100
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.29": 9000,
+        "stateReturnsCalc.NJ.lines.43": 0,
+        "stateReturnsCalc.NJ.refund": 100
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.senior_blind_veteran_exemptions",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "Single, born 1955, blind, honorably discharged veteran: lines 6-9 = 1,000 + 1,000 + 1,000 + 6,000 = 9,000 (2024 booklet pp. 6-7); wages 60,000; line 42 = 51,000; tax 1,327.",
+      "covers": [
+        "NJ.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "adjustments",
+            "itemKey": "nj-exemptions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "veteran": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.7": 1000,
+        "stateReturnsCalc.NJ.lines.8": 1000,
+        "stateReturnsCalc.NJ.lines.9": 6000,
+        "stateReturnsCalc.NJ.lines.13": 9000,
+        "stateReturnsCalc.NJ.lines.42": 51000,
+        "stateReturnsCalc.NJ.lines.43": 1327
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.social_security_and_unemployment_excluded",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "Wages 30,000, Social Security 20,000 and unemployment compensation 5,000: neither benefit is New Jersey income (p. 8), so line 27 = 30,000; line 42 = 29,000; tax 438.",
+      "covers": [
+        "NJ.retirement_income.social_security",
+        "NJ.additions_subtractions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "NJDOL",
+              "amount": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.27": 30000,
+        "stateReturnsCalc.NJ.lines.42": 29000,
+        "stateReturnsCalc.NJ.lines.43": 438
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.eitc_40_percent",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "Same household as FED.2024.eic_table_hoh_1_12350 (federal EIC table row: 4,213): \"The NJEITC is 40% of the federal EIC\" (line 58) = 1685.2, rounded 1,685; refundable. The wages are under the $20,000 head of household threshold, so there is no tax (lines 30-50 not completed). The child is 4, and line 65 with line 42 blank (\"If blank, enter zero\") gives the $1,000 child tax credit. Refund = 1,685 + 1,000.",
+      "covers": [
+        "NJ.eitc",
+        "NJ.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12360
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 4213,
+        "stateReturnsCalc.NJ.lines.58": 1685,
+        "stateReturnsCalc.NJ.lines.43": 0,
+        "stateReturnsCalc.NJ.lines.65": 1000,
+        "stateReturnsCalc.NJ.refund": 2685
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.tax_table_single_39875",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "NJ-1040 Tax Table (2025 booklet p. 54 on): wages 40,875 less exemptions 1,000 = line 42 39,875; row 39,850 - 39,900, filing status 1: 713.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.personal_exemptions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40875,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 40875,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 40875,
+        "stateReturnsCalc.NJ.lines.42": 39875,
+        "stateReturnsCalc.NJ.lines.43": 713,
+        "stateReturnsCalc.NJ.stateFilingStatus": "1"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.tax_table_single_52000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "NJ-1040 Tax Table (2025 booklet p. 54 on): wages 53,000 less exemptions 1,000 = line 42 52,000; row 52,000 - 52,050, filing status 1: 1,382.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.personal_exemptions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 53000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 53000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 53000,
+        "stateReturnsCalc.NJ.lines.42": 52000,
+        "stateReturnsCalc.NJ.lines.43": 1382,
+        "stateReturnsCalc.NJ.stateFilingStatus": "1"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.tax_table_mfj_65000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "NJ-1040 Tax Table (2025 booklet p. 54 on): wages 67,000 less exemptions 2,000 = line 42 65,000; row 65,000 - 65,050, filing status 2: 1,173.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.personal_exemptions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 67000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 67000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 67000,
+        "stateReturnsCalc.NJ.lines.42": 65000,
+        "stateReturnsCalc.NJ.lines.43": 1173,
+        "stateReturnsCalc.NJ.stateFilingStatus": "2"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.tax_table_single_99950",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "NJ-1040 Tax Table (2025 booklet p. 54 on): wages 100,950 less exemptions 1,000 = line 42 99,950; row 99,950 - 100,000, filing status 1: 4,242.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.personal_exemptions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100950,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 100950,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 100950,
+        "stateReturnsCalc.NJ.lines.42": 99950,
+        "stateReturnsCalc.NJ.lines.43": 4242,
+        "stateReturnsCalc.NJ.stateFilingStatus": "1"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.hoh_table_b",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Head of household uses filing status 4 and Table B / the \"2, 4, or 5\" column: wages 22,450 less exemptions 1,000 + 1,500 (one dependent) = line 42 19,950; row 19,950 - 20,000 = 280.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.filing_status_requirements",
+        "NJ.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 22450,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 22450,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.13": 2500,
+        "stateReturnsCalc.NJ.lines.42": 19950,
+        "stateReturnsCalc.NJ.lines.43": 280,
+        "stateReturnsCalc.NJ.stateFilingStatus": "4"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.single_rate_schedule_150000",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/njtaxratesch.pdf",
+      "sourceNote": "Line 42 = 151,000 - 1,000 = 150,000 is $100,000 or more: Tax Rate Schedule Table A, \"$75,000 - $500,000 x .0637 - $2,126.25\": 9,555 - 2,126.25 = 7,428.75, rounded 7,429.",
+      "covers": [
+        "NJ.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 151000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 151000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 150000,
+        "stateReturnsCalc.NJ.lines.43": 7429
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.mfs_table_a",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Married/CU partner filing separately (status 3) uses Table A: wages 50,000 less 1,000 = 49,000; tax = 1,216 (Table A at the row midpoint 49,025).",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 49000,
+        "stateReturnsCalc.NJ.lines.43": 1216,
+        "stateReturnsCalc.NJ.stateFilingStatus": "3"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.single_under_threshold_no_tax",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Single, interest of 9,000 (no earned income, so no EITC) with 100 of NJ tax withheld on the 1099-INT: gross income (line 29) 9,000 is not more than the $10,000 threshold (p. 3), so lines 30-50 are not completed (\"Do not complete lines 30 through 50\", p. 23): tax 0, the 100 withheld is refunded.",
+      "covers": [
+        "NJ.filing_status_requirements",
+        "NJ.withholding_payments"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 9000,
+              "state": "NJ",
+              "stateTaxWithheld": 100
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.29": 9000,
+        "stateReturnsCalc.NJ.lines.43": 0,
+        "stateReturnsCalc.NJ.refund": 100
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.senior_blind_veteran_exemptions",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Single, born 1955, blind, honorably discharged veteran: lines 6-9 = 1,000 + 1,000 + 1,000 + 6,000 = 9,000 (2025 booklet pp. 6-7); wages 60,000; line 42 = 51,000; tax 1,327.",
+      "covers": [
+        "NJ.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "adjustments",
+            "itemKey": "nj-exemptions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "veteran": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.7": 1000,
+        "stateReturnsCalc.NJ.lines.8": 1000,
+        "stateReturnsCalc.NJ.lines.9": 6000,
+        "stateReturnsCalc.NJ.lines.13": 9000,
+        "stateReturnsCalc.NJ.lines.42": 51000,
+        "stateReturnsCalc.NJ.lines.43": 1327
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.social_security_and_unemployment_excluded",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Wages 30,000, Social Security 20,000 and unemployment compensation 5,000: neither benefit is New Jersey income (p. 8), so line 27 = 30,000; line 42 = 29,000; tax 438.",
+      "covers": [
+        "NJ.retirement_income.social_security",
+        "NJ.additions_subtractions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "NJDOL",
+              "amount": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.27": 30000,
+        "stateReturnsCalc.NJ.lines.42": 29000,
+        "stateReturnsCalc.NJ.lines.43": 438
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.eitc_40_percent",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Same household as FED.2025.eic_table_hoh_1_12700 (federal EIC table row: 4,328): \"The NJEITC is 40% of the federal EIC\" (line 58) = 1731.2, rounded 1,731; refundable. The wages are under the $20,000 head of household threshold, so there is no tax (lines 30-50 not completed). The child is 4, and line 65 with line 42 blank (\"If blank, enter zero\") gives the $1,000 child tax credit. Refund = 1,731 + 1,000.",
+      "covers": [
+        "NJ.eitc",
+        "NJ.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12710
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 4328,
+        "stateReturnsCalc.NJ.lines.58": 1731,
+        "stateReturnsCalc.NJ.lines.43": 0,
+        "stateReturnsCalc.NJ.lines.65": 1000,
+        "stateReturnsCalc.NJ.refund": 2731
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.tax_table_single_39875",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "sourceNote": "The 2026 Tax Table is not published; the 2025 table rule (each $50 row taxed at its midpoint on the rate schedule, as every printed 2025 row is) with the 2026 NJ-1040-ES rates: wages 40,875 less exemptions 1,000 = line 42 39,875; row 39,850 - 39,900, filing status 1: 713.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.personal_exemptions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40875,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 40875,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 40875,
+        "stateReturnsCalc.NJ.lines.42": 39875,
+        "stateReturnsCalc.NJ.lines.43": 713,
+        "stateReturnsCalc.NJ.stateFilingStatus": "1"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.tax_table_single_52000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "sourceNote": "The 2026 Tax Table is not published; the 2025 table rule (each $50 row taxed at its midpoint on the rate schedule, as every printed 2025 row is) with the 2026 NJ-1040-ES rates: wages 53,000 less exemptions 1,000 = line 42 52,000; row 52,000 - 52,050, filing status 1: 1,382.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.personal_exemptions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 53000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 53000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 53000,
+        "stateReturnsCalc.NJ.lines.42": 52000,
+        "stateReturnsCalc.NJ.lines.43": 1382,
+        "stateReturnsCalc.NJ.stateFilingStatus": "1"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.tax_table_mfj_65000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "sourceNote": "The 2026 Tax Table is not published; the 2025 table rule (each $50 row taxed at its midpoint on the rate schedule, as every printed 2025 row is) with the 2026 NJ-1040-ES rates: wages 67,000 less exemptions 2,000 = line 42 65,000; row 65,000 - 65,050, filing status 2: 1,173.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.personal_exemptions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 67000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 67000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 67000,
+        "stateReturnsCalc.NJ.lines.42": 65000,
+        "stateReturnsCalc.NJ.lines.43": 1173,
+        "stateReturnsCalc.NJ.stateFilingStatus": "2"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.tax_table_single_99950",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "sourceNote": "The 2026 Tax Table is not published; the 2025 table rule (each $50 row taxed at its midpoint on the rate schedule, as every printed 2025 row is) with the 2026 NJ-1040-ES rates: wages 100,950 less exemptions 1,000 = line 42 99,950; row 99,950 - 100,000, filing status 1: 4,242.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.personal_exemptions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100950,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 100950,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15": 100950,
+        "stateReturnsCalc.NJ.lines.42": 99950,
+        "stateReturnsCalc.NJ.lines.43": 4242,
+        "stateReturnsCalc.NJ.stateFilingStatus": "1"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.hoh_table_b",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "sourceNote": "Head of household uses filing status 4 and Table B / the \"2, 4, or 5\" column: wages 22,450 less exemptions 1,000 + 1,500 (one dependent) = line 42 19,950; row 19,950 - 20,000 = 280.",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.filing_status_requirements",
+        "NJ.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 22450,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 22450,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.13": 2500,
+        "stateReturnsCalc.NJ.lines.42": 19950,
+        "stateReturnsCalc.NJ.lines.43": 280,
+        "stateReturnsCalc.NJ.stateFilingStatus": "4"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.single_rate_schedule_150000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "sourceNote": "Line 42 = 151,000 - 1,000 = 150,000 is $100,000 or more: Tax Rate Schedule Table A, \"$75,000 - $500,000 x .0637 - $2,126.25\": 9,555 - 2,126.25 = 7,428.75, rounded 7,429.",
+      "covers": [
+        "NJ.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 151000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 151000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 150000,
+        "stateReturnsCalc.NJ.lines.43": 7429
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.mfs_table_a",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "sourceNote": "Married/CU partner filing separately (status 3) uses Table A: wages 50,000 less 1,000 = 49,000; tax = 1,216 (Table A at the row midpoint 49,025).",
+      "covers": [
+        "NJ.rates_brackets",
+        "NJ.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 49000,
+        "stateReturnsCalc.NJ.lines.43": 1216,
+        "stateReturnsCalc.NJ.stateFilingStatus": "3"
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.single_under_threshold_no_tax",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "sourceNote": "Single, interest of 9,000 (no earned income, so no EITC) with 100 of NJ tax withheld on the 1099-INT: gross income (line 29) 9,000 is not more than the $10,000 threshold (p. 3), so lines 30-50 are not completed (\"Do not complete lines 30 through 50\", p. 23): tax 0, the 100 withheld is refunded.",
+      "covers": [
+        "NJ.filing_status_requirements",
+        "NJ.withholding_payments"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 9000,
+              "state": "NJ",
+              "stateTaxWithheld": 100
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.29": 9000,
+        "stateReturnsCalc.NJ.lines.43": 0,
+        "stateReturnsCalc.NJ.refund": 100
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.senior_blind_veteran_exemptions",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "sourceNote": "Single, born 1955, blind, honorably discharged veteran: lines 6-9 = 1,000 + 1,000 + 1,000 + 6,000 = 9,000 (2026 booklet pp. 6-7; 2026 NJ-1040-ES); wages 60,000; line 42 = 51,000; tax 1,327.",
+      "covers": [
+        "NJ.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "adjustments",
+            "itemKey": "nj-exemptions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "veteran": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.7": 1000,
+        "stateReturnsCalc.NJ.lines.8": 1000,
+        "stateReturnsCalc.NJ.lines.9": 6000,
+        "stateReturnsCalc.NJ.lines.13": 9000,
+        "stateReturnsCalc.NJ.lines.42": 51000,
+        "stateReturnsCalc.NJ.lines.43": 1327
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.social_security_and_unemployment_excluded",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040esi.pdf",
+      "sourceNote": "Wages 30,000, Social Security 20,000 and unemployment compensation 5,000: neither benefit is New Jersey income (p. 8), so line 27 = 30,000; line 42 = 29,000; tax 438.",
+      "covers": [
+        "NJ.retirement_income.social_security",
+        "NJ.additions_subtractions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "NJDOL",
+              "amount": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.27": 30000,
+        "stateReturnsCalc.NJ.lines.42": 29000,
+        "stateReturnsCalc.NJ.lines.43": 438
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2026.eitc_40_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Same household as FED.2026.eic_table_hoh_1_13000 (federal EIC table row: 4,427): \"The NJEITC is 40% of the federal EIC\" (line 58) = 1770.8, rounded 1,771; refundable. The wages are under the $20,000 head of household threshold, so there is no tax (lines 30-50 not completed). The child is 4, and line 65 with line 42 blank (\"If blank, enter zero\") gives the $1,000 child tax credit. Refund = 1,771 + 1,000.",
+      "covers": [
+        "NJ.eitc",
+        "NJ.child_dependent_credits.ctc"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 13010
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 4427,
+        "stateReturnsCalc.NJ.lines.58": 1771,
+        "stateReturnsCalc.NJ.lines.43": 0,
+        "stateReturnsCalc.NJ.lines.65": 1000,
+        "stateReturnsCalc.NJ.refund": 2771
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.interest_categories",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "1099-INT box 1 2,000, box 3 U.S. Treasury 1,000, box 8 tax-exempt 1,500 of which 500 is from NJ obligations: line 16a = 2,000 + 1,000 (other states) = 3,000 (p. 11); line 16b = 1,000 + 500 = 1,500; wages 50,000; line 27 = 53,000; line 42 = 52,000; Tax Table row 52,000 - 52,050 status 1 = 1,382.",
+      "covers": [
+        "NJ.additions_subtractions",
+        "NJ.starting_point"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2000,
+              "treasuryInterest": 1000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "other-income",
+            "itemKey": "nj-income-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "njObligationInterest": 500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.16a": 3000,
+        "stateReturnsCalc.NJ.lines.16b": 1500,
+        "stateReturnsCalc.NJ.lines.27": 53000,
+        "stateReturnsCalc.NJ.lines.43": 1382
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.capital_loss_not_netted",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Wages 50,000, interest 1,000 and a 10,000 capital loss: Schedule NJ-DOP line 4 is a loss, so line 19 has no entry and the loss reduces no other category (p. 7, p. 12); line 27 = 51,000; line 42 = 50,000; tax 1,271.",
+      "covers": [
+        "NJ.capital_gains"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000
+            }
+          ],
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 5000,
+              "costBasis": 15000,
+              "term": "long",
+              "owner": "taxpayer"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.19": 0,
+        "stateReturnsCalc.NJ.lines.27": 51000,
+        "stateReturnsCalc.NJ.lines.42": 50000,
+        "stateReturnsCalc.NJ.lines.43": 1271
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.pension_exclusion_and_worksheet_d",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Single, born 1955: pension 90,000 and interest 20,000; line 27 = 110,000 (in the $100,001 - $125,000 band). Line 28a: line A = 90,000, line B = 37.5% of line 20a = 33,750 (p. 20 chart); 28a = 33,750. Worksheet D (p. 21): maximum exclusion 37.5% of line 27 = 41,250 (as printed), unused 7,500, earned income 0, so 28b = 7,500. Line 29 = 68,750; exemptions 1,000 + 1,000 (65+) = 2,000; line 42 = 66,750; tax 2,197.",
+      "covers": [
+        "NJ.retirement_income.pension_exclusion"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 90000,
+              "grossDistribution": 90000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.20a": 90000,
+        "stateReturnsCalc.NJ.lines.28a": 33750,
+        "stateReturnsCalc.NJ.lines.28b": 7500,
+        "stateReturnsCalc.NJ.lines.29": 68750,
+        "stateReturnsCalc.NJ.lines.42": 66750,
+        "stateReturnsCalc.NJ.lines.43": 2197
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.pension_exclusion_full_military_exempt",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Single, born 1958 (67): private pension 40,000, U.S. military pension 20,000 (not taxable, p. 8) and wages 30,000; line 20a = 40,000; line 27 = 70,000; line 28a = lesser of 40,000 and 75,000 = 40,000; Worksheet D: earned income 30,000 is over 3,000, so no 28b; line 29 = 30,000; exemptions 2,000; line 42 = 28,000; tax 420.",
+      "covers": [
+        "NJ.retirement_income.pension_exclusion",
+        "NJ.retirement_income.social_security"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1958-06-06"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "other-income",
+            "itemKey": "nj-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 2,
+                "military": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.20a": 40000,
+        "stateReturnsCalc.NJ.lines.28a": 40000,
+        "stateReturnsCalc.NJ.lines.28b": 0,
+        "stateReturnsCalc.NJ.lines.29": 30000,
+        "stateReturnsCalc.NJ.lines.42": 28000,
+        "stateReturnsCalc.NJ.lines.43": 420
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.medical_over_2_percent",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Wages 40,000 (gross income 40,000), medical expenses 2,000: Worksheet F: 2,000 - 2% x 40,000 = 1,200 (line 31); line 39 = 40,000 - 1,000 - 1,200 = 37,800; tax 641.",
+      "covers": [
+        "NJ.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 2000,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.31": 1200,
+        "stateReturnsCalc.NJ.lines.39": 37800,
+        "stateReturnsCalc.NJ.lines.43": 641
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.property_tax_deduction_homeowner",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "MFJ homeowner, wages 120,000, property taxes on the main home 9,000: line 39 = 118,000. Worksheet H: deduction 9,000; tax with it on 109,000 (Table B, 109,000 x .05525 - 2,775) = 3,247.25 -> 3,247; without it on 118,000 = 3,744.50 -> 3,745; difference 498 is $50 or more, so line 41 = 9,000, line 42 = 109,000, line 43 = 3,247, line 56 empty.",
+      "covers": [
+        "NJ.property_rent_credits.deduction"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "credits",
+            "itemKey": "nj-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxes": 9000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.40a": 9000,
+        "stateReturnsCalc.NJ.lines.41": 9000,
+        "stateReturnsCalc.NJ.lines.42": 109000,
+        "stateReturnsCalc.NJ.lines.43": 3247,
+        "stateReturnsCalc.NJ.lines.56": 0
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.property_tax_credit_tenant",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Single tenant, wages 20,000, rent 12,000: line 40a = 18% = 2,160 (p. 26). Worksheet H: tax on 19,000 = 266 (row 19,000 - 19,050); with the deduction, on 16,840 = 236; difference 30 is less than $50, so the $50 credit (line 56) is better: line 41 empty, line 43 = 266, line 56 = 50.",
+      "covers": [
+        "NJ.property_rent_credits.deduction"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "credits",
+            "itemKey": "nj-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentPaid": 12000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.40a": 2160,
+        "stateReturnsCalc.NJ.lines.41": 0,
+        "stateReturnsCalc.NJ.lines.43": 266,
+        "stateReturnsCalc.NJ.lines.56": 50
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.child_care_and_child_tax_credits",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Same household as FED.2025.credit_limit_worksheet_a_child_care (MFJ, wages 50,000, children born 2021 and 2018, federal child and dependent care credit 1,200). Exemptions 2 x 1,000 + 2 x 1,500 = 5,000; line 42 = 45,000; tax (Table B) 718. Worksheet J: over 30,000 not over 60,000 = 40% x 1,200 = 480 (line 64). Line 65: one dependent 5 or younger (born 2020 or later), taxable income in the 40,001 - 50,000 band = 600. (The household also gets the NJEITC; not pinned here.)",
+      "covers": [
+        "NJ.child_dependent_credits.cdcc",
+        "NJ.child_dependent_credits.ctc",
+        "NJ.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "childCareExpenses": 6000
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse"
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.childCareCredit": 1200,
+        "stateReturnsCalc.NJ.lines.42": 45000,
+        "stateReturnsCalc.NJ.lines.43": 718,
+        "stateReturnsCalc.NJ.lines.64": 480,
+        "stateReturnsCalc.NJ.lines.65": 600
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.use_tax_chart_and_large_purchase",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Worksheet K (pp. 35-36): gross income 40,000, Estimated Use Tax Chart \"$30,001 - $50,000 ... 64\"; one purchase of 1,200 with no sales tax: 1,200 x 6.625% = 79.50; line 51 = 143.50, rounded 144.",
+      "covers": [
+        "NJ.other_lines.use_tax"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "credits",
+            "itemKey": "nj-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useChart": true,
+                "largePurchases": 1200
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.51": 144
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.payments_credit_forward_contributions",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Wages 60,000 with 3,000 withheld (line 55) and estimated payments 500 (line 57); tax on 59,000 = 1,769; line 68 overpayment = 1,731; line 69 credit forward 200 and contributions 50 (lines 70-77): line 78 = 250; line 80 refund = 1,481.",
+      "covers": [
+        "NJ.withholding_payments",
+        "NJ.other_lines.contributions_carryforward"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "credits",
+            "itemKey": "nj-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 500,
+                "creditForward": 200,
+                "contributions": 50
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.43": 1769,
+        "stateReturnsCalc.NJ.lines.57": 500,
+        "stateReturnsCalc.NJ.lines.68": 1731,
+        "stateReturnsCalc.NJ.lines.78": 250,
+        "stateReturnsCalc.NJ.lines.80": 1481
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.njbest_deduction_limit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "MFJ, wages 100,000 (gross income under $200,000), NJBEST contributions 12,000: line 37a is limited to 10,000 (p. 24); line 39 = 100,000 - 2,000 - 10,000 = 88,000; tax (Table B row midpoint 88,025) = 2,088.",
+      "covers": [
+        "NJ.education_529"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "adjustments",
+            "itemKey": "nj-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "njbest": 12000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.37a": 10000,
+        "stateReturnsCalc.NJ.lines.42": 88000,
+        "stateReturnsCalc.NJ.lines.43": 2088
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2024.booklet_evans_tax_table",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "Tax Table example (2024 booklet p. 54): Mr. and Mrs. Evans, filing status 2, line 42 = 39,875: row 39,850 - 39,900, column 2, 4, or 5 = 628. Entered as joint wages 41,875 less two 1,000 exemptions.",
+      "covers": [
+        "NJ.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 41875,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 41875,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 39875,
+        "stateReturnsCalc.NJ.lines.43": 628
+      }
+    },
+    {
+      "jurisdiction": "NJ",
+      "id": "NJ.2025.booklet_evans_tax_table",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Tax Table example (2025 booklet p. 54): Mr. and Mrs. Evans, filing status 2, line 42 = 39,875: row 39,850 - 39,900, column 2, 4, or 5 = 628. Entered as joint wages 41,875 less two 1,000 exemptions.",
+      "covers": [
+        "NJ.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NJ",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 41875,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 41875,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.42": 39875,
+        "stateReturnsCalc.NJ.lines.43": 628
+      }
+    }
+  ]
+}

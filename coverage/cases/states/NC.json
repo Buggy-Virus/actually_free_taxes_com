@@ -1,0 +1,2683 @@
+{
+  "jurisdiction": "NC",
+  "cases": [
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.single_60k_wages",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "D-400 line 6 = federal AGI 60,000; line 11 = single standard deduction 12,750 (NC Standard Deduction Chart (D-401 2024 p. 14)); line 14 = 60,000 - 12,750 = 47,250; line 15 = 47,250 x 4.5% (D-401 2024 p. 7) = 2126.2500, rounded to whole dollars (D-401 p. 4) = 2126; line 20a withholding 2,500; line 28 overpayment = 2,500 - 2126 = 374.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.starting_point",
+        "NC.withholding_payments"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.6": 60000,
+        "stateReturnsCalc.NC.lines.11": 12750,
+        "stateReturnsCalc.NC.lines.14": 47250,
+        "stateReturnsCalc.NC.lines.15": 2126,
+        "stateReturnsCalc.NC.stateFilingStatus": "1",
+        "stateReturnsCalc.NC.lines.20a": 2500,
+        "stateReturnsCalc.NC.refund": 374
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.mfj_100k_two_children",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Line 6 = 100,000; line 10a = 2 children allowed the federal child tax credit; Child Deduction Table (D-401 2024 p. 13) married filing jointly \"Over $80,000 - Up to $100,000\" = 1,500 each, line 10b = 3,000; line 11 = 25,500; line 12a = 28,500; line 14 = 71,500; line 15 = 71,500 x 4.5% (D-401 2024 p. 7) = 3218.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 2,
+        "stateReturnsCalc.NC.lines.10b": 3000,
+        "stateReturnsCalc.NC.lines.11": 25500,
+        "stateReturnsCalc.NC.lines.14": 71500,
+        "stateReturnsCalc.NC.lines.15": 3218,
+        "stateReturnsCalc.NC.stateFilingStatus": "2",
+        "stateReturnsCalc.NC.amountOwed": 3218
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.hoh_45k_one_child",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Line 6 = 45,000; Child Deduction Table (D-401 2024 p. 13) head of household \"Over $30,000 - Up to $45,000\" = 2,500; line 11 = head of household 19,125; line 14 = 45,000 - 2,500 - 19,125 = 23,375; line 15 = 23,375 x 4.5% (D-401 2024 p. 7) = 1052.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.child_dependent_credits.child_deduction",
+        "NC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10b": 2500,
+        "stateReturnsCalc.NC.lines.11": 19125,
+        "stateReturnsCalc.NC.lines.14": 23375,
+        "stateReturnsCalc.NC.lines.15": 1052,
+        "stateReturnsCalc.NC.stateFilingStatus": "4"
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.mfs_50k",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Married filing separately, spouse does not itemize: line 11 = 12,750 (NC Standard Deduction Chart (D-401 2024 p. 14)); line 14 = 50,000 - 12,750 = 37,250; line 15 = 37,250 x 4.5% (D-401 2024 p. 7) = 1676.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.11": 12750,
+        "stateReturnsCalc.NC.lines.14": 37250,
+        "stateReturnsCalc.NC.lines.15": 1676,
+        "stateReturnsCalc.NC.stateFilingStatus": "3"
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.qss_70k_one_child",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Qualifying widow(er)/surviving spouse uses the married filing jointly amounts: Child Deduction Table (D-401 2024 p. 13) \"Over $60,000 - Up to $80,000\" = 2,000; line 11 = 25,500; line 14 = 70,000 - 2,000 - 25,500 = 42,500; line 15 = 42,500 x 4.5% (D-401 2024 p. 7) = 1913.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.child_dependent_credits.child_deduction",
+        "NC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "qualifying_surviving_spouse",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10b": 2000,
+        "stateReturnsCalc.NC.lines.11": 25500,
+        "stateReturnsCalc.NC.lines.14": 42500,
+        "stateReturnsCalc.NC.lines.15": 1913,
+        "stateReturnsCalc.NC.stateFilingStatus": "5"
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.single_10k_negative_taxable_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Line 6 = 10,000; line 14 = 10,000 - 12,750 = -2,750 (entered as negative, D-401 p. 14); line 15: \"If zero or less, enter a zero\" = 0; line 28 overpayment = withholding 100.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.withholding_payments"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 10000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.14": -2750,
+        "stateReturnsCalc.NC.lines.15": 0,
+        "stateReturnsCalc.NC.refund": 100
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.single_bailey_pension",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Wages 40,000 and a 1099-R pension of 20,000 (code 7, fully taxable) from a Bailey-vested NC state retirement: federal AGI 60,000; Schedule S line 20 = 20,000 (D-401 p. 18); line 9 = 20,000; line 14 = 60,000 - 20,000 - 12,750 = 27,250; line 15 = 27,250 x 4.5% (D-401 2024 p. 7) = 1226.",
+      "covers": [
+        "NC.retirement_income.bailey_military",
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "NC TSERS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "adjustments",
+            "itemKey": "nc-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "bailey"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.S-20": 20000,
+        "stateReturnsCalc.NC.lines.9": 20000,
+        "stateReturnsCalc.NC.lines.14": 27250,
+        "stateReturnsCalc.NC.lines.15": 1226
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.single_social_security_and_pension",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "SSA-1099 benefits 20,000 and a taxable pension of 30,000. Federal Social Security Benefits Worksheet: provisional income 30,000 + 10,000 = 40,000; taxable = min(10,000, 4,500) + 85% x (40,000 - 34,000) = 4,500 + 5,100 = 9,600; AGI 39,600. Schedule S line 19 = 9,600 (D-401 p. 18); line 14 = 39,600 - 9,600 - 12,750 = 17,250; line 15 = 17,250 x 4.5% (D-401 2024 p. 7) = 776.",
+      "covers": [
+        "NC.retirement_income.social_security",
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Private pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.taxable": 9600,
+        "stateReturnsCalc.NC.lines.6": 39600,
+        "stateReturnsCalc.NC.lines.S-19": 9600,
+        "stateReturnsCalc.NC.lines.14": 17250,
+        "stateReturnsCalc.NC.lines.15": 776
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.mfj_itemized_mortgage_cap",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "MFJ wages 150,000. Schedule A line 1 mortgage interest 15,000; line 2 real estate taxes 12,000 limited to 10,000 (D-401 2024 p. 20); line 3 = 25,000; line 4 = 20,000; line 5 = 20,000; line 6 charity 8,000; line 10 = 28,000 > 25,500, so line 11 = 28,000; line 14 = 150,000 - 28,000 = 122,000; line 15 = 122,000 x 4.5% (D-401 2024 p. 7) = 5490.",
+      "covers": [
+        "NC.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 12000,
+          "mortgageInterest": 15000,
+          "charity": 8000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.A-2": 10000,
+        "stateReturnsCalc.NC.lines.A-5": 20000,
+        "stateReturnsCalc.NC.lines.A-6": 8000,
+        "stateReturnsCalc.NC.lines.A-10": 28000,
+        "stateReturnsCalc.NC.lines.11": 28000,
+        "stateReturnsCalc.NC.lines.14": 122000,
+        "stateReturnsCalc.NC.lines.15": 5490
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.single_itemized_medical",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "AGI 50,000; Schedule A line 5 = mortgage 9,000 + real estate taxes 3,000 = 12,000; line 7a medical 6,000; 7b = 50,000; 7c = 7.5% = 3,750; 7d = 2,250; line 10 = 14,250 > 12,750; line 14 = 35,750; line 15 = 35,750 x 4.5% (D-401 2024 p. 7) = 1609.",
+      "covers": [
+        "NC.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 6000,
+          "realEstateTax": 3000,
+          "mortgageInterest": 9000,
+          "charity": 0
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.A-7c": 3750,
+        "stateReturnsCalc.NC.lines.A-7d": 2250,
+        "stateReturnsCalc.NC.lines.A-10": 14250,
+        "stateReturnsCalc.NC.lines.14": 35750,
+        "stateReturnsCalc.NC.lines.15": 1609
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.single_60k_wages",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "D-400 line 6 = federal AGI 60,000; line 11 = single standard deduction 12,750 (NC Standard Deduction Chart (D-401 2025 p. 14)); line 14 = 60,000 - 12,750 = 47,250; line 15 = 47,250 x 4.25% (D-401 2025 p. 7) = 2008.1250, rounded to whole dollars (D-401 p. 4) = 2008; line 20a withholding 2,500; line 28 overpayment = 2,500 - 2008 = 492.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.starting_point",
+        "NC.withholding_payments"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.6": 60000,
+        "stateReturnsCalc.NC.lines.11": 12750,
+        "stateReturnsCalc.NC.lines.14": 47250,
+        "stateReturnsCalc.NC.lines.15": 2008,
+        "stateReturnsCalc.NC.stateFilingStatus": "1",
+        "stateReturnsCalc.NC.lines.20a": 2500,
+        "stateReturnsCalc.NC.refund": 492
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.mfj_100k_two_children",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Line 6 = 100,000; line 10a = 2 children allowed the federal child tax credit; Child Deduction Table (D-401 2025 p. 13) married filing jointly \"Over $80,000 - Up to $100,000\" = 1,500 each, line 10b = 3,000; line 11 = 25,500; line 12a = 28,500; line 14 = 71,500; line 15 = 71,500 x 4.25% (D-401 2025 p. 7) = 3039.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 2,
+        "stateReturnsCalc.NC.lines.10b": 3000,
+        "stateReturnsCalc.NC.lines.11": 25500,
+        "stateReturnsCalc.NC.lines.14": 71500,
+        "stateReturnsCalc.NC.lines.15": 3039,
+        "stateReturnsCalc.NC.stateFilingStatus": "2",
+        "stateReturnsCalc.NC.amountOwed": 3039
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.hoh_45k_one_child",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Line 6 = 45,000; Child Deduction Table (D-401 2025 p. 13) head of household \"Over $30,000 - Up to $45,000\" = 2,500; line 11 = head of household 19,125; line 14 = 45,000 - 2,500 - 19,125 = 23,375; line 15 = 23,375 x 4.25% (D-401 2025 p. 7) = 993.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.child_dependent_credits.child_deduction",
+        "NC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10b": 2500,
+        "stateReturnsCalc.NC.lines.11": 19125,
+        "stateReturnsCalc.NC.lines.14": 23375,
+        "stateReturnsCalc.NC.lines.15": 993,
+        "stateReturnsCalc.NC.stateFilingStatus": "4"
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.mfs_50k",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Married filing separately, spouse does not itemize: line 11 = 12,750 (NC Standard Deduction Chart (D-401 2025 p. 14)); line 14 = 50,000 - 12,750 = 37,250; line 15 = 37,250 x 4.25% (D-401 2025 p. 7) = 1583.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.11": 12750,
+        "stateReturnsCalc.NC.lines.14": 37250,
+        "stateReturnsCalc.NC.lines.15": 1583,
+        "stateReturnsCalc.NC.stateFilingStatus": "3"
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.qss_70k_one_child",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Qualifying widow(er)/surviving spouse uses the married filing jointly amounts: Child Deduction Table (D-401 2025 p. 13) \"Over $60,000 - Up to $80,000\" = 2,000; line 11 = 25,500; line 14 = 70,000 - 2,000 - 25,500 = 42,500; line 15 = 42,500 x 4.25% (D-401 2025 p. 7) = 1806.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.child_dependent_credits.child_deduction",
+        "NC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "qualifying_surviving_spouse",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10b": 2000,
+        "stateReturnsCalc.NC.lines.11": 25500,
+        "stateReturnsCalc.NC.lines.14": 42500,
+        "stateReturnsCalc.NC.lines.15": 1806,
+        "stateReturnsCalc.NC.stateFilingStatus": "5"
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.single_10k_negative_taxable_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Line 6 = 10,000; line 14 = 10,000 - 12,750 = -2,750 (entered as negative, D-401 p. 14); line 15: \"If zero or less, enter a zero\" = 0; line 28 overpayment = withholding 100.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.withholding_payments"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 10000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.14": -2750,
+        "stateReturnsCalc.NC.lines.15": 0,
+        "stateReturnsCalc.NC.refund": 100
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.single_bailey_pension",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Wages 40,000 and a 1099-R pension of 20,000 (code 7, fully taxable) from a Bailey-vested NC state retirement: federal AGI 60,000; Schedule S line 20 = 20,000 (D-401 p. 18); line 9 = 20,000; line 14 = 60,000 - 20,000 - 12,750 = 27,250; line 15 = 27,250 x 4.25% (D-401 2025 p. 7) = 1158.",
+      "covers": [
+        "NC.retirement_income.bailey_military",
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "NC TSERS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "adjustments",
+            "itemKey": "nc-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "bailey"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.S-20": 20000,
+        "stateReturnsCalc.NC.lines.9": 20000,
+        "stateReturnsCalc.NC.lines.14": 27250,
+        "stateReturnsCalc.NC.lines.15": 1158
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.single_social_security_and_pension",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "SSA-1099 benefits 20,000 and a taxable pension of 30,000. Federal Social Security Benefits Worksheet: provisional income 30,000 + 10,000 = 40,000; taxable = min(10,000, 4,500) + 85% x (40,000 - 34,000) = 4,500 + 5,100 = 9,600; AGI 39,600. Schedule S line 19 = 9,600 (D-401 p. 18); line 14 = 39,600 - 9,600 - 12,750 = 17,250; line 15 = 17,250 x 4.25% (D-401 2025 p. 7) = 733.",
+      "covers": [
+        "NC.retirement_income.social_security",
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Private pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.taxable": 9600,
+        "stateReturnsCalc.NC.lines.6": 39600,
+        "stateReturnsCalc.NC.lines.S-19": 9600,
+        "stateReturnsCalc.NC.lines.14": 17250,
+        "stateReturnsCalc.NC.lines.15": 733
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.mfj_itemized_mortgage_cap",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "MFJ wages 150,000. Schedule A line 1 mortgage interest 15,000; line 2 real estate taxes 12,000 limited to 10,000 (D-401 2025 p. 20); line 3 = 25,000; line 4 = 20,000; line 5 = 20,000; line 6 charity 8,000; line 10 = 28,000 > 25,500, so line 11 = 28,000; line 14 = 150,000 - 28,000 = 122,000; line 15 = 122,000 x 4.25% (D-401 2025 p. 7) = 5185.",
+      "covers": [
+        "NC.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 12000,
+          "mortgageInterest": 15000,
+          "charity": 8000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.A-2": 10000,
+        "stateReturnsCalc.NC.lines.A-5": 20000,
+        "stateReturnsCalc.NC.lines.A-6": 8000,
+        "stateReturnsCalc.NC.lines.A-10": 28000,
+        "stateReturnsCalc.NC.lines.11": 28000,
+        "stateReturnsCalc.NC.lines.14": 122000,
+        "stateReturnsCalc.NC.lines.15": 5185
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.single_itemized_medical",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "AGI 50,000; Schedule A line 5 = mortgage 9,000 + real estate taxes 3,000 = 12,000; line 7a medical 6,000; 7b = 50,000; 7c = 7.5% = 3,750; 7d = 2,250; line 10 = 14,250 > 12,750; line 14 = 35,750; line 15 = 35,750 x 4.25% (D-401 2025 p. 7) = 1519.",
+      "covers": [
+        "NC.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 6000,
+          "realEstateTax": 3000,
+          "mortgageInterest": 9000,
+          "charity": 0
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.A-7c": 3750,
+        "stateReturnsCalc.NC.lines.A-7d": 2250,
+        "stateReturnsCalc.NC.lines.A-10": 14250,
+        "stateReturnsCalc.NC.lines.14": 35750,
+        "stateReturnsCalc.NC.lines.15": 1519
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.single_60k_wages",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/individual-estimated-income-tax/open",
+      "sourceNote": "D-400 line 6 = federal AGI 60,000; line 11 = single standard deduction 12,750 (standard deduction chart of the 2026 NC-40 instructions); line 14 = 60,000 - 12,750 = 47,250; line 15 = 47,250 x 3.99% (2026 NC-40 instructions, \"For Tax Years Beginning on or after January 1, 2026\") = 1885.2750, rounded to whole dollars (D-401 p. 4) = 1885; line 20a withholding 2,500; line 28 overpayment = 2,500 - 1885 = 615.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.starting_point",
+        "NC.withholding_payments"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.6": 60000,
+        "stateReturnsCalc.NC.lines.11": 12750,
+        "stateReturnsCalc.NC.lines.14": 47250,
+        "stateReturnsCalc.NC.lines.15": 1885,
+        "stateReturnsCalc.NC.stateFilingStatus": "1",
+        "stateReturnsCalc.NC.lines.20a": 2500,
+        "stateReturnsCalc.NC.refund": 615
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.mfj_100k_two_children",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/individual-estimated-income-tax/open",
+      "sourceNote": "Line 6 = 100,000; line 10a = 2 children allowed the federal child tax credit; child deduction table of G.S. 105-153.5(a1) married filing jointly \"Over $80,000 - Up to $100,000\" = 1,500 each, line 10b = 3,000; line 11 = 25,500; line 12a = 28,500; line 14 = 71,500; line 15 = 71,500 x 3.99% (2026 NC-40 instructions, \"For Tax Years Beginning on or after January 1, 2026\") = 2853.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 2,
+        "stateReturnsCalc.NC.lines.10b": 3000,
+        "stateReturnsCalc.NC.lines.11": 25500,
+        "stateReturnsCalc.NC.lines.14": 71500,
+        "stateReturnsCalc.NC.lines.15": 2853,
+        "stateReturnsCalc.NC.stateFilingStatus": "2",
+        "stateReturnsCalc.NC.amountOwed": 2853
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.hoh_45k_one_child",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/individual-estimated-income-tax/open",
+      "sourceNote": "Line 6 = 45,000; child deduction table of G.S. 105-153.5(a1) head of household \"Over $30,000 - Up to $45,000\" = 2,500; line 11 = head of household 19,125; line 14 = 45,000 - 2,500 - 19,125 = 23,375; line 15 = 23,375 x 3.99% (2026 NC-40 instructions, \"For Tax Years Beginning on or after January 1, 2026\") = 933.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.child_dependent_credits.child_deduction",
+        "NC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10b": 2500,
+        "stateReturnsCalc.NC.lines.11": 19125,
+        "stateReturnsCalc.NC.lines.14": 23375,
+        "stateReturnsCalc.NC.lines.15": 933,
+        "stateReturnsCalc.NC.stateFilingStatus": "4"
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.mfs_50k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/individual-estimated-income-tax/open",
+      "sourceNote": "Married filing separately, spouse does not itemize: line 11 = 12,750 (standard deduction chart of the 2026 NC-40 instructions); line 14 = 50,000 - 12,750 = 37,250; line 15 = 37,250 x 3.99% (2026 NC-40 instructions, \"For Tax Years Beginning on or after January 1, 2026\") = 1486.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.11": 12750,
+        "stateReturnsCalc.NC.lines.14": 37250,
+        "stateReturnsCalc.NC.lines.15": 1486,
+        "stateReturnsCalc.NC.stateFilingStatus": "3"
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.qss_70k_one_child",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/individual-estimated-income-tax/open",
+      "sourceNote": "Qualifying widow(er)/surviving spouse uses the married filing jointly amounts: child deduction table of G.S. 105-153.5(a1) \"Over $60,000 - Up to $80,000\" = 2,000; line 11 = 25,500; line 14 = 70,000 - 2,000 - 25,500 = 42,500; line 15 = 42,500 x 3.99% (2026 NC-40 instructions, \"For Tax Years Beginning on or after January 1, 2026\") = 1696.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.child_dependent_credits.child_deduction",
+        "NC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "qualifying_surviving_spouse",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10b": 2000,
+        "stateReturnsCalc.NC.lines.11": 25500,
+        "stateReturnsCalc.NC.lines.14": 42500,
+        "stateReturnsCalc.NC.lines.15": 1696,
+        "stateReturnsCalc.NC.stateFilingStatus": "5"
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.single_10k_negative_taxable_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/individual-estimated-income-tax/open",
+      "sourceNote": "Line 6 = 10,000; line 14 = 10,000 - 12,750 = -2,750 (entered as negative, D-401 p. 14); line 15: \"If zero or less, enter a zero\" = 0; line 28 overpayment = withholding 100.",
+      "covers": [
+        "NC.rates_brackets",
+        "NC.standard_deduction",
+        "NC.withholding_payments"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 10000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.14": -2750,
+        "stateReturnsCalc.NC.lines.15": 0,
+        "stateReturnsCalc.NC.refund": 100
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.single_bailey_pension",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/individual-estimated-income-tax/open",
+      "sourceNote": "Wages 40,000 and a 1099-R pension of 20,000 (code 7, fully taxable) from a Bailey-vested NC state retirement: federal AGI 60,000; Schedule S line 20 = 20,000 (D-401 p. 18); line 9 = 20,000; line 14 = 60,000 - 20,000 - 12,750 = 27,250; line 15 = 27,250 x 3.99% (2026 NC-40 instructions, \"For Tax Years Beginning on or after January 1, 2026\") = 1087.",
+      "covers": [
+        "NC.retirement_income.bailey_military",
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "NC TSERS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "adjustments",
+            "itemKey": "nc-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "bailey"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.S-20": 20000,
+        "stateReturnsCalc.NC.lines.9": 20000,
+        "stateReturnsCalc.NC.lines.14": 27250,
+        "stateReturnsCalc.NC.lines.15": 1087
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.single_social_security_and_pension",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/individual-estimated-income-tax/open",
+      "sourceNote": "SSA-1099 benefits 20,000 and a taxable pension of 30,000. Federal Social Security Benefits Worksheet: provisional income 30,000 + 10,000 = 40,000; taxable = min(10,000, 4,500) + 85% x (40,000 - 34,000) = 4,500 + 5,100 = 9,600; AGI 39,600. Schedule S line 19 = 9,600 (D-401 p. 18); line 14 = 39,600 - 9,600 - 12,750 = 17,250; line 15 = 17,250 x 3.99% (2026 NC-40 instructions, \"For Tax Years Beginning on or after January 1, 2026\") = 688.",
+      "covers": [
+        "NC.retirement_income.social_security",
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Private pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.taxable": 9600,
+        "stateReturnsCalc.NC.lines.6": 39600,
+        "stateReturnsCalc.NC.lines.S-19": 9600,
+        "stateReturnsCalc.NC.lines.14": 17250,
+        "stateReturnsCalc.NC.lines.15": 688
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.mfj_itemized_mortgage_cap",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "MFJ wages 150,000. Schedule A 2026 (Code as of July 5, 2025, S.L. 2026-31): line 1 mortgage interest 15,000; line 2 real estate taxes 12,000 (within the 2026 federal section 164 limit, 40,400); line 3 = 27,000; line 5 = 20,000 (G.S. 105-153.5(a)(2)b cap); line 6 = charity allowed under section 170 = 8,000 less the 2026 0.5% floor (750) = 7,250; line 10 = 27,250 > 25,500, so line 11 = 27,250; line 14 = 150,000 - 27,250 = 122,750; line 15 = 122,750 x 3.99% (2026 NC-40 instructions, \"For Tax Years Beginning on or after January 1, 2026\") = 4898.",
+      "covers": [
+        "NC.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 12000,
+          "mortgageInterest": 15000,
+          "charity": 8000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.A-2": 12000,
+        "stateReturnsCalc.NC.lines.A-5": 20000,
+        "stateReturnsCalc.NC.lines.A-6": 7250,
+        "stateReturnsCalc.NC.lines.A-10": 27250,
+        "stateReturnsCalc.NC.lines.11": 27250,
+        "stateReturnsCalc.NC.lines.14": 122750,
+        "stateReturnsCalc.NC.lines.15": 4898
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.single_itemized_medical",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "AGI 50,000; Schedule A line 5 = mortgage 9,000 + real estate taxes 3,000 = 12,000; line 7a medical 6,000; 7b = 50,000; 7c = 7.5% = 3,750; 7d = 2,250; line 10 = 14,250 > 12,750; line 14 = 35,750; line 15 = 35,750 x 3.99% (2026 NC-40 instructions, \"For Tax Years Beginning on or after January 1, 2026\") = 1426.",
+      "covers": [
+        "NC.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 6000,
+          "realEstateTax": 3000,
+          "mortgageInterest": 9000,
+          "charity": 0
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.A-7c": 3750,
+        "stateReturnsCalc.NC.lines.A-7d": 2250,
+        "stateReturnsCalc.NC.lines.A-10": 14250,
+        "stateReturnsCalc.NC.lines.14": 35750,
+        "stateReturnsCalc.NC.lines.15": 1426
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.child_deduction_mfj_40000_edge",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Child Deduction Table (D-401 2024 p. 13): federal AGI 40,000, married filing jointly \"Up to $40,000\" = $3,000 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 3,000.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 3000
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.child_deduction_mfj_40001_edge",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Child Deduction Table (D-401 2024 p. 13): federal AGI 40,001, married filing jointly \"Over $40,000 - Up to $60,000\" = $2,500 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 2,500.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40001,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 2500
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.child_deduction_mfj_140001_zero",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Child Deduction Table (D-401 2024 p. 13): federal AGI 140,001, married filing jointly \"Over $140,000\" = $0 per child; 2 qualifying child(ren) allowed the federal child tax credit; line 10b = 0.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 140001,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 140001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 2,
+        "stateReturnsCalc.NC.lines.10b": 0
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.child_deduction_hoh_105000_edge",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Child Deduction Table (D-401 2024 p. 13): federal AGI 105,000, head of household \"Over $90,000 - Up to $105,000\" = $500 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 500.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 105000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 105000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 500
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.child_deduction_single_70000_edge",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Child Deduction Table (D-401 2024 p. 13): federal AGI 70,000, single \"Over $60,000 - Up to $70,000\" = $500 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 500.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 500
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.child_deduction_mfs_20000_edge",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Child Deduction Table (D-401 2024 p. 13): federal AGI 20,000, married filing separately \"Up to $20,000\" = $3,000 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 3,000.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 3000
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.child_deduction_mfj_40000_edge",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Child Deduction Table (D-401 2025 p. 13): federal AGI 40,000, married filing jointly \"Up to $40,000\" = $3,000 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 3,000.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 3000
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.child_deduction_mfj_40001_edge",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Child Deduction Table (D-401 2025 p. 13): federal AGI 40,001, married filing jointly \"Over $40,000 - Up to $60,000\" = $2,500 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 2,500.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40001,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 2500
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.child_deduction_mfj_140001_zero",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Child Deduction Table (D-401 2025 p. 13): federal AGI 140,001, married filing jointly \"Over $140,000\" = $0 per child; 2 qualifying child(ren) allowed the federal child tax credit; line 10b = 0.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 140001,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 140001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 2,
+        "stateReturnsCalc.NC.lines.10b": 0
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.child_deduction_hoh_105000_edge",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Child Deduction Table (D-401 2025 p. 13): federal AGI 105,000, head of household \"Over $90,000 - Up to $105,000\" = $500 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 500.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 105000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 105000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 500
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.child_deduction_single_70000_edge",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Child Deduction Table (D-401 2025 p. 13): federal AGI 70,000, single \"Over $60,000 - Up to $70,000\" = $500 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 500.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 500
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.child_deduction_mfs_20000_edge",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Child Deduction Table (D-401 2025 p. 13): federal AGI 20,000, married filing separately \"Up to $20,000\" = $3,000 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 3,000.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 3000
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.child_deduction_mfj_40000_edge",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "child deduction table of G.S. 105-153.5(a1): federal AGI 40,000, married filing jointly \"Up to $40,000\" = $3,000 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 3,000.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 3000
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.child_deduction_mfj_40001_edge",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "child deduction table of G.S. 105-153.5(a1): federal AGI 40,001, married filing jointly \"Over $40,000 - Up to $60,000\" = $2,500 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 2,500.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40001,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 2500
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.child_deduction_mfj_140001_zero",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "child deduction table of G.S. 105-153.5(a1): federal AGI 140,001, married filing jointly \"Over $140,000\" = $0 per child; 2 qualifying child(ren) allowed the federal child tax credit; line 10b = 0.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 140001,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 140001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 2,
+        "stateReturnsCalc.NC.lines.10b": 0
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.child_deduction_hoh_105000_edge",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "child deduction table of G.S. 105-153.5(a1): federal AGI 105,000, head of household \"Over $90,000 - Up to $105,000\" = $500 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 500.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 105000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 105000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 500
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.child_deduction_single_70000_edge",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "child deduction table of G.S. 105-153.5(a1): federal AGI 70,000, single \"Over $60,000 - Up to $70,000\" = $500 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 500.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 500
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2026.child_deduction_mfs_20000_edge",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ncleg.gov/EnactedLegislation/Statutes/PDF/BySection/Chapter_105/GS_105-153.5.pdf",
+      "sourceNote": "child deduction table of G.S. 105-153.5(a1): federal AGI 20,000, married filing separately \"Up to $20,000\" = $3,000 per child; 1 qualifying child(ren) allowed the federal child tax credit; line 10b = 3,000.",
+      "covers": [
+        "NC.child_dependent_credits.child_deduction"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.10a": 1,
+        "stateReturnsCalc.NC.lines.10b": 3000
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.mfs_spouse_itemizes_zero_standard",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Married filing separately, spouse itemizes: NC standard deduction 0 (D-401 2025 p. 14 chart, \"If spouse claims itemized deductions $0\"); Schedule A line 1 mortgage interest 3,000, line 10 = 3,000; line 11 = 3,000; line 14 = 60,000 - 3,000 = 57,000; line 15 = 57,000 x 4.25% = 2,422.50, rounded 2,423.",
+      "covers": [
+        "NC.standard_deduction",
+        "NC.itemized_deductions",
+        "NC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_separate",
+        "household": {
+          "spouseItemizes": true
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 3000,
+          "charity": 0
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.11": 3000,
+        "stateReturnsCalc.NC.lines.14": 57000,
+        "stateReturnsCalc.NC.lines.15": 2423
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.mfs_itemized_proration_and_5000_limit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "MFS wages 80,000. Schedule A line 1 mortgage 9,000; line 2 real estate taxes 6,000 limited to 5,000 for married filing separately (D-401 2025 p. 20); line 3 = 14,000; spouse paid 10,000, together 24,000 > 20,000, so line 4 = 20,000 x 14,000 / 24,000 = 11,666.67, rounded 11,667 (p. 20, line 4 proration); line 5 = 11,667; line 6 charity 2,000; line 10 = 13,667 > 12,750; line 14 = 80,000 - 13,667 = 66,333; line 15 = 66,333 x 4.25% = 2,819.15, rounded 2,819.",
+      "covers": [
+        "NC.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 6000,
+          "mortgageInterest": 9000,
+          "charity": 2000
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "itemized",
+            "itemKey": "nc-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "choice": "auto",
+                "spouseMortgagePropertyTax": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.A-2": 5000,
+        "stateReturnsCalc.NC.lines.A-4": 11667,
+        "stateReturnsCalc.NC.lines.A-10": 13667,
+        "stateReturnsCalc.NC.lines.14": 66333,
+        "stateReturnsCalc.NC.lines.15": 2819
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.claim_of_right_worksheet",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Repayment of Claim of Right Worksheet (D-401 2025 p. 20): repaid 2,000; AGI 60,000 x 2% = 1,200; line 8 = 800. Schedule A line 5 = mortgage 12,000; line 10 = 12,800 > 12,750; line 14 = 47,200; line 15 = 47,200 x 4.25% = 2,006.",
+      "covers": [
+        "NC.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 12000,
+          "charity": 0
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "itemized",
+            "itemKey": "nc-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "choice": "auto",
+                "claimOfRightRepaid": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.A-8": 800,
+        "stateReturnsCalc.NC.lines.A-10": 12800,
+        "stateReturnsCalc.NC.lines.14": 47200,
+        "stateReturnsCalc.NC.lines.15": 2006
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.gambling_losses_itemized",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "W-2 50,000, W-2G winnings 5,000, gambling losses 6,000 (federal Schedule A line 16 = 5,000, limited to winnings); AGI 55,000. 2024: gambling losses are not a NC itemized deduction (S.L. 2026-41 applies from 2025); Schedule A line 10 = mortgage 10,000 < 12,750, so line 11 = 12,750; line 14 = 42,250; line 15 = 42,250 x 4.5% = 1,901.25, rounded 1,901.",
+      "covers": [
+        "NC.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 5000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 10000,
+          "charity": 0,
+          "gamblingLosses": 6000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.A-9": 0,
+        "stateReturnsCalc.NC.lines.11": 12750,
+        "stateReturnsCalc.NC.lines.14": 42250,
+        "stateReturnsCalc.NC.lines.15": 1901
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.gambling_losses_itemized",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/taxes-forms/information-tax-professionals/tax-bulletins-directives-and-other-important-notices/important-notices-and-frequently-asked-questions-personal-taxes/important-notice-impact-recently-enacted-laws-north-carolina-individual-and-corporate-income",
+      "sourceNote": "W-2 50,000, W-2G winnings 5,000, gambling losses 6,000 (federal Schedule A line 16 = 5,000, limited to winnings); AGI 55,000. 2025: NCDOR Important Notice (Oct. 9, 2026): gambling losses allowed under IRC 165(d) go on Schedule A line 9 = 5,000; line 10 = 10,000 + 5,000 = 15,000; line 14 = 40,000; line 15 = 40,000 x 4.25% = 1,700.",
+      "covers": [
+        "NC.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 5000
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 10000,
+          "charity": 0,
+          "gamblingLosses": 6000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.A-9": 5000,
+        "stateReturnsCalc.NC.lines.11": 15000,
+        "stateReturnsCalc.NC.lines.14": 40000,
+        "stateReturnsCalc.NC.lines.15": 1700
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.interest_other_states_and_us_obligations",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "1099-INT box 1 2,000, box 3 U.S. Treasury interest 500, box 8 tax-exempt interest 1,000 of which 400 is from NC bonds; wages 50,000; AGI 52,500. Schedule S line 1 = 1,000 - 400 = 600 (D-401 p. 17); line 18 = 500 (p. 18); line 8 = 53,100; line 9 = 500; line 14 = 53,100 - 500 - 12,750 = 39,850; line 15 = 39,850 x 4.25% = 1,693.63, rounded 1,694.",
+      "covers": [
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2000,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 1000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "adjustments",
+            "itemKey": "nc-interest-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "ncObligationInterest": 400
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.6": 52500,
+        "stateReturnsCalc.NC.lines.S-1": 600,
+        "stateReturnsCalc.NC.lines.S-18": 500,
+        "stateReturnsCalc.NC.lines.14": 39850,
+        "stateReturnsCalc.NC.lines.15": 1694
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.state_refund_deduction",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "MFJ wages 60,000 and a 2024 NC refund of 400 that is fully taxable federally (2024 itemized 32,000 exceeded the 2024 standard deduction 29,200 by more than the refund): AGI 60,400. Schedule S line 17 = 400 (D-401 p. 18); line 14 = 60,400 - 400 - 25,500 = 34,500; line 15 = 34,500 x 4.25% = 1,466.25, rounded 1,466.",
+      "covers": [
+        "NC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 5000,
+            "saltPaid": 8000,
+            "saltDeducted": 8000,
+            "totalItemized": 32000,
+            "filingStatus": "married_joint",
+            "taxableIncome": 60000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "NC",
+              "amount": 0,
+              "stateRefund": 400,
+              "refundTaxYear": 2024
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.6": 60400,
+        "stateReturnsCalc.NC.lines.S-17": 400,
+        "stateReturnsCalc.NC.lines.14": 34500,
+        "stateReturnsCalc.NC.lines.15": 1466
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.uniformed_services_retirement",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Wages 30,000 and military retired pay 25,000 (1099-R code 7) of a member with 20 years of service: AGI 55,000; Schedule S line 21 = 25,000 (D-401 pp. 18-19); line 14 = 55,000 - 25,000 - 12,750 = 17,250; line 15 = 17,250 x 4.25% = 733.13, rounded 733.",
+      "covers": [
+        "NC.retirement_income.bailey_military"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 25000,
+              "grossDistribution": 25000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "adjustments",
+            "itemKey": "nc-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "uniformed"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.S-21": 25000,
+        "stateReturnsCalc.NC.lines.14": 17250,
+        "stateReturnsCalc.NC.lines.15": 733
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.use_tax_table_28900_30400",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Consumer use tax table (D-401 2024 p. 26): line 14 = 42,750 - 12,750 = 30,000 falls in \"28,900 - 30,400 ... 20\"; line 18 = 20.",
+      "covers": [
+        "NC.other_lines"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 42750,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 42750,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "credits",
+            "itemKey": "nc-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.14": 30000,
+        "stateReturnsCalc.NC.lines.18": 20
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2024.use_tax_table_over_45200",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Consumer use tax table (D-401 2024 p. 26): \"45,200 and over ... Line 14 x .000675\": 47,250 x 0.000675 = 31.89, rounded 32; line 19 = 2126 + 32 = 2158.",
+      "covers": [
+        "NC.other_lines"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "credits",
+            "itemKey": "nc-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.18": 32,
+        "stateReturnsCalc.NC.lines.19": 2158,
+        "stateReturnsCalc.NC.totalTax": 2158
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.use_tax_table_28900_30400",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Consumer use tax table (D-401 2025 p. 26): line 14 = 42,750 - 12,750 = 30,000 falls in \"28,900 - 30,400 ... 20\"; line 18 = 20.",
+      "covers": [
+        "NC.other_lines"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 42750,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 42750,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "credits",
+            "itemKey": "nc-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.14": 30000,
+        "stateReturnsCalc.NC.lines.18": 20
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.use_tax_table_over_45200",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Consumer use tax table (D-401 2025 p. 26): \"45,200 and over ... Line 14 x .000675\": 47,250 x 0.000675 = 31.89, rounded 32; line 19 = 2008 + 32 = 2040.",
+      "covers": [
+        "NC.other_lines"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "credits",
+            "itemKey": "nc-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.18": 32,
+        "stateReturnsCalc.NC.lines.19": 2040,
+        "stateReturnsCalc.NC.totalTax": 2040
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.use_tax_worksheet",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Consumer Use Worksheet (D-401 2025 p. 26): line 1 purchases 1,000; line 2 = 1,000 x 7.25% (Mecklenburg and Wake) = 72.50; line 3 sales tax paid to another state 20; line 4 = 52.50, rounded 53 = D-400 line 18.",
+      "covers": [
+        "NC.other_lines"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "credits",
+            "itemKey": "nc-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "worksheet",
+                "purchases": 1000,
+                "rate": "0.0725",
+                "otherStateSalesTax": 20
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.18": 53
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.d400tc_carryover_limited_to_tax",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "D-400TC (D-401 2025 pp. 22-24): line 14 carryover 3,000; line 16 = 3,000; line 17 = D-400 line 15 = 47,250 x 4.25% = 2,008; line 18 = lesser = 2,008; line 20 = 2,008 = D-400 line 16; line 17 of the D-400 = 0; line 28 = withholding 2,500.",
+      "covers": [
+        "NC.other_credits"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "credits",
+            "itemKey": "nc-tax-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "carryover": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.TC-18": 2008,
+        "stateReturnsCalc.NC.lines.16": 2008,
+        "stateReturnsCalc.NC.lines.17": 0,
+        "stateReturnsCalc.NC.totalTax": 0,
+        "stateReturnsCalc.NC.refund": 2500
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.mfj_payments_and_contributions",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "MFJ: taxpayer W-2 50,000 with 1,500 NC withheld (line 20a), spouse W-2 30,000 with 1,000 (line 20b), estimated payments 500 (line 21a); line 23 = 3,000. Line 14 = 80,000 - 25,500 = 54,500; line 15 = 2,316.25, rounded 2,316; line 28 = 3,000 - 2,316 = 684; line 29 applied to 2026 = 100, line 30 wildlife fund = 50; line 33 = 150; line 34 refund = 534 (D-401 p. 16).",
+      "covers": [
+        "NC.withholding_payments",
+        "NC.other_lines"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NC",
+            "section": "credits",
+            "itemKey": "nc-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 500,
+                "applyToNextYear": 100,
+                "wildlifeFund": 50
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.20a": 1500,
+        "stateReturnsCalc.NC.lines.20b": 1000,
+        "stateReturnsCalc.NC.lines.21a": 500,
+        "stateReturnsCalc.NC.lines.23": 3000,
+        "stateReturnsCalc.NC.lines.15": 2316,
+        "stateReturnsCalc.NC.lines.28": 684,
+        "stateReturnsCalc.NC.lines.33": 150,
+        "stateReturnsCalc.NC.lines.34": 534,
+        "stateReturnsCalc.NC.refund": 684
+      }
+    },
+    {
+      "jurisdiction": "NC",
+      "id": "NC.2025.long_term_gain_at_flat_rate",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "Wages 50,000 and a long-term gain of 10,000 (Form 8949: proceeds 25,000, basis 15,000): federal AGI 60,000; NC has no capital gain line or rate, so line 14 = 60,000 - 12,750 = 47,250 and line 15 = 47,250 x 4.25% = 2,008.13, rounded 2,008 (D-401 2025 pp. 12-14).",
+      "covers": [
+        "NC.capital_gains",
+        "NC.starting_point"
+      ],
+      "input": {
+        "residentState": "NC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 25000,
+              "costBasis": 15000,
+              "term": "long",
+              "owner": "taxpayer"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.lines.6": 60000,
+        "stateReturnsCalc.NC.lines.14": 47250,
+        "stateReturnsCalc.NC.lines.15": 2008
+      }
+    }
+  ]
+}
