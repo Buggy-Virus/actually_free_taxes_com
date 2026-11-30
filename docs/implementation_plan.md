@@ -82,7 +82,7 @@ Update the status column: `todo`, `in progress`, `done`. Add the commit hash whe
 | F5 | Federal: adjustments and Schedule 1-A | F4 | done (8d6e5d6 IRA, c36f20a HSA / Form 8889, e2f362b student loan interest, afc18bb SEP / SIMPLE / qualified plans, fc5816f Schedule 1-A tips, e428329 overtime, 2e0fc89 car loan interest, 90c7eae senior deduction and line 38, then this table; 90 cases: 46 worked_example, 44 hand_calculation; FED.sch1.16, FED.sch1a.5, FED.sch1a.3 and FED.f1040.13b stay partial with owners named; new panels and inputs not checked in a browser) |
 | F6 | Federal: Schedule A, credits, other taxes | F2, F4 | done (ffb12d2 Schedule A, b3c07fd Schedule SE / 4137 / 8959 / 8960, 2f7b00c Form 6251, 6c65047 Form 2441 and 2026 QSS / lines 12f-13b, 857dcf1 Form 8863, 898c47d Form 8880, 1887ed7 credit order and Credit Limit Worksheet B, 695078c QBI / Forms 8995 and 8995-A, then this table; 82 cases: 22 worked_example, 6 tax_table_row, 54 hand_calculation; FED.schA.salt_taxes_paid, FED.schA.mortgage_interest (2026), FED.schA.charity_limits (2026), FED.sch2.4, FED.sch2.21, FED.sch3.2, FED.f1040.23 and FED.input_docs.ssa_1099 stay partial with owners named; the IRS test scenarios step is left until the federal return is complete; new panels and inputs not checked in a browser) |
 | F6b | Federal core cleanup: items F1 to F6 left open | F6 | todo |
-| S0 | State framework | A1, F1, F2 | todo |
+| S0 | State framework | A1, F1, F2 | done (5302ec5 framework and Pennsylvania pilot, then this table with docs/state_module_guide.md and the PA form approval row; 62 PA cases: 2 worked_example, 20 tax_table_row, 40 hand_calculation; PA 2026 uses figures the 2026 forms do not yet confirm, marked partial; new PA panels and the 1099 state boxes not checked in a browser) |
 | S1 | States batch 1: CA NY PA IL OH GA NC MI NJ VA | S0 | todo |
 | S2 | States batch 2: AZ MA IN MD MO WI CO MN SC AL | S0 | todo |
 | S3 | States batch 3: LA KY OR OK CT UT IA AR MS KS | S0 | todo |
@@ -264,14 +264,14 @@ Done when: all existing tests pass or are corrected with a sourced expected valu
 
 ## WP-S1 to S4: Per-state packages
 
-One recipe, repeated for each of the 43 income-tax jurisdictions. Batches are ordered by number of filers. Within a session, finish a state completely before starting the next.
+Read [state_module_guide.md](./state_module_guide.md) first: the module shape, where each kind of rule goes, the case paths and the exact files a state session touches. One recipe, repeated for each of the 43 income-tax jurisdictions. Batches are ordered by number of filers. Within a session, finish a state completely before starting the next.
 
 For each state, for each of 2024, 2025 and 2026:
 
 1. Open the resident return and its instruction booklet for that year. Read `coverage/states/XX.json` beside it.
 2. Write the state module: schedules for every filing status as published, the tax table rule if the state requires one, standard deduction, exemptions, filing threshold.
 3. Work down the resident form line by line. Every line maps to an entry in one of the 25 categories. Implement in this order: `starting_point`, `additions_subtractions`, `retirement_income`, `itemized_deductions`, `capital_gains`, `surtaxes_amt_recapture`, `business_income`, `eitc`, `child_dependent_credits`, `property_rent_credits`, `education_529`, `other_credits`, `other_lines`, `withholding_payments`.
-4. Replace generic passthrough panels in `src/state-panel-catalog.ts` with inputs for the underlying facts (for example pension amount and payer type, not "subtraction amount"). A credit that needs facts the app does not collect needs new inputs, not a typed total.
+4. Replace generic passthrough panels (the shared `src/state-panel-catalog.ts` entries) with panels in the state module, asking for the underlying facts (for example pension amount and payer type, not "subtraction amount"). A credit that needs facts the app does not collect needs new inputs, not a typed total.
 5. Cases from the booklet's examples and tax table rows, written as you implement each rule.
 6. Update every entry in the state's file. Leave `part_year`, `nonresident_sourcing`, `credit_other_states`, `reciprocity`, `local_income_taxes`, `payroll_contributions` and `return_output` for their own packages.
 7. With the resident logic finished, do the two steps under "After a jurisdiction's logic is complete": add and run every public official test scenario and worked example, then fill in the state's row in the form approval document.

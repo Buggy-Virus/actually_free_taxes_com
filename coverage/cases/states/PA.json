@@ -2728,6 +2728,9 @@
         "stateReturnsCalc.PA.lines.23": 1050,
         "stateReturnsCalc.PA.lines.24": 1830,
         "stateReturnsCalc.PA.lines.29": 1440,
+        "stateReturnsCalc.PA.credits.child_care.allowed": 1050,
+        "stateReturnsCalc.PA.payments.withholding.amount": 390,
+        "stateReturnsCalc.PA.refundableCredits": 1050,
         "stateReturnsCalc.PA.lines.WPTC": 0,
         "stateReturnsCalc.PA.refund": 1440
       }
@@ -2788,6 +2791,9 @@
         "stateReturnsCalc.PA.lines.23": 1050,
         "stateReturnsCalc.PA.lines.24": 1830,
         "stateReturnsCalc.PA.lines.29": 1440,
+        "stateReturnsCalc.PA.credits.child_care.allowed": 1050,
+        "stateReturnsCalc.PA.payments.withholding.amount": 390,
+        "stateReturnsCalc.PA.refundableCredits": 1483,
         "stateReturnsCalc.PA.lines.WPTC": 433,
         "stateReturnsCalc.PA.refund": 1873
       }
