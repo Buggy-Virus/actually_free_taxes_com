@@ -11,9 +11,16 @@
       "form": "Form PIT-1, line 7",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
       "status": "partial",
-      "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
-      "gap": "NM requires the federal filing status, which the engine copies. The NM filing requirement (residents required to file a federal return, or non-residents with NM-source income who must file federally) is not checked, and the PIT-S schedule for dependents is not produced.",
-      "verified": null
+      "engineAnchor": "export function nmFilingStatus(status: FilingStatus)",
+      "gap": "The five PIT-1 statuses map from the federal status (head of household and surviving spouse use the joint column). Not done: the filing requirement test (a resident must file when required to file federally, or to claim a refund or rebate), Schedule PIT-S for more than five dependents, and the community property division statement for separate returns.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+        "finding": "Line 7: use the same filing status as the federal return; rate table columns single, married filing jointly (also surviving spouse), married filing separately, head of household (same amounts as joint)."
+      },
+      "testAnchor": "NM.2025.qss_70k_one_child",
+      "testFile": "coverage/cases/states/NM.json",
+      "engineFile": "src/state-rules/nm.ts"
     },
     {
       "id": "NM.starting_point",
@@ -21,14 +28,16 @@
       "title": "Federal AGI less federal standard/itemized deduction",
       "form": "Form PIT-1, lines 9-12",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "NM starts from federal AGI (line 9) and subtracts the allowable federal standard or itemized deduction from Form 1040 line 12 (line 12). The engine starts from federal AGI (or the larger of state wages/federal wages) but subtracts its own fixed 2024 standard deduction table instead of the federal deduction actually claimed, so itemizers and 2025/2026 filers are wrong.",
+      "status": "implemented",
+      "engineAnchor": "lines['9'] = dollars(agiExact);",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/2d774fd0-be97-4b57-8dae-68aed999da0f/2025pit-1-ins.pdf",
-        "finding": "2025 PIT-1 instructions (TRD forms repository) line 12: enter the allowable federal standard deduction from Form 1040 line 12, or the federal itemized deductions and mark box 12a."
-      }
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+        "finding": "Line 9: federal adjusted gross income from Form 1040 line 11; line 17 = lines 9 + 10 + 11 - 12 - 13 - 14 - 15 (2024 also - 16), not less than zero."
+      },
+      "testAnchor": "NM.2025.single_60k",
+      "testFile": "coverage/cases/states/NM.json",
+      "engineFile": "src/state-rules/nm.ts"
     },
     {
       "id": "NM.additions_subtractions",
@@ -36,11 +45,17 @@
       "title": "PIT-ADJ additions and deductions",
       "form": "Schedule PIT-ADJ",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction',",
-      "gap": "No automatic modifications. Additions (non-NM municipal interest, state tax refund-related items, NM 529 recapture, PTE withholding) and deductions (US obligation interest, railroad retirement, armed forces active-duty pay, NM medical care savings, medical expenses for 65+, tribal income) must be typed into the generic panels.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "ADJ['28'] = ['7', '8',",
+      "gap": "Figured: PIT-ADJ line 1 (1099-INT box 8, 1099-DIV box 12), 7 (New Mexico bond interest, entered), 9 (1099-INT box 3), 10, 15, 16, 17, 18, 19, 21 (Schedule 1 line 1), 24, 25, 27, and the 2024 PIT-1 line 16 medical care expense deduction (percentage of entered eligible expenses by AGI). Typed amounts with no logic: additions 2-5 (federal NOL, 529 refunds, land conservation, PTE withholding) and deductions 8 (NM NOL), 11 (tribal income), 12 (centenarians, including the half-of-community-income rule), 14 (medical savings account), 20, 23, 26.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+        "finding": "2025 PIT-ADJ instructions lines 1-28, Tables 1-3; 2024 PIT-ADJ instructions in the 2024 packet (capital gains 1,000 / 40%, school supplies 500); 2024 PIT-1 line 16 worksheet (25/15/10% by AGI: joint 30,000 / 70,000, single and separate 15,000 / 35,000, head of household 20,000 / 50,000), available through December 31, 2024."
+      },
+      "testAnchor": "NM.2025.treasury_and_muni_interest",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.retirement_income.social_security",
@@ -48,9 +63,16 @@
       "title": "Social Security income exemption (income-limited)",
       "form": "Schedule PIT-ADJ",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "not_modeled",
-      "gap": "Since 2022 NM exempts taxable Social Security for filers with federal AGI up to $100,000 single, $150,000 MFJ/HOH/surviving spouse, $75,000 MFS. Engine keeps it via federal AGI.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+        "finding": "PIT-ADJ line 25, Table 2: social security income in AGI is exempt when federal AGI is not over 100,000 single, 75,000 separate, 150,000 joint, head of household and surviving spouse (same in 2024). Examples 1 and 2."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "ADJ['25'] = agi <= ssLimit",
+      "testAnchor": "NM.2025.social_security_exempt",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.retirement_income.military_and_65",
@@ -58,9 +80,16 @@
       "title": "Armed forces retirement pay deduction and age 65+/blind exemption",
       "form": "Schedule PIT-ADJ",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "not_modeled",
-      "gap": "Armed forces retirement pay deduction (up to $30,000 from 2024) and the exemption of up to $8,000 per taxpayer age 65+ or blind with low adjusted gross income are not computed. Other pensions and IRA distributions are taxable as federally, which the engine follows.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+        "finding": "PIT-ADJ line 13, Table 1: 8,000 for each taxpayer 65 or older or blind (one per person), reduced 1,000 per 3,000 of AGI over 30,000 (joint, head of household, surviving spouse) or per 1,500 over 18,000 (single) / 15,000 (separate); none over 51,000 / 28,500 / 25,500; two worked examples. Line 24: 30,000 of armed forces retirement pay per retiree or surviving spouse (2024 and 2025)."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "export function nmOver65Exemption(",
+      "testAnchor": "NM.2025.over65_example_both_65",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.standard_deduction",
@@ -69,14 +98,21 @@
       "form": "Form PIT-1, line 12",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "formNonResident: 'Form PIT-1 (Schedule PIT-B)',\n    standardDeduction: { single: 14600, married_joint: 29200, married_separate: 14600, head_of_household: 21900 }",
-      "gap": "Engine uses $14,600 single/MFS, $29,200 MFJ, $21,900 HOH for every year: right for 2024 base amounts, but 2025 should be $15,750/$31,500/$23,625 and 2026 $16,100/$32,200/$24,150 (the federal amounts). In every year the federal additional amounts for age 65+/blind and the dependent's limited standard deduction are missing, and federal itemizers should use their federal itemized deductions.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "const fedDeduction = dollars(pos((fed.deductionLines || {})['12e'] ?? fed.deductionCalc.result));",
+      "gap": "Line 12 is the federal standard or itemized deduction actually claimed (Form 1040 line 12), so the additional 65 / blind amounts and the dependent limit follow the federal return; the Schedule 1-A deductions (Form 1040 line 13) are not part of it. 2026: The 2026 PIT-1 packet is not published yet (realfile.tax.newmexico.gov has only 2025 forms; TRD's August 3, 2026 summary of the 2026 session lists no change to these rules).",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/2d774fd0-be97-4b57-8dae-68aed999da0f/2025pit-1-ins.pdf",
-        "finding": "2025 line 12 is the allowable federal standard deduction from Form 1040 line 12 (or federal itemized deductions)."
-      }
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+        "finding": "Line 12: the allowable federal standard deduction from Form 1040 line 12, or the federal itemized deductions with box 12a marked (2024 and 2025 instructions)."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "testAnchor": "NM.2025.single_60k",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.itemized_deductions",
@@ -84,9 +120,16 @@
       "title": "Federal itemized deductions carried to PIT-1 (state tax add-back)",
       "form": "Form PIT-1, lines 11-12",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "not_modeled",
-      "gap": "Federal itemizers enter federal itemized deductions on line 12, and state and local income tax (or sales tax) deducted federally above the standard deduction amount is added back on line 11. The engine always uses its own standard deduction table and has no line 11 add-back.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+        "finding": "Line 10 worksheet: Schedule A line 5a over 5d (4 decimals) times line 5e, limited to 5e, and to itemized deductions less the standard deduction the filer could have claimed; line 12 is the federal itemized total."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "W['10'] = Math.min(W['6'], W['9']);",
+      "testAnchor": "NM.2025.itemizer_salt_addback",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.personal_exemptions",
@@ -94,14 +137,22 @@
       "title": "Deduction for certain dependents and low- and middle-income exemption",
       "form": "Form PIT-1, lines 13-14",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "not_modeled",
-      "byYear": { "2024": "not_modeled", "2025": "not_modeled", "2026": "not_modeled" },
-      "gap": "NM is absent from STATE_PERSONAL_EXEMPTION and STATE_DEPENDENT_EXEMPTION. Missing: line 13 deduction of $4,000 for each dependent after the first; line 14 low- and middle-income exemption of ($2,500 minus 15% single / 10% MFJ, HOH, surviving spouse / 20% MFS of AGI above $20,000 / $30,000 / $15,000) per exemption, for AGI up to $36,667 single, $55,000 MFJ/HOH, $27,500 MFS. Same amounts for 2024 and 2025; 2026 unpublished, not indexed under current law.",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "gap": "Line 13 ((dependents - 1) x 4,000 for head of household and joint filers) and line 14 (2,500 per exemption less 15% / 10% / 20% of AGI over 20,000 / 30,000 / 15,000, up to AGI 36,667 / 55,000 / 27,500) are figured. 2026 carries the same statutory amounts: The 2026 PIT-1 packet is not published yet (realfile.tax.newmexico.gov has only 2025 forms; TRD's August 3, 2026 summary of the 2026 session lists no change to these rules).",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/2d774fd0-be97-4b57-8dae-68aed999da0f/2025pit-1-ins.pdf",
-        "finding": "2025 line 13 worksheet: (dependents minus 1) x $4,000; line 14 worksheet thresholds and percentages as stated in the gap."
-      }
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+        "finding": "Line 5 worksheet (yourself unless claimable, spouse on a joint return, dependents), line 13 worksheet (x $4000), line 14 worksheet thresholds and rates; same in the 2024 packet."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "export function nmLowMiddleIncomeExemption(",
+      "testAnchor": "NM.2025.hoh_45k_two_children",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.rates_brackets",
@@ -110,10 +161,21 @@
       "form": "Form PIT-1, line 17; tax rate tables",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.049, min: 16000, max: 210000 }",
-      "gap": "Engine single schedule is the 2024 one (1.7% to $5,500, 3.2% to $11,000, 4.7% to $16,000, 4.9% to $210,000, 5.9% above), correct for 2024 single. 2024 MFJ/HOH/QSS official thresholds $8,000/$16,000/$24,000/$315,000; engine MFJ (x1.5) gives $8,250/$16,500/$24,000/$315,000 and HOH (x1.4) $7,700/$15,400/$22,400/$294,000. 2024 MFS official $4,000/$8,000/$12,000/$157,500; engine uses single. From 2025 (HB 252, 2024) the schedule is 1.5%/3.2%/4.3%/4.7%/4.9%/5.9% with single thresholds $5,500/$16,500/$33,500/$66,500/$210,000, MFJ/HOH $8,000/$25,000/$50,000/$100,000/$315,000, MFS $4,000/$12,500/$25,000/$50,000/$157,500; the engine applies the 2024 schedule to 2025 and 2026. Brackets are not indexed, so 2026 is presumed equal to 2025 (2026 table unpublished, unverified).",
-      "verified": null
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function nmTax(taxable: number, column: NmColumn, rules: NmYearRules)",
+      "gap": "The tax rate table is generated: $100 rows to $100,000 at the row midpoint (every printed 2024 and 2025 cell checked; the 2024 first row 0-60 is printed as 0), the printed computation above $100,000. 2026 uses the 2025 schedule, which is set in statute and not indexed: The 2026 PIT-1 packet is not published yet (realfile.tax.newmexico.gov has only 2025 forms; TRD's August 3, 2026 summary of the 2026 session lists no change to these rules).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025trt.pdf",
+        "finding": "2025 table: 1.5% / 3.2% / 4.3% / 4.7% / 4.9% / 5.9%; single 5,500 / 16,500 / 33,500 / 66,500 / 210,000, joint and head of household 8,000 / 25,000 / 50,000 / 100,000 / 315,000, separate 4,000 / 12,500 / 25,000 / 50,000 / 157,500; over 100,000: 4,356 / 4,087 / 4,492 plus 4.9%. 2024 table (PITbook2024.pdf): 1.7% / 3.2% / 4.7% / 4.9% / 5.9%, single 5,500 / 11,000 / 16,000 / 210,000, joint 8,000 / 16,000 / 24,000 / 315,000, separate 4,000 / 8,000 / 12,000 / 157,500; over 100,000: 4,618 / 4,490 / 4,694."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "testAnchor": "NM.2025.single_60k",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.capital_gains",
@@ -121,14 +183,16 @@
       "title": "Net capital gain deduction",
       "form": "Schedule PIT-ADJ, line 11",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "partial",
-      "engineAnchor": "else if (residentState === 'NM' || residentState === 'ND') stateLtcgExclusion = Math.round(netLtcg * 0.40 * 100) / 100;",
-      "gap": "Engine deducts 40% of every net long-term gain in all years. 2024 law: greater of 40% of net capital gain or $1,000 (limited to the gain), so small gains are under-deducted. From 2025: only up to $2,500 of any net capital gain, or 40% of up to $1,000,000 of net capital gain from the sale of a New Mexico business; the engine's uncapped 40% heavily over-deducts for ordinary investment gains in 2025 and 2026.",
+      "status": "implemented",
+      "engineAnchor": "ADJ['16'] = dollars(Math.max(flat, pctBase * rules.capitalGains.pct));",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/2d774fd0-be97-4b57-8dae-68aed999da0f/2025pit-1-ins.pdf",
-        "finding": "2025: deduction of up to $2,500, or 40% of up to $1,000,000 of net capital gain from the sale of a New Mexico business."
-      }
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+        "finding": "2025 PIT-ADJ line 16: greater of 100% of net capital gain up to 2,500, or 40% of up to 1,000,000 of net capital gain from the sale of a business allocated to New Mexico; net capital gain per IRC 1222(11); separate filers one-half. 2024: greater of 100% up to 1,000 or 40%."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "testAnchor": "NM.2025.capital_gain_2500_cap",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.surtaxes_amt_recapture",
@@ -136,9 +200,17 @@
       "title": "Lump-sum distribution tax; no AMT or surtax",
       "form": "Form PIT-1, line 19",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "not_modeled",
-      "gap": "NM has no AMT or surtax, but tax on federal Form 4972 lump-sum distributions (NM averaging method, PIT-1 line 19) is not modeled.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+        "finding": "Line 19 worksheet: tax on line 17 plus 20% of the Form 4972 lump sum, less tax on line 17, times 5."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "L19['8'] = L19['7'] * 5;",
+      "testAnchor": "NM.2024.single_300k_top_rate",
+      "notes": "New Mexico has no AMT or surtax. The line 19 lump-sum worksheet (20% of the Form 4972 amount added, tax difference x 5) is figured from the Form 4972 amount entered.",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.business_income",
@@ -146,9 +218,15 @@
       "title": "Business income, NOL differences and PTE tax credit",
       "form": "Schedule PIT-ADJ; Form PIT-B",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "not_modeled",
-      "gap": "Business income enters only via federal AGI. NM net operating loss carryforward, pass-through entity withholding credits and the elective PTE tax credit are not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Business income enters through federal AGI. The federal NOL add-back (PIT-ADJ line 2), the New Mexico NOL carryforward (line 8), PTE withholding (line 5 and PIT-1 line 29) and business-related credits (PIT-CR, lines 21 and 26) are typed amounts with no logic of their own.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+        "finding": "PIT-ADJ lines 2, 5 and 8 (RPD-41369); PIT-1 lines 21, 26, 29."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "['ADJ8', 'PIT-ADJ line 8: New Mexico net operating loss carryforward (RPD-41369)'],"
     },
     {
       "id": "NM.credit_other_states",
@@ -157,9 +235,10 @@
       "form": "Form PIT-1, line 20; Schedule PIT-B",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Generic ratio limit (lesser of other-state tax or NM tax x other-state income / income). NM limits the credit to tax on income also taxed by NM and uses NM base income; the other-state tax is the engine's rough nonresident figure. Local income taxes of other states are not included.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['18'] + lines['19'],",
+      "gap": "Line 20 uses the generic pre-M2 formula (lesser of the other state's tax and New Mexico tax times the share of income). The line 20 worksheet (tax on income taxed by both states, allocated on PIT-B) is WP-M2.",
+      "verified": null,
+      "engineFile": "src/state-rules/nm.ts"
     },
     {
       "id": "NM.reciprocity",
@@ -168,7 +247,11 @@
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
       "status": "not_applicable",
       "notes": "New Mexico has no reciprocal wage agreement with any state; the engine's NM rule correctly lists none.",
-      "verified": null
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+        "finding": "No reciprocal agreement; credit for tax paid to other states is on line 20."
+      }
     },
     {
       "id": "NM.nonresident_sourcing",
@@ -177,9 +260,10 @@
       "form": "Schedule PIT-B",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
       "gap": "NM computes tax on all net taxable income and multiplies by the NM-source percentage from PIT-B. The engine taxes NM-source income directly after a full standard deduction, which understates tax. The gross royalty income under $5,000 shortcut is not offered.",
-      "verified": null
+      "verified": null,
+      "engineFile": "src/state-rules/nm.ts"
     },
     {
       "id": "NM.part_year",
@@ -198,13 +282,16 @@
       "form": "Form PIT-1, lines 25-25b",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
       "status": "partial",
-      "engineAnchor": "ME: 0.25, NM: 0.25",
-      "gap": "25% of the federal EIC is right for 2024-2026, but the credit is refundable and the engine subtracts it inside max(0, ...), so any excess over NM tax is lost. The WFTC NM expansion for filers who do not qualify for the federal EIC (ITIN filers, ages 18-24) is not modeled.",
+      "engineAnchor": "lines['25'] = dollars(lines['25a'] * rules.wftcRate);",
+      "gap": "Line 25 is 25% of the federal EIC, refundable. The NM expansion (filers who miss the federal EIC only on the identification number or age 18-24 rule) takes the EIC amount the user figures on the federal worksheet; it is not figured here.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/2d774fd0-be97-4b57-8dae-68aed999da0f/2025pit-1-ins.pdf",
-        "finding": "2025 line 25: WFTC is 25% of the federal EIC; refund if it exceeds liability; NM expansion box for those not qualifying federally."
-      }
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+        "finding": "Lines 25, 25a, 25b: 25% of the federal EIC rounded to the dollar; refund if it exceeds the liability; NM expansion box 25b (2024 and 2025)."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "testAnchor": "NM.2025.hoh_45k_two_children",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.child_dependent_credits.ctc",
@@ -212,10 +299,16 @@
       "title": "Child Income Tax Credit (refundable, AGI-tiered)",
       "form": "Schedule PIT-RC",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "partial",
-      "engineAnchor": "residentState === 'NM' && numChildrenDep > 0 && resAdjustedIncome <= 75000",
-      "gap": "Engine gives a flat $600 per child up to $75,000 of income and $0 above. The NM credit is tiered by AGI (largest amount at the lowest incomes, reduced steps above, with a small amount still allowed well above $75,000, half amounts for MFS), and is refundable; the engine's max(0, ...) floor drops the refundable part. Exact 2025/2026 tier amounts not verified here.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "export function nmCitcPerChild(",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+        "finding": "PIT-RC line 25 worksheet and Table 4: per qualifying child (IRC 152(c)) by federal AGI, 2025: 637 / 424 / 212 / 106 / 79 / 53 / 26 at 25,000 / 50,000 / 75,000 / 100,000 / 200,000 / 350,000 / over; 2024: 622 / 414 / 207 / 103 / 77 / 51 / 25; separate filers one-half; refundable. 2026 uses the 2025 table (not yet published; indexed)."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "testAnchor": "NM.2025.hoh_45k_two_children",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.child_dependent_credits.daycare",
@@ -223,9 +316,17 @@
       "title": "Child day care credit (PIT-CG)",
       "form": "Schedule PIT-CG; PIT-RC",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "not_modeled",
-      "gap": "Refundable child day care credit for low-income working parents is not computed.",
-      "verified": null
+      "status": "partial",
+      "gap": "The Child Day Care Credit Worksheet is figured from rows of days and daily amounts (40%, $8 a day, $480 per child, $1,200, less the federal credit applied, halved for separate returns, MGI 30,160). Not checked: gainful employment, the public assistance and reimbursement tests, and the first-year resident adjustment of line 21.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+        "finding": "PIT-RC Section 5 and its two worked examples (1,200 and 440); same limits in 2024."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "RC['19'] = Math.min(rules.dayCare.cap, colG);",
+      "testAnchor": "NM.2025.day_care_example_three_children",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.property_rent_credits",
@@ -233,9 +334,17 @@
       "title": "Property tax rebate for age 65+ and low-income comprehensive tax rebate",
       "form": "Schedule PIT-RC",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "not_modeled",
-      "gap": "Property tax rebate for residents 65+ (owners and renters, income-limited) and the low-income comprehensive tax rebate (LICTR) are not computed; only the generic state credit panel exists.",
-      "verified": null
+      "status": "partial",
+      "gap": "Low income comprehensive tax rebate (Table 1), property tax rebate for persons 65 or older (Table 2, 6% of rent) and the additional county rebate (Table 3) are figured. Modified gross income takes wages, benefits, pensions, unemployment, business profit, gross gains, interest, dividends, gambling and alimony from the federal return and the rest from entries; income of household members other than the filers is not asked for. 2026 uses the 2025 Table 1 (indexed, not yet published).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+        "finding": "PIT-RC lines 1-18 and Tables 1-3 (2025 and 2024); Bernalillo County added to Section 4 in 2025; county example (800, MGI 19,000, 45%, limited to 350)."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "export function nmLictr(",
+      "testAnchor": "NM.2025.property_tax_rebate_65_renter",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.education_529",
@@ -243,11 +352,16 @@
       "title": "NM 529 contribution deduction (no cap)",
       "form": "Schedule PIT-ADJ",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-529-general',",
-      "gap": "Contributions to NM-approved 529 plans are fully deductible; there is no NM panel, so the amount must be typed into the generic 529 panel. Nonqualified withdrawals (addition) are not modeled.",
-      "verified": null
+      "status": "implemented",
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "ADJ['15'] = dollars(pos(facts.nm529Contributions));",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+        "finding": "PIT-ADJ line 15: contributions to New Mexico-approved 529 plans are deductible with no cap; line 3 adds back refunded or rolled-out contributions deducted earlier."
+      },
+      "testAnchor": "NM.2024.brown_example_mfj",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.other_credits",
@@ -255,11 +369,17 @@
       "title": "Business-related credits (PIT-CR) and other rebates",
       "form": "Schedule PIT-CR; Schedule PIT-RC",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general',",
-      "gap": "Solar market development, renewable energy, special needs adopted child, medical care credit for 65+ and other credits can only be typed into the generic state credit panel.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "RC['23'] = medical65 ?",
+      "gap": "Figured: refundable medical care credit for persons 65 or older (2,800; 1,400 separate) and the special needs adopted child credit (1,500 per certified child). Business-related credits (PIT-CR) are typed totals for lines 21 and 26.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+        "finding": "PIT-RC lines 23 and 24; PIT-1 lines 21 and 26 from PIT-CR lines A and B."
+      },
+      "testAnchor": "NM.2025.medical_care_65",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.payroll_contributions",
@@ -286,9 +406,16 @@
       "form": "Form PIT-1, lines 27-31; Form PIT-ES; RPD-41272",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "gap": "W-2 NM withholding is summed. 1099 and pass-through NM withholding, PIT-ES estimated payments, PIT-EXT extension payments, penalty and interest (RPD-41272) are not modeled.",
-      "verified": null
+      "engineAnchor": "lines['27'] = dollars(wh.amount);",
+      "gap": "Line 27 sums New Mexico withholding on W-2s and 1099s; line 30 estimated payments and last year's overpayment; line 31 extension payments. Lines 28 and 29 (oil and gas, pass-through entity) are typed. The underpayment penalty (lines 34-35, RPD-41272), penalty and interest (36-37) are not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+        "finding": "Lines 27-42 of the 2025 PIT-1 and instructions."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "testAnchor": "NM.2025.estimated_payments_and_refund_applied",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.other_lines",
@@ -296,9 +423,16 @@
       "title": "Voluntary contributions (PIT-D) and refund applied to next year",
       "form": "Schedule PIT-D; Form PIT-1",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "not_modeled",
-      "gap": "No inputs for the PIT-D voluntary contributions or for applying the overpayment to next year's estimated tax. NM has no individual use tax or health mandate line on the PIT-1.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+        "finding": "Line 40: PIT-D voluntary contributions; line 41: overpayment applied to next year's estimated tax; line 42 refund."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "lines['41'] = take(pay.applyToNextYear);",
+      "testAnchor": "NM.2025.estimated_payments_and_refund_applied",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.return_output",

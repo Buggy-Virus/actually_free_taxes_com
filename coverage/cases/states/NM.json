@@ -1,0 +1,1829 @@
+{
+ "jurisdiction": "NM",
+ "cases": [
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2024.single_50k",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf",
+   "sourceNote": "2024 tax rate table row 35,300-35,400, single column: 1,453. Line 9 = 50,000; line 12 = federal standard deduction 14,600; line 14: AGI over 36,667, 0; line 17 = 35,400; line 18 = 1,453 (93.50 + 176 + 235 + 19,350 x 4.9% = 1,452.65 at the row midpoint 35,350). Withholding 1,600; refund 147.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.standard_deduction",
+    "NM.starting_point",
+    "NM.withholding_payments"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 50000,
+        "stateTaxWithheld": 1600
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.stateFilingStatus": "1",
+    "stateReturnsCalc.NM.lines.5": 1,
+    "stateReturnsCalc.NM.lines.9": 50000,
+    "stateReturnsCalc.NM.lines.12": 14600,
+    "stateReturnsCalc.NM.lines.14": 0,
+    "stateReturnsCalc.NM.lines.17": 35400,
+    "stateReturnsCalc.NM.lines.18": 1453,
+    "stateReturnsCalc.NM.lines.27": 1600,
+    "stateReturnsCalc.NM.refund": 147
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2024.brown_example_mfj",
+   "year": 2024,
+   "kind": "worked_example",
+   "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf",
+   "sourceNote": "2024 tax rate table, example: Mr. and Mrs. Brown, joint, taxable income 25,325, row 25,300-25,400, tax 834. Built as: wages 56,000 (line 14 is 0 above 55,000), line 12 = 29,200, New Mexico 529 contributions 1,475 (PIT-ADJ line 15) so line 17 = 56,000 - 29,200 - 1,475 = 25,325.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.standard_deduction",
+    "NM.education_529"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 56000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 56000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NM",
+      "section": "adjustments",
+      "itemKey": "nm-facts",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "nm529Contributions": 1475
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.stateFilingStatus": "2",
+    "stateReturnsCalc.NM.lines.12": 29200,
+    "stateReturnsCalc.NM.lines.15": 1475,
+    "stateReturnsCalc.NM.lines.ADJ-15": 1475,
+    "stateReturnsCalc.NM.lines.17": 25325,
+    "stateReturnsCalc.NM.lines.18": 834
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2024.mfs_40k",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf",
+   "sourceNote": "2024 tax rate table row 25,300-25,400, married filing separately column: 1,038 (printed in the table example rows). Wages 40,000, line 12 = 14,600, line 14: AGI over 27,500, 0; line 17 = 25,400.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.standard_deduction",
+    "NM.filing_status_requirements"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "married_separate",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.stateFilingStatus": "3",
+    "stateReturnsCalc.NM.lines.17": 25400,
+    "stateReturnsCalc.NM.lines.18": 1038
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2024.hoh_50k_one_child",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf",
+   "sourceNote": "Head of household, wages 50,000, one child (born 2015). Line 5 = 2; line 12 = 21,900; line 13 = (1 - 1) x 4,000 = 0; line 14 worksheet: 50,000 - 30,000 = 20,000 x 0.10 = 2,000; 2,500 - 2,000 = 500 x 2 = 1,000; line 17 = 50,000 - 21,900 - 1,000 = 27,100; line 18: joint column (head of household) row 27,000-27,100, midpoint 27,050: 136 + 256 + 376 + 3,050 x 4.9% = 917.45 = 917. PIT-RC Table 4 (2024): AGI 25,001-50,000, 414 per child: line 25 = 414.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.personal_exemptions",
+    "NM.child_dependent_credits.ctc",
+    "NM.filing_status_requirements"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2015-03-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.stateFilingStatus": "4",
+    "stateReturnsCalc.NM.lines.5": 2,
+    "stateReturnsCalc.NM.lines.13": 0,
+    "stateReturnsCalc.NM.lines.14": 1000,
+    "stateReturnsCalc.NM.lines.17": 27100,
+    "stateReturnsCalc.NM.lines.18": 917,
+    "stateReturnsCalc.NM.lines.RC-25": 414
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2024.mfj_40k_three_children_zero_tax",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf",
+   "sourceNote": "Joint, wages 40,000, three children (2015, 2017, 2019). Line 5 = 5; line 12 = 29,200; line 13 = (3 - 1) x 4,000 = 8,000; line 14: 40,000 - 30,000 = 10,000 x 0.10 = 1,000; 2,500 - 1,000 = 1,500 x 5 = 7,500; line 17 = 40,000 - 29,200 - 8,000 - 7,500 < 0 = 0; tax 0. Child income tax credit: 3 x 414 = 1,242 (Table 4, AGI 25,001-50,000). Federal EIC (2024 EIC Table, three children, joint, row 40,000-40,050: 7,830 - 21.06% x (40,025 - 29,640) = 5,642.92) 5,643; line 25a = 5,643; line 25 = 25% = 1,410.75 = 1,411. Modified gross income 40,000 is over 36,000: no rebate. Refund 1,242 + 1,411 = 2,653.",
+   "covers": [
+    "NM.personal_exemptions",
+    "NM.child_dependent_credits.ctc",
+    "NM.eitc",
+    "NM.withholding_payments"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2015-04-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Child2",
+       "dateOfBirth": "2017-04-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 3,
+       "name": "Child3",
+       "dateOfBirth": "2019-04-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.5": 5,
+    "stateReturnsCalc.NM.lines.13": 8000,
+    "stateReturnsCalc.NM.lines.14": 7500,
+    "stateReturnsCalc.NM.lines.17": 0,
+    "stateReturnsCalc.NM.lines.18": 0,
+    "creditsCalc.eitc": 5643,
+    "stateReturnsCalc.NM.lines.25a": 5643,
+    "stateReturnsCalc.NM.lines.25": 1411,
+    "stateReturnsCalc.NM.lines.RC-25": 1242,
+    "stateReturnsCalc.NM.lines.RC-14": 0,
+    "stateReturnsCalc.NM.refund": 2653
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2024.single_300k_top_rate",
+   "year": 2024,
+   "kind": "worked_example",
+   "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf",
+   "sourceNote": "2024 tax rate table page T-7, single over $210,000: $10,008 plus 5.9% over $210,000. Wages 300,000, line 12 = 14,600, line 17 = 285,400; 10,008 + 75,400 x 5.9% = 14,456.60 = 14,457.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.surtaxes_amt_recapture"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 300000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 300000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.17": 285400,
+    "stateReturnsCalc.NM.lines.18": 14457
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2024.capital_gain_40pct",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf",
+   "sourceNote": "2024 PIT-ADJ line 16: greater of 100% of net capital gain up to 1,000, or 40% of net capital gain. Wages 50,000 and capital gain distributions 10,000 (Schedule D line 13, net long-term gain 10,000): 40% = 4,000. Line 17 = 60,000 - 14,600 - 4,000 = 41,400; row 41,300-41,400 single, midpoint 41,350: 93.50 + 176 + 235 + 25,350 x 4.9% = 1,746.65 = 1,747.",
+   "covers": [
+    "NM.capital_gains",
+    "NM.additions_subtractions"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-DIV",
+       "payer": "Fund",
+       "amount": 0,
+       "capitalGainDistributions": 10000
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.ADJ-16": 4000,
+    "stateReturnsCalc.NM.lines.15": 4000,
+    "stateReturnsCalc.NM.lines.17": 41400,
+    "stateReturnsCalc.NM.lines.18": 1747
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2024.medical_expense_deduction",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf",
+   "sourceNote": "2024 PIT-1 line 16 worksheet: single, AGI 30,000 is in 15,001-35,000: 15% of eligible medical care expenses 2,000 = 300. Line 14: 30,000 - 20,000 = 10,000 x 0.15 = 1,500; 2,500 - 1,500 = 1,000. Line 17 = 30,000 - 14,600 - 1,000 - 300 = 14,100; row 14,000-14,100 single, midpoint 14,050: 93.50 + 176 + 3,050 x 4.7% = 412.85 = 413.",
+   "covers": [
+    "NM.additions_subtractions",
+    "NM.personal_exemptions"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NM",
+      "section": "adjustments",
+      "itemKey": "nm-facts",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "medicalCareExpenses2024": 2000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.16a": 2000,
+    "stateReturnsCalc.NM.lines.16": 300,
+    "stateReturnsCalc.NM.lines.14": 1000,
+    "stateReturnsCalc.NM.lines.17": 14100,
+    "stateReturnsCalc.NM.lines.18": 413
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2024.school_supplies_teacher",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf",
+   "sourceNote": "2024 PIT-ADJ line 27, Table 3: $500 for 2024 per qualifying public school teacher; supplies bought 1,200, deduction 500. Line 17 = 50,000 - 14,600 - 500 = 34,900; row 34,800-34,900 single, midpoint 34,850: 93.50 + 176 + 235 + 18,850 x 4.9% = 1,428.15 = 1,428.",
+   "covers": [
+    "NM.additions_subtractions"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NM",
+      "section": "adjustments",
+      "itemKey": "nm-person-facts",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "owner": "taxpayer",
+        "schoolSupplies": 1200
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.ADJ-27": 500,
+    "stateReturnsCalc.NM.lines.17": 34900,
+    "stateReturnsCalc.NM.lines.18": 1428
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.single_60k",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://realfile.tax.newmexico.gov/2025trt.pdf",
+   "sourceNote": "2025 tax rate table row 44,200-44,300, single column: 1,671. Wages 60,000; line 12 = federal standard deduction 15,750; line 14 = 0 (AGI over 36,667); line 17 = 44,250. Withholding 2,000; refund 329.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.standard_deduction",
+    "NM.starting_point",
+    "NM.withholding_payments"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 60000,
+        "stateTaxWithheld": 2000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.stateFilingStatus": "1",
+    "stateReturnsCalc.NM.lines.12": 15750,
+    "stateReturnsCalc.NM.lines.17": 44250,
+    "stateReturnsCalc.NM.lines.18": 1671,
+    "stateReturnsCalc.NM.refund": 329
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.brown_example_mfj",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://realfile.tax.newmexico.gov/2025trt.pdf",
+   "sourceNote": "2025 tax rate table, example: Mr. and Mrs. Brown, joint, taxable income 25,325, row 25,300-25,400, tax 679. Built as: wages 56,825, line 12 = 31,500, line 14 = 0 (AGI over 55,000), line 17 = 25,325.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.standard_deduction"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 56825,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 56825,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.12": 31500,
+    "stateReturnsCalc.NM.lines.14": 0,
+    "stateReturnsCalc.NM.lines.17": 25325,
+    "stateReturnsCalc.NM.lines.18": 679
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.single_bracket_edge_33500",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025trt.pdf",
+   "sourceNote": "Bracket edge: wages 49,250, line 17 = 49,250 - 15,750 = 33,500, the top of the 4.3% bracket. Row 33,400-33,500, midpoint 33,450: 5,500 x 1.5% = 82.50 + 11,000 x 3.2% = 352 + 16,950 x 4.3% = 728.85; total 1,163.35 = 1,163.",
+   "covers": [
+    "NM.rates_brackets"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 49250,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 49250,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.17": 33500,
+    "stateReturnsCalc.NM.lines.18": 1163
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.single_lmi_exemption",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+   "sourceNote": "Line 14 worksheet: single, AGI 32,300 (not over 36,667); 32,300 - 20,000 = 12,300 x 0.15 = 1,845; 2,500 - 1,845 = 655 x 1 exemption = 655. Line 17 = 32,300 - 15,750 - 655 = 15,895; row 15,800-15,900, midpoint 15,850: 82.50 + 10,350 x 3.2% = 413.70 = 414.",
+   "covers": [
+    "NM.personal_exemptions",
+    "NM.rates_brackets"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 32300,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 32300,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.14": 655,
+    "stateReturnsCalc.NM.lines.17": 15895,
+    "stateReturnsCalc.NM.lines.18": 414
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.mfs_50k",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025trt.pdf",
+   "sourceNote": "Married filing separately, wages 50,000; line 12 = 15,750; line 14 = 0 (AGI over 27,500); line 17 = 34,250; separate column row 34,200-34,300, midpoint 34,250: 4,000 x 1.5% = 60 + 8,500 x 3.2% = 272 + 12,500 x 4.3% = 537.50 + 9,250 x 4.7% = 434.75; total 1,304.25 = 1,304.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.filing_status_requirements"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "married_separate",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.stateFilingStatus": "3",
+    "stateReturnsCalc.NM.lines.17": 34250,
+    "stateReturnsCalc.NM.lines.18": 1304
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.hoh_45k_two_children",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+   "sourceNote": "Head of household, wages 45,000, children born 2015 and 2017. Line 5 = 3; line 12 = 23,625; line 13 = (2 - 1) x 4,000 = 4,000; line 14: 45,000 - 30,000 = 15,000 x 0.10 = 1,500; 2,500 - 1,500 = 1,000 x 3 = 3,000; line 17 = 14,375; joint column row 14,300-14,400, midpoint 14,350: 8,000 x 1.5% = 120 + 6,350 x 3.2% = 203.20 = 323.20 = 323. PIT-RC Table 4 (2025): AGI 25,001-50,000, 424 x 2 = 848. Federal EIC (two children, row 45,000-45,050: 7,152 - 21.06% x (45,025 - 23,350) = 2,587.25) 2,587; line 25 = 25% = 646.75 = 647. MGI 45,000 is over 36,000: no rebate. Refund 848 + 647 - 323 = 1,172.",
+   "covers": [
+    "NM.personal_exemptions",
+    "NM.child_dependent_credits.ctc",
+    "NM.eitc",
+    "NM.rates_brackets"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 45000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 45000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2015-05-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Child2",
+       "dateOfBirth": "2017-05-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.stateFilingStatus": "4",
+    "stateReturnsCalc.NM.lines.5": 3,
+    "stateReturnsCalc.NM.lines.13": 4000,
+    "stateReturnsCalc.NM.lines.14": 3000,
+    "stateReturnsCalc.NM.lines.17": 14375,
+    "stateReturnsCalc.NM.lines.18": 323,
+    "stateReturnsCalc.NM.lines.RC-25": 848,
+    "creditsCalc.eitc": 2587,
+    "stateReturnsCalc.NM.lines.25": 647,
+    "stateReturnsCalc.NM.refund": 1172
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.qss_70k_one_child",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+   "sourceNote": "Surviving spouse, wages 70,000, one child (2016). Line 5 = 2; line 12 = 31,500; line 13 = 0 (only head of household and joint returns); line 14 = 0 (AGI over 55,000); line 17 = 38,500; married filing jointly column (also used by surviving spouse) row 38,400-38,500, midpoint 38,450: 120 + 17,000 x 3.2% = 544 + 13,450 x 4.3% = 578.35; total 1,242.35 = 1,242. Child income tax credit: AGI 50,001-75,000, 212.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.filing_status_requirements",
+    "NM.child_dependent_credits.ctc"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "qualifying_surviving_spouse",
+    "w2s": [
+     {
+      "box1": 70000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 70000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2016-05-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.stateFilingStatus": "5",
+    "stateReturnsCalc.NM.lines.13": 0,
+    "stateReturnsCalc.NM.lines.17": 38500,
+    "stateReturnsCalc.NM.lines.18": 1242,
+    "stateReturnsCalc.NM.lines.RC-25": 212
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.mfj_200k_over_table",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://realfile.tax.newmexico.gov/2025trt.pdf",
+   "sourceNote": "2025 tax rate table page T-7: married filing jointly over $100,000 and not over $315,000: $4,087 plus 4.9% over $100,000. Wages 200,050, line 12 = 31,500, line 17 = 168,550: 4,087 + 68,550 x 4.9% = 7,445.95 = 7,446.",
+   "covers": [
+    "NM.rates_brackets"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 200050,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 200050,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.17": 168550,
+    "stateReturnsCalc.NM.lines.18": 7446
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.zero_income",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+   "sourceNote": "No income: line 9 = 0, line 17 = 0, line 18 = 0. A full-year resident who is not a dependent still gets the low income comprehensive tax rebate: PIT-RC line 3 = 1 exemption, modified gross income 0, Table 1 row 0-1,000: 224; refund 224.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.property_rent_credits"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single"
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.17": 0,
+    "stateReturnsCalc.NM.lines.18": 0,
+    "stateReturnsCalc.NM.totalTax": 0,
+    "stateReturnsCalc.NM.lines.RC-14": 224,
+    "stateReturnsCalc.NM.refund": 224
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.over65_example_both_65",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+   "sourceNote": "PIT-ADJ line 13 example: a married couple files jointly and both are 65 or older; federal AGI 35,000; Table 1 gives 6,000 x 2 = 12,000.",
+   "covers": [
+    "NM.retirement_income.military_and_65"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "married_joint",
+    "taxpayer": {
+     "dateOfBirth": "1955-03-01"
+    },
+    "spouse": {
+     "dateOfBirth": "1956-03-01"
+    },
+    "w2s": [
+     {
+      "box1": 35000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 35000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.ADJ-13": 12000
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.over65_example_65_and_blind",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+   "sourceNote": "PIT-ADJ line 13 example: joint; the primary taxpayer is 65, the spouse is 45 and blind; federal AGI 28,000; Table 1 gives 8,000 x 2 = 16,000.",
+   "covers": [
+    "NM.retirement_income.military_and_65"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "married_joint",
+    "taxpayer": {
+     "dateOfBirth": "1960-03-01"
+    },
+    "spouse": {
+     "dateOfBirth": "1980-03-01",
+     "blind": true
+    },
+    "w2s": [
+     {
+      "box1": 28000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 28000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.ADJ-13": 16000
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.social_security_exempt",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+   "sourceNote": "PIT-ADJ line 25, Table 2: single, AGI not over 100,000, the social security income in AGI is exempt. Wages 40,000, benefits 30,000: provisional income 55,000; taxable = lesser of 25,500 and 0.85 x 21,000 + 4,500 = 22,350; AGI 62,350; line 25 = 22,350. Line 17 = 62,350 - 15,750 - 22,350 = 24,250; row 24,200-24,300, midpoint 24,250: 82.50 + 352 + 7,750 x 4.3% = 767.75 = 768.",
+   "covers": [
+    "NM.retirement_income.social_security",
+    "NM.additions_subtractions"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "SSA-1099",
+       "payer": "SSA",
+       "amount": 30000
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.9": 62350,
+    "stateReturnsCalc.NM.lines.ADJ-25": 22350,
+    "stateReturnsCalc.NM.lines.17": 24250,
+    "stateReturnsCalc.NM.lines.18": 768
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.social_security_over_limit",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+   "sourceNote": "PIT-ADJ line 25 Example 2 rule: single with AGI over 100,000, no exemption. Wages 90,000, benefits 30,000: taxable 25,500 (85%); AGI 115,500 > 100,000; line 25 = 0. Line 17 = 115,500 - 15,750 = 99,750; row 99,700-99,800 single, midpoint 99,750: 82.50 + 352 + 731 + 1,551 + 33,250 x 4.9% = 4,345.75 = 4,346.",
+   "covers": [
+    "NM.retirement_income.social_security"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 90000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 90000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "SSA-1099",
+       "payer": "SSA",
+       "amount": 30000
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.9": 115500,
+    "stateReturnsCalc.NM.lines.ADJ-25": 0,
+    "stateReturnsCalc.NM.lines.17": 99750,
+    "stateReturnsCalc.NM.lines.18": 4346
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.capital_gain_2500_cap",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+   "sourceNote": "2025 PIT-ADJ line 16: greater of 100% of net capital gain up to 2,500, or 40% of up to 1,000,000 of gain from selling a New Mexico business. Wages 50,000 and capital gain distributions 10,000, no business sale: 2,500. Line 17 = 60,000 - 15,750 - 2,500 = 41,750; row 41,700-41,800, midpoint 41,750: 82.50 + 352 + 731 + 8,250 x 4.7% = 1,553.25 = 1,553.",
+   "covers": [
+    "NM.capital_gains"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-DIV",
+       "payer": "Fund",
+       "amount": 0,
+       "capitalGainDistributions": 10000
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.ADJ-16": 2500,
+    "stateReturnsCalc.NM.lines.17": 41750,
+    "stateReturnsCalc.NM.lines.18": 1553
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.capital_gain_business_sale",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+   "sourceNote": "2025 PIT-ADJ line 16 with the 10,000 net capital gain from the sale of a New Mexico business: 40% x 10,000 = 4,000, greater than 2,500.",
+   "covers": [
+    "NM.capital_gains"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-DIV",
+       "payer": "Fund",
+       "amount": 0,
+       "capitalGainDistributions": 10000
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NM",
+      "section": "adjustments",
+      "itemKey": "nm-facts",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "nmBusinessSaleGain": 10000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.ADJ-16": 4000
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.itemizer_salt_addback",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+   "sourceNote": "Line 10 worksheet: single, wages 150,000, NM tax withheld 6,000 (Schedule A line 5a), real estate tax 3,000 (5d = 9,000, 5e = 9,000 under the 40,000 cap), mortgage interest 20,000: itemized 29,000. Worksheet: 1) 6,000 2) 9,000 3) 0.6667 4) 9,000 5) 6,000.30 = 6,000 6) 6,000 7) 15,750 8) 29,000 9) 13,250 10) 6,000. Line 17 = 150,000 + 6,000 - 29,000 = 127,000; over 100,000: 4,356 + 27,000 x 4.9% = 5,679.",
+   "covers": [
+    "NM.itemized_deductions",
+    "NM.starting_point",
+    "NM.rates_brackets"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 150000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 150000,
+        "stateTaxWithheld": 6000
+       }
+      ]
+     }
+    ],
+    "itemizedDeductions": {
+     "realEstateTax": 3000,
+     "mortgageInterest": 20000
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.W10-1": 6000,
+    "stateReturnsCalc.NM.lines.W10-2": 9000,
+    "stateReturnsCalc.NM.lines.W10-10": 6000,
+    "stateReturnsCalc.NM.lines.10": 6000,
+    "stateReturnsCalc.NM.lines.12": 29000,
+    "stateReturnsCalc.NM.lines.12a": 1,
+    "stateReturnsCalc.NM.lines.17": 127000,
+    "stateReturnsCalc.NM.lines.18": 5679
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.armed_forces_retirement",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+   "sourceNote": "PIT-ADJ line 24: $30,000 of armed forces retirement pay per retiree. Wages 30,000 and military retirement 40,000 (1099-R code 7): AGI 70,000; line 24 = 30,000; line 17 = 70,000 - 15,750 - 30,000 = 24,250; tax 768 (row 24,200-24,300).",
+   "covers": [
+    "NM.retirement_income.military_and_65"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "DFAS",
+       "amount": 40000,
+       "grossDistribution": 40000,
+       "distributionCode": "7"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NM",
+      "section": "adjustments",
+      "itemKey": "nm-person-facts",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "owner": "taxpayer",
+        "armedForcesRetirement": 40000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.ADJ-24": 30000,
+    "stateReturnsCalc.NM.lines.17": 24250,
+    "stateReturnsCalc.NM.lines.18": 768
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.active_duty_pay",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+   "sourceNote": "PIT-ADJ line 17: armed forces active duty pay in AGI is exempt. Wages 50,000 all active duty pay: line 17 = 50,000 - 15,750 - 50,000 < 0 = 0.",
+   "covers": [
+    "NM.additions_subtractions"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NM",
+      "section": "adjustments",
+      "itemKey": "nm-person-facts",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "owner": "taxpayer",
+        "activeDutyPay": 50000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.ADJ-17": 50000,
+    "stateReturnsCalc.NM.lines.17": 0
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.lictr_hoh_low_income",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+   "sourceNote": "Head of household, wages 15,000, one child (2020). Line 5 = 2; line 17 = 0. PIT-RC lines 1-3 = 2; MGI line 12 = 15,000; Table 1 row 14,501-16,500, 2 exemptions: 178. Table 4: AGI up to 25,000, 637. Federal EIC (one child, 2025: earned income over 12,730 and under 23,350, the maximum 4,328); line 25 = 25% = 1,082. Refund 178 + 637 + 1,082 = 1,897.",
+   "covers": [
+    "NM.property_rent_credits",
+    "NM.child_dependent_credits.ctc",
+    "NM.eitc"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 15000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 15000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2020-06-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.17": 0,
+    "stateReturnsCalc.NM.lines.RC-3": 2,
+    "stateReturnsCalc.NM.lines.RC-13": 15000,
+    "stateReturnsCalc.NM.lines.RC-14": 178,
+    "stateReturnsCalc.NM.lines.RC-25": 637,
+    "creditsCalc.eitc": 4328,
+    "stateReturnsCalc.NM.lines.25": 1082,
+    "stateReturnsCalc.NM.refund": 1897
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.property_tax_rebate_65_renter",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+   "sourceNote": "Single, age 70, Social Security 14,000 only (not taxable; AGI 0). PIT-RC: line 1 = 1, line 2e = 2, line 3 = 3; MGI = 14,000 (line 5). Table 1 row 13,001-14,500, 3 exemptions: 252. Section 3: rent 6,000 x 0.06 = 360 (16c); Table 2 MGI 13,001-14,000: 135; 17c = 360 - 135 = 225 (under 250). Line 26 = 477; refund 477.",
+   "covers": [
+    "NM.property_rent_credits"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1955-02-01"
+    },
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "SSA-1099",
+       "payer": "SSA",
+       "amount": 14000
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NM",
+      "section": "credits",
+      "itemKey": "nm-rebates",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "rentPaid": 6000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.RC-3": 3,
+    "stateReturnsCalc.NM.lines.RC-13": 14000,
+    "stateReturnsCalc.NM.lines.RC-14": 252,
+    "stateReturnsCalc.NM.lines.RC-16c": 360,
+    "stateReturnsCalc.NM.lines.RC-17b": 135,
+    "stateReturnsCalc.NM.lines.RC-17c": 225,
+    "stateReturnsCalc.NM.lines.24": 477,
+    "stateReturnsCalc.NM.refund": 477
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.county_rebate_example",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+   "sourceNote": "PIT-RC line 18 example: Los Alamos County resident, property tax 800, modified gross income 19,000: Table 3 gives 45%; 800 x 0.45 = 360, limited to 350.",
+   "covers": [
+    "NM.property_rent_credits"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 19000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 19000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NM",
+      "section": "credits",
+      "itemKey": "nm-rebates",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "county": "LA",
+        "countyPropertyTax": 800
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.RC-18b-pct": 45,
+    "stateReturnsCalc.NM.lines.RC-18c": 350
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.day_care_example_three_children",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+   "sourceNote": "PIT-RC Section 5 example: three children, 200 days of care each at $10 a day; column D is limited to $8: 200 x 8 = 1,600; 40% = 640, limited to 480 per child; 3 x 480 = 1,440, limited to 1,200 on line 19. No federal child care credit applied (line 21 = 0): line 22 = 1,200.",
+   "covers": [
+    "NM.child_dependent_credits.daycare"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 20000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2020-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Child2",
+       "dateOfBirth": "2021-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 3,
+       "name": "Child3",
+       "dateOfBirth": "2022-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NM",
+      "section": "credits",
+      "itemKey": "nm-day-care",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "child": "A",
+        "days": 200,
+        "dailyAmount": 10
+       },
+       {
+        "id": 2,
+        "child": "B",
+        "days": 200,
+        "dailyAmount": 10
+       },
+       {
+        "id": 3,
+        "child": "C",
+        "days": 200,
+        "dailyAmount": 10
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.RC-19": 1200,
+    "stateReturnsCalc.NM.lines.RC-20": 3,
+    "stateReturnsCalc.NM.lines.RC-21": 0,
+    "stateReturnsCalc.NM.lines.RC-22": 1200
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.day_care_example_two_rates",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+   "sourceNote": "PIT-RC Section 5 example for paying different rates: 100 days at $7 (700 x 40% = 280) and 50 more days at $10 (limited to $8: 400 x 40% = 160) for the same child: 440 on line 19.",
+   "covers": [
+    "NM.child_dependent_credits.daycare"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 20000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2021-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NM",
+      "section": "credits",
+      "itemKey": "nm-day-care",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "child": "Kid",
+        "days": 100,
+        "dailyAmount": 7
+       },
+       {
+        "id": 2,
+        "child": "Kid",
+        "days": 50,
+        "dailyAmount": 10
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.RC-19": 440,
+    "stateReturnsCalc.NM.lines.RC-22": 440
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.medical_care_65",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+   "sourceNote": "Joint, both 65 or older, unreimbursed medical care expenses 30,000 (at least 28,000): PIT-ADJ line 18 exemption 3,000 and PIT-RC line 23 refundable credit 2,800.",
+   "covers": [
+    "NM.other_credits",
+    "NM.additions_subtractions"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "married_joint",
+    "taxpayer": {
+     "dateOfBirth": "1952-01-01"
+    },
+    "spouse": {
+     "dateOfBirth": "1953-01-01"
+    },
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "Pension",
+       "amount": 60000,
+       "grossDistribution": 60000,
+       "distributionCode": "7"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NM",
+      "section": "adjustments",
+      "itemKey": "nm-facts",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "medicalExpenses65": 30000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.ADJ-18": 3000,
+    "stateReturnsCalc.NM.lines.RC-23": 2800
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.school_supplies_teacher",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+   "sourceNote": "2025 PIT-ADJ line 27, Table 3: $1,000 for 2025; supplies bought 1,200, deduction 1,000. Line 17 = 50,000 - 15,750 - 1,000 = 33,250; row 33,200-33,300, midpoint 33,250: 82.50 + 352 + 16,750 x 4.3% = 1,154.75 = 1,155.",
+   "covers": [
+    "NM.additions_subtractions"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NM",
+      "section": "adjustments",
+      "itemKey": "nm-person-facts",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "owner": "taxpayer",
+        "schoolSupplies": 1200
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.ADJ-27": 1000,
+    "stateReturnsCalc.NM.lines.17": 33250,
+    "stateReturnsCalc.NM.lines.18": 1155
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.treasury_and_muni_interest",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-adj-ins.pdf",
+   "sourceNote": "PIT-ADJ line 1 adds federally tax-exempt interest (1099-INT box 8: 500); line 9 subtracts U.S. government interest (box 3: 800). Wages 50,000, interest 1,000 (box 1) + 800 (box 3): AGI 51,800. Line 17 = 51,800 + 500 - 15,750 - 800 = 35,750; row 35,700-35,800, midpoint 35,750: 82.50 + 352 + 731 + 2,250 x 4.7% = 1,271.25 = 1,271.",
+   "covers": [
+    "NM.additions_subtractions"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-INT",
+       "payer": "Bank",
+       "amount": 1000,
+       "treasuryInterest": 800,
+       "taxExemptInterest": 500
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.9": 51800,
+    "stateReturnsCalc.NM.lines.ADJ-1": 500,
+    "stateReturnsCalc.NM.lines.11": 500,
+    "stateReturnsCalc.NM.lines.ADJ-9": 800,
+    "stateReturnsCalc.NM.lines.17": 35750,
+    "stateReturnsCalc.NM.lines.18": 1271
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.estimated_payments_and_refund_applied",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+   "sourceNote": "Wages 60,000, tax 1,671 (single row 44,200-44,300). Withholding 1,500 and estimated payments 500 (line 30): line 32 = 2,000; line 39 = 329; 100 applied to 2026 estimated tax (line 41); refund 229 (line 42).",
+   "covers": [
+    "NM.withholding_payments",
+    "NM.other_lines"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NM",
+      "section": "credits",
+      "itemKey": "nm-payments",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "estimated": 500,
+        "applyToNextYear": 100
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.30": 500,
+    "stateReturnsCalc.NM.lines.32": 2000,
+    "stateReturnsCalc.NM.lines.39": 329,
+    "stateReturnsCalc.NM.lines.41": 100,
+    "stateReturnsCalc.NM.lines.42": 229
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2026.single_60k",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025trt.pdf",
+   "sourceNote": "2026 (statutory schedule unchanged from 2025; 2026 table not yet published): wages 60,000; line 12 = 2026 federal standard deduction 16,100; line 17 = 43,900; row 43,800-43,900, midpoint 43,850: 82.50 + 352 + 731 + 10,350 x 4.7% = 1,651.95 = 1,652.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.standard_deduction"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.12": 16100,
+    "stateReturnsCalc.NM.lines.17": 43900,
+    "stateReturnsCalc.NM.lines.18": 1652
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2026.mfj_100k",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025trt.pdf",
+   "sourceNote": "2026 joint, wages 100,000: line 12 = 32,200; line 17 = 67,800; row 67,700-67,800, midpoint 67,750: 120 + 544 + 1,075 + 17,750 x 4.7% = 2,573.25 = 2,573.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.standard_deduction"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 100000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 100000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.12": 32200,
+    "stateReturnsCalc.NM.lines.17": 67800,
+    "stateReturnsCalc.NM.lines.18": 2573
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2026.hoh_60k_one_child",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-rc-ins.pdf",
+   "sourceNote": "2026 head of household, wages 60,000, one child (2016): line 12 = 24,150; line 13 = 0; line 14 = 0 (AGI over 55,000); line 17 = 35,850; joint column row 35,800-35,900, midpoint 35,850: 120 + 544 + 10,850 x 4.3% = 1,130.55 = 1,131. Child income tax credit from the 2025 Table 4 carried to 2026: AGI 50,001-75,000, 212.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.standard_deduction",
+    "NM.child_dependent_credits.ctc"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2016-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.12": 24150,
+    "stateReturnsCalc.NM.lines.17": 35850,
+    "stateReturnsCalc.NM.lines.18": 1131,
+    "stateReturnsCalc.NM.lines.RC-25": 212
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2026.mfs_40k",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025trt.pdf",
+   "sourceNote": "2026 married filing separately, wages 40,000: line 12 = 16,100; line 17 = 23,900; separate column, midpoint 23,850: 60 + 272 + 11,350 x 4.3% = 820.05 = 820.",
+   "covers": [
+    "NM.rates_brackets",
+    "NM.standard_deduction"
+   ],
+   "input": {
+    "residentState": "NM",
+    "filingStatus": "married_separate",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.lines.17": 23900,
+    "stateReturnsCalc.NM.lines.18": 820
+   }
+  }
+ ]
+}
