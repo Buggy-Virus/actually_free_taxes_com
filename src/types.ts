@@ -244,6 +244,16 @@ export interface IncomeSource {
   taxExemptInterest?: number; // 1099-INT Box 8 municipal bond tax-exempt interest (included in MAGI/SS provisional income)
   earlyDistributionPenalty?: boolean; // 1099-R Code 1 (Form 5329 10% early withdrawal penalty)
   federalTaxWithheld?: number; // Box 4 federal income tax withheld on 1099
+  // Form 1099-INT boxes beyond box 1 (amount), box 4 (federalTaxWithheld) and box 8 (taxExemptInterest). WP-F4.
+  earlyWithdrawalPenalty?: number; // 1099-INT box 2: Schedule 1 line 18
+  treasuryInterest?: number; // 1099-INT box 3: U.S. savings bond and Treasury interest (taxable; not in box 1)
+  foreignTaxPaid?: number; // 1099-INT box 6 / 1099-DIV box 7: Schedule 3 line 1
+  privateActivityBondInterest?: number; // 1099-INT box 9 / 1099-DIV box 13: Form 6251 line 2g
+  marketDiscount?: number; // 1099-INT box 10: accrued market discount (shown only when the election to include it is made)
+  bondPremium?: number; // 1099-INT box 11: Schedule B "ABP Adjustment"
+  treasuryBondPremium?: number; // 1099-INT box 12: Schedule B "ABP Adjustment" on Treasury interest
+  taxExemptBondPremium?: number; // 1099-INT box 13: reduces the tax-exempt interest on line 2a
+  nomineeAmount?: number; // Schedule B "Nominee Distribution": part of this form that belongs to someone else
   owner?: PersonRole; // whose document on a joint return (default taxpayer)
   state?: string;
 }
@@ -692,6 +702,29 @@ export interface W2Summary {
   box12ByCode: Record<string, number>;
 }
 
+/** Schedule B Parts I and II. */
+export interface ScheduleBRow {
+  payer: string;
+  amount: number;
+}
+export interface ScheduleBResult {
+  /** Line 1: each payer's interest; then the subtractions shown under the subtotal (nominee, accrued, ABP). */
+  line1: ScheduleBRow[];
+  line1Subtotal: number;
+  line1Adjustments: ScheduleBRow[];
+  line2: number;
+  line3: number; // Form 8815 exclusion (no input)
+  line4: number; // Form 1040 line 2b
+  /** Line 5: each payer's ordinary dividends, then the nominee subtraction. */
+  line5: ScheduleBRow[];
+  line5Subtotal: number;
+  line5Adjustments: ScheduleBRow[];
+  line6: number; // Form 1040 line 3b
+  /** Whether Schedule B must be attached, and why. */
+  required: boolean;
+  reasons: string[];
+}
+
 /** Form 2441 Part III (dependent care benefits), lines 12 to 31. */
 export interface Form2441PartIII {
   lines: Record<string, number>;
@@ -798,6 +831,8 @@ export interface TaxCalculationSummary {
   w2Summary?: W2Summary;
   /** Form 2441 Part III, when a W-2 shows dependent care benefits in box 10. */
   form2441PartIII?: Form2441PartIII;
+  /** Schedule B Parts I and II. */
+  scheduleB?: ScheduleBResult;
 }
 
 export type ArrowColorCategory =

@@ -34,7 +34,7 @@ import {
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
-import { renderW2Box14Items, bindW2Box14Items } from './income-docs-ui.js';
+import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -4601,13 +4601,14 @@ class TaxApp {
           <input type="text" class="w2-input" style="padding-left:0.65rem;" data-src-id="${src.id}" data-src-field="payer" value="${src.payer || ''}" placeholder="${entry.title} Payer">
         </div>
         <div>
-          <label class="panel-input-label">Amount</label>
+          <label class="panel-input-label">${SOURCE_AMOUNT_LABEL[src.type] || 'Amount'}</label>
           <div class="w2-input-wrapper">
             <span class="currency-symbol">$</span>
             <input type="number" step="any" class="w2-input" id="input-source-${src.id}-amount" data-src-id="${src.id}" data-src-field="amount" value="${src.amount || 0}" placeholder="0">
           </div>
         </div>
         ${extraInputs}
+        ${renderSourceBoxFields(src)}
         ${ownerInput}
         <div>
           <label class="panel-input-label">Federal Tax Withheld</label>

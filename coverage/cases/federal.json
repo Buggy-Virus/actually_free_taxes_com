@@ -5393,6 +5393,254 @@
         "otherTaxesCalc.additionalMedicareTax": 270,
         "otherTaxesCalc.form8959Line24": 270
       }
+    },
+    {
+      "id": "FED.2025.int_schedule_b_part1_adjustments",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sb.pdf",
+      "sourceNote": "2025 Schedule B instructions (line 1 includes U.S. savings bond interest; accrued interest and the ABP Adjustment are subtracted below the subtotal) and Form 1099-INT (Rev. 1-2024) recipient instructions (box 3 not included in box 1; box 11 premium when box 1 is gross; box 13 premium on a tax-exempt bond). Single, W-2 $40,000. Bank A: box 1 1,200, box 2 50, box 3 400, box 8 300, box 13 20. Broker B: box 1 900, box 11 60, accrued interest paid 30. Line 1: A 1,600, B 900, subtotal 2,500; less ABP 60 and accrued interest 30: line 2 = line 4 = 2,410 (Form 1040 line 2b). Line 2a = 300 - 20 = 280. Schedule 1 line 18 = 50. AGI = 40,000 + 2,410 - 50 = 42,360. Schedule B is required (over $1,500, accrued interest, ABP).",
+      "covers": [
+        "FED.input_docs.1099_int",
+        "FED.schB.interest_dividends",
+        "FED.f1040.2b",
+        "FED.f1040.2a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank A",
+              "amount": 1200,
+              "earlyWithdrawalPenalty": 50,
+              "treasuryInterest": 400,
+              "taxExemptInterest": 300,
+              "taxExemptBondPremium": 20
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Broker B",
+              "amount": 900,
+              "bondPremium": 60,
+              "accruedInterestPaid": 30
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleB.line1Subtotal": 2500,
+        "scheduleB.line2": 2410,
+        "scheduleB.line4": 2410,
+        "incomeLines.2b": 2410,
+        "incomeLines.2a": 280,
+        "agiCalc.result": 42360,
+        "scheduleB.required": true
+      }
+    },
+    {
+      "id": "FED.2024.int_legacy_fields_and_plain_interest",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sb--2024.pdf",
+      "sourceNote": "A return saved before the 1099-INT box fields existed: one 1099-INT with amount (box 1) 2,000, accrued interest 200 and tax-exempt interest 500, plus 300 of interest typed as one amount. 2024 Schedule B: line 1 = 300 + 2,000 = 2,300; Accrued Interest 200; line 2 = line 4 = 2,100; Form 1040 line 2a = 500. The engine gives the same taxable interest as before the change (amount less accrued interest, plus the typed interest).",
+      "covers": [
+        "FED.input_docs.1099_int",
+        "FED.schB.interest_dividends"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 300,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Old Bank",
+              "amount": 2000,
+              "accruedInterestPaid": 200,
+              "taxExemptInterest": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleB.line1Subtotal": 2300,
+        "scheduleB.line4": 2100,
+        "incomeLines.2b": 2100,
+        "incomeLines.2a": 500,
+        "agiCalc.result": 2100
+      }
+    },
+    {
+      "id": "FED.2024.int_schedule_b_not_required_at_1500",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sb--2024.pdf",
+      "sourceNote": "2024 Schedule B instructions: use Schedule B if \"You had over $1,500 of taxable interest or ordinary dividends\". One 1099-INT with box 1 exactly $1,500 and no adjustments: Schedule B is not required; line 2b = 1,500.",
+      "covers": [
+        "FED.schB.interest_dividends"
+      ],
+      "input": {
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleB.required": false,
+        "incomeLines.2b": 1500
+      }
+    },
+    {
+      "id": "FED.2025.int_foreign_tax_without_form_1116",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 3 line 1 exception: no Form 1116 when foreign income is 1099 interest and dividends and foreign taxes are not more than $300 ($600 married filing jointly); \"Enter on line 1 the smaller of (a) your total foreign taxes, or (b) ... line 16\". Single, W-2 $50,000, 1099-INT box 1 1,000, box 6 120. Line 15 = 51,000 - 15,750 = 35,250; Tax Table row 35,250-35,300 (single) = 3,995. Schedule 3 line 1 = 120; line 22 = 3,995 - 120 = 3,875.",
+      "covers": [
+        "FED.input_docs.1099_int",
+        "FED.sch3.1"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Intl Bank",
+              "amount": 1000,
+              "foreignTaxPaid": 120
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.foreignTaxCredit": 120,
+        "taxLines.line16": 3995,
+        "taxLines.line22": 3875
+      }
+    },
+    {
+      "id": "FED.2025.int_foreign_tax_over_300_needs_1116",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 3 line 1: the exception needs total foreign taxes \"not more than $300\" for a single filer. Box 6 shows $400, so Form 1116 is required and the engine (which does not model Form 1116) claims no credit from the 1099.",
+      "covers": [
+        "FED.sch3.1"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Intl Bank",
+              "amount": 1000,
+              "foreignTaxPaid": 400
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.foreignTaxCredit": 0
+      }
+    },
+    {
+      "id": "FED.2026.int_foreign_tax_joint_600",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions, Schedule 3 line 1 exception: foreign taxes not more than $600 if married filing jointly. MFJ, W-2 $90,000, 1099-INT box 1 2,000 with box 6 500. Credit = smaller of 500 or line 16; line 16 is well above 500, so Schedule 3 line 1 = 500.",
+      "covers": [
+        "FED.input_docs.1099_int",
+        "FED.sch3.1"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Intl Bank",
+              "amount": 2000,
+              "foreignTaxPaid": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.foreignTaxCredit": 500
+      }
+    },
+    {
+      "id": "FED.2025.int_private_activity_bond_amt",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i6251--2025.pdf",
+      "sourceNote": "2025 Form 6251 instructions line 2g: interest from specified private activity bonds, shown in 1099-INT box 9 (it is included in box 8). Single, W-2 $100,000, 1099-INT box 8 5,000 and box 9 5,000, standard deduction. Form 6251 line 1 = AGI less deductions taken (the standard deduction is not subtracted) = 100,000; line 2g = 5,000; AMTI = 105,000. Line 2a = 5,000 tax-exempt interest.",
+      "covers": [
+        "FED.input_docs.1099_int"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Muni Fund",
+              "amount": 0,
+              "taxExemptInterest": 5000,
+              "privateActivityBondInterest": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.amti": 105000,
+        "incomeLines.2a": 5000
+      }
     }
   ]
 }

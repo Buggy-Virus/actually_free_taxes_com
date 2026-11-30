@@ -5,7 +5,7 @@
 import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extractSourceIds } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
-import { summarizeW2s, computeForm2441PartIII } from './income-docs.js';
+import { summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB } from './income-docs.js';
 const SCHEDULE_1A_2025_2028 = {
     tipsMax: 25000,
     overtimeMax: { single: 12500, joint: 25000 },
@@ -1558,6 +1558,10 @@ export function calculateTaxes(state) {
     let scheduleFProfit = 0;
     let unemployment1099G = 0;
     let otherSourcesIncome = 0;
+    // 1099-INT box 2 (Schedule 1 line 18), box 6 / 1099-DIV box 7 (foreign tax), box 9 / 1099-DIV box 13 (Form 6251 2g).
+    let form1099EarlyWithdrawalPenalty = 0;
+    let form1099ForeignTax = 0;
+    let privateActivityBondInterest = 0;
     // Whose document each item is. Only a joint return has two people; on any other return everything is the taxpayer's.
     const ownerOf = (x) => (isJointReturn && x.owner === 'spouse' ? 'spouse' : 'taxpayer');
     // W-2 boxes 7, 10, 12, 13 and 14 (src/income-docs.ts). Statutory employee wages (box 13) leave line 1a for Schedule C
@@ -1580,10 +1584,15 @@ export function calculateTaxes(state) {
             nonSsaExtraSourcesTotal += amt;
         }
         else if (s.type === '1099-INT') {
-            const accrued = Math.max(0, Number(s.accruedInterestPaid) || 0);
-            amt = Math.max(0, amt - accrued);
+            // Schedule B line 1 (box 1 + box 3 + box 10) less the nominee, accrued interest and ABP subtractions; line 2a is
+            // box 8 less box 13 (src/income-docs.ts).
+            const f = interestFromForm(s);
+            amt = f.taxable;
             net1099InterestTotal += amt;
-            taxExemptInterestTotal += Math.max(0, Number(s.taxExemptInterest) || 0);
+            taxExemptInterestTotal += f.taxExempt;
+            form1099EarlyWithdrawalPenalty += f.earlyWithdrawalPenalty;
+            form1099ForeignTax += f.foreignTax;
+            privateActivityBondInterest += f.privateActivityBond;
             nonSsaExtraSourcesTotal += amt;
         }
         else if (s.type === '1099-DIV') {
@@ -1688,7 +1697,8 @@ export function calculateTaxes(state) {
     const seHealthInsurance = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
     const alimonyPaid = Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
     const militaryMoving = Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
-    const earlyWithdrawalPenalty = Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0);
+    // Schedule 1 line 18: the typed amount plus box 2 of every Form 1099-INT.
+    const earlyWithdrawalPenalty = Math.round((Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0) + form1099EarlyWithdrawalPenalty) * 100) / 100;
     const juryDutyPay = Math.max(0, Number(state.adjustments?.juryDutyPay) || 0);
     const manualAdjustments = studentLoanInterest + iraDeduction + hsaDeduction + educatorExpenses + seRetirement + seHealthInsurance + alimonyPaid + militaryMoving + earlyWithdrawalPenalty + juryDutyPay;
     const totalAdjustments = Math.round((manualAdjustments + halfSelfEmploymentTaxDeduction) * 100) / 100;
@@ -1795,6 +1805,8 @@ export function calculateTaxes(state) {
     };
     incomeLines['1z'] = r2(incomeLines['1a'] + incomeLines['1b'] + incomeLines['1c'] + incomeLines['1d'] + incomeLines['1e'] + incomeLines['1f'] + incomeLines['1g'] + incomeLines['1h']);
     incomeLines['9'] = r2(incomeLines['1z'] + incomeLines['2b'] + incomeLines['3b'] + incomeLines['4b'] + incomeLines['5b'] + incomeLines['6b'] + incomeLines['7'] + incomeLines['8']);
+    // Schedule B Parts I and II (line 4 = Form 1040 line 2b, line 6 = line 3b).
+    const scheduleB = buildScheduleB(extraSources, interestIncome, d => ({ line5: Number(d.amount) || 0, nominee: 0 }));
     // 2. Total Gross Income
     const grossIncome = Math.round(Math.max(0, wageIncome + otherIncomeTotal) * 100) / 100;
     const grossIncomeSourceFields = [
@@ -1817,8 +1829,8 @@ export function calculateTaxes(state) {
                 remSchedCForDisplay -= expUsed;
                 amt = Math.max(0, amt - expUsed);
             }
-            else if (s.type === '1099-INT' && (Number(s.accruedInterestPaid) || 0) > 0) {
-                amt = Math.max(0, amt - (Number(s.accruedInterestPaid) || 0));
+            else if (s.type === '1099-INT') {
+                amt = interestFromForm(s).taxable;
             }
             else if (s.type === 'SSA-1099') {
                 amt = taxableSocialSecurity;
@@ -2251,7 +2263,8 @@ export function calculateTaxes(state) {
     // to Form 1040 line 17, so line 18 (lines 16 + 17) is the tax the nonrefundable credits are limited to.
     // AMTI = AGI - AMT-allowed itemized deductions (Medical + Mortgage + Charity, i.e., SALT and Standard Deduction added back)
     const amtAllowedDeductions = allowableMedical + mortgageInterest + charity + allowableGamblingLosses;
-    const amti = Math.max(0, agi - amtAllowedDeductions - qbiDeduction);
+    // Form 6251 line 2g: specified private activity bond interest (1099-INT box 9, 1099-DIV box 13).
+    const amti = Math.max(0, agi - amtAllowedDeductions - qbiDeduction + privateActivityBondInterest);
     const amtExemptionBase = rules.amt.exemption[effectiveStatus];
     const amtPhaseoutThreshold = rules.amt.phaseoutStart[effectiveStatus];
     // Exemption phases out at 25% of AMTI over the threshold (50% from 2026 under OBBBA)
@@ -2407,7 +2420,18 @@ export function calculateTaxes(state) {
             saversRate = 0.10;
     }
     const saversCreditRaw = Math.round(saversEligibleContrib * saversRate * 100) / 100;
-    const foreignTaxCreditRaw = Math.max(0, Number(state.dependents?.foreignTaxCredit) || 0);
+    // Schedule 3 line 1. The typed amount is a credit figured on Form 1116. Without one, foreign tax from 1099-INT box 6
+    // and 1099-DIV box 7 is claimed directly when it is not more than $300 ($600 married filing jointly): "Enter on line 1
+    // the smaller of (a) your total foreign taxes, or (b) the total of the amounts on Form 1040 line 16 and Schedule 2,
+    // line 1a" (Form 1040 instructions 2024, 2025, 2026 draft). The other conditions of that exception (all foreign
+    // income is 1099 interest and dividends, the 16-day holding period, no treaty refund) are taken as met. Above the
+    // limit Form 1116 is required, which is not modeled.
+    const typedForeignTaxCredit = Math.max(0, Number(state.dependents?.foreignTaxCredit) || 0);
+    const foreignTaxNo1116Limit = isJointReturn ? 600 : 300;
+    const foreignTaxCreditNo1116 = typedForeignTaxCredit === 0 && form1099ForeignTax > 0 && form1099ForeignTax <= foreignTaxNo1116Limit
+        ? Math.round(Math.min(form1099ForeignTax, taxBeforeCredits) * 100) / 100
+        : 0;
+    const foreignTaxCreditRaw = typedForeignTaxCredit > 0 ? typedForeignTaxCredit : foreignTaxCreditNo1116;
     const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);
     const adoptionCreditTotal = Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
     // 2025+: up to $5,000 ($5,120 for 2026) of the adoption credit is refundable (IRC §23(a)(4))
@@ -2694,6 +2718,7 @@ export function calculateTaxes(state) {
         }, {}),
         incomeLines,
         schedule1Lines,
+        scheduleB,
         w2Summary,
         form2441PartIII
     };

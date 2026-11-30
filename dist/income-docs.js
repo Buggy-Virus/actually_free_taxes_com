@@ -186,3 +186,89 @@ export function computeForm2441PartIII(inp) {
     L['31'] = L['29'] > 0 ? Math.min(L['29'], L['30']) : 0;
     return { lines: L, taxableBenefits: L['26'], line31: L['31'] };
 }
+/**
+ * One Form 1099-INT. Sources read 2026-11-29: Form 1099-INT (Rev. January 2024, the revision used for 2024 through
+ * 2026) Instructions for Recipient, boxes 1-13; Instructions for Schedule B for 2024, 2025 and 2026: line 1 includes
+ * U.S. savings bond interest and accrued market discount that is includible; nominee distributions, accrued interest
+ * and the "ABP Adjustment" are subtracted below the line 1 subtotal; Form 1040 instructions (2024, 2025, 2026 draft)
+ * line 2a: tax-exempt interest net of the amortized premium on a tax-exempt bond.
+ * - Box 3 is "not included in box 1" and is taxable federally ("This interest is exempt from state and local income
+ *   taxes"). Box 10 shows market discount only when the election under section 1278(b) to include it as it accrues was
+ *   made, so it is included. Box 11 / 12 is the premium amortization when the payer reports gross interest; when the
+ *   payer reports a net amount, the box is blank and nothing is subtracted.
+ */
+export function interestFromForm(s) {
+    const box1 = pos(s.amount);
+    const line1 = r2(box1 + pos(s.treasuryInterest) + pos(s.marketDiscount));
+    const nominee = pos(s.nomineeAmount);
+    const accrued = pos(s.accruedInterestPaid);
+    const bondPremium = r2(pos(s.bondPremium) + pos(s.treasuryBondPremium));
+    return {
+        line1,
+        nominee,
+        accrued,
+        bondPremium,
+        taxable: r2(Math.max(0, line1 - nominee - accrued - bondPremium)),
+        taxExempt: r2(Math.max(0, pos(s.taxExemptInterest) - pos(s.taxExemptBondPremium))),
+        earlyWithdrawalPenalty: pos(s.earlyWithdrawalPenalty),
+        foreignTax: pos(s.foreignTaxPaid),
+        privateActivityBond: pos(s.privateActivityBondInterest),
+    };
+}
+/**
+ * Schedule B Parts I and II from the 1099-INT and 1099-DIV forms and the plain interest amount (interest not entered
+ * form by form). Instructions for Schedule B (2024, 2025, 2026): file it if taxable interest or ordinary dividends are
+ * over $1,500, or you report accrued interest, an ABP adjustment, or amounts received as a nominee (the other triggers,
+ * seller-financed mortgage interest, OID adjustments, Form 8815 and foreign accounts, have no inputs). Line 3 (Form
+ * 8815) has no input and is zero.
+ */
+export function buildScheduleB(sources, plainInterest, dividendsOf) {
+    const line1 = [];
+    const adj = { nominee: 0, accrued: 0, abp: 0 };
+    if (plainInterest !== 0)
+        line1.push({ payer: 'Interest (not entered form by form)', amount: r2(plainInterest) });
+    const line5 = [];
+    let divNominee = 0;
+    let line2Total = plainInterest;
+    sources.forEach(s => {
+        if (s.type === '1099-INT') {
+            const f = interestFromForm(s);
+            line1.push({ payer: s.payer || 'Payer', amount: f.line1 });
+            adj.nominee += f.nominee;
+            adj.accrued += f.accrued;
+            adj.abp += f.bondPremium;
+            line2Total += f.taxable;
+        }
+        else if (s.type === '1099-DIV') {
+            const d = dividendsOf(s);
+            line5.push({ payer: s.payer || 'Payer', amount: d.line5 });
+            divNominee += d.nominee;
+        }
+    });
+    const line1Subtotal = r2(line1.reduce((t, r) => t + r.amount, 0));
+    const line1Adjustments = [];
+    if (adj.nominee > 0)
+        line1Adjustments.push({ payer: 'Nominee Distribution', amount: r2(adj.nominee) });
+    if (adj.accrued > 0)
+        line1Adjustments.push({ payer: 'Accrued Interest', amount: r2(adj.accrued) });
+    if (adj.abp > 0)
+        line1Adjustments.push({ payer: 'ABP Adjustment', amount: r2(adj.abp) });
+    const line2 = r2(line2Total);
+    const line3 = 0;
+    const line4 = r2(line2 - line3);
+    const line5Subtotal = r2(line5.reduce((t, r) => t + r.amount, 0));
+    const line5Adjustments = divNominee > 0 ? [{ payer: 'Nominee Distribution', amount: r2(divNominee) }] : [];
+    const line6 = r2(Math.max(0, line5Subtotal - divNominee));
+    const reasons = [];
+    if (line4 > 1500)
+        reasons.push('Taxable interest is over $1,500.');
+    if (line6 > 1500)
+        reasons.push('Ordinary dividends are over $1,500.');
+    if (adj.accrued > 0)
+        reasons.push('You have accrued interest from a bond.');
+    if (adj.abp > 0)
+        reasons.push('You report less interest than a Form 1099 shows because of amortizable bond premium.');
+    if (adj.nominee > 0 || divNominee > 0)
+        reasons.push('You received interest or dividends as a nominee.');
+    return { line1, line1Subtotal, line1Adjustments, line2, line3, line4, line5, line5Subtotal, line5Adjustments, line6, required: reasons.length > 0, reasons };
+}

@@ -172,9 +172,12 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-b-form-1040",
       "status": "partial",
-      "engineAnchor": "const accrued = Math.max(0, Number(s.accruedInterestPaid) || 0);",
-      "gap": "Interest (plain field + 1099-INT net of accrued interest) and 1099-DIV amounts are totalled, but Schedule B is never produced or itemised by payer; no nominee, OID, amortizable bond premium, or market discount adjustments; no Series EE/I bond education exclusion (Form 8815, line 3); no seller-financed mortgage interest line.",
-      "verified": null
+      "engineAnchor": "export function buildScheduleB(",
+      "gap": "Part I is produced payer by payer (line 1 rows, the nominee / accrued interest / ABP subtractions, lines 2-4) and the filing triggers are tested. Part II lists each 1099-DIV box 1a with no nominee subtraction yet (next step of WP-F4). Open: line 3 Form 8815 savings bond exclusion (WP-F8); seller-financed mortgage interest and OID adjustments have no inputs (WP-F7); Part III foreign account and trust questions (WP-F7).",
+      "verified": null,
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.int_schedule_b_part1_adjustments",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.schB.foreign_accounts",
@@ -962,7 +965,7 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1116",
       "status": "passthrough",
-      "engineAnchor": "const foreignTaxCreditRaw = Math.max(0, Number(state.dependents?.foreignTaxCredit) || 0);",
+      "engineAnchor": "const foreignTaxCreditRaw = typedForeignTaxCredit > 0 ? typedForeignTaxCredit : foreignTaxCreditNo1116;",
       "gap": "Typed credit is allowed up to total regular tax. No 1099-DIV box 7 / 1099-INT box 6 linkage, no $300/$600 direct-credit election test, no limitation (U.S. tax × foreign-source taxable income ÷ worldwide taxable income) by category, no carryback/carryforward, no AMT FTC.",
       "verified": null
     },
@@ -1628,9 +1631,16 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-int",
       "status": "partial",
-      "engineAnchor": "taxExemptInterestTotal += Math.max(0, Number(s.taxExemptInterest) || 0);",
-      "gap": "Box 1 (net of accrued interest paid), box 8 tax-exempt (SS worksheet, EIC) and box 4 withholding are used. Box 2 early withdrawal penalty must be typed separately; box 6 foreign tax not linked to FTC; box 9 private activity bond interest not used for AMT; boxes 10-13 market discount and bond premium ignored; box 3 Treasury interest not separated.",
-      "verified": null
+      "engineAnchor": "export function interestFromForm(s: IncomeSource): InterestForm {",
+      "gap": "Every box that reaches the federal return is used: box 1 and box 3 (taxable interest, Schedule B line 1), box 2 (Schedule 1 line 18), box 4 (line 25b), box 6 (Schedule 3 line 1 without Form 1116 up to $300 / $600 joint), box 8 less box 13 (line 2a), box 9 (Form 6251 line 2g), box 10 (accrued market discount, included because it is reported only after the election), boxes 11-12 (ABP Adjustment), plus accrued interest paid and nominee amounts. Open: foreign tax above $300 / $600 needs Form 1116 (WP-F8; the typed credit field remains); U.S. savings bond interest already reported in an earlier year has no adjustment (Pub. 550) (WP-F7); the box 3 exemption from state tax is for the state returns (WP-S0).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/f1099int.pdf",
+        "finding": "Form 1099-INT (Rev. January 2024; the 2026 draft keeps the same boxes) Instructions for Recipient, boxes 1-13; Schedule B instructions 2024, 2025, 2026; Form 1040 instructions 2024, 2025, 2026 draft lines 2a and 2b and Schedule 3 line 1 exception ($300 / $600); Form 6251 instructions 2024, 2025, 2026 draft line 2g."
+      },
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.int_schedule_b_part1_adjustments",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.1099_oid",

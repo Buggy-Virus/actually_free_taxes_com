@@ -6,7 +6,7 @@
  * is named at each function. IRS PDFs were read from irs.gov/pub/irs-prior (2024, 2025), irs.gov/pub/irs-pdf (current
  * revision) and irs.gov/pub/irs-dft (2026 drafts) on 2026-11-29.
  */
-import { Form2441PartIII, PersonRole, TaxYear, W2Data, W2Summary } from './types.js';
+import { Form2441PartIII, IncomeSource, PersonRole, ScheduleBResult, ScheduleBRow, TaxYear, W2Data, W2Summary } from './types.js';
 
 const r2 = (n: number): number => Math.round(n * 100) / 100;
 const pos = (v: unknown): number => Math.max(0, Number(v) || 0);
@@ -197,4 +197,101 @@ export function computeForm2441PartIII(inp: Form2441PartIIIInput): Form2441PartI
   L['30'] = r2(Math.max(0, L['16'] - L['28']));
   L['31'] = L['29'] > 0 ? Math.min(L['29'], L['30']) : 0;
   return { lines: L, taxableBenefits: L['26'], line31: L['31'] };
+}
+
+/** What one Form 1099-INT puts on the return. */
+export interface InterestForm {
+  /** Schedule B line 1 entry for this payer: box 1 + box 3 + box 10. */
+  line1: number;
+  /** Subtractions under the line 1 subtotal: nominee, accrued interest, ABP (boxes 11 and 12). */
+  nominee: number;
+  accrued: number;
+  bondPremium: number;
+  /** Taxable interest from this form (its share of Schedule B line 2), not below zero. */
+  taxable: number;
+  /** Form 1040 line 2a: box 8 less box 13. */
+  taxExempt: number;
+  /** Schedule 1 line 18: box 2. */
+  earlyWithdrawalPenalty: number;
+  /** Box 6 (Schedule 3 line 1) and box 9 (Form 6251 line 2g). */
+  foreignTax: number;
+  privateActivityBond: number;
+}
+
+/**
+ * One Form 1099-INT. Sources read 2026-11-29: Form 1099-INT (Rev. January 2024, the revision used for 2024 through
+ * 2026) Instructions for Recipient, boxes 1-13; Instructions for Schedule B for 2024, 2025 and 2026: line 1 includes
+ * U.S. savings bond interest and accrued market discount that is includible; nominee distributions, accrued interest
+ * and the "ABP Adjustment" are subtracted below the line 1 subtotal; Form 1040 instructions (2024, 2025, 2026 draft)
+ * line 2a: tax-exempt interest net of the amortized premium on a tax-exempt bond.
+ * - Box 3 is "not included in box 1" and is taxable federally ("This interest is exempt from state and local income
+ *   taxes"). Box 10 shows market discount only when the election under section 1278(b) to include it as it accrues was
+ *   made, so it is included. Box 11 / 12 is the premium amortization when the payer reports gross interest; when the
+ *   payer reports a net amount, the box is blank and nothing is subtracted.
+ */
+export function interestFromForm(s: IncomeSource): InterestForm {
+  const box1 = pos(s.amount);
+  const line1 = r2(box1 + pos(s.treasuryInterest) + pos(s.marketDiscount));
+  const nominee = pos(s.nomineeAmount);
+  const accrued = pos(s.accruedInterestPaid);
+  const bondPremium = r2(pos(s.bondPremium) + pos(s.treasuryBondPremium));
+  return {
+    line1,
+    nominee,
+    accrued,
+    bondPremium,
+    taxable: r2(Math.max(0, line1 - nominee - accrued - bondPremium)),
+    taxExempt: r2(Math.max(0, pos(s.taxExemptInterest) - pos(s.taxExemptBondPremium))),
+    earlyWithdrawalPenalty: pos(s.earlyWithdrawalPenalty),
+    foreignTax: pos(s.foreignTaxPaid),
+    privateActivityBond: pos(s.privateActivityBondInterest),
+  };
+}
+
+/**
+ * Schedule B Parts I and II from the 1099-INT and 1099-DIV forms and the plain interest amount (interest not entered
+ * form by form). Instructions for Schedule B (2024, 2025, 2026): file it if taxable interest or ordinary dividends are
+ * over $1,500, or you report accrued interest, an ABP adjustment, or amounts received as a nominee (the other triggers,
+ * seller-financed mortgage interest, OID adjustments, Form 8815 and foreign accounts, have no inputs). Line 3 (Form
+ * 8815) has no input and is zero.
+ */
+export function buildScheduleB(sources: IncomeSource[], plainInterest: number, dividendsOf: (s: IncomeSource) => { line5: number; nominee: number }): ScheduleBResult {
+  const line1: ScheduleBRow[] = [];
+  const adj = { nominee: 0, accrued: 0, abp: 0 };
+  if (plainInterest !== 0) line1.push({ payer: 'Interest (not entered form by form)', amount: r2(plainInterest) });
+  const line5: ScheduleBRow[] = [];
+  let divNominee = 0;
+  let line2Total = plainInterest;
+  sources.forEach(s => {
+    if (s.type === '1099-INT') {
+      const f = interestFromForm(s);
+      line1.push({ payer: s.payer || 'Payer', amount: f.line1 });
+      adj.nominee += f.nominee;
+      adj.accrued += f.accrued;
+      adj.abp += f.bondPremium;
+      line2Total += f.taxable;
+    } else if (s.type === '1099-DIV') {
+      const d = dividendsOf(s);
+      line5.push({ payer: s.payer || 'Payer', amount: d.line5 });
+      divNominee += d.nominee;
+    }
+  });
+  const line1Subtotal = r2(line1.reduce((t, r) => t + r.amount, 0));
+  const line1Adjustments: ScheduleBRow[] = [];
+  if (adj.nominee > 0) line1Adjustments.push({ payer: 'Nominee Distribution', amount: r2(adj.nominee) });
+  if (adj.accrued > 0) line1Adjustments.push({ payer: 'Accrued Interest', amount: r2(adj.accrued) });
+  if (adj.abp > 0) line1Adjustments.push({ payer: 'ABP Adjustment', amount: r2(adj.abp) });
+  const line2 = r2(line2Total);
+  const line3 = 0;
+  const line4 = r2(line2 - line3);
+  const line5Subtotal = r2(line5.reduce((t, r) => t + r.amount, 0));
+  const line5Adjustments: ScheduleBRow[] = divNominee > 0 ? [{ payer: 'Nominee Distribution', amount: r2(divNominee) }] : [];
+  const line6 = r2(Math.max(0, line5Subtotal - divNominee));
+  const reasons: string[] = [];
+  if (line4 > 1500) reasons.push('Taxable interest is over $1,500.');
+  if (line6 > 1500) reasons.push('Ordinary dividends are over $1,500.');
+  if (adj.accrued > 0) reasons.push('You have accrued interest from a bond.');
+  if (adj.abp > 0) reasons.push('You report less interest than a Form 1099 shows because of amortizable bond premium.');
+  if (adj.nominee > 0 || divNominee > 0) reasons.push('You received interest or dividends as a nominee.');
+  return { line1, line1Subtotal, line1Adjustments, line2, line3, line4, line5, line5Subtotal, line5Adjustments, line6, required: reasons.length > 0, reasons };
 }

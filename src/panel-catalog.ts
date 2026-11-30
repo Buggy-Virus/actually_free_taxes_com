@@ -32,6 +32,17 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     inputIds: ['input-other-interest']
   },
   {
+    key: '1099-int-form',
+    section: 'other-income',
+    title: 'Interest (Form 1099-INT)',
+    officialTitle: 'Form 1099-INT • Boxes 1-13 (Schedule B Part I)',
+    shortExplanation: 'One panel per Form 1099-INT: taxable, Treasury and tax-exempt interest, early withdrawal penalty, foreign tax and bond premium.',
+    ratingKey: 'other-interest',
+    size: 'lg',
+    sourceType: '1099-INT',
+    inputIds: []
+  },
+  {
     key: '1099-div',
     section: 'other-income',
     title: 'Dividends & Distributions',

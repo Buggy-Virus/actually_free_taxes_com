@@ -279,13 +279,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "taxExemptInterestTotal += Math.max(0, Number(s.taxExemptInterest) || 0);",
+      "engineAnchor": "taxExemptInterestTotal += f.taxExempt;",
       "notes": "Collected per 1099-INT (box 8) and used in the Social Security provisional income and EIC investment income tests.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 2a: \"Tax-exempt interest\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025, 2026 draft line 2a: 1099-INT box 8 (net of the amortized premium on a tax-exempt bond, box 13) and exempt-interest dividends in 1099-DIV box 12."
+      },
+      "testAnchor": "FED.2025.int_schedule_b_part1_adjustments",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.2b",
@@ -296,13 +298,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const accrued = Math.max(0, Number(s.accruedInterestPaid) || 0);",
+      "engineAnchor": "const f = interestFromForm(s);",
       "notes": "Sum of 1099-INT amounts less accrued interest paid, plus a direct interest field. Savings-bond education exclusion (Form 8815) is tracked with Schedule B in forms-universe.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 2b: \"Taxable interest\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sb.pdf",
+        "finding": "Line 2b is Schedule B line 4; Schedule B instructions 2024, 2025, 2026 for line 1 and the subtractions below the subtotal."
+      },
+      "testAnchor": "FED.2025.int_schedule_b_part1_adjustments",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.3a",
@@ -2029,13 +2033,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const earlyWithdrawalPenalty = Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0);",
+      "engineAnchor": "const earlyWithdrawalPenalty = Math.round((Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0) + form1099EarlyWithdrawalPenalty) * 100) / 100;",
       "notes": "Fact amount from 1099-INT box 2; the law sets no further limit.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
         "finding": "2025 Schedule 1 (form read) shows line 18: \"Penalty on early withdrawal of savings\"."
-      }
+      },
+      "testAnchor": "FED.2025.int_schedule_b_part1_adjustments",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1.19a",
@@ -3935,15 +3941,17 @@
       "form": "sch3",
       "line": "1",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "passthrough",
+      "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const foreignTaxCreditRaw = Math.max(0, Number(state.dependents?.foreignTaxCredit) || 0);",
-      "gap": "Typed credit with no Form 1116 limitation (credit cannot exceed US tax on foreign-source income), no $300/$600 election test, no carryback or carryforward.",
+      "engineAnchor": "const foreignTaxCreditNo1116 = typedForeignTaxCredit === 0 && form1099ForeignTax > 0 && form1099ForeignTax <= foreignTaxNo1116Limit",
+      "gap": "The exception without Form 1116 is implemented: foreign tax from 1099-INT box 6 and 1099-DIV box 7, not more than $300 ($600 married filing jointly), limited to line 16. Open (WP-F8): Form 1116 itself (the typed credit is used as entered, with no foreign-source limit, carryback or carryforward); the exception's other conditions (16-day holding period, no treaty refund) are taken as met.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 1: \"Foreign tax credit (Form 1116)\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, Schedule 3 line 1: the five conditions of the exception, $300 / $600 married filing jointly, and \"Enter on line 1 the smaller of (a) your total foreign taxes, or (b) the total of the amounts on Form 1040 line 16 and Schedule 2, line 1a\"."
+      },
+      "testAnchor": "FED.2025.int_foreign_tax_without_form_1116",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch3.2",

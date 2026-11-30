@@ -3,7 +3,7 @@
  * box-level fields of each 1099, Form 8949 sales, Schedule C businesses and Form 1098 statements. The rules are in
  * src/income-docs.ts.
  */
-import { W2Box14Item, W2Box14Kind, W2Data } from './types.js';
+import { IncomeSource, IncomeSourceType, W2Box14Item, W2Box14Kind, W2Data } from './types.js';
 import { W2_BOX12_CODES, w2Box12Entries } from './income-docs.js';
 
 const esc = (v: unknown): string => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -69,4 +69,56 @@ export function bindW2Box14Items(w2: W2Data, onChange: () => void, rerender: () 
       onChange();
     });
   });
+}
+
+/** One box of an income document panel, bound through data-src-field like the existing amount field. */
+export interface SourceBoxField {
+  field: keyof IncomeSource;
+  label: string;
+  kind: 'money' | 'check' | 'text' | 'select';
+  options?: [string, string][];
+  title?: string;
+}
+
+/** The label of the main amount field, per document. */
+export const SOURCE_AMOUNT_LABEL: Partial<Record<IncomeSourceType, string>> = {
+  '1099-INT': 'Box 1 Interest income',
+};
+
+/** The box fields of each document beyond the main amount, the payer and federal withholding (box 4). */
+export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[]>> = {
+  '1099-INT': [
+    { field: 'earlyWithdrawalPenalty', label: 'Box 2 Early withdrawal penalty', kind: 'money' },
+    { field: 'treasuryInterest', label: 'Box 3 U.S. savings bond / Treasury interest', kind: 'money' },
+    { field: 'foreignTaxPaid', label: 'Box 6 Foreign tax paid', kind: 'money' },
+    { field: 'taxExemptInterest', label: 'Box 8 Tax-exempt interest', kind: 'money' },
+    { field: 'privateActivityBondInterest', label: 'Box 9 Private activity bond interest', kind: 'money' },
+    { field: 'marketDiscount', label: 'Box 10 Market discount', kind: 'money' },
+    { field: 'bondPremium', label: 'Box 11 Bond premium', kind: 'money' },
+    { field: 'treasuryBondPremium', label: 'Box 12 Bond premium (Treasury)', kind: 'money' },
+    { field: 'taxExemptBondPremium', label: 'Box 13 Bond premium (tax-exempt)', kind: 'money' },
+    { field: 'accruedInterestPaid', label: 'Accrued interest you paid (bond bought between interest dates)', kind: 'money' },
+    { field: 'nomineeAmount', label: 'Part that belongs to someone else (nominee)', kind: 'money' },
+  ],
+};
+
+/** HTML for the box fields of a document panel. */
+export function renderSourceBoxFields(src: IncomeSource): string {
+  const fields = SOURCE_BOX_FIELDS[src.type] || [];
+  return fields.map(f => {
+    const v = (src as unknown as Record<string, unknown>)[String(f.field)];
+    const attrs = `data-src-id="${src.id}" data-src-field="${String(f.field)}"`;
+    const title = f.title ? ` title="${esc(f.title)}"` : '';
+    if (f.kind === 'check') {
+      return `<div${title}><label class="panel-input-label" style="display:flex;align-items:center;gap:0.4rem;"><input type="checkbox" ${attrs} ${v ? 'checked' : ''}><span>${esc(f.label)}</span></label></div>`;
+    }
+    if (f.kind === 'select') {
+      const opts = (f.options || []).map(([val, label]) => `<option value="${esc(val)}" ${String(v ?? '') === val ? 'selected' : ''}>${esc(label)}</option>`).join('');
+      return `<div${title}><label class="panel-input-label">${esc(f.label)}</label><select class="w2-input" ${attrs}>${opts}</select></div>`;
+    }
+    if (f.kind === 'text') {
+      return `<div${title}><label class="panel-input-label">${esc(f.label)}</label><input type="text" class="w2-input" style="padding-left:0.65rem;" ${attrs} value="${esc(v)}"></div>`;
+    }
+    return `<div${title}><label class="panel-input-label">${esc(f.label)}</label><div class="w2-input-wrapper"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" ${attrs} value="${Number(v) || 0}" placeholder="0"></div></div>`;
+  }).join('');
 }
