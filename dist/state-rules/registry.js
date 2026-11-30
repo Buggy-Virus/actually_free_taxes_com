@@ -17,6 +17,7 @@ export { MI } from './mi.js';
 export { MN } from './mn.js';
 export { MO } from './mo.js';
 export { NC } from './nc.js';
+export { NE } from './ne.js';
 export { NJ } from './nj.js';
 export { NM } from './nm.js';
 export { NY } from './ny.js';
