@@ -11,9 +11,16 @@
       "form": "Form M1, filing status",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
       "status": "partial",
-      "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
-      "gap": "MN uses the federal filing status, which the engine copies. The MN filing requirement (MN gross income at least the MN standard deduction for single filers, $14,950 for 2025) is not checked, so a return is always produced, including for people who only need to file to claim a refundable credit.",
-      "verified": null
+      "engineAnchor": "export function mnStatus(",
+      "gap": "Minnesota uses the federal filing status (a qualifying surviving spouse uses the joint schedule), implemented. The filing requirement (gross income at least the standard deduction) is only a note and uses federal gross income.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+        "finding": "Form M1 2025 filing status boxes 1-5 follow the federal return; Filing Requirements p. 6."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.hoh_50000_one_dependent"
     },
     {
       "id": "MN.starting_point",
@@ -22,9 +29,16 @@
       "form": "Form M1, line 1",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Engine uses federal AGI (or the larger of state wages or federal wages), which matches M1 line 1 for most filers. MN conforms to the IRC only as of a fixed date, so federal changes MN has not adopted (Schedule M1M additions such as bonus depreciation and section 179 differences) are not applied, and the max() with W-2 box 16 can overstate income when box 16 exceeds AGI.",
-      "verified": null
+      "engineAnchor": "L['1'] = dollars(num(fed.agiCalc.result));",
+      "gap": "Line 1 is federal AGI. Schedule M1NC (federal changes Minnesota has not adopted) and the business additions of Schedule M1MB are typed amounts on Schedule M1M lines 9 and 39.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+        "finding": "Line 1: federal adjusted gross income from Form 1040 line 11a."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.single_60000"
     },
     {
       "id": "MN.additions_subtractions",
@@ -32,11 +46,17 @@
       "title": "Schedule M1M additions and subtractions",
       "form": "Schedule M1M",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction',",
-      "gap": "No MN modification is automatic. Additions (other-state municipal interest, state income tax deducted federally by itemizers, bonus depreciation/section 179 add-backs) and subtractions (US obligation interest, K-12 education expenses, charitable subtraction for non-itemizers, military pay, net operating loss differences) must be typed into the generic state panels.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "M['1'] = dollars(Math.max(0, intExempt - pos(facts.mnBondInterest)));",
+      "gap": "Computed: other-state bond interest and exempt-interest dividends (M1M lines 1-2, less a typed Minnesota part), state income tax refund (M1 line 6), charitable subtraction for non-itemizers (line 11), U.S. bond interest (line 14). Typed: K-12 education expenses (line 13), Schedule M1529 (line 15), Schedule M1R (line 16), active-duty and Guard pay, reciprocity wages and the other M1M lines. 2026: the Form M1 and its schedules are not published; amounts not on the 2026 Desk Reference Chart are carried from 2025.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+        "finding": "Schedule M1M 2024 (lines 1-35) and 2025 (lines 1-40) read; Worksheet for line 11: 50% of contributions over $500."
+      },
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.us_bond_interest_and_municipal_addition"
     },
     {
       "id": "MN.retirement_income.social_security",
@@ -44,9 +64,17 @@
       "title": "Social Security subtraction",
       "form": "Schedule M1M, Social Security subtraction worksheet",
       "authority": "https://www.revenue.state.mn.us/social-security-benefit-subtraction",
-      "status": "not_modeled",
-      "gap": "Since 2023 MN fully subtracts taxable Social Security for filers under an AGI threshold (2024: $100,000 MFJ, $78,000 single/HOH; indexed for 2025) with a 10% reduction for each $4,000 above it, or the older simplified subtraction if larger. The engine keeps taxable Social Security from federal AGI.",
-      "verified": null
+      "status": "partial",
+      "gap": "Worksheet for line 12 implemented for 2024 and 2025 (full subtraction under $82,190 / $105,380 / $52,690 in 2024 and $84,490 / $108,320 / $54,160 in 2025; otherwise the greater of the 10%-per-$4,000 reduction and the simplified method). 2026 thresholds are not published: the 2025 ones are used.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+        "finding": "Schedule M1M line 12 instructions and Worksheet for line 12, steps 1-30, 2024 and 2025."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "const s24 = Math.max(0, rules.socialSecurity.step23[ssKey]",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.social_security_worksheet_phaseout"
     },
     {
       "id": "MN.retirement_income.military_pension",
@@ -54,9 +82,17 @@
       "title": "Military retirement pay and public safety pension subtractions",
       "form": "Schedule M1M",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-      "status": "not_modeled",
-      "gap": "Military retirement pay is fully subtractable, and survivor benefits and certain public pension subtractions exist; none is computed (users must use the generic subtraction panel). Other pensions and IRA distributions are taxable as federally, which the engine matches.",
-      "verified": null
+      "status": "partial",
+      "gap": "Military retirement pay (M1M line 25) and railroad retirement (line 17) are subtracted for the 1099-Rs the user marks. The qualified public pension subtraction (Schedule M1QPEN) and Schedule M1R are typed amounts.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+        "finding": "Schedule M1M line 25: subtraction for military pensions or other military retirement pay; line 17 Railroad Retirement Board benefits."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "M['25'] = dollars(marked('military'));",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.military_retirement_subtraction"
     },
     {
       "id": "MN.standard_deduction",
@@ -65,14 +101,21 @@
       "form": "Form M1, line 4",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 14575, married_joint: 29150, married_separate: 14575, head_of_household: 21850 }",
-      "gap": "Engine uses one table for all years: single/MFS $14,575, MFJ $29,150, HOH $21,850. Official: 2024 single/MFS $14,575, MFJ $29,150, HOH $21,900 (engine HOH $50 low); 2025 single/MFS $14,950, MFJ $29,900, HOH $22,500; 2026 single/MFS $15,300, MFJ $30,600, HOH $23,000. Also missing: the additional amount for age 65+/blind (2025 $2,000 single/HOH, $1,600 married per box), the reduction above the AGI threshold (2024 $232,500; 2025 $238,950, $119,475 MFS), and the dependent standard deduction limit.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function mnLimitation(",
+      "gap": "Standard Deduction Table, the 65-or-older/blind additions, the dependent worksheet and Worksheets A/B (3% / 10% reduction, at most 80%) are implemented for 2024 and 2025. 2026: the base amounts, additions ($2,000 / $1,600) and thresholds ($244,400 / $337,800) are from the Desk Reference Chart; the dependent worksheet amounts are carried from 2025.",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
-        "finding": "MN standard deduction 2026/2025/2024: single and MFS $15,300/$14,950/$14,575; HOH $23,000/$22,500/$21,900; MFJ $30,600/$29,900/$29,150."
-      }
+        "finding": "2024 table $14,575 / $29,150 / $21,900 (+$1,950 / $1,550), 2025 $14,950 / $29,900 / $22,500 (+$2,000 / $1,550), 2026 $15,300 / $30,600 / $23,000 (+$2,000 / $1,600); Worksheet A thresholds $232,500 / $321,350 (2024), $238,950 / $330,300 (2025), $244,400 / $337,800 (2026)."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.mfj_400000_limitations"
     },
     {
       "id": "MN.itemized_deductions",
@@ -80,11 +123,17 @@
       "title": "Schedule M1SA itemized deductions and phase-out",
       "form": "Schedule M1SA",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-itemized-general',",
-      "gap": "MN lets filers itemize on Schedule M1SA regardless of the federal choice, with no deduction for state income tax, a $10,000 SALT cap rule of its own, and a reduction of itemized deductions above the same AGI threshold as the standard deduction. The engine never compares MN itemized deductions with the standard deduction; users can only add an amount through the generic itemized panel, which is added on top of the standard deduction.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "SA['27'] = SA['25'] - SA['26'];",
+      "gap": "Schedule M1SA from the federal Schedule A entries: medical over 10% of AGI, real estate and personal property taxes up to $10,000 ($5,000 MFS) without state income tax, mortgage and investment interest, charity, casualty, gambling losses, typed employee expenses, and the line 26 limitation; the larger of M1SA and the standard deduction is used. Not done: Minnesota charity limits recomputed on Minnesota AGI, mortgage interest differences from federal law Minnesota has not adopted; 2026 is carried from 2025.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf",
+        "finding": "Schedule M1SA 2024 and 2025 lines 1-27 and Worksheets A and B for line 26."
+      },
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.m1sa_itemized_no_state_income_tax"
     },
     {
       "id": "MN.personal_exemptions",
@@ -93,14 +142,21 @@
       "form": "Form M1, line 5",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "IN: 1500, MN: 5050",
-      "gap": "No personal exemption is given (correct for every filing status). Dependent exemption is $5,050 for every year: correct for 2024, but official is $5,200 for 2025 and $5,300 for 2026. The phase-out of dependent exemptions at high income (same threshold as the standard deduction reduction) is not applied in any year.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function mnExemptions(",
+      "gap": "No personal exemption; dependent exemption $5,050 / $5,200 / $5,300 with the 2%-per-$2,500 phase-out. The 2026 phase-out thresholds are not published: the 2025 ones are used.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
-        "finding": "Dependent exemption $5,300 (2026), $5,200 (2025), $5,050 (2024); personal exemption $0."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+        "finding": "Worksheet for line 5: $5,200 (2025, $5,050 2024), thresholds $358,550 / $239,050 / $298,800 / $179,275 (2025), $348,850 / $232,550 / $290,700 / $174,425 (2024); 2026 $5,300 (Desk Reference Chart)."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.mfj_400000_limitations"
     },
     {
       "id": "MN.rates_brackets",
@@ -109,14 +165,21 @@
       "form": "Form M1, line 10; MN tax table and rate schedules",
       "authority": "https://www.revenue.state.mn.us/minnesota-income-tax-rates-and-brackets",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.0535, min: 0, max: 31690 }",
-      "gap": "Rates are right. Brackets: single 2024 ($31,690/$104,090/$193,240) matches; 2025 single should be $32,570/$106,990/$198,630 and 2026 $33,310/$109,430/$203,150. MFJ is derived as single x 1.46 = $46,267/$151,971/$282,130, official 2024 $46,330/$184,040/$321,450, 2025 $47,620/$189,180/$330,410, 2026 $48,700/$193,480/$337,930. HOH is single x 1.4 = $44,366/$145,726/$270,536, official 2024 $39,010/$156,760/$256,880, 2025 $40,100/$161,130/$264,050, 2026 $41,010/$164,800/$270,060. MFS uses the single schedule, official 2024 $23,165/$92,020/$160,725, 2025 $23,810/$94,590/$165,205, 2026 $24,350/$96,740/$168,965. Only single filers in 2024 are correct.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function mnTax(",
+      "gap": "2026 brackets are from the Desk Reference Chart; no 2026 Tax Table is published, so the 2025 table rule (row midpoint, used under $86,800) is applied.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.revenue.state.mn.us/minnesota-income-tax-rates-and-brackets",
-        "finding": "Official 2024, 2025 and 2026 brackets for all four statuses as listed in the gap; rates unchanged."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+        "finding": "Tax Tables 2024 (901 rows) and 2025 (869 rows) equal the rate schedule at the row midpoint with each bracket base rounded to cents; Tax Rate Schedules 2024, 2025; 2026 brackets $33,310 / $109,430 / $203,150 single etc. (Desk Reference Chart)."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.single_60000"
     },
     {
       "id": "MN.capital_gains",
@@ -125,9 +188,12 @@
       "form": "Form M1, line 1 (federal AGI)",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
       "status": "implemented",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "engineAnchor": "L['1'] = dollars(num(fed.agiCalc.result));",
       "notes": "MN has no capital gains exclusion or preferential rate; gains flow in through federal AGI and are taxed at regular rates. The 1% net investment income tax is a separate entry.",
-      "verified": null
+      "verified": null,
+      "engineFile": "src/state-rules/mn.ts",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.long_term_gain_ordinary_rates"
     },
     {
       "id": "MN.surtaxes_amt_recapture.niit",
@@ -135,9 +201,11 @@
       "title": "1% net investment income tax over $1,000,000",
       "form": "Schedule M1NIIT; Form M1",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-      "status": "not_modeled",
-      "gap": "Since 2023 MN imposes 1% on net investment income above $1,000,000 ($500,000 MFS). Not computed.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "The 1% Minnesota net investment income tax (Schedule NIIT, net investment income over $1,000,000) is a typed amount on line 14a; Schedule NIIT is not figured.",
+      "verified": null,
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "L['14a'] = dollars(pos(facts.otherTaxes));"
     },
     {
       "id": "MN.surtaxes_amt_recapture.amt",
@@ -145,9 +213,11 @@
       "title": "Minnesota alternative minimum tax",
       "form": "Schedule M1MT",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-      "status": "not_modeled",
-      "gap": "MN AMT (6.75% of MN alternative minimum taxable income above the exemption) is not computed.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "The Minnesota alternative minimum tax (Schedule M1MT) is a typed amount on line 11.",
+      "verified": null,
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "L['11'] = dollars(pos(facts.amt));"
     },
     {
       "id": "MN.business_income",
@@ -155,9 +225,11 @@
       "title": "Business income, depreciation decoupling and PTE tax credit",
       "form": "Schedule M1M; Schedule KPI/KS",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-      "status": "not_modeled",
-      "gap": "Schedule C/E/K-1 income enters only through federal AGI. MN's 80% bonus depreciation add-back with 5-year recovery, the section 179 limit add-back and the credit for the elective pass-through entity tax are not modeled.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "Business differences (Schedule M1NC, M1MB bonus depreciation and section 179 additions and subtractions) and the pass-through entity tax credit are typed amounts.",
+      "verified": null,
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "['9', '9 Schedule M1NC addition']"
     },
     {
       "id": "MN.credit_other_states",
@@ -166,9 +238,10 @@
       "form": "Schedule M1CR; Form M1, line 13",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Follows the M1CR shape (lesser of other-state tax or MN tax x other-state income / MN income), but the other-state tax is the engine's rough nonresident figure, the ratio uses federal-AGI-based income instead of MN adjusted income, and credits for Canadian provincial taxes and other-state local taxes are not included.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, L['10'], Math.max(0, L['9']));",
+      "gap": "The module uses the old generic formula (legacyOtherStateCredit) on line 16 until WP-M2 implements Schedule M1CR; the refundable credit for tax paid to Wisconsin (M1RCR) is not figured.",
+      "verified": null,
+      "engineFile": "src/state-rules/mn.ts"
     },
     {
       "id": "MN.reciprocity",
@@ -179,7 +252,8 @@
       "status": "partial",
       "engineAnchor": "reciprocalWith: ['MI', 'ND'],",
       "gap": "MI and ND are correctly the reciprocal states (WI ended in 2010). The engine exempts all non-rental income sourced to the other state, but reciprocity covers only personal service income (wages); other income stays taxable in the source state and creditable on M1CR.",
-      "verified": null
+      "verified": null,
+      "engineFile": "src/state-rules/mn.ts"
     },
     {
       "id": "MN.nonresident_sourcing",
@@ -188,9 +262,10 @@
       "form": "Schedule M1NR",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "MN computes tax on total income as if a resident and multiplies by MN-source income / total federal AGI (Schedule M1NR). The engine applies the brackets directly to MN-source income less a full standard deduction, which understates tax for most nonresidents. The MN filing threshold for nonresidents (MN-source gross income at least the single standard deduction) is not applied.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
+      "gap": "Schedule M1NR is not implemented (WP-M2). The module keeps the old approximation: Minnesota-source income less the year's standard deduction, on the year's schedule.",
+      "verified": null,
+      "engineFile": "src/state-rules/mn.ts"
     },
     {
       "id": "MN.part_year",
@@ -208,13 +283,17 @@
       "title": "Minnesota Working Family Credit",
       "form": "Schedule M1CWFC",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-      "status": "not_modeled",
-      "gap": "MN is not in STATE_EITC_MULTIPLIERS. The refundable Working Family Credit (a percentage of earned income, maximum $379 for 2025 and $388 for 2026 for the base credit, phased out jointly with the Child Tax Credit on Schedule M1CWFC) is not computed. MN does not use a percentage of the federal EIC.",
+      "status": "partial",
+      "gap": "Working Family Credit (Schedule M1CWFC lines 2-6: 4% of earned income up to $9,220 / $9,480, plus the qualifying older child amounts) with the joint phase-out is implemented for 2024 and 2025; a qualifying older child is taken as an EIC qualifying child 18 or older (an assumption about Schedule M1DQC). 2026: only the $388 maximum is published; the 2025 amounts and thresholds are otherwise carried.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
-        "finding": "Desk chart phase-out tables assume 'full Working Family Credit of $388' (2026) and $379 (2025)."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf",
+        "finding": "Schedule M1CWFC 2025 lines 1-15 (and 2024): 4%, $9,480 ($9,220), older children $1,000 / $2,270 / $2,710 ($970 / $2,210 / $2,630), $1,750 per child, threshold $37,910 / $31,950 ($36,880 / $31,090), 12% (9% with only older children)."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "C['4'] = dollars(C['3'] * 0.04);",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.working_family_credit_no_children"
     },
     {
       "id": "MN.child_dependent_credits.ctc",
@@ -223,9 +302,16 @@
       "form": "Schedule M1CWFC",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
       "status": "partial",
-      "engineAnchor": "residentState === 'MN' && numChildrenDep > 0 && resAdjustedIncome <= 35000",
-      "gap": "Engine gives $1,750 per child only when its income figure is at most $35,000 and nothing above. The real credit phases out at 12% of income over the threshold ($35,000 for 2024, indexed after) combined with the Working Family Credit, so filers between the threshold and roughly $50,000-$114,000 (depending on children and status) get no credit in the engine. Children must be under 18 (the engine counts all child dependents). The credit is refundable, but the engine subtracts it inside max(0, ...) so any excess over MN tax is lost.",
-      "verified": null
+      "engineAnchor": "C['8'] = ctcKids * rules.cwfc.perChild;",
+      "gap": "Child Tax Credit of $1,750 per qualifying child under 18, phased out with the Working Family Credit, is implemented for 2024 and 2025 (advance payments and the minimum credit base are not). Qualifying children are EIC qualifying children under 18 from the dependents list. 2026 amounts are not published (the Desk Reference Chart phase-out table implies changes); the 2025 amounts are used.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf",
+        "finding": "Schedule M1CWFC 2025 lines 7-15 and instructions."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.cwfc_hoh_two_children_40000"
     },
     {
       "id": "MN.child_dependent_credits.cdcc",
@@ -233,9 +319,17 @@
       "title": "Child and Dependent Care Credit (Schedule M1CD)",
       "form": "Schedule M1CD",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-      "status": "not_modeled",
-      "gap": "Refundable credit based on the federal credit with a household-income phase-out is not computed.",
-      "verified": null
+      "status": "partial",
+      "gap": "Schedule M1CD lines 4-9 (federal Form 2441 line 6 amount, Table 3 decimal, 5% phase-out over $62,410 / $64,150) are implemented. Not done: the licensed family day care and newborn rules, prior-year expenses; 2026 uses the threshold derived from the $89,610 limit on the Desk Reference Chart.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cd-25.pdf",
+        "finding": "Schedule M1CD 2025 lines 1-9, Table 3 (.35 to .20), Worksheet for line 8 ($600 / $1,200 less 5% over $64,150); 2024 threshold $62,410."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "CD['8'] = agi > rules.childCareThreshold",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.m1cd_one_child"
     },
     {
       "id": "MN.property_rent_credits.renters",
@@ -243,9 +337,11 @@
       "title": "Renter's Credit (Schedule M1RENT, on the income tax return since 2024)",
       "form": "Schedule M1RENT",
       "authority": "https://www.revenue.state.mn.us/renters-credit",
-      "status": "not_modeled",
-      "gap": "Refundable renter's credit based on household income and rent paid (CRP) is not computed and there is no MN panel for it.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "The renter's credit (Schedule M1RENT) is a typed amount on Schedule M1REF; it is not figured from household income and rent paid.",
+      "verified": null,
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "'4': dollars(pos(credits.rentersCredit))"
     },
     {
       "id": "MN.property_rent_credits.homestead_refund",
@@ -264,9 +360,9 @@
       "form": "Schedule M1M; Schedule M1529; Form M1ED",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-529-general',",
-      "gap": "No MN-specific logic. The 529 subtraction (up to $1,500 single, $3,000 MFJ) or the alternative 529 credit, the refundable K-12 education credit (M1ED, income limit $81,820 for two or fewer children in 2025) and the K-12 subtraction must be typed into the generic panels, which apply no caps.",
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "['15', '15 Education savings plan contributions (Schedule M1529)']",
+      "gap": "The 529 subtraction or credit (Schedule M1529), the K-12 subtraction (M1M line 13) and the K-12 education credit (M1ED) are typed amounts with no caps applied.",
       "verified": null
     },
     {
@@ -276,9 +372,9 @@
       "form": "Schedule M1C; Schedule M1REF",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general',",
-      "gap": "Marriage credit for two-earner couples, credit for past military service, long-term care insurance credit, student loan credit and the other nonrefundable/refundable MN credits have no logic; only the generic state credit panel.",
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "const m1c = dollars(osc.total + pos(credits.marriageCredit) + pos(credits.otherNonrefundable));",
+      "gap": "The marriage credit (M1MA), other M1C credits and other M1REF credits are typed amounts.",
       "verified": null
     },
     {
@@ -306,9 +402,12 @@
       "form": "Form M1, lines 20-23; Form M15",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "gap": "W-2 box 17 MN withholding is summed. 1099 MN withholding (Schedule M1W), M14 estimated payments, extension payments and the M15 underpayment penalty are not modeled.",
-      "verified": null
+      "engineAnchor": "L['21'] = dollars(paid.reduce((s, p) => s + p.amount, 0));",
+      "gap": "Withholding from every W-2, 1099 and W-2G for Minnesota (Schedule M1W) and estimated, extension and prior-year payments are implemented. The M15 underpayment penalty and line 28 penalty and interest are not figured.",
+      "verified": null,
+      "engineFile": "src/state-rules/mn.ts",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.estimated_payments"
     },
     {
       "id": "MN.other_lines",
@@ -316,9 +415,13 @@
       "title": "Nongame wildlife check-off, refund applied to next year, use tax",
       "form": "Form M1, lines 24-26",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-      "status": "not_modeled",
-      "gap": "No input for the Nongame Wildlife Fund donation or applying the refund to next year's estimated tax. MN use tax is filed separately (not on M1). MN has no individual health mandate.",
-      "verified": null
+      "status": "implemented",
+      "verified": null,
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "L['18'] = dollars(pos(credits.nongameWildlife));",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.estimated_payments",
+      "notes": "Nongame Wildlife Fund contribution (line 18) and refund applied to next year (line 30) are implemented. Minnesota use tax is not filed on Form M1."
     },
     {
       "id": "MN.return_output",

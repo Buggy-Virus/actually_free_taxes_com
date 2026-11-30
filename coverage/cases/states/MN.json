@@ -1,0 +1,2792 @@
+{
+  "jurisdiction": "MN",
+  "cases": [
+    {
+      "id": "MN.2024.single_60000",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf",
+      "sourceNote": "Form M1 2024: line 1 = 60000; line 4 standard deduction 14575; line 5 0 x $5050 = 0; line 9 = 45425; line 10 from the Tax Table row 45400-45500, single column = 2631.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 60000,
+        "stateReturnsCalc.MN.lines.4": 14575,
+        "stateReturnsCalc.MN.lines.5": 0,
+        "stateReturnsCalc.MN.lines.9": 45425,
+        "stateReturnsCalc.MN.lines.10": 2631
+      }
+    },
+    {
+      "id": "MN.2024.mfs_40000",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf",
+      "sourceNote": "Form M1 2024: line 1 = 40000; line 4 standard deduction 14575; line 5 0 x $5050 = 0; line 9 = 25425; line 10 from the Tax Table row 25400-25500, mfs column = 1395.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 40000,
+        "stateReturnsCalc.MN.lines.4": 14575,
+        "stateReturnsCalc.MN.lines.5": 0,
+        "stateReturnsCalc.MN.lines.9": 25425,
+        "stateReturnsCalc.MN.lines.10": 1395
+      }
+    },
+    {
+      "id": "MN.2024.hoh_50000_one_dependent",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf",
+      "sourceNote": "Form M1 2024: line 1 = 50000; line 4 standard deduction 21900; line 5 1 x $5050 = 5050; line 9 = 23050; line 10 from the Tax Table row 23000-23100, hoh column = 1233.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2014-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 50000,
+        "stateReturnsCalc.MN.lines.4": 21900,
+        "stateReturnsCalc.MN.lines.5": 5050,
+        "stateReturnsCalc.MN.lines.9": 23050,
+        "stateReturnsCalc.MN.lines.10": 1233
+      }
+    },
+    {
+      "id": "MN.2024.mfj_120000_two_children",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf",
+      "sourceNote": "Form M1 2024: line 1 = 120000; line 4 standard deduction 29150; line 5 2 x $5050 = 10100; line 9 = 80750; line 10 from the Tax Table row 80700-80800, mfj column = 4819. The Child Tax Credit and Working Family Credit are fully phased out at this income.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 70000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2019-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "K1",
+              "dateOfBirth": "2015-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 120000,
+        "stateReturnsCalc.MN.lines.4": 29150,
+        "stateReturnsCalc.MN.lines.5": 10100,
+        "stateReturnsCalc.MN.lines.9": 80750,
+        "stateReturnsCalc.MN.lines.10": 4819
+      }
+    },
+    {
+      "id": "MN.2024.single_150000_schedule",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf",
+      "sourceNote": "Form M1 2024: line 1 = 150000; line 4 standard deduction 14575; line 5 0 x $5050 = 0; line 9 = 135425; line 10 from the Tax Rate Schedule (single): base plus rate over the bracket start = 9078.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 150000,
+        "stateReturnsCalc.MN.lines.4": 14575,
+        "stateReturnsCalc.MN.lines.5": 0,
+        "stateReturnsCalc.MN.lines.9": 135425,
+        "stateReturnsCalc.MN.lines.10": 9078
+      }
+    },
+    {
+      "id": "MN.2024.single_12000_zero",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf",
+      "sourceNote": "Form M1 2024: line 1 = 12000; line 4 standard deduction 14575; line 5 0 x $5050 = 0; line 9 = 0; line 10 from the under $20: 0 = 0.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 12000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 12000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 12000,
+        "stateReturnsCalc.MN.lines.4": 14575,
+        "stateReturnsCalc.MN.lines.5": 0,
+        "stateReturnsCalc.MN.lines.9": 0,
+        "stateReturnsCalc.MN.lines.10": 0
+      }
+    },
+    {
+      "id": "MN.2024.single_age_70_additional_deduction",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf",
+      "sourceNote": "Standard Deduction Table: single, one box (65 or older): 14575 + 1950 = 16525; line 9 = 40,000 - 16525 = 23475; Tax Table row 23400-23500, single column = 1255.",
+      "covers": [
+        "MN.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1954-05-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.4": 16525,
+        "stateReturnsCalc.MN.lines.9": 23475,
+        "stateReturnsCalc.MN.lines.10": 1255
+      }
+    },
+    {
+      "id": "MN.2024.mfj_400000_limitations",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf",
+      "sourceNote": "Worksheet A for line 4: AGI 400,000; step 2 88850; step 6 = 3% x 88850 + 10% x 78650 = 10530.50; 80% of 29150 = 23320; reduction 10531; line 4 = 18619. Worksheet for line 5: 2 x 5050 = 10100; AGI over 348850 by 51150; 21 steps x 2%; line 5 = 5858. Line 9 = 375523; schedule tax 27956.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 250000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 250000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 150000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2012-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "K1",
+              "dateOfBirth": "2009-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.4": 18619,
+        "stateReturnsCalc.MN.lines.5": 5858,
+        "stateReturnsCalc.MN.lines.9": 375523,
+        "stateReturnsCalc.MN.lines.10": 27956
+      }
+    },
+    {
+      "id": "MN.2024.dependent_standard_deduction",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf",
+      "sourceNote": "Worksheet for Line 4 -- Dependent Standard Deduction: earned income 5,000 is more than $900, so step 1 = 5,000 + 400 = 5400; step 5 14575; line 4 = 5400; no exemptions; line 9 = 0.",
+      "covers": [
+        "MN.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.4": 5400,
+        "stateReturnsCalc.MN.lines.9": 0
+      }
+    },
+    {
+      "id": "MN.2024.social_security_full_subtraction",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-11/m1m-24.pdf",
+      "sourceNote": "Schedule M1M line 12: federal AGI 62350 is under the $82,190 threshold, so all of Form 1040 line 6b (22350) is subtracted.",
+      "covers": [
+        "MN.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1956-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "socialSecurity.taxable": 22350,
+        "agiCalc.result": 62350,
+        "stateReturnsCalc.MN.lines.M1M-12": 22350
+      }
+    },
+    {
+      "id": "MN.2024.social_security_worksheet_phaseout",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-11/m1m-24.pdf",
+      "sourceNote": "Worksheet for line 12: AGI 115400 over 82190 -> step 4 = 9, step 8 = 20400 - 20400 x 90% = 2040; simplified method: step 15 = 115400 - 20400 + 12,000 = 107000, step 24 = 4,560 - 20% x (107000 - 69,250) = 0, step 28 = 0; line 12 = the greater = 2040.",
+      "covers": [
+        "MN.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 95000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 95000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 24000
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "socialSecurity.taxable": 20400,
+        "stateReturnsCalc.MN.lines.M1M-12": 2040
+      }
+    },
+    {
+      "id": "MN.2024.us_bond_interest_and_municipal_addition",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-11/m1m-24.pdf",
+      "sourceNote": "Schedule M1M line 1: tax-exempt interest from other states' bonds 1,500 added; line 14: U.S. bond interest (1099-INT box 3) 2,000 subtracted.",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 3000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1M-1": 1500,
+        "stateReturnsCalc.MN.lines.M1M-14": 2000,
+        "stateReturnsCalc.MN.lines.2": 1500
+      }
+    },
+    {
+      "id": "MN.2024.charity_subtraction_non_itemizer",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-11/m1m-24.pdf",
+      "sourceNote": "Schedule M1M Worksheet for line 11: contributions 3,000 less the first $500 = 2,500; 50% = 1,250.",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 3000
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1M-11": 1250
+      }
+    },
+    {
+      "id": "MN.2024.m1sa_itemized_no_state_income_tax",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2024-12/m1sa-24.pdf",
+      "sourceNote": "Schedule M1SA: real estate taxes 8,000 (line 8, under $10,000; no state income tax); mortgage interest 15,000 (line 14); charity 5,000 (line 18); line 25 = 28,000; AGI 150,000 is under the limitation threshold; 28,000 exceeds the standard deduction 14575, so line 4 = 28,000.",
+      "covers": [
+        "MN.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 8000,
+          "mortgageInterest": 15000,
+          "charity": 5000,
+          "stateLocalIncomeTaxPaid": 9000
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.SA-8": 8000,
+        "stateReturnsCalc.MN.lines.SA-25": 28000,
+        "stateReturnsCalc.MN.lines.4": 28000
+      }
+    },
+    {
+      "id": "MN.2024.military_retirement_subtraction",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-11/m1m-24.pdf",
+      "sourceNote": "Schedule M1M line 25: military retirement pay 20,000 included in federal AGI is subtracted.",
+      "covers": [
+        "MN.retirement_income.military_pension"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MN",
+            "section": "adjustments",
+            "itemKey": "mn-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1M-25": 20000
+      }
+    },
+    {
+      "id": "MN.2024.m1cd_one_child",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2024-12/m1cd-24.pdf",
+      "sourceNote": "Schedule M1CD: line 4 the smallest of expenses (limit $3,000) and each spouse's earned income = 3000; line 5 AGI 50,000; Table 3 decimal .20; line 7 = 600; AGI is under the line 8 threshold; line 9 = 600.",
+      "covers": [
+        "MN.child_dependent_credits.cdcc"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "creditsCalc.form2441.6": 3000,
+        "stateReturnsCalc.MN.lines.CD-9": 600,
+        "stateReturnsCalc.MN.lines.REF-1": 600
+      }
+    },
+    {
+      "id": "MN.2024.estimated_payments",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf",
+      "sourceNote": "Line 21: estimated payments 1,000 and last year's refund applied 200; line 20 withholding 500; line 23 = 1,700.",
+      "covers": [
+        "MN.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MN",
+            "section": "credits",
+            "itemKey": "mn-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1000,
+                "priorYearOverpayment": 200
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.20": 500,
+        "stateReturnsCalc.MN.lines.21": 1200,
+        "stateReturnsCalc.MN.lines.23": 1700
+      }
+    },
+    {
+      "id": "MN.2025.single_60000",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "sourceNote": "Form M1 2025: line 1 = 60000; line 4 standard deduction 14950; line 5 0 x $5200 = 0; line 9 = 45050; line 10 from the Tax Table row 45000-45100, single column = 2591.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 60000,
+        "stateReturnsCalc.MN.lines.4": 14950,
+        "stateReturnsCalc.MN.lines.5": 0,
+        "stateReturnsCalc.MN.lines.9": 45050,
+        "stateReturnsCalc.MN.lines.10": 2591
+      }
+    },
+    {
+      "id": "MN.2025.mfs_40000",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "sourceNote": "Form M1 2025: line 1 = 40000; line 4 standard deduction 14950; line 5 0 x $5200 = 0; line 9 = 25050; line 10 from the Tax Table row 25000-25100, mfs column = 1358.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 40000,
+        "stateReturnsCalc.MN.lines.4": 14950,
+        "stateReturnsCalc.MN.lines.5": 0,
+        "stateReturnsCalc.MN.lines.9": 25050,
+        "stateReturnsCalc.MN.lines.10": 1358
+      }
+    },
+    {
+      "id": "MN.2025.hoh_50000_one_dependent",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "sourceNote": "Form M1 2025: line 1 = 50000; line 4 standard deduction 22500; line 5 1 x $5200 = 5200; line 9 = 22300; line 10 from the Tax Table row 22300-22400, hoh column = 1196.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2015-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 50000,
+        "stateReturnsCalc.MN.lines.4": 22500,
+        "stateReturnsCalc.MN.lines.5": 5200,
+        "stateReturnsCalc.MN.lines.9": 22300,
+        "stateReturnsCalc.MN.lines.10": 1196
+      }
+    },
+    {
+      "id": "MN.2025.mfj_120000_two_children",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "sourceNote": "Form M1 2025: line 1 = 120000; line 4 standard deduction 29900; line 5 2 x $5200 = 10400; line 9 = 79700; line 10 from the Tax Table row 79700-79800, mfj column = 4733. The Child Tax Credit and Working Family Credit are fully phased out at this income.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 70000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "K1",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 120000,
+        "stateReturnsCalc.MN.lines.4": 29900,
+        "stateReturnsCalc.MN.lines.5": 10400,
+        "stateReturnsCalc.MN.lines.9": 79700,
+        "stateReturnsCalc.MN.lines.10": 4733
+      }
+    },
+    {
+      "id": "MN.2025.single_150000_schedule",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "sourceNote": "Form M1 2025: line 1 = 150000; line 4 standard deduction 14950; line 5 0 x $5200 = 0; line 9 = 135050; line 10 from the Tax Rate Schedule (single): base plus rate over the bracket start = 9006.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 150000,
+        "stateReturnsCalc.MN.lines.4": 14950,
+        "stateReturnsCalc.MN.lines.5": 0,
+        "stateReturnsCalc.MN.lines.9": 135050,
+        "stateReturnsCalc.MN.lines.10": 9006
+      }
+    },
+    {
+      "id": "MN.2025.single_12000_zero",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "sourceNote": "Form M1 2025: line 1 = 12000; line 4 standard deduction 14950; line 5 0 x $5200 = 0; line 9 = 0; line 10 from the under $20: 0 = 0.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 12000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 12000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 12000,
+        "stateReturnsCalc.MN.lines.4": 14950,
+        "stateReturnsCalc.MN.lines.5": 0,
+        "stateReturnsCalc.MN.lines.9": 0,
+        "stateReturnsCalc.MN.lines.10": 0
+      }
+    },
+    {
+      "id": "MN.2025.single_age_70_additional_deduction",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "sourceNote": "Standard Deduction Table: single, one box (65 or older): 14950 + 2000 = 16950; line 9 = 40,000 - 16950 = 23050; Tax Table row 23000-23100, single column = 1233.",
+      "covers": [
+        "MN.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.4": 16950,
+        "stateReturnsCalc.MN.lines.9": 23050,
+        "stateReturnsCalc.MN.lines.10": 1233
+      }
+    },
+    {
+      "id": "MN.2025.mfj_400000_limitations",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "sourceNote": "Worksheet A for line 4: AGI 400,000; step 2 91350; step 6 = 3% x 91350 + 10% x 69700 = 9710.50; 80% of 29900 = 23920; reduction 9711; line 4 = 20189. Worksheet for line 5: 2 x 5200 = 10400; AGI over 358550 by 41450; 17 steps x 2%; line 5 = 6864. Line 9 = 372947; schedule tax 27450.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 250000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 250000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 150000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2013-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "K1",
+              "dateOfBirth": "2010-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.4": 20189,
+        "stateReturnsCalc.MN.lines.5": 6864,
+        "stateReturnsCalc.MN.lines.9": 372947,
+        "stateReturnsCalc.MN.lines.10": 27450
+      }
+    },
+    {
+      "id": "MN.2025.dependent_standard_deduction",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "sourceNote": "Worksheet for Line 4 -- Dependent Standard Deduction: earned income 5,000 is more than $900, so step 1 = 5,000 + 350 = 5350; step 5 14950; line 4 = 5350; no exemptions; line 9 = 0.",
+      "covers": [
+        "MN.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.4": 5350,
+        "stateReturnsCalc.MN.lines.9": 0
+      }
+    },
+    {
+      "id": "MN.2025.social_security_full_subtraction",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+      "sourceNote": "Schedule M1M line 12: federal AGI 62350 is under the $84,490 threshold, so all of Form 1040 line 6b (22350) is subtracted.",
+      "covers": [
+        "MN.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1957-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "socialSecurity.taxable": 22350,
+        "agiCalc.result": 62350,
+        "stateReturnsCalc.MN.lines.M1M-12": 22350
+      }
+    },
+    {
+      "id": "MN.2025.social_security_worksheet_phaseout",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+      "sourceNote": "Worksheet for line 12: AGI 115400 over 84490 -> step 4 = 8, step 8 = 20400 - 20400 x 80% = 4080; simplified method: step 15 = 115400 - 20400 + 12,000 = 107000, step 24 = 4,560 - 20% x (107000 - 69,250) = 0, step 28 = 0; line 12 = the greater = 4080.",
+      "covers": [
+        "MN.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 95000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 95000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 24000
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "socialSecurity.taxable": 20400,
+        "stateReturnsCalc.MN.lines.M1M-12": 4080
+      }
+    },
+    {
+      "id": "MN.2025.us_bond_interest_and_municipal_addition",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+      "sourceNote": "Schedule M1M line 1: tax-exempt interest from other states' bonds 1,500 added; line 14: U.S. bond interest (1099-INT box 3) 2,000 subtracted.",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 3000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1M-1": 1500,
+        "stateReturnsCalc.MN.lines.M1M-14": 2000,
+        "stateReturnsCalc.MN.lines.2": 1500
+      }
+    },
+    {
+      "id": "MN.2025.charity_subtraction_non_itemizer",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+      "sourceNote": "Schedule M1M Worksheet for line 11: contributions 3,000 less the first $500 = 2,500; 50% = 1,250.",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 3000
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1M-11": 1250
+      }
+    },
+    {
+      "id": "MN.2025.m1sa_itemized_no_state_income_tax",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf",
+      "sourceNote": "Schedule M1SA: real estate taxes 8,000 (line 8, under $10,000; no state income tax); mortgage interest 15,000 (line 14); charity 5,000 (line 18); line 25 = 28,000; AGI 150,000 is under the limitation threshold; 28,000 exceeds the standard deduction 14950, so line 4 = 28,000.",
+      "covers": [
+        "MN.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 8000,
+          "mortgageInterest": 15000,
+          "charity": 5000,
+          "stateLocalIncomeTaxPaid": 9000
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.SA-8": 8000,
+        "stateReturnsCalc.MN.lines.SA-25": 28000,
+        "stateReturnsCalc.MN.lines.4": 28000
+      }
+    },
+    {
+      "id": "MN.2025.military_retirement_subtraction",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+      "sourceNote": "Schedule M1M line 25: military retirement pay 20,000 included in federal AGI is subtracted.",
+      "covers": [
+        "MN.retirement_income.military_pension"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MN",
+            "section": "adjustments",
+            "itemKey": "mn-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1M-25": 20000
+      }
+    },
+    {
+      "id": "MN.2025.m1cd_one_child",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cd-25.pdf",
+      "sourceNote": "Schedule M1CD: line 4 the smallest of expenses (limit $3,000) and each spouse's earned income = 3000; line 5 AGI 50,000; Table 3 decimal .20; line 7 = 600; AGI is under the line 8 threshold; line 9 = 600.",
+      "covers": [
+        "MN.child_dependent_credits.cdcc"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2021-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "creditsCalc.form2441.6": 3000,
+        "stateReturnsCalc.MN.lines.CD-9": 600,
+        "stateReturnsCalc.MN.lines.REF-1": 600
+      }
+    },
+    {
+      "id": "MN.2025.estimated_payments",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "sourceNote": "Line 21: estimated payments 1,000 and last year's refund applied 200; line 20 withholding 500; line 23 = 1,700.",
+      "covers": [
+        "MN.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MN",
+            "section": "credits",
+            "itemKey": "mn-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1000,
+                "priorYearOverpayment": 200
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.20": 500,
+        "stateReturnsCalc.MN.lines.21": 1200,
+        "stateReturnsCalc.MN.lines.23": 1700
+      }
+    },
+    {
+      "id": "MN.2026.single_60000",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
+      "sourceNote": "Form M1 2026: line 1 = 60000; line 4 standard deduction 15300; line 5 0 x $5300 = 0; line 9 = 44700; line 10 from the 2026 schedule at the midpoint of the $100 row (44750; the 2025 table rule, no 2026 table published) = 2560.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 60000,
+        "stateReturnsCalc.MN.lines.4": 15300,
+        "stateReturnsCalc.MN.lines.5": 0,
+        "stateReturnsCalc.MN.lines.9": 44700,
+        "stateReturnsCalc.MN.lines.10": 2560
+      }
+    },
+    {
+      "id": "MN.2026.mfs_40000",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
+      "sourceNote": "Form M1 2026: line 1 = 40000; line 4 standard deduction 15300; line 5 0 x $5300 = 0; line 9 = 24700; line 10 from the 2026 schedule at the midpoint of the $100 row (24750; the 2025 table rule, no 2026 table published) = 1330.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 40000,
+        "stateReturnsCalc.MN.lines.4": 15300,
+        "stateReturnsCalc.MN.lines.5": 0,
+        "stateReturnsCalc.MN.lines.9": 24700,
+        "stateReturnsCalc.MN.lines.10": 1330
+      }
+    },
+    {
+      "id": "MN.2026.hoh_50000_one_dependent",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
+      "sourceNote": "Form M1 2026: line 1 = 50000; line 4 standard deduction 23000; line 5 1 x $5300 = 5300; line 9 = 21700; line 10 from the 2026 schedule at the midpoint of the $100 row (21750; the 2025 table rule, no 2026 table published) = 1164.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 50000,
+        "stateReturnsCalc.MN.lines.4": 23000,
+        "stateReturnsCalc.MN.lines.5": 5300,
+        "stateReturnsCalc.MN.lines.9": 21700,
+        "stateReturnsCalc.MN.lines.10": 1164
+      }
+    },
+    {
+      "id": "MN.2026.mfj_120000_two_children",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
+      "sourceNote": "Form M1 2026: line 1 = 120000; line 4 standard deduction 30600; line 5 2 x $5300 = 10600; line 9 = 78800; line 10 from the 2026 schedule at the midpoint of the $100 row (78850; the 2025 table rule, no 2026 table published) = 4656. The Child Tax Credit and Working Family Credit are fully phased out at this income.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 70000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2021-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "K1",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 120000,
+        "stateReturnsCalc.MN.lines.4": 30600,
+        "stateReturnsCalc.MN.lines.5": 10600,
+        "stateReturnsCalc.MN.lines.9": 78800,
+        "stateReturnsCalc.MN.lines.10": 4656
+      }
+    },
+    {
+      "id": "MN.2026.single_150000_schedule",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
+      "sourceNote": "Form M1 2026: line 1 = 150000; line 4 standard deduction 15300; line 5 0 x $5300 = 0; line 9 = 134700; line 10 from the Tax Rate Schedule (single): base plus rate over the bracket start = 8942.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 150000,
+        "stateReturnsCalc.MN.lines.4": 15300,
+        "stateReturnsCalc.MN.lines.5": 0,
+        "stateReturnsCalc.MN.lines.9": 134700,
+        "stateReturnsCalc.MN.lines.10": 8942
+      }
+    },
+    {
+      "id": "MN.2026.single_12000_zero",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
+      "sourceNote": "Form M1 2026: line 1 = 12000; line 4 standard deduction 15300; line 5 0 x $5300 = 0; line 9 = 0; line 10 from the under $20: 0 = 0.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 12000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 12000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 12000,
+        "stateReturnsCalc.MN.lines.4": 15300,
+        "stateReturnsCalc.MN.lines.5": 0,
+        "stateReturnsCalc.MN.lines.9": 0,
+        "stateReturnsCalc.MN.lines.10": 0
+      }
+    },
+    {
+      "id": "MN.2026.single_age_70_additional_deduction",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
+      "sourceNote": "Standard Deduction Table: single, one box (65 or older): 15300 + 2000 = 17300; line 9 = 40,000 - 17300 = 22700; 2026 schedule at the midpoint of the $100 row (22750; the 2025 table rule, no 2026 table published) = 1217.",
+      "covers": [
+        "MN.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1956-05-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.4": 17300,
+        "stateReturnsCalc.MN.lines.9": 22700,
+        "stateReturnsCalc.MN.lines.10": 1217
+      }
+    },
+    {
+      "id": "MN.2026.mfj_400000_limitations",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
+      "sourceNote": "Worksheet A for line 4: AGI 400,000; step 2 93400; step 6 = 3% x 93400 + 10% x 62200 = 9022.00; 80% of 30600 = 24480; reduction 9022; line 4 = 21578. Worksheet for line 5: 2 x 5300 = 10600; AGI over 358550 by 41450; 17 steps x 2%; line 5 = 6996. Line 9 = 371426; schedule tax 27089.",
+      "covers": [
+        "MN.starting_point",
+        "MN.standard_deduction",
+        "MN.personal_exemptions",
+        "MN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 250000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 250000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 150000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2014-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "K1",
+              "dateOfBirth": "2011-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.4": 21578,
+        "stateReturnsCalc.MN.lines.5": 6996,
+        "stateReturnsCalc.MN.lines.9": 371426,
+        "stateReturnsCalc.MN.lines.10": 27089
+      }
+    },
+    {
+      "id": "MN.2026.dependent_standard_deduction",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
+      "sourceNote": "Worksheet for Line 4 -- Dependent Standard Deduction: earned income 5,000 is more than $900, so step 1 = 5,000 + 350 = 5350; step 5 15300; line 4 = 5350; no exemptions; line 9 = 0.",
+      "covers": [
+        "MN.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.4": 5350,
+        "stateReturnsCalc.MN.lines.9": 0
+      }
+    },
+    {
+      "id": "MN.2026.social_security_full_subtraction",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+      "sourceNote": "Schedule M1M line 12: federal AGI 62350 is under the $84,490 (2025, carried) threshold, so all of Form 1040 line 6b (22350) is subtracted.",
+      "covers": [
+        "MN.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1958-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "socialSecurity.taxable": 22350,
+        "agiCalc.result": 62350,
+        "stateReturnsCalc.MN.lines.M1M-12": 22350
+      }
+    },
+    {
+      "id": "MN.2026.social_security_worksheet_phaseout",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+      "sourceNote": "Worksheet for line 12: AGI 115400 over 84490 -> step 4 = 8, step 8 = 20400 - 20400 x 80% = 4080; simplified method: step 15 = 115400 - 20400 + 12,000 = 107000, step 24 = 4,560 - 20% x (107000 - 69,250) = 0, step 28 = 0; line 12 = the greater = 4080.",
+      "covers": [
+        "MN.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 95000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 95000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 24000
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "socialSecurity.taxable": 20400,
+        "stateReturnsCalc.MN.lines.M1M-12": 4080
+      }
+    },
+    {
+      "id": "MN.2026.us_bond_interest_and_municipal_addition",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+      "sourceNote": "Schedule M1M line 1: tax-exempt interest from other states' bonds 1,500 added; line 14: U.S. bond interest (1099-INT box 3) 2,000 subtracted.",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 3000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1M-1": 1500,
+        "stateReturnsCalc.MN.lines.M1M-14": 2000,
+        "stateReturnsCalc.MN.lines.2": 1500
+      }
+    },
+    {
+      "id": "MN.2026.charity_subtraction_non_itemizer",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+      "sourceNote": "Schedule M1M Worksheet for line 11: contributions 3,000 less the first $500 = 2,500; 50% = 1,250.",
+      "covers": [
+        "MN.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 3000
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1M-11": 1250
+      }
+    },
+    {
+      "id": "MN.2026.m1sa_itemized_no_state_income_tax",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1sa-25_0.pdf",
+      "sourceNote": "Schedule M1SA: real estate taxes 8,000 (line 8, under $10,000; no state income tax); mortgage interest 15,000 (line 14); charity 5,000 (line 18); line 25 = 28,000; AGI 150,000 is under the limitation threshold; 28,000 exceeds the standard deduction 15300, so line 4 = 28,000.",
+      "covers": [
+        "MN.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 8000,
+          "mortgageInterest": 15000,
+          "charity": 5000,
+          "stateLocalIncomeTaxPaid": 9000
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.SA-8": 8000,
+        "stateReturnsCalc.MN.lines.SA-25": 28000,
+        "stateReturnsCalc.MN.lines.4": 28000
+      }
+    },
+    {
+      "id": "MN.2026.military_retirement_subtraction",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
+      "sourceNote": "Schedule M1M line 25: military retirement pay 20,000 included in federal AGI is subtracted.",
+      "covers": [
+        "MN.retirement_income.military_pension"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MN",
+            "section": "adjustments",
+            "itemKey": "mn-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.M1M-25": 20000
+      }
+    },
+    {
+      "id": "MN.2026.m1cd_one_child",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cd-25.pdf",
+      "sourceNote": "Schedule M1CD: line 4 the smallest of expenses (limit $3,000) and each spouse's earned income = 3000; line 5 AGI 50,000; Table 3 decimal .20; line 7 = 600; AGI is under the line 8 threshold; line 9 = 600.",
+      "covers": [
+        "MN.child_dependent_credits.cdcc"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2022-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "creditsCalc.form2441.6": 3000,
+        "stateReturnsCalc.MN.lines.CD-9": 600,
+        "stateReturnsCalc.MN.lines.REF-1": 600
+      }
+    },
+    {
+      "id": "MN.2026.estimated_payments",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
+      "sourceNote": "Line 21: estimated payments 1,000 and last year's refund applied 200; line 20 withholding 500; line 23 = 1,700.",
+      "covers": [
+        "MN.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MN",
+            "section": "credits",
+            "itemKey": "mn-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1000,
+                "priorYearOverpayment": 200
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.20": 500,
+        "stateReturnsCalc.MN.lines.21": 1200,
+        "stateReturnsCalc.MN.lines.23": 1700
+      }
+    },
+    {
+      "id": "MN.2024.cwfc_hoh_two_children_30000",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-01/m1cwfc-24.pdf",
+      "sourceNote": "Schedule M1CWFC: earned income 30000, line 3 9220, line 4 4% = 369; two qualifying children x $1,750 = 3,500; line 9 = 3869; line 10 30000 less 31090 = 0; x 12% = 0; line 15 = 3869.",
+      "covers": [
+        "MN.child_dependent_credits.ctc",
+        "MN.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "K1",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.CWFC-4": 369,
+        "stateReturnsCalc.MN.lines.CWFC-8": 3500,
+        "stateReturnsCalc.MN.lines.CWFC-14": 0,
+        "stateReturnsCalc.MN.lines.REF-2": 3869
+      }
+    },
+    {
+      "id": "MN.2024.cwfc_hoh_two_children_40000",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-01/m1cwfc-24.pdf",
+      "sourceNote": "Schedule M1CWFC: earned income 40000, line 3 9220, line 4 4% = 369; two qualifying children x $1,750 = 3,500; line 9 = 3869; line 10 40000 less 31090 = 8910; x 12% = 1069; line 15 = 2800.",
+      "covers": [
+        "MN.child_dependent_credits.ctc",
+        "MN.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "K1",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.CWFC-4": 369,
+        "stateReturnsCalc.MN.lines.CWFC-8": 3500,
+        "stateReturnsCalc.MN.lines.CWFC-14": 1069,
+        "stateReturnsCalc.MN.lines.REF-2": 2800
+      }
+    },
+    {
+      "id": "MN.2024.working_family_credit_no_children",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-01/m1cwfc-24.pdf",
+      "sourceNote": "Schedule M1CWFC: single, age 35, earned income 8,000 (under 9220); line 4 = 4% = 320; AGI under 31090; line 15 = 320.",
+      "covers": [
+        "MN.eitc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1989-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 8000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 8000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.CWFC-4": 320,
+        "stateReturnsCalc.MN.lines.REF-2": 320
+      }
+    },
+    {
+      "id": "MN.2025.cwfc_hoh_two_children_30000",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf",
+      "sourceNote": "Schedule M1CWFC: earned income 30000, line 3 9480, line 4 4% = 379; two qualifying children x $1,750 = 3,500; line 9 = 3879; line 10 30000 less 31950 = 0; x 12% = 0; line 15 = 3879.",
+      "covers": [
+        "MN.child_dependent_credits.ctc",
+        "MN.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2021-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "K1",
+              "dateOfBirth": "2018-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.CWFC-4": 379,
+        "stateReturnsCalc.MN.lines.CWFC-8": 3500,
+        "stateReturnsCalc.MN.lines.CWFC-14": 0,
+        "stateReturnsCalc.MN.lines.REF-2": 3879
+      }
+    },
+    {
+      "id": "MN.2025.cwfc_hoh_two_children_40000",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf",
+      "sourceNote": "Schedule M1CWFC: earned income 40000, line 3 9480, line 4 4% = 379; two qualifying children x $1,750 = 3,500; line 9 = 3879; line 10 40000 less 31950 = 8050; x 12% = 966; line 15 = 2913.",
+      "covers": [
+        "MN.child_dependent_credits.ctc",
+        "MN.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2021-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "K1",
+              "dateOfBirth": "2018-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.CWFC-4": 379,
+        "stateReturnsCalc.MN.lines.CWFC-8": 3500,
+        "stateReturnsCalc.MN.lines.CWFC-14": 966,
+        "stateReturnsCalc.MN.lines.REF-2": 2913
+      }
+    },
+    {
+      "id": "MN.2025.working_family_credit_no_children",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf",
+      "sourceNote": "Schedule M1CWFC: single, age 35, earned income 8,000 (under 9480); line 4 = 4% = 320; AGI under 31950; line 15 = 320.",
+      "covers": [
+        "MN.eitc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 8000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 8000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.CWFC-4": 320,
+        "stateReturnsCalc.MN.lines.REF-2": 320
+      }
+    },
+    {
+      "id": "MN.2024.long_term_gain_ordinary_rates",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-01/m1-inst-24.pdf",
+      "sourceNote": "Wages 60,000 and a long-term gain of 10,000: line 1 = 70,000 (Minnesota taxes capital gains as ordinary income); line 9 = 70,000 - 14575 = 55425; Tax Table row 55400-55500, single column = 3311.",
+      "covers": [
+        "MN.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 10000
+          }
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 70000,
+        "stateReturnsCalc.MN.lines.9": 55425,
+        "stateReturnsCalc.MN.lines.10": 3311
+      }
+    },
+    {
+      "id": "MN.2025.long_term_gain_ordinary_rates",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "sourceNote": "Wages 60,000 and a long-term gain of 10,000: line 1 = 70,000 (Minnesota taxes capital gains as ordinary income); line 9 = 70,000 - 14950 = 55050; Tax Table row 55000-55100, single column = 3271.",
+      "covers": [
+        "MN.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 10000
+          }
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 70000,
+        "stateReturnsCalc.MN.lines.9": 55050,
+        "stateReturnsCalc.MN.lines.10": 3271
+      }
+    },
+    {
+      "id": "MN.2026.long_term_gain_ordinary_rates",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
+      "sourceNote": "Wages 60,000 and a long-term gain of 10,000: line 1 = 70,000 (Minnesota taxes capital gains as ordinary income); line 9 = 70,000 - 15300 = 54700; 2026 schedule at the midpoint of the $100 row (54750; the 2025 table rule, no 2026 table published) = 3240.",
+      "covers": [
+        "MN.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 10000
+          }
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.1": 70000,
+        "stateReturnsCalc.MN.lines.9": 54700,
+        "stateReturnsCalc.MN.lines.10": 3240
+      }
+    }
+  ]
+}

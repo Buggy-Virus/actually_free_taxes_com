@@ -11,10 +11,16 @@
       "form": "Form 1 instructions, Who Must File",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "testAnchor": null,
-      "gap": "Engine reuses the federal filing status and applies no filing-requirement test (2025: gross income $14,260 single, $26,510 MFJ, $12,630 MFS, $18,220 HOH, each $250 higher per spouse 65+). Wisconsin's narrower HOH rule for married persons (married HOH filers are limited to half the school property tax credit and cannot take the married couple credit) is not applied.",
-      "verified": { "date": "2026-11-22", "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf", "finding": "2025 filing thresholds: single $14,260, MFJ $26,510, MFS $12,630, HOH $18,220 (under 65)." }
+      "engineAnchor": "case 'qualifying_surviving_spouse': return { code: 'H'",
+      "testAnchor": "WI.2025.hoh_45000_one_child",
+      "gap": "Filing status mapping is implemented (qualifying surviving spouse files as head of household; \"Head of household, married\" from the household facts, which halves the school property tax credit and has no married couple credit). The filing requirement is only a note, and its gross income is federal gross income less social security and U.S. government interest, without the other Wisconsin differences.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Who Must File 2024-2026 thresholds read (2025: $14,260 / $26,510 / $12,630 / $18,220, $250 more per person 65 or older; 2026: $14,660 / $27,240 / $12,980 / $18,730). Filing status p. 13: a qualifying surviving spouse may file as head of household."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "testFile": "coverage/cases/states/WI.json"
     },
     {
       "id": "WI.starting_point",
@@ -23,10 +29,16 @@
       "form": "Form 1 lines 1-2; Schedule I",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "testAnchor": null,
-      "gap": "Engine starts from the larger of federal AGI, gross income or wages and makes no Schedule I adjustments. Wisconsin conforms to the IRC as amended to 2022-12-31, so federal changes enacted later (including the OBBBA/H.R. 1 tips, overtime and senior deductions, which are below-AGI federally, and above-the-line changes such as bonus depreciation and business interest) need Schedule I adjustments that are not computed.",
-      "verified": { "date": "2026-11-22", "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf", "finding": "Wisconsin uses federal law amended to December 31, 2022 for 2025, with listed exceptions (bonus depreciation, business interest, student loan forgiveness)." }
+      "engineAnchor": "F['1'] = dollars(num(fed.agiCalc.result));",
+      "testAnchor": "WI.2025.single_50000",
+      "gap": "Line 1 is federal AGI; line 2 (Schedule I, Internal Revenue Code as amended to December 31, 2022) is a typed net amount: bonus depreciation, business interest, student loan forgiveness and the other Schedule I items are not computed.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Line 1 federal AGI from Form 1040 line 11; line 2 Schedule I line 3; Wisconsin uses federal law amended to December 31, 2022 for 2024, 2025 and 2026."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "testFile": "coverage/cases/states/WI.json"
     },
     {
       "id": "WI.additions_subtractions",
@@ -34,11 +46,17 @@
       "title": "Schedule AD additions and Schedule SB subtractions (US interest, state refund, other-state municipal interest, military pay, etc.)",
       "form": "Form 1 lines 3-5; Schedules AD and SB",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
-      "status": "passthrough",
-      "engineAnchor": "const resSpOther = resSpList.filter(p => p.section === 'other-income')",
-      "testAnchor": null,
-      "gap": "No Wisconsin addition or subtraction is computed (state income tax refund, US government interest, other-state municipal interest addition, active-duty military pay, tuition and fees up to $7,649 per student for 2025, adoption expenses up to $15,000, medical care insurance premiums). The user must type the net amount into the generic panels.",
-      "verified": { "date": "2026-11-22", "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf", "finding": "2025: tuition and fee subtraction up to $7,649 per student; adoption subtraction up to $15,000 per child." }
+      "status": "partial",
+      "engineAnchor": "SB['3'] = dollars(uc - w9);",
+      "testAnchor": "WI.2025.unemployment_worksheet_single",
+      "gap": "Computed: state refund (SB 1), U.S. government interest (SB 2, with a typed fund share), unemployment worksheet (SB 3), tuition with phase-out (SB 8), college savings (SB 10), adoption per child (SB 20), state and municipal interest (AD 1), capital gain/loss (SB 5 / AD 2). Typed as amounts: medical care and long-term care insurance worksheets (SB 6-7), private school tuition (SB 9), active duty pay, ABLE, disability exclusion, NOLs, pass-through and the other SB / AD lines.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
+        "finding": "Schedule SB 2024-2026 lines 1-49 read; tuition $7,333 / $7,649 / $8,030 per student with the phase-out ranges by status; adoption $5,000 (2024) / $15,000 (2025, 2026) per child; unemployment worksheet bases $18,000 joint, $12,000 single, 0 married living together."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "testFile": "coverage/cases/states/WI.json"
     },
     {
       "id": "WI.retirement_income.social_security",
@@ -46,11 +64,16 @@
       "title": "Social Security benefits fully exempt",
       "form": "Schedule SB, social security adjustment",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
-      "status": "passthrough",
-      "engineAnchor": "const resSpAdj = resSpList.filter(p => p.section === 'adjustments')",
-      "testAnchor": null,
-      "gap": "Federally taxable Social Security stays in the engine's Wisconsin income; the user must enter it in the generic subtraction panel.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "SB['4'] = ssTaxable;",
+      "testAnchor": "WI.2025.social_security_subtracted",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
+        "finding": "Schedule SB line 4: \"Fill in on line 4 the amount from line 6b of federal Form 1040\" (2024-2026)."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "testFile": "coverage/cases/states/WI.json"
     },
     {
       "id": "WI.retirement_income.age67_subtraction",
@@ -58,9 +81,17 @@
       "title": "New 2025 retirement income subtraction for age 67+ (up to $24,000 per person)",
       "form": "Schedule SB",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
-      "status": "not_modeled",
-      "gap": "Not computed for 2025 or 2026. Also missing: the older $5,000 retirement income subtraction for age 65+ with low income, and exemptions for military, Milwaukee/state retirement systems and federal pensions of pre-1964 members.",
-      "verified": { "date": "2026-11-22", "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf", "finding": "New in 2025: individuals at least 67 at year end may subtract up to $24,000 of retirement income." }
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
+        "finding": "Schedule SB 2025 line 16: at least 67 at year end, up to $24,000, $48,000 joint when both are 67, no credits on lines 13-20 and 30-35 or Schedule CR; line 17 $5,000 worksheet (65 or older, AGI under $15,000 / $30,000). 2026 the same; 2024 line 16 is the $5,000 subtraction."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "engineAnchor": "if (rules.retirement67 && claimRetirement67) {",
+      "testFile": "coverage/cases/states/WI.json",
+      "testAnchor": "WI.2025.age67_retirement_subtraction",
+      "notes": "2025 on: up to $24,000 per person 67 or older ($48,000 for a joint return when both are), credits restricted: the module figures the return with and without it and keeps the better result unless the user chooses. The $5,000 income-restricted subtraction (2024 line 16, 2025-2026 line 17) and lines 12-15 (military, pre-1964 local/state and federal systems, railroad) for 1099-Rs the user marks are implemented; a 1099-R only partly exempt under the line 13 service-years formula must be entered as its exempt part."
     },
     {
       "id": "WI.standard_deduction",
@@ -68,12 +99,21 @@
       "title": "Sliding-scale Wisconsin standard deduction",
       "form": "Form 1 line 8; Standard Deduction Table",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "const wiPhaseRate = effectiveStatus === 'married_joint' ? 0.19778 : 0.12;",
-      "testAnchor": null,
-      "gap": "Engine maxima are the 2024 amounts ($13,230 single, $24,490 MFJ, $11,640 MFS, $17,090 HOH) for every year; 2025 maxima are $13,560 / $25,110 / $11,930 / $17,520. The phase-out uses 12% for single, MFS and HOH, and the single start ($18,220) for MFS and HOH; Wisconsin phases MFS at 19.778% from a lower start and HOH at 22.515% down to the single amount, then 12%. Phase-out starts are not indexed by year. 2026 indexed amounts are unpublished and unverified.",
-      "verified": { "date": "2026-11-22", "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf", "finding": "2025 Standard Deduction Table at low income: single $13,560, MFJ $25,110, MFS $11,930, HOH $17,520." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "export function wiStandardDeduction(",
+      "testAnchor": "WI.2025.single_50000",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+        "finding": "Standard Deduction Tables 2024-2026 read; every printed row equals the formula at the row midpoint: max $13,230/$24,490/$11,630/$17,090 (2024), $13,560/$25,110/$11,930/$17,520 (2025), $13,960/$25,840/$12,280/$18,030 (2026); 12% single over $19,070/$19,550/$20,120, 19.778% joint over $27,520/$28,210/$29,040, 19.778% separate over $13,060/$13,390/$13,780, head of household 22.515% then the single amount (2026 Form 1-ES schedules). Dependents worksheet: earned income + $450, at least $1,300 (2024) / $1,350."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "testFile": "coverage/cases/states/WI.json"
     },
     {
       "id": "WI.itemized_deductions",
@@ -81,9 +121,22 @@
       "title": "Itemized deduction credit (5% of qualifying itemized deductions over the standard deduction)",
       "form": "Form 1 line 13; Schedule 1",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "status": "not_modeled",
-      "gap": "Wisconsin has no itemized deduction; it gives a nonrefundable credit of 5% of medical, mortgage interest, charitable and certain other deductions above the Wisconsin standard deduction. The engine computes nothing for it.",
-      "verified": null
+      "status": "partial",
+      "gap": "Schedule 1 credit (5% of medical, interest, charity and casualty losses over the standard deduction) uses the federal Schedule A amounts as if itemized, the insurance worksheet when premiums are subtracted on Schedule SB, and a typed amount of interest Wisconsin does not allow. 2026: Wisconsin follows the Code as of December 31, 2022, so the module drops the federal 0.5% charity floor, but the other Schedule I Part II differences (the expired 2017 limits on mortgage interest, the 60% charity limit, casualty losses) are not recomputed.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Line 13 and Schedule 1 (Form 1 p. 4): medical, interest, charity and casualty losses from federal Schedule A less the line 8 standard deduction, times .05; worksheet for medical and long-term care insurance; exceptions for second-home and boat interest."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "engineAnchor": "S1['9'] = dollars(S1['7'] * 0.05);",
+      "testFile": "coverage/cases/states/WI.json",
+      "testAnchor": "WI.2025.itemized_deduction_credit"
     },
     {
       "id": "WI.personal_exemptions",
@@ -91,12 +144,21 @@
       "title": "Exemptions: $700 per taxpayer, spouse and dependent; additional $250 for 65+",
       "form": "Form 1 line 10",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "OK: 1000, RI: 4900, VA: 930, VT: 5100, WI: 700, WV: 2000",
-      "testAnchor": null,
-      "gap": "$700 per taxpayer and dependent is right for 2024-2026 (amounts are statutory and not indexed). The additional $250 exemption for each taxpayer or spouse 65 or older is not applied although the app collects age65OrBlindCount.",
-      "verified": { "date": "2026-11-22", "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf", "finding": "Line 10: exemptions multiplied by $700 (10a) or $250 for 65 or older (10b)." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "F['10b'] = F['10b-count'] * 250;",
+      "testAnchor": "WI.2025.hoh_45000_one_child",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Line 10a: $700 for you (0 if claimable), your spouse on a joint return and each dependent; 10b: $250 for each 65 or older who has the $700 exemption (2024-2026)."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "testFile": "coverage/cases/states/WI.json"
     },
     {
       "id": "WI.rates_brackets",
@@ -104,12 +166,21 @@
       "title": "Wisconsin tax rate schedules (3.5% / 4.4% / 5.3% / 7.65%)",
       "form": "Form 1 line 12; Tax Rate Schedules and Tax Computation Worksheet",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.0765, min: 315310, max: Infinity }",
-      "testAnchor": null,
-      "gap": "2024 single (14,320 / 28,640 / 315,310) is right, but derived statuses are wrong: MFJ uses 1.33x single (19,046 / 38,091 / 419,362) vs official 19,090 / 38,190 / 420,420; MFS uses the single brackets vs official 9,550 / 19,090 / 210,210; HOH uses 1.4x single vs official single brackets. 2025 (Act 15 widened the 4.4% bracket): single and HOH 14,680 / 50,480 / 323,290; MFJ 19,580 / 67,300 / 431,060; MFS 9,790 / 33,650 / 215,530; the engine still uses 2024 thresholds. 2026 indexed thresholds unpublished and unverified.",
-      "verified": { "date": "2026-11-22", "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf", "finding": "2025 Tax Computation Worksheet: 7.65% starts at $323,290 single/HOH, $431,060 MFJ, $215,530 MFS; 5.3% subtraction amounts $586.44/$781.92/$390.96 imply 4.4% bracket tops of $50,480/$67,300/$33,650." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "export function wiTax(",
+      "testAnchor": "WI.2025.tax_table_example_smiths",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+        "finding": "Tax Tables 2024-2026 (1,002 rows each) equal the rate schedule at the row midpoint; Tax Computation Worksheets 2024 (7.65% from $315,310 / $420,420 / $210,210), 2025 ($323,290 / $431,060 / $215,530, 4.4% bracket to $50,480 / $67,300 / $33,650 after 2025 Act 15), 2026 Form 1-ES schedules (3.5% to $15,110 / $20,150 / $10,080; 4.4% to $51,950 / $69,260 / $34,630; 5.3% to $332,720 / $443,630 / $221,820)."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "testFile": "coverage/cases/states/WI.json"
     },
     {
       "id": "WI.capital_gains",
@@ -118,10 +189,16 @@
       "form": "Schedule WD",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
       "status": "partial",
-      "engineAnchor": "else if (residentState === 'WI') stateLtcgExclusion = Math.round(netLtcg * 0.30 * 100) / 100;",
-      "testAnchor": null,
-      "gap": "30% of net long-term gain (after short-term losses) is excluded, matching the general rule. Missing: the 60% exclusion for farm assets, the $500 (vs federal $3,000) net capital loss limit and Wisconsin capital loss carryovers, and gains on Wisconsin qualified small business stock.",
-      "verified": null
+      "engineAnchor": "WD['20'] = dollars(WD['19'] * 0.30);",
+      "testAnchor": "WI.2025.long_term_gain_30_percent_exclusion",
+      "gap": "Schedule WD lines 8-28 and Part IV are figured from the federal Schedule D totals: 30% exclusion of net long-term gain, 60% for typed farm-asset gain, $3,000 / $1,500 loss limit and the Wisconsin ordinary income limit. Wisconsin capital loss carryovers are taken as the federal ones, and Schedule T basis and Schedule QI adjustments are not modeled.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWD-Inst.pdf",
+        "finding": "Schedule WD 2024-2026: 30% of net long-term gain (60% farm assets), net loss limited to $3,000 ($1,500 married not filing jointly), Part IV adjustment to Schedule AD line 2 or SB line 5."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "testFile": "coverage/cases/states/WI.json"
     },
     {
       "id": "WI.surtaxes_amt_recapture",
@@ -129,9 +206,15 @@
       "title": "Minimum tax and recapture",
       "form": "Form 1 lines 25-26",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "status": "not_modeled",
-      "gap": "Credit recapture and other penalties on Form 1 lines 25-26 (IRA/HSA/MSA penalty taxes at 33% of federal, credit repayments) are not modeled. The 2025 Form 1 instructions list no minimum tax line; whether the Wisconsin minimum tax (Schedule MT) applied for 2024 was not checked.",
-      "verified": { "date": "2026-11-22", "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf", "finding": "2025 Form 1 instructions contain no minimum tax line; line 25 covers penalties on IRAs/retirement plans/MSAs, line 26 other penalties." }
+      "status": "partial",
+      "gap": "Line 25 is 33% of the federal Form 5329 additional tax the app figures plus typed other federal penalty taxes (Form 8889 line 17b, Form 8853, Form 5330); payments exempt from Wisconsin tax are not taken out of the base. Line 26 other penalties and credit repayments are typed. Wisconsin has no minimum tax line on Form 1 for 2024-2026.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Line 25: 33% of federal Schedule 2 line 8 (not Form 5329 line 8), excess benefits, Form 8853 line 9b, Form 8889 line 17b, Form 5330; line 26 other penalties."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "engineAnchor": "F['25'] = dollars(penaltyBase * 0.33);"
     },
     {
       "id": "WI.business_income",
@@ -139,9 +222,15 @@
       "title": "Business income, depreciation differences and pass-through entity tax",
       "form": "Schedule I; Schedule 5K-1",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "status": "not_modeled",
-      "gap": "No Wisconsin depreciation or business-interest adjustments (Schedule I), no manufacturing and agriculture credit, and no subtraction for income taxed at the entity level under the Wisconsin pass-through entity election.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "Business differences (Schedule I depreciation and business interest, pass-through entity-level election amounts, related-entity expenses) are typed amounts on Schedule I, AD and SB; business credits come from Schedule CR as typed amounts.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Schedule AD lines 8-10, 28-31 and Schedule SB lines 32-48 list the business and pass-through modifications; Schedule I lists the IRC differences."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "engineAnchor": "['43', '43 Tax-option (S) corporation adjustments']"
     },
     {
       "id": "WI.credit_other_states",
@@ -150,10 +239,15 @@
       "form": "Form 1 line 20; Schedule OS",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, F['12'], Math.max(0, F['7']));",
       "testAnchor": null,
-      "gap": "Engine credits the smaller of the engine's own nonresident tax and Wisconsin tax times a wage ratio. Schedule OS credits the net tax actually paid to the other state on income also taxed by Wisconsin, limited to Wisconsin net tax, and requires the other state's return; the 30% LTCG exclusion and reciprocal-state exclusions are not reflected in the ratio.",
-      "verified": null
+      "gap": "The module uses the old generic formula (legacyOtherStateCredit) until WP-M2 implements Schedule OS: net tax paid to the other state on income Wisconsin also taxes, limited to Wisconsin net tax, with no credit for wages taxed by a reciprocal state.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Line 20: Schedule OS; no credit for tax paid to Illinois, Indiana, Kentucky or Michigan on earned income."
+      },
+      "engineFile": "src/state-rules/wi.ts"
     },
     {
       "id": "WI.reciprocity",
@@ -162,10 +256,11 @@
       "form": "Form W-220; Form 1NPR refund",
       "authority": "https://www.revenue.wi.gov/Pages/FAQS/pcs-nonres.aspx",
       "status": "partial",
-      "engineAnchor": "reciprocalWith: ['IL', 'IN', 'KY', 'MI']",
+      "engineAnchor": "reciprocalWith: ['IL', 'IN', 'KY', 'MI'],",
       "testAnchor": null,
-      "gap": "Partner list matches (Minnesota reciprocity ended after 2009). Reciprocity covers only wages, salaries and similar personal-service income, but the engine also exempts any 1099 income tagged with the reciprocal state (only rental income blocks the exemption).",
-      "verified": null
+      "gap": "Partner list (IL, IN, KY, MI) matches the Form 1 line 20 caution. Reciprocity covers only wages and similar personal-service income; until WP-M2 the shared engine also exempts 1099 income tagged with a reciprocal state.",
+      "verified": null,
+      "engineFile": "src/state-rules/wi.ts"
     },
     {
       "id": "WI.nonresident_sourcing",
@@ -174,10 +269,11 @@
       "form": "Form 1NPR",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-inst.pdf",
       "status": "partial",
-      "engineAnchor": "const adjStateWages = Math.max(0, stateWages + spOther - spAdj);",
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
       "testAnchor": null,
-      "gap": "Form 1NPR computes tax on total income (with the sliding standard deduction based on total income) and multiplies by Wisconsin income over federal income. The engine instead taxes only Wisconsin-source amounts minus the unreduced maximum standard deduction, with no phase-out and no exemptions, so it under-taxes high-income nonresidents.",
-      "verified": null
+      "gap": "Form 1NPR is not implemented (WP-M2). The module keeps the old approximation: Wisconsin-source income less the year's maximum standard deduction for the status, on the year's rate schedule, with no exemptions and no Wisconsin-income ratio.",
+      "verified": null,
+      "engineFile": "src/state-rules/wi.ts"
     },
     {
       "id": "WI.part_year",
@@ -195,9 +291,16 @@
       "title": "Wisconsin earned income credit (4% / 11% / 34% of federal EITC for 1 / 2 / 3+ children, refundable)",
       "form": "Form 1 line 30",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "status": "not_modeled",
-      "gap": "WI is absent from STATE_EITC_MULTIPLIERS, so no Wisconsin EITC is computed. It needs the child-count rate table, full-year residency, and refundability.",
-      "verified": { "date": "2026-11-22", "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf", "finding": "Line 30 rates: 4% for 1 qualifying child, 11% for 2, 34% for 3 or more, times the federal EITC." }
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Line 30: 4% / 11% / 34% of the federal credit for 1 / 2 / 3 or more qualifying children (2024-2026); full-year residents; not married filing separately."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "engineAnchor": "const eitcRate = [0, 0.04, 0.11, 0.34][kids];",
+      "testFile": "coverage/cases/states/WI.json",
+      "testAnchor": "WI.2025.eitc_two_children"
     },
     {
       "id": "WI.child_dependent_credits",
@@ -205,9 +308,17 @@
       "title": "Additional child and dependent care tax credit (Schedule WI-2441)",
       "form": "Form 1 line 14; Schedule WI-2441",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "status": "not_modeled",
-      "gap": "Not derived from the federal child and dependent care credit inputs. The user can only type an amount into the generic credit panel. Wisconsin has no separate child tax credit.",
-      "verified": null
+      "status": "partial",
+      "gap": "Schedule WI-2441 lines 3-12 and 14 are figured (limits $10,000 / $20,000, the federal decimal table of the year: 2024-2025 .35 to .20, 2026 .50 to .20 by status). Line 13 (prior-year expenses, Worksheet A) is not modeled. Wisconsin has no child tax credit.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWI-2441.pdf",
+        "finding": "Schedule WI-2441 2024, 2025 and 2026 (fillable) read: line 6 $10,000 / $20,000, line 10 federal AGI, line 11 decimal table, line 14 to Form 1 line 14."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "engineAnchor": "C['11'] = wiCareDecimal(C['10'], rules.careSchedule, joint);",
+      "testFile": "coverage/cases/states/WI.json",
+      "testAnchor": "WI.2025.schedule_wi2441_one_child"
     },
     {
       "id": "WI.property_rent_credits.school_property",
@@ -215,12 +326,16 @@
       "title": "Renter's and homeowner's school property tax credit (max $300; $150 MFS/HOH spouse)",
       "form": "Form 1 lines 16a-16b",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "engineFile": "src/tax-engine.ts",
-      "status": "partial",
-      "engineAnchor": "case 'wi-school-prop-credit': return Math.min(300, Math.round(amt * 0.12 * 100) / 100);",
-      "testAnchor": null,
-      "gap": "Engine gives 12% of the typed amount up to $300. The user must convert rent to rent-constituting-property-tax (20% with heat, 25% without) per the line 16a table; the $150 cap for married filing separately or as HOH is not applied.",
-      "verified": { "date": "2026-11-22", "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf", "finding": "Combined credit on lines 16a and 16b may not exceed $300 ($150 if married filing separately or as head of household)." }
+      "engineFile": "src/state-rules/wi.ts",
+      "status": "implemented",
+      "engineAnchor": "export function wiRenterCredit(",
+      "testAnchor": "WI.2025.renter_and_homeowner_300_cap",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Renter's and Homeowner's School Property Tax Credit Tables 2024-2026 (identical) equal 12% of the taxes or of 20% / 25% of rent at the row midpoint; combined $300, $150 married filing separately or head of household married; not with the veterans property tax credit."
+      },
+      "testFile": "coverage/cases/states/WI.json"
     },
     {
       "id": "WI.property_rent_credits.homestead",
@@ -228,9 +343,11 @@
       "title": "Homestead credit (Schedule H) and veterans and surviving spouses property tax credit",
       "form": "Schedule H; Schedule H-EZ; Form 1 line 32",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "status": "not_modeled",
-      "gap": "Neither the refundable homestead credit (household income under $24,680) nor the veterans property tax credit is computed.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "The homestead credit (Schedule H / H-EZ) and the veterans and surviving spouses property tax credit are typed amounts; Schedule H itself is not figured.",
+      "verified": null,
+      "engineFile": "src/state-rules/wi.ts",
+      "engineAnchor": "F['33'] = dollars(pos(credits.homestead));"
     },
     {
       "id": "WI.education_529",
@@ -238,11 +355,16 @@
       "title": "Wisconsin college savings account subtraction ($5,130 per beneficiary for 2025; $2,560 MFS)",
       "form": "Schedule CS; Schedule SB",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "status": "passthrough",
-      "engineAnchor": "const resSpAdj = resSpList.filter(p => p.section === 'adjustments')",
-      "testAnchor": null,
-      "gap": "No Wisconsin 529 rule: the user types an amount into the generic 529 subtraction panel with no per-beneficiary cap ($5,000 for 2024, $5,130 for 2025) or MFS halving.",
-      "verified": { "date": "2026-11-22", "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf", "finding": "College savings subtraction increased to $5,130 per beneficiary ($2,560 if married filing separately) for 2025." }
+      "status": "implemented",
+      "engineAnchor": "const csLimit = mfs ? rules.collegeSavingsPerBeneficiary / 2 : rules.collegeSavingsPerBeneficiary;",
+      "testAnchor": "WI.2025.college_savings_two_children_example",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleCS-Inst.pdf",
+        "finding": "Schedule CS: $5,000 (2024), $5,130 (2025), $5,280 (2026) per beneficiary, half if married filing separately, excess contributions carried forward."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "testFile": "coverage/cases/states/WI.json"
     },
     {
       "id": "WI.other_credits.married_couple",
@@ -250,9 +372,17 @@
       "title": "Married couple credit (3% of lower earner's qualified earned income up to $16,000, max $480)",
       "form": "Form 1 line 18",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "status": "not_modeled",
-      "gap": "Not computed for joint filers with two earners.",
-      "verified": null
+      "status": "partial",
+      "gap": "Schedule 2 uses each spouse's W-2 wages (less a typed non-earned part) and self-employment profit, less the IRA and self-employed retirement deductions. The other line 4 adjustments (Schedule 1 lines 12, 24e-24g, the Wisconsin disability income exclusion) are not subtracted.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Schedule 2: smaller qualified earned income, not more than $16,000, times 3% (max $480), married filing jointly (2024-2026)."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "engineAnchor": "S2['6'] = Math.min(S2['5A'], S2['5B'], 16000);",
+      "testFile": "coverage/cases/states/WI.json",
+      "testAnchor": "WI.2025.mfj_two_earners_married_couple_credit"
     },
     {
       "id": "WI.other_credits.working_families",
@@ -260,9 +390,16 @@
       "title": "Working families tax credit (low-income nonrefundable credit)",
       "form": "Form 1 line 17",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "status": "not_modeled",
-      "gap": "Not computed (eliminates tax for single filers under about $10,000 and MFJ under about $19,000 of Wisconsin income, phasing out above).",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Line 17: \"No credit is allowable for any individual or couple filing this form\" (2024 and 2025 wording similar; 2026 line 18)."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "engineAnchor": "F['17'] = 0;",
+      "testFile": "coverage/cases/states/WI.json",
+      "testAnchor": "WI.2025.mfj_two_earners_married_couple_credit"
     },
     {
       "id": "WI.other_credits.schedule_cr",
@@ -271,10 +408,12 @@
       "form": "Form 1 lines 19, 31-34",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
       "status": "passthrough",
-      "engineAnchor": "const resSpCred = resSpList.filter(p => p.section === 'credits')",
-      "testAnchor": null,
-      "gap": "Only through the generic credit panel, and the engine floors tax at zero so refundable credits (farmland preservation, business development) are never paid out.",
-      "verified": null
+      "engineAnchor": "F['19'] = dollars(pos(credits.scheduleCrNonrefundable));",
+      "testAnchor": "WI.2026.stillborn_child_credit_joint",
+      "gap": "Schedule CR nonrefundable and refundable credits, farmland preservation and repayment credits are typed amounts. Computed: blind worker transportation services credit (50%, $3,000 per person) and the 2026 stillborn child credit.",
+      "verified": null,
+      "engineFile": "src/state-rules/wi.ts",
+      "testFile": "coverage/cases/states/WI.json"
     },
     {
       "id": "WI.payroll_contributions",
@@ -301,10 +440,16 @@
       "form": "Form 1 lines 28-29; Form U",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "testAnchor": null,
-      "gap": "Only W-2 box 17 withholding is credited. 1099 withholding, Form 1-ES estimated payments and prior-year overpayment applied, extension payments, Schedule U underpayment interest, and 12%/yr interest and late-filing penalties are not modeled.",
-      "verified": null
+      "engineAnchor": "F['29'] = dollars(paid.reduce((s, p) => s + p.amount, 0));",
+      "testAnchor": "WI.2025.estimated_payments",
+      "gap": "Withholding from every W-2, 1099 and W-2G for Wisconsin, estimated payments, last year's overpayment and extension payments are implemented. Underpayment interest (Schedule U, line 44) and line 46 interest are not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Line 28 withholding (W-2, W-2G, 1099-R, 1099-MISC, 1099-NEC); line 29 estimated payments including extension payments on Form 1-ES and the overpayment applied from last year."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "testFile": "coverage/cases/states/WI.json"
     },
     {
       "id": "WI.other_lines",
@@ -312,9 +457,16 @@
       "title": "Sales and use tax on out-of-state purchases, donations, IRA/HSA penalties",
       "form": "Form 1 lines 23-26",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-      "status": "not_modeled",
-      "gap": "Use tax (line 23), Schedule 3 donations (line 24), penalties on IRAs and retirement plans (line 25) and other penalties (line 26) are not available.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Line 23 use tax worksheet (5% state, 0.5% county, Milwaukee County 0.9%, City of Milwaukee 2%), line 24 Schedule 3 donations, line 25 33% penalties, line 26 other penalties."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "engineAnchor": "F['23'] = dollars(pos(other.useTaxPurchases) * useRate);",
+      "testFile": "coverage/cases/states/WI.json",
+      "testAnchor": "WI.2025.use_tax_donations"
     },
     {
       "id": "WI.return_output",
@@ -324,7 +476,11 @@
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
       "status": "not_modeled",
       "gap": "The app prints a summary worksheet, not Form 1/1NPR, and has no e-file. Wisconsin offers free direct filing of Form 1 and Schedule H through WisTax (My Tax Account), plus paper and commercial e-file.",
-      "verified": { "date": "2026-11-22", "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf", "finding": "Use WisTax to electronically file Form 1 and standalone homestead credit claim for free." }
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+        "finding": "Use WisTax to electronically file Form 1 and standalone homestead credit claim for free."
+      }
     }
   ]
 }

@@ -5,11 +5,13 @@
  */
 export { AZ } from './az.js';
 export { CA } from './ca.js';
+export { CO } from './co.js';
 export { GA } from './ga.js';
 export { IL } from './il.js';
 export { IN } from './in.js';
 export { MD } from './md.js';
 export { MI } from './mi.js';
+export { MN } from './mn.js';
 export { MO } from './mo.js';
 export { NC } from './nc.js';
 export { NJ } from './nj.js';
@@ -17,3 +19,4 @@ export { NY } from './ny.js';
 export { OH } from './oh.js';
 export { PA } from './pa.js';
 export { VA } from './va.js';
+export { WI } from './wi.js';
