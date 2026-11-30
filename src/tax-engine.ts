@@ -58,6 +58,7 @@ import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './househ
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
 import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult } from './adjustments.js';
 import { computeForm8863, Form8863Result, computeForm8880 } from './credits.js';
+import { computeQbiDeduction, QbiBusiness, QbiResult } from './qbi.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 
@@ -2573,20 +2574,62 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     : 0;
   // Form 8995 line 11: taxable income before the QBI deduction = AGI − Line 12 − Line 13b
   const taxableIncomeBeforeQbi = Math.max(0, agi - chosenDeduction - additionalDeductionsTotal);
-  // Statutory employee wages (W-2 box 13) are QBI; other W-2 wages are not (Instructions for Form 8995).
-  const activeQbi = Math.max(0, netScheduleCProfit - halfSelfEmploymentTaxDeduction - seRetirement - seHealthInsurance + statutoryWagesTotal + statutoryScheduleCAdjustment);
-  const qbiBaseIncome = activeQbi + Math.max(0, k1IncomeTotal);
-  const qbiCapBase = Math.max(0, taxableIncomeBeforeQbi - (qualifiedDividendsTotal + netLtcgEligible));
-  // Form 8995 lines 6-9: qualified REIT dividends (1099-DIV box 5) earn their own 20% component; line 10 adds it to the
-  // QBI component and line 15 limits the total to 20% of taxable income less net capital gain.
-  const reitComponent = section199aDividendsTotal * 0.20;
-  let qbiDeduction = (qbiBaseIncome > 0 || reitComponent > 0)
-    ? Math.round(Math.min(qbiBaseIncome * 0.20 + reitComponent, qbiCapBase * 0.20) * 100) / 100
-    : 0;
-  // 2026+: $400 minimum deduction with at least $1,000 of QBI from active businesses (IRC §199A(i))
-  if (rules.qbiMinimum && activeQbi >= rules.qbiMinimum.minActiveQbi) {
-    qbiDeduction = Math.min(Math.max(qbiDeduction, rules.qbiMinimum.minDeduction), taxableIncomeBeforeQbi);
-  }
+  // Form 8995 / 8995-A (src/qbi.ts). Each trade or business is a row: every Schedule C (statutory employee wages are QBI;
+  // other W-2 wages are not), the Forms 1099-NEC / 1099-K / Schedule F amounts not linked to a business (one row per
+  // person), and each Schedule K-1 (its section 199A QBI, or the K-1 amount on returns entered before that field).
+  // The deductions attributable to the business (half SE tax, the SE retirement plan deduction and SE health
+  // insurance) reduce its QBI in proportion to its share of the owner's self-employment profit.
+  const qbiAllocable = (who: PersonRole, part: number) => {
+    const share = seProfitBy[who] > 0 ? Math.max(0, part) / seProfitBy[who] : 0;
+    return (seTaxBy[who] / 2 + seRetirementBy[who] + (who === 'taxpayer' ? seHealthInsurance : 0)) * share;
+  };
+  const qbiBusinesses: QbiBusiness[] = [];
+  const pooledSe: Record<PersonRole, number> = { taxpayer: seProfitBy.taxpayer, spouse: seProfitBy.spouse };
+  scheduleC.forEach(c => {
+    const b = businesses.find(x => Number(x.id) === Number(c.id));
+    if (!c.statutoryEmployee) pooledSe[c.owner] -= c.netProfit;
+    qbiBusinesses.push({
+      name: c.name || 'Schedule C',
+      qbi: r2(c.netProfit - (c.statutoryEmployee ? 0 : qbiAllocable(c.owner, c.netProfit))),
+      w2Wages: Math.max(0, Number(b?.qbiW2Wages) || 0),
+      ubia: Math.max(0, Number(b?.qbiUbia) || 0),
+      sstb: !!b?.sstb,
+      active: !b?.notMaterialParticipation,
+    });
+  });
+  extraSources.filter(src => src.type === 'Schedule K-1').forEach(src => {
+    const who = ownerOf(src);
+    const seEarnings = Number(src.partnershipSeEarnings) || 0;
+    pooledSe[who] -= seEarnings;
+    const qbi = src.k1Qbi !== undefined && src.k1Qbi !== null && String(src.k1Qbi) !== '' ? Number(src.k1Qbi) || 0 : Number(src.amount) || 0;
+    qbiBusinesses.push({
+      name: src.payer || 'Schedule K-1',
+      qbi: r2(qbi - qbiAllocable(who, seEarnings)),
+      w2Wages: Math.max(0, Number(src.k1W2Wages) || 0),
+      ubia: Math.max(0, Number(src.k1Ubia) || 0),
+      sstb: !!src.sstb,
+      active: !src.k1Passive,
+    });
+  });
+  (['taxpayer', 'spouse'] as PersonRole[]).forEach(who => {
+    // Statutory employee wages (W-2 box 13) with no Schedule C row of their own are that person's Schedule C line 1.
+    const statutory = statutoryInBusiness[who] ? 0 : w2Summary.statutoryWages[who];
+    if (statutory > 0) qbiBusinesses.push({ name: 'Statutory employee wages', qbi: r2(statutory), w2Wages: 0, ubia: 0, sstb: false, active: true });
+    const net = r2(pooledSe[who]);
+    if (Math.abs(net) < 0.005) return;
+    qbiBusinesses.push({ name: 'Self-employment not linked to a business', qbi: r2(net - qbiAllocable(who, net)), w2Wages: 0, ubia: 0, sstb: false, active: true });
+  });
+  const qbiCalc: QbiResult = computeQbiDeduction({
+    year,
+    status: isJointReturn ? 'joint' : (effectiveStatus === 'married_separate' ? 'mfs' : 'other'),
+    businesses: qbiBusinesses,
+    reitPtp: section199aDividendsTotal,
+    priorQbiLoss: Math.max(0, Number(state.otherIncome?.qbiLossCarryforward) || 0),
+    priorReitPtpLoss: Math.max(0, Number(state.otherIncome?.reitPtpLossCarryforward) || 0),
+    taxableIncomeBeforeQbi,
+    netCapitalGainPlusQd: qualifiedDividendsTotal + netLtcgEligible,
+  });
+  const qbiDeduction = qbiCalc.deduction;
 
   const isItemizedBetter = totalItemized > standardDeductionBase + nonItemizerCharityPotential;
   const savingsOverAlternate = Math.abs(totalItemized - standardDeductionBase - nonItemizerCharityPotential);
@@ -3446,6 +3489,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     deductionCalc,
     deductionLines,
     qbiDeduction,
+    qbi: qbiCalc,
     itemizedCalc,
     additionalDeductionsCalc,
     capitalGainsCalc,

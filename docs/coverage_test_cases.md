@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 374 | 0 | 124 | 41 | 209 | 116 | 12 |
+| Federal | 383 | 0 | 124 | 41 | 218 | 116 | 11 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 374 | 0 | 124 | 41 | 209 | 166 | 62 |
+| All | 383 | 0 | 124 | 41 | 218 | 166 | 61 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 75 | 0 | 38 | 13 | 24 |
-| 2025 | 223 | 0 | 66 | 15 | 142 |
-| 2026 | 76 | 0 | 20 | 13 | 43 |
+| 2025 | 229 | 0 | 66 | 15 | 148 |
+| 2026 | 79 | 0 | 20 | 13 | 46 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 374 | 0 | 124 | 41 | 209 | 116 | 12 |
+| Federal | 383 | 0 | 124 | 41 | 218 | 116 | 11 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (62)
+## 1. Implemented entries with no case (61)
 
 `--strict-cases` fails on this list.
 
@@ -129,7 +129,6 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.sch1.8b` | Schedule 1 line 8b: Gambling |
 | `FED.sch1a.2b` | Schedule 1-A line 2b: Amount from Form 2555, line 45 (foreign earned income exclusion) |
 | `FED.schSE.half_se_deduction` | Deduction for one-half of SE tax (Schedule 1 line 15) |
-| `FED.f8995.minimum_2026` | 2026+ minimum $400 deduction with at least $1,000 of active QBI (IRC §199A(i)) |
 | `AK.filing_status_requirements` | Alaska has no individual income tax return for wages |
 | `AZ.rates_brackets` | Flat 2.5% individual income tax rate |
 | `AZ.education_529` | 529 contribution subtraction ($2,000 / $4,000 MFJ) |
@@ -181,7 +180,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (64)
+## 2. Implemented entries whose only cases are hand calculations (65)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -250,16 +249,16 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f2441.applicable_percentage` | Credit percentage: 35% down to 20% (2024-2025); OBBBA 50%/35%/20% two-step schedule (2026) | `FED.2026.form2441_qss_other_filing_status_column` |
 | `FED.f2441.mfs` | Married filing separately: credit only if treated as unmarried (lived apart last 6 months) | `FED.2025.form2441_mfs_treated_unmarried`, `FED.2024.form2441_mfs_not_apart_no_credit` |
 | `FED.f8959.withholding_credit` | Additional Medicare Tax withheld by employer (Part V, to Form 1040 line 25c) | `FED.2025.w2_box6_additional_medicare_withheld` |
+| `FED.f8995.minimum_2026` | 2026+ minimum $400 deduction with at least $1,000 of active QBI (IRC §199A(i)) | `FED.2026.form8995a_wage_limit_above_range`, `FED.2026.form8995_minimum_deduction` |
 | `FED.input_docs.w2_boxes_1_6` | Form W-2 boxes 1-6: wages, withholding, SS and Medicare wages and tax | `FED.2025.mfj_excess_social_security_per_person`, `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2025.w2_box7_schedule_se_line8a` |
 
-## 3. Year-sensitive entries with no case for a year they mark implemented (31)
+## 3. Year-sensitive entries with no case for a year they mark implemented (30)
 
 `--strict-cases` fails on this list.
 
 | Entry | Rule | Implemented for | No case for |
 | --- | --- | --- | --- |
 | `FED.f2441.applicable_percentage` | Credit percentage: 35% down to 20% (2024-2025); OBBBA 50%/35%/20% two-step schedule (2026) | 2024, 2025, 2026 | 2024, 2025 |
-| `FED.f8995.minimum_2026` | 2026+ minimum $400 deduction with at least $1,000 of active QBI (IRC §199A(i)) | 2026 | 2026 |
 | `AZ.rates_brackets` | Flat 2.5% individual income tax rate | 2024, 2025, 2026 | 2024, 2025, 2026 |
 | `CA.standard_deduction` | CA standard deduction | 2024 | 2024 |
 | `CO.rates_brackets` | Flat income tax rate (4.25% for 2024 TABOR-reduced, 4.4% for 2025) | 2025, 2026 | 2025, 2026 |

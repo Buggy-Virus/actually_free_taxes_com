@@ -360,6 +360,11 @@ export interface IncomeSource {
   // Schedule K-1. `amount` is the income or loss reported on Schedule E Part II. WP-F4.
   k1Passive?: boolean; // a passive activity (Pub. 596 Worksheet 1 lines 11-12 for the EIC investment income limit)
   partnershipSeEarnings?: number; // Form 1065 Schedule K-1 box 14 code A: Schedule SE line 2, EIC Worksheet B
+  // Schedule K-1 section 199A information (Form 1065 box 20 code Z / Form 1120-S box 17 code V). WP-F6.
+  k1Qbi?: number; // qualified business income or (loss); empty: the K-1 amount, as before
+  k1W2Wages?: number;
+  k1Ubia?: number;
+  sstb?: boolean;
   owner?: PersonRole; // whose document on a joint return (default taxpayer)
   state?: string;
 }
@@ -518,6 +523,12 @@ export interface ScheduleCBusiness {
   id: number;
   name: string;
   owner?: PersonRole;
+  /** Form 8995-A: W-2 wages the business paid, UBIA of its qualified property, whether it is a specified service trade
+   * or business, and whether the owner did not materially participate (2026 minimum deduction). WP-F6. */
+  qbiW2Wages?: number;
+  qbiUbia?: number;
+  sstb?: boolean;
+  notMaterialParticipation?: boolean;
   /** Line 1 box: statutory employee. The owner's statutory employee W-2 wages are this business's line 1 income. */
   statutoryEmployee?: boolean;
   /** Line 1 receipts not on a 1099-NEC or 1099-K linked to this business. */
@@ -545,6 +556,10 @@ export interface ScheduleCBusiness {
 
 export interface OtherIncome {
   interest: number;
+  /** Form 8995 line 3 / 8995-A Schedule C line 2: qualified business net loss carried from last year (a positive
+   * amount), and Form 8995 line 7: the qualified REIT dividend / PTP loss carryforward. WP-F6. */
+  qbiLossCarryforward?: number;
+  reitPtpLossCarryforward?: number;
   sources?: IncomeSource[];
   /** Form 1099-B / 1099-DA sales, one per row of Form 8949 (WP-F4). */
   capitalSales?: CapitalAssetSale[];
@@ -1307,6 +1322,8 @@ export interface TaxCalculationSummary {
   year: TaxYear;
   /** Form 1040 lines 12e, 12f (2026), 13a, 13b and 14 with each year's numbering (WP-F6). */
   deductionLines?: Record<string, number>;
+  /** Form 8995 or 8995-A lines, rows and carryforwards (WP-F6). */
+  qbi?: import('./qbi.js').QbiResult;
   filingStatus: FilingStatus;
   w2Count: number;
   w2WagesCalc: CalculationResult;

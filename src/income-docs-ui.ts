@@ -96,6 +96,10 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
   'Schedule K-1': [
     { field: 'k1Passive', label: 'Passive activity', kind: 'check' },
     { field: 'partnershipSeEarnings', label: 'Box 14 code A Self-employment earnings (Form 1065)', kind: 'money' },
+    { field: 'k1Qbi', label: 'Section 199A qualified business income or loss (box 20 code Z / box 17 code V; empty: the amount above)', kind: 'money' },
+    { field: 'k1W2Wages', label: 'Section 199A W-2 wages', kind: 'money' },
+    { field: 'k1Ubia', label: 'Section 199A UBIA of qualified property', kind: 'money' },
+    { field: 'sstb', label: 'Specified service trade or business', kind: 'check' },
   ],
   'SSA-1099': [
     { field: 'medicarePremiums', label: 'Medicare premiums deducted (Part B, C and D, shown in the box 3 description)', kind: 'money', title: 'Added to medical expenses on Schedule A line 1 (Pub. 915).' },
@@ -313,6 +317,10 @@ export const BUSINESS_FIELDS: DocListField[] = [
   { key: 'name', label: 'Business name', kind: 'text' },
   { key: 'owner', label: 'Whose business', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse']] },
   { key: 'statutoryEmployee', label: 'Statutory employee (W-2 box 13)', kind: 'check' },
+  { key: 'sstb', label: 'Specified service business (health, law, accounting, consulting...) for the QBI deduction', kind: 'check', title: 'Form 8995-A Schedule A: above the taxable income threshold only part, then none, of its income counts.' },
+  { key: 'notMaterialParticipation', label: 'I did not materially participate (2026 minimum QBI deduction)', kind: 'check' },
+  { key: 'qbiW2Wages', label: 'W-2 wages the business paid (Form 8995-A line 4)', kind: 'money' },
+  { key: 'qbiUbia', label: 'Unadjusted basis of qualified property (Form 8995-A line 7)', kind: 'money' },
   { key: 'otherReceipts', label: '1 Receipts not on a linked 1099', kind: 'money' },
   { key: 'returnsAllowances', label: '2 Returns and allowances', kind: 'money' },
   { key: 'beginningInventory', label: '35 Inventory at start of year', kind: 'money' },

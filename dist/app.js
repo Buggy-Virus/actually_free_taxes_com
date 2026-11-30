@@ -4459,6 +4459,8 @@ class TaxApp {
                 case 'input-foreign-tax-credit': return Number(this.state.dependents?.foreignTaxCredit) || 0;
                 case 'input-clean-energy-credit': return Number(this.state.dependents?.cleanEnergyCredit) || 0;
                 case 'input-residential-energy-credit': return Number(this.state.dependents?.residentialCleanEnergyCredit) || 0;
+                case 'input-qbi-loss-carryforward': return Number(this.state.otherIncome?.qbiLossCarryforward) || 0;
+                case 'input-reit-loss-carryforward': return Number(this.state.otherIncome?.reitPtpLossCarryforward) || 0;
                 case 'input-estimated-payments': return Number(this.state.dependents?.estimatedTaxPayments) || 0;
                 case 'input-itemized-medical': return Number(this.state.itemizedDeductions?.medicalExpenses) || 0;
                 case 'input-itemized-real-estate': return Number(this.state.itemizedDeductions?.realEstateTax) || 0;
@@ -4508,7 +4510,9 @@ class TaxApp {
         else if (entry.key === 'schedule-c-expenses') {
             inputsHtml = `${numBox(entry.inputIds[0], 'Business expenses for 1099 forms not linked to a business (cannot create a loss)')}
         ${renderDocList('business', 'Schedule C businesses', (this.state.otherIncome.scheduleCBusinesses || []), [...BUSINESS_FIELDS, ...BUSINESS_EXPENSE_FIELDS], '+ Add business')}
-        <div class="w2-extra-hint">Link each 1099-NEC or 1099-K to its business in the form's panel. Net profit or loss goes to Schedule 1 line 3 and Schedule SE.</div>`;
+        <div class="w2-extra-hint">Link each 1099-NEC or 1099-K to its business in the form's panel. Net profit or loss goes to Schedule 1 line 3 and Schedule SE.</div>
+        <div class="panel-multi-inputs">${numBox('input-qbi-loss-carryforward', 'Qualified business loss carried from last year (Form 8995 line 3)')}${numBox('input-reit-loss-carryforward', 'REIT / PTP loss carried from last year (line 7)')}</div>
+        ${(() => { const q = calculateTaxes(this.state).qbi; return q ? `<div class="w2-extra-hint">QBI deduction ${formatCurrency(q.deduction)} (Form ${q.form})${q.qbiLossCarryforward ? `; ${formatCurrency(q.qbiLossCarryforward)} of qualified business loss carries to next year` : ''}.${q.notes.length ? ' ' + q.notes.map(escapeHtml).join(' ') : ''}</div>` : ''; })()}`;
         }
         else if (entry.key === 'itemized-mortgage') {
             const hm = calculateTaxes(this.state).itemizedCalc.homeMortgage;
@@ -4769,6 +4773,8 @@ class TaxApp {
         bindNum('input-foreign-tax-credit', v => this.state.dependents.foreignTaxCredit = v);
         bindNum('input-clean-energy-credit', v => this.state.dependents.cleanEnergyCredit = v);
         bindNum('input-residential-energy-credit', v => this.state.dependents.residentialCleanEnergyCredit = v);
+        bindNum('input-qbi-loss-carryforward', v => this.state.otherIncome.qbiLossCarryforward = v);
+        bindNum('input-reit-loss-carryforward', v => this.state.otherIncome.reitPtpLossCarryforward = v);
         bindNum('input-adoption-credit', v => this.state.dependents.adoptionCredit = v);
         bindNum('input-ptc-credit', v => this.state.dependents.premiumTaxCredit = v);
         bindNum('input-elderly-credit', v => this.state.dependents.elderlyDisabledCredit = v);

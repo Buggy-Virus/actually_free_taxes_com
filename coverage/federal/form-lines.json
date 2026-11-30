@@ -774,13 +774,16 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const qbiCapBase = Math.max(0, taxableIncomeBeforeQbi - (qualifiedDividendsTotal + netLtcgEligible));",
-      "gap": "Simple 20% of (Schedule C net minus half SE tax, SE retirement and SE health) plus K-1 income, capped at 20% of taxable income less net capital gain, with the 2026 $400 minimum. No threshold or phase-in (2026: $201,750 / $403,500), no SSTB exclusion, no W-2 wage/UBIA limits, no QBI loss carryforward, no REIT/PTP (1099-DIV box 5) component; the whole K-1 amount is treated as QBI.",
+      "engineAnchor": "export function computeQbiDeduction(i: QbiInput): QbiResult {",
+      "gap": "The QBI deduction from Form 8995 or 8995-A (FED.f8995.*; 2026 line 13b). Open: the PTP, cooperative and aggregation items listed under FED.f8995.income_limit (WP-F8).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
         "finding": "Rev. Proc. 2025-32 sec. 4.26: 2026 threshold $201,750 ($403,500 MFJ, $201,775 MFS); the engine applies no threshold."
-      }
+      },
+      "engineFile": "src/qbi.ts",
+      "testAnchor": "FED.2025.form8995a_wage_limit_above_range",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.13b",

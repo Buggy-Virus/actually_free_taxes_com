@@ -220,7 +220,7 @@
       "status": "partial",
       "engineAnchor": "export function computeScheduleC(b: ScheduleCBusiness, year: TaxYear, owner: PersonRole, linkedReceipts: number, statutoryWages: number): ScheduleCResult {",
       "testAnchor": "FED.2025.schc_full_business",
-      "gap": "Each business is a Schedule C: line 1 (linked 1099-NEC and 1099-K forms, other receipts, and for a statutory employee the W-2 box 1), lines 2-7 with Part III cost of goods sold, every Part II expense line, line 9 at the standard mileage rate for the year (two 2026 rates), line 30 by the simplified method (up to 300 square feet, limited to line 29) or a Form 8829 amount, and line 31 profit or loss, per spouse, to Schedule 1 line 3 and Schedule SE (losses included). Open: Form 4562 depreciation, Form 8829 and Part IV vehicle detail are typed amounts (WP-F8); Form 6198 at-risk and Form 461 excess business loss limits (WP-F8); a QBI loss carryforward (WP-F6); 1099-K amounts for personal items (WP-F7); the older single Business Expenses field for forms not linked to a business still cannot make a loss, as before.",
+      "gap": "Each business is a Schedule C: line 1 (linked 1099-NEC and 1099-K forms, other receipts, and for a statutory employee the W-2 box 1), lines 2-7 with Part III cost of goods sold, every Part II expense line, line 9 at the standard mileage rate for the year (two 2026 rates), line 30 by the simplified method (up to 300 square feet, limited to line 29) or a Form 8829 amount, and line 31 profit or loss, per spouse, to Schedule 1 line 3, Schedule SE and the QBI deduction (with the QBI loss carryforward, WP-F6). Open: Form 4562 depreciation, Form 8829 and Part IV vehicle detail are typed amounts (WP-F8); Form 6198 at-risk and Form 461 excess business loss limits (WP-F8); 1099-K amounts for personal items (WP-F7); the older single Business Expenses field for forms not linked to a business still cannot make a loss, as before.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sc.pdf",
@@ -340,7 +340,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-e-form-1040",
       "status": "passthrough",
       "engineAnchor": "k1IncomeTotal += amt;",
-      "gap": "One K-1 amount is added to income as nonpassive ordinary income and treated in full as QBI. No box-level character (interest, dividends, capital gain, §1231, royalties, guaranteed payments, box 14 SE earnings, §199A items, credits, foreign taxes), no basis/at-risk/passive limits, not included in net investment income or SE tax.",
+      "gap": "One K-1 amount is added to income as nonpassive ordinary income; its section 199A QBI, W-2 wages, UBIA and SSTB status can be entered for the QBI deduction (otherwise the whole amount is QBI, as before), and box 14 code A goes to Schedule SE. No box-level character (interest, dividends, capital gain, section 1231, royalties, guaranteed payments, credits, foreign taxes) and no basis / at-risk / passive limits (WP-F8).",
       "verified": null
     },
     {
@@ -898,14 +898,16 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8995",
       "status": "partial",
-      "engineAnchor": "const qbiCapBase = Math.max(0, taxableIncomeBeforeQbi - (qualifiedDividendsTotal + netLtcgEligible));",
-      "testAnchor": "20% QBI deduction (Form 8995) computed on Schedule K-1 pass-through income",
-      "gap": "The simplified Form 8995 formula is applied at every income. Above the threshold ($191,950/$383,900 for 2024, $197,300/$394,600 for 2025, higher for 2026 with a wider OBBBA phase-in) Form 8995-A must apply the W-2 wage / UBIA limitation and the SSTB phase-out, which the engine skips, so high earners get too large a deduction (SSTB owners above the range should get none).",
+      "engineAnchor": "P['11'] = Math.min(P['3'], P['10']);",
+      "testAnchor": "FED.2025.form8995a_phase_in_reduction",
+      "gap": "Form 8995 at or below the threshold and Form 8995-A above it are figured line by line (summary.qbi): thresholds $191,950 / $383,900 (2024), $197,300 / $394,600 (2025), $201,750 / $201,775 MFS / $403,500 (2026), phase-in range $50,000 / $100,000 ($75,000 / $150,000 for 2026), the W-2 wage and UBIA limitation per business, the Part III phased-in reduction, Schedule A for specified service businesses and Schedule C loss netting. Open (WP-F8): publicly traded partnership income (Schedule A Part II, Form 8995 line 6), patrons of agricultural or horticultural cooperatives (Schedule D, line 38), and the Schedule B aggregation election have no inputs.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i8995",
-        "finding": "2025 Form 8995 instructions: use Form 8995-A if taxable income before QBI exceeds $197,300 ($394,600 MFJ); limit 20% of (taxable income before QBI minus net capital gain incl. qualified dividends); QBI excludes capital gains, guaranteed payments, interest, dividends; REIT dividends (1099-DIV box 5) and PTP income are separate components; net QBI loss carries forward."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/f8995a--2025.pdf",
+        "finding": "Form 8995 (2024, 2025, 2026 draft) thresholds and lines 1-17; Form 8995-A (2024, 2025, 2026 draft) Parts II-IV with the thresholds and phase-in ranges on lines 3, 21 and 23; Schedule A (Form 8995-A) 2025 and 2026 draft lines 2-13; Instructions for Form 8995-A (2025), Schedules A and C. QSS uses the non-joint figures (\"if married filing jointly\")."
+      },
+      "engineFile": "src/qbi.ts",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8995.qbi_definition",
@@ -915,13 +917,15 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8995",
       "status": "partial",
-      "engineAnchor": "const qbiBaseIncome = activeQbi + Math.max(0, k1IncomeTotal);",
-      "gap": "Schedule C/F profit is correctly reduced by half SE tax, SE retirement and SE health insurance. All K-1 income is QBI, including guaranteed payments, interest, dividends and capital gains that the instructions exclude. Qualified REIT dividends (1099-DIV box 5) get the line 9 component (20%), added on line 10 and limited on line 15. PTP income is not modeled. No QBI loss carryforward.",
+      "engineAnchor": "qbi: r2(c.netProfit - (c.statutoryEmployee ? 0 : qbiAllocable(c.owner, c.netProfit))),",
+      "gap": "Each Schedule C (statutory employee wages included) and the unlinked self-employment forms are reduced by the half SE tax, SE retirement and SE health insurance deductions in proportion to profit; each Schedule K-1 uses its section 199A QBI (box 20 code Z / box 17 code V) when entered, otherwise the K-1 amount as before; losses net against other businesses and the prior-year carryforward (line 3) and carry forward (line 16); qualified REIT dividends (1099-DIV box 5) with their own carryforward. Open (WP-F8): PTP income, and the QBI loss tracking of losses suspended by the basis, at-risk or passive rules.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i8995",
-        "finding": "2025 Form 8995 instructions: use Form 8995-A if taxable income before QBI exceeds $197,300 ($394,600 MFJ); limit 20% of (taxable income before QBI minus net capital gain incl. qualified dividends); QBI excludes capital gains, guaranteed payments, interest, dividends; REIT dividends (1099-DIV box 5) and PTP income are separate components; net QBI loss carries forward."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/i8995--2025.pdf",
+        "finding": "Instructions for Form 8995 (2025) Determining your qualified business income (deductions attributable to the trade or business: half SE tax, SE health insurance, retirement contributions), lines 3, 6-9, 16-17; Instructions for Form 8995-A (2025) Schedule C."
+      },
+      "testAnchor": "FED.2025.form8995_loss_and_carryforward_in",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8995.minimum_2026",
@@ -936,9 +940,16 @@
         "2025": "not_applicable",
         "2026": "implemented"
       },
-      "engineAnchor": "qbiDeduction = Math.min(Math.max(qbiDeduction, rules.qbiMinimum.minDeduction), taxableIncomeBeforeQbi);",
-      "verified": null,
-      "notes": "Material participation is assumed for all Schedule C income."
+      "engineAnchor": "const minimum = R.minimum && activeQbi >= R.minimum.minActiveQbi ? R.minimum.minDeduction : 0;",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-dft/i8995--dft.pdf",
+        "finding": "Instructions for Form 8995 (2026 draft) line 16: \"Enter $400 if your active qualified business income is at least $1,000\" (material participation, section 469(h); passive income does not count); line 17 the greater of lines 15 and 16. Form 8995-A (2026 draft) lines 39-41. Not in the 2024 or 2025 forms."
+      },
+      "notes": "Active QBI is the QBI of Schedule C businesses (unless marked not materially participated), the unlinked self-employment forms and K-1s not marked passive.",
+      "engineFile": "src/qbi.ts",
+      "testAnchor": "FED.2026.form8995_minimum_deduction",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.schF.farm_profit",
