@@ -1,0 +1,543 @@
+import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+const DOC = 'https://azdor.gov/sites/default/files/document';
+/** Form 140PTC 2024 and 2025 page 2: income rows and credits (Schedule 1 in $100 steps from $1,750, Schedule 2 in $150 steps from $2,500). */
+const PTC_CREDITS = [502, 479, 457, 435, 412, 390, 368, 345, 323, 301, 279, 256, 234, 212, 189, 167, 145, 123, 100, 78, 56];
+const PTC = {
+    alone: PTC_CREDITS.map((c, i) => [1750 + i * 100, c]),
+    withOthers: PTC_CREDITS.map((c, i) => [2500 + i * 150, c]),
+};
+const COMMON = {
+    rate: 0.025,
+    // Lines 38-41 (2024 and 2025 instructions p. 20): $2,100, $1,500, $2,300, $10,000.
+    exemptions: { age65: 2100, blind: 1500, other: 2300, parent: 10000 },
+    pensionExclusion: 2500,
+    savingsPerBeneficiary: { single: 2000, joint: 4000 },
+    // Line 49 and Tables III-V: $100 / $25; $200,000 / $400,000; reduced by 5% for each $1,000 (or part) over, none over $19,000.
+    dependentCredit: { under17: 100, older: 25, threshold: { joint: 400000, other: 200000 }, step: 1000, stepRate: 0.05 },
+    // Line 50 Tables I-III and Worksheet II (identical in 2024 and 2025).
+    familyCredit: { joint: [20000, 20000, 23600, 27300, 31000], hoh: [20000, 20000, 20135, 23800, 25200, 26575], single: 10000, perPerson: 40, maxJointHoh: 240, maxOther: 120 },
+    // Line 56: $25,000 (status 4 or 5) / $12,500 (6 or 7); $25 per person; "Maximum credit. $100.00".
+    exciseCredit: { limitJointHoh: 25000, limitOther: 12500, perPerson: 25, max: 100 },
+    propertyTaxCredit: PTC,
+    adoptionMax: 40000,
+    fireplaceMax: 500, // line 36 item E
+};
+export const AZ_RULES = {
+    2024: {
+        ...COMMON,
+        sources: [`${DOC}/FORMS_INDIVIDUAL_2024_140i.pdf`, `${DOC}/FORMS_INDIVIDUAL_2024_140_f.pdf`, `${DOC}/FORMS_INDIVIDUAL_2024_140PTC_f.pdf`, `${DOC}/FORMS_INDIVIDUAL_2024_140SCHA_f.pdf`],
+        standardDeduction: { single: 14600, joint: 29200, separate: 14600, hoh: 21900 },
+        charitableIncreaseRate: 0.33,
+        provisional: [],
+    },
+    2025: {
+        ...COMMON,
+        sources: [`${DOC}/FORMS_INDIVIDUAL_2025_140i.pdf`, `${DOC}/FORMS_INDIVIDUAL_2025_140_f.pdf`, `${DOC}/FORMS_INDIVIDUAL_2025_140PTC_f.pdf`, `${DOC}/FORMS_INDIVIDUAL_2025_140SCHAi.pdf`],
+        standardDeduction: { single: 15750, joint: 31500, separate: 15750, hoh: 23625 },
+        charitableIncreaseRate: 0.34,
+        provisional: [],
+    },
+    // 2026: the 2026 Form 140ES worksheet gives the 2.5% rate (line 19) and the $2,500 government pension limit (line 8).
+    2026: {
+        ...COMMON,
+        sources: [`${DOC}/FORMS_INDIVIDUAL_2026_140ES_f.pdf`, `${DOC}/FORMS_INDIVIDUAL_2025_140i.pdf`],
+        standardDeduction: { single: 15750, joint: 31500, separate: 15750, hoh: 23625 },
+        charitableIncreaseRate: 0.34,
+        provisional: [
+            'The 2026 Arizona Form 140 is not published yet: the standard deduction ($15,750 / $31,500 / $23,625), the 34% charitable increase, the exemption amounts, the dependent, family income and excise credit tables and the Form 140PTC table are the 2025 figures. Arizona sets its standard deduction each year, so the 2026 amount may be higher.',
+        ],
+    },
+};
+/** Arizona filing status (Form 140 boxes 4-7; instructions p. 5): head of household also for a federal qualifying surviving spouse. */
+export function azFilingStatus(status) {
+    if (status === 'married_joint')
+        return { code: '4', label: 'Married filing joint return' };
+    if (status === 'head_of_household' || status === 'qualifying_surviving_spouse')
+        return { code: '5', label: 'Head of household' };
+    if (status === 'married_separate')
+        return { code: '6', label: 'Married filing separate return' };
+    return { code: '7', label: 'Single' };
+}
+/** Table V factor for the dependent tax credit: 5% less for each $1,000 (or part) of FAGI over the limit; 0 over $19,000. */
+export function azDependentCreditFactor(fagi, joint, rules) {
+    const t = rules.dependentCredit;
+    const over = Math.ceil(fagi) - (joint ? t.threshold.joint : t.threshold.other);
+    if (over <= 0)
+        return 1;
+    const steps = Math.ceil(over / t.step);
+    return Math.max(0, Math.round((1 - steps * t.stepRate) * 100) / 100);
+}
+/** Form 140PTC Schedule 1 or 2: the credit for a household income. */
+export function azPropertyTaxCreditTable(householdIncome, livedAlone, rules) {
+    const rows = livedAlone ? rules.propertyTaxCredit.alone : rules.propertyTaxCredit.withOthers;
+    const row = rows.find(([upTo]) => householdIncome <= upTo);
+    return row ? row[1] : 0;
+}
+const OWNER = [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse']];
+const ADDITIONS = [
+    ['16', 'Line 16: partnership income adjustment (Form 165 K-1 line 3, positive)'], ['17', 'Line 17: total federal depreciation'],
+    ['A', '18A: married filing separately, community income adjustment'], ['B', '18B: fiduciary adjustment (Form 141AZ K-1 line 3, positive)'],
+    ['C', '18C: ordinary income portion of lump-sum distributions'], ['D', '18D: items previously deducted for Arizona'],
+    ['E', '18E-F: claim of right adjustments'], ['G', '18G: agricultural water conservation credit expenses'],
+    ['H', '18H: basis adjustments for credits 338, 325, 315'], ['I', '18I: nonqualified 529 withdrawals'],
+    ['J', '18J: nonprofit medical marijuana dispensary loss'], ['K', '18K: non-Arizona NOL carryforward from nonresident years'],
+    ['L', '18L: non-Arizona capital loss carryforward from nonresident years'], ['M', '18M: ADA access expenditures added back'],
+    ['N', '18N: child care facility amortization'], ['O', '18O: net capital loss from exchanges of legal tender'],
+    ['P', '18P: entity-level income tax paid (Form 355)'], ['Q', '18Q: motion picture production costs (Form 334)'],
+    ['R', '18R: other adjustments related to tax credits'], ['S', '18S: other additions'],
+];
+const SUBTRACTIONS = [
+    ['25', 'Line 25: net capital gain from investment in an Arizona qualified small business'], ['26', 'Line 26: recalculated Arizona depreciation'],
+    ['27', 'Line 27: partnership income adjustment (Form 165 K-1 line 3, negative)'], ['31', 'Line 31: wages of an enrolled member earned on the tribe\'s reservation'],
+    ['33', 'Line 33: net operating loss adjustment'], ['A', '36A: married filing separately, community income adjustment'],
+    ['B', '36B: fiduciary adjustment (negative)'], ['C', '36C: federally taxable Arizona municipal interest'], ['D', '36D: adoption expenses (year of final order, up to $40,000)'],
+    ['E', '36E: wood stove or gas fireplace conversion (up to $500)'], ['F', '36F: claim of right adjustment'], ['G', '36G: wages not deducted because of federal credits'],
+    ['H', '36H: qualified state tuition program distributions'], ['I', '36I: installment sale income taxed by another state'], ['J', '36J: crops given to Arizona charities'],
+    ['K', '36K: basis adjustment for property sold'], ['L', '36L: nonprofit medical marijuana dispensary income'], ['M', '36M: long-term care insurance premiums (only if not itemizing)'],
+    ['N', '36N: ADA access expenditures'], ['O', '36O: exploration expenses deferred before 1990'], ['P', '36P-Q: marijuana establishment expenses'],
+    ['R', '36R: net capital gain from exchanges of legal tender'], ['S', '36S-T: virtual currency airdrops, gas fees'], ['U', '36U: Arizona Families Tax Rebate'],
+    ['V', '36V: other adjustments'],
+];
+function computeAz(ctx, rules) {
+    const year = ctx.year;
+    const fedStatus = ctx.input.filingStatus;
+    const status = azFilingStatus(fedStatus);
+    const joint = status.code === '4';
+    const people = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
+    const ownerOf = (x) => (joint && x.owner === 'spouse' ? 'spouse' : 'taxpayer');
+    const fed = ctx.federal;
+    const sources = ctx.input.otherIncome?.sources || [];
+    const notes = [];
+    const L = {};
+    const dependentOfOther = !!(ctx.input.taxpayer?.canBeClaimedAsDependent || ctx.input.taxpayer?.claimedAsDependent);
+    // ---- Boxes 8-11: exemptions and dependents.
+    const ageOn31Dec = (dob) => (/^\d{4}-\d{2}-\d{2}$/.test(dob || '') ? year - Number(dob.slice(0, 4)) + (dob.slice(5) === '01-01' ? 1 : 0) : null);
+    const filer = (who) => (who === 'spouse' ? ctx.input.spouse : ctx.input.taxpayer) || {};
+    let box8 = 0;
+    let box9 = 0;
+    people.forEach(p => {
+        const f = filer(p);
+        const notDependent = p === 'taxpayer' ? !dependentOfOther : !(f.canBeClaimedAsDependent || f.claimedAsDependent);
+        if ((ageOn31Dec(f.dateOfBirth) ?? 0) >= 65 && notDependent)
+            box8++;
+        if (f.blind)
+            box9++;
+    });
+    if (!ctx.input.taxpayer?.dateOfBirth && !ctx.input.taxpayer?.blind) {
+        // No birth date: the federal line 12d boxes (a typed count) stand in for boxes 8 and 9.
+        box8 = Math.min(joint ? 2 : 1, pos(fed.itemizedCalc.standardDeductionBoxes));
+    }
+    const ex = panelRows(ctx, 'az-exemptions')[0] || {};
+    const box40E = Math.max(0, Math.round(num(ex.otherExemptions)));
+    const box11a = Math.max(0, Math.round(num(ex.qualifyingParents)));
+    const parentsAsDependents = Math.min(box11a, Math.max(0, Math.round(num(ex.parentsAreDependents))));
+    let box10a = 0;
+    let box10b = 0;
+    if (fed.dependentsCalc?.fromList) {
+        fed.dependentsCalc.people.filter(d => d.dependent).forEach(d => { if (d.age !== null && d.age < 17)
+            box10a++;
+        else
+            box10b++; });
+    }
+    else {
+        box10a = pos(ctx.input.dependents?.childrenCount);
+        box10b = pos(ctx.input.dependents?.otherDependentsCount);
+    }
+    // A person claimed as a qualifying parent (11a) or under line 40 is not also counted for the dependent credit.
+    box10b = Math.max(0, box10b - Math.max(0, Math.round(num(ex.dependentsClaimedAsParentsOrOther))));
+    Object.assign(L, { '8': box8, '9': box9, '10a': box10a, '10b': box10b, '11a': box11a });
+    // ---- Line 12-14: federal AGI; no small business income election (Form 140-SBI is not offered).
+    L['12'] = dollars(fed.agiCalc.result);
+    L['13'] = 0;
+    L['14'] = L['12'] - L['13'];
+    // ---- Additions, lines 15-19.
+    const interest = panelRows(ctx, 'az-interest-facts')[0] || {};
+    const exemptInterest = sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.taxExemptInterest) - pos(x.taxExemptBondPremium) : 0)
+        + (x.type === '1099-DIV' ? pos(x.exemptInterestDividends) : 0), 0);
+    // Line 15: non-Arizona municipal interest not in FAGI (box 8 / box 12 less the Arizona bonds part), less related expenses.
+    L['15'] = dollars(Math.max(0, Math.max(0, exemptInterest) - pos(interest.arizonaExemptInterest) + pos(interest.otherStateInterestNotReported) - pos(interest.relatedExpenses)));
+    const adds = {};
+    panelRows(ctx, 'az-additions').forEach(r => { const c = String(r.code || 'S'); adds[c] = (adds[c] || 0) + dollars(pos(r.amount)); });
+    L['16'] = adds['16'] || 0;
+    L['17'] = adds['17'] || 0;
+    L['18'] = Object.entries(adds).filter(([c]) => c !== '16' && c !== '17').reduce((s, [, v]) => s + v, 0);
+    L['19'] = L['14'] + L['15'] + L['16'] + L['17'] + L['18'];
+    // ---- Lines 20-24: net capital gain and the 25% subtraction for long-term gain on assets acquired after 2011.
+    const sd = fed.scheduleD?.lines || {};
+    L['21'] = dollars(num(sd['7']));
+    L['22'] = dollars(num(sd['15']));
+    L['20'] = dollars(num(fed.incomeLines?.['7'] ?? (num(sd['7']) + num(sd['15']))));
+    const cg = panelRows(ctx, 'az-capital-gains')[0] || {};
+    // Worksheet line 1: net long-term gain or (loss) on sales whose acquisition date is after December 31, 2011 (an
+    // inherited asset or a sale without a date does not qualify unless the user enters it), plus such gains entered.
+    let post2011 = 0;
+    (ctx.input.otherIncome?.capitalSales || []).forEach(s => {
+        const acquired = (s.dateAcquired || '').trim();
+        const sold = (s.dateSold || '').trim();
+        const longTerm = s.term === 'long' || (!!acquired && !!sold && Number(sold.slice(0, 4)) * 372 + Number(sold.slice(5, 7)) * 31 + Number(sold.slice(8, 10)) - (Number(acquired.slice(0, 4)) * 372 + Number(acquired.slice(5, 7)) * 31 + Number(acquired.slice(8, 10))) > 372);
+        if (longTerm && !s.inherited && acquired > '2011-12-31')
+            post2011 += num(s.proceeds) - num(s.costBasis) + num(s.adjustmentAmount) + pos(s.washSaleLossDisallowed);
+    });
+    post2011 += num(cg.post2011GainOther);
+    const ws5 = dollars(post2011 + num(cg.legalTenderLossPost2011) - pos(cg.qsbGainPost2011) - pos(cg.legalTenderGainPost2011));
+    L['23'] = Math.max(0, ws5);
+    L['24'] = dollars(L['23'] * 0.25);
+    // ---- Lines 25-34: other subtractions on page 1.
+    const subs = {};
+    panelRows(ctx, 'az-subtractions').forEach(r => { const c = String(r.code || 'V'); subs[c] = (subs[c] || 0) + dollars(pos(r.amount)); });
+    L['25'] = subs['25'] || 0;
+    L['26'] = subs['26'] || 0;
+    L['27'] = subs['27'] || 0;
+    // Line 28: U.S. obligation interest in FAGI (1099-INT box 3 and other).
+    L['28'] = dollars(Math.max(0, sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.treasuryInterest) - pos(x.treasuryBondPremium) : 0), 0)) + pos(interest.usObligationOther));
+    // Lines 29a / 29b: government pensions (up to $2,500 per person) and uniformed services retired pay (all), per 1099-R.
+    const retire = panelRows(ctx, 'az-retirement');
+    const gov = { taxpayer: 0, spouse: 0 };
+    let uniformed = 0;
+    (fed.retirementDistributions || []).forEach(d => {
+        const facts = retire.find(r => String(r.sourceId) === String(d.id));
+        if (!facts)
+            return;
+        if (facts.kind === 'uniformed')
+            uniformed += pos(d.taxable);
+        else if (facts.kind === 'government')
+            gov[joint && d.owner === 'spouse' ? 'spouse' : 'taxpayer'] += pos(d.taxable);
+    });
+    L['29a'] = people.reduce((s, p) => s + Math.min(rules.pensionExclusion, dollars(gov[p])), 0);
+    L['29b'] = dollars(uniformed);
+    // Line 30: Social Security and railroad retirement benefits taxable federally.
+    L['30'] = dollars(pos(fed.socialSecurity?.taxable));
+    L['31'] = subs['31'] || 0;
+    // Line 32: pay for active service in the armed forces, reserves or National Guard, per person.
+    L['32'] = dollars(panelRows(ctx, 'az-military-pay').reduce((s, r) => s + pos(r.amount), 0));
+    L['33'] = subs['33'] || 0;
+    // Line 34: 529 and ABLE contributions per beneficiary.
+    const perBen = joint ? rules.savingsPerBeneficiary.joint : rules.savingsPerBeneficiary.single;
+    let s529 = 0;
+    let sAble = 0;
+    panelItems(ctx, 'az-529-deduction').forEach(item => {
+        const rows = item.rows && item.rows.length ? item.rows : [{ contributed529: item.amount }];
+        rows.forEach(r => {
+            s529 += Math.min(perBen, dollars(pos(r.contributed529)));
+            sAble += Math.min(perBen, dollars(pos(r.contributedAble)));
+        });
+    });
+    L['34a'] = s529;
+    L['34b'] = sAble;
+    L['34c'] = s529 + sAble;
+    L['35'] = L['19'] - (L['24'] + L['25'] + L['26'] + L['27'] + L['28'] + L['29a'] + L['29b'] + L['30'] + L['31'] + L['32'] + L['33'] + L['34c']);
+    // ---- Line 36: other subtractions (page 6), with the limits the instructions give.
+    const itemizeChoice = { itemize: false };
+    const otherSub = (c) => subs[c] || 0;
+    const l36Base = ['A', 'B', 'C', 'F', 'G', 'H', 'I', 'J', 'K', 'L', 'N', 'O', 'P', 'R', 'S', 'U', 'V'].reduce((s, c) => s + otherSub(c), 0)
+        + Math.min(rules.adoptionMax, otherSub('D')) + Math.min(rules.fireplaceMax, otherSub('E'));
+    const ltc = otherSub('M'); // long-term care premiums: only when not itemizing
+    // ---- Lines 38-42: exemptions.
+    L['38'] = box8 * rules.exemptions.age65;
+    L['39'] = box9 * rules.exemptions.blind;
+    L['40E'] = box40E;
+    L['40'] = box40E * rules.exemptions.other;
+    L['41'] = box11a * rules.exemptions.parent;
+    // ---- Line 43: the larger of itemized deductions (federal Schedule A adjusted on Form 140 Schedule A) or the
+    // standard deduction plus the line 44 increase for charitable contributions.
+    const f = fed.itemizedCalc.scheduleALines || {};
+    const adj = panelRows(ctx, 'az-itemized-adjustments')[0] || {};
+    const A = {};
+    A['1'] = dollars(pos(f['1'])); // medical and dental expenses
+    A['2'] = dollars(pos(f['4'])); // medical allowed federally
+    A['3'] = Math.max(0, A['1'] - A['2']);
+    A['5'] = dollars(pos(adj.mortgageCreditCertificateInterest));
+    A['6'] = dollars(pos(adj.charityClaimedForCredits));
+    A['7'] = dollars(pos(adj.stateTaxClaimedForCredits));
+    A['8'] = dollars(pos(adj.expensesForExemptIncome));
+    A['11'] = dollars(pos(fed.itemizedCalc.totalItemized));
+    A['13'] = A['11'] + A['3'] + A['5'];
+    A['15'] = Math.max(0, A['13'] - (A['6'] + A['7'] + A['8']));
+    const std = joint ? rules.standardDeduction.joint : status.code === '5' ? rules.standardDeduction.hoh : status.code === '6' ? rules.standardDeduction.separate : rules.standardDeduction.single;
+    // Page 3: lines 1C-4C are the gifts that would be allowed if itemized (federal Schedule A line 14); 5C the part used for credits.
+    const C = { '4C': dollars(pos(f['14'])), '5C': A['6'] };
+    C['6C'] = Math.max(0, C['4C'] - C['5C']);
+    C['7C'] = dollars(C['6C'] * rules.charitableIncreaseRate);
+    const ownChoice = String(adj.deduction || '');
+    itemizeChoice.itemize = ownChoice === 'itemized' ? true : ownChoice === 'standard' ? false : A['15'] > std + C['7C'];
+    // Line 36 item M is allowed only to a filer who does not itemize.
+    L['36'] = l36Base + (itemizeChoice.itemize ? 0 : ltc);
+    L['37'] = L['35'] - L['36'];
+    L['42'] = Math.max(0, L['37'] - (L['38'] + L['39'] + L['40'] + L['41']));
+    L['43'] = itemizeChoice.itemize ? A['15'] : std;
+    L['44'] = itemizeChoice.itemize ? 0 : C['7C'];
+    L['45'] = Math.max(0, L['42'] - L['43'] - L['44']);
+    L['46'] = dollars(L['45'] * rules.rate);
+    L['47'] = dollars(pos(panelSum(ctx, 'az-credits-301', 'recapture')));
+    L['48'] = L['46'] + L['47'];
+    if (fedStatus === 'married_separate')
+        notes.push('Married filing separately: Arizona is a community property state; each return reports half of the community income (Form 140 line 18A / 36A), and both spouses must itemize or both take the standard deduction.');
+    // ---- Line 49: dependent tax credit (Tables I-V).
+    const creditBefore = box10a * rules.dependentCredit.under17 + box10b * rules.dependentCredit.older;
+    const factor = azDependentCreditFactor(L['12'], joint, rules);
+    L['49-factor-pct'] = Math.round(factor * 100);
+    L['49'] = dollars(creditBefore * factor);
+    // ---- Line 50: family income tax credit (Worksheets I and II).
+    const deps50 = box10a + box10b + parentsAsDependents;
+    const income50 = L['42'] + L['38'] + L['39'] + L['40'] + L['41'] + L['13'];
+    const maxIncome = joint ? rules.familyCredit.joint[Math.min(deps50, rules.familyCredit.joint.length - 1)]
+        : status.code === '5' ? rules.familyCredit.hoh[Math.min(deps50, rules.familyCredit.hoh.length - 1)] : rules.familyCredit.single;
+    L['50-income'] = income50;
+    L['50'] = income50 <= maxIncome
+        ? Math.min((deps50 + (joint ? 2 : 1)) * rules.familyCredit.perPerson, joint || status.code === '5' ? rules.familyCredit.maxJointHoh : rules.familyCredit.maxOther)
+        : 0;
+    // ---- Line 51: nonrefundable credits from Form 301 (typed total) and the credit for taxes paid to other states,
+    // which until WP-M2 is the old generic formula.
+    const osc = legacyOtherStateCredit(ctx, L['46'], L['42']);
+    const form301 = dollars(pos(panelSum(ctx, 'az-credits-301', 'credits')));
+    const oscAmt = dollars(osc.total);
+    L['51-309'] = oscAmt;
+    // Lines 49-51 together reduce the tax to no less than zero.
+    let room = L['48'];
+    const take = (amt) => { const a = Math.min(amt, room); room -= a; return a; };
+    const allowed49 = take(L['49']);
+    const allowed50 = take(L['50']);
+    const allowed309 = take(oscAmt);
+    const allowed301 = take(form301);
+    L['51'] = allowed309 + allowed301;
+    L['52'] = Math.max(0, L['48'] - L['49'] - L['50'] - L['51']);
+    // ---- Payments and refundable credits, lines 53-59.
+    const wh = stateWithholding(ctx);
+    L['53'] = dollars(wh.amount);
+    const other = paymentsFromPanel(ctx, { estimated: '54a', priorYearOverpayment: '54a', extension: '55' });
+    L['54c'] = dollars(other.filter(p => p.id === 'estimated' || p.id === 'prior_year_overpayment').reduce((s, p) => s + p.amount, 0));
+    L['55'] = dollars(other.find(p => p.id === 'extension')?.amount || 0);
+    // Line 56: increased excise tax credit; line 57: property tax credit (Form 140PTC).
+    const ptc = panelRows(ctx, 'az-property-tax-credit')[0];
+    const tpAge = ageOn31Dec(ctx.input.taxpayer?.dateOfBirth) ?? 0;
+    const ssnOk = (ctx.input.taxpayer?.idType || 'ssn') === 'ssn';
+    const exciseEligible = !dependentOfOther && ssnOk && L['12'] <= (joint || status.code === '5' ? rules.exciseCredit.limitJointHoh : rules.exciseCredit.limitOther);
+    L['56'] = exciseEligible ? Math.min(rules.exciseCredit.max, (box10a + box10b + parentsAsDependents + (joint ? 2 : 1)) * rules.exciseCredit.perPerson) : 0;
+    L['57'] = 0;
+    if (ptc && (tpAge >= 65 || ptc.ssi)) {
+        const credit = azPropertyTaxCreditTable(dollars(pos(ptc.householdIncome)), !!ptc.livedAlone, rules);
+        const taxes = dollars(pos(ptc.propertyTaxesPaid) + pos(ptc.rentPropertyTaxes));
+        L['PTC-11'] = credit;
+        L['PTC-14'] = taxes;
+        L['57'] = Math.min(credit, taxes);
+    }
+    L['58'] = dollars(pos(panelSum(ctx, 'az-credits-301', 'refundable')));
+    L['59'] = L['53'] + L['54c'] + L['55'] + L['56'] + L['57'] + L['58'];
+    L['60'] = Math.max(0, L['52'] - L['59']);
+    L['61'] = Math.max(0, L['59'] - L['52']);
+    const payPanel = panelRows(ctx, 'az-payments')[0] || {};
+    L['62'] = Math.min(L['61'], dollars(pos(payPanel.applyNextYear)));
+    L['63'] = L['61'] - L['62'];
+    L['64-74'] = dollars(pos(panelSum(ctx, 'az-gifts', 'amount')));
+    L['76'] = 0; // estimated payment penalty (Form 221): not figured
+    L['78'] = L['64-74'] + L['76'];
+    L['79'] = Math.max(0, L['63'] - L['78']);
+    L['80'] = L['60'] + Math.max(0, L['78'] - L['63']);
+    // Filing requirement (instructions p. 1): gross income, less the income Arizona does not tax, more than the deduction.
+    const azGross = L['12'] - L['28'] - L['29b'] - L['30'] - L['32'];
+    if (azGross <= std && L['59'] === 0)
+        notes.push(`Arizona gross income is not more than $${std.toLocaleString('en-US')}: a return is not required (instructions p. 1), except to get back tax withheld or claim a refundable credit.`);
+    if (L['56'] > 0)
+        notes.push('Increased excise tax credit: the credit is $100 at most per household; do not claim it if someone else in your household already did.');
+    rules.provisional.forEach(n => notes.push(n));
+    const credits = [];
+    const credit = (id, line, label, amount, refundable) => { if (amount > 0)
+        credits.push({ id, line, label, amount, refundable }); };
+    credit('dependent', '49', 'Dependent tax credit', allowed49, false);
+    credit('family_income', '50', 'Family income tax credit', allowed50, false);
+    credit('other_states', '51', 'Credit for taxes paid to another state (Form 309; generic formula until WP-M2)', allowed309, false);
+    credit('form_301', '51', 'Nonrefundable credits from Form 301', allowed301, false);
+    credit('excise', '56', 'Increased excise tax credit', L['56'], true);
+    credit('property_tax', '57', 'Property tax credit (Form 140PTC)', L['57'], true);
+    credit('other_refundable', '58', 'Other refundable credits (Forms 308-I, 334, 349)', L['58'], true);
+    const payments = [];
+    if (L['53'])
+        payments.push({ id: 'withholding', line: '53', label: 'Arizona income tax withheld', amount: L['53'], sourceIds: wh.sourceIds });
+    other.forEach(p => payments.push({ ...p, amount: dollars(p.amount) }));
+    const otherTaxes = [];
+    if (L['47'])
+        otherTaxes.push({ line: '47', label: 'Tax from recapture of credits (Form 301)', amount: L['47'] });
+    if (L['64-74'])
+        otherTaxes.push({ line: '64-74', label: 'Voluntary gifts', amount: L['64-74'] });
+    const step = (line, label) => ({ line, label, amount: L[line] });
+    const steps = [
+        step('12', 'Federal adjusted gross income'), step('19', 'Subtotal with additions'), step('24', 'Long-term capital gain subtraction (25%)'),
+        step('28', 'U.S. obligation interest'), step('29a', 'Government pension exclusion'), step('29b', 'Uniformed services retired pay'),
+        step('30', 'Social Security and railroad retirement benefits'), step('32', 'Active military pay'), step('34c', '529 and ABLE contributions'),
+        step('36', 'Other subtractions'), step('37', 'Income after subtractions'), step('42', 'Arizona adjusted gross income'),
+        step('43', itemizeChoice.itemize ? 'Itemized deductions' : 'Standard deduction'), step('44', 'Increase for charitable contributions'),
+        step('45', 'Arizona taxable income'), step('46', 'Tax (2.5%)'), step('49', 'Dependent tax credit'), step('50', 'Family income tax credit'),
+        step('51', 'Nonrefundable credits (Form 301)'), step('52', 'Balance of tax'), step('59', 'Payments and refundable credits'),
+        step('60', 'Tax due'), step('61', 'Overpayment'), step('79', 'Refund'), step('80', 'Amount owed'),
+    ];
+    Object.assign(L, Object.fromEntries(Object.entries(A).map(([k, v]) => [`A-${k}`, v])), Object.fromEntries(Object.entries(C).map(([k, v]) => [`P3-${k}`, v])));
+    return {
+        filingStatus: status.code,
+        filingStatusLabel: status.label,
+        startingPoint: { label: 'Form 140 line 12: federal adjusted gross income', amount: L['12'] },
+        stateIncome: L['42'],
+        deductions: L['43'] + L['44'],
+        exemptions: L['38'] + L['39'] + L['40'] + L['41'],
+        taxableIncome: L['45'],
+        taxBeforeCredits: L['46'],
+        credits,
+        otherTaxes,
+        payments,
+        lines: L,
+        steps,
+        notes,
+        creditedStates: osc.credited,
+    };
+}
+const PANELS = [
+    {
+        key: 'az-interest-facts', section: 'other-income', title: 'Arizona: municipal and U.S. obligation interest',
+        officialTitle: 'Form 140 lines 15 and 28',
+        shortExplanation: 'Arizona taxes other states\' municipal interest (your 1099-INT box 8 and 1099-DIV box 12 amounts are added for you) and exempts U.S. obligation interest (1099-INT box 3 is subtracted for you).',
+        ratingKey: 'income-1099-misc', size: 'lg',
+        fields: [
+            { key: 'arizonaExemptInterest', label: 'Part of the box 8 / box 12 tax-exempt interest from Arizona bonds', kind: 'money' },
+            { key: 'otherStateInterestNotReported', label: 'Other states\' municipal interest not on a 1099', kind: 'money' },
+            { key: 'relatedExpenses', label: 'Expenses to buy or carry those bonds not deducted federally', kind: 'money' },
+            { key: 'usObligationOther', label: 'Other U.S. obligation interest in federal AGI (not FNMA or GNMA)', kind: 'money' },
+        ],
+    },
+    {
+        key: 'az-capital-gains', section: 'other-income', title: 'Arizona long-term capital gain subtraction facts',
+        officialTitle: 'Form 140 lines 23-25 • capital gain worksheet',
+        shortExplanation: 'Arizona subtracts 25% of net long-term gain on assets acquired after December 31, 2011. Sales with an acquisition date are counted for you; add gains whose date you can verify that are not on a sale (K-1s, funds).',
+        ratingKey: 'income-1099-misc', size: 'lg',
+        fields: [
+            { key: 'post2011GainOther', label: 'Other net long-term gain (loss) on assets acquired after 2011 (K-1s, funds with dates)', kind: 'signed' },
+            { key: 'qsbGainPost2011', label: 'Part of it subtracted on line 25 (qualified small business)', kind: 'money' },
+            { key: 'legalTenderGainPost2011', label: 'Part of it from legal tender exchanges (page 6 item R)', kind: 'money' },
+            { key: 'legalTenderLossPost2011', label: 'Net long-term loss from legal tender exchanges (page 5 item O)', kind: 'money' },
+        ],
+    },
+    {
+        key: 'az-retirement', section: 'other-income', title: 'Arizona treatment of a 1099-R',
+        officialTitle: 'Form 140 lines 29a and 29b',
+        shortExplanation: 'Pensions from the U.S. government or an Arizona state or local plan: up to $2,500 per person is subtracted. Retired or retainer pay of the uniformed services (and survivor payments): all of it.',
+        ratingKey: 'income-1099-r', size: 'lg', repeatable: true, addLabel: '+ Add 1099-R facts',
+        fields: [
+            { key: 'sourceId', label: '1099-R (its number in the income list)', kind: 'number' },
+            { key: 'kind', label: 'Payer', kind: 'select', options: [['government', 'U.S. government, Arizona state or local government plan (29a)'], ['uniformed', 'Uniformed services retired or retainer pay (29b)']] },
+        ],
+    },
+    {
+        key: 'az-military-pay', section: 'adjustments', title: 'Arizona active military pay',
+        officialTitle: 'Form 140 line 32', shortExplanation: 'Pay for active service in the U.S. armed forces, the reserves or the National Guard (not military technicians, Public Health Service or NOAA).',
+        ratingKey: 'adj-ira', size: 'sm', repeatable: true, addLabel: '+ Add person',
+        fields: [
+            { key: 'owner', label: 'Whose', kind: 'select', options: OWNER },
+            { key: 'amount', label: 'Active service pay in federal AGI', kind: 'money' },
+        ],
+    },
+    {
+        key: 'az-529-deduction', section: 'adjustments', title: 'Arizona 529 and ABLE contributions',
+        officialTitle: 'Form 140 lines 34a-34c', shortExplanation: 'Contributions to any state\'s 529 plan and to ABLE accounts, one row per beneficiary: up to $2,000 each per beneficiary ($4,000 married filing jointly).',
+        ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add beneficiary',
+        fields: [
+            { key: 'beneficiary', label: 'Beneficiary', kind: 'text' },
+            { key: 'contributed529', label: '529 contributions this year', kind: 'money' },
+            { key: 'contributedAble', label: 'ABLE (529A) contributions this year', kind: 'money' },
+        ],
+    },
+    {
+        key: 'az-additions', section: 'other-income', title: 'Arizona other additions',
+        officialTitle: 'Form 140 lines 16-18 • page 5', shortExplanation: 'Additions to Arizona gross income by item.',
+        ratingKey: 'income-1099-misc', size: 'lg', repeatable: true, addLabel: '+ Add addition',
+        fields: [
+            { key: 'code', label: 'Addition', kind: 'select', options: ADDITIONS },
+            { key: 'amount', label: 'Amount', kind: 'money' },
+        ],
+    },
+    {
+        key: 'az-subtractions', section: 'adjustments', title: 'Arizona other subtractions',
+        officialTitle: 'Form 140 lines 25-27, 31, 33, 36 • page 6', shortExplanation: 'Subtractions by item. U.S. interest, Social Security, pensions, military pay, 529s and capital gains are figured for you.',
+        ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add subtraction',
+        fields: [
+            { key: 'code', label: 'Subtraction', kind: 'select', options: SUBTRACTIONS },
+            { key: 'amount', label: 'Amount', kind: 'money' },
+        ],
+    },
+    {
+        key: 'az-exemptions', section: 'credits', title: 'Arizona exemptions for others',
+        officialTitle: 'Form 140 boxes 11a and 40E', shortExplanation: 'Qualifying parents and grandparents ($10,000 each) and other persons 65 or over in your care or stillborn children ($2,300 each). Age 65 and blind come from your personal details.',
+        ratingKey: 'credits-age-blind', size: 'lg',
+        fields: [
+            { key: 'qualifyingParents', label: 'Box 11a: qualifying parents and grandparents', kind: 'number' },
+            { key: 'parentsAreDependents', label: 'How many of them also qualify as your federal dependents', kind: 'number' },
+            { key: 'otherExemptions', label: 'Box 40E: other exemptions', kind: 'number' },
+            { key: 'dependentsClaimedAsParentsOrOther', label: 'Federal dependents claimed in box 11a or 40E instead of the dependent credit', kind: 'number' },
+        ],
+    },
+    {
+        key: 'az-itemized-adjustments', section: 'itemized', title: 'Arizona itemized deduction adjustments',
+        officialTitle: 'Form 140 Schedule A • line 43', shortExplanation: 'Arizona lets you itemize even if you took the federal standard deduction, allows all medical expenses, and removes amounts used for Arizona credits.',
+        ratingKey: 'itemized-medical', size: 'lg',
+        fields: [
+            { key: 'deduction', label: 'Deduction', kind: 'select', options: [['', 'The larger (figured for you)'], ['itemized', 'Itemize'], ['standard', 'Standard deduction']] },
+            { key: 'charityClaimedForCredits', label: 'Line 6 / page 3 line 5C: charitable contributions used for an Arizona credit', kind: 'money' },
+            { key: 'stateTaxClaimedForCredits', label: 'Line 7: state income taxes deducted that went to a charity for an Arizona credit', kind: 'money' },
+            { key: 'mortgageCreditCertificateInterest', label: 'Line 5: mortgage interest equal to the federal mortgage credit (Form 8396)', kind: 'money' },
+            { key: 'expensesForExemptIncome', label: 'Line 8: itemized deductions related to income Arizona does not tax', kind: 'money' },
+        ],
+    },
+    {
+        key: 'az-property-tax-credit', section: 'credits', title: 'Arizona property tax credit (Form 140PTC)',
+        officialTitle: 'Form 140 line 57 • Form 140PTC', shortExplanation: 'For residents 65 or older (or receiving SSI) with household income under $3,751 living alone or $5,501 with others, who paid property tax or rent.',
+        ratingKey: 'credits-other-dependents', size: 'lg',
+        fields: [
+            { key: 'livedAlone', label: 'I lived alone', kind: 'check' },
+            { key: 'ssi', label: 'I received Title 16 SSI payments', kind: 'check' },
+            { key: 'householdIncome', label: 'Total household income (Form 140PTC Part 1 line J)', kind: 'money' },
+            { key: 'propertyTaxesPaid', label: 'Property taxes paid on your home in the year', kind: 'money' },
+            { key: 'rentPropertyTaxes', label: 'Property taxes paid by your landlord on your rent (Form 201)', kind: 'money' },
+        ],
+    },
+    {
+        key: 'az-credits-301', section: 'credits', title: 'Arizona credits from Form 301 and other credit forms',
+        officialTitle: 'Form 140 lines 47, 51 and 58', shortExplanation: 'Nonrefundable credits from Form 301 Part 2 (school tuition, qualifying charitable organizations, public school fees, solar and the rest), recapture, and refundable credits from Forms 308-I, 334 and 349.',
+        ratingKey: 'credits-other-dependents', size: 'lg',
+        fields: [
+            { key: 'credits', label: 'Line 51: nonrefundable credits from Form 301 (not Form 309)', kind: 'money' },
+            { key: 'recapture', label: 'Line 47: tax from recapture of credits', kind: 'money' },
+            { key: 'refundable', label: 'Line 58: other refundable credits', kind: 'money' },
+        ],
+    },
+    {
+        ...paymentsPanel('AZ'),
+        title: 'Arizona estimated and other payments',
+        officialTitle: 'Form 140 lines 54-55 and 62',
+        fields: [
+            ...(paymentsPanel('AZ').fields || []),
+            { key: 'applyNextYear', label: 'Line 62: part of the overpayment to apply to next year', kind: 'money' },
+        ],
+    },
+    {
+        key: 'az-gifts', section: 'credits', title: 'Arizona voluntary gifts',
+        officialTitle: 'Form 140 lines 64-74', shortExplanation: 'Gifts from your refund or with your payment to the funds listed on the return.',
+        ratingKey: 'credits-other-dependents', size: 'sm',
+        fields: [{ key: 'amount', label: 'Total voluntary gifts', kind: 'money' }],
+    },
+];
+export const AZ = {
+    code: 'AZ',
+    name: 'Arizona',
+    forms: { resident: 'Form 140', nonresident: 'Form 140NR' },
+    years: AZ_RULES,
+    computeResident: computeAz,
+    // Pre-M2: the old table's nonresident method (income sourced to Arizona less the whole standard deduction, at the
+    // flat rate), with this year's standard deduction.
+    legacyNonresidentTax: (sourced, status, rules) => {
+        const s = azFilingStatus(status).code;
+        const deduction = s === '4' ? rules.standardDeduction.joint : s === '5' ? rules.standardDeduction.hoh : s === '6' ? rules.standardDeduction.separate : rules.standardDeduction.single;
+        const taxable = Math.max(0, sourced - deduction);
+        return { taxable, tax: r2(taxable * rules.rate), deduction };
+    },
+    // Pre-M2 hook kept as the old table had it. This is wrong: Arizona's arrangement with CA, IN, OR and VA is a credit
+    // rule (the resident of those states credits Arizona tax), not wage reciprocity. WP-M2 removes it.
+    reciprocalWith: ['CA', 'IN', 'OR', 'VA'],
+    panels: PANELS,
+};

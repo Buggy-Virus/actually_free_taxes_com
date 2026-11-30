@@ -27,7 +27,7 @@ It is filled in by hand, one row at a time, by the session that finishes that ju
 | Code | Name | Rule | Approval needed | What the owner must do | Official test scenarios | Source | Date checked |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | AL | Alabama | not checked | | | | | |
-| AZ | Arizona | not checked | | | | | |
+| AZ | Arizona | Approved Tax Software Vendors page: the department lists "Approved Software Vendors ... who have had their paper tax forms for the 2025 tax year approved by the department", so printed core forms are approved each year; e-file software is supported through the Arizona MeF program on the department's electronic return specifications. | yes | For e-file, email the Tax Year 2026 Letter of Intent and the Forms Supported spreadsheet (forms, IND credit forms, COR credit forms) to the address on the Arizona MeF Letter of Intent page; specifications for earlier years are by request. For printed forms, get the year's core forms approved to be listed (the page does not give the submission steps: ask the department). | none found (no public test scenarios; specifications come after the Letter of Intent. The booklet's worked examples, the Jorge and Kate 529 example and the Table V example, are cases) | https://azdor.gov/forms/approved-tax-software-vendors ; https://azdor.gov/file-and-pay/e-file-services/e-file-software-developers ; https://azdor.gov/file-and-pay/e-file-services/e-file-software-developers/arizona-mef-letter-intent | 2026-11-30 |
 | AR | Arkansas | not checked | | | | | |
 | CA | California | not checked | | | | | |
 | CO | Colorado | not checked | | | | | |
