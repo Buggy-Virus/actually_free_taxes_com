@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 143 | 0 | 23 | 36 | 84 | 68 | 44 |
+| Federal | 146 | 0 | 23 | 36 | 87 | 68 | 42 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 143 | 0 | 23 | 36 | 84 | 118 | 94 |
+| All | 146 | 0 | 23 | 36 | 87 | 118 | 92 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 30 | 0 | 8 | 12 | 10 |
-| 2025 | 83 | 0 | 10 | 12 | 61 |
-| 2026 | 30 | 0 | 5 | 12 | 13 |
+| 2024 | 31 | 0 | 8 | 12 | 11 |
+| 2025 | 84 | 0 | 10 | 12 | 62 |
+| 2026 | 31 | 0 | 5 | 12 | 14 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 143 | 0 | 23 | 36 | 84 | 68 | 44 |
+| Federal | 146 | 0 | 23 | 36 | 87 | 68 | 42 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,14 +112,12 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (94)
+## 1. Implemented entries with no case (92)
 
 `--strict-cases` fails on this list.
 
 | Entry | Rule |
 | --- | --- |
-| `FED.f1040.3a` | Form 1040 line 3a: Qualified dividends |
-| `FED.f1040.3b` | Form 1040 line 3b: Ordinary dividends |
 | `FED.f1040.6a` | Form 1040 line 6a: Social security benefits (gross) |
 | `FED.f1040.10` | Form 1040 line 10: Adjustments to income from Schedule 1, line 26 |
 | `FED.f1040.11b` | Form 1040 line 11b: Amount from line 11a (adjusted gross income) |
@@ -213,15 +211,17 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (20)
+## 2. Implemented entries whose only cases are hand calculations (22)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
 | Entry | Rule | Cases |
 | --- | --- | --- |
 | `FED.f1040.1a` | Form 1040 line 1a: Total amount from Form(s) W-2, box 1 | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children` |
-| `FED.f1040.2a` | Form 1040 line 2a: Tax-exempt interest | `FED.2025.int_schedule_b_part1_adjustments` |
+| `FED.f1040.2a` | Form 1040 line 2a: Tax-exempt interest | `FED.2025.int_schedule_b_part1_adjustments`, `FED.2025.div_boxes_schedule_b_part2` |
 | `FED.f1040.2b` | Form 1040 line 2b: Taxable interest | `FED.2025.int_schedule_b_part1_adjustments` |
+| `FED.f1040.3a` | Form 1040 line 3a: Qualified dividends | `FED.2025.div_boxes_schedule_b_part2`, `FED.2024.div_legacy_amount_and_qualified` |
+| `FED.f1040.3b` | Form 1040 line 3b: Ordinary dividends | `FED.2025.div_boxes_schedule_b_part2` |
 | `FED.f1040.9` | Form 1040 line 9: Total income | `FED.2025.qss_social_security_worksheet` |
 | `FED.f1040.11a` | Form 1040 line 11a: Adjusted gross income | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children` |
 | `FED.f1040.12b` | Form 1040 line 12b: Spouse itemizes on a separate return | `FED.2024.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2026.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_small_schedule_a` |

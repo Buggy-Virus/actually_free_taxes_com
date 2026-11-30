@@ -5641,6 +5641,137 @@
         "otherTaxesCalc.amti": 105000,
         "incomeLines.2a": 5000
       }
+    },
+    {
+      "id": "FED.2025.div_boxes_schedule_b_part2",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1099-DIV (Rev. 1-2024) recipient instructions; 2025 Schedule B instructions line 5 (nominee subtraction); 2025 Form 1040 instructions lines 2a, 3a, 3b, 7, the Qualified Dividends and Capital Gain Tax Worksheet and Schedule 3 line 1; 2025 Form 8995 lines 6-15. Single, W-2 $60,000. Fund A: box 1a 2,000, 1b 1,500, 2a 800, 5 300, 7 50, 12 400. Fund B: box 1a 500, of which 100 belongs to someone else (nominee). Schedule B line 5 = 2,000 + 500 = 2,500, nominee 100, line 6 = 2,400 = line 3b; line 3a = 1,500; line 7 = 800; line 2a = 400. AGI = 60,000 + 2,400 + 800 = 63,200. Form 8995: line 6 = 300, line 9 = 60; line 11 = 63,200 - 15,750 = 47,450; line 12 = 1,500 + 800 = 2,300; line 14 = 20% x 45,150 = 9,030; deduction 60. Line 15 = 47,390. QDCG worksheet: line 4 = 2,300; line 5 = 45,090; line 6 = 48,350; line 7 = 47,390; line 9 = 2,300 at 0%; line 22 Tax Table on 45,090 = 5,171; line 24 Tax Table on 47,390 = 5,447; line 25 = 5,171 = line 16. Schedule 3 line 1 = 50 (no Form 1116, not over $300). Line 22 = 5,121.",
+      "covers": [
+        "FED.input_docs.1099_div",
+        "FED.schB.interest_dividends",
+        "FED.f1040.3a",
+        "FED.f1040.3b",
+        "FED.f1040.2a",
+        "FED.sch3.1"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund A",
+              "amount": 2000,
+              "qualifiedDividends": 1500,
+              "capitalGainDistributions": 800,
+              "section199aDividends": 300,
+              "foreignTaxPaid": 50,
+              "exemptInterestDividends": 400
+            },
+            {
+              "id": 2,
+              "type": "1099-DIV",
+              "payer": "Fund B",
+              "amount": 500,
+              "nomineeAmount": 100
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleB.line5Subtotal": 2500,
+        "scheduleB.line6": 2400,
+        "scheduleB.required": true,
+        "incomeLines.3b": 2400,
+        "incomeLines.3a": 1500,
+        "incomeLines.7": 800,
+        "incomeLines.2a": 400,
+        "agiCalc.result": 63200,
+        "qbiDeduction": 60,
+        "taxableIncomeCalc.result": 47390,
+        "taxLines.line16": 5171,
+        "creditsCalc.foreignTaxCredit": 50,
+        "taxLines.line22": 5121
+      }
+    },
+    {
+      "id": "FED.2024.div_legacy_amount_and_qualified",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "A 1099-DIV saved before the box fields existed: amount (box 1a) 3,000 and qualified dividends 3,500. 2024 Form 1040 instructions line 3a: qualified dividends are included in the ordinary dividend total on line 3b, so line 3a is at most 3,000. W-2 $30,000. Line 3b = 3,000, line 3a = 3,000, AGI 33,000, the same as before the change.",
+      "covers": [
+        "FED.input_docs.1099_div",
+        "FED.f1040.3a"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Old Fund",
+              "amount": 3000,
+              "qualifiedDividends": 3500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.3b": 3000,
+        "incomeLines.3a": 3000,
+        "agiCalc.result": 33000,
+        "scheduleB.line6": 3000
+      }
+    },
+    {
+      "id": "FED.2026.div_capital_gain_distribution_28_percent_part",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "Form 1099-DIV (Rev. 1-2024): box 2d is the part of box 2a that is 28% rate gain, used on the 28% Rate Gain Worksheet; 2026 draft Form 1040 instructions line 16: use the Schedule D Tax Worksheet when Schedule D line 18 (28% rate gain) is more than zero. Single, W-2 $60,000, one 1099-DIV with box 2a 10,000 of which box 2d 4,000. Line 7 = 10,000; AGI 70,000; Schedule D line 18 = 4,000, so line 16 comes from the Schedule D Tax Worksheet.",
+      "covers": [
+        "FED.input_docs.1099_div"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 0,
+              "capitalGainDistributions": 10000,
+              "collectiblesDistributions": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "incomeLines.7": 10000,
+        "agiCalc.result": 70000,
+        "taxBeforeCreditsCalc.method": "schedule_d_worksheet"
+      }
     }
   ]
 }

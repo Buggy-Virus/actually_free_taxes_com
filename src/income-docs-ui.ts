@@ -83,10 +83,23 @@ export interface SourceBoxField {
 /** The label of the main amount field, per document. */
 export const SOURCE_AMOUNT_LABEL: Partial<Record<IncomeSourceType, string>> = {
   '1099-INT': 'Box 1 Interest income',
+  '1099-DIV': 'Box 1a Total ordinary dividends',
 };
 
 /** The box fields of each document beyond the main amount, the payer and federal withholding (box 4). */
 export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[]>> = {
+  '1099-DIV': [
+    { field: 'capitalGainDistributions', label: 'Box 2a Total capital gain distributions', kind: 'money' },
+    { field: 'unrecaptured1250Distributions', label: 'Box 2b Unrecaptured sec. 1250 gain', kind: 'money' },
+    { field: 'section1202Gain', label: 'Box 2c Section 1202 gain', kind: 'money' },
+    { field: 'collectiblesDistributions', label: 'Box 2d Collectibles (28%) gain', kind: 'money' },
+    { field: 'nondividendDistributions', label: 'Box 3 Nondividend distributions', kind: 'money', title: 'A return of capital: it lowers your basis and is not income until the basis is used up.' },
+    { field: 'section199aDividends', label: 'Box 5 Section 199A dividends', kind: 'money' },
+    { field: 'foreignTaxPaid', label: 'Box 7 Foreign tax paid', kind: 'money' },
+    { field: 'exemptInterestDividends', label: 'Box 12 Exempt-interest dividends', kind: 'money' },
+    { field: 'privateActivityBondInterest', label: 'Box 13 Private activity bond interest dividends', kind: 'money' },
+    { field: 'nomineeAmount', label: 'Part that belongs to someone else (nominee)', kind: 'money' },
+  ],
   '1099-INT': [
     { field: 'earlyWithdrawalPenalty', label: 'Box 2 Early withdrawal penalty', kind: 'money' },
     { field: 'treasuryInterest', label: 'Box 3 U.S. savings bond / Treasury interest', kind: 'money' },

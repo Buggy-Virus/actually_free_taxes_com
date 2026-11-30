@@ -12,30 +12,30 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 442 | 0 | 68 | 124 | 73 | 169 | 8 | 118 | 143 |
+| Federal | 442 | 0 | 68 | 124 | 73 | 169 | 8 | 116 | 146 |
 | States + DC | 1211 | 0 | 47 | 464 | 154 | 352 | 194 | 888 | 0 |
 | Local | 56 | 0 | 3 | 4 | 12 | 37 | 0 | 33 | 0 |
-| All | 1709 | 0 | 118 | 592 | 239 | 558 | 202 | 1039 | 143 |
+| All | 1709 | 0 | 118 | 592 | 239 | 558 | 202 | 1037 | 146 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 67 | 297 | 0 of 43 | 0 of 43 | 0 of 27 | 30 |
-| 2025 | 67 | 297 | 0 of 43 | 0 of 43 | 0 of 27 | 83 |
-| 2026 | 67 | 299 | 0 of 43 | 0 of 43 | 0 of 27 | 30 |
+| 2024 | 67 | 297 | 0 of 43 | 0 of 43 | 0 of 27 | 31 |
+| 2025 | 67 | 297 | 0 of 43 | 0 of 43 | 0 of 27 | 84 |
+| 2026 | 67 | 299 | 0 of 43 | 0 of 43 | 0 of 27 | 31 |
 
 ## Federal forms
 
 | Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 26 | 24 | 2 | 23 | 3 | 14 | 35 | 115 |
+| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 26 | 24 | 2 | 23 | 3 | 14 | 35 | 117 |
 | Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 5 | 9 | 27 | 21 | 1 | 5 | 52 | 1 |
 | Schedule 1-A (Additional Deductions) | 48 | 0 | 22 | 12 | 11 | 3 | 0 | 8 | 18 | 3 |
 | Schedule 2 (Additional Taxes) | 45 | 0 | 1 | 11 | 1 | 31 | 1 | 2 | 41 | 0 |
-| Schedule 3 (Additional Credits and Payments) | 33 | 0 | 0 | 9 | 6 | 17 | 1 | 3 | 29 | 4 |
+| Schedule 3 (Additional Credits and Payments) | 33 | 0 | 0 | 9 | 6 | 17 | 1 | 3 | 29 | 5 |
 | Schedule A (Itemized Deductions) | 9 | 0 | 3 | 3 | 3 | 0 | 0 | 3 | 3 | 4 |
-| Schedule B (Interest and Ordinary Dividends) | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 3 |
+| Schedule B (Interest and Ordinary Dividends) | 2 | 0 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 4 |
 | Schedule C (Profit or Loss from Business) | 1 | 0 | 0 | 1 | 0 | 0 | 0 | 1 | 0 | 0 |
 | Schedule D (Capital Gains and Losses) | 4 | 0 | 1 | 3 | 0 | 0 | 0 | 1 | 2 | 11 |
 | Form 8949 (Sales and Other Dispositions of Capital Assets) | 1 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 | 0 |
@@ -120,7 +120,7 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Form 8815 (Exclusion of Interest From Series EE and I U.S. Savings Bonds Issued After 1989) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 982 (Reduction of Tax Attributes Due to Discharge of Indebtedness) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
 | Form 2350 (Application for Extension of Time To File for Citizens and Residents Abroad Expecting To Qualify for Special Tax Treatment) | 1 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 1 | 0 |
-| Input documents (W-2 boxes and codes, W-2G, 1099 series, SSA-1099, RRB-1099, 1098 series, 1095-A, Schedule K-1) | 32 | 0 | 1 | 11 | 7 | 11 | 2 | 9 | 20 | 22 |
+| Input documents (W-2 boxes and codes, W-2G, 1099 series, SSA-1099, RRB-1099, 1098 series, 1095-A, Schedule K-1) | 32 | 0 | 1 | 11 | 7 | 11 | 2 | 9 | 20 | 25 |
 | Cross-cutting rules (filing status and dependent tests, filing thresholds, Tax Table rounding, capital gain worksheets, Social Security worksheet, kiddie tax, community property, SSN/ITIN rules, penalties, due dates) | 14 | 0 | 1 | 8 | 0 | 5 | 0 | 8 | 5 | 56 |
 | Return output (official form PDFs, MeF e-file, signature and PIN, direct deposit) | 4 | 0 | 0 | 1 | 0 | 3 | 0 | 4 | 0 | 0 |
 

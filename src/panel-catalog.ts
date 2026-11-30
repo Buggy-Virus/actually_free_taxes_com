@@ -46,7 +46,7 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     key: '1099-div',
     section: 'other-income',
     title: 'Dividends & Distributions',
-    officialTitle: 'Form 1099-DIV • Boxes 1a & 1b',
+    officialTitle: 'Form 1099-DIV • Boxes 1a-13 (Schedule B Part II)',
     shortExplanation: 'Ordinary and qualified stock/ETF dividends from brokerage accounts.',
     ratingKey: 'income-1099-div',
     size: 'lg',

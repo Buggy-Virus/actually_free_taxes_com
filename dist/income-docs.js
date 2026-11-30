@@ -272,3 +272,31 @@ export function buildScheduleB(sources, plainInterest, dividendsOf) {
         reasons.push('You received interest or dividends as a nominee.');
     return { line1, line1Subtotal, line1Adjustments, line2, line3, line4, line5, line5Subtotal, line5Adjustments, line6, required: reasons.length > 0, reasons };
 }
+/**
+ * One Form 1099-DIV. Sources read 2026-11-29: Form 1099-DIV (Rev. January 2024, used for 2024 through 2026)
+ * Instructions for Recipient, boxes 1a-13 and Nominees; Form 1040 instructions (2024, 2025, 2026 draft) lines 2a, 3a,
+ * 3b and 7; Instructions for Schedule B (2024, 2025, 2026) line 5 and its nominee subtraction; Schedule D instructions
+ * (2024, 2025) line 13. Box 3 (return of capital) and boxes 9-10 (liquidation distributions) reduce basis and are not
+ * income until the basis is used up, which is then reported as a sale on Form 8949. Boxes 2b, 2c and 2d are parts of
+ * box 2a; box 13 is part of box 12; box 5 and box 1b are parts of box 1a.
+ */
+export function dividendFromForm(s) {
+    const line5 = pos(s.amount);
+    const nominee = Math.min(line5, pos(s.nomineeAmount));
+    const ordinary = r2(line5 - nominee);
+    const capitalGainDistributions = pos(s.capitalGainDistributions);
+    return {
+        line5,
+        nominee,
+        ordinary,
+        qualified: Math.min(ordinary, pos(s.qualifiedDividends)),
+        capitalGainDistributions,
+        unrecaptured1250: Math.min(capitalGainDistributions, pos(s.unrecaptured1250Distributions)),
+        collectibles: Math.min(capitalGainDistributions, pos(s.collectiblesDistributions)),
+        section1202: Math.min(capitalGainDistributions, pos(s.section1202Gain)),
+        section199a: Math.min(ordinary, pos(s.section199aDividends)),
+        foreignTax: pos(s.foreignTaxPaid),
+        exemptInterest: pos(s.exemptInterestDividends),
+        privateActivityBond: Math.min(pos(s.exemptInterestDividends), pos(s.privateActivityBondInterest)),
+    };
+}

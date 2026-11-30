@@ -52,7 +52,7 @@ import {
 } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB } from './income-docs.js';
+import { summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
 
@@ -1707,11 +1707,15 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   };
 
   // Capital Gains / Losses (Schedule D / Line 7 + 28% Collectibles & 25% Unrecaptured Sec. 1250 Gain)
+  // Form 1099-DIV box 2a capital gain distributions are long-term (Schedule D line 13, or Form 1040 line 7 directly,
+  // which gives the same tax); boxes 2b and 2d are their 25% and 28% parts.
+  const divForms = (state.otherIncome?.sources || []).filter(s => s.type === '1099-DIV').map(dividendFromForm);
+  const capitalGainDistributions = Math.round(divForms.reduce((t, d) => t + d.capitalGainDistributions, 0) * 100) / 100;
   const stGain = Number(state.otherIncome?.capitalGains?.shortTerm) || 0;
-  const ltGain = Number(state.otherIncome?.capitalGains?.longTerm) || 0;
+  const ltGain = (Number(state.otherIncome?.capitalGains?.longTerm) || 0) + capitalGainDistributions;
   const carryoverLoss = Math.max(0, Number(state.otherIncome?.capitalGains?.carryoverLoss) || 0);
-  const collectiblesGain = Math.max(0, Number(state.otherIncome?.capitalGains?.collectiblesGain) || 0);
-  const unrecaptured1250Gain = Math.max(0, Number(state.otherIncome?.capitalGains?.unrecaptured1250Gain) || 0);
+  const collectiblesGain = Math.max(0, Number(state.otherIncome?.capitalGains?.collectiblesGain) || 0) + divForms.reduce((t, d) => t + d.collectibles, 0);
+  const unrecaptured1250Gain = Math.max(0, Number(state.otherIncome?.capitalGains?.unrecaptured1250Gain) || 0) + divForms.reduce((t, d) => t + d.unrecaptured1250, 0);
   const netGainLoss = stGain + ltGain - carryoverLoss;
   const maxLoss = effectiveStatus === 'married_separate' ? -1500 : -3000;
   const allowableCapitalNet = netGainLoss < 0 ? Math.max(maxLoss, netGainLoss) : netGainLoss;
@@ -1758,6 +1762,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   let form1099EarlyWithdrawalPenalty = 0;
   let form1099ForeignTax = 0;
   let privateActivityBondInterest = 0;
+  let section199aDividendsTotal = 0;
 
   // Whose document each item is. Only a joint return has two people; on any other return everything is the taxpayer's.
   const ownerOf = (x: { owner?: PersonRole }): PersonRole => (isJointReturn && x.owner === 'spouse' ? 'spouse' : 'taxpayer');
@@ -1791,9 +1796,15 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
       privateActivityBondInterest += f.privateActivityBond;
       nonSsaExtraSourcesTotal += amt;
     } else if (s.type === '1099-DIV') {
+      // Box 1a less any nominee part (line 3b), box 1b (line 3a), box 5, 7, 12 and 13 (src/income-docs.ts).
+      const d = dividendFromForm(s);
+      amt = d.ordinary;
       total1099Dividends += amt;
-      const qDiv = Math.min(amt, Math.max(0, Number(s.qualifiedDividends) || 0));
-      qualifiedDividendsTotal += qDiv;
+      qualifiedDividendsTotal += d.qualified;
+      section199aDividendsTotal += d.section199a;
+      form1099ForeignTax += d.foreignTax;
+      taxExemptInterestTotal += d.exemptInterest;
+      privateActivityBondInterest += d.privateActivityBond;
       nonSsaExtraSourcesTotal += amt;
     } else if (s.type === 'Schedule K-1') {
       k1IncomeTotal += amt;
@@ -2013,7 +2024,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   incomeLines['9'] = r2(incomeLines['1z'] + incomeLines['2b'] + incomeLines['3b'] + incomeLines['4b'] + incomeLines['5b'] + incomeLines['6b'] + incomeLines['7'] + incomeLines['8']);
 
   // Schedule B Parts I and II (line 4 = Form 1040 line 2b, line 6 = line 3b).
-  const scheduleB = buildScheduleB(extraSources, interestIncome, d => ({ line5: Number(d.amount) || 0, nominee: 0 }));
+  const scheduleB = buildScheduleB(extraSources, interestIncome, dividendFromForm);
 
   // 2. Total Gross Income
   const grossIncome = Math.round(Math.max(0, wageIncome + otherIncomeTotal) * 100) / 100;
@@ -2039,6 +2050,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
         amt = Math.max(0, amt - expUsed);
       } else if (s.type === '1099-INT') {
         amt = interestFromForm(s).taxable;
+      } else if (s.type === '1099-DIV') {
+        amt = dividendFromForm(s).ordinary;
       } else if (s.type === 'SSA-1099') {
         amt = taxableSocialSecurity;
       }
@@ -2285,8 +2298,11 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const activeQbi = Math.max(0, netScheduleCProfit - halfSelfEmploymentTaxDeduction - seRetirement - seHealthInsurance) + statutoryWagesTotal;
   const qbiBaseIncome = activeQbi + Math.max(0, k1IncomeTotal);
   const qbiCapBase = Math.max(0, taxableIncomeBeforeQbi - (qualifiedDividendsTotal + netLtcgEligible));
-  let qbiDeduction = qbiBaseIncome > 0
-    ? Math.round(Math.min(qbiBaseIncome * 0.20, qbiCapBase * 0.20) * 100) / 100
+  // Form 8995 lines 6-9: qualified REIT dividends (1099-DIV box 5) earn their own 20% component; line 10 adds it to the
+  // QBI component and line 15 limits the total to 20% of taxable income less net capital gain.
+  const reitComponent = section199aDividendsTotal * 0.20;
+  let qbiDeduction = (qbiBaseIncome > 0 || reitComponent > 0)
+    ? Math.round(Math.min(qbiBaseIncome * 0.20 + reitComponent, qbiCapBase * 0.20) * 100) / 100
     : 0;
   // 2026+: $400 minimum deduction with at least $1,000 of QBI from active businesses (IRC §199A(i))
   if (rules.qbiMinimum && activeQbi >= rules.qbiMinimum.minActiveQbi) {

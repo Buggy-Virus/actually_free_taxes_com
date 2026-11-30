@@ -254,6 +254,14 @@ export interface IncomeSource {
   treasuryBondPremium?: number; // 1099-INT box 12: Schedule B "ABP Adjustment" on Treasury interest
   taxExemptBondPremium?: number; // 1099-INT box 13: reduces the tax-exempt interest on line 2a
   nomineeAmount?: number; // Schedule B "Nominee Distribution": part of this form that belongs to someone else
+  // Form 1099-DIV boxes beyond box 1a (amount), 1b (qualifiedDividends), 4, 7 (foreignTaxPaid) and 13. WP-F4.
+  capitalGainDistributions?: number; // box 2a: Schedule D line 13 (or Form 1040 line 7)
+  unrecaptured1250Distributions?: number; // box 2b: Unrecaptured Section 1250 Gain Worksheet line 11
+  section1202Gain?: number; // box 2c: part of 2a that may qualify for the section 1202 exclusion
+  collectiblesDistributions?: number; // box 2d: 28% Rate Gain Worksheet line 4
+  nondividendDistributions?: number; // box 3: return of capital (reduces basis; not income)
+  section199aDividends?: number; // box 5: qualified REIT dividends for Form 8995
+  exemptInterestDividends?: number; // box 12: Form 1040 line 2a
   owner?: PersonRole; // whose document on a joint return (default taxpayer)
   state?: string;
 }

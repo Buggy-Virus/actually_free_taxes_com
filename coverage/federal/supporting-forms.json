@@ -173,10 +173,14 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-b-form-1040",
       "status": "partial",
       "engineAnchor": "export function buildScheduleB(",
-      "gap": "Part I is produced payer by payer (line 1 rows, the nominee / accrued interest / ABP subtractions, lines 2-4) and the filing triggers are tested. Part II lists each 1099-DIV box 1a with no nominee subtraction yet (next step of WP-F4). Open: line 3 Form 8815 savings bond exclusion (WP-F8); seller-financed mortgage interest and OID adjustments have no inputs (WP-F7); Part III foreign account and trust questions (WP-F7).",
-      "verified": null,
+      "gap": "Parts I and II are produced payer by payer (line 1 and line 5 rows, the nominee / accrued interest / ABP subtractions, lines 2-4 and 6) and the filing triggers are tested. Open: line 3 Form 8815 savings bond exclusion (WP-F8); seller-financed mortgage interest and OID adjustments have no inputs (WP-F7); Part III foreign account and trust questions (WP-F7).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sb.pdf",
+        "finding": "Instructions for Schedule B for 2024, 2025 and 2026 (Aug 10, 2026 revision): who must file (over $1,500, seller-financed mortgage, accrued interest, OID, ABP, Form 8815, nominee, foreign accounts), line 1 and line 5 lists, the nominee / accrued interest / OID / ABP subtractions below the subtotal, line 3 Form 8815."
+      },
       "engineFile": "src/income-docs.ts",
-      "testAnchor": "FED.2025.int_schedule_b_part1_adjustments",
+      "testAnchor": "FED.2025.div_boxes_schedule_b_part2",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -851,7 +855,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-8995",
       "status": "partial",
       "engineAnchor": "const qbiBaseIncome = activeQbi + Math.max(0, k1IncomeTotal);",
-      "gap": "Schedule C/F profit is correctly reduced by half SE tax, SE retirement and SE health insurance. All K-1 income is QBI, including guaranteed payments, interest, dividends and capital gains that the instructions exclude. Qualified REIT dividends (1099-DIV box 5) and PTP income are not modeled. No QBI loss carryforward.",
+      "gap": "Schedule C/F profit is correctly reduced by half SE tax, SE retirement and SE health insurance. All K-1 income is QBI, including guaranteed payments, interest, dividends and capital gains that the instructions exclude. Qualified REIT dividends (1099-DIV box 5) get the line 9 component (20%), added on line 10 and limited on line 15. PTP income is not modeled. No QBI loss carryforward.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/instructions/i8995",
@@ -1661,9 +1665,16 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-div",
       "status": "partial",
-      "engineAnchor": "const qDiv = Math.min(amt, Math.max(0, Number(s.qualifiedDividends) || 0));",
-      "gap": "Boxes 1a and 1b are used (1b capped at 1a). Box 2a capital gain distributions have no field (if typed in the amount they are taxed as ordinary dividends); 2b-2d (§1250, §1202, collectibles), box 3 nondividend distributions, box 5 §199A REIT dividends (QBI), box 7 foreign tax, box 12/13 exempt-interest and private activity bond dividends are ignored.",
-      "verified": null
+      "engineAnchor": "export function dividendFromForm(s: IncomeSource): DividendForm {",
+      "gap": "Boxes used: 1a less nominee amounts (line 3b, Schedule B Part II), 1b capped at 1a (line 3a), 2a (Schedule D line 13), 2b and 2d (the 25% and 28% parts, Schedule D lines 19 and 18), 4 (line 25b), 5 (Form 8995 REIT component), 7 (Schedule 3 line 1 without Form 1116 up to $300 / $600 joint), 12 (line 2a), 13 (Form 6251 line 2g). Boxes 3, 9 and 10 reduce basis and are not income. Open: the section 1202 exclusion for box 2c (WP-F8); foreign tax above $300 / $600 needs Form 1116 (WP-F8); boxes 2e and 2f apply only to foreign persons (Form 1040-NR, WP-F9); qualified dividends that fail the holding period must be removed from box 1b by the user (the form shows the payer's figure).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/f1099div.pdf",
+        "finding": "Form 1099-DIV (Rev. January 2024; the 2026 draft keeps the same boxes) Instructions for Recipient, boxes 1a-13 and Nominees; Form 1040 instructions 2024, 2025, 2026 draft lines 2a, 3a, 3b, 7 and Schedule 3 line 1; Schedule B instructions 2024-2026 line 5; Form 8995 (2025) lines 6-15."
+      },
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.div_boxes_schedule_b_part2",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.1099_b",
@@ -1985,7 +1996,7 @@
       "engineAnchor": "L[25] = min(L[23], L[24]);",
       "testAnchor": "FED.2025.qdcg_regular_tax_smaller",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Both worksheets are implemented line by line, including the Tax Table for the ordinary-income lines and the final \"smaller of\" step, and the method is chosen as the line 16 instructions say. Still open: the Form 4952 line 4g election (worksheet lines 3-5 and 8 are taken as zero), owned by WP-F8; the Foreign Earned Income Tax Worksheet modifications for Form 2555 filers, owned by WP-F8; capital gain distributions reported without Schedule D (QDCG line 3 \"No\" branch) have no input, owned by WP-F4.",
+      "gap": "Both worksheets are implemented line by line, including the Tax Table for the ordinary-income lines and the final \"smaller of\" step, and the method is chosen as the line 16 instructions say. Still open: the Form 4952 line 4g election (worksheet lines 3-5 and 8 are taken as zero), owned by WP-F8; the Foreign Earned Income Tax Worksheet modifications for Form 2555 filers, owned by WP-F8. Capital gain distributions (1099-DIV box 2a) enter as Schedule D line 13, so QDCG line 3 takes them through the \"Yes\" branch; when they are the only capital gains, lines 15 and 16 both equal them, the same amount the \"No\" branch would use.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
