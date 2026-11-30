@@ -42,7 +42,7 @@ It is filled in by hand, one row at a time, by the session that finishes that ju
 | IA | Iowa | not checked | | | | | |
 | KS | Kansas | not checked | | | | | |
 | KY | Kentucky | not checked | | | | | |
-| LA | Louisiana | not checked | | | | | |
+| LA | Louisiana | LDR publishes an "Approved Software Vendors" list for Tax Year 2025 naming, for each vendor, the forms it is approved for (IT-540, IT-540B), which implies form approval; the pages read do not state the rule for computer-generated or substitute forms or how to apply. The IT-540 booklet points filers to free filing in LaTAP. | unclear | Ask LDR how a vendor is added to the Approved Software Vendors list for the IT-540 (no application page found on revenue.louisiana.gov). | none found for the IT-540 (LDR's published developer test scenarios found are for the sales tax return R-1029). | https://revenue.louisiana.gov/individuals/general-resources/approved-software-vendors/ ; https://revenue.louisiana.gov/tax-professionals/approved-software-vendors/ | 2026-11-30 |
 | ME | Maine | not checked | | | | | |
 | MD | Maryland | not checked | | | | | |
 | MA | Massachusetts | not checked | | | | | |
