@@ -10,10 +10,17 @@
       "title": "MI filing requirement and filing status",
       "form": "MI-1040 (filing status)",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
-      "status": "partial",
-      "engineAnchor": "if (status === 'qualifying_surviving_spouse') return 'married_joint';",
-      "gap": "Filing statuses follow federal (single, MFJ, MFS); MI has no HOH or QSS status, but the engine treats QSS as MFJ (two exemptions) and keeps HOH as a separate status. No test of the MI filing requirement (AGI above the exemption allowance) and no dependent-of-another-taxpayer rule.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "export function miFilingStatus(",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+        "finding": "Line 7 (p. 10): a joint federal return files a joint MI-1040; married couples filing separate federal returns may file separate or joint; \"If you filed your federal return as head of household or qualifying surviving spouse, you must file your Michigan return as single.\" 2024 booklet the same."
+      },
+      "engineFile": "src/state-rules/mi.ts",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.hoh_files_single_one_child",
+      "notes": "Federal MFS filers who choose a joint Michigan return are not offered (the app files MFS as MFS)."
     },
     {
       "id": "MI.starting_point",
@@ -21,10 +28,17 @@
       "title": "Federal AGI starting point and IRC conformity",
       "form": "MI-1040 (AGI from federal return)",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "MI starts from federal AGI; engine uses max(W-2 state wages + 1099 amounts, federal AGI, federal wages), which can overstate income when box 16 exceeds AGI. No Schedule 1 additions for federal items MI decouples from.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "lines['10'] = dollars(num(fed.agiCalc.result));",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+        "finding": "Line 10 (p. 10): \"Enter your AGI from your U.S. Form 1040\"; lines 11-16 add Schedule 1 additions, subtract Schedule 1 subtractions and the exemption allowance."
+      },
+      "engineFile": "src/state-rules/mi.ts",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.booklet_hunter_tax",
+      "notes": "2025 PA 24 decoupling adjustments (bonus depreciation, section 179, 163(j), 174 as of 12/31/2024) are Schedule 1 line 8 / 23 amounts (MI.business_income)."
     },
     {
       "id": "MI.additions_subtractions.tips_overtime",
@@ -32,18 +46,22 @@
       "title": "MI deduction for qualified tips and overtime (2026-2028)",
       "form": "Schedule 1",
       "authority": "https://www.michigan.gov/treasury/reference/taxpayer-notices/2026/01/06/new-deductions-for-qualified-overtime-compensation-and-qualified-tips",
-      "status": "not_modeled",
+      "status": "implemented",
       "byYear": {
         "2024": "not_applicable",
         "2025": "not_applicable",
-        "2026": "not_modeled"
+        "2026": "implemented"
       },
-      "gap": "2025 PA 24 lets residents deduct the federal qualified tips (IRC 224) and overtime (IRC 225) deductions for 2026-2028; engine starts from AGI and never subtracts them for 2026.",
       "verified": {
         "date": "2026-11-23",
         "source": "https://www.michigan.gov/treasury/reference/taxpayer-notices/2026/01/06/new-deductions-for-qualified-overtime-compensation-and-qualified-tips",
         "finding": "Deductions available only for tax years 2026-2028, mirroring the federal deduction; not available for 2025; nonresidents only for MI-sourced services."
-      }
+      },
+      "engineFile": "src/state-rules/mi.ts",
+      "engineAnchor": "S['tips-overtime'] = rules.tipsOvertimeSubtraction",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2026.tips_subtraction_2025_pa_24",
+      "notes": "2026: the federal qualified tips and overtime deductions (Schedule 1-A) are subtracted in full for residents, shown as Schedule 1 line \"tips-overtime\" until the 2026 Schedule 1 is published. Not available for 2024 or 2025."
     },
     {
       "id": "MI.additions_subtractions.general",
@@ -51,11 +69,17 @@
       "title": "Schedule 1 additions and subtractions (US obligation interest, other-state muni interest, military pay, etc.)",
       "form": "Schedule 1",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "No logic for Schedule 1 items (add non-MI muni interest; subtract US obligation interest, military pay, income from a MI-taxed pass-through). User types amounts into generic panels.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/mi.ts",
+      "engineAnchor": "S['9'] = ['1', '2', '3', '4', '5', '6', '7', '8'].reduce(",
+      "gap": "Figured from the return: additions line 1 (1099-INT box 8 and 1099-DIV box 12 less the Michigan-obligation part), line 2 (half of SE tax, plus the FTE tax entered), line 8 (non-qualified 529 withdrawals); subtractions line 10 (1099-INT box 3, fund dividends from U.S. obligations), 11, 14, 16 (state refund in AGI), 17 (MI.education_529), 23 (Schedule A wagering losses of federal itemizers), 25-28 (retirement). Lines 3-7, 12, 15, 18-22, 30 and the 2025 PA 24 decoupling adjustments are entered per line with no logic (MI-1040D / MI-4797, NOL, Renaissance Zone, MET, tribal income); they need those forms' inputs (WP-F8). Line 16 subtracts every state or local refund in AGI, Michigan or not.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+        "finding": "Schedule 1 lines 1-31 and instructions pp. 13-18 (2025); 2024 Schedule 1 has the same lines."
+      },
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.interest_additions_and_us_obligations"
     },
     {
       "id": "MI.retirement_income.social_security",
@@ -63,9 +87,22 @@
       "title": "Social Security and military retirement subtraction",
       "form": "Schedule 1",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
-      "status": "not_modeled",
-      "gap": "MI fully subtracts Social Security and military/railroad retirement included in AGI; engine taxes the federally taxable portion.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+        "finding": "Schedule 1 line 11 (p. 14): military and Michigan National Guard retirement and taxable Tier 1 and Tier 2 railroad retirement; line 14: taxable Social Security and active-duty military pay included in AGI."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/mi.ts",
+      "engineAnchor": "S['14'] = dollars(pos(fed.socialSecurity?.taxable)) + militaryPay;",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.military_retirement_subtraction",
+      "notes": "Each 1099-R is marked military, railroad, public, private or not qualifying in the Michigan 1099-R panel; active-duty military pay is entered."
     },
     {
       "id": "MI.retirement_income.pension_phase_in",
@@ -73,25 +110,45 @@
       "title": "Retirement and pension subtraction by birth year (Form 4884, 2023 PA 4 phase-in)",
       "form": "Form 4884; Schedule 1",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4884-Instr.pdf",
-      "status": "not_modeled",
-      "gap": "No Form 4884 logic: Tier 1 (born before 1946) private/public pension limits, Tier 2/3 rules, the 2023 PA 4 phase-in for younger retirees (rising to full subtraction in 2026), senior interest/dividend/capital gain subtraction for those born before 1946, or the public pension exclusion. All 1099-R income is taxed.",
-      "verified": null
-    },
-    {
-      "id": "MI.standard_deduction",
-      "category": "standard_deduction",
-      "title": "Michigan standard deduction (only for qualifying seniors by birth year)",
-      "form": "Form 4884, Worksheet 2; Schedule 1",
-      "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4884-Instr.pdf",
       "status": "partial",
+      "gap": "Form 4884 Sections A-D, Worksheets 3.1-3.3, the Tier 2 / Tier 3 choice and the dividend/interest/capital gains deduction for those born before 1946 are figured from the older spouse's birth date and the panel facts (2024 maximum $64,040 / $128,080 at 50%, 2025 $65,897 / $131,794 at 75%, 2026 $67,610 / $135,220 for every birth year per RAB 2026-1 and Form 446). Not figured: the qualifying surviving spouse rules (Form 4884 Part 2, deceased spouse's year of birth, benefits from a deceased spouse), the Schedule R amount is entered, and the 2026 Form 4884 and senior investment limit are not published (2025 limit carried). A WP-S1 follow-up once the 2026 forms are out.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+        "finding": "Booklet 2025 pp. 17-25: Section A limit $65,897 / $131,794 less line 11 and public benefits; Worksheet 3.3: 75% (2024 booklet: 50%, $64,040 / $128,080); Section B $20,000 / $40,000 + $15,000 per box; Section C $15,000 per eligible; line 28 limit $14,688 / $29,376 (2024 $14,274 / $28,548). RAB 2026-1: 2026 full maximum regardless of year of birth; Form 446 (2026): $67,610 / $135,220."
+      },
       "byYear": {
         "2024": "partial",
         "2025": "partial",
         "2026": "partial"
       },
-      "engineAnchor": "standardDeduction: { single: 5600, married_joint: 11200, married_separate: 5600, head_of_household: 5600 },",
-      "gap": "MI has no general standard deduction. The engine gives every filer $5,600 ($11,200 MFJ) on top of the personal exemption, doubling the exemption allowance and understating tax by about $238 ($476 MFJ) per return in 2024. The real Michigan standard deduction (Tier 2/3, roughly $20,000 single / $40,000 joint for filers born 1946-1952 who reached 67, in lieu of retirement subtraction) is not modeled. Same error for 2025 and 2026.",
-      "verified": null
+      "engineFile": "src/state-rules/mi.ts",
+      "engineAnchor": "export function miRetirement(",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.retiree_born_1950_section_d"
+    },
+    {
+      "id": "MI.standard_deduction",
+      "category": "standard_deduction",
+      "title": "Michigan standard deduction (Tier 2 / Tier 3, by year of birth; no general standard deduction)",
+      "form": "Form 4884, Worksheet 2; Schedule 1",
+      "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/4884-Instr.pdf",
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "line26 = Math.max(0, line7 - ((r.tier3ReducedBySocialSecurity",
+      "gap": "2026: Worksheet 2 is not published; the module follows RAB 2026-1 (Tier 3 no longer reduced by taxable Social Security for 2026-2028). Surviving-spouse variants are not figured (see MI.retirement_income.pension_phase_in).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+        "finding": "Michigan has no general standard deduction. Worksheet 2 (p. 18): $20,000 / $40,000 plus $15,000 / $30,000 for SSA-exempt boxes, less military pay and line 11; Tier 3 also less taxable Social Security and lines 9a and 9d; older spouse born 1946 - January 1, 1959 and age 67. The old $5,600 per-filer \"standard deduction\" of the legacy table is gone."
+      },
+      "engineFile": "src/state-rules/mi.ts",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.tier3_standard_deduction_born_1957"
     },
     {
       "id": "MI.itemized_deductions",
@@ -110,17 +167,20 @@
       "authority": "https://www.michigan.gov/taxes/business-taxes/withholding/calendar-year-tax-information",
       "status": "partial",
       "byYear": {
-        "2024": "partial",
-        "2025": "partial",
+        "2024": "implemented",
+        "2025": "implemented",
         "2026": "partial"
       },
-      "engineAnchor": "MD: 3200, ME: 5000, MI: 5600, MS: 6000, NJ: 1000, OH: 2400,",
-      "gap": "Engine uses $5,600 per filer and dependent for every year. 2024 $5,600 matches; 2025 should be $5,800; 2026 should be $5,900. Missing in all years: special exemption for deaf, blind, paraplegic, quadriplegic, hemiplegic or totally and permanently disabled filers, $500 qualified disabled veteran exemption, stillbirth exemption, and the zero exemption for filers claimed as a dependent.",
+      "engineAnchor": "lines['9f'] = lines['9a'] + lines['9b'] + lines['9c'] + lines['9d'] + lines['9e'];",
+      "gap": "2026: the personal exemption ($5,900) is published (Form 446) but the 2026 special exemption is not; the 2025 $3,400 is carried.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.michigan.gov/taxes/business-taxes/withholding/calendar-year-tax-information",
-        "finding": "Personal exemption $5,600 (2024), $5,800 (2025), $5,900 (2026)."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+        "finding": "MI-1040 line 9 (2025): 9a x $5,800, 9b x $3,400, 9c x $500, 9d x $5,800, 9e $1,500 for a filer who can be claimed as a dependent (2024: $5,600, $3,300). Form 446 (2026): personal exemption $5,900."
+      },
+      "engineFile": "src/state-rules/mi.ts",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.special_and_disabled_veteran_exemptions"
     },
     {
       "id": "MI.rates_brackets",
@@ -134,13 +194,16 @@
         "2025": "implemented",
         "2026": "implemented"
       },
-      "engineAnchor": "isFlat: true, flatRate: 0.0425,",
+      "engineAnchor": "lines['17'] = dollars(lines['16'] * rules.rate);",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.michigan.gov/taxes/business-taxes/withholding/calendar-year-tax-information",
-        "finding": "Rate 4.25% for 2024, 2025 and 2026 (2023 was 4.05%)."
+        "date": "2026-11-30",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf",
+        "finding": "MI-1040 2024 and 2025 line 17: \"Multiply line 16 by 4.25%\"; booklet example: 47,400 x 0.0425 = $2,015 (2024), 47,200 x 0.0425 = $2,006 (2025); Form 446 (2026): 4.25%."
       },
-      "notes": "4.25% for 2024, 2025 and 2026 (Treasury determined no rate cut trigger for 2026). The rate is not year-keyed, so a future trigger year (as in 2023 at 4.05%) would need code."
+      "notes": "The rate is a per-year figure in MI_RULES, so a future trigger cut is a data change.",
+      "engineFile": "src/state-rules/mi.ts",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2024.booklet_hunter_tax"
     },
     {
       "id": "MI.capital_gains",
@@ -149,9 +212,12 @@
       "form": "MI-1040",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "status": "implemented",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "engineAnchor": "startingPoint: { label: 'MI-1040 line 10: federal adjusted gross income'",
       "verified": null,
-      "notes": "MI taxes capital gains at the flat rate through federal AGI. Senior capital gain subtraction is covered under retirement_income."
+      "notes": "MI taxes capital gains at the flat rate through federal AGI. Senior capital gain subtraction is covered under retirement_income.",
+      "engineFile": "src/state-rules/mi.ts",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.long_term_gain_at_flat_rate"
     },
     {
       "id": "MI.surtaxes_amt_recapture",
@@ -169,9 +235,12 @@
       "form": "MI-1040, Schedule 1",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income enters only via federal AGI. No flow-through entity tax credit/subtraction for members of electing entities and no depreciation decoupling adjustments.",
-      "verified": null
+      "engineAnchor": "S['2'] = dollars(pos(fed.otherTaxesCalc.halfSelfEmploymentTaxDeduction)",
+      "gap": "Business income flows through AGI and the self-employment tax deduction is added back (Schedule 1 line 2). The flow-through entity tax (Form 6072 lines 3-5) and its credit, MI-1040D / MI-4797 adjustments, apportionment (MI-1040H) and the 2025 PA 24 decoupling adjustments are entered amounts; nothing figures them (needs Form 4562 and K-1 detail, WP-F8).",
+      "verified": null,
+      "engineFile": "src/state-rules/mi.ts",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.self_employment_tax_addback"
     },
     {
       "id": "MI.credit_other_states",
@@ -180,9 +249,10 @@
       "form": "MI-1040 (credit for tax imposed by government units outside Michigan)",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Engine limits the credit to MI tax x (other-state wages / MI income). MI limits the credit per jurisdiction using income taxed by both and allows credit for city taxes imposed outside Michigan; local taxes are not included.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['17'], lines['14']);",
+      "gap": "Line 18 still uses the old generic formula until WP-M2 implements Michigan's per-unit computation (income taxed by both over line 14, times line 17, limited to the other unit's tax and the Michigan tax on wages earned there), including credit for city taxes outside Michigan.",
+      "verified": null,
+      "engineFile": "src/state-rules/mi.ts"
     },
     {
       "id": "MI.reciprocity",
@@ -192,8 +262,13 @@
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "status": "implemented",
       "engineAnchor": "reciprocalWith: ['IL', 'IN', 'KY', 'MN', 'OH', 'WI'],",
-      "verified": null,
-      "notes": "Wages of residents of these states are not taxed by MI and vice versa; engine list matches."
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+        "finding": "Booklet 2025 p. 7: \"Illinois, Indiana, Kentucky, Minnesota, Ohio, and Wisconsin have reciprocal agreements with Michigan.\""
+      },
+      "notes": "Wages of residents of these states are not taxed by MI and vice versa; engine list matches.",
+      "engineFile": "src/state-rules/mi.ts"
     },
     {
       "id": "MI.nonresident_sourcing",
@@ -202,9 +277,10 @@
       "form": "Schedule NR",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "status": "partial",
-      "engineAnchor": "const taxable = Math.max(0, adjStateWages - stdDed);",
-      "gap": "Nonresident pass subtracts the non-existent $5,600 standard deduction and no exemption; MI prorates the exemption allowance by MI-source income / total AGI on Schedule NR.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
+      "gap": "Schedule NR (WP-M2). Until then the module approximates: Michigan-source income less one exemption per filer at 4.25% (the old table subtracted a $5,600 \"standard deduction\"); Schedule NR prorates the exemption allowance by Michigan income over AGI.",
+      "verified": null,
+      "engineFile": "src/state-rules/mi.ts"
     },
     {
       "id": "MI.part_year",
@@ -222,10 +298,22 @@
       "title": "MI refundable EITC (30% of federal)",
       "form": "MI-1040 (earned income tax credit)",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
-      "status": "partial",
-      "engineAnchor": "const stateEitcRate = STATE_EITC_MULTIPLIERS[residentState] || 0;",
-      "gap": "30% rate matches 2023+, but the MI EITC is refundable and The engine floors net state tax at zero (netStateOnlyLiability = max(0, ...)), so any refundable portion beyond tax liability is lost.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "set(28, dollars(lines['28a-fed'] * rules.eitcShare));",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+        "finding": "MI-1040 2025 line 28 (2024 line 27): \"Multiply line 28a by 30%\"; refundable (added to line 34 with payments). 2026: 30% fixed by 2023 PA 4; no 2026 form yet."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/mi.ts",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.eitc_30_percent",
+      "notes": "Refundable through the shared engine."
     },
     {
       "id": "MI.child_dependent_credits",
@@ -242,11 +330,17 @@
       "title": "Homestead property tax credit (MI-1040CR)",
       "form": "MI-1040CR",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'mi-homestead-credit'",
-      "gap": "User must compute the credit; no total household resources test, 3.2% of income threshold, 23% rent rule, phase-out above household resources, senior percentage or annual maximum. Credit is refundable but The engine floors net state tax at zero (netStateOnlyLiability = max(0, ...)), so any refundable portion beyond tax liability is lost.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/mi.ts",
+      "engineAnchor": "H['44'] = dollars(H['42'] * miPhaseOutShare(H['33'], h.phaseOutStart));",
+      "gap": "MI-1040CR lines 9-44 are figured (rent at 23%, 3.2% / Table 2 of household resources, Table A for seniors, 100% for disabled claimants, 60% otherwise, the year's maximum, Table B phase-out, the household-resources and taxable-value limits, Worksheet 4 for FIP/MDHHS benefits), with household resources read from the federal return and the panel. Not figured: the Alternate Property Tax Credit for renters 65 or older (Worksheet 5), MI-1040CR-2 (veterans, blind owners), part-year proration (Part 3), married-filing-separately shared homesteads (Form 5049), special housing facilities; the 2026 limits are the 2025 figures (not published). WP-S1 follow-up.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+        "finding": "MI-1040CR 2025 and booklet pp. 26-34: maximum $1,900, household resources limit $71,500, Table B from $62,500, taxable value $165,400 (2024: $1,800, $69,700, $60,700, $160,700); Tables 2, A, B as printed."
+      },
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.homestead_senior_owner_table_a"
     },
     {
       "id": "MI.property_rent_credits.home_heating",
@@ -255,7 +349,7 @@
       "form": "MI-1040CR-7",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "status": "not_modeled",
-      "gap": "Home heating credit not modeled.",
+      "gap": "The home heating credit (MI-1040CR-7, its own claim and instruction booklet: standard allowance by exemptions, 3.5% of household resources, alternate credit from heating costs, income ceilings) is not built. No package owns it yet; it should be a WP-S1 follow-up for Michigan.",
       "verified": null
     },
     {
@@ -264,10 +358,17 @@
       "title": "MESP 529 contribution subtraction ($5,000 / $10,000 MFJ)",
       "form": "Schedule 1",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
-      "status": "partial",
-      "engineAnchor": "case 'mi-529-deduction': return Math.min(isMfj ? 10000 : 5000, amt);",
-      "gap": "Cap matches, but MI subtracts contributions net of qualified withdrawals from the plan in the same year, and non-qualified withdrawals must be added back; neither is modeled.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "S['17'] = dollars(Math.min(pick(rules.education529.total, joint)",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+        "finding": "Schedule 1 line 17 (p. 15, same in 2024): contributions less qualified withdrawals and rollovers, net per account; MESP + MAP $5,000 / $10,000 joint, MiABLE $5,000 / $10,000, total $10,000 / $20,000; line 8 adds non-qualified withdrawals."
+      },
+      "engineFile": "src/state-rules/mi.ts",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.education_529_limits",
+      "notes": "MET contracts (line 18) are entered on the Schedule 1 panel."
     },
     {
       "id": "MI.other_credits",
@@ -275,10 +376,10 @@
       "title": "Other MI credits (vehicle donation, historic preservation, etc.)",
       "form": "MI-1040 credit schedules",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "No logic; user types credits into the generic state credit panel.",
+      "status": "partial",
+      "engineFile": "src/state-rules/mi.ts",
+      "engineAnchor": "lines['20b'] = Math.min(rules.organDonationMax",
+      "gap": "Line 20 organ donation credit (2025 on) is limited to $10,000; the historic preservation credits (Form 3581 / 5803), farmland preservation (MI-1040CR-5) and flow-through entity credit (Form 6072) are entered amounts from their own forms. No package owns those forms yet.",
       "verified": null
     },
     {
@@ -296,9 +397,10 @@
       "title": "Michigan city income taxes (Detroit, Grand Rapids, Lansing, etc.)",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "status": "passthrough",
-      "engineAnchor": "localRuleLabel = `${residentState} Local / Municipal Tax (W-2 Box 19)`;",
-      "gap": "Engine sets city tax equal to W-2 box 19 withholding; no resident/nonresident city rates, city exemptions, or credit for tax paid to another city. See coverage/local/MI.json.",
-      "verified": null
+      "engineAnchor": "label: 'Michigan city income tax (copied from W-2 box 19; city returns are WP-L2)'",
+      "gap": "City income taxes are WP-L2. The module keeps the old behaviour: city tax equals W-2 box 19 withholding, shown with the state but kept out of the Michigan refund; no city rates, exemptions or credits.",
+      "verified": null,
+      "engineFile": "src/state-rules/mi.ts"
     },
     {
       "id": "MI.withholding_payments",
@@ -307,9 +409,12 @@
       "form": "MI-1040 payments section; MI-2210",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
       "status": "partial",
-      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
-      "gap": "Only W-2 box 17 is credited. No MI-1040ES estimated payments, extension payments, 1099 withholding, flow-through withholding, or MI-2210 penalty and interest.",
-      "verified": null
+      "engineAnchor": "set(31, dollars(wh.amount));",
+      "gap": "Line 31 (Schedule W: W-2 box 17 and 1099 / W-2G Michigan withholding), line 32 (estimated, extension, last year's credit forward) and line 38 credit forward are figured. MI-2210 penalty and interest, claim-of-right repayment credits and Form 807 composite payments are not; no package owns them yet.",
+      "verified": null,
+      "engineFile": "src/state-rules/mi.ts",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.estimated_payments_and_credit_forward"
     },
     {
       "id": "MI.other_lines",
@@ -317,9 +422,22 @@
       "title": "Use tax, voluntary contributions, refund applied forward",
       "form": "MI-1040 (use tax, contributions)",
       "authority": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
-      "status": "not_modeled",
-      "gap": "No use tax line and no voluntary contribution checkoffs (Schedule 1 contribution lines).",
-      "verified": null
+      "status": "partial",
+      "gap": "Use tax (Worksheet 1 and Table 1), voluntary contributions (Form 4642 total), the First-Time Home Buyer Savings penalty (Form 5792 total) and credit forward are figured; 2026 uses the 2025 use tax table (not yet published).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+        "finding": "Booklet p. 9 Worksheet 1 and Table 1 ($2 to $35 by AGI, 0.04% above $100,000; same in 2024) with the Ed example ($104); MI-1040 lines 22-24 and 38 (2025; 2024 lines 21-23 and 36)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/mi.ts",
+      "engineAnchor": "export function miUseTaxTable(",
+      "testFile": "coverage/cases/states/MI.json",
+      "testAnchor": "MI.2025.booklet_ed_use_tax"
     },
     {
       "id": "MI.return_output",

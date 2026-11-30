@@ -1,0 +1,2130 @@
+{
+  "jurisdiction": "MI",
+  "cases": [
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.single_60k_wages",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Line 10 AGI 60,000; line 9a one exemption x 5,600 (MI-1040 2024 line 9a ($5,600)); line 16 = 54,400; line 17 = 54,400 x 4.25% = 2312.000, rounded 2,312; withholding 2,000 (line 30); line 35 you owe = 312.",
+      "covers": [
+        "MI.rates_brackets",
+        "MI.personal_exemptions",
+        "MI.starting_point",
+        "MI.withholding_payments"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.10": 60000,
+        "stateReturnsCalc.MI.lines.9f": 5600,
+        "stateReturnsCalc.MI.lines.16": 54400,
+        "stateReturnsCalc.MI.lines.17": 2312,
+        "stateReturnsCalc.MI.stateFilingStatus": "a",
+        "stateReturnsCalc.MI.lines.30": 2000,
+        "stateReturnsCalc.MI.amountOwed": 312
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.mfj_100k_two_children",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Line 9a: filer, spouse and two dependents = 4 x 5,600 = 22,400; line 16 = 100,000 - 22,400 = 77,600; line 17 = 3,298.",
+      "covers": [
+        "MI.rates_brackets",
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.9a": 22400,
+        "stateReturnsCalc.MI.lines.16": 77600,
+        "stateReturnsCalc.MI.lines.17": 3298,
+        "stateReturnsCalc.MI.stateFilingStatus": "b"
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.hoh_files_single_one_child",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Federal head of household files the MI-1040 as single (booklet p. 10, line 7); line 9a = 2 x 5,600; line 16 = 45,000 - 11,200 = 33,800; line 17 = 1,437.",
+      "covers": [
+        "MI.filing_status_requirements",
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.stateFilingStatus": "a",
+        "stateReturnsCalc.MI.lines.9a": 11200,
+        "stateReturnsCalc.MI.lines.16": 33800,
+        "stateReturnsCalc.MI.lines.17": 1437
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.mfs_50k",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Married filing separately (box c): one exemption 5,600; line 16 = 44,400; line 17 = 1,887.",
+      "covers": [
+        "MI.filing_status_requirements",
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.stateFilingStatus": "c",
+        "stateReturnsCalc.MI.lines.16": 44400,
+        "stateReturnsCalc.MI.lines.17": 1887
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.single_3k_zero_tax",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Interest of 3,000 (no earned income, so no EITC) with 50 of Michigan tax withheld on the 1099-INT: AGI 3,000 is less than the exemption 5,600: line 16 \"If line 15 is greater than line 14, enter 0\" = 0; tax 0; the 50 withheld (Schedule W) is refunded.",
+      "covers": [
+        "MI.rates_brackets",
+        "MI.personal_exemptions",
+        "MI.withholding_payments"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 3000,
+              "state": "MI",
+              "stateTaxWithheld": 50
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.16": 0,
+        "stateReturnsCalc.MI.lines.17": 0,
+        "stateReturnsCalc.MI.refund": 50
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.dependent_of_another_1500",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Filer who can be claimed as a dependent: line 9a = 0 and line 9e = 1,500 (MI-1040 line 9 note); line 16 = 8,000 - 1,500 = 6,500; line 17 = 276.",
+      "covers": [
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 8000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.9a": 0,
+        "stateReturnsCalc.MI.lines.9e": 1500,
+        "stateReturnsCalc.MI.lines.16": 6500,
+        "stateReturnsCalc.MI.lines.17": 276
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.special_and_disabled_veteran_exemptions",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Line 9a 5,600; line 9b one special exemption 3,300; line 9c qualified disabled veteran 500 (MI-1040 2024 line 9); line 9f = 9,400; line 16 = 40,000 - 9,400 = 30,600; line 17 = 1,301.",
+      "covers": [
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "adjustments",
+            "itemKey": "mi-exemptions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "specialCount": 1,
+                "disabledVeteranCount": 1
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.9b": 3300,
+        "stateReturnsCalc.MI.lines.9c": 500,
+        "stateReturnsCalc.MI.lines.9f": 9400,
+        "stateReturnsCalc.MI.lines.16": 30600,
+        "stateReturnsCalc.MI.lines.17": 1301
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.retiree_born_1950_section_d",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Single, born 1950: SSA benefits 20,000 and a private pension of 60,000. Federal: provisional income 60,000 + 10,000 = 70,000; taxable Social Security = min(17,000, 4,500 + 85% x 36,000) = 17,000; AGI 77,000. Schedule 1 line 14 = 17,000. Form 4884 Section D (Worksheet 3.3): 64,040 x 50% = 32,020, smaller than benefits 60,000 -> 32,020; Tier 2 standard deduction (Worksheet 2) 20,000 is less, so line 27 = 32,020 (booklet 2024 pp. 17-25); line 14 = 77,000 - 17,000 - 32,020 = 27,980; line 16 = 22,380; line 17 = 951.",
+      "covers": [
+        "MI.retirement_income.pension_phase_in",
+        "MI.retirement_income.social_security",
+        "MI.standard_deduction"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1950-06-15"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.MI.lines.S1-14": 17000,
+        "stateReturnsCalc.MI.lines.S1-27": 32020,
+        "stateReturnsCalc.MI.lines.14": 27980,
+        "stateReturnsCalc.MI.lines.17": 951
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.tier3_standard_deduction_born_1957",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Single, born 1957 (67 by the end of 2024), SSA benefits 30,000 and interest 30,000, no retirement benefits. Federal: provisional income 45,000; taxable Social Security = 4,500 + 85% x 11,000 = 13,850; AGI 43,850. Worksheet 2: line 7 = 20,000; line 11 = 20,000 - (13,850 + 5,600) = 550 = Schedule 1 line 26; line 14 = 43,850 - 13,850 - 550 = 29,450; line 16 = 23,850; line 17 = 1,014.",
+      "covers": [
+        "MI.standard_deduction",
+        "MI.retirement_income.social_security"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1957-03-10"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 30000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.taxable": 13850,
+        "stateReturnsCalc.MI.lines.S1-26": 550,
+        "stateReturnsCalc.MI.lines.14": 29450,
+        "stateReturnsCalc.MI.lines.17": 1014
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.born_1940_section_a_and_investment",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Single, born 1940: private pension 10,000 and interest 20,000; AGI 30,000. Form 4884 Section A: private benefits up to the maximum = 10,000 (line 27). Schedule 1 line 28: 14,274 - 10,000 = 4,274, smaller than interest 20,000 (booklet 2024 p. 17); line 14 = 30,000 - 10,000 - 4,274 = 15,726; line 16 = 10,126; line 17 = 430.",
+      "covers": [
+        "MI.retirement_income.pension_phase_in"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1940-02-02"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.S1-27": 10000,
+        "stateReturnsCalc.MI.lines.S1-28": 4274,
+        "stateReturnsCalc.MI.lines.14": 15726,
+        "stateReturnsCalc.MI.lines.17": 430
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.eitc_30_percent",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Same household as FED.2024.eic_table_hoh_1_12350 (federal EIC table row, federal EITC 4,213): Michigan EITC = 30% x 4,213 = 1263.9, rounded 1,264 (MI-1040 line 27; 2026: 30% under MCL 206.272 as amended by 2023 PA 4, printed on the 2025 form); refundable.",
+      "covers": [
+        "MI.eitc"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12360
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 4213,
+        "stateReturnsCalc.MI.lines.27": 1264,
+        "stateReturnsCalc.MI.credits.eitc.allowed": 1264
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.single_60k_wages",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Line 10 AGI 60,000; line 9a one exemption x 5,800 (MI-1040 2025 line 9a ($5,800)); line 16 = 54,200; line 17 = 54,200 x 4.25% = 2303.500, rounded 2,304; withholding 2,000 (line 31); line 36 you owe = 304.",
+      "covers": [
+        "MI.rates_brackets",
+        "MI.personal_exemptions",
+        "MI.starting_point",
+        "MI.withholding_payments"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.10": 60000,
+        "stateReturnsCalc.MI.lines.9f": 5800,
+        "stateReturnsCalc.MI.lines.16": 54200,
+        "stateReturnsCalc.MI.lines.17": 2304,
+        "stateReturnsCalc.MI.stateFilingStatus": "a",
+        "stateReturnsCalc.MI.lines.31": 2000,
+        "stateReturnsCalc.MI.amountOwed": 304
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.mfj_100k_two_children",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Line 9a: filer, spouse and two dependents = 4 x 5,800 = 23,200; line 16 = 100,000 - 23,200 = 76,800; line 17 = 3,264.",
+      "covers": [
+        "MI.rates_brackets",
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.9a": 23200,
+        "stateReturnsCalc.MI.lines.16": 76800,
+        "stateReturnsCalc.MI.lines.17": 3264,
+        "stateReturnsCalc.MI.stateFilingStatus": "b"
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.hoh_files_single_one_child",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Federal head of household files the MI-1040 as single (booklet p. 10, line 7); line 9a = 2 x 5,800; line 16 = 45,000 - 11,600 = 33,400; line 17 = 1,420.",
+      "covers": [
+        "MI.filing_status_requirements",
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.stateFilingStatus": "a",
+        "stateReturnsCalc.MI.lines.9a": 11600,
+        "stateReturnsCalc.MI.lines.16": 33400,
+        "stateReturnsCalc.MI.lines.17": 1420
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.mfs_50k",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Married filing separately (box c): one exemption 5,800; line 16 = 44,200; line 17 = 1,879.",
+      "covers": [
+        "MI.filing_status_requirements",
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.stateFilingStatus": "c",
+        "stateReturnsCalc.MI.lines.16": 44200,
+        "stateReturnsCalc.MI.lines.17": 1879
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.single_3k_zero_tax",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Interest of 3,000 (no earned income, so no EITC) with 50 of Michigan tax withheld on the 1099-INT: AGI 3,000 is less than the exemption 5,800: line 16 \"If line 15 is greater than line 14, enter 0\" = 0; tax 0; the 50 withheld (Schedule W) is refunded.",
+      "covers": [
+        "MI.rates_brackets",
+        "MI.personal_exemptions",
+        "MI.withholding_payments"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 3000,
+              "state": "MI",
+              "stateTaxWithheld": 50
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.16": 0,
+        "stateReturnsCalc.MI.lines.17": 0,
+        "stateReturnsCalc.MI.refund": 50
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.dependent_of_another_1500",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Filer who can be claimed as a dependent: line 9a = 0 and line 9e = 1,500 (MI-1040 line 9 note); line 16 = 8,000 - 1,500 = 6,500; line 17 = 276.",
+      "covers": [
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 8000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.9a": 0,
+        "stateReturnsCalc.MI.lines.9e": 1500,
+        "stateReturnsCalc.MI.lines.16": 6500,
+        "stateReturnsCalc.MI.lines.17": 276
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.special_and_disabled_veteran_exemptions",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Line 9a 5,800; line 9b one special exemption 3,400; line 9c qualified disabled veteran 500 (MI-1040 2025 line 9); line 9f = 9,700; line 16 = 40,000 - 9,700 = 30,300; line 17 = 1,288.",
+      "covers": [
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "adjustments",
+            "itemKey": "mi-exemptions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "specialCount": 1,
+                "disabledVeteranCount": 1
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.9b": 3400,
+        "stateReturnsCalc.MI.lines.9c": 500,
+        "stateReturnsCalc.MI.lines.9f": 9700,
+        "stateReturnsCalc.MI.lines.16": 30300,
+        "stateReturnsCalc.MI.lines.17": 1288
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.retiree_born_1950_section_d",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Single, born 1950: SSA benefits 20,000 and a private pension of 60,000. Federal: provisional income 60,000 + 10,000 = 70,000; taxable Social Security = min(17,000, 4,500 + 85% x 36,000) = 17,000; AGI 77,000. Schedule 1 line 14 = 17,000. Form 4884 Section D (Worksheet 3.3): 65,897 x 75% = 49,423, smaller than benefits 60,000 -> 49,423; Tier 2 standard deduction (Worksheet 2) 20,000 is less, so line 27 = 49,423 (booklet 2025 pp. 17-25); line 14 = 77,000 - 17,000 - 49,423 = 10,577; line 16 = 4,777; line 17 = 203.",
+      "covers": [
+        "MI.retirement_income.pension_phase_in",
+        "MI.retirement_income.social_security",
+        "MI.standard_deduction"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1950-06-15"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.MI.lines.S1-14": 17000,
+        "stateReturnsCalc.MI.lines.S1-27": 49423,
+        "stateReturnsCalc.MI.lines.14": 10577,
+        "stateReturnsCalc.MI.lines.17": 203
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.tier3_standard_deduction_born_1957",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Single, born 1957 (67 by the end of 2025), SSA benefits 30,000 and interest 30,000, no retirement benefits. Federal: provisional income 45,000; taxable Social Security = 4,500 + 85% x 11,000 = 13,850; AGI 43,850. Worksheet 2: line 7 = 20,000; line 11 = 20,000 - (13,850 + 5,800) = 350 = Schedule 1 line 26; line 14 = 43,850 - 13,850 - 350 = 29,650; line 16 = 23,850; line 17 = 1,014.",
+      "covers": [
+        "MI.standard_deduction",
+        "MI.retirement_income.social_security"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1957-03-10"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 30000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.taxable": 13850,
+        "stateReturnsCalc.MI.lines.S1-26": 350,
+        "stateReturnsCalc.MI.lines.14": 29650,
+        "stateReturnsCalc.MI.lines.17": 1014
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.born_1940_section_a_and_investment",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Single, born 1940: private pension 10,000 and interest 20,000; AGI 30,000. Form 4884 Section A: private benefits up to the maximum = 10,000 (line 27). Schedule 1 line 28: 14,688 - 10,000 = 4,688, smaller than interest 20,000 (booklet 2025 p. 17); line 14 = 30,000 - 10,000 - 4,688 = 15,312; line 16 = 9,512; line 17 = 404.",
+      "covers": [
+        "MI.retirement_income.pension_phase_in"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1940-02-02"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.S1-27": 10000,
+        "stateReturnsCalc.MI.lines.S1-28": 4688,
+        "stateReturnsCalc.MI.lines.14": 15312,
+        "stateReturnsCalc.MI.lines.17": 404
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.eitc_30_percent",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Same household as FED.2025.eic_table_hoh_1_12700 (federal EIC table row, federal EITC 4,328): Michigan EITC = 30% x 4,328 = 1298.4, rounded 1,298 (MI-1040 line 28; 2026: 30% under MCL 206.272 as amended by 2023 PA 4, printed on the 2025 form); refundable.",
+      "covers": [
+        "MI.eitc"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12710
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 4328,
+        "stateReturnsCalc.MI.lines.28": 1298,
+        "stateReturnsCalc.MI.credits.eitc.allowed": 1298
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2026.single_60k_wages",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf",
+      "sourceNote": "Line 10 AGI 60,000; line 9a one exemption x 5,900 (2026 Form 446 personal exemption ($5,900)); line 16 = 54,100; line 17 = 54,100 x 4.25% = 2299.250, rounded 2,299; withholding 2,000 (line 31); line 36 you owe = 299.",
+      "covers": [
+        "MI.rates_brackets",
+        "MI.personal_exemptions",
+        "MI.starting_point",
+        "MI.withholding_payments"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.10": 60000,
+        "stateReturnsCalc.MI.lines.9f": 5900,
+        "stateReturnsCalc.MI.lines.16": 54100,
+        "stateReturnsCalc.MI.lines.17": 2299,
+        "stateReturnsCalc.MI.stateFilingStatus": "a",
+        "stateReturnsCalc.MI.lines.31": 2000,
+        "stateReturnsCalc.MI.amountOwed": 299
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2026.mfj_100k_two_children",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf",
+      "sourceNote": "Line 9a: filer, spouse and two dependents = 4 x 5,900 = 23,600; line 16 = 100,000 - 23,600 = 76,400; line 17 = 3,247.",
+      "covers": [
+        "MI.rates_brackets",
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.9a": 23600,
+        "stateReturnsCalc.MI.lines.16": 76400,
+        "stateReturnsCalc.MI.lines.17": 3247,
+        "stateReturnsCalc.MI.stateFilingStatus": "b"
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2026.hoh_files_single_one_child",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf",
+      "sourceNote": "Federal head of household files the MI-1040 as single (booklet p. 10, line 7); line 9a = 2 x 5,900; line 16 = 45,000 - 11,800 = 33,200; line 17 = 1,411.",
+      "covers": [
+        "MI.filing_status_requirements",
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.stateFilingStatus": "a",
+        "stateReturnsCalc.MI.lines.9a": 11800,
+        "stateReturnsCalc.MI.lines.16": 33200,
+        "stateReturnsCalc.MI.lines.17": 1411
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2026.mfs_50k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf",
+      "sourceNote": "Married filing separately (box c): one exemption 5,900; line 16 = 44,100; line 17 = 1,874.",
+      "covers": [
+        "MI.filing_status_requirements",
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.stateFilingStatus": "c",
+        "stateReturnsCalc.MI.lines.16": 44100,
+        "stateReturnsCalc.MI.lines.17": 1874
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2026.single_3k_zero_tax",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf",
+      "sourceNote": "Interest of 3,000 (no earned income, so no EITC) with 50 of Michigan tax withheld on the 1099-INT: AGI 3,000 is less than the exemption 5,900: line 16 \"If line 15 is greater than line 14, enter 0\" = 0; tax 0; the 50 withheld (Schedule W) is refunded.",
+      "covers": [
+        "MI.rates_brackets",
+        "MI.personal_exemptions",
+        "MI.withholding_payments"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 3000,
+              "state": "MI",
+              "stateTaxWithheld": 50
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.16": 0,
+        "stateReturnsCalc.MI.lines.17": 0,
+        "stateReturnsCalc.MI.refund": 50
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2026.dependent_of_another_1500",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/SUW/TY2026/446_Withholding-Guide_2026.pdf",
+      "sourceNote": "Filer who can be claimed as a dependent: line 9a = 0 and line 9e = 1,500 (MI-1040 line 9 note); line 16 = 8,000 - 1,500 = 6,500; line 17 = 276.",
+      "covers": [
+        "MI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 8000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.9a": 0,
+        "stateReturnsCalc.MI.lines.9e": 1500,
+        "stateReturnsCalc.MI.lines.16": 6500,
+        "stateReturnsCalc.MI.lines.17": 276
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2026.retiree_born_1950_section_d",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/rep-legal/rab/2026-revenue-administrative-bulletins/revenue-administrative-bulletin-2026-1",
+      "sourceNote": "Single, born 1950: SSA benefits 20,000 and a private pension of 60,000. Federal: provisional income 60,000 + 10,000 = 70,000; taxable Social Security = min(17,000, 4,500 + 85% x 36,000) = 17,000; AGI 77,000. Schedule 1 line 14 = 17,000. 2026: RAB 2026-1, \"regardless of year of birth, taxpayers may deduct combined public and private retirement benefits up to\" the maximum, 67,610 (Form 446, 2026): line 27 = 60,000; line 14 = 77,000 - 17,000 - 60,000 = 0; line 16 = 0; line 17 = 0.",
+      "covers": [
+        "MI.retirement_income.pension_phase_in",
+        "MI.retirement_income.social_security",
+        "MI.standard_deduction"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1950-06-15"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.MI.lines.S1-14": 17000,
+        "stateReturnsCalc.MI.lines.S1-27": 60000,
+        "stateReturnsCalc.MI.lines.14": 0,
+        "stateReturnsCalc.MI.lines.17": 0
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2026.tier3_standard_deduction_born_1957",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/rep-legal/rab/2026-revenue-administrative-bulletins/revenue-administrative-bulletin-2026-1",
+      "sourceNote": "Single, born 1957 (67 by the end of 2026), SSA benefits 30,000 and interest 30,000, no retirement benefits. Federal: provisional income 45,000; taxable Social Security = 4,500 + 85% x 11,000 = 13,850; AGI 43,850. Worksheet 2: line 7 = 20,000; 2026-2028 the Social Security subtraction no longer reduces it (RAB 2026-1 Issue 11, 2025 PA 24): 20,000 - 5,900 = 14,100 = Schedule 1 line 26; line 14 = 43,850 - 13,850 - 14,100 = 15,900; line 16 = 10,000; line 17 = 425.",
+      "covers": [
+        "MI.standard_deduction",
+        "MI.retirement_income.social_security"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1957-03-10"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 30000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.taxable": 13850,
+        "stateReturnsCalc.MI.lines.S1-26": 14100,
+        "stateReturnsCalc.MI.lines.14": 15900,
+        "stateReturnsCalc.MI.lines.17": 425
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2026.eitc_30_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Same household as FED.2026.eic_table_hoh_1_13000 (federal EIC table row, federal EITC 4,427): Michigan EITC = 30% x 4,427 = 1328.1, rounded 1,328 (MI-1040 line 28; 2026: 30% under MCL 206.272 as amended by 2023 PA 4, printed on the 2025 form); refundable.",
+      "covers": [
+        "MI.eitc"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 13010
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 4427,
+        "stateReturnsCalc.MI.lines.28": 1328,
+        "stateReturnsCalc.MI.credits.eitc.allowed": 1328
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.booklet_hunter_tax",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Booklet 2024 p. 11, line 18 example (Hunter): AGI 53,000, no Schedule 1 items, exemption 5,600; line 16 = 47,400; line 17 = 2,015 (\"47,400 x 0.0425\"). Hunter's 10,000 of other-state wages are entered here as Michigan wages: lines 16-17 do not depend on where they were earned.",
+      "covers": [
+        "MI.rates_brackets",
+        "MI.personal_exemptions",
+        "MI.starting_point"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.10": 53000,
+        "stateReturnsCalc.MI.lines.16": 47400,
+        "stateReturnsCalc.MI.lines.17": 2015
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.booklet_ed_use_tax",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Booklet 2024 p. 9, use tax example (Ed): AGI 46,500; Worksheet 1 line 1 Table 1 = 18; line 2 = 1,437.50 x 6% = 86.25; line 3 = 104.25, entered as 104 (MI-1040 line 23).",
+      "covers": [
+        "MI.other_lines"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 46500,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 46500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useTable": true,
+                "largePurchases": 1437.5
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.10": 46500,
+        "stateReturnsCalc.MI.lines.23": 104
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.use_tax_table_above_100000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "Booklet 2024 p. 9, Table 1: \"Above $100,000 ... Multiply AGI by 0.04%\": 120,000 x 0.0004 = 48 (line 23).",
+      "covers": [
+        "MI.other_lines"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useTable": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.23": 48
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.booklet_hunter_tax",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Booklet 2025 p. 11, line 18 example (Hunter): AGI 53,000, no Schedule 1 items, exemption 5,800; line 16 = 47,200; line 17 = 2,006 (\"47,200 x 0.0425\"). Hunter's 10,000 of other-state wages are entered here as Michigan wages: lines 16-17 do not depend on where they were earned.",
+      "covers": [
+        "MI.rates_brackets",
+        "MI.personal_exemptions",
+        "MI.starting_point"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.10": 53000,
+        "stateReturnsCalc.MI.lines.16": 47200,
+        "stateReturnsCalc.MI.lines.17": 2006
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.booklet_ed_use_tax",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Booklet 2025 p. 9, use tax example (Ed): AGI 46,500; Worksheet 1 line 1 Table 1 = 18; line 2 = 1,437.50 x 6% = 86.25; line 3 = 104.25, entered as 104 (MI-1040 line 24).",
+      "covers": [
+        "MI.other_lines"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 46500,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 46500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useTable": true,
+                "largePurchases": 1437.5
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.10": 46500,
+        "stateReturnsCalc.MI.lines.24": 104
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.use_tax_table_above_100000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Booklet 2025 p. 9, Table 1: \"Above $100,000 ... Multiply AGI by 0.04%\": 120,000 x 0.0004 = 48 (line 24).",
+      "covers": [
+        "MI.other_lines"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useTable": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.24": 48
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.homestead_renter_general",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "MI-1040CR 2024: renter, rent 9,600; line 12 = 23% = 2,208; line 13 = 2,208; total household resources (line 33) = wages 20,000; line 34 = 3.2% = 640; line 35 = 1,568; line 41 = 60% = 940.80, rounded 941; Table B 100%; line 44 = 941 = MI-1040 line 25 (refundable). Tax = (20,000 - 5,600) x 4.25% = 612.",
+      "covers": [
+        "MI.property_rent_credits.homestead"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 20000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-homestead",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "rent",
+                "rentPaid": 9600
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.CR-12": 2208,
+        "stateReturnsCalc.MI.lines.CR-33": 20000,
+        "stateReturnsCalc.MI.lines.CR-34": 640,
+        "stateReturnsCalc.MI.lines.CR-41": 941,
+        "stateReturnsCalc.MI.lines.CR-44": 941,
+        "stateReturnsCalc.MI.lines.17": 612,
+        "stateReturnsCalc.MI.refund": 829
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2024.homestead_senior_owner_table_a",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2024/MI-1040-Instructions.pdf",
+      "sourceNote": "MI-1040CR 2024: owner aged 70 (born 1955), taxable value 100,000, property taxes 3,000; total household resources = interest 2,000 + Social Security 24,000 = 26,000 (no taxable benefits federally: provisional income 14,000); line 34 = 832; line 35 = 2,168; Table A for 26,000 = 80%; line 38 = 1,734.40, rounded 1,734 (under the maximum); Table B 100%; credit 1,734.",
+      "covers": [
+        "MI.property_rent_credits.homestead"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 24000
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-homestead",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "own",
+                "taxableValue": 100000,
+                "propertyTaxes": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.CR-33": 26000,
+        "stateReturnsCalc.MI.lines.CR-34": 832,
+        "stateReturnsCalc.MI.lines.CR-37-pct": 80,
+        "stateReturnsCalc.MI.lines.CR-38": 1734,
+        "stateReturnsCalc.MI.lines.CR-44": 1734,
+        "stateReturnsCalc.MI.refund": 1734
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.homestead_renter_general",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "MI-1040CR 2025: renter, rent 9,600; line 12 = 23% = 2,208; line 13 = 2,208; total household resources (line 33) = wages 20,000; line 34 = 3.2% = 640; line 35 = 1,568; line 41 = 60% = 940.80, rounded 941; Table B 100%; line 44 = 941 = MI-1040 line 26 (refundable). Tax = (20,000 - 5,800) x 4.25% = 604.",
+      "covers": [
+        "MI.property_rent_credits.homestead"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 20000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-homestead",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "rent",
+                "rentPaid": 9600
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.CR-12": 2208,
+        "stateReturnsCalc.MI.lines.CR-33": 20000,
+        "stateReturnsCalc.MI.lines.CR-34": 640,
+        "stateReturnsCalc.MI.lines.CR-41": 941,
+        "stateReturnsCalc.MI.lines.CR-44": 941,
+        "stateReturnsCalc.MI.lines.17": 604,
+        "stateReturnsCalc.MI.refund": 837
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.homestead_senior_owner_table_a",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "MI-1040CR 2025: owner aged 70 (born 1955), taxable value 100,000, property taxes 3,000; total household resources = interest 2,000 + Social Security 24,000 = 26,000 (no taxable benefits federally: provisional income 14,000); line 34 = 832; line 35 = 2,168; Table A for 26,000 = 80%; line 38 = 1,734.40, rounded 1,734 (under the maximum); Table B 100%; credit 1,734.",
+      "covers": [
+        "MI.property_rent_credits.homestead"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 24000
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-homestead",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "own",
+                "taxableValue": 100000,
+                "propertyTaxes": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.CR-33": 26000,
+        "stateReturnsCalc.MI.lines.CR-34": 832,
+        "stateReturnsCalc.MI.lines.CR-37-pct": 80,
+        "stateReturnsCalc.MI.lines.CR-38": 1734,
+        "stateReturnsCalc.MI.lines.CR-44": 1734,
+        "stateReturnsCalc.MI.refund": 1734
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.homestead_phase_out_table_b",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "MI-1040CR 2025: renter, rent 12,000; line 12 = 2,760; household resources = wages 64,000; line 34 = 2,048; line 35 = 712; line 41 = 427.20, rounded 427; Table B: 64,000 is in \"$63,501 - $64,500 ... 80%\"; line 44 = 341.60, rounded 342.",
+      "covers": [
+        "MI.property_rent_credits.homestead"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 64000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 64000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-homestead",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "rent",
+                "rentPaid": 12000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.CR-41": 427,
+        "stateReturnsCalc.MI.lines.CR-43-pct": 80,
+        "stateReturnsCalc.MI.lines.CR-44": 342
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.education_529_limits",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "MFJ: MESP contributions 12,000 (limited to 10,000 for a joint return) and MiABLE contributions 3,000 (limit 10,000), total within 20,000 (booklet 2025 p. 15): Schedule 1 line 17 = 13,000; line 14 = 100,000 - 13,000 = 87,000; line 16 = 87,000 - 11,600 = 75,400; line 17 = 3,204.50, rounded 3,205.",
+      "covers": [
+        "MI.education_529"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "adjustments",
+            "itemKey": "mi-529",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "plan": "mesp",
+                "contributions": 12000
+              },
+              {
+                "id": 2,
+                "plan": "able",
+                "contributions": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.S1-17": 13000,
+        "stateReturnsCalc.MI.lines.14": 87000,
+        "stateReturnsCalc.MI.lines.17": 3205
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.interest_additions_and_us_obligations",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "1099-INT box 1 1,000, box 3 U.S. Treasury interest 2,000, box 8 tax-exempt interest 1,500 of which 500 is from Michigan bonds; wages 50,000; AGI 53,000. Schedule 1 line 1 = 1,000 (booklet p. 13); line 10 = 2,000 (p. 14); line 12 = 54,000; line 14 = 52,000; line 16 = 46,200; line 17 = 1,963.50, rounded 1,964.",
+      "covers": [
+        "MI.additions_subtractions.general"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "adjustments",
+            "itemKey": "mi-interest-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "michiganObligationInterest": 500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.S1-1": 1000,
+        "stateReturnsCalc.MI.lines.S1-10": 2000,
+        "stateReturnsCalc.MI.lines.14": 52000,
+        "stateReturnsCalc.MI.lines.17": 1964
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.self_employment_tax_addback",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Schedule C profit 40,000 (1099-NEC): SE tax = 40,000 x 92.35% x 15.3% = 5,651.82, deduction 2,825.91; AGI 37,174. Schedule 1 line 2 adds the deduction back, 2,826 (booklet p. 13); line 12 = 40,000; line 16 = 34,200; line 17 = 1,453.50, rounded 1,454.",
+      "covers": [
+        "MI.additions_subtractions.general",
+        "MI.business_income"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 40000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.10": 37174,
+        "stateReturnsCalc.MI.lines.S1-2": 2826,
+        "stateReturnsCalc.MI.lines.12": 40000,
+        "stateReturnsCalc.MI.lines.17": 1454
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.military_retirement_subtraction",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Wages 30,000 and military retired pay 20,000 (1099-R code 7), born 1980: Schedule 1 line 11 = 20,000 (booklet p. 14); no Form 4884 subtraction (born after 1966); line 14 = 30,000; line 16 = 24,200; line 17 = 1,028.50, rounded 1,029.",
+      "covers": [
+        "MI.retirement_income.social_security"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1980-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "adjustments",
+            "itemKey": "mi-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.S1-11": 20000,
+        "stateReturnsCalc.MI.lines.S1-27": 0,
+        "stateReturnsCalc.MI.lines.14": 30000,
+        "stateReturnsCalc.MI.lines.17": 1029
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.estimated_payments_and_credit_forward",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Line 17 = (60,000 - 5,800) x 4.25% = 2,304; withholding 2,000 (line 31) and estimated payments 500 (line 32); line 34 = 2,500; line 37 overpayment = 196; line 38 credit forward 100; line 39 refund = 96.",
+      "covers": [
+        "MI.withholding_payments"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MI",
+            "section": "credits",
+            "itemKey": "mi-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 500,
+                "creditForward": 100
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.32": 500,
+        "stateReturnsCalc.MI.lines.34": 2500,
+        "stateReturnsCalc.MI.lines.37": 196,
+        "stateReturnsCalc.MI.lines.38": 100,
+        "stateReturnsCalc.MI.lines.39": 96
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2026.tips_subtraction_2025_pa_24",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/treasury/reference/taxpayer-notices/2026/01/06/new-deductions-for-qualified-overtime-compensation-and-qualified-tips",
+      "sourceNote": "Same W-2s as FED.2026.tips_w2_code_tp (federal qualified tips deduction 12,000; AGI 62,000). 2025 PA 24 (Treasury notice 2026-01-06): for 2026-2028 residents subtract the federal qualified tips and overtime deductions; line 14 = 62,000 - 12,000 = 50,000; line 16 = 50,000 - 5,900 = 44,100; line 17 = 1,874.25, rounded 1,874.",
+      "covers": [
+        "MI.additions_subtractions.tips_overtime"
+      ],
+      "input": {
+        "residentState": "MI",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 52000,
+            "box3": 40000,
+            "box5": 52000,
+            "box7": 12000,
+            "box12aCode": "TP",
+            "box12aAmount": 12000,
+            "tippedOccupationCodes": "102"
+          },
+          {
+            "box1": 10000,
+            "box7": 3000,
+            "box3": 7000,
+            "box5": 10000,
+            "box12aCode": "TP",
+            "box12aAmount": 3000
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.tipsDeduction": 12000,
+        "stateReturnsCalc.MI.lines.S1-tips-overtime": 12000,
+        "stateReturnsCalc.MI.lines.14": 50000,
+        "stateReturnsCalc.MI.lines.17": 1874
+      }
+    },
+    {
+      "jurisdiction": "MI",
+      "id": "MI.2025.long_term_gain_at_flat_rate",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
+      "sourceNote": "Wages 50,000 and a long-term gain of 10,000 (proceeds 25,000, basis 15,000): AGI 60,000; Michigan has no capital gain rate or exclusion for this filer (born after 1945): line 16 = 60,000 - 5,800 = 54,200; line 17 = 2,303.50, rounded 2,304.",
+      "covers": [
+        "MI.capital_gains",
+        "MI.starting_point"
+      ],
+      "input": {
+        "residentState": "MI",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 25000,
+              "costBasis": 15000,
+              "term": "long",
+              "owner": "taxpayer"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MI.lines.10": 60000,
+        "stateReturnsCalc.MI.lines.16": 54200,
+        "stateReturnsCalc.MI.lines.17": 2304
+      }
+    }
+  ]
+}

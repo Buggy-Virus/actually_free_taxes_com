@@ -3,5 +3,6 @@
  * parallel state sessions only ever add a line. A state listed here is figured by its module; every other state goes
  * through the legacy table (STATE_TAX_RULES in src/tax-engine.ts). See docs/state_module_guide.md.
  */
+export { MI } from './mi.js';
 export { NC } from './nc.js';
 export { PA } from './pa.js';

@@ -46,7 +46,7 @@ It is filled in by hand, one row at a time, by the session that finishes that ju
 | ME | Maine | not checked | | | | | |
 | MD | Maryland | not checked | | | | | |
 | MA | Massachusetts | not checked | | | | | |
-| MI | Michigan | not checked | | | | | |
+| MI | Michigan | Treasury's Software Developer Website for Substitute Forms and Electronic Filing: developers producing Treasury computer-generated forms or tax preparation software file a Letter of Intent (Form 4430), get access to the State Exchange System, submit substitute forms under the Substitute Forms Submissions Manual (only once forms are posted as "Final Drafts"), and must support e-file for every Michigan IIT form in the package; the e-file program accepts only software that passed the IRS and Michigan Assurance Testing System (2025 IIT E-file Preparer Handbook). | yes | File Form 4430 for the tax year with Treasury (MIFormsEfile@michigan.gov). On 2026-11-30 the page said Treasury is no longer accepting TY26/WH27 Letters of Intent, so the next chance is the TY27 cycle. Until approved, a printable return can only be the official fillable MI-1040 and schedules. | registration required (ATS material is posted on the State Exchange System for registered developers; none found on the public site) | https://www.michigan.gov/taxes/efile/software-developer-web-site-for-substitute-forms-and-electronic-filing ; https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Efile-Publications/TY2025/2025-IIT-Preparer-Handbook.pdf | 2026-11-30 |
 | MN | Minnesota | not checked | | | | | |
 | MS | Mississippi | not checked | | | | | |
 | MO | Missouri | not checked | | | | | |
