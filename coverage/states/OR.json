@@ -11,9 +11,16 @@
       "form": "Form OR-40, filing status",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "Oregon uses the federal status, but HOH and QSS use the joint rate chart (Chart J). The engine gives HOH the single brackets scaled by 1.4 (makeBrackets), so HOH tax is wrong at every income. The Oregon filing-requirement thresholds by status and the different-residency spouse rules are not modeled.",
-      "verified": { "date": "2026-11-23", "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf", "finding": "Chart S is for single and MFS; Chart J for MFJ, head of household and qualifying surviving spouse." }
+      "engineAnchor": "export function orFilingStatus(",
+      "gap": "The federal status is used (boxes 1-5); single and married filing separately use Chart S, joint, head of household and qualifying surviving spouse Chart J. Not modeled: the Table 1 filing thresholds (no note when a return is not required), registered domestic partners and spouses with different residency status filing separate Oregon returns from a joint federal return (WP-M1).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Filing status 1-5 (\"Generally, you must use the same filing status for your Oregon and federal returns\"), Table 1 filing thresholds, Table 2 spouses with different residency; line 20: Column / Chart S for single or married filing separately, J for joint, head of household, surviving spouse. 2024 instructions the same."
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.mfj_150k_two_children"
     },
     {
       "id": "OR.starting_point",
@@ -21,10 +28,17 @@
       "title": "Federal AGI as the Oregon starting point",
       "form": "Form OR-40, line 7",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Oregon starts from federal AGI, but the engine uses the larger of W-2 state wages, 1099 totals, AGI or federal wages. Oregon's IRC conformity date and its disconnects (e.g. from some OBBBA provisions) are not tracked.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "lines['7'] = dollars(agiRaw);",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Line 7: \"Enter your federal AGI from Form 1040, 1040-SR, or 1040-NR, line 11a\"; Oregon has a rolling tie to the definition of federal taxable income and is otherwise tied to the Code as of December 31, 2023 (December 31, 2025 from 2026, SB 1507 section 38). Lines rounded to whole dollars."
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.single_100k_wages",
+      "notes": "Line 7 is the federal AGI the engine figured, in whole dollars."
     },
     {
       "id": "OR.additions_subtractions.federal_tax",
@@ -33,9 +47,21 @@
       "form": "Form OR-40, line 10",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
       "status": "partial",
-      "engineAnchor": "else if (residentState === 'OR') fedTaxSubtraction = Math.min(8250, totalFederalLiability);",
-      "gap": "Engine subtracts min($8,250, total federal liability) for every year and status. Law: 2024 cap $8,250 ($4,125 MFS); 2025 cap $8,500 ($4,250 MFS), indexed for 2026; the cap phases out in $5,000 AGI steps above $125,000 (to $0 at $145,000 for single), which the engine ignores; the liability is federal tax after nonrefundable credits other than EITC and after refundable credits other than EITC (premium credit etc.), not the engine's total federal liability.",
-      "verified": { "date": "2026-11-23", "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf", "finding": "2025 subtraction limited to $8,500 ($4,250 MFS) and further limited by AGI per Table 4 (phase-out from $125,000)." }
+      "engineAnchor": "export function orFederalTaxCap(",
+      "gap": "The federal tax liability subtraction worksheet is figured: Form 1040 line 22, plus Schedule 2 line 8, less the refundable AOTC (line 29), the refundable adoption credit (2025 on) and the premium tax credit entered, limited by Table 4 (cap and $5,000 / $10,000 AGI steps). Not figured: the excess advance premium tax credit (Schedule 2 line 1a, which the federal return does not model), Schedule 2 lines 16 and 17, and the OR-17 worksheets for amended or audited prior years and foreign taxes. 2026: the $8,750 cap and its steps are from the 2026 withholding formulas; the $4,375 married filing separately cap is half of it, as in 2024 and 2025, and not yet published.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Line 10 and the Federal tax liability subtraction worksheet (lines 1-12), Table 4 ($8,500 / $4,250 for 2025, steps $6,800 ... $0 from $125,000 / $250,000); 2024: $8,250 / $4,125, worksheet lines 1-11 without the adoption line. 2026 withholding formulas: \"federal tax withheld (not to exceed $8,750)\", phase-out $7,000 / $5,250 / $3,500 / $1,750 / $0."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.single_132k_subtraction_phaseout"
     },
     {
       "id": "OR.additions_subtractions.general",
@@ -43,11 +69,17 @@
       "title": "Other Oregon additions and subtractions (Schedule OR-ASC)",
       "form": "Schedule OR-ASC",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "US obligation interest, non-Oregon muni interest addition, state refund, 529 and ABLE items, and the rest of Schedule OR-ASC must be typed into generic panels.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/or.ts",
+      "engineAnchor": "ASC['B-315'] = dollars(",
+      "gap": "Figured: the addition for other states' bond interest (1099-INT box 8, 1099-DIV box 12 less the Oregon part), line 12 (state refund less the non-Oregon part entered), code 315 (1099-INT box 3 and other U.S. bond income entered), code 307 (federal pension, OREGON.retirement_income.pension), codes 390-392 (federal Schedule 1-A tips, overtime, vehicle loan interest, from 2025) and the 2026 vehicle loan interest addition (SB 1507). Every other Schedule OR-ASC addition and subtraction (military pay, Oregon lottery winnings, 529 and ABLE deposits made before 2020, depreciation, tier 2 railroad benefits, special medical subtraction, gambling loss addition, ...) is entered as an amount per code with no logic.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+        "finding": "OR-17 (2025) Additions and Subtractions: codes 315 (U.S. bonds and notes), 307 (federal pension), 390 / 391 / 392 (\"Oregon allows the same deduction for tip income / overtime wages ... that is allowed on your federal return\"); SB 1507 section 2: qualified passenger vehicle loan interest deducted federally is added for tax years beginning on or after January 1, 2026."
+      },
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.interest_other_state_and_us_bonds"
     },
     {
       "id": "OR.retirement_income.social_security",
@@ -55,9 +87,22 @@
       "title": "Subtraction of taxable Social Security and Tier 1 railroad retirement",
       "form": "Form OR-40, line 11",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
-      "status": "not_modeled",
-      "gap": "Oregon subtracts all Social Security included in federal AGI; the engine does not, so retirees are overtaxed at up to 9.9%.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Line 11: \"Social Security and tier 1 Railroad Retirement Board benefits income. Enter the amount from federal Form 1040 or 1040-SR, line 6b\"; tier 2 and other RRB benefits are Schedule OR-ASC subtractions. 2024 the same."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "engineAnchor": "lines['11'] = dollars(pos(fed.socialSecurity?.taxable));",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.retiree_social_security_age65",
+      "notes": "Tier 2 railroad benefits are an OR-ASC subtraction entered by code."
     },
     {
       "id": "OR.retirement_income.pension",
@@ -65,9 +110,17 @@
       "title": "Federal pension subtraction and retirement income credit",
       "form": "Schedule OR-ASC",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
-      "status": "not_modeled",
-      "gap": "Federal pension subtraction for service before October 1991, the retirement income credit (9% of taxable pension, age 62+, income limited) and military retirement items are not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "The federal pension subtraction (code 307) is the taxable amount of each 1099-R marked as a federal pension times the pre-October 1991 percentage the user enters (the months worksheet is not figured). The retirement income credit (code 811) follows the OR-17 worksheet for filers 62 or older, but household income is federal AGI less taxable Social Security plus tax-exempt interest plus an amount the user enters for other nontaxable income; the $1,000 loss limits and the depreciation add-back of the household income rules are not applied.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+        "finding": "OR-17 (2025) Federal pension income (code 307, worksheet and Example 1: 173 / 423 months, 40.9% of $65,000 = $26,585); Retirement income credit (code 811) worksheet lines 1-12 ($7,500 / $15,000, household income base $15,000 / $30,000, 9%); the 2024 OR-17 has the same amounts."
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "engineAnchor": "export function orRetirementIncomeCredit(",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.retirement_income_credit"
     },
     {
       "id": "OR.standard_deduction",
@@ -76,10 +129,21 @@
       "form": "Form OR-40, line 17",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 2745, married_joint: 5495, married_separate: 2745, head_of_household: 4420 },",
-      "gap": "Engine single $2,745, MFJ $5,495, MFS $2,745, HOH $4,420 are the 2024 amounts and are used for every year. Official 2025: single $2,835, MFJ $5,670, MFS $2,835 ($0 if spouse itemizes), HOH $4,560, QSS $5,670; 2026 is indexed again and not yet published (unverified). In all years the age-65/blind additions ($1,200 single/HOH, $1,000 others per box), the dependent-filer limit (earned income + $450, minimum $1,350) and the MFS $0 rule are missing, so 2024 is also partial.",
-      "verified": { "date": "2026-11-23", "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf", "finding": "2025 Table 5: single $2,835, MFJ $5,670, MFS $2,835 or $0 if spouse itemizes, HOH $4,560, QSS $5,670; +$1,200/$1,000 for age 65 or blind." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "const standard = spouseItemizes || !!facts.nonresidentAlien ? 0 : basic + boxes * per;",
+      "gap": "2024 and 2025 Table 5 amounts, the age 65 / blind additions ($1,200 single and head of household, $1,000 others), the dependent limit and the married filing separately $0 rule are figured. 2026: single $2,910 and joint $5,820 are from the 2026 withholding formulas; head of household $4,650 is the 2026 OR-ESTIMATE estimate; the additions and the dependent minimum ($1,350 / $450) are carried from 2025. A dependent filer who is married is figured with the single worksheet.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Table 5 (2025): $2,835 / $5,670 / $2,835 or 0 / $4,560 / $5,670; age 65 by January 1, 2026 or blind: $1,200 single or head of household, $1,000 others; dependent worksheet $450 and $1,350. 2024 Table 5: $2,745 / $5,495 / $4,420, $1,300 minimum. 2026 withholding formulas: \"$2,910[S]\", \"$5,820[M]\"."
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.single_100k_wages"
     },
     {
       "id": "OR.itemized_deductions",
@@ -87,11 +151,17 @@
       "title": "Oregon itemized deductions (Schedule OR-A)",
       "form": "Schedule OR-A",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-itemized-general'",
-      "gap": "OR is not in the engine's state-itemized list, so filers who itemize federally still get only the small Oregon standard deduction. The only route is the generic itemized panel, whose amount is ADDED to the standard deduction instead of replacing it. No Schedule OR-A computation (federal itemized minus Oregon income tax, medical, etc.).",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/or.ts",
+      "engineAnchor": "A['23'] = A['4'] + A['11'] + A['17'] + A['21'] + A['22'];",
+      "gap": "Schedule OR-A is filled from the federal Schedule A lines: medical over 7.5% of AGI, state and local income taxes less Oregon withholding and the other Oregon income tax entered (0 when sales tax was elected), real estate and personal property taxes under the federal limit, mortgage and investment interest, charity as allowed federally, federal line 16 plus other items entered. Not modeled: the reduction for taxes paid to another state on which an Oregon credit is claimed, the gambling loss limit for Oregon Lottery winnings, Paid Leave Oregon contributions in state taxes, and the larger choice for a married couple filing separately.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-a-inst_101-007-1_2025.pdf",
+        "finding": "Schedule OR-A (2025) lines 1-23 and instructions: medical over 7.5% of federal AGI; line 5 state and local income taxes other than Oregon income tax; line 9 \"Don't enter more than $40,000 ($20,000 if married filing separately)\", \"The same limit that applies to your federal deduction also applies to your Oregon deduction\"; interest, gifts to charity, other miscellaneous deductions."
+      },
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.itemized_schedule_or_a"
     },
     {
       "id": "OR.personal_exemptions",
@@ -100,10 +170,21 @@
       "form": "Form OR-40, line 25",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "stateExemptionCredit = (taxPayerCount + totalDependents) * 249",
-      "gap": "Engine allows $249 per exemption for every year with no income limit. Official: 2024 $249; 2025 $256; 2026 indexed, not yet published (unverified). No credit when federal AGI exceeds $100,000 (single/MFS) or $200,000 (others), which the engine ignores; severely disabled and disabled-child extra exemptions are missing.",
-      "verified": { "date": "2026-11-23", "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf", "finding": "2025 exemption credit worksheet: number of exemptions x $256; enter 0 if federal AGI over $200,000 ($100,000 single or MFS)." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "const regCount = agi > regLimit ? 0 : reg6a + reg6b + lines",
+      "gap": "The exemption credit (lines 6a-6e, line 25) is figured with the AGI limits ($100,000 single and MFS, $200,000 others; $100,000 for the severe disability and disabled child exemptions). 2026: $263 per exemption is the allowance in the 2026 withholding formulas (the 2026 OR-ESTIMATE estimated $260); no 2026 OR-40 is published.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Exemption credit worksheet (2025): regular boxes plus dependents, 0 over $100,000 single / MFS or $200,000 others; severe disability and child with a disability 0 over $100,000; \"Line 4 multiplied by $256\". 2024: $249. 2026 withholding formulas: \"(263 x allowances)\"."
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.mfj_150k_two_children"
     },
     {
       "id": "OR.rates_brackets",
@@ -112,10 +193,21 @@
       "form": "Form OR-40, line 20",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.0675, min: 4300, max: 10750 },",
-      "gap": "Engine: 2024 single brackets $4,300 / $10,750 / $125,000, MFJ doubled ($8,600 / $21,500 / $250,000), HOH x1.4 ($6,020 / $15,050 / $175,000), applied to every year. 2024 single, MFS and MFJ match, but HOH must use the joint chart. 2025 official: single $4,400 / $11,050 / $125,000 (tax $4,065 at $50,000; $10,627 + 9.9% over $125,000), joint/HOH $8,800 / $22,100 / $250,000 ($3,756 at $50,000; $21,256 + 9.9% over $250,000). 2026 thresholds are indexed and not yet published (unverified). The $50 tax tables below $50,000 are approximated by the formula.",
-      "verified": { "date": "2026-11-23", "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf", "finding": "2025 Chart S: $4,065 + 8.75% over $50,000; $10,627 + 9.9% over $125,000. Chart J (MFJ/HOH/QSS): $3,756 + 8.75% over $50,000; $21,256 + 9.9% over $250,000." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function orTax(",
+      "gap": "2024 and 2025: the brackets from OR-17 with the tax table rule (tax at each bracket start in whole dollars, income at the row midpoint) reproduce every printed row of both tables and the rate chart bases. 2026: the brackets ($4,550 / $11,400 single, $9,100 / $22,800 joint) are from the 2026 withholding formulas and OR-ESTIMATE; no 2026 table or chart is published, so the same rule generates them.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+        "finding": "OR-17 (2025) back page: single 4.75% first $4,400, 6.75% $4,401-$11,100, 8.75% to $125,000, 9.9% over; joint $8,800 / $22,200 / $250,000; 2024 $4,300 / $10,750 and $8,600 / $21,500. Instructions 2024 and 2025: tax tables (checked row by row) and charts ($4,073 / $10,636 / $3,774 / $21,274 for 2024; $4,065 / $10,627 / $3,756 / $21,256 for 2025), Examples 1 and 2. 2026 withholding formulas: 4,550 / 11,400 and 9,100 / 22,800."
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.tax_table_example_emily"
     },
     {
       "id": "OR.capital_gains",
@@ -124,9 +216,16 @@
       "form": "Form OR-40, line 20; Publication OR-FCG",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
       "status": "partial",
-      "engineAnchor": "let stateLtcgExclusion = 0;",
-      "gap": "Ordinary capital gains are correctly taxed at regular rates with no exclusion. The reduced-rate farm asset capital gain method (Worksheet FCG) is not modeled.",
-      "verified": null
+      "engineAnchor": "export function orTax(",
+      "gap": "Capital gains are taxed at the regular rates through federal AGI. The farm asset capital gain method (Worksheet FCG, line 20b) and farm income averaging (Schedule OR-FIA-40, line 20a) are not modeled.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Line 20, other tax methods: farm income averaging (Schedule OR-FIA-40), farm asset capital gain method (Worksheet FCG), qualified business income reduced rate (Schedule OR-PTE-FY)."
+      },
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.single_100k_wages",
+      "engineFile": "src/state-rules/or.ts"
     },
     {
       "id": "OR.surtaxes_amt_recapture",
@@ -134,9 +233,15 @@
       "title": "Tax recaptures and interest on installment sales",
       "form": "Form OR-40, lines 21-22",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
-      "status": "not_modeled",
-      "gap": "Oregon has no AMT or state surtax, but credit recaptures (Schedule OR-ASC) and interest on deferred tax for certain installment sales (9% for 2025) are added to tax; not modeled.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "Oregon has no AMT or surtax. Line 21 interest on certain installment sales and line 22 tax recaptures (Schedule OR-ASC Section C) are entered as amounts.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Lines 21 (interest on installment sales; 9% for 2025, 8% for 2026) and 22 (tax recaptures from Schedule OR-ASC line C5)."
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "engineAnchor": "lines['21'] = dollars(pos(facts.installmentInterest));"
     },
     {
       "id": "OR.business_income",
@@ -145,9 +250,14 @@
       "form": "Schedule OR-PTE-FY; Schedule OR-ASC",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income flows through federal AGI at ordinary rates. The elective reduced rate for qualified pass-through business income (OR-PTE-FY), the PTE elective tax credit and Oregon depreciation differences are not modeled.",
-      "verified": null
+      "engineAnchor": "['refundable_credit', 'F: refundable credit (e.g. WFHDC 895, PTE-E 900)']",
+      "gap": "Business income flows through federal AGI at the regular rates. The qualified business income reduced rate (Schedule OR-PTE-FY), the PTE elective tax credit (code 900, entered as a refundable OR-ASC amount), Oregon depreciation differences and the 2026 bonus depreciation addition (SB 1507 section 7) are not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+        "finding": "OR-17 (2025) Qualified business income reduced tax rate (ORS 316.043), PTE elective tax credit (code 900); SB 1507 sections 7 and 10 disallow bonus depreciation for property placed in service in 2026 and later."
+      },
+      "engineFile": "src/state-rules/or.ts"
     },
     {
       "id": "OR.credit_other_states",
@@ -156,9 +266,14 @@
       "form": "Schedule OR-ASC, credit code 800",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
       "status": "partial",
-      "engineAnchor": "const homeAttributable = Math.round(resTentativeTax * ratio * 100) / 100;",
-      "gap": "Generic formula min(other-state tax, OR tax x other-state wages / income). Oregon's limit uses income taxed by both states over Oregon income after the federal tax subtraction and excludes credits for income Oregon doesn't tax; the other-state tax is the engine's simplified nonresident figure.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines",
+      "gap": "The credit for income taxes paid to another state (OR-ASC codes 800 / 802) still uses the old generic formula (lower of the other state's tax and Oregon tax times other-state wages over income) until WP-M2 implements Oregon's computation.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+        "finding": "OR-17 (2025) credit code 802: income taxes paid to another state on mutually-taxed income, claimed on Schedule OR-ASC Section D with the state's postal code."
+      },
+      "engineFile": "src/state-rules/or.ts"
     },
     {
       "id": "OR.reciprocity",
@@ -166,9 +281,14 @@
       "title": "Reciprocal agreements",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
       "status": "partial",
-      "engineAnchor": "reciprocalWith: ['CA', 'IN', 'OR', 'VA'],",
-      "gap": "Oregon has no reciprocal wage agreement with any state. Because Arizona's rule lists OR, the engine's symmetric check zeroes the Oregon nonresident return of an Arizona resident with Oregon wages (and refunds all Oregon withholding); Oregon taxes that income on OR-40-N.",
-      "verified": null
+      "engineAnchor": "reciprocalWith: [], // Oregon has no reciprocal wage agreement with any state",
+      "gap": "The Oregon module lists no reciprocal state. The engine still treats Arizona and Oregon as reciprocal because Arizona's module lists OR (its credit arrangement): an Arizona resident's Oregon nonresident return shows no tax and refunds all Oregon withholding. Fixing it needs WP-M2 (AZ.reciprocity), not the Oregon module.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
+        "finding": "Oregon has no wage reciprocity agreement; nonresidents are taxed on Oregon-source income (OR-40-N)."
+      },
+      "engineFile": "src/state-rules/or.ts"
     },
     {
       "id": "OR.nonresident_sourcing",
@@ -177,9 +297,10 @@
       "form": "Form OR-40-N",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "OR-40-N computes tax on total income and multiplies by the Oregon percentage (Oregon-source income / federal AGI), prorating deductions and credits. The engine taxes Oregon wages minus the full standard deduction on the brackets, with no federal tax subtraction, which applies lower rates.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
+      "gap": "The module keeps the old approximation (Oregon-source income less the full standard deduction, now on the year's Chart S or J) until WP-M2. Form OR-40-N figures tax on total income and multiplies by the Oregon percentage, prorating deductions, the federal tax subtraction and credits; not modeled.",
+      "verified": null,
+      "engineFile": "src/state-rules/or.ts"
     },
     {
       "id": "OR.part_year",
@@ -198,9 +319,16 @@
       "form": "Form OR-40, line 37",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
       "status": "partial",
-      "engineAnchor": "VT: 0.38, CO: 0.38, OR: 0.09,",
-      "gap": "Engine applies 9% of federal EITC to everyone and nets it inside max(0, ...) so the refundable excess is lost. The 12% rate for filers with a dependent under age 3 is missing (no child-age input). ITIN filers' eligibility is not handled.",
-      "verified": { "date": "2026-11-23", "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf", "finding": "2025 Oregon EIC is 9% of federal EITC, or 12% if a dependent is under 3; it is a refundable credit." }
+      "engineAnchor": "lines[L.eic] = dollars(fedEitc * (under3 ? rules.eicRate.under3 : rules.eicRate.other));",
+      "gap": "The Oregon EIC is figured from the federal EITC at 9% (12% with a dependent under 3) for 2024 and 2025 and 14% (17%) for 2026, refundable. Not modeled: the EIC for ITIN filers (Schedule OR-EIC-ITIN, code 898), who cannot claim the federal EITC. Without dependents listed with birth dates, the under-3 rate needs the box in \"Oregon facts\".",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Line 37 and Table 9 (2025): 9 percent, 12 percent if the youngest dependent is younger than 3; 2024 line 36 the same. SB 1507 section 3: \"[nine] 14 percent\", \"[12] 17 percent\", applying to tax years beginning on or after January 1, 2026 (section 10)."
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.hoh_20k_child_under_3_eic_kids"
     },
     {
       "id": "OR.child_dependent_credits.kids_credit",
@@ -209,9 +337,21 @@
       "form": "Form OR-40, line 38",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
       "status": "partial",
-      "engineAnchor": "(numChildrenDep > 0 && resAdjustedIncome <= 30000 ? numChildrenDep * 1000 : 0)",
-      "gap": "Engine: $1,000 per child under 17 if income is $30,000 or less, nothing above, nonrefundable. Law: refundable credit for dependents under age 6 (up to 5 dependents); 2024 $1,000 full to $25,000 phasing out to $30,000; 2025 $1,050 full to $26,550 phasing out to $31,550 (qualifying income adds back losses); 2026 indexed, unpublished.",
-      "verified": { "date": "2026-11-23", "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf", "finding": "2025 Oregon Kids Credit $1,050 per qualifying dependent at qualifying income $26,550 or less, phased out below $31,550." }
+      "engineAnchor": "export function orKidsCredit(",
+      "gap": "The Oregon Kids Credit worksheet is figured (dependents age 5 or younger, at most 5; line 15 plus the codes 390-392 add-back and the losses over $20,000 and the foreign earned income exclusion; the phase-out over $5,000; none for married filing separately). Not modeled: the custodial-parent rule for released exemptions. 2026: the 2025 amounts ($1,050, $26,550, $31,550) are carried; the indexed 2026 figures are not published.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "2025 line 38 and Oregon Kids Credit worksheet Parts A and B (corrected January 29, 2026): $1,050 per dependent, full to $26,550, none at $31,550 or more. 2024 What's new: $1,000, full to $25,750, zero at $30,750 (line 37)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.kids_credit_phaseout"
     },
     {
       "id": "OR.child_dependent_credits.wfhdc",
@@ -219,9 +359,15 @@
       "title": "Working family household and dependent care credit",
       "form": "Schedule OR-WFHDC",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
-      "status": "not_modeled",
-      "gap": "The refundable WFHDC credit (percentage of care expenses by income and child age) is not derived from dependents.childCareExpenses.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "The working family household and dependent care credit (code 895, Schedule OR-WFHDC: a percentage of care expenses by household size, income and the youngest child's age) is not figured; the user enters the credit as a refundable Schedule OR-ASC amount.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+        "finding": "OR-17 (2025) WFHDC (ORS 315.264), code 895, Table 16 AGI limits by household size ($63,450 for 2 ... $162,450 for 8 or more); Schedule OR-WFHDC instructions."
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "engineAnchor": "['refundable_credit', 'F: refundable credit (e.g. WFHDC 895, PTE-E 900)']"
     },
     {
       "id": "OR.property_rent_credits",
@@ -239,9 +385,21 @@
       "form": "Schedule OR-ASC, credit code 852",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
       "status": "partial",
-      "engineAnchor": "case 'or-529-credit': return Math.min(isMfj ? 340 : 170, amt);",
-      "gap": "Engine caps a user-typed credit at $170 / $340 MFJ (2024 maximums). The credit is a percentage of contributions (5%-100%) set by income, maximums are indexed ($180 / $360 for 2025), it is refundable, and the user must work out the amount.",
-      "verified": null
+      "engineAnchor": "ASC['F-896'] = Math.min(savMax, dollars(pos(sav.plan529Contributions) * savPct / 100));",
+      "gap": "The refundable credits for contributions to an Oregon higher education savings plan (code 896) and an Oregon ABLE account (code 897) are figured with Table 14 and the $180 / $360 maximum. Not modeled: the married filing separately split by share of combined AGI. 2026: the maximum is carried from 2025.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+        "finding": "OR-17 (2025) codes 896 and 897: \"up to the maximum of $180 ($360 if married filing jointly)\", Table 14 (100% to $30,000, 50% to $70,000, 25% to $100,000, 10% to $250,000, 5% above), Carol and Jesse / Stacey examples; 2024 OR-17 the same maximum."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.savings_plan_credit_example_carol"
     },
     {
       "id": "OR.other_credits.kicker",
@@ -249,11 +407,22 @@
       "title": "Oregon surplus credit (kicker)",
       "form": "Form OR-40, line 32",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'or-kicker-credit'",
-      "gap": "Kicker is a percentage of the prior-year Oregon liability (44.28% on 2024 returns, 9.863% on 2025 returns; 2026 depends on the 2025-27 biennium); the user must compute and type it, and the engine treats it as nonrefundable though it is refundable.",
-      "verified": { "date": "2026-11-23", "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf", "finding": "For 2025 the kicker is 9.863% of the 2024 tax liability, claimed on line 32." }
+      "status": "partial",
+      "engineFile": "src/state-rules/or.ts",
+      "engineAnchor": "kicker = kickerFacts.kickerAmount !== undefined",
+      "gap": "2025: the kicker is 9.863% of the prior-year Oregon tax before credits less the credit for tax paid to another state, both entered (or the amount from Revenue Online or the prorated worksheet), refundable on line 32, or donated (line 55). 2024: no kicker (line 38 reserved). 2026: no kicker is assumed (a kicker is certified after the biennium ends); the 2026 form is not published. Parts B and C (prorating after a change in filing status) are not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Line 32: \"For 2025, your kicker is 9.863 percent of your 2024 total Oregon personal income tax liability\"; kicker worksheet Parts A-C and Examples 1-2 (George $612); 2024 instructions line 38 \"Reserved\"."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.kicker_example_george_part_a"
     },
     {
       "id": "OR.other_credits.general",
@@ -261,11 +430,17 @@
       "title": "Other Oregon credits (Schedule OR-ASC)",
       "form": "Schedule OR-ASC",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "Political contribution credit, elderly/disabled credit and carryforward credits are typed in as one amount with no limits or refundability.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/or.ts",
+      "engineAnchor": "lines['26'] = agi > (joint ? pc.agiJoint : pc.agi) ? 0",
+      "gap": "Figured: the exemption credit (OR.personal_exemptions), the political contribution credit ($50 / $100 when AGI is not over $75,000 / $150,000), the retirement income credit (OR.retirement_income.pension), the 529 / ABLE credits. Every other standard, carryforward and refundable credit on Schedule OR-ASC is entered as an amount by section (carryforward credits limited to line 29), with no logic of its own.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Line 26 political contribution credit ($50 / $100, AGI $75,000 / $150,000); lines 27, 30 and 39 from Schedule OR-ASC Sections D, E and F."
+      },
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.political_contribution_credit"
     },
     {
       "id": "OR.payroll_contributions",
@@ -284,10 +459,11 @@
       "form": "Portland Metro / Multnomah County combined return; OR-TM, OR-LTD",
       "authority": "https://www.oregon.gov/dor",
       "status": "passthrough",
-      "engineAnchor": "localTaxLiability = resRaw.localWithheld;",
-      "gap": "W-2 Box 19 is copied as the local liability. Metro SHS (1% over $125,000 / $200,000), Multnomah PFA (1.5% / 3%) and TriMet/LTD self-employment taxes are not computed.",
+      "engineAnchor": "OR local and transit taxes (copied from W-2 box 19",
+      "gap": "The module copies W-2 box 19 into the local tax (liability equal to withholding), as before. Metro supportive housing services tax, Multnomah County preschool for all tax, the TriMet and Lane transit self-employment taxes, the statewide transit tax for individuals (Form OR-STI) and the Portland arts tax belong to WP-L3.",
       "verified": null,
-      "notes": "Regime detail is in coverage/local/OR.json."
+      "notes": "Regime detail is in coverage/local/OR.json.",
+      "engineFile": "src/state-rules/or.ts"
     },
     {
       "id": "OR.withholding_payments",
@@ -296,9 +472,16 @@
       "form": "Form OR-40 lines 28-31; Form OR-10",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
       "status": "partial",
-      "engineAnchor": "const totalResWithholding = localTaxLiability > 0 ? (resWithholding + resLocalTax) : resWithholding;",
-      "gap": "W-2 Box 17 withholding is credited. Oregon estimated payments, extension payments, prior-year refund applied, the OR-10 underpayment interest and 5%/20% late penalties are not modeled; Box 19 local withholding is mixed into the state refund.",
-      "verified": null
+      "engineAnchor": "lines[L.withholding] = dollars(wh.amount);",
+      "gap": "Figured: Oregon withholding from every document, prior-year refund applied, estimated and extension payments, Schedule OR-K-1 estimated payments, with each year's line numbers (2024 lines 32-35, 2025 lines 33-36). Not figured: the 5% / 20% late penalties and interest (line 43) and Form OR-10 underpayment interest (line 44).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Lines 33-36 (2025; 2024 lines 32-35) and 43-47."
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.single_100k_wages"
     },
     {
       "id": "OR.other_lines",
@@ -306,9 +489,17 @@
       "title": "Charitable checkoffs, kicker donation, refund applied forward",
       "form": "Form OR-40 lines 41-45",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
-      "status": "not_modeled",
-      "gap": "Charitable checkoff donations, kicker donation to the State School Fund, 529 deposits of refund and overpayment applied to next year are not modeled. Oregon has no sales or use tax line.",
-      "verified": null
+      "status": "partial",
+      "gap": "Lines 48-53 (refund applied to estimated tax, charitable checkoff total, political party checkoff, Oregon 529 deposit) are taken from amounts entered, limited to the refund; the kicker donation is a check box. Amended-return handling and Schedule OR-DONATE detail are not modeled.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Lines 47-55 (refund applications, kicker donation)."
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "engineAnchor": "lines['48'] = take(pay.applyToNextYear);",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.single_100k_wages"
     },
     {
       "id": "OR.return_output",
@@ -317,8 +508,12 @@
       "form": "Form OR-40",
       "authority": "https://www.oregon.gov/dor",
       "status": "not_modeled",
-      "gap": "The app prints a summary worksheet, not the official OR-40 / OR-ASC / OR-A, and cannot e-file. Oregon offers free filing directly with the state (Direct File Oregon through Revenue Online, full-year OR-40 filers), plus approved software and paper.",
-      "verified": null
+      "gap": "The app prints a summary worksheet, not the official OR-40 / OR-ASC / OR-A, and cannot e-file. Oregon offers Direct File Oregon through Revenue Online (full-year residents), approved e-file software, and paper (2-D barcode returns use their own mailing addresses).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+        "finding": "Electronic filing (p. 3): Direct File Oregon, e-file with Oregon-approved products; mailing addresses for 2-D barcode and other returns (Form OR-40 page 7)."
+      }
     }
   ]
 }
