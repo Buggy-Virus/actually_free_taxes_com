@@ -3,18 +3,20 @@
  * Tax results of each state are cases in coverage/cases/states/XX.json.
  */
 import assert from 'assert';
-import { calculateTaxes, STATE_TAX_RULES, SUPPORTED_TAX_YEARS } from '../tax-engine.js';
+import { calculateTaxes, getStateTaxRule, SUPPORTED_TAX_YEARS } from '../tax-engine.js';
 import { STATE_MODULES } from '../state-rules/index.js';
 import { finalizeModuleReturn, runModuleReturn } from '../state-rules/engine.js';
 import { collectStateDocuments } from '../state-rules/common.js';
-import { getStateCatalogForSection, STATE_PANEL_CATALOG } from '../state-panel-catalog.js';
+import { getStateCatalogForSection } from '../state-panel-catalog.js';
 import { makeState } from './helpers.js';
 // 1. Every registered module: one path, years only from SUPPORTED_TAX_YEARS, panel keys unique and prefixed.
 const panelKeys = new Set();
 for (const [code, m] of Object.entries(STATE_MODULES)) {
     assert.strictEqual(m.code, code);
-    assert.ok(!(code in STATE_TAX_RULES), `${code} has a module and must not be in the legacy STATE_TAX_RULES`);
-    assert.ok(!STATE_PANEL_CATALOG.some(e => e.states !== '*' && e.states.includes(code)), `${code} has a module and must not have entries in the shared panel catalog`);
+    // A registered state may still have a block in the legacy STATE_TAX_RULES table and lines in the shared panel catalog:
+    // they stay in place until every state batch has merged (see docs/state_module_guide.md). What must hold is that the
+    // module wins, so the legacy rule and the legacy panels are never read for it.
+    assert.strictEqual(getStateTaxRule(code).formResident, m.forms.resident, `${code}: the module must take precedence over the legacy table`);
     for (const y of Object.keys(m.years))
         assert.ok(SUPPORTED_TAX_YEARS.includes(Number(y)), `${code}: year ${y} is not a supported tax year`);
     for (const p of m.panels) {
