@@ -77,7 +77,7 @@ Update the status column: `todo`, `in progress`, `done`. Add the commit hash whe
 | A1 | Registry, test-case tracking and test scaffolding | none | done (012f87f) |
 | F1 | Federal: filing status, dependents, QSS | A1 | done (702b0f5, 208c229, e6f3d02, a147438, e4070a8, 5447dc3; UI checked in headless Chrome) |
 | F2 | Federal: standard deduction and tax computation | F1 | done (6660275; 48 cases: 15 tax_table_row, 11 worked_example, 22 hand_calculation; new household checkboxes not checked in a browser) |
-| F3 | Federal: child tax credit and EITC | F1 | todo |
+| F3 | Federal: child tax credit and EITC | F1 | done (c80ffea; 52 cases: 21 tax_table_row, 6 worked_example, 25 hand_calculation; EIC Table generated and checked against every printed cell for 2024-2026; new household inputs not checked in a browser) |
 | F4 | Federal: income documents and inputs | A1 | todo |
 | F5 | Federal: adjustments and Schedule 1-A | F4 | todo |
 | F6 | Federal: Schedule A, credits, other taxes | F2, F4 | todo |
