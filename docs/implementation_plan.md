@@ -83,8 +83,8 @@ Update the status column: `todo`, `in progress`, `done`. Add the commit hash whe
 | F6 | Federal: Schedule A, credits, other taxes | F2, F4 | done (ffb12d2 Schedule A, b3c07fd Schedule SE / 4137 / 8959 / 8960, 2f7b00c Form 6251, 6c65047 Form 2441 and 2026 QSS / lines 12f-13b, 857dcf1 Form 8863, 898c47d Form 8880, 1887ed7 credit order and Credit Limit Worksheet B, 695078c QBI / Forms 8995 and 8995-A, then this table; 82 cases: 22 worked_example, 6 tax_table_row, 54 hand_calculation; FED.schA.salt_taxes_paid, FED.schA.mortgage_interest (2026), FED.schA.charity_limits (2026), FED.sch2.4, FED.sch2.21, FED.sch3.2, FED.f1040.23 and FED.input_docs.ssa_1099 stay partial with owners named; the IRS test scenarios step is left until the federal return is complete; new panels and inputs not checked in a browser) |
 | F6b | Federal core cleanup: items F1 to F6 left open | F6 | todo |
 | S0 | State framework | A1, F1, F2 | done (5302ec5 framework and Pennsylvania pilot, then this table with docs/state_module_guide.md and the PA form approval row; 62 PA cases: 2 worked_example, 20 tax_table_row, 40 hand_calculation; PA 2026 uses figures the 2026 forms do not yet confirm, marked partial; new PA panels and the 1099 state boxes not checked in a browser) |
-| S1 | States batch 1: CA NY PA IL OH GA NC MI NJ VA | S0 | todo |
-| S2 | States batch 2: AZ MA IN MD MO WI CO MN SC AL | S0 | todo |
+| S1 | States batch 1: CA NY PA IL OH GA NC MI NJ VA | S0 | in progress (resident modules for all ten merged: f58f7ed PA CA NY, 88e0d19 IL OH GA, 7da40a3 NC MI NJ, 1199bcf VA; rate schedules implemented except CA, NY and NJ for 2026; 8 to 21 rules per state still partial, listed in docs/coverage_open_gaps.md; legacy table blocks not yet deleted; no screen checked in a browser) |
+| S2 | States batch 2: AZ MA IN MD MO WI CO MN SC AL | S0 | in progress (AZ resident module merged in 1199bcf; MA not started because mass.gov refuses automated downloads; the rest todo) |
 | S3 | States batch 3: LA KY OR OK CT UT IA AR MS KS | S0 | todo |
 | S4 | States batch 4: NM NE ID WV HI ME MT RI DE ND VT DC WA | S0 | todo |
 | M1 | Residency inputs and part-year returns | S0 | todo |

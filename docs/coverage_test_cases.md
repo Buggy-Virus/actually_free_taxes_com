@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 384 | 0 | 124 | 42 | 218 | 116 | 9 |
-| States + DC | 62 | 0 | 2 | 20 | 40 | 47 | 46 |
+| States + DC | 635 | 19 | 33 | 99 | 484 | 101 | 33 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 446 | 0 | 126 | 62 | 258 | 166 | 58 |
+| All | 1019 | 19 | 157 | 141 | 702 | 220 | 45 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 102 | 0 | 39 | 24 | 39 |
-| 2025 | 256 | 0 | 67 | 25 | 164 |
-| 2026 | 88 | 0 | 20 | 13 | 55 |
+| 2024 | 288 | 6 | 53 | 60 | 169 |
+| 2025 | 534 | 7 | 83 | 68 | 376 |
+| 2026 | 197 | 6 | 21 | 13 | 157 |
 
 ## By jurisdiction
 
@@ -30,18 +30,18 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Federal | 384 | 0 | 124 | 42 | 218 | 116 | 9 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
+| Arizona (AZ) | 33 | 0 | 3 | 3 | 27 | 7 | 0 |
 | Arkansas (AR) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| California (CA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| California (CA) | 69 | 0 | 3 | 24 | 42 | 3 | 0 |
 | Colorado (CO) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Connecticut (CT) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Delaware (DE) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | District of Columbia (DC) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Georgia (GA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| Georgia (GA) | 48 | 0 | 0 | 0 | 48 | 5 | 0 |
 | Hawaii (HI) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Idaho (ID) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
-| Illinois (IL) | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
+| Illinois (IL) | 73 | 19 | 0 | 0 | 54 | 5 | 0 |
 | Indiana (IN) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
 | Iowa (IA) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Kansas (KS) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -50,7 +50,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Maine (ME) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Maryland (MD) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Michigan (MI) | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
+| Michigan (MI) | 49 | 0 | 4 | 2 | 43 | 9 | 1 |
 | Minnesota (MN) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Mississippi (MS) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Missouri (MO) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -58,15 +58,15 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Nebraska (NE) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| New Jersey (NJ) | 46 | 0 | 2 | 10 | 34 | 8 | 0 |
 | New Mexico (NM) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| New York (NY) | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| North Carolina (NC) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| New York (NY) | 60 | 0 | 2 | 18 | 40 | 8 | 0 |
+| North Carolina (NC) | 64 | 0 | 0 | 16 | 48 | 8 | 0 |
 | North Dakota (ND) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Ohio (OH) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Ohio (OH) | 59 | 0 | 11 | 0 | 48 | 2 | 0 |
 | Oklahoma (OK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Oregon (OR) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Pennsylvania (PA) | 62 | 0 | 2 | 20 | 40 | 1 | 0 |
+| Pennsylvania (PA) | 87 | 0 | 4 | 20 | 63 | 3 | 0 |
 | Rhode Island (RI) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | South Carolina (SC) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -74,7 +74,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Utah (UT) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Vermont (VT) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Virginia (VA) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Virginia (VA) | 47 | 0 | 4 | 6 | 37 | 11 | 0 |
 | Washington (WA) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia (WV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Wisconsin (WI) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (58)
+## 1. Implemented entries with no case (45)
 
 `--strict-cases` fails on this list.
 
@@ -128,20 +128,13 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.sch1.8b` | Schedule 1 line 8b: Gambling |
 | `FED.sch1a.2b` | Schedule 1-A line 2b: Amount from Form 2555, line 45 (foreign earned income exclusion) |
 | `AK.filing_status_requirements` | Alaska has no individual income tax return for wages |
-| `AZ.rates_brackets` | Flat 2.5% individual income tax rate |
-| `AZ.education_529` | 529 contribution subtraction ($2,000 / $4,000 MFJ) |
-| `CA.surtaxes_amt_recapture.mhst` | 1% Mental Health Services Tax on taxable income over $1,000,000 |
 | `CT.capital_gains` | Capital gains taxed as ordinary income |
 | `DE.capital_gains` | Capital gains taxed as ordinary income |
 | `DC.reciprocity` | DC residents' wages exempt in Maryland and Virginia; DC does not tax nonresident wages |
 | `DC.education_529` | DC College Savings Plan contribution deduction ($4,000; $8,000 if both spouses are owners) |
 | `FL.filing_status_requirements` | Florida has no individual income tax return for wages |
-| `GA.capital_gains` | Capital gains taxed as ordinary income |
 | `ID.child_dependent_credits` | Idaho child tax credit ($205 per qualifying child age 16 or under, nonrefundable) |
 | `ID.education_529` | Idaho college savings (IDeal) contribution deduction ($6,000; $12,000 MFJ) |
-| `IL.rates_brackets` | Flat 4.95% rate on net income |
-| `IL.capital_gains` | Capital gains taxed as ordinary income via federal AGI |
-| `IL.education_529.deduction` | Bright Start / Bright Directions 529 and ABLE contribution subtraction |
 | `IN.capital_gains` | Capital gains taxed as ordinary income |
 | `IN.education_529` | Indiana529 education savings credit (20% of contributions, max $1,500) |
 | `KS.capital_gains` | Capital gains taxed as ordinary income |
@@ -151,8 +144,6 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `MD.capital_gains` | Capital gains (taxed as ordinary income; see 2% surtax) |
 | `MD.reciprocity` | Reciprocity with DC, PA, VA and WV |
 | `MA.additions_subtractions.commuter` | MA commuter deduction (transit pass and tolls over $150, max $750) |
-| `MI.rates_brackets` | MI flat income tax rate |
-| `MI.capital_gains` | Capital gains taxed as ordinary income |
 | `MI.reciprocity` | Reciprocity with IL, IN, KY, MN, OH, WI |
 | `MN.capital_gains` | Capital gains taxed as ordinary income |
 | `MS.standard_deduction` | MS standard deduction |
@@ -161,10 +152,6 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NE.education_529` | NEST 529 contribution subtraction (up to $10,000; $5,000 MFS) |
 | `NV.filing_status_requirements` | Nevada has no individual income tax return for wages |
 | `NH.filing_status_requirements` | New Hampshire has no individual income tax return for wages |
-| `NY.personal_exemptions` | NY dependent exemption ($1,000 per dependent; no personal exemption) |
-| `NY.capital_gains` | Capital gains taxed as ordinary income |
-| `NY.education_529.deduction` | NY 529 contribution subtraction ($5,000 / $10,000 MFJ) |
-| `NC.capital_gains` | Capital gains taxed as ordinary income |
 | `OK.education_529` | Oklahoma 529 contribution deduction ($10,000 / $20,000 MFJ) |
 | `RI.capital_gains` | Capital gains taxed as ordinary income |
 | `SC.capital_gains` | 44% net capital gain deduction |
@@ -177,7 +164,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (66)
+## 2. Implemented entries whose only cases are hand calculations (115)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -249,37 +236,78 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f8959.withholding_credit` | Additional Medicare Tax withheld by employer (Part V, to Form 1040 line 25c) | `FED.2025.w2_box6_additional_medicare_withheld` |
 | `FED.f8995.minimum_2026` | 2026+ minimum $400 deduction with at least $1,000 of active QBI (IRC §199A(i)) | `FED.2026.form8995a_wage_limit_above_range`, `FED.2026.form8995_minimum_deduction` |
 | `FED.input_docs.w2_boxes_1_6` | Form W-2 boxes 1-6: wages, withholding, SS and Medicare wages and tax | `FED.2025.mfj_excess_social_security_per_person`, `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2025.w2_box7_schedule_se_line8a` |
+| `AZ.starting_point` | Federal AGI starting point; annual IRC conformity | `AZ.2025.us_obligations_and_non_arizona_municipal_interest` |
+| `AZ.retirement_income.social_security` | Social Security and Railroad Retirement benefits fully exempt | `AZ.2025.social_security_and_arizona_pension` |
+| `AZ.retirement_income.pensions` | US government / AZ public pension subtraction ($2,500) and military retirement exclusion | `AZ.2025.social_security_and_arizona_pension`, `AZ.2025.uniformed_services_retired_pay` |
+| `AZ.capital_gains` | 25% subtraction of net long-term capital gain on assets acquired after 2011 | `AZ.2025.long_term_gain_after_2011` |
+| `AZ.other_lines` | Use tax, voluntary gifts and refund to next year's estimate | `AZ.2025.payments_gifts_apply_next_year` |
+| `CA.retirement_income.social_security` | Social Security and Railroad Retirement Tier 1 benefits fully excluded | `CA.2024.social_security_educator_expenses`, `CA.2025.social_security_educator_expenses`, `CA.2026.social_security_educator_expenses` |
+| `CA.surtaxes_amt_recapture.mhst` | 1% Behavioral (Mental) Health Services Tax on taxable income over $1,000,000 | `CA.2024.behavioral_health_tax_1100000`, `CA.2025.behavioral_health_tax_1100000`, `CA.2026.behavioral_health_tax_1100000` |
+| `CA.property_rent_credits` | Nonrefundable renter's credit ($60 / $120) | `CA.2024.renters_credit_single`, `CA.2025.renters_credit_single`, `CA.2026.renters_credit_single`, `CA.2025.renters_credit_over_agi_limit`, `CA.2025.renters_credit_hoh_120`, `CA.2026.renters_credit_over_agi_limit`, `CA.2026.renters_credit_hoh_120` |
+| `GA.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `GA.2024.retiree_65_exclusion_social_security`, `GA.2025.retiree_65_exclusion_social_security`, `GA.2026.retiree_65_exclusion_social_security` |
+| `GA.standard_deduction` | Georgia standard deduction | `GA.2024.single_60k`, `GA.2024.mfj_100k_two_children`, `GA.2024.hoh_40k_one_child`, `GA.2024.mfs_50k`, `GA.2024.qss_70k`, `GA.2025.single_60k`, `GA.2025.mfj_100k_two_children`, `GA.2025.hoh_40k_one_child`, `GA.2025.mfs_50k`, `GA.2025.qss_70k`, `GA.2026.single_60k`, `GA.2026.mfj_100k_two_children`, `GA.2026.hoh_40k_one_child`, `GA.2026.mfs_50k`, `GA.2026.qss_70k` |
+| `GA.rates_brackets` | Flat income tax rate | `GA.2024.single_60k`, `GA.2024.mfj_100k_two_children`, `GA.2024.mfs_50k`, `GA.2024.zero_income`, `GA.2025.single_60k`, `GA.2025.mfj_100k_two_children`, `GA.2025.mfs_50k`, `GA.2025.zero_income`, `GA.2026.single_60k`, `GA.2026.mfj_100k_two_children`, `GA.2026.mfs_50k`, `GA.2026.zero_income` |
+| `GA.capital_gains` | Capital gains taxed as ordinary income | `GA.2024.single_long_term_gain`, `GA.2025.single_long_term_gain`, `GA.2026.single_long_term_gain` |
+| `GA.other_lines` | Voluntary contributions, refund applied to next year, use tax | `GA.2025.payments_and_contributions` |
+| `IL.capital_gains` | Capital gains taxed as ordinary income via federal AGI | `IL.2024.single_long_term_gain`, `IL.2025.single_long_term_gain`, `IL.2026.single_long_term_gain` |
+| `MI.filing_status_requirements` | MI filing requirement and filing status | `MI.2024.hoh_files_single_one_child`, `MI.2024.mfs_50k`, `MI.2025.hoh_files_single_one_child`, `MI.2025.mfs_50k`, `MI.2026.hoh_files_single_one_child`, `MI.2026.mfs_50k` |
+| `MI.additions_subtractions.tips_overtime` | MI deduction for qualified tips and overtime (2026-2028) | `MI.2026.tips_subtraction_2025_pa_24` |
+| `MI.retirement_income.social_security` | Social Security and military retirement subtraction | `MI.2024.retiree_born_1950_section_d`, `MI.2024.tier3_standard_deduction_born_1957`, `MI.2025.retiree_born_1950_section_d`, `MI.2025.tier3_standard_deduction_born_1957`, `MI.2026.retiree_born_1950_section_d`, `MI.2026.tier3_standard_deduction_born_1957`, `MI.2025.military_retirement_subtraction` |
+| `MI.capital_gains` | Capital gains taxed as ordinary income | `MI.2025.long_term_gain_at_flat_rate` |
+| `MI.eitc` | MI refundable EITC (30% of federal) | `MI.2024.eitc_30_percent`, `MI.2025.eitc_30_percent`, `MI.2026.eitc_30_percent` |
+| `MI.education_529` | MESP 529 contribution subtraction ($5,000 / $10,000 MFJ) | `MI.2025.education_529_limits` |
+| `NJ.additions_subtractions` | NJ income inclusions and exclusions (HSA, unemployment, US obligations, other-state bonds) | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.interest_categories` |
+| `NJ.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.pension_exclusion_full_military_exempt` |
+| `NJ.capital_gains` | Net gains from disposition of property (no loss offset, no carryover) | `NJ.2025.capital_loss_not_netted` |
+| `NJ.education_529` | NJBEST 529 contribution deduction (up to $10,000, gross income up to $200,000) | `NJ.2025.njbest_deduction_limit` |
+| `NJ.other_lines.contributions_carryforward` | Charitable fund check-offs and credit of overpayment to next year | `NJ.2025.payments_credit_forward_contributions` |
+| `NY.additions_subtractions.414h` | Public employee 414(h) retirement contribution addition | `NY.2024.modifications`, `NY.2025.modifications`, `NY.2026.modifications` |
+| `NY.retirement_income.social_security` | Subtraction of taxable Social Security benefits | `NY.2024.modifications`, `NY.2025.modifications`, `NY.2026.modifications` |
+| `NY.personal_exemptions` | NY dependent exemption ($1,000 per dependent; no personal exemption) | `NY.2024.two_dependent_exemptions`, `NY.2025.two_dependent_exemptions`, `NY.2026.two_dependent_exemptions` |
+| `NY.capital_gains` | Capital gains taxed as ordinary income | `NY.2024.capital_gain_in_federal_agi`, `NY.2025.capital_gain_in_federal_agi`, `NY.2026.capital_gain_in_federal_agi` |
+| `NY.surtaxes_amt_recapture.benefit_recapture` | Tax benefit recapture (supplemental tax) for NY AGI over $107,650 | `NY.2024.worksheet7_single_120000`, `NY.2024.worksheet8_single_300000`, `NY.2024.worksheet2_mfj_200000`, `NY.2025.worksheet7_single_120000`, `NY.2025.worksheet8_single_300000`, `NY.2025.worksheet2_mfj_200000`, `NY.2026.worksheet7_single_120000`, `NY.2026.worksheet8_single_300000`, `NY.2025.worksheet11_over_25m`, `NY.2026.worksheet11_over_25m` |
+| `NY.education_529.deduction` | NY 529 contribution subtraction ($5,000 / $10,000 MFJ) | `NY.2024.ny529_deduction_joint_cap`, `NY.2025.ny529_deduction_joint_cap`, `NY.2026.ny529_deduction_joint_cap` |
+| `NY.other_credits.household` | NYS household credit and NYC household credit | `NY.2024.dependent_filer_standard_deduction`, `NY.2025.dependent_filer_standard_deduction`, `NY.2026.dependent_filer_standard_deduction`, `NY.2024.household_credit_mfj_family`, `NY.2024.household_credit_single`, `NY.2025.household_credit_mfj_family`, `NY.2025.household_credit_single`, `NY.2024.eic_hoh_two_children`, `NY.2025.eic_hoh_two_children` |
+| `NC.filing_status_requirements` | NC filing requirement and filing status | `NC.2024.hoh_45k_one_child`, `NC.2024.mfs_50k`, `NC.2024.qss_70k_one_child`, `NC.2025.hoh_45k_one_child`, `NC.2025.mfs_50k`, `NC.2025.qss_70k_one_child`, `NC.2026.hoh_45k_one_child`, `NC.2026.mfs_50k`, `NC.2026.qss_70k_one_child`, `NC.2025.mfs_spouse_itemizes_zero_standard` |
+| `NC.starting_point` | Federal AGI as the NC starting point | `NC.2024.single_60k_wages`, `NC.2025.single_60k_wages`, `NC.2026.single_60k_wages`, `NC.2025.long_term_gain_at_flat_rate` |
+| `NC.retirement_income.social_security` | Deduction of taxable Social Security and railroad retirement | `NC.2024.single_social_security_and_pension`, `NC.2025.single_social_security_and_pension`, `NC.2026.single_social_security_and_pension` |
+| `NC.retirement_income.bailey_military` | Bailey settlement and uniformed services retirement deductions | `NC.2024.single_bailey_pension`, `NC.2025.single_bailey_pension`, `NC.2026.single_bailey_pension`, `NC.2025.uniformed_services_retirement` |
+| `NC.standard_deduction` | NC standard deduction | `NC.2024.single_60k_wages`, `NC.2024.mfj_100k_two_children`, `NC.2024.hoh_45k_one_child`, `NC.2024.mfs_50k`, `NC.2024.qss_70k_one_child`, `NC.2024.single_10k_negative_taxable_income`, `NC.2025.single_60k_wages`, `NC.2025.mfj_100k_two_children`, `NC.2025.hoh_45k_one_child`, `NC.2025.mfs_50k`, `NC.2025.qss_70k_one_child`, `NC.2025.single_10k_negative_taxable_income`, `NC.2026.single_60k_wages`, `NC.2026.mfj_100k_two_children`, `NC.2026.hoh_45k_one_child`, `NC.2026.mfs_50k`, `NC.2026.qss_70k_one_child`, `NC.2026.single_10k_negative_taxable_income`, `NC.2025.mfs_spouse_itemizes_zero_standard` |
+| `NC.rates_brackets` | NC flat income tax rate | `NC.2024.single_60k_wages`, `NC.2024.mfj_100k_two_children`, `NC.2024.hoh_45k_one_child`, `NC.2024.mfs_50k`, `NC.2024.qss_70k_one_child`, `NC.2024.single_10k_negative_taxable_income`, `NC.2025.single_60k_wages`, `NC.2025.mfj_100k_two_children`, `NC.2025.hoh_45k_one_child`, `NC.2025.mfs_50k`, `NC.2025.qss_70k_one_child`, `NC.2025.single_10k_negative_taxable_income`, `NC.2026.single_60k_wages`, `NC.2026.mfj_100k_two_children`, `NC.2026.hoh_45k_one_child`, `NC.2026.mfs_50k`, `NC.2026.qss_70k_one_child`, `NC.2026.single_10k_negative_taxable_income` |
+| `NC.capital_gains` | Capital gains taxed as ordinary income | `NC.2025.long_term_gain_at_flat_rate` |
+| `OH.retirement_income.social_security` | Deduction of Social Security and railroad retirement benefits | `OH.2024.retiree_ss_pension_credits`, `OH.2025.retiree_ss_pension_credits`, `OH.2026.retiree_ss_pension_credits` |
+| `PA.additions_subtractions.general` | PA exclusions: unemployment compensation, Social Security, U.S. obligation interest, other-state municipal interest | `PA.2024.nontaxable_social_security_unemployment`, `PA.2024.interest_dividends_classes`, `PA.2025.nontaxable_social_security_unemployment`, `PA.2025.interest_dividends_classes`, `PA.2024.pa_obligation_interest_exempt`, `PA.2025.pa_obligation_interest_exempt` |
+| `PA.other_credits.general` | Other PA credits (Schedule OC: EITC scholarship, neighborhood assistance, etc.) | `PA.2024.schedule_oc_two_awards_limited`, `PA.2025.schedule_oc_two_awards_limited` |
+| `VA.retirement_income.social_security` | Subtraction of Social Security and Tier 1 Railroad Retirement benefits | `VA.2025.age_deduction_full_born_1938_social_security` |
+| `VA.retirement_income.age_deduction` | Age deduction (up to $12,000 per taxpayer age 65+, income-tested for those born after 1939-01-01) | `VA.2025.age_deduction_income_tested_single`, `VA.2025.age_deduction_full_born_1938_social_security`, `VA.2025.age_deduction_married_both_income_tested`, `VA.2024.age_deduction_income_tested_single`, `VA.2025.born_1961_01_02_not_65`, `VA.2025.savers_529_owner_70`, `VA.2025.age_deduction_kept_when_credit_no_better` |
+| `VA.retirement_income.military_retirement` | Military retirement income subtraction | `VA.2024.military_benefits_30000_and_low_income_credit`, `VA.2025.military_benefits_40000` |
+| `VA.eitc` | Virginia Earned Income Credit (20% nonrefundable or refundable 15% (2024) / 20% (2025-2026)) and low-income credit alternative | `VA.2025.hoh_two_children_refundable_eic`, `VA.2024.hoh_two_children_refundable_eic_15pct` |
+| `VA.child_dependent_credits` | Child and dependent care expense subtraction | `VA.2025.child_care_deduction_form_2441` |
+| `VA.education_529` | Virginia529 / CollegeAmerica contribution deduction (up to $4,000 per account per year, unlimited at age 70+) | `VA.2025.savers_529_two_accounts`, `VA.2025.savers_529_owner_70` |
+| `VA.other_lines` | Consumer use tax, voluntary contributions, refund credited to next year | `VA.2025.payments_use_tax_contributions` |
 
-## 3. Year-sensitive entries with no case for a year they mark implemented (28)
+## 3. Year-sensitive entries with no case for a year they mark implemented (20)
 
 `--strict-cases` fails on this list.
 
 | Entry | Rule | Implemented for | No case for |
 | --- | --- | --- | --- |
-| `AZ.rates_brackets` | Flat 2.5% individual income tax rate | 2024, 2025, 2026 | 2024, 2025, 2026 |
-| `CA.standard_deduction` | CA standard deduction | 2024 | 2024 |
 | `CO.rates_brackets` | Flat income tax rate (4.25% for 2024 TABOR-reduced, 4.4% for 2025) | 2025, 2026 | 2025, 2026 |
-| `GA.standard_deduction` | Georgia standard deduction | 2024, 2025 | 2024, 2025 |
-| `GA.personal_exemptions` | Dependent exemption ($4,000 each); no personal exemption since 2024 | 2024, 2025 | 2024, 2025 |
-| `GA.rates_brackets` | Flat income tax rate | 2024 | 2024 |
-| `GA.child_dependent_credits` | Child and dependent care expense credit (percentage of federal credit) | 2024 | 2024 |
 | `HI.standard_deduction` | Hawaii standard deduction (Act 46, SLH 2024) | 2024, 2025 | 2024, 2025 |
-| `IL.rates_brackets` | Flat 4.95% rate on net income | 2024, 2025, 2026 | 2024, 2025, 2026 |
 | `IN.rates_brackets` | Flat state adjusted gross income tax rate | 2024 | 2024 |
 | `KY.rates_brackets` | KY flat income tax rate | 2024, 2025 | 2024, 2025 |
 | `LA.standard_deduction` | LA standard deduction (combined personal exemption-standard deduction through 2024) | 2024 | 2024 |
 | `LA.personal_exemptions` | Dependent and age/blind exemptions ($1,000 each through 2024) | 2025, 2026 | 2025, 2026 |
 | `LA.rates_brackets` | LA tax rates (graduated through 2024; flat 3% from 2025) | 2025, 2026 | 2025, 2026 |
-| `MI.rates_brackets` | MI flat income tax rate | 2024, 2025, 2026 | 2024, 2025, 2026 |
 | `MS.standard_deduction` | MS standard deduction | 2024, 2025, 2026 | 2024, 2025, 2026 |
 | `MS.rates_brackets` | 0% on first $10,000, flat rate on the excess (4.7% 2024, 4.4% 2025, 4.0% 2026) | 2024 | 2024 |
 | `MO.rates_brackets` | MO tax rate chart (0% to 4.8%/4.7%, indexed brackets) | 2024 | 2024 |
-| `NY.personal_exemptions` | NY dependent exemption ($1,000 per dependent; no personal exemption) | 2024, 2025, 2026 | 2024, 2025, 2026 |
-| `NY.rates_brackets` | NY State tax rate schedule (4% to 10.9%) | 2024, 2025 | 2024, 2025 |
-| `NC.rates_brackets` | NC flat income tax rate | 2024, 2025 | 2024, 2025 |
+| `NJ.retirement_income.pension_exclusion` | Pension/retirement income exclusion and other retirement income exclusion | 2024, 2025 | 2024 |
+| `NJ.child_dependent_credits.cdcc` | NJ Child and Dependent Care Credit | 2024, 2025 | 2024 |
+| `NJ.property_rent_credits.deduction` | Property tax deduction (up to $15,000) or $50 credit; tenants use 18% of rent | 2024, 2025 | 2024 |
+| `NJ.other_lines.use_tax` | Use tax due on out-of-state purchases | 2024, 2025 | 2024 |
 | `SC.eitc` | South Carolina EITC (125% of federal EITC, nonrefundable; capped at $200 from 2026) | 2024, 2025 | 2024, 2025 |
 | `VT.personal_exemptions` | Personal exemptions for taxpayer, spouse and dependents | 2024 | 2024 |
-| `VA.standard_deduction` | Virginia standard deduction | 2024 | 2024 |
 | `WA.standard_deduction` | Capital gains tax standard deduction (inflation-indexed) | 2024, 2025 | 2024, 2025 |
 | `WA.rates_brackets` | Capital gains tax rate: 7%, plus 2.9% on taxable gains over $1 million from 2025 | 2024 | 2024 |
 | `NY.nyc_resident.rates` | NYC resident tax rate schedule (3.078% to 3.876%, four brackets per filing status) applied to NYC taxable income | 2024, 2025, 2026 | 2024, 2025, 2026 |
