@@ -6710,6 +6710,639 @@
         "scheduleD.carryoverToNextYear.11": 1000,
         "scheduleD.carryoverToNextYear.13": 5000
       }
+    },
+    {
+      "id": "FED.2024.pub915_example1_single",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2024.pdf",
+      "sourceNote": "Pub. 915 (2024) Example 1: single, fully taxable pension $18,600, wages $9,400, taxable interest $990 (total $28,990), SSA-1099 box 5 $5,980. Filled-in Worksheet 1: line 2 = 2,990; line 3 = 28,990; line 8 = 31,980; line 10 = 6,980; line 13 = 6,980; line 14 = 3,490; line 15 = 2,990; taxable benefits (line 6b) = 2,990.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.input_docs.ssa_1099",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 9400
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 18600,
+              "grossDistribution": 18600,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 990
+            },
+            {
+              "id": 3,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 5980
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.3": 28990,
+        "incomeLines.6a": 5980,
+        "incomeLines.6b": 2990
+      }
+    },
+    {
+      "id": "FED.2025.pub915_example1_single",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025) Example 1: single, fully taxable pension $18,600, wages $9,400, taxable interest $990 (total $28,990), SSA-1099 box 5 $5,980. Filled-in Worksheet 1: line 2 = 2,990; line 3 = 28,990; line 8 = 31,980; line 10 = 6,980; line 13 = 6,980; line 14 = 3,490; line 15 = 2,990; taxable benefits (line 6b) = 2,990.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.input_docs.ssa_1099",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 9400
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 18600,
+              "grossDistribution": 18600,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 990
+            },
+            {
+              "id": 3,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 5980
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.3": 28990,
+        "incomeLines.6a": 5980,
+        "incomeLines.6b": 2990
+      }
+    },
+    {
+      "id": "FED.2026.pub915_example1_single",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+      "sourceNote": "Pub. 915 (2026) Example 1: single, fully taxable pension $18,600, wages $9,400, taxable interest $990 (total $28,990), SSA-1099 box 5 $5,980. Filled-in Worksheet 1: line 2 = 2,990; line 3 = 28,990; line 8 = 31,980; line 10 = 6,980; line 13 = 6,980; line 14 = 3,490; line 15 = 2,990; taxable benefits (line 6b) = 2,990.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.input_docs.ssa_1099",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 9400
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 18600,
+              "grossDistribution": 18600,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 990
+            },
+            {
+              "id": 3,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 5980
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.3": 28990,
+        "incomeLines.6a": 5980,
+        "incomeLines.6b": 2990
+      }
+    },
+    {
+      "id": "FED.2024.pub915_terry_jackson_lump_sum",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2024.pdf",
+      "sourceNote": "Pub. 915 (2024), Lump-Sum Election example: Terry Jackson, single, received in 2024 a lump sum of $6,000 ($2,000 for 2023, $4,000 for 2024) plus $5,000 of benefits: box 5 = 11,000. Other income 2024: wages 3,500, interest 2,500, dividends 1,500, fully taxable pension 18,000 (25,500); 2023: AGI 23,000, no benefits reported. Worksheet 1 line 19 = 3,000; Worksheet 2 (2023): line 1 = 2,000, line 6 = 24,000, not over 25,000, line 21 = 0; Worksheet 4: line 1 = 9,000, line 8 = 30,000, line 13 = 5,000, line 15 = 2,500, line 21 = 2,500. The election gives less, so line 6c is checked and line 6b = 2,500.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.input_docs.ssa_1099",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 3500
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2500
+            },
+            {
+              "id": 2,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 1500
+            },
+            {
+              "id": 4,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 18000,
+              "grossDistribution": 18000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 3,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 11000
+            }
+          ],
+          "socialSecurityLumpSums": [
+            {
+              "id": 1,
+              "year": 2023,
+              "lumpSumAmount": 2000,
+              "earlierYearBenefits": 0,
+              "earlierYearAgi": 23000,
+              "earlierYearExclusions": 0,
+              "earlierYearTaxExemptInterest": 0,
+              "earlierYearTaxableBenefits": 0,
+              "earlierYearStatus": "other"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.19": 3000,
+        "socialSecurity.worksheet2.2023.21": 0,
+        "socialSecurity.worksheet4.21": 2500,
+        "socialSecurity.lumpSumElection": true,
+        "incomeLines.6b": 2500
+      }
+    },
+    {
+      "id": "FED.2025.pub915_terry_jackson_lump_sum",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025), Lump-Sum Election example: Terry Jackson, single, received in 2025 a lump sum of $6,000 ($2,000 for 2024, $4,000 for 2025) plus $5,000 of benefits: box 5 = 11,000. Other income 2025: wages 3,500, interest 2,500, dividends 1,500, fully taxable pension 18,000 (25,500); 2024: AGI 23,000, no benefits reported. Worksheet 1 line 19 = 3,000; Worksheet 2 (2024): line 1 = 2,000, line 6 = 24,000, not over 25,000, line 21 = 0; Worksheet 4: line 1 = 9,000, line 8 = 30,000, line 13 = 5,000, line 15 = 2,500, line 21 = 2,500. The election gives less, so line 6c is checked and line 6b = 2,500.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.input_docs.ssa_1099",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 3500
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2500
+            },
+            {
+              "id": 2,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 1500
+            },
+            {
+              "id": 4,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 18000,
+              "grossDistribution": 18000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 3,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 11000
+            }
+          ],
+          "socialSecurityLumpSums": [
+            {
+              "id": 1,
+              "year": 2024,
+              "lumpSumAmount": 2000,
+              "earlierYearBenefits": 0,
+              "earlierYearAgi": 23000,
+              "earlierYearExclusions": 0,
+              "earlierYearTaxExemptInterest": 0,
+              "earlierYearTaxableBenefits": 0,
+              "earlierYearStatus": "other"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.19": 3000,
+        "socialSecurity.worksheet2.2024.21": 0,
+        "socialSecurity.worksheet4.21": 2500,
+        "socialSecurity.lumpSumElection": true,
+        "incomeLines.6b": 2500
+      }
+    },
+    {
+      "id": "FED.2026.pub915_terry_jackson_lump_sum",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+      "sourceNote": "Pub. 915 (2026), Lump-Sum Election example: Terry Jackson, single, received in 2026 a lump sum of $6,000 ($2,000 for 2025, $4,000 for 2026) plus $5,000 of benefits: box 5 = 11,000. Other income 2026: wages 3,500, interest 2,500, dividends 1,500, fully taxable pension 18,000 (25,500); 2025: AGI 23,000, no benefits reported. Worksheet 1 line 19 = 3,000; Worksheet 2 (2025): line 1 = 2,000, line 6 = 24,000, not over 25,000, line 21 = 0; Worksheet 4: line 1 = 9,000, line 8 = 30,000, line 13 = 5,000, line 15 = 2,500, line 21 = 2,500. The election gives less, so line 6c is checked and line 6b = 2,500.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.input_docs.ssa_1099",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 3500
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2500
+            },
+            {
+              "id": 2,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 1500
+            },
+            {
+              "id": 4,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 18000,
+              "grossDistribution": 18000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 3,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 11000
+            }
+          ],
+          "socialSecurityLumpSums": [
+            {
+              "id": 1,
+              "year": 2025,
+              "lumpSumAmount": 2000,
+              "earlierYearBenefits": 0,
+              "earlierYearAgi": 23000,
+              "earlierYearExclusions": 0,
+              "earlierYearTaxExemptInterest": 0,
+              "earlierYearTaxableBenefits": 0,
+              "earlierYearStatus": "other"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.19": 3000,
+        "socialSecurity.worksheet2.2025.21": 0,
+        "socialSecurity.worksheet4.21": 2500,
+        "socialSecurity.lumpSumElection": true,
+        "incomeLines.6b": 2500
+      }
+    },
+    {
+      "id": "FED.2025.pub915_example2_joint_none_taxable",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025) Example 2: Casey and Pat Hopkins, MFJ; Casey's fully taxable pension $15,500 and box 5 $5,600; Pat's wages $14,000 and a $1,000 deductible IRA contribution; $250 interest. Worksheet 1 line 3 = 29,750; line 6 = 32,550; line 7 = 1,000; line 8 = 31,550, not over $32,000: none taxable.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 14000,
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "ira": 1000
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 15500,
+              "grossDistribution": 15500,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 250
+            },
+            {
+              "id": 3,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 5600
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.3": 29750,
+        "socialSecurity.worksheet1.8": 31550,
+        "incomeLines.6b": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub915_example3_joint_85_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025) Example 3: Jamie and Jessie Johnson, MFJ; RRB-1099 box 5 (SSEB) $10,000 (entered as an SSA-1099, the same worksheet line 1); pension $38,000; taxable interest $2,300 plus $200 of savings bond interest that the worksheet counts on line 3 through Schedule B line 2 (Form 8815 is not modeled, so the $200 is entered as taxable interest; line 3 is the same). Line 3 = 40,500; line 8 = 45,500; taxable benefits = 6,275.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 38000,
+              "grossDistribution": 38000,
+              "distributionCode": "7",
+              "owner": "spouse"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2500
+            },
+            {
+              "id": 3,
+              "type": "SSA-1099",
+              "payer": "RRB tier 1 SSEB",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.3": 40500,
+        "socialSecurity.worksheet1.8": 45500,
+        "incomeLines.6b": 6275
+      }
+    },
+    {
+      "id": "FED.2024.pub915_example4_mfs_lived_together",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2024.pdf",
+      "sourceNote": "Pub. 915 (2024) Example 4: Kris and Taylor Jones are married, live together and file separately. Kris earned $8,000 and had $4,000 of net benefits (box 5). Kris must include 85% of the benefits: line 6b = 3,400 (85% of line 8 = 8,500, limited to 85% of line 1 = 3,400).",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 8000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.17": 8500,
+        "incomeLines.6b": 3400
+      }
+    },
+    {
+      "id": "FED.2025.pub915_example4_mfs_lived_together",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025) Example 4: Kris and Taylor Jones are married, live together and file separately. Kris earned $8,000 and had $4,000 of net benefits (box 5). Kris must include 85% of the benefits: line 6b = 3,400 (85% of line 8 = 8,500, limited to 85% of line 1 = 3,400).",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 8000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.17": 8500,
+        "incomeLines.6b": 3400
+      }
+    },
+    {
+      "id": "FED.2025.pub915_negative_box5_joint",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025), Repayments More Than Gross Benefits, example: Ryan's SSA-1099 box 5 is $3,000 and Jordan's is ($500); on their joint return they use $2,500 ($3,000 minus $500) as their net benefits.",
+      "covers": [
+        "FED.input_docs.ssa_1099",
+        "FED.cross_cutting.ss_worksheet"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 3000
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": -500,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.1": 2500,
+        "incomeLines.6a": 2500
+      }
+    },
+    {
+      "id": "FED.2026.ss_mfs_lived_apart_all_year",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions, Social Security Benefits Worksheet: married filing separately and lived apart from the spouse for all of the year uses $25,000 on line 8 and $9,000 on line 10 (and checks line 6d). W-2 $30,000, box 5 $10,000: line 2 = 5,000; line 5 = 35,000; line 7 = 35,000; line 9 = 10,000; line 11 = 1,000; line 12 = 9,000; line 13 = 4,500; line 14 = 4,500; line 15 = 850; line 16 = 5,350; line 17 = 8,500; line 18 = 5,350.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "household": {
+          "livedApartFromSpouseAllYear": true
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 10000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.9": 25000,
+        "incomeLines.6b": 5350
+      }
+    },
+    {
+      "id": "FED.2025.ss_worksheet_student_loan_not_subtracted",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Social Security Benefits Worksheet line 6: Schedule 1 lines 11 through 20, and 23 and 25 (not line 21, student loan interest). Single, W-2 $25,000, box 5 $12,000, educator expenses $300 (line 11) and student loan interest $2,000 (line 21). Line 2 = 6,000; line 5 = 31,000; line 6 = 300; line 7 = 30,700; line 9 = 5,700; line 12 = 5,700; line 13 = 2,850; line 14 = 2,850; line 18 = 2,850.",
+      "covers": [
+        "FED.cross_cutting.ss_worksheet",
+        "FED.f1040.6b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 25000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "educatorExpenses": 300
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 12000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "socialSecurity.worksheet1.7": 300,
+        "incomeLines.6b": 2850
+      }
     }
   ]
 }

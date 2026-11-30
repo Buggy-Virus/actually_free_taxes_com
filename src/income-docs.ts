@@ -6,7 +6,7 @@
  * is named at each function. IRS PDFs were read from irs.gov/pub/irs-prior (2024, 2025), irs.gov/pub/irs-pdf (current
  * revision) and irs.gov/pub/irs-dft (2026 drafts) on 2026-11-29.
  */
-import { CapitalAssetSale, CapitalGainsInput, Form2441PartIII, Form8949Row, IncomeSource, PersonRole, RetirementDistribution, ScheduleBResult, ScheduleBRow, ScheduleDResult, TaxYear, W2Data, W2Summary } from './types.js';
+import { CapitalAssetSale, CapitalGainsInput, Form2441PartIII, Form8949Row, IncomeSource, PersonRole, RetirementDistribution, ScheduleBResult, ScheduleBRow, ScheduleDResult, SocialSecurityLumpSumYear, SocialSecurityResult, TaxYear, W2Data, W2Summary } from './types.js';
 
 const r2 = (n: number): number => Math.round(n * 100) / 100;
 const pos = (v: unknown): number => Math.max(0, Number(v) || 0);
@@ -645,4 +645,117 @@ export function capitalLossCarryover(taxableIncomeUnfloored: number, d: Record<s
     W['13'] = 0;
   }
   return W;
+}
+
+/** Lines 9-19 of Pub. 915 Worksheet 1 (lines 8-18 of the Form 1040 worksheet), shared by Worksheets 2 and 4. */
+function benefitTiers(L: Record<string, number>, base: 'joint' | 'other' | 'mfs_lived_together', line1: number, line2: number, line8: number): number {
+  if (base === 'mfs_lived_together') {
+    L['17'] = r2(line8 * 0.85);
+  } else {
+    L['9'] = base === 'joint' ? 32000 : 25000;
+    if (!(L['9'] < line8)) return 0;
+    L['10'] = r2(line8 - L['9']);
+    L['11'] = base === 'joint' ? 12000 : 9000;
+    L['12'] = Math.max(0, r2(L['10'] - L['11']));
+    L['13'] = Math.min(L['10'], L['11']);
+    L['14'] = r2(L['13'] * 0.5);
+    L['15'] = Math.min(line2, L['14']);
+    L['16'] = r2(L['12'] * 0.85);
+    L['17'] = r2(L['15'] + L['16']);
+  }
+  L['18'] = r2(line1 * 0.85);
+  return Math.min(L['17'], L['18']);
+}
+
+export interface SocialSecurityInput {
+  /** Line 1: box 5 of all SSA-1099 and RRB-1099 forms (may be negative after repayments). */
+  netBenefits: number;
+  /** Line 3: Form 1040 lines 1z, 2b, 3b, 4b, 5b, 7 and 8. */
+  otherIncome: number;
+  /** Line 4: Form 1040 line 2a. */
+  taxExemptInterest: number;
+  /** Pub. 915 Worksheet 1 line 5: adoption benefit, Form 2555 and Form 4563 exclusions. */
+  exclusions: number;
+  /** Line 7 (Pub. 915) / line 6 (Form 1040): Schedule 1 lines 11-20, 23 and 25. */
+  adjustments: number;
+  base: 'joint' | 'other' | 'mfs_lived_together';
+  lumpSums: SocialSecurityLumpSumYear[];
+}
+
+/**
+ * Taxable social security benefits. Sources read 2026-11-29: Social Security Benefits Worksheet in the Form 1040
+ * instructions for 2024, 2025 and the 2026 draft (line 3 lines 1z, 2b, 3b, 4b, 5b, 7 and 8; line 6 Schedule 1 lines 11
+ * through 20, 23 and 25, so only student loan interest on line 21 is left out; $25,000 / $32,000 and $9,000 / $12,000;
+ * married filing separately and lived with the spouse at any time: 85% of line 7); Pub. 915 for 2024, 2025 and 2026:
+ * Worksheet 1 (line 5 adds back the adoption benefit, Form 2555 and Form 4563 exclusions), Worksheet 2 (lump sum for an
+ * earlier year after 1993), Worksheet 4 (lump-sum election), and "Repayments More Than Gross Benefits" (if the total of
+ * box 5 is zero or less, none is taxable; on a joint return the spouses' box 5 amounts are combined).
+ */
+export function socialSecurityWorksheet(inp: SocialSecurityInput): SocialSecurityResult {
+  const notes: string[] = [];
+  const W1: Record<string, number> = {};
+  W1['1'] = r2(inp.netBenefits);
+  const out: SocialSecurityResult = { worksheet1: W1, worksheet2: {}, lumpSumElection: false, taxable: 0, notes };
+  if (W1['1'] <= 0) {
+    if (W1['1'] < 0) notes.push('Repayments are more than the benefits: none is taxable. A net repayment over $3,000 of benefits taxed in an earlier year may give an itemized deduction or a credit (Pub. 915), which is not figured.');
+    return out;
+  }
+  W1['2'] = r2(W1['1'] * 0.5);
+  W1['3'] = r2(inp.otherIncome);
+  W1['4'] = r2(inp.taxExemptInterest);
+  W1['5'] = r2(inp.exclusions);
+  W1['6'] = r2(W1['2'] + W1['3'] + W1['4'] + W1['5']);
+  W1['7'] = r2(inp.adjustments);
+  if (!(W1['7'] < W1['6'])) return out;
+  W1['8'] = r2(W1['6'] - W1['7']);
+  W1['19'] = benefitTiers(W1, inp.base, W1['1'], W1['2'], W1['8']);
+  out.taxable = W1['19'];
+
+  const lumps = inp.lumpSums.filter(l => pos(l.lumpSumAmount) > 0);
+  if (lumps.length === 0) return out;
+  let additional = 0;
+  lumps.forEach(l => {
+    if (l.year < 1994) {
+      notes.push(`Lump sum for ${l.year}: Worksheet 3 (years before 1994) is not modeled; that part is left in this year's benefits.`);
+      return;
+    }
+    const W2: Record<string, number> = {};
+    W2['1'] = r2(pos(l.earlierYearBenefits) + pos(l.lumpSumAmount));
+    W2['2'] = r2(W2['1'] * 0.5);
+    W2['3'] = r2(Number(l.earlierYearAgi) || 0);
+    W2['4'] = r2(pos(l.earlierYearExclusions));
+    W2['5'] = r2(pos(l.earlierYearTaxExemptInterest));
+    W2['6'] = r2(W2['2'] + W2['3'] + W2['4'] + W2['5']);
+    W2['7'] = r2(pos(l.earlierYearTaxableBenefits));
+    W2['8'] = r2(W2['6'] - W2['7']);
+    W2['19'] = benefitTiers(W2, l.earlierYearStatus, W2['1'], W2['2'], W2['8']);
+    W2['20'] = W2['7'];
+    W2['21'] = Math.max(0, r2(W2['19'] - W2['20']));
+    out.worksheet2[String(l.year)] = W2;
+    additional += W2['21'];
+  });
+  const lumpTotal = lumps.filter(l => l.year >= 1994).reduce((t, l) => t + pos(l.lumpSumAmount), 0);
+  if (lumpTotal === 0) return out;
+  const W4: Record<string, number> = {};
+  W4['1'] = r2(W1['1'] - lumpTotal);
+  if (W4['1'] <= 0) {
+    W4['19'] = 0;
+  } else {
+    W4['2'] = r2(W4['1'] * 0.5);
+    W4['3'] = W1['3'];
+    W4['4'] = W1['4'];
+    W4['5'] = W1['5'];
+    W4['6'] = r2(W4['2'] + W4['3'] + W4['4'] + W4['5']);
+    W4['7'] = W1['7'];
+    W4['8'] = r2(W4['6'] - W4['7']);
+    W4['19'] = W4['8'] > 0 ? benefitTiers(W4, inp.base, W4['1'], W4['2'], W4['8']) : 0;
+  }
+  W4['20'] = r2(additional);
+  W4['21'] = r2(W4['19'] + W4['20']);
+  out.worksheet4 = W4;
+  if (W4['21'] < W1['19']) {
+    out.lumpSumElection = true;
+    out.taxable = W4['21'];
+  }
+  return out;
 }

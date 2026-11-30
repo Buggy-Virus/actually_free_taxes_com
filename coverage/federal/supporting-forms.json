@@ -1733,9 +1733,15 @@
       "tier": "core",
       "authority": "https://www.ssa.gov/manage-benefits/get-benefit-letter",
       "status": "partial",
-      "engineAnchor": "ssaGrossTotal += Math.max(0, amt);",
-      "gap": "Box 5 net benefits feed the taxable benefits worksheet and box 6 withholding is credited. Negative box 5 (repayments) is floored at zero; repayments over $3,000 (§1341 credit) and lump-sum prior-year benefits (Pub. 915 election) are not handled. Medicare premiums in the description box are not offered for Schedule A medical.",
-      "verified": null
+      "engineAnchor": "ssaGrossTotal += amt;",
+      "gap": "Box 5 (net benefits, which may be negative) of every form feeds the worksheet, with each form's owner on a joint return; box 6 withholding is credited; lump-sum payments for earlier years are entered with the earlier year's figures for the Pub. 915 election. Open: net repayments over $3,000 of benefits taxed in an earlier year (itemized deduction or section 1341 credit, Pub. 915) (WP-F6); Medicare premiums shown on the form for Schedule A medical expenses (WP-F6); Form RRB-1099 tier 1 has no separate input type (it can be entered as an SSA-1099) (WP-F7).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+        "finding": "Pub. 915 (2024, 2025, 2026): Form SSA-1099 boxes 3, 4, 5 and 6, Repayments More Than Gross Benefits (joint returns combine box 5), Lump-Sum Election."
+      },
+      "testAnchor": "FED.2025.pub915_negative_box5_joint",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.rrb_1099",
@@ -2036,13 +2042,16 @@
       "tier": "core",
       "authority": "https://www.irs.gov/instructions/i1040gi",
       "status": "partial",
-      "engineAnchor": "0.5 * ssaGrossTotal -",
-      "gap": "Tier arithmetic (lines 9-18) is right. Provisional income subtracts all adjustments, but the worksheet subtracts only Schedule 1 lines 11-20, 23 and 25, so student loan interest and line 24 items (e.g. jury duty) wrongly lower taxable benefits. Alimony received and Form 4137 tips are left out of income. MFS who lived apart all year should use $25,000/$34,000; the engine always uses $0. Form 2555/8815/adoption-benefit filers need the Pub. 915 worksheet. Lump-sum election not offered.",
+      "engineAnchor": "export function socialSecurityWorksheet(inp: SocialSecurityInput): SocialSecurityResult {",
+      "gap": "Pub. 915 Worksheet 1 is implemented line by line for 2024-2026: line 1 is box 5 of all forms (a negative box 5 offsets the other spouse's on a joint return; none taxable at zero or less), line 3 every other income line, line 4 tax-exempt interest, line 5 the Form 2555 exclusion added back, line 7 all Schedule 1 adjustments except student loan interest (line 21; jury duty and the other line 24 items, which reach line 25, are subtracted, so the earlier gap text was wrong on that point), the $25,000 / $32,000 and $9,000 / $12,000 bases, $25,000 for a separate filer who lived apart all year and 85% for one who did not. The lump-sum election (Worksheets 2 and 4) is used when it gives less. Open: when traditional IRA contributions meet a workplace retirement plan, Pub. 590-A worksheets must be used to figure the IRA deduction and taxable benefits together (WP-F5); Form 8815 and excluded adoption benefits (WP-F8); Worksheet 3 for lump sums for years before 1994 (WP-F9).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040gi",
-        "finding": "2025 Social Security Benefits Worksheet line 6 subtracts Schedule 1 lines 11-20, 23 and 25 only (not line 21 student loan interest or line 24); line 3 includes Form 1040 lines 1z, 2b, 3b, 4b, 5b, 7a and 8; base $25,000 ($32,000 MFJ; $25,000 MFS lived apart all year); Form 2555/4563/8815 filers must use the Pub. 915 worksheet."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+        "finding": "Form 1040 instructions 2024, 2025 and 2026 draft, lines 6a-6d and the Social Security Benefits Worksheet (line 6: Schedule 1 lines 11 through 20, and 23 and 25); Pub. 915 for 2024, 2025 and 2026: Worksheets 1, 2 and 4, Examples 1-4, the Terry Jackson lump-sum example and the joint negative box 5 example, all reproduced as cases."
+      },
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.pub915_example1_single",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.cross_cutting.kiddie_tax",

@@ -69,6 +69,7 @@ export const SOURCE_AMOUNT_LABEL = {
     '1099-INT': 'Box 1 Interest income',
     '1099-DIV': 'Box 1a Total ordinary dividends',
     '1099-R': 'Box 2a Taxable amount',
+    'SSA-1099': 'Box 5 Net benefits (minus if repayments were larger)',
 };
 /** The box fields of each document beyond the main amount, the payer and federal withholding (box 4). */
 export const SOURCE_BOX_FIELDS = {
@@ -232,4 +233,15 @@ export const SALE_FIELDS = [
     { key: 'adjustmentCode', label: 'Other adjustment code (f)', kind: 'text' },
     { key: 'adjustmentAmount', label: 'Other adjustment (g), minus to lower gain', kind: 'signed' },
     { key: 'federalTaxWithheld', label: 'Box 4 Federal tax withheld', kind: 'money' },
+];
+/** Pub. 915 lump-sum election: one row per earlier year paid in this year's benefits. */
+export const LUMP_SUM_FIELDS = [
+    { key: 'year', label: 'Earlier year', kind: 'number' },
+    { key: 'lumpSumAmount', label: 'Part of this year\'s benefits for that year', kind: 'money' },
+    { key: 'earlierYearBenefits', label: 'That year\'s box 5 benefits', kind: 'money' },
+    { key: 'earlierYearAgi', label: 'That year\'s AGI', kind: 'signed' },
+    { key: 'earlierYearExclusions', label: 'That year\'s student loan interest, Form 8815, 2555, adoption exclusions', kind: 'money' },
+    { key: 'earlierYearTaxExemptInterest', label: 'That year\'s tax-exempt interest', kind: 'money' },
+    { key: 'earlierYearTaxableBenefits', label: 'Taxable benefits reported for that year', kind: 'money' },
+    { key: 'earlierYearStatus', label: 'Filing status that year', kind: 'select', options: [['other', 'Single, HOH, QSS, or MFS living apart all year'], ['joint', 'Married filing jointly'], ['mfs_lived_together', 'MFS, lived with spouse']] },
 ];

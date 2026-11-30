@@ -53,7 +53,7 @@ import {
 } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
+import { socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
 
@@ -1841,7 +1841,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
       gamblingWinningsTotal += Math.max(0, amt);
       nonSsaExtraSourcesTotal += amt;
     } else if (s.type === 'SSA-1099') {
-      ssaGrossTotal += Math.max(0, amt);
+      // Box 5 net benefits; a negative box 5 (repayments) offsets the other forms (Pub. 915).
+      ssaGrossTotal += amt;
     } else {
       if (s.type === '1099-G') unemployment1099G += amt;
       else otherSourcesIncome += amt;
@@ -1956,32 +1957,23 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     disallowedPassiveLoss = Math.abs(rentalNetBeforePal) - Math.abs(allowableRentalNet);
   }
 
-  // IRS Social Security Benefits Worksheet (Form 1040 Lines 6a & 6b: 0% / 50% / 85% taxable based on Provisional Income)
-  let taxableSocialSecurity = 0;
-  if (ssaGrossTotal > 0) {
-    const provisionalIncome = Math.max(
-      0,
-      wageIncome +
-        interestIncome +
-        nonSsaExtraSourcesTotal +
-        allowableCapitalNet +
-        allowableRentalNet +
-        taxExemptInterestTotal +
-        0.5 * ssaGrossTotal -
-        totalAdjustments
-    );
-    const ssBase1 = jointOnlyStatus === 'married_joint' ? 32000 : (jointOnlyStatus === 'married_separate' ? 0 : 25000);
-    const ssBase2 = jointOnlyStatus === 'married_joint' ? 44000 : (jointOnlyStatus === 'married_separate' ? 0 : 34000);
-
-    if (provisionalIncome > ssBase2) {
-      const tier1Max = (ssBase2 - ssBase1) * 0.5;
-      const tier1 = Math.min(0.5 * ssaGrossTotal, tier1Max);
-      const excessOverBase2 = (provisionalIncome - ssBase2) * 0.85;
-      taxableSocialSecurity = Math.round(Math.min(0.85 * ssaGrossTotal, tier1 + excessOverBase2) * 100) / 100;
-    } else if (provisionalIncome > ssBase1) {
-      taxableSocialSecurity = Math.round(Math.min(0.5 * ssaGrossTotal, (provisionalIncome - ssBase1) * 0.5) * 100) / 100;
-    }
-  }
+  // Social Security Benefits Worksheet (Form 1040 lines 6a and 6b; Pub. 915 Worksheets 1, 2 and 4 for the exclusions and
+  // the lump-sum election; src/income-docs.ts). Line 3 is every other income line; line 6 is all the Schedule 1
+  // adjustments except student loan interest (line 21). The 1040 worksheet's line 8 base is $25,000 for a separate filer
+  // who lived apart from the spouse all year, and 85% of line 7 for one who did not.
+  const ssBase: 'joint' | 'other' | 'mfs_lived_together' = jointOnlyStatus === 'married_joint'
+    ? 'joint'
+    : (effectiveStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'mfs_lived_together' : 'other');
+  const socialSecurity = socialSecurityWorksheet({
+    netBenefits: ssaGrossTotal,
+    otherIncome: wageIncome + interestIncome + nonSsaExtraSourcesTotal + allowableCapitalNet + allowableRentalNet + alimonyReceived + unreportedTips - foreignEarnedExclusion,
+    taxExemptInterest: taxExemptInterestTotal,
+    exclusions: foreignEarnedExclusion,
+    adjustments: totalAdjustments - studentLoanInterest,
+    base: ssBase,
+    lumpSums: state.otherIncome?.socialSecurityLumpSums || [],
+  });
+  const taxableSocialSecurity = socialSecurity.taxable;
 
   const extraSourcesTotal = Math.round((nonSsaExtraSourcesTotal + taxableSocialSecurity) * 100) / 100;
 
@@ -3028,6 +3020,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     schedule1Lines,
     scheduleB,
     scheduleD,
+    socialSecurity,
     retirementDistributions,
     w2Summary,
     form2441PartIII

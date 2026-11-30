@@ -101,6 +101,16 @@ export const PANEL_CATALOG = [
         inputIds: []
     },
     {
+        key: 'ssa-lump-sum',
+        section: 'other-income',
+        title: 'Social Security Lump Sum for Earlier Years',
+        officialTitle: 'Pub. 915 Worksheets 2 and 4 • Form 1040 line 6c',
+        shortExplanation: 'Back benefits paid this year for an earlier year: the lump-sum election can lower the taxable part. Enter the earlier year figures from that year\'s return.',
+        ratingKey: 'income-ssa-1099',
+        size: 'full',
+        inputIds: []
+    },
+    {
         key: 'schedule-k1',
         section: 'other-income',
         title: 'Partnership / S-Corp K-1',

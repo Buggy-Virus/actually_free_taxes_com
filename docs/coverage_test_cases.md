@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 170 | 0 | 32 | 36 | 102 | 71 | 44 |
+| Federal | 183 | 0 | 43 | 36 | 104 | 72 | 45 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 170 | 0 | 32 | 36 | 102 | 121 | 94 |
+| All | 183 | 0 | 43 | 36 | 104 | 122 | 95 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 36 | 0 | 11 | 12 | 13 |
-| 2025 | 98 | 0 | 15 | 12 | 71 |
-| 2026 | 36 | 0 | 6 | 12 | 18 |
+| 2024 | 39 | 0 | 14 | 12 | 13 |
+| 2025 | 105 | 0 | 21 | 12 | 72 |
+| 2026 | 39 | 0 | 8 | 12 | 19 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 170 | 0 | 32 | 36 | 102 | 71 | 44 |
+| Federal | 183 | 0 | 43 | 36 | 104 | 72 | 45 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (94)
+## 1. Implemented entries with no case (95)
 
 `--strict-cases` fails on this list.
 
@@ -121,6 +121,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.f1040.4a` | Form 1040 line 4a: IRA distributions (gross) |
 | `FED.f1040.5a` | Form 1040 line 5a: Pensions and annuities (gross) |
 | `FED.f1040.6a` | Form 1040 line 6a: Social security benefits (gross) |
+| `FED.f1040.6d` | Form 1040 line 6d: MFS and lived apart from spouse the entire year checkbox |
 | `FED.f1040.10` | Form 1040 line 10: Adjustments to income from Schedule 1, line 26 |
 | `FED.f1040.11b` | Form 1040 line 11b: Amount from line 11a (adjusted gross income) |
 | `FED.f1040.14` | Form 1040 line 14: Add lines 12e, 13a and 13b |

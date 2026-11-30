@@ -105,6 +105,7 @@ export function syncHouseholdInputs(state) {
     setc('check-paid-half-home', h.paidOverHalfHomeCost);
     setc('check-paid-half-parent-home', h.paidOverHalfParentHomeCost);
     setc('check-lived-apart', h.livedApartFromSpouseLast6Months);
+    setc('check-lived-apart-all-year', h.livedApartFromSpouseAllYear);
     setv('input-spouse-death-year', h.spouseDeathYear ? String(h.spouseDeathYear) : '');
     setc('check-remarried', h.remarried);
     setc('check-taxpayer-nonresident', t.nonresidentAlienPartOfYear);
@@ -147,6 +148,7 @@ export function bindHouseholdPanel(getState, onChange) {
     on('check-paid-half-home', 'change', el => { household().paidOverHalfHomeCost = el.checked; });
     on('check-paid-half-parent-home', 'change', el => { household().paidOverHalfParentHomeCost = el.checked; });
     on('check-lived-apart', 'change', el => { household().livedApartFromSpouseLast6Months = el.checked; });
+    on('check-lived-apart-all-year', 'change', el => { household().livedApartFromSpouseAllYear = el.checked; });
     on('input-spouse-death-year', 'change', el => { const y = parseInt(el.value, 10); household().spouseDeathYear = isNaN(y) ? undefined : y; });
     on('check-remarried', 'change', el => { household().remarried = el.checked; });
     on('check-taxpayer-nonresident', 'change', el => { filer('taxpayer').nonresidentAlienPartOfYear = el.checked; });

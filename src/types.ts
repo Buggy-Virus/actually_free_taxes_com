@@ -54,6 +54,8 @@ export interface HouseholdInfo {
   marriedAtYearEnd?: boolean;
   /** Lived apart from the spouse for the last 6 months of the year. */
   livedApartFromSpouseLast6Months?: boolean;
+  /** Married filing separately and lived apart from the spouse for all of the year (Form 1040 line 6d). */
+  livedApartFromSpouseAllYear?: boolean;
   /** Year the spouse died (QSS: the 2 years before the tax year). */
   spouseDeathYear?: number;
   /** Remarried before the end of the tax year (ends QSS). */
@@ -311,6 +313,23 @@ export interface CapitalAssetSale {
   owner?: PersonRole;
 }
 
+/**
+ * Part of this year's social security benefits paid as a lump sum for an earlier year, with the figures from that
+ * year's return that Pub. 915 Worksheet 2 needs (lump-sum election, Form 1040 line 6c). WP-F4.
+ */
+export interface SocialSecurityLumpSumYear {
+  id: number;
+  year: number; // the earlier year (after 1993)
+  lumpSumAmount: number; // part of this year's box 5 that is for that year
+  earlierYearBenefits: number; // box 5 of all that year's SSA-1099 / RRB-1099 forms
+  earlierYearAgi: number;
+  /** Adoption benefits, savings bond interest (Form 8815), student loan interest, Form 2555 / 4563 exclusions. */
+  earlierYearExclusions: number;
+  earlierYearTaxExemptInterest: number;
+  earlierYearTaxableBenefits: number; // as reported (or refigured for an earlier lump sum)
+  earlierYearStatus: 'joint' | 'other' | 'mfs_lived_together';
+}
+
 export interface CapitalGainsInput {
   shortTerm: number;
   longTerm: number;
@@ -343,6 +362,8 @@ export interface OtherIncome {
   sources?: IncomeSource[];
   /** Form 1099-B / 1099-DA sales, one per row of Form 8949 (WP-F4). */
   capitalSales?: CapitalAssetSale[];
+  /** Lump-sum social security payments for earlier years (Pub. 915 lump-sum election). */
+  socialSecurityLumpSums?: SocialSecurityLumpSumYear[];
   capitalGains?: CapitalGainsInput;
   scheduleCExpenses?: number;
   scheduleERental?: ScheduleERentalInput;
@@ -782,6 +803,19 @@ export interface ScheduleBResult {
   reasons: string[];
 }
 
+/** Social Security Benefits Worksheet (Pub. 915 Worksheet 1) and, with an earlier-year lump sum, Worksheets 2 and 4. */
+export interface SocialSecurityResult {
+  worksheet1: Record<string, number>;
+  /** Worksheet 2 for each earlier year, keyed by year. */
+  worksheet2: Record<string, Record<string, number>>;
+  worksheet4?: Record<string, number>;
+  /** Form 1040 line 6c: the lump-sum election gives the smaller taxable amount and is used. */
+  lumpSumElection: boolean;
+  /** Form 1040 line 6b. */
+  taxable: number;
+  notes: string[];
+}
+
 /** One Form 8949 row with the box it goes in. */
 export interface Form8949Row {
   id: number;
@@ -936,6 +970,8 @@ export interface TaxCalculationSummary {
   scheduleB?: ScheduleBResult;
   /** Form 8949 rows and Schedule D lines. */
   scheduleD?: ScheduleDResult;
+  /** Social Security Benefits Worksheet and the lump-sum election. */
+  socialSecurity?: SocialSecurityResult;
   /** Each Form 1099-R: line, gross and taxable amounts, codes, rollover, QCD, Simplified Method, 10% tax. */
   retirementDistributions?: RetirementDistribution[];
 }

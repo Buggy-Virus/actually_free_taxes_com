@@ -4,7 +4,7 @@
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
-import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS } from './income-docs-ui.js';
+import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -4491,6 +4491,9 @@ class TaxApp {
       ${renderDocList('sales', 'Sales from Form 1099-B / 1099-DA (Form 8949)', (this.state.otherIncome.capitalSales || []), SALE_FIELDS, '+ Add sale')}
       <div class="w2-extra-hint">Use the totals above only for sales you do not enter one by one; both are added.</div>`;
         }
+        else if (entry.key === 'ssa-lump-sum') {
+            inputsHtml = renderDocList('lumpsum', 'Lump-sum payments for earlier years', (this.state.otherIncome.socialSecurityLumpSums || []), LUMP_SUM_FIELDS, '+ Add earlier year');
+        }
         else if (entry.key === 'schedule-e-rental') {
             const propState = this.state.otherIncome?.scheduleERental?.propertyState || '';
             inputsHtml = `<div class="panel-multi-inputs">
@@ -4559,6 +4562,7 @@ class TaxApp {
         bindNum('input-cap-1250', v => getCap().unrecaptured1250Gain = v);
         bindNum('input-cap-st-carryover', v => getCap().shortTermCarryover = v);
         bindNum('input-cap-lt-carryover', v => getCap().longTermCarryover = v);
+        bindDocList('lumpsum', () => { var _a; return ((_a = this.state.otherIncome).socialSecurityLumpSums ?? (_a.socialSecurityLumpSums = [])); }, id => ({ id, year: this.state.year - 1, lumpSumAmount: 0, earlierYearBenefits: 0, earlierYearAgi: 0, earlierYearExclusions: 0, earlierYearTaxExemptInterest: 0, earlierYearTaxableBenefits: 0, earlierYearStatus: 'other' }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('sales', () => { var _a; return ((_a = this.state.otherIncome).capitalSales ?? (_a.capitalSales = [])); }, id => ({ id, description: '', proceeds: 0, costBasis: 0, reportedOn: '1099-B', basisReported: true }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindNum('input-sched-e-rents', v => getSchedE().grossRents = v);
         bindNum('input-sched-e-expenses', v => getSchedE().expenses = v);

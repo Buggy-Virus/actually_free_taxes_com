@@ -485,13 +485,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "ssaGrossTotal += Math.max(0, amt);",
+      "engineAnchor": "'6a': r2(ssaGrossTotal),",
       "notes": "SSA-1099 box 5 net benefits.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 6a: \"Social security benefits (gross)\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Line 6a: the total of box 5 of all Forms SSA-1099 and RRB-1099 (worksheet line 1); Form 1040 instructions 2024, 2025, 2026 draft."
+      },
+      "testAnchor": "FED.2025.pub915_negative_box5_joint",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.6b",
@@ -502,13 +504,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const ssBase1 = jointOnlyStatus === 'married_joint' ? 32000 : (jointOnlyStatus === 'married_separate' ? 0 : 25000);",
-      "gap": "Benefits worksheet bases ($25,000/$32,000, $34,000/$44,000, $0 MFS) and 50%/85% tiers are right, but provisional income subtracts all adjustments including student loan interest (worksheet line 6 uses Schedule 1 lines 11-20, 23 and 25 only), omits the foreign earned income exclusion add-back, alimony received and Form 4137 tips, and an MFS filer who lived apart all year still gets the $0 base.",
+      "engineAnchor": "const taxableSocialSecurity = socialSecurity.taxable;",
+      "gap": "From the Social Security Benefits Worksheet; see FED.cross_cutting.ss_worksheet for what remains (IRA deduction interaction WP-F5, Form 8815 WP-F8, pre-1994 lump sums WP-F9).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040gi",
-        "finding": "Instructions worksheet line 6: \"Enter the total of the amounts from Schedule 1, lines 11 through 20, and 23 and 25\" (excludes line 21)."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025, 2026 draft, Social Security Benefits Worksheet lines 1-18."
+      },
+      "testAnchor": "FED.2025.pub915_example3_joint_85_percent",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.6c",
@@ -517,14 +521,18 @@
       "form": "f1040",
       "line": "6c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "Lump-sum election for prior-year benefits (Pub. 915) is not modeled.",
+      "gap": "The lump-sum election (Pub. 915 Worksheets 2 and 4) is figured for each earlier year after 1993 from the earlier year's figures entered with the lump sum, and used when it gives the smaller taxable amount. Open: Worksheet 3 for years before 1994 (WP-F9); the checkbox itself is for the printed return (WP-O2).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 6c: \"Lump-sum election method checkbox\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+        "finding": "Pub. 915 (2024, 2025, 2026) Lump-Sum Election, Worksheets 2, 3 and 4, and the Terry Jackson example; Form 1040 instructions line 6c."
+      },
+      "engineAnchor": "if (W4['21'] < W1['19']) {",
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.pub915_terry_jackson_lump_sum",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.6d",
@@ -533,14 +541,16 @@
       "form": "f1040",
       "line": "6d",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input; MFS filers who lived apart all year should use the single $25,000/$34,000 bases but always get $0.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 6d: \"MFS and lived apart from spouse the entire year checkbox\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025, 2026 draft: \"If you are married filing separately and you lived apart from your spouse for all of [the year], check the box on line 6d\"; the worksheet then uses $25,000 and $9,000, and 85% of line 7 for one who lived with the spouse at any time."
+      },
+      "engineAnchor": "(effectiveStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'mfs_lived_together' : 'other');",
+      "testAnchor": "FED.2026.ss_mfs_lived_apart_all_year",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.7a",
