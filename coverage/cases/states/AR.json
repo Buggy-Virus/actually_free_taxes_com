@@ -1,0 +1,2755 @@
+{
+  "jurisdiction": "AR",
+  "cases": [
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.single_50k_wages",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024 AR1000F. Status 1. Line 8 = 50,000 wages; line 23 = line 25 = 50,000; line 27 standard deduction 2410; line 28 = 47590; line 29: Regular Tax Table row 47,500 to less than 47,600: 1445; line 7A one box x $29 = 29 (line 34); line 38 = 1445 - 29 = 1416; line 39A withheld 1,500; refund 1,500 - 1416 = 84.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.personal_exemptions",
+        "AR.starting_point",
+        "AR.filing_status_requirements",
+        "AR.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "1",
+        "stateReturnsCalc.AR.lines.23": 50000,
+        "stateReturnsCalc.AR.lines.25": 50000,
+        "stateReturnsCalc.AR.lines.27": 2410,
+        "stateReturnsCalc.AR.lines.28": 47590,
+        "stateReturnsCalc.AR.lines.29": 1445,
+        "stateReturnsCalc.AR.lines.34": 29,
+        "stateReturnsCalc.AR.lines.38": 1416,
+        "stateReturnsCalc.AR.lines.39A": 1500,
+        "stateReturnsCalc.AR.refund": 84
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.single_zero_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024 AR1000F. No income: line 25 = 0; the low income table gives 0 (status 1, AGI in the zero row); the $29 personal credit is not refundable (p. 14 line 38); line 38 = 0.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.25": 0,
+        "stateReturnsCalc.AR.lines.38": 0,
+        "stateReturnsCalc.AR.totalTax": 0,
+        "stateReturnsCalc.AR.refund": 0
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.single_over_100k",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024 AR1000F. Status 1. Wages 154410; line 28 = 154410 - 2410 = 152000; line 29: over $100,000: 3811 + 3.9% x 52000 = 5839.00, rounded 5839 (booklet p. 30, \"For $100,001 and over\" note); line 38 = 5839 - 29 = 5810.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 154410,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 154410,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.28": 152000,
+        "stateReturnsCalc.AR.lines.29": 5839,
+        "stateReturnsCalc.AR.lines.38": 5810
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.single_phaseout_band",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_TaxBrackets.pdf",
+      "sourceNote": "2024 AR1000F. Status 1. Line 28 = 94760 - 2410 = 92350, in the phase-out rows of the indexed brackets (minus adjustment by $100 row); line 29: Regular Tax Table row 92,301 to less than 92,401: 3204.",
+      "covers": [
+        "AR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 94760,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 94760,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.28": 92350,
+        "stateReturnsCalc.AR.lines.29": 3204
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.hoh_one_child_30k",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024 AR1000F. Status 3, one dependent. AGI 30,000 is above the head of household low income table (1 or no dependents), so the regular table: line 27 = 2410; line 28 = 27590; line 29: Regular Tax Table row 27,500 to less than 27,600: 665; line 7A yourself + head of household = 2 boxes, line 7B one dependent: 3 x 29 = 87; AR1000TC line 6 additional credit for line 28 of 27590: 0 (table p. 21); line 38 = max(0, 665 - 87 - 0) = 578.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.personal_exemptions",
+        "AR.other_credits.low_income",
+        "AR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2016-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "3",
+        "stateReturnsCalc.AR.lines.28": 27590,
+        "stateReturnsCalc.AR.lines.29": 665,
+        "stateReturnsCalc.AR.lines.7C": 87,
+        "stateReturnsCalc.AR.lines.TC-6": 0,
+        "stateReturnsCalc.AR.lines.38": 578
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.single_low_income_table",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024 AR1000F. Status 1, wages 15,000, no exemptions used: Low Income Tax Table (line 26 box 1, line 27 = 0): Low Income Tax Table (single) row 14,901-15,000: 76. Line 28 = 15,000; additional credit for 15,000: 60; personal credit 29; line 38 = max(0, 76 - 29 - 60) = 0; withholding 100 refunded. (The regular table would give Regular Tax Table row 12,500 to less than 12,600: 158 on 12590, more tax.)",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.other_credits.low_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 15000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.26": 1,
+        "stateReturnsCalc.AR.lines.27": 0,
+        "stateReturnsCalc.AR.lines.28": 15000,
+        "stateReturnsCalc.AR.lines.29": 76,
+        "stateReturnsCalc.AR.lines.TC-6": 60,
+        "stateReturnsCalc.AR.lines.38": 0,
+        "stateReturnsCalc.AR.refund": 100
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.mfj_one_earner_two_children",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024 AR1000F. Status 2: line 27 = 4820 (two standard deductions); line 28 = 75180; line 29: Regular Tax Table row 75,101 to less than 75,201: 2521. Status 4 would put 80,000 in column A less 2410: Regular Tax Table row 77,501 to less than 77,601: 2615, more tax, so status 2. Line 7A yourself + spouse, line 7B two dependents: 4 x 29 = 116; line 38 = 2521 - 116 = 2405.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.personal_exemptions",
+        "AR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2017-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2016-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "2",
+        "stateReturnsCalc.AR.lines.27": 4820,
+        "stateReturnsCalc.AR.lines.28": 75180,
+        "stateReturnsCalc.AR.lines.29": 2521,
+        "stateReturnsCalc.AR.lines.7C": 116,
+        "stateReturnsCalc.AR.lines.38": 2405
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.mfj_two_earners_status4",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024 AR1000F. Federal joint return, spouses earn 60,000 and 40,000. Status 4 (booklet p. 11, Method A): column A line 28 = 57590 (Regular Tax Table row 57,500 to less than 57,600: 1835), column B = 37590 (Regular Tax Table row 37,500 to less than 37,600: 1055); line 30 = 2890. Status 2 would be line 28 = 95180: Regular Tax Table row 95,101 to less than 95,201: 3583. Status 4 is lower. Personal credits 2 x 29 = 58; line 38 = 2832.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "4",
+        "stateReturnsCalc.AR.lines.25": 60000,
+        "stateReturnsCalc.AR.lines.25-B": 40000,
+        "stateReturnsCalc.AR.lines.28": 57590,
+        "stateReturnsCalc.AR.lines.28-B": 37590,
+        "stateReturnsCalc.AR.lines.29": 1835,
+        "stateReturnsCalc.AR.lines.29-B": 1055,
+        "stateReturnsCalc.AR.lines.30": 2890,
+        "stateReturnsCalc.AR.lines.38": 2832
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.single_50k_wages",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025 AR1000F. Status 1. Line 8 = 50,000 wages; line 23 = line 25 = 50,000; line 27 standard deduction 2470; line 28 = 47530; line 29: Regular Tax Table row 47,500 to less than 47,600: 1434; line 7A one box x $29 = 29 (line 34); line 38 = 1434 - 29 = 1405; line 39A withheld 1,500; refund 1,500 - 1405 = 95.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.personal_exemptions",
+        "AR.starting_point",
+        "AR.filing_status_requirements",
+        "AR.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "1",
+        "stateReturnsCalc.AR.lines.23": 50000,
+        "stateReturnsCalc.AR.lines.25": 50000,
+        "stateReturnsCalc.AR.lines.27": 2470,
+        "stateReturnsCalc.AR.lines.28": 47530,
+        "stateReturnsCalc.AR.lines.29": 1434,
+        "stateReturnsCalc.AR.lines.34": 29,
+        "stateReturnsCalc.AR.lines.38": 1405,
+        "stateReturnsCalc.AR.lines.39A": 1500,
+        "stateReturnsCalc.AR.refund": 95
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.single_zero_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025 AR1000F. No income: line 25 = 0; the low income table gives 0 (status 1, AGI in the zero row); the $29 personal credit is not refundable (p. 14 line 38); line 38 = 0.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.25": 0,
+        "stateReturnsCalc.AR.lines.38": 0,
+        "stateReturnsCalc.AR.totalTax": 0,
+        "stateReturnsCalc.AR.refund": 0
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.single_over_100k",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025 AR1000F. Status 1. Wages 154470; line 28 = 154470 - 2470 = 152000; line 29: over $100,000: 3809 + 3.9% x 52000 = 5837.00, rounded 5837 (booklet p. 30, \"For $100,001 and over\" note); line 38 = 5837 - 29 = 5808.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 154470,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 154470,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.28": 152000,
+        "stateReturnsCalc.AR.lines.29": 5837,
+        "stateReturnsCalc.AR.lines.38": 5808
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.single_phaseout_band",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_TaxBrackets.pdf",
+      "sourceNote": "2025 AR1000F. Status 1. Line 28 = 97520 - 2470 = 95050, in the phase-out rows of the indexed brackets (minus adjustment by $100 row); line 29: Regular Tax Table row 95,001 to less than 95,101: 3338.",
+      "covers": [
+        "AR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 97520,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 97520,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.28": 95050,
+        "stateReturnsCalc.AR.lines.29": 3338
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.hoh_one_child_30k",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025 AR1000F. Status 3, one dependent. AGI 30,000 is above the head of household low income table (1 or no dependents), so the regular table: line 27 = 2470; line 28 = 27530; line 29: Regular Tax Table row 27,500 to less than 27,600: 654; line 7A yourself + head of household = 2 boxes, line 7B one dependent: 3 x 29 = 87; AR1000TC line 6 additional credit for line 28 of 27530: 5 (table p. 21); line 38 = max(0, 654 - 87 - 5) = 562.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.personal_exemptions",
+        "AR.other_credits.low_income",
+        "AR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2017-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "3",
+        "stateReturnsCalc.AR.lines.28": 27530,
+        "stateReturnsCalc.AR.lines.29": 654,
+        "stateReturnsCalc.AR.lines.7C": 87,
+        "stateReturnsCalc.AR.lines.TC-6": 5,
+        "stateReturnsCalc.AR.lines.38": 562
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.single_low_income_table",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025 AR1000F. Status 1, wages 15,000, no exemptions used: Low Income Tax Table (line 26 box 1, line 27 = 0): Low Income Tax Table (single) row 14,901-15,000: 47. Line 28 = 15,000; additional credit for 15,000: 60; personal credit 29; line 38 = max(0, 47 - 29 - 60) = 0; withholding 100 refunded. (The regular table would give Regular Tax Table row 12,500 to less than 12,600: 153 on 12530, more tax.)",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.other_credits.low_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 15000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.26": 1,
+        "stateReturnsCalc.AR.lines.27": 0,
+        "stateReturnsCalc.AR.lines.28": 15000,
+        "stateReturnsCalc.AR.lines.29": 47,
+        "stateReturnsCalc.AR.lines.TC-6": 60,
+        "stateReturnsCalc.AR.lines.38": 0,
+        "stateReturnsCalc.AR.refund": 100
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.mfj_one_earner_two_children",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025 AR1000F. Status 2: line 27 = 4940 (two standard deductions); line 28 = 75060; line 29: Regular Tax Table row 75,001 to less than 75,101: 2507. Status 4 would put 80,000 in column A less 2470: Regular Tax Table row 77,501 to less than 77,601: 2605, more tax, so status 2. Line 7A yourself + spouse, line 7B two dependents: 4 x 29 = 116; line 38 = 2507 - 116 = 2391.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.personal_exemptions",
+        "AR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2018-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2017-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "2",
+        "stateReturnsCalc.AR.lines.27": 4940,
+        "stateReturnsCalc.AR.lines.28": 75060,
+        "stateReturnsCalc.AR.lines.29": 2507,
+        "stateReturnsCalc.AR.lines.7C": 116,
+        "stateReturnsCalc.AR.lines.38": 2391
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.mfj_two_earners_status4",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025 AR1000F. Federal joint return, spouses earn 60,000 and 40,000. Status 4 (booklet p. 11, Method A): column A line 28 = 57530 (Regular Tax Table row 57,500 to less than 57,600: 1824), column B = 37530 (Regular Tax Table row 37,500 to less than 37,600: 1044); line 30 = 2868. Status 2 would be line 28 = 95060: Regular Tax Table row 95,001 to less than 95,101: 3338. Status 4 is lower. Personal credits 2 x 29 = 58; line 38 = 2810.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "4",
+        "stateReturnsCalc.AR.lines.25": 60000,
+        "stateReturnsCalc.AR.lines.25-B": 40000,
+        "stateReturnsCalc.AR.lines.28": 57530,
+        "stateReturnsCalc.AR.lines.28-B": 37530,
+        "stateReturnsCalc.AR.lines.29": 1824,
+        "stateReturnsCalc.AR.lines.29-B": 1044,
+        "stateReturnsCalc.AR.lines.30": 2868,
+        "stateReturnsCalc.AR.lines.38": 2810
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2026.single_50k_wages",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2026_Final_AR1000ES_2.pdf",
+      "sourceNote": "2026: AR1000ES 2026 Tax Rate Schedule and its $2,470 standard deduction (no 2026 AR1000F yet). Status 1. Line 8 = 50,000 wages; line 23 = line 25 = 50,000; line 27 standard deduction 2470; line 28 = 47530; line 29: AR1000ES 2026 schedule: 1111 + 3.7% x (47530 - 39999.99) = 1389.61, rounded 1390; line 7A one box x $29 = 29 (line 34); line 38 = 1390 - 29 = 1361; line 39A withheld 1,500; refund 1,500 - 1361 = 139.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.personal_exemptions",
+        "AR.starting_point",
+        "AR.filing_status_requirements",
+        "AR.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "1",
+        "stateReturnsCalc.AR.lines.23": 50000,
+        "stateReturnsCalc.AR.lines.25": 50000,
+        "stateReturnsCalc.AR.lines.27": 2470,
+        "stateReturnsCalc.AR.lines.28": 47530,
+        "stateReturnsCalc.AR.lines.29": 1390,
+        "stateReturnsCalc.AR.lines.34": 29,
+        "stateReturnsCalc.AR.lines.38": 1361,
+        "stateReturnsCalc.AR.lines.39A": 1500,
+        "stateReturnsCalc.AR.refund": 139
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2026.single_zero_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2026_Final_AR1000ES_2.pdf",
+      "sourceNote": "2026: AR1000ES 2026 Tax Rate Schedule and its $2,470 standard deduction (no 2026 AR1000F yet). No income: line 25 = 0; the low income table gives 0 (status 1, AGI in the zero row); the $29 personal credit is not refundable (p. 14 line 38); line 38 = 0.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.25": 0,
+        "stateReturnsCalc.AR.lines.38": 0,
+        "stateReturnsCalc.AR.totalTax": 0,
+        "stateReturnsCalc.AR.refund": 0
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2026.single_over_100k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2026_Final_AR1000ES_2.pdf",
+      "sourceNote": "2026: AR1000ES 2026 Tax Rate Schedule and its $2,470 standard deduction (no 2026 AR1000F yet). Status 1. Wages 154470; line 28 = 154470 - 2470 = 152000; line 29: AR1000ES 2026 schedule: 3618 + 3.7% x (152000 - 99999.99) = 5542.00, rounded 5542 (booklet p. 30, \"For $100,001 and over\" note); line 38 = 5542 - 29 = 5513.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 154470,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 154470,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.28": 152000,
+        "stateReturnsCalc.AR.lines.29": 5542,
+        "stateReturnsCalc.AR.lines.38": 5513
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2026.single_phaseout_band",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2026_Final_AR1000ES_2.pdf",
+      "sourceNote": "2026: AR1000ES 2026 Tax Rate Schedule and its $2,470 standard deduction (no 2026 AR1000F yet). Status 1. Line 28 = 97520 - 2470 = 95050, in the phase-out rows of the indexed brackets (minus adjustment by $100 row); line 29: AR1000ES 2026 table 95,001.00-95,100.99: 3177.",
+      "covers": [
+        "AR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 97520,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 97520,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.28": 95050,
+        "stateReturnsCalc.AR.lines.29": 3177
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2026.hoh_one_child_30k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2026_Final_AR1000ES_2.pdf",
+      "sourceNote": "2026: AR1000ES 2026 Tax Rate Schedule and its $2,470 standard deduction (no 2026 AR1000F yet). Status 3, one dependent. AGI 30,000 is above the head of household low income table (1 or no dependents), so the regular table: line 27 = 2470; line 28 = 27530; line 29: AR1000ES 2026 schedule: 608 + 3.7% x (27530 - 26399.99) = 649.81, rounded 650; line 7A yourself + head of household = 2 boxes, line 7B one dependent: 3 x 29 = 87; AR1000TC line 6 additional credit for line 28 of 27530: 5 (table p. 21); line 38 = max(0, 650 - 87 - 5) = 558.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.personal_exemptions",
+        "AR.other_credits.low_income",
+        "AR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "3",
+        "stateReturnsCalc.AR.lines.28": 27530,
+        "stateReturnsCalc.AR.lines.29": 650,
+        "stateReturnsCalc.AR.lines.7C": 87,
+        "stateReturnsCalc.AR.lines.TC-6": 5,
+        "stateReturnsCalc.AR.lines.38": 558
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2026.single_low_income_table",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2026_Final_AR1000ES_2.pdf",
+      "sourceNote": "2026: AR1000ES 2026 Tax Rate Schedule and its $2,470 standard deduction (no 2026 AR1000F yet). Status 1, wages 15,000, no exemptions used: Low Income Tax Table (line 26 box 1, line 27 = 0): Low Income Tax Table (single) row 14,901-15,000: 47. Line 28 = 15,000; additional credit for 15,000: 60; personal credit 29; line 38 = max(0, 47 - 29 - 60) = 0; withholding 100 refunded. (The regular table would give AR1000ES 2026 schedule: 111 + 3.0% x (12530 - 11199.99) = 150.90, rounded 151 on 12530, more tax.)",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.other_credits.low_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 15000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.26": 1,
+        "stateReturnsCalc.AR.lines.27": 0,
+        "stateReturnsCalc.AR.lines.28": 15000,
+        "stateReturnsCalc.AR.lines.29": 47,
+        "stateReturnsCalc.AR.lines.TC-6": 60,
+        "stateReturnsCalc.AR.lines.38": 0,
+        "stateReturnsCalc.AR.refund": 100
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2026.mfj_one_earner_two_children",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2026_Final_AR1000ES_2.pdf",
+      "sourceNote": "2026: AR1000ES 2026 Tax Rate Schedule and its $2,470 standard deduction (no 2026 AR1000F yet). Status 2: line 27 = 4940 (two standard deductions); line 28 = 75060; line 29: AR1000ES 2026 schedule: 2221 + 3.7% x (75060 - 69999.99) = 2408.22, rounded 2408. Status 4 would put 80,000 in column A less 2470: AR1000ES 2026 schedule: 2221 + 3.7% x (77530 - 69999.99) = 2499.61, rounded 2500, more tax, so status 2. Line 7A yourself + spouse, line 7B two dependents: 4 x 29 = 116; line 38 = 2408 - 116 = 2292.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.personal_exemptions",
+        "AR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2019-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2018-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "2",
+        "stateReturnsCalc.AR.lines.27": 4940,
+        "stateReturnsCalc.AR.lines.28": 75060,
+        "stateReturnsCalc.AR.lines.29": 2408,
+        "stateReturnsCalc.AR.lines.7C": 116,
+        "stateReturnsCalc.AR.lines.38": 2292
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2026.mfj_two_earners_status4",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2026_Final_AR1000ES_2.pdf",
+      "sourceNote": "2026: AR1000ES 2026 Tax Rate Schedule and its $2,470 standard deduction (no 2026 AR1000F yet). Federal joint return, spouses earn 60,000 and 40,000. Status 4 (booklet p. 11, Method A): column A line 28 = 57530 (AR1000ES 2026 schedule: 1481 + 3.7% x (57530 - 49999.99) = 1759.61, rounded 1760), column B = 37530 (AR1000ES 2026 schedule: 741 + 3.7% x (37530 - 29999.99) = 1019.61, rounded 1020); line 30 = 2780. Status 2 would be line 28 = 95060: AR1000ES 2026 table 95,001.00-95,100.99: 3177. Status 4 is lower. Personal credits 2 x 29 = 58; line 38 = 2722.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.standard_deduction",
+        "AR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "4",
+        "stateReturnsCalc.AR.lines.25": 60000,
+        "stateReturnsCalc.AR.lines.25-B": 40000,
+        "stateReturnsCalc.AR.lines.28": 57530,
+        "stateReturnsCalc.AR.lines.28-B": 37530,
+        "stateReturnsCalc.AR.lines.29": 1760,
+        "stateReturnsCalc.AR.lines.29-B": 1020,
+        "stateReturnsCalc.AR.lines.30": 2780,
+        "stateReturnsCalc.AR.lines.38": 2722
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.bracket_example_75950",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_TaxBrackets.pdf",
+      "sourceNote": "2024 Indexed Tax Brackets, EXAMPLE 1: income level 75,900 to 76,000, \"Tax from table\" 2552. Single with wages 78360 less the 2410 standard deduction gives line 28 = 75950 (regular table chosen on line 26).",
+      "covers": [
+        "AR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 78360,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 78360,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-filing",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "table": "regular"
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.28": 75950,
+        "stateReturnsCalc.AR.lines.29": 2552
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.bracket_example_14850",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_TaxBrackets.pdf",
+      "sourceNote": "2024 Indexed Tax Brackets, EXAMPLE 2: income level 14,800 to 14,900, \"Tax from table\" 227. Single with wages 17260 less the 2410 standard deduction gives line 28 = 14850 (regular table chosen on line 26).",
+      "covers": [
+        "AR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 17260,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 17260,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-filing",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "table": "regular"
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.28": 14850,
+        "stateReturnsCalc.AR.lines.29": 227
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.retiree_pension_social_security",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024. Status 1, born 1957: pension 1099-R 30,000 (code 7) on line 18A less the $6,000 exemption = 24,000; Social Security is exempt (p. 11 item 8). Line 23 = 24,000; line 28 = 24,000 - 2410 = 21590; line 29: Regular Tax Table row 21,500 to less than 21,600: 451; line 7A yourself + 65 or over = 2 x 29 = 58 (no \"65 Special\": the line 18 exemption is claimed); additional credit for 21590: 60; line 38 = max(0, 451 - 58 - 60) = 333.",
+      "covers": [
+        "AR.retirement_income",
+        "AR.personal_exemptions",
+        "AR.starting_point",
+        "AR.other_credits.low_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1957-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.18A": 24000,
+        "stateReturnsCalc.AR.lines.18A-exempt": 6000,
+        "stateReturnsCalc.AR.lines.23": 24000,
+        "stateReturnsCalc.AR.lines.28": 21590,
+        "stateReturnsCalc.AR.lines.29": 451,
+        "stateReturnsCalc.AR.lines.7C": 58,
+        "stateReturnsCalc.AR.lines.38": 333
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.age65_special_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024. Status 1, born 1955, wages 40,000, no retirement exemption claimed on line 18: line 7A yourself + 65 or over + 65 Special (\"Any taxpayer age 65 or over not claiming a retirement income exemption on line 18 is eligible for an additional $29\", p. 12) = 3 x 29 = 87. Line 28 = 37590; line 29: Regular Tax Table row 37,500 to less than 37,600: 1055; line 38 = 1055 - 87 = 968.",
+      "covers": [
+        "AR.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.7A": 87,
+        "stateReturnsCalc.AR.lines.29": 1055,
+        "stateReturnsCalc.AR.lines.38": 968
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.military_retirement_and_ira",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024. Status 1, age 62, wages 30,000. Uniformed services retirement 4,000 (line 17, exempt) and a traditional IRA distribution of 10,000 (code 7) on line 18A: the $6,000 exemption less the 4,000 military exemption leaves 2,000 (p. 13, line 18), so 18A = 8,000. Line 23 = 38,000; line 28 = 35590; line 29: Regular Tax Table row 35,500 to less than 35,600: 977; line 38 = 977 - 29.",
+      "covers": [
+        "AR.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1962-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 4000,
+              "grossDistribution": 4000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.17-taxpayer": 4000,
+        "stateReturnsCalc.AR.lines.18A": 8000,
+        "stateReturnsCalc.AR.lines.23": 38000,
+        "stateReturnsCalc.AR.lines.28": 35590,
+        "stateReturnsCalc.AR.lines.29": 977,
+        "stateReturnsCalc.AR.lines.38": 948
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.active_duty_military_pay",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024. Status 1, W-2 box 1 50,000 of which 30,000 is active duty military pay (line 9, exempt: Act 1408 of 2013, p. 8). Line 8 = 20,000; with the exemption the low income table is not available (p. 24, qualification 3), and giving it up would put 50,000 above the table; line 28 = 20,000 - 2410 = 17590; line 29: Regular Tax Table row 17,500 to less than 17,600: 315; additional credit 60; line 38 = max(0, 315 - 29 - 60) = 226.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-person-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "militaryPay": 30000
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.8": 20000,
+        "stateReturnsCalc.AR.lines.9-taxpayer": 30000,
+        "stateReturnsCalc.AR.lines.28": 17590,
+        "stateReturnsCalc.AR.lines.29": 315,
+        "stateReturnsCalc.AR.lines.38": 226
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.early_ira_distribution",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024. Status 1, age 40, wages 40,000, IRA distribution 10,000 code 1: premature, not qualified for the exemption (p. 11 item 13), line 16 = 10,000. Line 28 = 50,000 - 2410 = 47590; line 29: Regular Tax Table row 47,500 to less than 47,600: 1445; line 32 = 10% of the federal 10% additional tax of 1,000 = 100 (p. 14); line 33 = 1545; line 38 = 1516.",
+      "covers": [
+        "AR.retirement_income",
+        "AR.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1984-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "1",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.16": 10000,
+        "stateReturnsCalc.AR.lines.18A": 0,
+        "stateReturnsCalc.AR.lines.32": 100,
+        "stateReturnsCalc.AR.lines.33": 1545,
+        "stateReturnsCalc.AR.lines.38": 1516
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.capital_gains_half_long_term",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000D_CapitalGains.pdf",
+      "sourceNote": "2024 AR1000D. Wages 40,000; long-term gain 10,000 (lines 1, 3, 7a, 7b) x 50% = 5,000 (line 8); short-term gain 2,000 (lines 9, 11); line 12 = 7,000 to AR1000F line 14. Line 28 = 47,000 - 2410 = 44590; line 29: Regular Tax Table row 44,500 to less than 44,600: 1328.",
+      "covers": [
+        "AR.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock A",
+              "dateAcquired": "2021-01-10",
+              "dateSold": "2024-06-10",
+              "proceeds": 30000,
+              "costBasis": 20000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            },
+            {
+              "id": 2,
+              "description": "Stock B",
+              "dateAcquired": "2024-01-10",
+              "dateSold": "2024-06-10",
+              "proceeds": 7000,
+              "costBasis": 5000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.D-3": 10000,
+        "stateReturnsCalc.AR.lines.D-8": 5000,
+        "stateReturnsCalc.AR.lines.D-11": 2000,
+        "stateReturnsCalc.AR.lines.14": 7000,
+        "stateReturnsCalc.AR.lines.28": 44590,
+        "stateReturnsCalc.AR.lines.29": 1328
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.capital_loss_limit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000D_CapitalGains.pdf",
+      "sourceNote": "2024 AR1000D. Long-term loss 8,000: line 7a = -8,000, line 8 = -8,000 (only a gain is halved), line 12 limited to -3,000 (status 1). Line 23 = 40,000 - 3,000 = 37,000.",
+      "covers": [
+        "AR.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock A",
+              "dateAcquired": "2021-01-10",
+              "dateSold": "2024-06-10",
+              "proceeds": 12000,
+              "costBasis": 20000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.D-8": -8000,
+        "stateReturnsCalc.AR.lines.14": -3000,
+        "stateReturnsCalc.AR.lines.23": 37000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.interest_us_and_other_state_bonds",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR4_Interest_and_Dividend.pdf",
+      "sourceNote": "2024. 1099-INT box 1 bank interest 2,000, box 3 Treasury interest 1,000 (exempt: p. 10 item 7), box 8 tax-exempt interest 500 from another state's bonds (\"Interest on obligations of other states and subdivisions are also fully taxable\", AR4 Part I). Line 10 = 2,000 + 500 = 2,500; line 23 = 30,000 + 2,500 = 32,500.",
+      "covers": [
+        "AR.additions_subtractions",
+        "AR.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2000,
+              "treasuryInterest": 1000,
+              "taxExemptInterest": 500
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.10": 2500,
+        "stateReturnsCalc.AR.lines.23": 32500
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.unemployment_and_state_refund",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024. Wages 20,000, 1099-G box 1 unemployment 5,000 (line 21, taxable since 2018: p. 14) and box 2 state refund 800 (not an AR1000F income line). Line 23 = 25,000.",
+      "covers": [
+        "AR.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 5000,
+              "stateRefund": 800,
+              "refundTaxYear": 2023
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.21": 5000,
+        "stateReturnsCalc.AR.lines.23": 25000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.child_care_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR2441_Child_and_DependentCareExpenses_1.pdf",
+      "sourceNote": "2024 AR2441. Married filing joint, two children under 13, 6,000 of care expenses, both spouses earn: line 6 = 6,000; line 7 federal AGI 100,000: decimal .20 (over 43,000); line 9 = 1,200; line 10 = 1,200 x .20 = 240 to AR1000F line 35.",
+      "covers": [
+        "AR.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2017-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2016-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.2441-6": 6000,
+        "stateReturnsCalc.AR.lines.35": 240,
+        "stateReturnsCalc.AR.credits.child_care.amount": 240
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.student_loan_interest_phaseout",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024 Student Loan Interest Worksheet (p. 19): interest paid 3,000, line 2 = 2,500; line 5 = 85000; line 6 = 80000; line 7 = 5,000; line 8 = 5,000 / 15,000 = 0.333; line 9 = 2,500 x 0.333 = 833; line 10 = 1667 (AR1000ADJ line 6). Line 25 = 85000 - 1667 = 83333.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 85000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 85000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 3000
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-6": 1667,
+        "stateReturnsCalc.AR.lines.24": 1667,
+        "stateReturnsCalc.AR.lines.25": 83333
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.tuition_savings_cap",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf",
+      "sourceNote": "2024 AR1000ADJ line 2: contributions of 7,000 to the Arkansas plan; the deduction \"cannot exceed $5,000 per taxpayer\" = 5,000. Line 25 = 50,000 - 5,000 = 45,000.",
+      "covers": [
+        "AR.education_529",
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "2ar",
+                "owner": "taxpayer",
+                "amount": 7000
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-2": 5000,
+        "stateReturnsCalc.AR.lines.25": 45000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.itemized_ar3",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024 AR3: real estate taxes 3,000 (line 5), home mortgage interest 12,000 (lines 8-9, total line 12); state income tax is not deductible (p. 17). Line 30 = 15,000 > standard 2410: line 27 = 15,000; line 28 = 80,000 - 15,000 = 65000; line 29: Regular Tax Table row 65,000 to less than 65,100: 2127.",
+      "covers": [
+        "AR.itemized_deductions",
+        "AR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3500
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 3000,
+          "mortgageInterest": 12000,
+          "charity": 0
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.AR3-5": 3000,
+        "stateReturnsCalc.AR.lines.AR3-12": 12000,
+        "stateReturnsCalc.AR.lines.AR3-30": 15000,
+        "stateReturnsCalc.AR.lines.27": 15000,
+        "stateReturnsCalc.AR.lines.28": 65000,
+        "stateReturnsCalc.AR.lines.29": 2127
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.mfs_status5",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024. Status 5: one standard deduction 2410; line 28 = 42590; line 29: Regular Tax Table row 42,500 to less than 42,600: 1250; one personal credit 29; line 38 = 1221.",
+      "covers": [
+        "AR.filing_status_requirements",
+        "AR.rates_brackets",
+        "AR.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "5",
+        "stateReturnsCalc.AR.lines.27": 2410,
+        "stateReturnsCalc.AR.lines.28": 42590,
+        "stateReturnsCalc.AR.lines.29": 1250,
+        "stateReturnsCalc.AR.lines.38": 1221
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.mfj_low_income_two_children",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2024. Status 2, two dependents, wages 30000 (one earner), no exemptions used: Low Income Tax Table, married filing joint with two or more dependents: Low Income Tax Table (mfj2) row 29,901-30,000: 212; line 28 = 30000; additional credit doubled for status 2: 2 x 0 = 0; personal credits 4 x 29 = 116; line 38 = max(0, 212 - 116 - 0) = 96.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.other_credits.low_income",
+        "AR.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2017-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2016-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "2",
+        "stateReturnsCalc.AR.lines.26": 1,
+        "stateReturnsCalc.AR.lines.29": 212,
+        "stateReturnsCalc.AR.lines.TC-6": 0,
+        "stateReturnsCalc.AR.lines.38": 96
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.political_contribution_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TC_Instructions.pdf",
+      "sourceNote": "2024 AR1000TC line 1: 80 contributed to an Arkansas candidate, credit \"cannot exceed $50.00 for filing status 1\"; line 28 = 57590; line 29: Regular Tax Table row 57,500 to less than 57,600: 1835; line 38 = 1835 - 29 - 50 = 1756.",
+      "covers": [
+        "AR.other_credits.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "credits",
+            "itemKey": "ar-tax-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "politicalContributions": 80
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.TC-1": 50,
+        "stateReturnsCalc.AR.lines.36": 50,
+        "stateReturnsCalc.AR.lines.38": 1756
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.bracket_example_75950",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_TaxBrackets.pdf",
+      "sourceNote": "2025 Indexed Tax Brackets, EXAMPLE 1: income level 75,900 to 76,000, \"Tax from table\" 2542. Single with wages 78420 less the 2470 standard deduction gives line 28 = 75950 (regular table chosen on line 26).",
+      "covers": [
+        "AR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 78420,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 78420,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-filing",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "table": "regular"
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.28": 75950,
+        "stateReturnsCalc.AR.lines.29": 2542
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.bracket_example_14850",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_TaxBrackets.pdf",
+      "sourceNote": "2025 Indexed Tax Brackets, EXAMPLE 2: income level 14,800 to 14,900, \"Tax from table\" 222. Single with wages 17320 less the 2470 standard deduction gives line 28 = 14850 (regular table chosen on line 26).",
+      "covers": [
+        "AR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 17320,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 17320,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-filing",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "table": "regular"
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.28": 14850,
+        "stateReturnsCalc.AR.lines.29": 222
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.retiree_pension_social_security",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025. Status 1, born 1957: pension 1099-R 30,000 (code 7) on line 18A less the $6,000 exemption = 24,000; Social Security is exempt (p. 11 item 8). Line 23 = 24,000; line 28 = 24,000 - 2470 = 21530; line 29: Regular Tax Table row 21,500 to less than 21,600: 445; line 7A yourself + 65 or over = 2 x 29 = 58 (no \"65 Special\": the line 18 exemption is claimed); additional credit for 21530: 60; line 38 = max(0, 445 - 58 - 60) = 327.",
+      "covers": [
+        "AR.retirement_income",
+        "AR.personal_exemptions",
+        "AR.starting_point",
+        "AR.other_credits.low_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1957-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.18A": 24000,
+        "stateReturnsCalc.AR.lines.18A-exempt": 6000,
+        "stateReturnsCalc.AR.lines.23": 24000,
+        "stateReturnsCalc.AR.lines.28": 21530,
+        "stateReturnsCalc.AR.lines.29": 445,
+        "stateReturnsCalc.AR.lines.7C": 58,
+        "stateReturnsCalc.AR.lines.38": 327
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.age65_special_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025. Status 1, born 1955, wages 40,000, no retirement exemption claimed on line 18: line 7A yourself + 65 or over + 65 Special (\"Any taxpayer age 65 or over not claiming a retirement income exemption on line 18 is eligible for an additional $29\", p. 12) = 3 x 29 = 87. Line 28 = 37530; line 29: Regular Tax Table row 37,500 to less than 37,600: 1044; line 38 = 1044 - 87 = 957.",
+      "covers": [
+        "AR.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.7A": 87,
+        "stateReturnsCalc.AR.lines.29": 1044,
+        "stateReturnsCalc.AR.lines.38": 957
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.military_retirement_and_ira",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025. Status 1, age 62, wages 30,000. Uniformed services retirement 4,000 (line 17, exempt) and a traditional IRA distribution of 10,000 (code 7) on line 18A: the $6,000 exemption less the 4,000 military exemption leaves 2,000 (p. 13, line 18), so 18A = 8,000. Line 23 = 38,000; line 28 = 35530; line 29: Regular Tax Table row 35,500 to less than 35,600: 966; line 38 = 966 - 29.",
+      "covers": [
+        "AR.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1963-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 4000,
+              "grossDistribution": 4000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.17-taxpayer": 4000,
+        "stateReturnsCalc.AR.lines.18A": 8000,
+        "stateReturnsCalc.AR.lines.23": 38000,
+        "stateReturnsCalc.AR.lines.28": 35530,
+        "stateReturnsCalc.AR.lines.29": 966,
+        "stateReturnsCalc.AR.lines.38": 937
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.active_duty_military_pay",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025. Status 1, W-2 box 1 50,000 of which 30,000 is active duty military pay (line 9, exempt: Act 1408 of 2013, p. 8). Line 8 = 20,000; with the exemption the low income table is not available (p. 24, qualification 3), and giving it up would put 50,000 above the table; line 28 = 20,000 - 2470 = 17530; line 29: Regular Tax Table row 17,500 to less than 17,600: 309; additional credit 60; line 38 = max(0, 309 - 29 - 60) = 220.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-person-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "militaryPay": 30000
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.8": 20000,
+        "stateReturnsCalc.AR.lines.9-taxpayer": 30000,
+        "stateReturnsCalc.AR.lines.28": 17530,
+        "stateReturnsCalc.AR.lines.29": 309,
+        "stateReturnsCalc.AR.lines.38": 220
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.early_ira_distribution",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025. Status 1, age 40, wages 40,000, IRA distribution 10,000 code 1: premature, not qualified for the exemption (p. 11 item 13), line 16 = 10,000. Line 28 = 50,000 - 2470 = 47530; line 29: Regular Tax Table row 47,500 to less than 47,600: 1434; line 32 = 10% of the federal 10% additional tax of 1,000 = 100 (p. 14); line 33 = 1534; line 38 = 1505.",
+      "covers": [
+        "AR.retirement_income",
+        "AR.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1985-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "1",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.16": 10000,
+        "stateReturnsCalc.AR.lines.18A": 0,
+        "stateReturnsCalc.AR.lines.32": 100,
+        "stateReturnsCalc.AR.lines.33": 1534,
+        "stateReturnsCalc.AR.lines.38": 1505
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.capital_gains_half_long_term",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000D_CapitalGains.pdf",
+      "sourceNote": "2025 AR1000D. Wages 40,000; long-term gain 10,000 (lines 1, 3, 7a, 7b) x 50% = 5,000 (line 8); short-term gain 2,000 (lines 9, 11); line 12 = 7,000 to AR1000F line 14. Line 28 = 47,000 - 2470 = 44530; line 29: Regular Tax Table row 44,500 to less than 44,600: 1317.",
+      "covers": [
+        "AR.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock A",
+              "dateAcquired": "2022-01-10",
+              "dateSold": "2025-06-10",
+              "proceeds": 30000,
+              "costBasis": 20000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            },
+            {
+              "id": 2,
+              "description": "Stock B",
+              "dateAcquired": "2025-01-10",
+              "dateSold": "2025-06-10",
+              "proceeds": 7000,
+              "costBasis": 5000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.D-3": 10000,
+        "stateReturnsCalc.AR.lines.D-8": 5000,
+        "stateReturnsCalc.AR.lines.D-11": 2000,
+        "stateReturnsCalc.AR.lines.14": 7000,
+        "stateReturnsCalc.AR.lines.28": 44530,
+        "stateReturnsCalc.AR.lines.29": 1317
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.capital_loss_limit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000D_CapitalGains.pdf",
+      "sourceNote": "2025 AR1000D. Long-term loss 8,000: line 7a = -8,000, line 8 = -8,000 (only a gain is halved), line 12 limited to -3,000 (status 1). Line 23 = 40,000 - 3,000 = 37,000.",
+      "covers": [
+        "AR.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock A",
+              "dateAcquired": "2022-01-10",
+              "dateSold": "2025-06-10",
+              "proceeds": 12000,
+              "costBasis": 20000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.D-8": -8000,
+        "stateReturnsCalc.AR.lines.14": -3000,
+        "stateReturnsCalc.AR.lines.23": 37000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.interest_us_and_other_state_bonds",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR4_Interest_and_Dividend.pdf",
+      "sourceNote": "2025. 1099-INT box 1 bank interest 2,000, box 3 Treasury interest 1,000 (exempt: p. 10 item 7), box 8 tax-exempt interest 500 from another state's bonds (\"Interest on obligations of other states and subdivisions are also fully taxable\", AR4 Part I). Line 10 = 2,000 + 500 = 2,500; line 23 = 30,000 + 2,500 = 32,500.",
+      "covers": [
+        "AR.additions_subtractions",
+        "AR.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2000,
+              "treasuryInterest": 1000,
+              "taxExemptInterest": 500
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.10": 2500,
+        "stateReturnsCalc.AR.lines.23": 32500
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.unemployment_and_state_refund",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025. Wages 20,000, 1099-G box 1 unemployment 5,000 (line 21, taxable since 2018: p. 14) and box 2 state refund 800 (not an AR1000F income line). Line 23 = 25,000.",
+      "covers": [
+        "AR.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "State",
+              "amount": 5000,
+              "stateRefund": 800,
+              "refundTaxYear": 2024
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.21": 5000,
+        "stateReturnsCalc.AR.lines.23": 25000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.child_care_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR2441_Child_andDependentCareExpenses.pdf",
+      "sourceNote": "2025 AR2441. Married filing joint, two children under 13, 6,000 of care expenses, both spouses earn: line 6 = 6,000; line 7 federal AGI 100,000: decimal .20 (over 43,000); line 9 = 1,200; line 10 = 1,200 x .20 = 240 to AR1000F line 35.",
+      "covers": [
+        "AR.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2018-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2017-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.2441-6": 6000,
+        "stateReturnsCalc.AR.lines.35": 240,
+        "stateReturnsCalc.AR.credits.child_care.amount": 240
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.student_loan_interest_phaseout",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025 Student Loan Interest Worksheet (p. 19): interest paid 3,000, line 2 = 2,500; line 5 = 90000; line 6 = 85000; line 7 = 5,000; line 8 = 5,000 / 15,000 = 0.333; line 9 = 2,500 x 0.333 = 833; line 10 = 1667 (AR1000ADJ line 6). Line 25 = 90000 - 1667 = 88333.",
+      "covers": [
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 3000
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-6": 1667,
+        "stateReturnsCalc.AR.lines.24": 1667,
+        "stateReturnsCalc.AR.lines.25": 88333
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.tuition_savings_cap",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf",
+      "sourceNote": "2025 AR1000ADJ line 2: contributions of 7,000 to the Arkansas plan; the deduction \"cannot exceed $5,000 per taxpayer\" = 5,000. Line 25 = 50,000 - 5,000 = 45,000.",
+      "covers": [
+        "AR.education_529",
+        "AR.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "adjustments",
+            "itemKey": "ar-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "2ar",
+                "owner": "taxpayer",
+                "amount": 7000
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.ADJ-2": 5000,
+        "stateReturnsCalc.AR.lines.25": 45000
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.itemized_ar3",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025 AR3: real estate taxes 3,000 (line 5), home mortgage interest 12,000 (lines 8-9, total line 12); state income tax is not deductible (p. 17). Line 30 = 15,000 > standard 2470: line 27 = 15,000; line 28 = 80,000 - 15,000 = 65000; line 29: Regular Tax Table row 65,000 to less than 65,100: 2117.",
+      "covers": [
+        "AR.itemized_deductions",
+        "AR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3500
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 3000,
+          "mortgageInterest": 12000,
+          "charity": 0
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.AR3-5": 3000,
+        "stateReturnsCalc.AR.lines.AR3-12": 12000,
+        "stateReturnsCalc.AR.lines.AR3-30": 15000,
+        "stateReturnsCalc.AR.lines.27": 15000,
+        "stateReturnsCalc.AR.lines.28": 65000,
+        "stateReturnsCalc.AR.lines.29": 2117
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.mfs_status5",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025. Status 5: one standard deduction 2470; line 28 = 42530; line 29: Regular Tax Table row 42,500 to less than 42,600: 1239; one personal credit 29; line 38 = 1210.",
+      "covers": [
+        "AR.filing_status_requirements",
+        "AR.rates_brackets",
+        "AR.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "5",
+        "stateReturnsCalc.AR.lines.27": 2470,
+        "stateReturnsCalc.AR.lines.28": 42530,
+        "stateReturnsCalc.AR.lines.29": 1239,
+        "stateReturnsCalc.AR.lines.38": 1210
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.mfj_low_income_two_children",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "2025. Status 2, two dependents, wages 31000 (one earner), no exemptions used: Low Income Tax Table, married filing joint with two or more dependents: Low Income Tax Table (mfj2) row 30,901-31,000: 236; line 28 = 31000; additional credit doubled for status 2: 2 x 0 = 0; personal credits 4 x 29 = 116; line 38 = max(0, 236 - 116 - 0) = 120.",
+      "covers": [
+        "AR.rates_brackets",
+        "AR.other_credits.low_income",
+        "AR.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 31000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 31000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2018-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2017-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.stateFilingStatus": "2",
+        "stateReturnsCalc.AR.lines.26": 1,
+        "stateReturnsCalc.AR.lines.29": 236,
+        "stateReturnsCalc.AR.lines.TC-6": 0,
+        "stateReturnsCalc.AR.lines.38": 120
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.political_contribution_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TC_Instructions.pdf",
+      "sourceNote": "2025 AR1000TC line 1: 80 contributed to an Arkansas candidate, credit \"cannot exceed $50.00 for filing status 1\"; line 28 = 57530; line 29: Regular Tax Table row 57,500 to less than 57,600: 1824; line 38 = 1824 - 29 - 50 = 1745.",
+      "covers": [
+        "AR.other_credits.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "AR",
+            "section": "credits",
+            "itemKey": "ar-tax-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "politicalContributions": 80
+              }
+            ]
+          }
+        ],
+        "residentState": "AR"
+      },
+      "expect": {
+        "stateReturnsCalc.AR.lines.TC-1": 50,
+        "stateReturnsCalc.AR.lines.36": 50,
+        "stateReturnsCalc.AR.lines.38": 1745
+      }
+    }
+  ]
+}
