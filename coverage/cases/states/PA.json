@@ -3086,6 +3086,1544 @@
         "stateReturnsCalc.PA.lines.12": 200,
         "stateReturnsCalc.PA.lines.21": 200
       }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.schedule_ue_dave_reimbursement_excess",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40ue.pdf",
+      "sourceNote": "Schedule UE instructions p. 2 (same text in the PA-40 booklet): \"Dave earned compensation of $30,000. He incurred allowable vehicle and travel employee business expenses of $3,000 and was reimbursed $3,500 ... He includes the excess $500 as compensation. His total net taxable compensation is $30,500.\" Line H 3,000, Line I 3,500, Line J -500 added to line 1a.",
+      "covers": [
+        "PA.itemized_deductions",
+        "PA.starting_point"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "adjustments",
+            "itemKey": "pa-ue-expenses",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "travelLodging": 3000,
+                "reimbursements": 3500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.1a": 30500,
+        "stateReturnsCalc.PA.lines.1b": 0,
+        "stateReturnsCalc.PA.lines.1c": 30500,
+        "stateReturnsCalc.PA.lines.UE1-H": 3000,
+        "stateReturnsCalc.PA.lines.UE1-I": 3500,
+        "stateReturnsCalc.PA.lines.UE1-J": -500
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.schedule_ue_dave_reimbursement_excess",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40ue.pdf",
+      "sourceNote": "Schedule UE instructions p. 2 (same text in the PA-40 booklet): \"Dave earned compensation of $30,000. He incurred allowable vehicle and travel employee business expenses of $3,000 and was reimbursed $3,500 ... He includes the excess $500 as compensation. His total net taxable compensation is $30,500.\" Line H 3,000, Line I 3,500, Line J -500 added to line 1a.",
+      "covers": [
+        "PA.itemized_deductions",
+        "PA.starting_point"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "adjustments",
+            "itemKey": "pa-ue-expenses",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "travelLodging": 3000,
+                "reimbursements": 3500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.1a": 30500,
+        "stateReturnsCalc.PA.lines.1b": 0,
+        "stateReturnsCalc.PA.lines.1c": 30500,
+        "stateReturnsCalc.PA.lines.UE1-H": 3000,
+        "stateReturnsCalc.PA.lines.UE1-I": 3500,
+        "stateReturnsCalc.PA.lines.UE1-J": -500
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.schedule_ue_sections",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40ue.pdf",
+      "sourceNote": "2025 Schedule UE lines. Line 5 = union dues 400. Line 6 = 2,000 business miles x federal rate 0.70 (irs.gov Standard mileage rates) = 1400. Line 15 = 1400 + parking 100 = 1500. Section IV: all three questions yes; line j = 150 / 1,500 = 0.10; line k = 12,000 x 0.10 = 1,200; line 17 = 1,200 + supplies 50 = 1,250. Section V: E3 = 40 - 10 = 30 miles, under 35: line 20 = 0. Section VI: F1 yes, F2/F3 no: line 24 = tuition 600. H = 400 + 1500 + 1,250 + 600 = 3750; I = 0; J = 3750 on PA-40 line 1b. Line 1c = 50,000 - 3750 = 46250; line 12 = 46250 x 0.0307 = 1420 (rounded).",
+      "covers": [
+        "PA.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "adjustments",
+            "itemKey": "pa-ue-expenses",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "unionDues": 400,
+                "businessMiles": 2000,
+                "parkingTolls": 100,
+                "officeTestsMet": true,
+                "officeExpenses": 12000,
+                "workAreaSqft": 150,
+                "totalSqft": 1500,
+                "officeSupplies": 50,
+                "milesOldHomeNewWork": 40,
+                "milesOldHomeOldWork": 10,
+                "movingTransport": 900,
+                "educationRequired": true,
+                "tuition": 600
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.UE1-6": 1400,
+        "stateReturnsCalc.PA.lines.UE1-15": 1500,
+        "stateReturnsCalc.PA.lines.UE1-17": 1250,
+        "stateReturnsCalc.PA.lines.UE1-20": 0,
+        "stateReturnsCalc.PA.lines.UE1-24": 600,
+        "stateReturnsCalc.PA.lines.UE1-H": 3750,
+        "stateReturnsCalc.PA.lines.1b": 3750,
+        "stateReturnsCalc.PA.lines.1c": 46250,
+        "stateReturnsCalc.PA.lines.12": 1420
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2026.schedule_ue_sections",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40ue.pdf",
+      "sourceNote": "2025 Schedule UE lines. Line 5 = union dues 400. Line 6 = 2,000 business miles x federal rate 0.76 (irs.gov Standard mileage rates) (2026: the higher of 72.5 and 76 cents, by the 2025 UE instruction to use the higher allowance) = 1520. Line 15 = 1520 + parking 100 = 1620. Section IV: all three questions yes; line j = 150 / 1,500 = 0.10; line k = 12,000 x 0.10 = 1,200; line 17 = 1,200 + supplies 50 = 1,250. Section V: E3 = 40 - 10 = 30 miles, under 35: line 20 = 0. Section VI: F1 yes, F2/F3 no: line 24 = tuition 600. H = 400 + 1620 + 1,250 + 600 = 3870; I = 0; J = 3870 on PA-40 line 1b. Line 1c = 50,000 - 3870 = 46130; line 12 = 46130 x 0.0307 = 1416 (rounded).",
+      "covers": [
+        "PA.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "adjustments",
+            "itemKey": "pa-ue-expenses",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "unionDues": 400,
+                "businessMiles": 2000,
+                "parkingTolls": 100,
+                "officeTestsMet": true,
+                "officeExpenses": 12000,
+                "workAreaSqft": 150,
+                "totalSqft": 1500,
+                "officeSupplies": 50,
+                "milesOldHomeNewWork": 40,
+                "milesOldHomeOldWork": 10,
+                "movingTransport": 900,
+                "educationRequired": true,
+                "tuition": 600
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.UE1-6": 1520,
+        "stateReturnsCalc.PA.lines.UE1-15": 1620,
+        "stateReturnsCalc.PA.lines.UE1-17": 1250,
+        "stateReturnsCalc.PA.lines.UE1-20": 0,
+        "stateReturnsCalc.PA.lines.UE1-24": 600,
+        "stateReturnsCalc.PA.lines.UE1-H": 3870,
+        "stateReturnsCalc.PA.lines.1b": 3870,
+        "stateReturnsCalc.PA.lines.1c": 46130,
+        "stateReturnsCalc.PA.lines.12": 1416
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.schedule_ue_actual_vehicle",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40ue.pdf",
+      "sourceNote": "Schedule UE lines 7a-10: 7c = 5,000 / 20,000 = 0.250000 (six places); line 9 = 6,000 + 2,000 = 8,000; line 10 = 8,000 x 0.25 = 2,000; line 15 = 2,000; H = 2,000; J = 2,000 on line 1b; line 1c = 50,000 - 2,000 = 48,000; line 12 = 48,000 x 0.0307 = 1,473.60 -> 1,474.",
+      "covers": [
+        "PA.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "adjustments",
+            "itemKey": "pa-ue-expenses",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "totalMiles": 20000,
+                "actualBusinessMiles": 5000,
+                "vehicleExpenses": 6000,
+                "vehicleDepreciation": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.UE1-10": 2000,
+        "stateReturnsCalc.PA.lines.UE1-H": 2000,
+        "stateReturnsCalc.PA.lines.1b": 2000,
+        "stateReturnsCalc.PA.lines.1c": 48000,
+        "stateReturnsCalc.PA.lines.12": 1474
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.doc_class_1099misc_rents_other_not_taxable",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf",
+      "sourceNote": "Booklet pp. 18-19: rents and royalties are line 6. The 1099-MISC (5,000 rents) is put in class line 6 and an Other item (700) marked not taxable in PA. Line 6 = 5,000; line 9 = 40,000 + 5,000 = 45,000; line 12 = 45,000 x 0.0307 = 1,381.50, rounded half up to 1,382 (booklet p. 4).",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-MISC",
+              "payer": "Tenant",
+              "amount": 5000
+            },
+            {
+              "id": 2,
+              "type": "Other",
+              "payer": "Misc",
+              "amount": 700
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "other-income",
+            "itemKey": "pa-doc-class",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "incomeClass": "rents"
+              },
+              {
+                "id": 2,
+                "sourceId": 2,
+                "incomeClass": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.6": 5000,
+        "stateReturnsCalc.PA.lines.9": 45000,
+        "stateReturnsCalc.PA.lines.12": 1382
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.pa_obligation_interest_exempt",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf",
+      "sourceNote": "Booklet p. 14: interest on obligations of PA and its political subdivisions is exempt; other states' obligations are taxable. 1099-INT box 1 1,000, box 8 2,000 of which 1,500 PA: line 2 = 1,000 + 2,000 - 1,500 = 1,500. 1099-DIV box 1a 3,000 of which 1,000 from U.S. obligations, box 12 400 all PA (Schedule B line 3): line 3 = 3,000 - 1,000 + 400 - 400 = 2,000. Line 9 = 3,500; line 12 = 107.45 -> 107. Schedule SP line 2 = 1,500 + 1,000 + 400 = 2,900 (exempt interest of Schedule A lines 6-7 and exempt dividends); line 11 = 3,500 + 2,900 = 6,400 <= 6,500 (Table 1): 100%, line 21 = 107.",
+      "covers": [
+        "PA.additions_subtractions.general",
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "residentState": "PA",
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "taxExemptInterest": 2000
+            },
+            {
+              "id": 2,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 3000,
+              "exemptInterestDividends": 400
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "other-income",
+            "itemKey": "pa-investment-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "paObligations": 1500
+              },
+              {
+                "id": 2,
+                "sourceId": 2,
+                "paObligations": 400,
+                "usObligations": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.2": 1500,
+        "stateReturnsCalc.PA.lines.3": 2000,
+        "stateReturnsCalc.PA.lines.9": 3500,
+        "stateReturnsCalc.PA.lines.SP-2": 2900,
+        "stateReturnsCalc.PA.lines.SP-11": 6400,
+        "stateReturnsCalc.PA.lines.21": 107,
+        "stateReturnsCalc.PA.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.retirement_codes_8_ira_under_59_purchased_annuity",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf",
+      "sourceNote": "Booklet pp. 12-14. Code 8 (excess contributions returned) 1,200: compensation. IRA code 7, born 1970-03-15 (59 1/2 on 2029-09-15, so under 59 1/2 all year), gross 10,000, PA basis 4,000: IRA distributions are not taxable only if \"Received ... on or after reaching the age of 59 1/2\", so cost recovery 10,000 - 4,000 = 6,000 compensation. Code 7 from a purchased annuity (excluded from tip 11), taxable 800 of 5,000: interest. Line 1a = 7,200; line 2 = 800; line 9 = 8,000.",
+      "covers": [
+        "PA.retirement_income"
+      ],
+      "input": {
+        "residentState": "PA",
+        "taxpayer": {
+          "dateOfBirth": "1970-03-15"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401k plan",
+              "amount": 1200,
+              "grossDistribution": 1200,
+              "distributionCode": "8"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            },
+            {
+              "id": 3,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 800,
+              "grossDistribution": 5000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "other-income",
+            "itemKey": "pa-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 2,
+                "paBasis": 4000
+              },
+              {
+                "id": 2,
+                "sourceId": 3,
+                "purchasedAnnuity": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.1a": 7200,
+        "stateReturnsCalc.PA.lines.2": 800,
+        "stateReturnsCalc.PA.lines.9": 8000
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.principal_residence_and_pa_basis",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf",
+      "sourceNote": "Booklet pp. 17-18: a qualifying sale of a principal residence is excluded (\"Do not report a loss on ... a qualifying sale of your principal residence\"); the excluded gain 400,000 - 250,000 = 150,000 is Schedule SP line 8. A stock sale with proceeds 10,000, federal basis 8,000 and PA basis 9,000: gain 1,000 on line 5. Line 9 = 30,000 + 1,000 = 31,000.",
+      "covers": [
+        "PA.capital_gains",
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Home",
+              "proceeds": 400000,
+              "costBasis": 250000,
+              "term": "long"
+            },
+            {
+              "id": 2,
+              "description": "Stock",
+              "proceeds": 10000,
+              "costBasis": 8000,
+              "term": "long"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "other-income",
+            "itemKey": "pa-sale-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "saleId": 1,
+                "principalResidence": true
+              },
+              {
+                "id": 2,
+                "saleId": 2,
+                "paBasis": 9000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.5": 1000,
+        "stateReturnsCalc.PA.lines.9": 31000,
+        "stateReturnsCalc.PA.lines.SP-8": 150000
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.business_pa_depreciation",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40ue.pdf",
+      "sourceNote": "Schedule UE Section VII states the PA rule: \"PA law does not allow any federal bonus depreciation and follows the amount allowable by the IRC Section 179.\" Federal Schedule C: receipts 50,000, supplies 5,000, depreciation 10,000 (with bonus): net 35,000. PA depreciation 4,000: line 4 = 35,000 + 10,000 - 4,000 = 41,000; line 12 = 41,000 x 0.0307 = 1,258.70 -> 1,259.",
+      "covers": [
+        "PA.business_income"
+      ],
+      "input": {
+        "residentState": "PA",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "taxpayer",
+              "otherReceipts": 50000,
+              "expenses": {
+                "supplies": 5000,
+                "depreciation": 10000
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "other-income",
+            "itemKey": "pa-business-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "businessId": 1,
+                "paDepreciation": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.4": 41000,
+        "stateReturnsCalc.PA.lines.12": 1259
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.forced_separate_support_liability",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf",
+      "sourceNote": "Booklet p. 7: (M) is required when either spouse is individually liable for child or spousal support, a DHS liability or a court-ordered criminal obligation. Federal joint return; PA separate: only the taxpayer's W-2 (40,000, PA withheld 1,228). Line 12 = 40,000 x 0.0307 = 1,228; line 13 = 1,228.",
+      "covers": [
+        "PA.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1228
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 921
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "credits",
+            "itemKey": "pa-filing",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "mustFileSeparately": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.stateFilingStatus": "M",
+        "stateReturnsCalc.PA.lines.1a": 40000,
+        "stateReturnsCalc.PA.lines.12": 1228,
+        "stateReturnsCalc.PA.lines.13": 1228
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.schedule_oc_two_awards_limited",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40_pa-41oc.pdf",
+      "sourceNote": "Schedule OC: one row per award, line 11 total = 300 (EITC) + 200 (OSTC) = 500; restricted credits are limited to the tax left. Line 12 = 10,000 x 0.0307 = 307; Schedule SP: 10,000 > 8,750, no forgiveness; line 23 = 307; total tax 0.",
+      "covers": [
+        "PA.other_credits.general"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 10000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "credits",
+            "itemKey": "pa-schedule-oc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "creditType": "EITC",
+                "awardSource": "CY",
+                "amount": 300
+              },
+              {
+                "id": 2,
+                "creditType": "OSTC",
+                "awardSource": "CY",
+                "amount": 200
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.OC-11": 500,
+        "stateReturnsCalc.PA.lines.23": 307,
+        "stateReturnsCalc.PA.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.donations_and_credit_forward",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf",
+      "sourceNote": "Booklet pp. 24-25: \"The total of Lines 30 through 36 must equal Line 29.\" Line 12 = 50,000 x 0.0307 = 1,535; withheld 2,000; line 29 = 465; line 31 credit forward 65; line 32 fund A 100; line 33 fund G 50; line 30 refund = 465 - 65 - 150 = 250.",
+      "covers": [
+        "PA.other_lines"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "credits",
+            "itemKey": "pa-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "creditForward": 65
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "PA",
+            "section": "credits",
+            "itemKey": "pa-donations",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "code": "A",
+                "amount": 100
+              },
+              {
+                "id": 2,
+                "code": "G",
+                "amount": 50
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.29": 465,
+        "stateReturnsCalc.PA.lines.31": 65,
+        "stateReturnsCalc.PA.lines.32": 100,
+        "stateReturnsCalc.PA.lines.33": 50,
+        "stateReturnsCalc.PA.lines.30": 250
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2024.deceased_annualized_eligibility",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf",
+      "sourceNote": "Booklet p. 7 (D) Deceased; p. 37 Annualization of Income: income / days lived x days in the year - income, on SP line 2. Died 2024-12-01: day 336 of 366. W-2 6,000: 6,000 / 336 x 366 - 6,000 = 536 (rounded). SP line 11 = 6,000 + 536 = 6536: Table 1, over 6,500 and not over 6,750: 90%. Line 12 = 6,000 x 0.0307 = 184.20 -> 184; line 21 = 184 x 0.90 = 165.6 -> 166.",
+      "covers": [
+        "PA.filing_status_requirements",
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "residentState": "PA",
+        "taxpayer": {
+          "dateOfDeath": "2024-12-01"
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 6000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 6000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.status-D": 1,
+        "stateReturnsCalc.PA.lines.SP-2": 536,
+        "stateReturnsCalc.PA.lines.SP-15-pct": 90,
+        "stateReturnsCalc.PA.lines.21": 166
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.doc_class_1099misc_rents_other_not_taxable",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Booklet pp. 18-19: rents and royalties are line 6. The 1099-MISC (5,000 rents) is put in class line 6 and an Other item (700) marked not taxable in PA. Line 6 = 5,000; line 9 = 40,000 + 5,000 = 45,000; line 12 = 45,000 x 0.0307 = 1,381.50, rounded half up to 1,382 (booklet p. 4).",
+      "covers": [
+        "PA.starting_point"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-MISC",
+              "payer": "Tenant",
+              "amount": 5000
+            },
+            {
+              "id": 2,
+              "type": "Other",
+              "payer": "Misc",
+              "amount": 700
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "other-income",
+            "itemKey": "pa-doc-class",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "incomeClass": "rents"
+              },
+              {
+                "id": 2,
+                "sourceId": 2,
+                "incomeClass": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.6": 5000,
+        "stateReturnsCalc.PA.lines.9": 45000,
+        "stateReturnsCalc.PA.lines.12": 1382
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.pa_obligation_interest_exempt",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Booklet p. 14: interest on obligations of PA and its political subdivisions is exempt; other states' obligations are taxable. 1099-INT box 1 1,000, box 8 2,000 of which 1,500 PA: line 2 = 1,000 + 2,000 - 1,500 = 1,500. 1099-DIV box 1a 3,000 of which 1,000 from U.S. obligations, box 12 400 all PA (Schedule B line 3): line 3 = 3,000 - 1,000 + 400 - 400 = 2,000. Line 9 = 3,500; line 12 = 107.45 -> 107. Schedule SP line 2 = 1,500 + 1,000 + 400 = 2,900 (exempt interest of Schedule A lines 6-7 and exempt dividends); line 11 = 3,500 + 2,900 = 6,400 <= 6,500 (Table 1): 100%, line 21 = 107.",
+      "covers": [
+        "PA.additions_subtractions.general",
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "residentState": "PA",
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "taxExemptInterest": 2000
+            },
+            {
+              "id": 2,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 3000,
+              "exemptInterestDividends": 400
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "other-income",
+            "itemKey": "pa-investment-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "paObligations": 1500
+              },
+              {
+                "id": 2,
+                "sourceId": 2,
+                "paObligations": 400,
+                "usObligations": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.2": 1500,
+        "stateReturnsCalc.PA.lines.3": 2000,
+        "stateReturnsCalc.PA.lines.9": 3500,
+        "stateReturnsCalc.PA.lines.SP-2": 2900,
+        "stateReturnsCalc.PA.lines.SP-11": 6400,
+        "stateReturnsCalc.PA.lines.21": 107,
+        "stateReturnsCalc.PA.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.retirement_codes_8_ira_under_59_purchased_annuity",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Booklet pp. 12-14. Code 8 (excess contributions returned) 1,200: compensation. IRA code 7, born 1970-03-15 (59 1/2 on 2029-09-15, so under 59 1/2 all year), gross 10,000, PA basis 4,000: IRA distributions are not taxable only if \"Received ... on or after reaching the age of 59 1/2\", so cost recovery 10,000 - 4,000 = 6,000 compensation. Code 7 from a purchased annuity (excluded from tip 11), taxable 800 of 5,000: interest. Line 1a = 7,200; line 2 = 800; line 9 = 8,000.",
+      "covers": [
+        "PA.retirement_income"
+      ],
+      "input": {
+        "residentState": "PA",
+        "taxpayer": {
+          "dateOfBirth": "1970-03-15"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "401k plan",
+              "amount": 1200,
+              "grossDistribution": 1200,
+              "distributionCode": "8"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            },
+            {
+              "id": 3,
+              "type": "1099-R",
+              "payer": "Insurer",
+              "amount": 800,
+              "grossDistribution": 5000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "other-income",
+            "itemKey": "pa-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 2,
+                "paBasis": 4000
+              },
+              {
+                "id": 2,
+                "sourceId": 3,
+                "purchasedAnnuity": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.1a": 7200,
+        "stateReturnsCalc.PA.lines.2": 800,
+        "stateReturnsCalc.PA.lines.9": 8000
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.principal_residence_and_pa_basis",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Booklet pp. 17-18: a qualifying sale of a principal residence is excluded (\"Do not report a loss on ... a qualifying sale of your principal residence\"); the excluded gain 400,000 - 250,000 = 150,000 is Schedule SP line 8. A stock sale with proceeds 10,000, federal basis 8,000 and PA basis 9,000: gain 1,000 on line 5. Line 9 = 30,000 + 1,000 = 31,000.",
+      "covers": [
+        "PA.capital_gains",
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Home",
+              "proceeds": 400000,
+              "costBasis": 250000,
+              "term": "long"
+            },
+            {
+              "id": 2,
+              "description": "Stock",
+              "proceeds": 10000,
+              "costBasis": 8000,
+              "term": "long"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "other-income",
+            "itemKey": "pa-sale-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "saleId": 1,
+                "principalResidence": true
+              },
+              {
+                "id": 2,
+                "saleId": 2,
+                "paBasis": 9000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.5": 1000,
+        "stateReturnsCalc.PA.lines.9": 31000,
+        "stateReturnsCalc.PA.lines.SP-8": 150000
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.business_pa_depreciation",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40ue.pdf",
+      "sourceNote": "Schedule UE Section VII states the PA rule: \"PA law does not allow any federal bonus depreciation and follows the amount allowable by the IRC Section 179.\" Federal Schedule C: receipts 50,000, supplies 5,000, depreciation 10,000 (with bonus): net 35,000. PA depreciation 4,000: line 4 = 35,000 + 10,000 - 4,000 = 41,000; line 12 = 41,000 x 0.0307 = 1,258.70 -> 1,259.",
+      "covers": [
+        "PA.business_income"
+      ],
+      "input": {
+        "residentState": "PA",
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "owner": "taxpayer",
+              "otherReceipts": 50000,
+              "expenses": {
+                "supplies": 5000,
+                "depreciation": 10000
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "other-income",
+            "itemKey": "pa-business-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "businessId": 1,
+                "paDepreciation": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.4": 41000,
+        "stateReturnsCalc.PA.lines.12": 1259
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.forced_separate_support_liability",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Booklet p. 7: (M) is required when either spouse is individually liable for child or spousal support, a DHS liability or a court-ordered criminal obligation. Federal joint return; PA separate: only the taxpayer's W-2 (40,000, PA withheld 1,228). Line 12 = 40,000 x 0.0307 = 1,228; line 13 = 1,228.",
+      "covers": [
+        "PA.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1228
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 921
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "credits",
+            "itemKey": "pa-filing",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "mustFileSeparately": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.stateFilingStatus": "M",
+        "stateReturnsCalc.PA.lines.1a": 40000,
+        "stateReturnsCalc.PA.lines.12": 1228,
+        "stateReturnsCalc.PA.lines.13": 1228
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.schedule_oc_two_awards_limited",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40_pa-41oc.pdf",
+      "sourceNote": "Schedule OC: one row per award, line 11 total = 300 (EITC) + 200 (OSTC) = 500; restricted credits are limited to the tax left. Line 12 = 10,000 x 0.0307 = 307; Schedule SP: 10,000 > 8,750, no forgiveness; line 23 = 307; total tax 0.",
+      "covers": [
+        "PA.other_credits.general"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 10000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "credits",
+            "itemKey": "pa-schedule-oc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "creditType": "EITC",
+                "awardSource": "CY",
+                "amount": 300
+              },
+              {
+                "id": 2,
+                "creditType": "OSTC",
+                "awardSource": "CY",
+                "amount": 200
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.OC-11": 500,
+        "stateReturnsCalc.PA.lines.23": 307,
+        "stateReturnsCalc.PA.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.donations_and_credit_forward",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Booklet pp. 24-25: \"The total of Lines 30 through 36 must equal Line 29.\" Line 12 = 50,000 x 0.0307 = 1,535; withheld 2,000; line 29 = 465; line 31 credit forward 65; line 32 fund A 100; line 33 fund G 50; line 30 refund = 465 - 65 - 150 = 250.",
+      "covers": [
+        "PA.other_lines"
+      ],
+      "input": {
+        "residentState": "PA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "credits",
+            "itemKey": "pa-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "creditForward": 65
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "PA",
+            "section": "credits",
+            "itemKey": "pa-donations",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "code": "A",
+                "amount": 100
+              },
+              {
+                "id": 2,
+                "code": "G",
+                "amount": 50
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.29": 465,
+        "stateReturnsCalc.PA.lines.31": 65,
+        "stateReturnsCalc.PA.lines.32": 100,
+        "stateReturnsCalc.PA.lines.33": 50,
+        "stateReturnsCalc.PA.lines.30": 250
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.deceased_annualized_eligibility",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Booklet p. 7 (D) Deceased; p. 37 Annualization of Income: income / days lived x days in the year - income, on SP line 2. Died 2025-12-01: day 335 of 365. W-2 6,000: 6,000 / 335 x 365 - 6,000 = 537 (rounded). SP line 11 = 6,000 + 537 = 6537: Table 1, over 6,500 and not over 6,750: 90%. Line 12 = 6,000 x 0.0307 = 184.20 -> 184; line 21 = 184 x 0.90 = 165.6 -> 166.",
+      "covers": [
+        "PA.filing_status_requirements",
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "residentState": "PA",
+        "taxpayer": {
+          "dateOfDeath": "2025-12-01"
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 6000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 6000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.status-D": 1,
+        "stateReturnsCalc.PA.lines.SP-2": 537,
+        "stateReturnsCalc.PA.lines.SP-15-pct": 90,
+        "stateReturnsCalc.PA.lines.21": 166
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.deceased_spouse_joint_compensation_only",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "Booklet p. 37, Jerry and Pat: on a joint return the decedent's compensation is annualized; interest and dividends are not. Spouse died 2025-10-01 (day 274 of 365); spouse W-2 5,480: 5,480 / 274 x 365 - 5,480 = 1,820 on SP line 2. Taxpayer interest 1,000 and spouse interest 500 are not annualized. SP line 11 = 6,980 + 1,820 = 8,800 <= 13,000 (Table 2): 100%.",
+      "covers": [
+        "PA.filing_status_requirements",
+        "PA.other_credits.tax_forgiveness"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "married_joint",
+        "spouse": {
+          "dateOfDeath": "2025-10-01"
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 5480,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 5480,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank 2",
+              "amount": 500,
+              "owner": "spouse"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.status-D": 1,
+        "stateReturnsCalc.PA.lines.SP-2": 1820,
+        "stateReturnsCalc.PA.lines.SP-11": 8800,
+        "stateReturnsCalc.PA.lines.SP-15-pct": 100
+      }
+    },
+    {
+      "jurisdiction": "PA",
+      "id": "PA.2025.schedule_o_student_loan_split",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40o.pdf",
+      "sourceNote": "Schedule O line 7: student loan interest allowed federally for the taxpayer and/or spouse, up to 2,500; line 10 = lesser of line 8 or line 9 for each spouse. Federal deduction 2,000, spouse's part 1,500. Taxpayer: 500 (line 9 50,000). Spouse: min(1,500, spouse line 9 1,000) = 1,000. Line 10 = 1,500; line 11 = 51,000 - 1,500 = 49,500.",
+      "covers": [
+        "PA.additions_subtractions.hsa"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "box1": 1000,
+            "states": [
+              {
+                "id": 0,
+                "state": "PA",
+                "stateWages": 1000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000,
+          "ira": 0,
+          "hsa": 0
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "PA",
+            "section": "adjustments",
+            "itemKey": "pa-schedule-o-split",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "spouseStudentLoanInterest": 1500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.O-taxpayer": 500,
+        "stateReturnsCalc.PA.lines.O-spouse": 1000,
+        "stateReturnsCalc.PA.lines.10": 1500,
+        "stateReturnsCalc.PA.lines.11": 49500
+      }
     }
   ]
 }

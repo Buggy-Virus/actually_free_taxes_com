@@ -33,6 +33,7 @@ export const PA_RULES = {
         useTax: USE_TAX_TABLE,
         filingThreshold: 33,
         wptc: null,
+        mileageRate: 0.67,
         provisional: [],
     },
     2025: {
@@ -50,6 +51,7 @@ export const PA_RULES = {
         // pa.gov WPTC page: "The state credit equals 10 percent of your federal credit." "The maximum state credit is
         // $805." "This is a refundable tax credit" and "The Department of Revenue will automatically calculate your WPTC."
         wptc: { rate: 0.10, max: 805 },
+        mileageRate: 0.70,
         provisional: [],
     },
     // 2026: the PA-40, its booklet and schedules are not published (2026_pa-40in.pdf, 2026_pa-40.pdf, 2026_pa-40sp.pdf
@@ -68,8 +70,11 @@ export const PA_RULES = {
         useTax: USE_TAX_TABLE,
         filingThreshold: 33,
         wptc: { rate: 0.10, max: null },
+        // irs.gov Standard mileage rates: 2026 business 72.5 cents Jan. 1 - June 30 (IR-2025-128), 76 cents July 1 - Dec. 31
+        // (IR-2026-29). The higher one, by the 2025 Schedule UE instruction (no 2026 Schedule UE yet).
+        mileageRate: 0.76,
         provisional: [
-            'The 2026 PA-40 and its schedules are not published yet: the 529 limit ($19,000), the student loan interest cap, the Schedule SP and Schedule DC tables and the use tax table are the 2025 figures.',
+            'The 2026 PA-40 and its schedules are not published yet: the 529 limit ($19,000), the student loan interest cap, the Schedule SP and Schedule DC tables, the use tax table and the Schedule UE "higher mileage allowance" rule are the 2025 ones.',
             'Working Pennsylvanians Tax Credit 2026: 10% of the federal EITC; the Department has not published a 2026 maximum.',
         ],
     },
@@ -95,6 +100,7 @@ export function pa1099R(src, facts) {
     const taxableFed = pos(src.amount);
     const codes = String(src.distributionCode || '').toUpperCase().replace(/[^0-9A-Z]/g, '').split('');
     const has = (c) => codes.includes(c);
+    const ira = !!src.iraSepSimple;
     const spInsurance = has('4') ? gross : 0;
     // Tip 3: SERS, PSERS, PMRS and the U.S. Civil Service disability plan are never taxable.
     if (facts.paPublicSystem)
@@ -108,16 +114,81 @@ export function pa1099R(src, facts) {
     const rolled = pos(src.rolledOver);
     if (rolled > 0 && rolled >= gross)
         return { comp: 0, interest: 0, spInsurance, note: 'Rolled over in full: not taxable' };
+    // Codes 8 and P (booklet p. 13): earnings on, and excess employer, contributions returned are compensation (line 1a)
+    // to the extent federally taxable.
+    if (has('8') || has('P'))
+        return { comp: taxableFed, interest: 0, spInsurance, note: 'Excess contributions returned (code 8 / P): compensation' };
+    // Tip 11 excludes "Code 7 from annuities or endowment contracts purchased by you from insurance companies or
+    // charitable gift annuities": those are interest (PA Schedule A lines 11-12) to the extent federally taxable.
+    if (has('7') && facts.purchasedAnnuity)
+        return { comp: 0, interest: taxableFed, spInsurance, note: 'Purchased or charitable gift annuity (code 7): interest to the extent federally taxable' };
+    // Booklet p. 12: IRA distributions are not taxable when "Received ... on or after reaching the age of 59 1/2". A code 7
+    // from an IRA for a person who was under 59 1/2 all year is taxed on a cost recovery basis like codes 1 and 2.
+    const iraUnderAge = ira && has('7') && !!facts.under59HalfAllYear;
     // Codes 3, 4, 6 and 7 (tip 11), and Q (qualified Roth distribution, age 59 1/2 or older): not taxable.
-    if (has('3') || has('4') || has('6') || has('7') || has('Q'))
+    if (!iraUnderAge && (has('3') || has('4') || has('6') || has('7') || has('Q')))
         return { comp: 0, interest: 0, spInsurance, note: 'Retirement, death or disability distribution: not taxable' };
     // Codes 1, 2, J and the rest: taxable to the extent the distribution exceeds the PA basis (cost recovery, tip 1), unless
-    // code 2 from an eligible employer plan after retiring under its conditions (tip 2).
-    if (has('2') && facts.eligiblePlanRetired)
+    // code 2 from an eligible employer plan after retiring under its conditions (tip 2). An IRA is never such a plan:
+    // "Distributions you receive after retiring but before age 59 1/2 are taxable even if you receive substantially equal
+    // payments" (booklet p. 12).
+    if (has('2') && facts.eligiblePlanRetired && !ira)
         return { comp: 0, interest: 0, spInsurance, note: 'Eligible employer plan after retirement: not taxable' };
     const basis = facts.paBasis !== undefined ? pos(facts.paBasis) : pos(src.employeeContributions);
     const notRolled = Math.max(0, gross - rolled);
     return { comp: Math.max(0, notRolled - basis), interest: 0, spInsurance, note: `Cost recovery: ${notRolled} less PA basis ${basis}` };
+}
+/** True when a person born on `dob` (YYYY-MM-DD) is under 59 1/2 on Dec. 31 of `year` (reaches it after the year ends). */
+export function under59HalfAllYear(dob, year) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob || '');
+    if (!m)
+        return false;
+    // 59 1/2 is reached on the date 59 years and 6 months after birth.
+    let y = Number(m[1]) + 59;
+    let mo = Number(m[2]) + 6;
+    if (mo > 12) {
+        mo -= 12;
+        y += 1;
+    }
+    return y > year;
+}
+/**
+ * PA Schedule UE for one job (2025 schedule, Sections I-VII and Lines A-J). `r` is a row of the Schedule UE panel.
+ * Returns the lines; J > 0 goes on PA-40 line 1b, J < 0 (reimbursements over expenses) is added to line 1a. A row
+ * saved before WP-S1 with only `amount` is taken as Line H.
+ */
+export function paScheduleUE(r, mileageRate) {
+    const d = (k) => dollars(pos(r[k]));
+    const L = {};
+    const detailed = Object.keys(r).some(k => !['id', 'owner', 'employer', 'amount'].includes(k) && (r[k] === true || num(r[k]) !== 0));
+    if (!detailed) {
+        L.H = d('amount');
+        L.I = 0;
+        L.J = L.H;
+        return L;
+    }
+    L['5'] = d('unionDues') + d('workClothes') + d('tools') + d('licenses');
+    L['6'] = dollars(pos(r.businessMiles) * mileageRate);
+    // Line 7c: "Divide Line 7b by Line 7a and enter the result rounded to six decimal places."
+    L['7c'] = pos(r.totalMiles) > 0 ? Math.round(Math.min(1, pos(r.actualBusinessMiles) / pos(r.totalMiles)) * 1e6) / 1e6 : 0;
+    L['9'] = d('vehicleExpenses') + d('vehicleDepreciation');
+    L['10'] = dollars(L['9'] * L['7c']);
+    // Line 15: "Add Lines 6 or 10, and Lines 11, 12, 13, and 14" (one vehicle method; meals and entertainment 100%).
+    L['15'] = (L['6'] > 0 ? L['6'] : L['10']) + d('parkingTolls') + d('travelLodging') + d('meals') + d('entertainment');
+    L['16'] = d('miscellaneous');
+    // Section IV: only when all three questions D1-D3 are answered yes. Line j: square footage ratio rounded to 2 places.
+    const pct = pos(r.totalSqft) > 0 ? Math.round(Math.min(1, pos(r.workAreaSqft) / pos(r.totalSqft)) * 100) / 100 : 0;
+    L['17'] = r.officeTestsMet ? dollars(pos(r.officeExpenses) * pct) + d('officeSupplies') : 0;
+    // Section V: distance test E3 = E1 - E2 must be 35 miles or more.
+    const e3 = pos(r.milesOldHomeNewWork) - pos(r.milesOldHomeOldWork);
+    L['20'] = e3 >= 35 ? d('movingTransport') + d('movingTravel') : 0;
+    // Section VI: F1 yes, F2 and F3 no.
+    L['24'] = r.educationRequired && !r.educationMinimumOrNewTrade ? d('tuition') + d('courseMaterials') + d('educationTravel') : 0;
+    L['25'] = d('depreciation'); // Section VII: PA allows no bonus depreciation; Section 179 as allowed by the IRC
+    L.H = L['5'] + L['15'] + L['16'] + L['17'] + L['20'] + L['24'] + L['25'];
+    L.I = d('reimbursements');
+    L.J = L.H - L.I;
+    return L;
 }
 /** The Schedule SP forgiveness decimal (Eligibility Income Tables 1 and 2). */
 export function paForgivenessDecimal(eligibilityIncome, married, dependents, t) {
@@ -135,19 +206,44 @@ export function paUseTaxTable(line9, area, t) {
     const [rate, max] = t.over[area];
     return Math.min(max, dollars(line9 * rate));
 }
+/** A person died during the tax year (FilerInfo.dateOfDeath in the year). */
+const diedInYear = (dod, year) => /^\d{4}-\d{2}-\d{2}$/.test(dod || '') && Number(String(dod).slice(0, 4)) === year;
+/** Days from Jan. 1 to the date of death, both counted (Schedule SP annualization). */
+function daysLived(dod, year) {
+    const start = Date.UTC(year, 0, 1);
+    const [y, m, d] = dod.split('-').map(Number);
+    return Math.round((Date.UTC(y, m - 1, d) - start) / 86400000) + 1;
+}
 function computePa(ctx, rules) {
     const fedStatus = ctx.input.filingStatus;
-    const joint = isJointPa(fedStatus);
-    const status = paFilingStatus(fedStatus);
+    const filing = panelRows(ctx, 'pa-filing')[0] || {};
+    // Booklet p. 7: spouses must file separately (M) when either is individually liable for child or spousal support, a
+    // DHS liability or a court-ordered criminal obligation, or when their tax years end differently. Then this return
+    // is the taxpayer's alone and the spouse's documents are left out.
+    const forcedSeparate = isJointPa(fedStatus) && !!filing.mustFileSeparately;
+    const joint = isJointPa(fedStatus) && !forcedSeparate;
+    const status = forcedSeparate ? { code: 'M', label: 'Married, Filing Separately' } : paFilingStatus(fedStatus);
     const people = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
     const ownerOf = (x) => (joint && x.owner === 'spouse' ? 'spouse' : 'taxpayer');
+    /** Left out of a separate return that the federal return files jointly: the spouse's own items. */
+    const spouseOnly = (x) => forcedSeparate && x.owner === 'spouse';
     const c = { taxpayer: emptyClasses(), spouse: emptyClasses() };
     const notes = [];
-    const sp = { nontaxableInterest: 0, insurance: 0 };
+    const sp = { nontaxableInterest: 0, insurance: 0, residenceGain: 0 };
+    if (forcedSeparate)
+        notes.push('PA requires separate returns (support, DHS or court-ordered liability, or different tax years): this PA-40 has only the taxpayer\'s income; your spouse files their own PA-40.');
+    const year = ctx.year;
+    const dob = (p) => (p === 'spouse' ? ctx.input.spouse?.dateOfBirth : ctx.input.taxpayer?.dateOfBirth);
+    const dod = (p) => (p === 'spouse' ? ctx.input.spouse?.dateOfDeath : ctx.input.taxpayer?.dateOfDeath);
+    const deceased = people.filter(p => diedInYear(dod(p), year));
+    // PA-specific facts about federal documents, keyed by the document's number in the income list.
+    const factsFor = (key, id) => panelRows(ctx, key).find(r => String(r.sourceId) === String(id)) || {};
     // ---- Line 1a: compensation. A W-2 with a PA state line: box 16 (booklet p. 10, "The amount your employer reports in
     // Box 16 ... usually shows your PA-taxable compensation"). A W-2 with no PA line: box 1 plus the employee deferrals
     // PA taxes (the W-2 RW reconciliation, simplified).
     (ctx.input.w2s || []).forEach(w => {
+        if (spouseOnly(w))
+            return;
         const who = ownerOf(w);
         const paLines = (w.states || []).filter(s => (s.state || '').toUpperCase().trim() === 'PA');
         if (paLines.length)
@@ -165,30 +261,57 @@ function computePa(ctx, rules) {
     let pooledExpenses = pos(ctx.input.otherIncome?.scheduleCExpenses);
     const businessIds = new Set((ctx.input.otherIncome?.scheduleCBusinesses || []).map(b => Number(b.id)));
     const useRk1Only = panelItems(ctx, 'pa-income-by-class').some(p => (p.rows || []).some(r => r.replacesFederalK1));
+    const docClass = panelRows(ctx, 'pa-doc-class');
     sources.forEach((s, i) => {
+        if (spouseOnly(s))
+            return;
         const who = ownerOf(s);
         const amt = num(s.amount);
+        // A document the user put in a PA class (a 1099-MISC, an "Other" item): that class, in place of the default.
+        const cls = docClass.find(r => String(r.sourceId) === String(s.id));
+        if (cls && ['1099-MISC', 'Other'].includes(s.type)) {
+            // 'none': not PA-taxable (booklet p. 8 list), left out.
+            const key = String(cls.incomeClass || '');
+            if (key !== 'ue' && key in c[who])
+                c[who][key] += amt;
+            return;
+        }
+        const inv = factsFor('pa-investment-facts', s.id);
         switch (s.type) {
             case '1099-INT': {
                 // Box 1 less accrued interest paid and the nominee part, plus box 8 (obligations of other states are taxable:
                 // booklet p. 14). Box 3 (U.S. obligations) is exempt and is Schedule SP eligibility income. The early withdrawal
-                // penalty offsets only that account's interest; any excess is a Schedule D loss (booklet p. 15).
-                const interest = Math.max(0, amt - pos(s.accruedInterestPaid) - pos(s.nomineeAmount)) + pos(s.taxExemptInterest);
+                // penalty offsets only that account's interest; any excess is a Schedule D loss (booklet p. 15). The part of box 8
+                // from Pennsylvania obligations is exempt (Schedule A line 6) and is Schedule SP line 2 income.
+                const paExempt = Math.min(pos(s.taxExemptInterest), pos(inv.paObligations));
+                const interest = Math.max(0, amt - pos(s.accruedInterestPaid) - pos(s.nomineeAmount)) + pos(s.taxExemptInterest) - paExempt;
                 const penalty = pos(s.earlyWithdrawalPenalty);
                 c[who].interest += Math.max(0, interest - penalty);
                 if (penalty > interest)
                     c[who].gains -= penalty - interest;
-                sp.nontaxableInterest += pos(s.treasuryInterest);
+                sp.nontaxableInterest += pos(s.treasuryInterest) + paExempt;
                 break;
             }
-            case '1099-DIV':
+            case '1099-DIV': {
                 // Box 1a, box 2a capital gain distributions (booklet p. 15) and box 12 exempt-interest dividends (taxable unless
                 // from PA obligations; Schedule SP line 2 counts "exempt-interest dividends included in Line 3 of PA Schedule B").
-                c[who].dividends += Math.max(0, amt - pos(s.nomineeAmount)) + pos(s.capitalGainDistributions) + pos(s.exemptInterestDividends);
+                // Schedule B line 3: dividends from PA or U.S. obligations are exempt, and are Schedule SP line 2 income.
+                const ordinary = Math.max(0, amt - pos(s.nomineeAmount));
+                const exemptGov = Math.min(ordinary, pos(inv.usObligations));
+                const paExempt = Math.min(pos(s.exemptInterestDividends), pos(inv.paObligations));
+                c[who].dividends += ordinary - exemptGov + pos(s.capitalGainDistributions) + pos(s.exemptInterestDividends) - paExempt;
+                sp.nontaxableInterest += exemptGov + paExempt;
                 break;
+            }
             case '1099-R': {
                 const facts = retireFacts.find(r => String(r.sourceId) === String(s.id)) || {};
-                const r = pa1099R(s, { paBasis: facts.paBasis === undefined || facts.paBasis === '' ? undefined : num(facts.paBasis), eligiblePlanRetired: !!facts.eligiblePlanRetired, paPublicSystem: !!facts.paPublicSystem });
+                const r = pa1099R(s, {
+                    paBasis: facts.paBasis === undefined || facts.paBasis === '' ? undefined : num(facts.paBasis),
+                    eligiblePlanRetired: !!facts.eligiblePlanRetired, paPublicSystem: !!facts.paPublicSystem, purchasedAnnuity: !!facts.purchasedAnnuity,
+                    under59HalfAllYear: under59HalfAllYear(dob(who), year),
+                });
+                if (s.iraSepSimple && String(s.distributionCode || '').includes('7') && !dob(who))
+                    notes.push(`IRA distribution from ${s.payer || 'a payer'} (code 7) is taken as received at age 59 1/2 or older; enter the date of birth to check it.`);
                 c[who].comp += r.comp;
                 c[who].interest += r.interest;
                 sp.insurance += r.spInsurance;
@@ -223,12 +346,34 @@ function computePa(ctx, rules) {
     });
     if (num(ctx.input.otherIncome?.interest))
         c.taxpayer.interest += pos(ctx.input.otherIncome?.interest);
-    // Schedule C businesses (federal net profit or loss, per owner).
-    (ctx.federal.scheduleC || []).forEach(b => { if (!b.statutoryEmployee)
-        c[ownerOf(b)].business += num(b.netProfit); });
+    // Schedule C businesses (federal net profit or loss, per owner). PA Schedule C: "PA law does not allow any federal
+    // bonus depreciation and follows the amount allowable by the IRC Section 179" (Schedule UE Section VII states the same
+    // rule). When the PA depreciation is entered for a business it replaces the federal line 13 depreciation.
+    const bizFacts = panelRows(ctx, 'pa-business-facts');
+    (ctx.federal.scheduleC || []).forEach(b => {
+        if (b.statutoryEmployee || spouseOnly(b))
+            return;
+        const f = bizFacts.find(r => String(r.businessId) === String(b.id));
+        const fedDep = pos((ctx.input.otherIncome?.scheduleCBusinesses || []).find(x => Number(x.id) === Number(b.id))?.expenses?.depreciation);
+        const paDep = f && f.paDepreciation !== undefined && f.paDepreciation !== '' ? pos(f.paDepreciation) : fedDep;
+        c[ownerOf(b)].business += num(b.netProfit) + fedDep - paDep;
+    });
     // Sales (Form 8949 rows) and gains typed as totals: PA has no short/long distinction, no $3,000 limit, no carryover.
+    // A sale's PA basis replaces the federal basis when entered. A qualifying sale of a principal residence (owned and used
+    // 2 of the last 5 years) is excluded: no gain, and "Do not report a loss on ... a qualifying sale of your principal
+    // residence" (booklet p. 18); the excluded gain is Schedule SP line 8 income.
+    const saleFacts = panelRows(ctx, 'pa-sale-facts');
     (ctx.input.otherIncome?.capitalSales || []).forEach(sale => {
-        c[ownerOf(sale)].gains += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount) + pos(sale.washSaleLossDisallowed);
+        if (spouseOnly(sale))
+            return;
+        const f = saleFacts.find(r => String(r.saleId) === String(sale.id)) || {};
+        const basis = f.paBasis !== undefined && f.paBasis !== '' ? num(f.paBasis) : num(sale.costBasis);
+        const gain = num(sale.proceeds) - basis + num(sale.adjustmentAmount) + pos(sale.washSaleLossDisallowed);
+        if (f.principalResidence) {
+            sp.residenceGain += Math.max(0, num(sale.proceeds) - basis);
+            return;
+        }
+        c[ownerOf(sale)].gains += gain;
     });
     const cg = ctx.input.otherIncome?.capitalGains;
     if (cg)
@@ -241,17 +386,31 @@ function computePa(ctx, rules) {
     c.taxpayer.gambling = Math.max(0, c.taxpayer.gambling - gamblingCosts);
     // PA income by class (PA Schedule RK-1 / NRK-1 amounts, estate or trust income, and other income).
     panelRows(ctx, 'pa-income-by-class').forEach(r => {
+        if (spouseOnly(r))
+            return;
         const who = joint && r.owner === 'spouse' ? 'spouse' : 'taxpayer';
         const key = String(r.incomeClass || 'business');
         if (key in c[who])
             c[who][key] += num(r.amount);
     });
-    // Schedule UE (line 1b), per person.
+    // Schedule UE (line 1b), one per job and person: Line J over zero is line 1b; a negative Line J (reimbursements over
+    // the expenses) is "the excess on Line 1a".
+    const ueLines = {};
+    let ueCount = 0;
     panelItems(ctx, 'pa-ue-expenses').forEach(p => {
-        if (p.rows && p.rows.length)
-            p.rows.forEach(r => { c[joint && r.owner === 'spouse' ? 'spouse' : 'taxpayer'].ue += pos(r.amount); });
-        else
-            c.taxpayer.ue += pos(p.amount);
+        const rows = p.rows && p.rows.length ? p.rows : [{ amount: p.amount }];
+        rows.forEach(r => {
+            if (spouseOnly(r))
+                return;
+            const who = joint && r.owner === 'spouse' ? 'spouse' : 'taxpayer';
+            const ue = paScheduleUE(r, rules.mileageRate);
+            if (ue.J >= 0)
+                c[who].ue += ue.J;
+            else
+                c[who].comp += -ue.J;
+            ueCount += 1;
+            Object.entries(ue).forEach(([line, v]) => { ueLines[`UE${ueCount}-${line}`] = v; });
+        });
     });
     // ---- Lines 1 to 9, per person then on the return (booklet p. 15: each spouse's net amount; only positives add).
     const per = { taxpayer: {}, spouse: {} };
@@ -312,7 +471,7 @@ function computePa(ctx, rules) {
     if (hsaAccounts) {
         let idx = 0;
         people.forEach(p => {
-            if (!hsaAccounts.some(a => ownerOf(a) === p))
+            if (!hsaAccounts.some(a => (joint || forcedSeparate ? (a.owner === 'spouse' ? 'spouse' : 'taxpayer') : 'taxpayer') === p))
                 return;
             const f = hsaForms[idx++];
             if (f)
@@ -321,17 +480,25 @@ function computePa(ctx, rules) {
     }
     else
         schedO.taxpayer += dollars(pos(ctx.federal.schedule1Adjustments?.hsa?.deduction));
-    panelRows(ctx, 'pa-msa').forEach(r => { schedO[joint && r.owner === 'spouse' ? 'spouse' : 'taxpayer'] += dollars(pos(r.amount)); });
-    // Student loan interest (2025 on, Schedule O line 7): the amount allowed federally, up to the cap. The federal amount
-    // is one figure for the return; it is the taxpayer's.
+    panelRows(ctx, 'pa-msa').forEach(r => { if (!spouseOnly(r))
+        schedO[joint && r.owner === 'spouse' ? 'spouse' : 'taxpayer'] += dollars(pos(r.amount)); });
+    // Student loan interest (2025 on, Schedule O line 7): "the amount of Student Loan Interest Deduction for the taxpayer
+    // and/or spouse allowed for federal income tax purposes ... may not exceed $2,500 per taxable year". The federal
+    // deduction is one figure for the return; the part that is the spouse's is entered on the Schedule O panel.
     if (rules.studentLoanInterestMax !== null) {
-        schedO.taxpayer += Math.min(rules.studentLoanInterestMax, dollars(pos(ctx.federal.schedule1Adjustments?.studentLoanInterest)));
+        const total = Math.min(rules.studentLoanInterestMax, dollars(pos(ctx.federal.schedule1Adjustments?.studentLoanInterest)));
+        const spouseShare = isJointPa(fedStatus) ? Math.min(total, dollars(panelSum(ctx, 'pa-schedule-o-split', 'spouseStudentLoanInterest'))) : 0;
+        schedO.taxpayer += total - spouseShare;
+        if (joint)
+            schedO.spouse += spouseShare;
     }
     lines['10'] = people.reduce((s, p) => s + Math.min(schedO[p], per[p]['9']), 0);
     lines['11'] = lines['9'] - lines['10'];
     lines['12'] = dollars(lines['11'] * rules.rate);
     // ---- Payments, lines 13 to 18.
-    const wh = stateWithholding(ctx);
+    const wh = forcedSeparate
+        ? (() => { const docs = ctx.documents.filter(d => d.stateTaxWithheld > 0 && d.owner !== 'spouse'); return { amount: r2(docs.reduce((s, d) => s + d.stateTaxWithheld, 0)), sourceIds: docs.map(d => d.sourceId) }; })()
+        : stateWithholding(ctx);
     lines['13'] = dollars(wh.amount);
     const other = paymentsFromPanel(ctx, { priorYearOverpayment: '14', estimated: '15', extension: '16' });
     lines['14'] = dollars(other.find(p => p.id === 'prior_year_overpayment')?.amount || 0);
@@ -353,19 +520,39 @@ function computePa(ctx, rules) {
         return ctx.federal.dependentsCalc.people.filter(d => d.dependent && childRel.includes(String(list.find(x => x.id === d.id)?.relationship))).length;
     })();
     const spLines = {};
+    // Annualization for a person who died during the year (booklet p. 37, "Annualization of Income"): income realized,
+    // divided by the days lived, times the days in the year, less the income realized, goes on Section III line 2. "One
+    // time transactions, such as those from the sale of stock or real property, need not be included" (gains and
+    // gambling are left out). On a joint return the example annualizes only the decedent's compensation; a separate
+    // return annualizes "the interest and dividend classes of income in addition to the annualized compensation income".
+    // Which other classes recur (business, rents, estate) is this module's reading.
+    let annualized = 0;
+    deceased.forEach(p => {
+        const days = daysLived(String(dod(p)), year);
+        const inYear = (year % 4 === 0 ? 366 : 365);
+        if (days <= 0 || days >= inYear)
+            return;
+        const l = per[p];
+        const realized = joint ? Math.max(0, l['1c']) : ['1c', '2', '3', '4', '6', '7'].reduce((s, k) => s + Math.max(0, l[k]), 0);
+        annualized += dollars(realized / days * inYear - realized);
+    });
+    if (deceased.length)
+        notes.push('A filer died during the year: Schedule SP eligibility income includes the decedent\'s income annualized to a full year (Section III line 2).');
     spLines['1'] = lines['9'];
-    spLines['2'] = dollars(sp.nontaxableInterest + pos(spPanel.nontaxableInterestGains));
+    spLines['2'] = dollars(sp.nontaxableInterest + pos(spPanel.nontaxableInterestGains)) + annualized;
+    spLines['2-annualized'] = annualized;
     spLines['3'] = dollars(pos(ctx.input.otherIncome?.alimonyReceived) + pos(spPanel.alimony));
     spLines['4'] = dollars(sp.insurance + pos(spPanel.insuranceInheritances));
     spLines['5'] = dollars(pos(spPanel.gifts));
     spLines['6'] = 0; // part-year and nonresidents only (WP-M1)
     spLines['7'] = dollars(pos(spPanel.nontaxableMilitary));
-    spLines['8'] = dollars(pos(spPanel.residenceGainExcluded));
+    spLines['8'] = dollars(sp.residenceGain + pos(spPanel.residenceGainExcluded));
     spLines['9'] = dollars(pos(spPanel.educationalAssistance));
     spLines['10'] = dollars(pos(spPanel.otherSupport));
     // Married filing separately: joint eligibility income (Columns B and C), so the spouse's is added.
     const spouseEligibility = status.code === 'M' ? dollars(pos(spPanel.spouseEligibilityIncome)) : 0;
     spLines['11'] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10'].reduce((s, k) => s + spLines[k], 0) + spouseEligibility;
+    spLines['11-spouse'] = spouseEligibility;
     const dependentOfOther = !!(ctx.input.taxpayer?.canBeClaimedAsDependent || ctx.input.taxpayer?.claimedAsDependent);
     const spEligible = !dependentOfOther || !!spPanel.claimantQualifies;
     spLines['12'] = lines['12'];
@@ -384,13 +571,26 @@ function computePa(ctx, rules) {
     lines['19b'] = kids;
     lines['20'] = spLines['11'];
     lines['21'] = spLines['16'];
-    // ---- Line 23: Schedule OC (restricted credits, typed) and Schedule DC (refundable).
-    const oc = dollars(panelSum(ctx, 'pa-schedule-oc'));
+    // ---- Line 23: Schedule OC and Schedule DC (refundable).
+    // Schedule OC (2025 redesign): one row per award, each with its credit type and award source, "11. Total PA Other
+    // Credits. Add all lines". The claim amount is the amount the awarding agency approved (a certificate figure, not
+    // something the return computes). A panel saved before WP-S1 holds one total.
+    const ocRows = panelItems(ctx, 'pa-schedule-oc').reduce((acc, p) => acc.concat(p.rows && p.rows.length ? p.rows : [{ creditType: 'TOTAL', amount: p.amount }]), []);
+    const oc = ocRows.reduce((s, r) => s + dollars(pos(r.amount)), 0);
+    ocRows.forEach((r, k) => { if (pos(r.amount))
+        lines[`OC-${k + 1}`] = dollars(pos(r.amount)); });
+    lines['OC-11'] = oc;
     const fed9a = pos(ctx.federal.creditsCalc.form2441?.['9a']);
     const careCount = ctx.federal.dependentsCalc.careQualifyingPersons;
     const cap = careCount >= 2 ? (lines['9'] <= rules.careCreditCap.incomeLimit ? rules.careCreditCap.atOrBelow[1] : rules.careCreditCap.above[1])
         : (lines['9'] <= rules.careCreditCap.incomeLimit ? rules.careCreditCap.atOrBelow[0] : rules.careCreditCap.above[0]);
-    const dc = careCount > 0 ? Math.min(dollars(fed9a), cap) : 0;
+    // Schedule DC p. 3: "If a taxpayer is married at the close of the tax year, the child and dependent care credit is
+    // allowed only if the taxpayer and spouse file a joint return" (the federal living-apart exception is decided on
+    // Form 2441, so a federal separate return with a credit qualifies; a PA separate return forced from a federal joint
+    // one does not).
+    const dc = careCount > 0 && !forcedSeparate ? Math.min(dollars(fed9a), cap) : 0;
+    if (forcedSeparate && fed9a > 0)
+        notes.push('Schedule DC is allowed only on a joint PA return: no child and dependent care credit on this separate PA-40.');
     // Restricted credits cannot exceed the tax left after the resident credit and forgiveness.
     const ocAllowed = Math.min(oc, Math.max(0, lines['12'] - lines['22'] - lines['21']));
     lines['23'] = ocAllowed + dc;
@@ -412,7 +612,23 @@ function computePa(ctx, rules) {
     lines['29'] = Math.max(0, -owed - lines['27']);
     const forward = Math.min(lines['29'], dollars(panelSum(ctx, `pa-payments`, 'creditForward')));
     lines['31'] = forward;
-    lines['30'] = lines['29'] - forward;
+    // Lines 32-36: refund donations, up to five, each a code and an amount (booklet p. 25). "The total of Lines 30 through
+    // 36 must equal Line 29", so the donations come out of the refund; they are given in the order entered while the
+    // overpayment lasts.
+    let left = lines['29'] - forward;
+    const donationLines = ['32', '33', '34', '35', '36'];
+    let donated = 0;
+    panelRows(ctx, 'pa-donations').slice(0, 5).forEach((r, k) => {
+        const amt = Math.min(left, dollars(pos(r.amount)));
+        lines[donationLines[k]] = amt;
+        left -= amt;
+        donated += amt;
+    });
+    if (panelRows(ctx, 'pa-donations').length > 5)
+        notes.push('PA allows at most five refund donations (lines 32-36); the others were left out.');
+    lines['30'] = left;
+    if (donated > 0 || forward > 0)
+        notes.push(`Of the $${lines['29']} overpayment, $${forward + donated} is credited forward or donated (lines 31-36); the refund check (line 30) is $${lines['30']}.`);
     // ---- Working Pennsylvanians Tax Credit (2025 on): figured by the Department from the federal EITC and added to the
     // refund; it has no PA-40 line, so it is kept out of lines 24-30 and shown as WPTC.
     const fedEitc = pos(ctx.federal.creditsCalc.eitc);
@@ -451,10 +667,17 @@ function computePa(ctx, rules) {
         step('23', 'Other credits (Schedules OC and DC)'), step('24', 'Total payments and credits'), step('25', 'Use tax'),
         step('26', 'Tax due'), step('29', 'Overpayment'),
     ];
+    // Filing status ovals besides S, J and M (booklet p. 7): (D) Deceased when the taxpayer, the spouse or both died in the
+    // year, with the dates of death; (F) Final Return when the filer moved away for good or will have no PA-taxable income
+    // next year.
+    lines['status-D'] = deceased.length ? 1 : 0;
+    lines['status-F'] = filing.finalReturn ? 1 : 0;
+    const statusLabel = status.label + (deceased.length ? `, Deceased (${deceased.map(p => `${p} ${dod(p)}`).join(', ')})` : '') + (filing.finalReturn ? ', Final Return' : '');
+    Object.assign(lines, ueLines);
     const local = localWithholding(ctx);
     return {
         filingStatus: status.code,
-        filingStatusLabel: status.label,
+        filingStatusLabel: statusLabel,
         startingPoint: { label: 'PA-40 line 9: total PA taxable income (eight classes; not federal AGI)', amount: lines['9'] },
         stateIncome: lines['9'],
         deductions: lines['10'],
@@ -494,16 +717,90 @@ const PANELS = [
             { key: 'paBasis', label: 'PA basis: contributions not yet recovered (empty: box 5)', kind: 'money' },
             { key: 'eligiblePlanRetired', label: 'PA-eligible employer plan, and I retired after meeting its age or service conditions', kind: 'check' },
             { key: 'paPublicSystem', label: 'From SERS, PSERS, PMRS or the U.S. Civil Service disability plan', kind: 'check' },
+            { key: 'purchasedAnnuity', label: 'Code 7 from an annuity or endowment I bought from an insurance company, or a charitable gift annuity', kind: 'check' },
         ],
     },
     {
-        key: 'pa-ue-expenses', section: 'adjustments', title: 'PA unreimbursed employee expenses',
+        key: 'pa-doc-class', section: 'other-income', title: 'PA class of a 1099-MISC or other income item',
+        officialTitle: 'PA-40 lines 1a-8 • booklet pp. 8-20',
+        shortExplanation: 'The PA income class of a Form 1099-MISC or an "Other" income item already in your income list (for example rents in box 1 go to line 6, a prize to line 8), or "not taxable in PA".',
+        ratingKey: 'income-1099-misc', size: 'sm', repeatable: true, addLabel: '+ Add document',
+        fields: [
+            { key: 'sourceId', label: 'Document (its number in the income list)', kind: 'number' },
+            { key: 'incomeClass', label: 'PA income class', kind: 'select', options: [['comp', 'Line 1a Compensation'], ['interest', 'Line 2 Interest'], ['dividends', 'Line 3 Dividends'], ['business', 'Line 4 Business'], ['gains', 'Line 5 Gains'], ['rents', 'Line 6 Rents and royalties'], ['estate', 'Line 7 Estate or trust'], ['gambling', 'Line 8 Gambling, lottery and prizes'], ['none', 'Not taxable in PA']] },
+        ],
+    },
+    {
+        key: 'pa-investment-facts', section: 'other-income', title: 'PA-exempt interest and dividends',
+        officialTitle: 'PA Schedule A line 6 • PA Schedule B line 3',
+        shortExplanation: 'Interest on obligations of Pennsylvania and its political subdivisions is exempt, as are fund dividends from PA or U.S. obligations. Enter the exempt part of a 1099-INT or 1099-DIV.',
+        ratingKey: 'income-1099-misc', size: 'sm', repeatable: true, addLabel: '+ Add 1099 facts',
+        fields: [
+            { key: 'sourceId', label: '1099-INT or 1099-DIV (its number in the income list)', kind: 'number' },
+            { key: 'paObligations', label: 'Part of box 8 (1099-INT) or box 12 (1099-DIV) from Pennsylvania obligations', kind: 'money' },
+            { key: 'usObligations', label: '1099-DIV: part of box 1a from U.S. government obligations', kind: 'money' },
+        ],
+    },
+    {
+        key: 'pa-sale-facts', section: 'other-income', title: 'PA facts about a sale',
+        officialTitle: 'PA-40 line 5 • PA Schedule D',
+        shortExplanation: 'Where PA differs from your federal Form 8949: a different PA basis, or a qualifying sale of your principal residence (owned and used as your home 2 of the last 5 years), which PA excludes.',
+        ratingKey: 'income-1099-misc', size: 'sm', repeatable: true, addLabel: '+ Add sale facts',
+        fields: [
+            { key: 'saleId', label: 'Sale (its number in the sales list)', kind: 'number' },
+            { key: 'paBasis', label: 'PA basis, when different from the federal basis', kind: 'money' },
+            { key: 'principalResidence', label: 'Qualifying sale of my principal residence', kind: 'check' },
+        ],
+    },
+    {
+        key: 'pa-business-facts', section: 'other-income', title: 'PA depreciation of a business',
+        officialTitle: 'PA-40 line 4 • PA Schedule C',
+        shortExplanation: 'PA allows no federal bonus depreciation (Section 179 follows the IRC). Enter the depreciation figured the PA way for a Schedule C business; it replaces the federal line 13 amount.',
+        ratingKey: 'income-1099-misc', size: 'sm', repeatable: true, addLabel: '+ Add business',
+        fields: [
+            { key: 'businessId', label: 'Business (its number in the Schedule C list)', kind: 'number' },
+            { key: 'paDepreciation', label: 'PA depreciation and Section 179 (no bonus depreciation)', kind: 'money' },
+        ],
+    },
+    {
+        key: 'pa-ue-expenses', section: 'adjustments', title: 'PA Schedule UE (employee business expenses)',
         officialTitle: 'PA-40 line 1b • PA Schedule UE',
-        shortExplanation: 'PA-allowable unreimbursed employee business expenses from Schedule UE, per person. They reduce only that person\'s compensation.',
-        ratingKey: 'adj-ira', size: 'sm', repeatable: true, addLabel: '+ Add Schedule UE',
+        shortExplanation: 'One Schedule UE per job and per person. Net expenses reduce that person\'s compensation (line 1b); reimbursements above the expenses are added to it (line 1a).',
+        ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add Schedule UE',
         fields: [
             { key: 'owner', label: 'Whose', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse']] },
-            { key: 'amount', label: 'Schedule UE total', kind: 'money' },
+            { key: 'employer', label: 'Employer', kind: 'text' },
+            { key: 'unionDues', label: 'Line 1: union dues', kind: 'money' },
+            { key: 'workClothes', label: 'Line 2: work clothes and uniforms', kind: 'money' },
+            { key: 'tools', label: 'Line 3: small tools and supplies', kind: 'money' },
+            { key: 'licenses', label: 'Line 4: license fees, malpractice insurance, bond premiums', kind: 'money' },
+            { key: 'businessMiles', label: 'Line 6: business miles (standard mileage rate)', kind: 'number' },
+            { key: 'totalMiles', label: 'Line 7a: total vehicle miles (actual expense method)', kind: 'number' },
+            { key: 'actualBusinessMiles', label: 'Line 7b: business miles (actual expense method)', kind: 'number' },
+            { key: 'vehicleExpenses', label: 'Line 8a: gasoline, oil, repairs, insurance, rentals', kind: 'money' },
+            { key: 'vehicleDepreciation', label: 'Line 8b: vehicle depreciation', kind: 'money' },
+            { key: 'parkingTolls', label: 'Line 11: parking, tolls, transportation', kind: 'money' },
+            { key: 'travelLodging', label: 'Line 12: travel away from home overnight', kind: 'money' },
+            { key: 'meals', label: 'Line 13: meals (actual, while traveling overnight)', kind: 'money' },
+            { key: 'entertainment', label: 'Line 14: business entertainment (actual)', kind: 'money' },
+            { key: 'miscellaneous', label: 'Line 16: miscellaneous allowable expenses', kind: 'money' },
+            { key: 'officeTestsMet', label: 'Section IV: employer requires the work area, it is my principal place of work, used regularly and only for work', kind: 'check' },
+            { key: 'officeExpenses', label: 'Section IV line i: home expenses for the year (lines a-h)', kind: 'money' },
+            { key: 'workAreaSqft', label: 'Section IV: square feet of the work area', kind: 'number' },
+            { key: 'totalSqft', label: 'Section IV: square feet of the whole property', kind: 'number' },
+            { key: 'officeSupplies', label: 'Section IV line l: office supplies', kind: 'money' },
+            { key: 'milesOldHomeNewWork', label: 'Section V E1: miles from old home to new workplace', kind: 'number' },
+            { key: 'milesOldHomeOldWork', label: 'Section V E2: miles from old home to old workplace', kind: 'number' },
+            { key: 'movingTransport', label: 'Line 18: moving household goods', kind: 'money' },
+            { key: 'movingTravel', label: 'Line 19: travel, meals and lodging during the move', kind: 'money' },
+            { key: 'educationRequired', label: 'Section VI F1: employer or law requires the education to keep my job', kind: 'check' },
+            { key: 'educationMinimumOrNewTrade', label: 'Section VI F2/F3: needed for the job\'s minimum requirements, or qualifies me for a new trade', kind: 'check' },
+            { key: 'tuition', label: 'Line 21: tuition and fees', kind: 'money' },
+            { key: 'courseMaterials', label: 'Line 22: course materials', kind: 'money' },
+            { key: 'educationTravel', label: 'Line 23: education travel', kind: 'money' },
+            { key: 'depreciation', label: 'Line 25: depreciation and Section 179 (no bonus depreciation)', kind: 'money' },
+            { key: 'reimbursements', label: 'Line I: reimbursements not included in your W-2 compensation', kind: 'money' },
+            { key: 'amount', label: 'Or: Schedule UE Line H total (saved before the detailed lines)', kind: 'money' },
         ],
     },
     {
@@ -539,6 +836,15 @@ const PANELS = [
         ],
     },
     {
+        key: 'pa-schedule-o-split', section: 'adjustments', title: 'PA Schedule O: spouse\'s share',
+        officialTitle: 'PA-40 line 10 • Schedule O line 7',
+        shortExplanation: 'On a joint return each spouse\'s Schedule O deductions are limited to that spouse\'s income. Enter the part of the federal student loan interest deduction that is your spouse\'s.',
+        ratingKey: 'adj-ira', size: 'sm',
+        fields: [
+            { key: 'spouseStudentLoanInterest', label: 'Spouse\'s part of the federal student loan interest deduction', kind: 'money' },
+        ],
+    },
+    {
         key: 'pa-tax-forgiveness', section: 'credits', title: 'PA tax forgiveness (Schedule SP) facts',
         officialTitle: 'PA-40 lines 19-21 • Schedule SP Section III',
         shortExplanation: 'Nontaxable income Schedule SP counts as eligibility income, and the facts it asks for. PA taxable income, U.S. obligation interest, 1099-R code 4 amounts and alimony are added for you.',
@@ -559,8 +865,14 @@ const PANELS = [
     {
         key: 'pa-schedule-oc', section: 'credits', title: 'PA Schedule OC credits',
         officialTitle: 'PA-40 line 23 • PA Schedule OC',
-        shortExplanation: 'Restricted credits approved by the Department (for example the EITC and OSTC scholarship credits). Enter the total from Schedule OC.',
-        ratingKey: 'credits-other-dependents', size: 'sm',
+        shortExplanation: 'Restricted credits awarded or approved for you (Educational Improvement, Opportunity Scholarship, Neighborhood Assistance and others), one row per award, with the claim amount on the award.',
+        ratingKey: 'credits-other-dependents', size: 'lg', repeatable: true, addLabel: '+ Add credit',
+        fields: [
+            { key: 'creditType', label: 'Credit type', kind: 'select', options: [['EITC', 'EITC Educational Improvement'], ['OSTC', 'OSTC Opportunity Scholarship'], ['NAPC', 'NAPC Neighborhood Assistance'], ['KIZC', 'KIZC Keystone Innovation Zone'], ['KSDZ', 'KSDZ Keystone Special Development Zone'], ['JCTC', 'JCTC Job Creation'], ['RDTC', 'RDTC Research and Development'], ['FPTC', 'FPTC Film Production'], ['REAP', 'REAP Resource Enhancement and Protection'], ['HPTC', 'HPTC Historic Preservation'], ['OBMD', 'OBMD Organ and Bone Marrow Donor'], ['CRER', 'CRER Coal Refuse Energy'], ['MDTC', 'MDTC Mixed-Use Development'], ['EEEP', 'EEEP Entertainment Economic Enhancement'], ['VGPC', 'VGPC Video Game Production'], ['WDTC', 'WDTC Waterfront Development'], ['MITC', 'MITC Manufacturing and Investment'], ['RMTC', 'RMTC Resource Manufacturing'], ['BFTC', 'BFTC Beginning Farmer'], ['ALDP', 'ALDP Airport Land Development'], ['HOTC', 'HOTC Housing'], ['ECTC', 'ECTC Employer Childcare'], ['SAAB', 'SAAB 529 / ABLE Employer Matching']] },
+            { key: 'awardSource', label: 'Award source', kind: 'select', options: [['CY', 'CY Current year'], ['PT', 'PT Pass-through'], ['PA', 'PA Purchased or assigned'], ['CO', 'CO Carried over']] },
+            { key: 'awardNumber', label: 'Award number', kind: 'text' },
+            { key: 'amount', label: 'Claim amount', kind: 'money' },
+        ],
     },
     {
         ...paymentsPanel('PA'),
@@ -582,6 +894,27 @@ const PANELS = [
             { key: 'area', label: 'Where used', kind: 'select', options: [['state', 'Rest of PA (6%)'], ['allegheny', 'Allegheny County (7%)'], ['philadelphia', 'Philadelphia (8%)']] },
             { key: 'useTable1', label: 'Line 6: add the Table 1 estimate for purchases under $1,000 without receipts', kind: 'check' },
             { key: 'salesTaxPaid', label: 'Line 7: sales tax already paid on those purchases', kind: 'money' },
+        ],
+    },
+    {
+        key: 'pa-donations', section: 'credits', title: 'PA refund donations',
+        officialTitle: 'PA-40 lines 32-36',
+        shortExplanation: 'Give part of your refund to up to five funds. Each comes out of your refund.',
+        ratingKey: 'credits-other-dependents', size: 'sm', repeatable: true, addLabel: '+ Add donation',
+        fields: [
+            { key: 'code', label: 'Fund', kind: 'select', options: [['A', 'A Breast and Cervical Cancer Research'], ['B', 'B Wild Resource Conservation'], ['C', 'C Military Family Relief Assistance'], ['D', 'D Organ and Tissue Donation Awareness'], ['E', 'E Juvenile (Type 1) Diabetes Cure Research'], ['F', 'F PA Children\'s Trust Fund'], ['G', 'G American Red Cross'], ['H', 'H PA 529 College and Career Savings (Schedule P)'], ['I', 'I Pediatric Cancer Research'], ['J', 'J Veterans\' Trust Fund']] },
+            { key: 'amount', label: 'Amount', kind: 'money' },
+        ],
+    },
+    {
+        key: 'pa-filing', section: 'credits', title: 'PA filing status facts',
+        officialTitle: 'PA-40 filing status (booklet pp. 6-8)',
+        shortExplanation: 'Facts that change the PA filing status. Dates of death come from the household section (Deceased status).',
+        ratingKey: 'credits-other-dependents', size: 'sm',
+        fields: [
+            { key: 'mustFileSeparately', label: 'Married, and either of us is individually liable for child or spousal support, a DHS liability or a court-ordered criminal obligation, or our tax years end differently', kind: 'check' },
+            { key: 'finalReturn', label: 'Final Return: I moved out of PA for good, or will have no PA-taxable income next year', kind: 'check' },
+            { key: 'finalReason', label: 'Reason for the final return', kind: 'text' },
         ],
     },
 ];
