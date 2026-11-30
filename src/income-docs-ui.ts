@@ -155,3 +155,102 @@ export function renderSourceBoxFields(src: IncomeSource): string {
     return `<div${title}><label class="panel-input-label">${esc(f.label)}</label><div class="w2-input-wrapper"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" ${attrs} value="${Number(v) || 0}" placeholder="0"></div></div>`;
   }).join('');
 }
+
+/** A field of a row in a document list (Form 8949 sales, Schedule C businesses, Form 1098 statements). */
+export interface DocListField {
+  key: string;
+  label: string;
+  kind: 'money' | 'signed' | 'check' | 'text' | 'select' | 'number' | 'date';
+  options?: [string, string][];
+  title?: string;
+}
+
+/** HTML for a list of document rows. `list` names the list in data attributes; each row is a plain object. */
+export function renderDocList(list: string, title: string, rows: Record<string, unknown>[], fields: DocListField[], addLabel: string, rowNote?: (i: number) => string): string {
+  const body = rows.map((row, i) => {
+    const cells = fields.map(f => {
+      const v = row[f.key];
+      const a = `data-doclist="${list}" data-doc-index="${i}" data-doc-field="${f.key}" data-doc-kind="${f.kind}"`;
+      const t = f.title ? ` title="${esc(f.title)}"` : '';
+      if (f.kind === 'check') return `<label class="doc-check"${t}><input type="checkbox" ${a} ${v ? 'checked' : ''}> ${esc(f.label)}</label>`;
+      if (f.kind === 'select') {
+        const o = (f.options || []).map(([val, lab]) => `<option value="${esc(val)}" ${String(v ?? '') === val ? 'selected' : ''}>${esc(lab)}</option>`).join('');
+        return `<label${t}>${esc(f.label)}<select class="w2-input" ${a}>${o}</select></label>`;
+      }
+      if (f.kind === 'text' || f.kind === 'date') return `<label${t}>${esc(f.label)}<input type="${f.kind}" class="w2-input" style="padding-left:0.5rem" ${a} value="${esc(v)}"></label>`;
+      const step = f.kind === 'number' ? '1' : 'any';
+      const min = f.kind === 'signed' ? '' : ' min="0"';
+      return `<label${t}>${esc(f.label)}<input type="number" step="${step}"${min} class="w2-input" style="padding-left:0.5rem" ${a} value="${Number(v) || 0}"></label>`;
+    }).join('');
+    return `<div class="doc-list-row" data-doclist-row="${list}-${i}">
+      <div class="doc-list-head"><strong>${esc(String(row.description || row.name || row.lender || `${title} ${i + 1}`))}</strong>
+        <button type="button" class="btn btn-sm" data-doclist-remove="${list}" data-doc-index="${i}" title="Remove">✕</button></div>
+      <div class="doc-list-fields">${cells}</div>
+      ${rowNote ? `<div class="doc-result-note">${rowNote(i)}</div>` : ''}
+    </div>`;
+  }).join('');
+  return `<div class="w2-extra-section" data-doclist-section="${list}">
+    <div class="w2-extra-title">${esc(title)}</div>
+    ${body || '<div class="w2-extra-hint">None entered.</div>'}
+    <button type="button" class="btn btn-outline btn-sm" data-doclist-add="${list}">${esc(addLabel)}</button>
+  </div>`;
+}
+
+/** Bind a list rendered by renderDocList. getRows returns the live array (created when missing). */
+export function bindDocList(list: string, getRows: () => Record<string, unknown>[], makeRow: (id: number) => Record<string, unknown>, onChange: () => void, rerender: () => void): void {
+  document.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[data-doclist="${list}"]`).forEach(el => {
+    if (el.dataset.docBound) return;
+    el.dataset.docBound = '1';
+    const i = parseInt(el.dataset.docIndex || '', 10);
+    const key = el.dataset.docField || '';
+    const kind = el.dataset.docKind;
+    el.addEventListener(el.tagName === 'SELECT' || kind === 'check' ? 'change' : 'input', () => {
+      const row = getRows()[i];
+      if (!row) return;
+      if (kind === 'check') row[key] = (el as HTMLInputElement).checked;
+      else if (kind === 'money' || kind === 'signed' || kind === 'number') row[key] = Number(el.value) || 0;
+      else row[key] = el.value;
+      onChange();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>(`[data-doclist-add="${list}"]`).forEach(btn => {
+    if (btn.dataset.docBound) return;
+    btn.dataset.docBound = '1';
+    btn.addEventListener('click', () => {
+      const rows = getRows();
+      const id = rows.reduce((m, r) => Math.max(m, Number(r.id) || 0), 0) + 1;
+      rows.push(makeRow(id));
+      rerender();
+      onChange();
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>(`[data-doclist-remove="${list}"]`).forEach(btn => {
+    if (btn.dataset.docBound) return;
+    btn.dataset.docBound = '1';
+    btn.addEventListener('click', () => {
+      const i = parseInt(btn.dataset.docIndex || '', 10);
+      getRows().splice(i, 1);
+      rerender();
+      onChange();
+    });
+  });
+}
+
+/** Form 8949 sale fields (one row per 1099-B / 1099-DA sale). */
+export const SALE_FIELDS: DocListField[] = [
+  { key: 'description', label: '1a Description', kind: 'text' },
+  { key: 'dateAcquired', label: '1b Date acquired', kind: 'date', title: 'Leave empty for "Various".' },
+  { key: 'inherited', label: 'Inherited', kind: 'check' },
+  { key: 'dateSold', label: '1c Date sold', kind: 'date' },
+  { key: 'proceeds', label: '1d Proceeds', kind: 'money' },
+  { key: 'costBasis', label: '1e Cost or other basis', kind: 'money' },
+  { key: 'washSaleLossDisallowed', label: '1g Wash sale loss disallowed', kind: 'money' },
+  { key: 'term', label: 'Box 2 Term (if dates missing)', kind: 'select', options: [['short', 'Short-term'], ['long', 'Long-term']] },
+  { key: 'reportedOn', label: 'Reported on', kind: 'select', options: [['1099-B', 'Form 1099-B'], ['1099-DA', 'Form 1099-DA (digital assets, 2025+)'], ['none', 'No form']] },
+  { key: 'basisReported', label: 'Basis reported to the IRS (box 12)', kind: 'check' },
+  { key: 'digitalAsset', label: 'Digital asset', kind: 'check' },
+  { key: 'collectibles', label: 'Collectibles (box 3)', kind: 'check' },
+  { key: 'adjustmentCode', label: 'Other adjustment code (f)', kind: 'text' },
+  { key: 'adjustmentAmount', label: 'Other adjustment (g), minus to lower gain', kind: 'signed' },
+  { key: 'federalTaxWithheld', label: 'Box 4 Federal tax withheld', kind: 'money' },
+];

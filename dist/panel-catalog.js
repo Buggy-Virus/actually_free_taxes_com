@@ -62,7 +62,7 @@ export const PANEL_CATALOG = [
         key: 'capital-gains',
         section: 'other-income',
         title: 'Capital Gains & Losses',
-        officialTitle: 'Schedule D / Form 8949 • Line 7',
+        officialTitle: 'Schedule D / Form 8949 • 1099-B sales, carryovers (line 7)',
         shortExplanation: 'Net short-term and long-term investment gains or losses (losses capped at -$3,000/yr).',
         ratingKey: 'capital-gains',
         size: 'full',

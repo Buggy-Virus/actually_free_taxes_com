@@ -230,14 +230,16 @@
       "form": "schD",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-d-form-1040",
-      "status": "partial",
-      "engineAnchor": "const netGainLoss = stGain + ltGain - carryoverLoss;",
-      "gap": "Prior-year carryover is one number subtracted from total gain, so its short/long character is lost (a long-term carryover offsets short-term gain taxed at ordinary rates instead of long-term gain). The carryover to the next year is never computed or shown.",
+      "status": "implemented",
+      "engineAnchor": "export function capitalLossCarryover(taxableIncomeUnfloored: number, d: Record<string, number>): Record<string, number> | null {",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040sd",
-        "finding": "2025 Schedule D instructions: loss limit $3,000 ($1,500 MFS); Capital Loss Carryover Worksheet carries short-term and long-term separately; 1099-DIV box 2a goes on line 13; Schedule D Tax Worksheet line 47 takes the smaller of the alternative tax (25%/28% layers) and regular tax on all taxable income, and 0%/15% room (lines 14-17) is measured after the 25%/28% gains."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
+        "finding": "Instructions for Schedule D (2024, 2025; the 2026 draft keeps the 2025 text): lines 6 and 14 take the short-term and long-term carryovers from the Capital Loss Carryover Worksheet lines 8 and 13, and the worksheet lines 1-13. Pub. 550 (2024, 2025) carryover example ($7,000 loss, $26,000 taxable income: $3,000 deducted, $4,000 carried over). The engine takes both carryovers as inputs and runs the worksheet on this year's return for next year's."
+      },
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2026.b_carryover_long_term_part",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.schD.netting",
@@ -247,15 +249,16 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-d-form-1040",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const scheduleDLine16 = netGainLoss;",
-      "testAnchor": "FED.2025.qdcg_single_dividends_and_gain",
+      "engineAnchor": "L['16'] = r2(L['7'] + L['15']);",
+      "testAnchor": "FED.2025.b_boxes_carryovers_and_wash_sale",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Lines 15 and 16 feed the worksheets correctly (QDCG line 3 and Schedule D Tax Worksheet line 7 take the smaller of the two, zero if either is a loss). Still open: the one carryover input is subtracted as a short-term carryover (line 6); there is no long-term carryover (line 14), so line 15 is too high when the carryover is long-term. Capital gain distributions (1099-DIV box 2a, line 13), K-1 capital gains, Form 4797 section 1231 gain (line 11) and Form 6781 gains have no inputs. Carryover character and the 1099 inputs are owned by WP-F4, Forms 4797 and 6781 by WP-F8 and WP-F9.",
+      "gap": "Lines 1a-16 are figured from the Form 8949 rows, the short-term (line 6) and long-term (line 14) carryovers and 1099-DIV box 2a (line 13); lines 18 and 19 come from the 28% Rate Gain Worksheet and the Unrecaptured Section 1250 Gain Worksheet (lines 10-18); line 21 limits a loss to $3,000 ($1,500 MFS). The older single carryover is read as short-term. Open: lines 4 and 11 (Forms 4684, 4797, 6252, 6781, 8824) and lines 5 and 12 (K-1 gains) have no inputs (WP-F8, WP-F9); the Capital Loss Carryover Worksheet for the next year is not produced (WP-O2).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
-        "finding": "2025 Instructions for Schedule D: line 6 short-term and line 14 long-term carryover from the Capital Loss Carryover Worksheet; line 16 combines lines 7 and 15; the Schedule D Tax Worksheet and QDCG worksheet use the smaller of lines 15 and 16 when both are gains."
-      }
+        "finding": "Schedule D (2024, 2025, 2026 draft) Parts I-III; Instructions for Schedule D (2024, 2025; the 2026 draft still carries the 2025 text): lines 6 and 14, 28% Rate Gain Worksheet lines 1-7, Unrecaptured Section 1250 Gain Worksheet lines 1-18, line 21."
+      },
+      "engineFile": "src/income-docs.ts"
     },
     {
       "id": "FED.schD.sch_d_tax_worksheet",
@@ -282,10 +285,17 @@
       "form": "f8949",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8949",
-      "status": "passthrough",
-      "engineAnchor": "const stGain = Number(state.otherIncome?.capitalGains?.shortTerm) || 0;",
-      "gap": "No per-transaction entry or 1099-B import. The user must net every sale into one short-term and one long-term figure; basis-reported vs not (boxes A-F), adjustment codes (W wash sale, B basis wrong, H home sale, Q QSBS exclusion, etc.) and holding period are never captured, and Form 8949 cannot be produced.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeScheduleD(inp: ScheduleDInput): ScheduleDResult {",
+      "gap": "Each sale is a Form 8949 row: columns (a)-(h), box A-F (and G-L for Form 1099-DA from 2025) from the form it was reported on and whether basis was reported, the holding period from the dates (inherited property long-term), code W from 1099-B box 1g, and any other code with its column (g) amount. Open: the Worksheet for Accrued Market Discount Adjustment (code D, 1099-B box 1f, with the interest on Schedule B), the section 1202 exclusion worksheet (code Q), the home sale exclusion (code H) and QOF deferrals are not figured; the user enters the column (g) amount (WP-F8). Sales with the 1099-B box 2 Ordinary box checked are not separated (WP-F8).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8949.pdf",
+        "finding": "Form 8949 for 2024, 2025 and the 2026 draft (boxes A-C / D-F, and G-I / J-L for Form 1099-DA from 2025); Instructions for Form 8949 (2024, 2025): columns (a)-(h), inherited property in Part II, code W, column (h) Examples 1-6; Pub. 550 (2024, 2025) holding period rule and example."
+      },
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.i8949_column_h_examples",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.schE.rental",
@@ -1684,10 +1694,17 @@
       "form": "input_docs",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-b",
-      "status": "passthrough",
-      "engineAnchor": "const stGain = Number(state.otherIncome?.capitalGains?.shortTerm) || 0;",
-      "gap": "No 1099-B entry; user must net all sales into short- and long-term totals (see FED.f8949.transactions). Box 4 withholding, wash sale (1g) and §1256 (boxes 8-11) are lost; new 2025 Form 1099-DA has no input.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function form8949Box(sale: CapitalAssetSale, term: 'short' | 'long', year: TaxYear): string {",
+      "gap": "Per-sale entry for Form 1099-B and Form 1099-DA: boxes 1a-1e, 1g (wash sale), 2 (term, when the dates do not decide it), 3 (collectibles), 4 (withholding on line 25b) and 12 (basis reported) decide the Form 8949 row and box; the older one-figure short-term and long-term totals still work. Open: box 1f accrued market discount and box 2 Ordinary (WP-F8); section 1256 contracts in boxes 8-11 go on Form 6781 (WP-F9); box 13 bartering (WP-F7). State returns read the sales through their totals (WP-S0).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
+        "finding": "Instructions for Schedule D (2024, 2025): lines 1a and 8a for 1099-B / 1099-DA sales with basis reported and no adjustments; Form 8949 boxes A-L by form and basis reporting; Form 1040 instructions line 25b (backup withholding)."
+      },
+      "engineFile": "src/income-docs.ts",
+      "testAnchor": "FED.2025.b_boxes_carryovers_and_wash_sale",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.1099_r",

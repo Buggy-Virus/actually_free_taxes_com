@@ -6162,6 +6162,554 @@
         "taxLines.line16": 528,
         "taxLines.line22": 278
       }
+    },
+    {
+      "id": "FED.2025.i8949_column_h_examples",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8949.pdf",
+      "sourceNote": "2025 Instructions for Form 8949, column (h) Examples 1-4: Example 1 (d) 6,000, (e) 2,000 -> 4,000; Example 2 (d) 6,000, (e) 8,000 -> (2,000); Example 3 (d) 6,000, (e) 2,000, (g) (1,000) -> 3,000; Example 4 stock sold for 1,000 after 3 months, broker reported basis 900, correct basis 100: positive adjustment of 800 with code B, gain 900. All four entered as short-term 1099-B sales with basis reported (box A).",
+      "covers": [
+        "FED.f8949.transactions",
+        "FED.input_docs.1099_b"
+      ],
+      "input": {
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Example 1",
+              "proceeds": 6000,
+              "costBasis": 2000,
+              "term": "short",
+              "basisReported": true
+            },
+            {
+              "id": 2,
+              "description": "Example 2",
+              "proceeds": 6000,
+              "costBasis": 8000,
+              "term": "short",
+              "basisReported": true
+            },
+            {
+              "id": 3,
+              "description": "Example 3",
+              "proceeds": 6000,
+              "costBasis": 2000,
+              "adjustmentAmount": -1000,
+              "term": "short",
+              "basisReported": true
+            },
+            {
+              "id": 4,
+              "description": "Example 4",
+              "proceeds": 1000,
+              "costBasis": 900,
+              "adjustmentCode": "B",
+              "adjustmentAmount": 800,
+              "term": "short",
+              "basisReported": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.form8949.0.gain": 4000,
+        "scheduleD.form8949.1.gain": -2000,
+        "scheduleD.form8949.2.gain": 3000,
+        "scheduleD.form8949.3.gain": 900,
+        "scheduleD.form8949.3.box": "A",
+        "scheduleD.lines.7": 5900
+      }
+    },
+    {
+      "id": "FED.2024.i8949_column_h_examples",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8949--2024.pdf",
+      "sourceNote": "2024 Instructions for Form 8949, column (h) Example 3: column (d) 6,000, column (e) 2,000, column (g) (1,000): enter 3,000 in column (h). Entered as a long-term sale with no 1099-B (box F).",
+      "covers": [
+        "FED.f8949.transactions"
+      ],
+      "input": {
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Example 3",
+              "proceeds": 6000,
+              "costBasis": 2000,
+              "adjustmentAmount": -1000,
+              "term": "long",
+              "reportedOn": "none"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.form8949.0.gain": 3000,
+        "scheduleD.form8949.0.box": "F",
+        "scheduleD.lines.10": 3000,
+        "scheduleD.lines.15": 3000
+      }
+    },
+    {
+      "id": "FED.2025.i8949_digital_asset_examples",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8949.pdf",
+      "sourceNote": "2025 Instructions for Form 8949, Example 5: digital asset A bought June 1 for $1,000 and exchanged three years later on June 1 for digital asset B worth $3,000: long-term gain $2,000. Example 6: digital asset received as payment for services worth $10,000 (its basis) and sold two months later for $12,000: short-term gain $2,000. Entered as digital assets with no Form 1099-DA: boxes L and I (2025 form).",
+      "covers": [
+        "FED.f8949.transactions",
+        "FED.input_docs.1099_b"
+      ],
+      "input": {
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Digital asset A",
+              "dateAcquired": "2022-06-01",
+              "dateSold": "2025-06-01",
+              "proceeds": 3000,
+              "costBasis": 1000,
+              "reportedOn": "none",
+              "digitalAsset": true
+            },
+            {
+              "id": 2,
+              "description": "Digital asset A (fee)",
+              "dateAcquired": "2025-03-01",
+              "dateSold": "2025-05-01",
+              "proceeds": 12000,
+              "costBasis": 10000,
+              "reportedOn": "none",
+              "digitalAsset": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.form8949.0.term": "long",
+        "scheduleD.form8949.0.box": "L",
+        "scheduleD.form8949.0.gain": 2000,
+        "scheduleD.form8949.1.term": "short",
+        "scheduleD.form8949.1.box": "I",
+        "scheduleD.form8949.1.gain": 2000
+      }
+    },
+    {
+      "id": "FED.2025.pub550_holding_period_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p550.pdf",
+      "sourceNote": "Pub. 550 (2025), Holding Period: \"If you bought investment property on January 31, 2024, and sold it on January 29, 2025, your holding period is not more than 1 year and you have a short-term capital gain or loss. If you sold it on February 6, 2025, your holding period is more than 1 year and you have a long-term capital gain or loss.\"",
+      "covers": [
+        "FED.f8949.transactions"
+      ],
+      "input": {
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Sold Jan 29",
+              "dateAcquired": "2024-01-31",
+              "dateSold": "2025-01-29",
+              "proceeds": 1000,
+              "costBasis": 800,
+              "basisReported": true
+            },
+            {
+              "id": 2,
+              "description": "Sold Feb 6",
+              "dateAcquired": "2024-01-31",
+              "dateSold": "2025-02-06",
+              "proceeds": 1000,
+              "costBasis": 800,
+              "basisReported": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.form8949.0.term": "short",
+        "scheduleD.form8949.1.term": "long"
+      }
+    },
+    {
+      "id": "FED.2025.b_boxes_carryovers_and_wash_sale",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
+      "sourceNote": "2025 Schedule D and its instructions (lines 1a/1b, 6, 8a, 10, 14-16), Form 8949 code W (wash sale, box 1g, positive adjustment). Single, W-2 $50,000. Sale 1: short-term, 1099-B basis reported, proceeds 5,000, basis 7,000, wash sale loss disallowed 500: (h) = -1,500, box A with an adjustment, so line 1b. Sale 2: long-term, basis reported, 20,000 - 8,000 = 12,000, line 8a. Sale 3: long-term, no 1099-B, 3,000 - 1,000 = 2,000, line 10. Carryovers: short-term 1,000 (line 6), long-term 2,500 (line 14). Line 7 = -2,500; line 15 = 11,500; line 16 = 9,000 = Form 1040 line 7. AGI 59,000; line 15 (taxable income) 43,250. QDCG worksheet: line 3 = 9,000 (smaller of Schedule D lines 15 and 16), line 5 = 34,250, all 9,000 at 0% (line 6 is 48,350); Tax Table on 34,250 = 3,875; Tax Table on 43,250 = 4,955; line 16 = 3,875.",
+      "covers": [
+        "FED.f8949.transactions",
+        "FED.input_docs.1099_b",
+        "FED.schD.netting"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 0,
+            "shortTermCarryover": 1000,
+            "longTermCarryover": 2500
+          },
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "100 sh A",
+              "proceeds": 5000,
+              "costBasis": 7000,
+              "washSaleLossDisallowed": 500,
+              "term": "short",
+              "basisReported": true
+            },
+            {
+              "id": 2,
+              "description": "50 sh B",
+              "proceeds": 20000,
+              "costBasis": 8000,
+              "term": "long",
+              "basisReported": true
+            },
+            {
+              "id": 3,
+              "description": "Land",
+              "proceeds": 3000,
+              "costBasis": 1000,
+              "term": "long",
+              "reportedOn": "none"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.1a": 0,
+        "scheduleD.lines.1b": -1500,
+        "scheduleD.lines.6": -1000,
+        "scheduleD.lines.7": -2500,
+        "scheduleD.lines.8a": 12000,
+        "scheduleD.lines.10": 2000,
+        "scheduleD.lines.14": -2500,
+        "scheduleD.lines.15": 11500,
+        "scheduleD.lines.16": 9000,
+        "incomeLines.7": 9000,
+        "agiCalc.result": 59000,
+        "taxLines.line16": 3875
+      }
+    },
+    {
+      "id": "FED.2026.b_mfs_loss_limit",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/f1040sd--dft.pdf",
+      "sourceNote": "2026 draft Schedule D line 21: if line 16 is a loss, enter the smaller of the loss or ($3,000), ($1,500) if married filing separately. MFS, W-2 $40,000, one short-term 1099-B sale (basis reported) with proceeds 2,000 and basis 7,000: line 16 = -5,000; line 21 = -1,500 = Form 1040 line 7; AGI 38,500.",
+      "covers": [
+        "FED.f8949.transactions",
+        "FED.schD.netting"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 2000,
+              "costBasis": 7000,
+              "term": "short",
+              "basisReported": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.16": -5000,
+        "scheduleD.lines.21": -1500,
+        "incomeLines.7": -1500,
+        "agiCalc.result": 38500
+      }
+    },
+    {
+      "id": "FED.2025.b_28_percent_worksheet_short_term_loss",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
+      "sourceNote": "2025 Schedule D instructions, 28% Rate Gain Worksheet: line 1 collectibles gain from Form 8949 Part II = 20,000 (coins bought for 10,000, sold for 30,000, no 1099-B, long-term); line 6 = the Schedule D line 7 loss = -5,000 (a short-term 1099-B sale, basis not reported, proceeds 1,000, basis 6,000); line 7 = 15,000 = Schedule D line 18. Lines 15 = 20,000 and 16 = 15,000 are gains, so line 16 tax comes from the Schedule D Tax Worksheet.",
+      "covers": [
+        "FED.f8949.transactions",
+        "FED.schD.netting"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Gold coins",
+              "proceeds": 30000,
+              "costBasis": 10000,
+              "term": "long",
+              "reportedOn": "none",
+              "collectibles": true
+            },
+            {
+              "id": 2,
+              "description": "Stock",
+              "proceeds": 1000,
+              "costBasis": 6000,
+              "term": "short",
+              "basisReported": false
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.2": -5000,
+        "scheduleD.rateGain28.1": 20000,
+        "scheduleD.rateGain28.6": -5000,
+        "scheduleD.lines.18": 15000,
+        "scheduleD.lines.16": 15000,
+        "taxBeforeCreditsCalc.method": "schedule_d_worksheet"
+      }
+    },
+    {
+      "id": "FED.2024.b_unrecaptured_1250_with_carryover",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sd--2024.pdf",
+      "sourceNote": "2024 Schedule D instructions, Unrecaptured Section 1250 Gain Worksheet: line 11 (1099-DIV box 2b) = 6,000; line 13 = 6,000; line 14 = 0 (no collectibles); line 15 = 0; line 16 = long-term carryover (7,000); line 17 = 7,000; line 18 = 6,000 - 7,000, not below zero = 0 = Schedule D line 19. One 1099-DIV with box 2a 10,000 and box 2b 6,000; line 15 = 10,000 - 7,000 = 3,000.",
+      "covers": [
+        "FED.input_docs.1099_div",
+        "FED.schD.netting"
+      ],
+      "input": {
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 0,
+            "longTermCarryover": 7000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "REIT Fund",
+              "amount": 0,
+              "capitalGainDistributions": 10000,
+              "unrecaptured1250Distributions": 6000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.unrecaptured1250.13": 6000,
+        "scheduleD.unrecaptured1250.17": 7000,
+        "scheduleD.lines.19": 0,
+        "scheduleD.lines.15": 3000
+      }
+    },
+    {
+      "id": "FED.2025.b_legacy_totals_and_carryover",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
+      "sourceNote": "A return saved before sales could be entered one by one: short-term total 2,000, long-term total 5,000 and one carryover of 1,000, which was read as short-term (Schedule D line 6). Line 7 = 2,000 - 1,000 = 1,000; line 15 = 5,000; line 16 = 6,000 = Form 1040 line 7, the same as before the change.",
+      "covers": [
+        "FED.schD.netting",
+        "FED.input_docs.1099_b"
+      ],
+      "input": {
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 2000,
+            "longTerm": 5000,
+            "carryoverLoss": 1000
+          }
+        }
+      },
+      "expect": {
+        "scheduleD.lines.6": -1000,
+        "scheduleD.lines.7": 1000,
+        "scheduleD.lines.15": 5000,
+        "scheduleD.lines.16": 6000,
+        "incomeLines.7": 6000
+      }
+    },
+    {
+      "id": "FED.2026.b_box4_withholding",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 draft Form 1040 instructions line 25b: federal income tax withheld on Forms 1099, which includes backup withholding in Form 1099-B box 4. One long-term 1099-B sale (basis reported), proceeds 10,000, basis 4,000, box 4 = 2,400. Line 25b = 2,400 = total payments.",
+      "covers": [
+        "FED.input_docs.1099_b"
+      ],
+      "input": {
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Fund",
+              "proceeds": 10000,
+              "costBasis": 4000,
+              "term": "long",
+              "basisReported": true,
+              "federalTaxWithheld": 2400
+            }
+          ]
+        }
+      },
+      "expect": {
+        "withholdingCalc.result": 2400,
+        "scheduleD.lines.8a": 6000
+      }
+    },
+    {
+      "id": "FED.2024.pub550_bob_capital_loss_carryover",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p550--2024.pdf",
+      "sourceNote": "Pub. 550 (2024), Capital loss carryover example: a married couple sold securities in 2024 for a capital loss of $7,000 with no other capital transactions and taxable income of $26,000; on their joint return they deduct $3,000 and carry $4,000 to 2025. Entered as MFJ with W-2 wages of $58,200 (AGI 55,200, less the $29,200 standard deduction = 26,000) and one short-term sale with a $7,000 loss. Capital Loss Carryover Worksheet: line 1 = 26,000, line 2 = 3,000, line 4 = 3,000, line 5 = 7,000, line 8 = 4,000.",
+      "covers": [
+        "FED.schD.carryover",
+        "FED.schD.netting"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 58200
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Securities",
+              "proceeds": 3000,
+              "costBasis": 10000,
+              "term": "short",
+              "basisReported": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.21": -3000,
+        "taxableIncomeCalc.result": 26000,
+        "scheduleD.carryoverToNextYear.8": 4000,
+        "scheduleD.carryoverToNextYear.13": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub550_bob_capital_loss_carryover",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p550.pdf",
+      "sourceNote": "Pub. 550 (2025), Capital loss carryover example (Bob and Shelly): capital loss of $7,000, no other capital transactions, taxable income $26,000; they deduct $3,000 and carry $4,000 to 2026. Entered as MFJ with W-2 wages of $60,500 (AGI 57,500, less the $31,500 standard deduction = 26,000) and one short-term sale with a $7,000 loss. Worksheet line 8 = 7,000 - 3,000 = 4,000.",
+      "covers": [
+        "FED.schD.carryover",
+        "FED.schD.netting"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60500
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Securities",
+              "proceeds": 3000,
+              "costBasis": 10000,
+              "term": "short",
+              "basisReported": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.21": -3000,
+        "taxableIncomeCalc.result": 26000,
+        "scheduleD.carryoverToNextYear.8": 4000
+      }
+    },
+    {
+      "id": "FED.2026.b_carryover_long_term_part",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sd--2025.pdf",
+      "sourceNote": "Capital Loss Carryover Worksheet (Schedule D instructions, the 2025 text, which the 2026 draft keeps) run on a 2026 return. Single, W-2 $50,000; short-term loss 2,000 (line 7 = -2,000) and long-term loss 6,000 (line 15 = -6,000); line 16 = -8,000; line 21 = -3,000; taxable income = 47,000 - 16,100 = 30,900. Line 1 = 30,900; line 2 = 3,000; line 3 = 33,900; line 4 = 3,000; line 5 = 2,000; line 6 = 0; line 7 = 3,000; line 8 = 0. Line 9 = 6,000; line 10 = 0; line 11 = 3,000 - 2,000 = 1,000; line 12 = 1,000; line 13 = 5,000 long-term carryover.",
+      "covers": [
+        "FED.schD.carryover"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "ST",
+              "proceeds": 1000,
+              "costBasis": 3000,
+              "term": "short",
+              "basisReported": true
+            },
+            {
+              "id": 2,
+              "description": "LT",
+              "proceeds": 4000,
+              "costBasis": 10000,
+              "term": "long",
+              "basisReported": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "scheduleD.lines.16": -8000,
+        "taxableIncomeCalc.result": 30900,
+        "scheduleD.carryoverToNextYear.8": 0,
+        "scheduleD.carryoverToNextYear.11": 1000,
+        "scheduleD.carryoverToNextYear.13": 5000
+      }
     }
   ]
 }

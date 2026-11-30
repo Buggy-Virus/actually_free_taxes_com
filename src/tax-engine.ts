@@ -53,7 +53,7 @@ import {
 } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT } from './income-docs.js';
+import { summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
 
@@ -1712,14 +1712,25 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   // which gives the same tax); boxes 2b and 2d are their 25% and 28% parts.
   const divForms = (state.otherIncome?.sources || []).filter(s => s.type === '1099-DIV').map(dividendFromForm);
   const capitalGainDistributions = Math.round(divForms.reduce((t, d) => t + d.capitalGainDistributions, 0) * 100) / 100;
-  const stGain = Number(state.otherIncome?.capitalGains?.shortTerm) || 0;
-  const ltGain = (Number(state.otherIncome?.capitalGains?.longTerm) || 0) + capitalGainDistributions;
-  const carryoverLoss = Math.max(0, Number(state.otherIncome?.capitalGains?.carryoverLoss) || 0);
-  const collectiblesGain = Math.max(0, Number(state.otherIncome?.capitalGains?.collectiblesGain) || 0) + divForms.reduce((t, d) => t + d.collectibles, 0);
-  const unrecaptured1250Gain = Math.max(0, Number(state.otherIncome?.capitalGains?.unrecaptured1250Gain) || 0) + divForms.reduce((t, d) => t + d.unrecaptured1250, 0);
-  const netGainLoss = stGain + ltGain - carryoverLoss;
+  // Form 8949 and Schedule D (src/income-docs.ts): each 1099-B / 1099-DA sale in its box, the carryovers on lines 6 and
+  // 14, the 28% Rate Gain and Unrecaptured Section 1250 Gain Worksheets for lines 18 and 19.
+  const scheduleD = computeScheduleD({
+    year,
+    sales: state.otherIncome?.capitalSales || [],
+    legacy: state.otherIncome?.capitalGains,
+    capitalGainDistributions,
+    distributionUnrecaptured1250: divForms.reduce((t, d) => t + d.unrecaptured1250, 0),
+    distributionCollectibles: divForms.reduce((t, d) => t + d.collectibles, 0),
+  });
+  const stGain = scheduleD.lines['7']; // Schedule D line 7 (carryover included)
+  const ltGain = scheduleD.lines['15']; // Schedule D line 15
+  const collectiblesGain = scheduleD.lines['18'];
+  const unrecaptured1250Gain = scheduleD.lines['19'];
+  const netGainLoss = scheduleD.lines['16'];
   const maxLoss = effectiveStatus === 'married_separate' ? -1500 : -3000;
   const allowableCapitalNet = netGainLoss < 0 ? Math.max(maxLoss, netGainLoss) : netGainLoss;
+  // Schedule D line 21: a net loss is limited to $3,000 ($1,500 married filing separately).
+  if (netGainLoss < 0) scheduleD.lines['21'] = allowableCapitalNet;
 
   const capitalGainsCalc: CapitalGainsCalculation = {
     result: allowableCapitalNet,
@@ -1837,6 +1848,9 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
       nonSsaExtraSourcesTotal += amt;
     }
   });
+
+  // Form 1099-B / 1099-DA box 4 (backup withholding) on sales entered row by row: Form 1040 line 25b.
+  (state.otherIncome?.capitalSales || []).forEach(sale => { extra1099WithheldTotal += Math.max(0, Number(sale.federalTaxWithheld) || 0); });
 
   // Per person on a joint return (Schedule SE is figured separately for each spouse with self-employment income,
   // and the social security wage base applies to each person's own wages).
@@ -2373,6 +2387,9 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
 
   // 6. Taxable Income - Line 15 on Form 1040 (AGI − Line 12 Deduction − Line 13a QBI Deduction − Line 13b Additional Deductions)
   const taxableIncome = Math.round(Math.max(0, agi - chosenDeduction - qbiDeduction - additionalDeductionsTotal) * 100) / 100;
+  // Capital loss carried to next year (Capital Loss Carryover Worksheet on this year's Schedule D and line 15).
+  const carryoverOut = capitalLossCarryover(agi - chosenDeduction - qbiDeduction - additionalDeductionsTotal, scheduleD.lines);
+  if (carryoverOut) scheduleD.carryoverToNextYear = carryoverOut;
   const taxableIncomeExtras = `${qbiDeduction > 0 ? ` − ${formatCurrencyExact(qbiDeduction)} QBI` : ''}${additionalDeductionsTotal > 0 ? ` − ${formatCurrency(additionalDeductionsTotal)} Line 13b` : ''}`;
   const taxableIncomeCalc: CalculationResult = {
     result: taxableIncome,
@@ -2389,7 +2406,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const ltcgBrackets = rules.ltcgBrackets[effectiveStatus] || rules.ltcgBrackets.single;
   // Schedule D lines 15 and 16. The one carryover input is subtracted as a short-term carryover (line 6), so line 15 is the
   // long-term total (see FED.schD.netting).
-  const scheduleDLine15 = ltGain;
+  const scheduleDLine15 = scheduleD.lines['15'];
   const scheduleDLine16 = netGainLoss;
   const line16 = computeLine16Tax({
     taxableIncome,
@@ -3010,6 +3027,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     incomeLines,
     schedule1Lines,
     scheduleB,
+    scheduleD,
     retirementDistributions,
     w2Summary,
     form2441PartIII
@@ -3356,8 +3374,10 @@ export function calculateStateReturnsAndUnifiedSummary(
   const resWithholding = resRaw.w2Withheld;
   const resLocalTax = resRaw.localWithheld;
 
-  const stGain = Number(state.otherIncome?.capitalGains?.shortTerm) || 0;
-  const ltGain = Number(state.otherIncome?.capitalGains?.longTerm) || 0;
+  // Sales entered row by row (Form 8949) count with the totals typed as one figure.
+  const salesNet = salesNetByTerm(state.otherIncome?.capitalSales);
+  const stGain = (Number(state.otherIncome?.capitalGains?.shortTerm) || 0) + salesNet.short;
+  const ltGain = (Number(state.otherIncome?.capitalGains?.longTerm) || 0) + salesNet.long;
   const netLtcg = Math.max(0, ltGain + Math.min(0, stGain));
 
   let residentReturn: StateReturnCalculation;

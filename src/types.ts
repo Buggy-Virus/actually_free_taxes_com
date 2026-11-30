@@ -283,12 +283,42 @@ export interface IncomeSource {
   state?: string;
 }
 
+/**
+ * One sale from Form 1099-B (or Form 1099-DA, or a sale with no form), a row of Form 8949 (WP-F4). Gain or loss is
+ * proceeds less basis plus the adjustments in column (g).
+ */
+export interface CapitalAssetSale {
+  id: number;
+  description: string; // column (a), 1099-B box 1a
+  dateAcquired?: string; // column (b), YYYY-MM-DD; empty for "Various"
+  inherited?: boolean; // "INHERITED" in column (b): always long-term
+  dateSold?: string; // column (c), YYYY-MM-DD
+  proceeds: number; // column (d), box 1d
+  costBasis: number; // column (e), box 1e
+  /** 1099-B box 2 (short-term / long-term), used when the dates do not decide it. */
+  term?: 'short' | 'long';
+  /** The form the sale was reported on: decides the Form 8949 box (A-F, and G-L for 1099-DA from 2025). */
+  reportedOn?: '1099-B' | '1099-DA' | 'none';
+  /** Digital asset (for a sale with no form: box I / L from 2025). */
+  digitalAsset?: boolean;
+  /** 1099-B box 12: basis reported to the IRS (covered security). */
+  basisReported?: boolean;
+  washSaleLossDisallowed?: number; // box 1g: column (g) adjustment, code W
+  adjustmentCode?: string; // other column (f) code(s)
+  adjustmentAmount?: number; // other column (g) adjustment, negative to reduce the gain
+  collectibles?: boolean; // box 3: collectibles (28% rate gain when long-term)
+  federalTaxWithheld?: number; // box 4
+  owner?: PersonRole;
+}
+
 export interface CapitalGainsInput {
   shortTerm: number;
   longTerm: number;
   collectiblesGain?: number; // 28% rate gain (Schedule D Line 18)
   unrecaptured1250Gain?: number; // 25% unrecaptured Section 1250 depreciation gain (Schedule D Line 19)
-  carryoverLoss?: number; // Prior-year capital loss carryover (Schedule D Line 6/14)
+  carryoverLoss?: number; // Prior-year capital loss carryover, read as short-term (Schedule D line 6); returns saved before the split
+  shortTermCarryover?: number; // Schedule D line 6 (Capital Loss Carryover Worksheet line 8)
+  longTermCarryover?: number; // Schedule D line 14 (Capital Loss Carryover Worksheet line 13)
 }
 
 export interface ScheduleERentalInput {
@@ -311,6 +341,8 @@ export interface ItemizedDeductionsInput {
 export interface OtherIncome {
   interest: number;
   sources?: IncomeSource[];
+  /** Form 1099-B / 1099-DA sales, one per row of Form 8949 (WP-F4). */
+  capitalSales?: CapitalAssetSale[];
   capitalGains?: CapitalGainsInput;
   scheduleCExpenses?: number;
   scheduleERental?: ScheduleERentalInput;
@@ -750,6 +782,31 @@ export interface ScheduleBResult {
   reasons: string[];
 }
 
+/** One Form 8949 row with the box it goes in. */
+export interface Form8949Row {
+  id: number;
+  description: string;
+  box: string; // 'A'..'L'
+  term: 'short' | 'long';
+  proceeds: number;
+  basis: number;
+  adjustmentCodes: string;
+  adjustment: number;
+  gain: number;
+  collectibles: boolean;
+}
+
+/** Form 8949 and Schedule D with the 28% Rate Gain and Unrecaptured Section 1250 Gain Worksheets. */
+export interface ScheduleDResult {
+  form8949: Form8949Row[];
+  /** Schedule D lines by number: '1a' .. '21', plus 'legacyShortTerm' / 'legacyLongTerm' for totals entered as one figure. */
+  lines: Record<string, number>;
+  rateGain28: Record<string, number>;
+  unrecaptured1250: Record<string, number>;
+  /** Capital Loss Carryover Worksheet run on this year's return: line 8 (short-term) and line 13 (long-term) to next year. */
+  carryoverToNextYear?: Record<string, number>;
+}
+
 /** What one Form 1099-R puts on the return. */
 export interface RetirementDistribution {
   id: number;
@@ -877,6 +934,8 @@ export interface TaxCalculationSummary {
   form2441PartIII?: Form2441PartIII;
   /** Schedule B Parts I and II. */
   scheduleB?: ScheduleBResult;
+  /** Form 8949 rows and Schedule D lines. */
+  scheduleD?: ScheduleDResult;
   /** Each Form 1099-R: line, gross and taxable amounts, codes, rollover, QCD, Simplified Method, 10% tax. */
   retirementDistributions?: RetirementDistribution[];
 }

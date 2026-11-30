@@ -436,3 +436,174 @@ export function retirementFromForm(s, year, owner, qcdRoom) {
         notes.push('Code A: you may be able to use Form 4972 (10-year tax option), which is not modeled.');
     return out;
 }
+/**
+ * Holding period (Pub. 550, 2025): "begin counting on the date after the day you acquired the property. The day you
+ * disposed of the property is part of your holding period", and more than 1 year is long-term (bought January 31,
+ * 2024 and sold January 29, 2025 is short-term). Inherited property is long-term (Form 8949 instructions: Part II,
+ * "INHERITED" in column (b)). Without both dates the 1099-B box 2 term is used, and short-term when that is missing.
+ */
+export function saleTerm(sale) {
+    if (sale.inherited)
+        return 'long';
+    const a = /^(\d{4})-(\d{2})-(\d{2})$/.exec(sale.dateAcquired || '');
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(sale.dateSold || '') ? sale.dateSold : '';
+    if (a && d) {
+        const md = a[2] + '-' + a[3] === '02-29' ? '02-28' : a[2] + '-' + a[3];
+        const anniversary = `${Number(a[1]) + 1}-${md}`;
+        return d > anniversary ? 'long' : 'short';
+    }
+    return sale.term === 'long' ? 'long' : 'short';
+}
+/**
+ * Form 8949 box for a sale (Form 8949 for 2024; 2025 and the 2026 draft add G, H and I / J, K and L for Form 1099-DA):
+ * A / D 1099-B with basis reported to the IRS, B / E 1099-B without, C / F no 1099-B (other than digital assets from
+ * 2025), G / J 1099-DA with basis reported, H / K 1099-DA without, I / L digital assets with no form. 2024 has no 1099-DA
+ * boxes: those sales use A-C and D-F.
+ */
+export function form8949Box(sale, term, year) {
+    const on = sale.reportedOn || '1099-B';
+    const digitalBoxes = year >= 2025;
+    let i; // 0, 1, 2 within the group of three
+    let digital = false;
+    if (on === 'none') {
+        i = 2;
+        digital = !!sale.digitalAsset && digitalBoxes;
+    }
+    else {
+        i = sale.basisReported ? 0 : 1;
+        digital = on === '1099-DA' && digitalBoxes;
+    }
+    const groups = term === 'short' ? (digital ? 'GHI' : 'ABC') : (digital ? 'JKL' : 'DEF');
+    return groups[i];
+}
+/**
+ * Form 8949 and Schedule D lines 1a-16, 18 and 19, and the line 21 loss limit is applied by the caller. Sources read
+ * 2026-11-29: Schedule D (2024, 2025, 2026 draft) Parts I-III; Instructions for Schedule D (2024, 2025): lines 1a and 8a
+ * (aggregate totals for 1099-B / 1099-DA sales with basis reported and no adjustments, except collectibles), lines 6
+ * and 14 (carryovers), 28% Rate Gain Worksheet lines 1-7, Unrecaptured Section 1250 Gain Worksheet lines 10-18; Form
+ * 8949 (2024, 2025, 2026 draft) columns (a)-(h) and boxes A-L; Instructions for Form 8949 (2025) codes W (wash sale,
+ * box 1g) and the column (g) sign rule.
+ *
+ * Totals typed without sale detail (the older inputs) are kept as one short-term and one long-term figure; the older
+ * typed 28% and 25% gains enter the worksheets as their line 1 and line 12 amounts.
+ */
+export function computeScheduleD(inp) {
+    const L = {};
+    const rows = inp.sales.map(sale => {
+        const term = saleTerm(sale);
+        const codes = [];
+        let adjustment = 0;
+        const wash = pos(sale.washSaleLossDisallowed);
+        if (wash > 0) {
+            codes.push('W');
+            adjustment += wash;
+        }
+        const other = Number(sale.adjustmentAmount) || 0;
+        const otherCode = String(sale.adjustmentCode || '').toUpperCase().replace(/[^A-Z]/g, '');
+        if (other !== 0 || otherCode) {
+            if (otherCode)
+                codes.push(otherCode);
+            adjustment += other;
+        }
+        const proceeds = r2(Number(sale.proceeds) || 0);
+        const basis = r2(Number(sale.costBasis) || 0);
+        return {
+            id: sale.id, description: sale.description || 'Sale', box: form8949Box(sale, term, inp.year), term,
+            proceeds, basis, adjustmentCodes: codes.join(''), adjustment: r2(adjustment),
+            gain: r2(proceeds - basis + adjustment), collectibles: !!sale.collectibles,
+        };
+    });
+    const sum = (f) => r2(rows.filter(f).reduce((t, r) => t + r.gain, 0));
+    const onLine1a8a = (r) => (r.box === 'A' || r.box === 'G' || r.box === 'D' || r.box === 'J') && r.adjustment === 0 && !r.collectibles;
+    L['1a'] = sum(r => r.term === 'short' && onLine1a8a(r));
+    L['1b'] = sum(r => (r.box === 'A' || r.box === 'G') && !onLine1a8a(r));
+    L['2'] = sum(r => r.box === 'B' || r.box === 'H');
+    L['3'] = sum(r => r.box === 'C' || r.box === 'I');
+    L['4'] = 0;
+    L['5'] = 0;
+    const legacyCarry = pos(inp.legacy?.carryoverLoss);
+    L['6'] = -r2(pos(inp.legacy?.shortTermCarryover) + legacyCarry);
+    L['legacyShortTerm'] = r2(Number(inp.legacy?.shortTerm) || 0);
+    L['7'] = r2(L['1a'] + L['1b'] + L['2'] + L['3'] + L['4'] + L['5'] + L['6'] + L['legacyShortTerm']);
+    L['8a'] = sum(r => r.term === 'long' && onLine1a8a(r));
+    L['8b'] = sum(r => (r.box === 'D' || r.box === 'J') && !onLine1a8a(r));
+    L['9'] = sum(r => r.box === 'E' || r.box === 'K');
+    L['10'] = sum(r => r.box === 'F' || r.box === 'L');
+    L['11'] = 0;
+    L['12'] = 0;
+    L['13'] = r2(inp.capitalGainDistributions);
+    L['14'] = -r2(pos(inp.legacy?.longTermCarryover));
+    L['legacyLongTerm'] = r2(Number(inp.legacy?.longTerm) || 0);
+    L['15'] = r2(L['8a'] + L['8b'] + L['9'] + L['10'] + L['11'] + L['12'] + L['13'] + L['14'] + L['legacyLongTerm']);
+    L['16'] = r2(L['7'] + L['15']);
+    // 28% Rate Gain Worksheet (line 18).
+    const W = {};
+    W['1'] = r2(sum(r => r.term === 'long' && r.collectibles) + pos(inp.legacy?.collectiblesGain));
+    W['2'] = 0;
+    W['3'] = 0;
+    W['4'] = r2(inp.distributionCollectibles);
+    W['5'] = L['14'];
+    W['6'] = Math.min(0, L['7']);
+    W['7'] = r2(Math.max(0, W['1'] + W['2'] + W['3'] + W['4'] + W['5'] + W['6']));
+    // Unrecaptured Section 1250 Gain Worksheet (line 19). Lines 1-9 (Form 4797) and 10 have no inputs.
+    const U = {};
+    U['11'] = r2(inp.distributionUnrecaptured1250);
+    U['12'] = r2(pos(inp.legacy?.unrecaptured1250Gain));
+    U['13'] = r2(U['11'] + U['12']);
+    const hasCollectibles = W['1'] !== 0 || W['4'] !== 0;
+    U['14'] = hasCollectibles ? r2(W['1'] + W['2'] + W['3'] + W['4']) : 0;
+    U['15'] = Math.min(0, L['7']);
+    U['16'] = L['14'];
+    const c = U['14'] + U['15'] + U['16'];
+    U['17'] = c < 0 ? r2(-c) : 0;
+    U['18'] = r2(Math.max(0, U['13'] - U['17']));
+    // Line 17: both lines 15 and 16 gains; lines 18 and 19 only then matter (the worksheets use them only in that case).
+    L['18'] = W['7'];
+    L['19'] = U['18'];
+    return { form8949: rows, lines: L, rateGain28: W, unrecaptured1250: U };
+}
+/** Net short-term and long-term gain of the sales entered row by row (for the state returns, which read the totals). */
+export function salesNetByTerm(sales) {
+    const out = { short: 0, long: 0 };
+    (sales || []).forEach(s => {
+        const g = (Number(s.proceeds) || 0) - (Number(s.costBasis) || 0) + pos(s.washSaleLossDisallowed) + (Number(s.adjustmentAmount) || 0);
+        out[saleTerm(s)] += g;
+    });
+    return { short: r2(out.short), long: r2(out.long) };
+}
+/**
+ * Capital Loss Carryover Worksheet (Instructions for Schedule D, 2024 and 2025, "Lines 6 and 14"), run on this year's
+ * figures to give next year's carryovers: line 1 = Form 1040 line 15 (negative if it would be a loss), line 2 = the
+ * Schedule D line 21 loss, lines 5-8 short-term, lines 9-13 long-term. Returns null when there is no carryover (line 21
+ * is not a loss, or not smaller than the line 16 loss with line 15 not below zero).
+ */
+export function capitalLossCarryover(taxableIncomeUnfloored, d) {
+    const line21 = d['21'] ?? 0;
+    if (!(line21 < 0) || !(line21 > d['16'] || taxableIncomeUnfloored < 0))
+        return null;
+    const W = {};
+    W['1'] = r2(taxableIncomeUnfloored);
+    W['2'] = r2(-line21);
+    W['3'] = Math.max(0, r2(W['1'] + W['2']));
+    W['4'] = Math.min(W['2'], W['3']);
+    W['5'] = d['7'] < 0 ? r2(-d['7']) : 0;
+    if (W['5'] > 0) {
+        W['6'] = Math.max(0, d['15']);
+        W['7'] = r2(W['4'] + W['6']);
+        W['8'] = Math.max(0, r2(W['5'] - W['7']));
+    }
+    else {
+        W['8'] = 0;
+    }
+    if (d['15'] < 0) {
+        W['9'] = r2(-d['15']);
+        W['10'] = Math.max(0, d['7']);
+        W['11'] = Math.max(0, r2(W['4'] - W['5']));
+        W['12'] = r2(W['10'] + W['11']);
+        W['13'] = Math.max(0, r2(W['9'] - W['12']));
+    }
+    else {
+        W['13'] = 0;
+    }
+    return W;
+}

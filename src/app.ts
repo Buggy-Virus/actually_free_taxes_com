@@ -34,7 +34,7 @@ import {
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
-import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL } from './income-docs-ui.js';
+import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -4630,6 +4630,8 @@ class TaxApp {
         case 'input-capital-gains-lt': return Number(this.state.otherIncome?.capitalGains?.longTerm) || 0;
         case 'input-cap-collectibles': return Number(this.state.otherIncome?.capitalGains?.collectiblesGain) || 0;
         case 'input-cap-1250': return Number(this.state.otherIncome?.capitalGains?.unrecaptured1250Gain) || 0;
+        case 'input-cap-st-carryover': return Number(this.state.otherIncome?.capitalGains?.shortTermCarryover) || 0;
+        case 'input-cap-lt-carryover': return Number(this.state.otherIncome?.capitalGains?.longTermCarryover) || 0;
         case 'input-sched-e-rents': return Number(this.state.otherIncome?.scheduleERental?.grossRents) || 0;
         case 'input-sched-e-expenses': return Number(this.state.otherIncome?.scheduleERental?.expenses) || 0;
         case 'input-sched-e-depreciation': return Number(this.state.otherIncome?.scheduleERental?.depreciation) || 0;
@@ -4690,7 +4692,11 @@ class TaxApp {
         ${numBox('input-capital-gains-lt', 'Long-Term Net (1+ Yr)')}
         ${numBox('input-cap-collectibles', '28% Collectibles Gain')}
         ${numBox('input-cap-1250', '25% Sec. 1250 Gain')}
-      </div>`;
+        ${numBox('input-cap-st-carryover', 'Short-Term Loss Carryover (line 6)')}
+        ${numBox('input-cap-lt-carryover', 'Long-Term Loss Carryover (line 14)')}
+      </div>
+      ${renderDocList('sales', 'Sales from Form 1099-B / 1099-DA (Form 8949)', (this.state.otherIncome.capitalSales || []) as unknown as Record<string, unknown>[], SALE_FIELDS, '+ Add sale')}
+      <div class="w2-extra-hint">Use the totals above only for sales you do not enter one by one; both are added.</div>`;
     } else if (entry.key === 'schedule-e-rental') {
       const propState = this.state.otherIncome?.scheduleERental?.propertyState || '';
       inputsHtml = `<div class="panel-multi-inputs">
@@ -4756,6 +4762,11 @@ class TaxApp {
     bindNum('input-capital-gains-lt', v => getCap().longTerm = v);
     bindNum('input-cap-collectibles', v => getCap().collectiblesGain = v);
     bindNum('input-cap-1250', v => getCap().unrecaptured1250Gain = v);
+    bindNum('input-cap-st-carryover', v => getCap().shortTermCarryover = v);
+    bindNum('input-cap-lt-carryover', v => getCap().longTermCarryover = v);
+    bindDocList('sales', () => (this.state.otherIncome.capitalSales ??= []) as unknown as Record<string, unknown>[],
+      id => ({ id, description: '', proceeds: 0, costBasis: 0, reportedOn: '1099-B', basisReported: true }),
+      () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindNum('input-sched-e-rents', v => getSchedE().grossRents = v);
     bindNum('input-sched-e-expenses', v => getSchedE().expenses = v);
     bindNum('input-sched-e-depreciation', v => getSchedE().depreciation = v);
@@ -4869,7 +4880,7 @@ class TaxApp {
     switch (panelKey) {
       case '1099-int': this.state.otherIncome.interest = 0; break;
       case 'schedule-c-expenses': this.state.otherIncome.scheduleCExpenses = 0; break;
-      case 'capital-gains': this.state.otherIncome.capitalGains = { shortTerm: 0, longTerm: 0, collectiblesGain: 0, unrecaptured1250Gain: 0 }; break;
+      case 'capital-gains': this.state.otherIncome.capitalGains = { shortTerm: 0, longTerm: 0, collectiblesGain: 0, unrecaptured1250Gain: 0 }; this.state.otherIncome.capitalSales = []; break;
       case 'schedule-e-rental': this.state.otherIncome.scheduleERental = { grossRents: 0, expenses: 0, depreciation: 0, propertyState: '' }; break;
       case 'adj-student-loan': this.state.adjustments.studentLoan = 0; break;
       case 'adj-ira': this.state.adjustments.ira = 0; break;

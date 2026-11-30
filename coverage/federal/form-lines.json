@@ -551,13 +551,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const maxLoss = effectiveStatus === 'married_separate' ? -1500 : -3000;",
-      "gap": "Short-term + long-term totals less one carryover number, with the $3,000 ($1,500 MFS) loss limit. No Form 8949 detail, no short/long split of the carryover and no carryforward computed for next year, no capital gain distributions field, no wash-sale or home-sale exclusion logic.",
+      "engineAnchor": "if (netGainLoss < 0) scheduleD.lines['21'] = allowableCapitalNet;",
+      "gap": "Line 7 is Schedule D line 16, or line 21 for a loss ($3,000 / $1,500 MFS limit), with Form 8949 sales, both carryovers and 1099-DIV capital gain distributions. See FED.schD.netting for the Schedule D lines that still have no inputs; the carryforward to next year is not produced (WP-O2).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
         "finding": "2025 Form 1040 (form read) shows line 7a: \"Capital gain or (loss)\"."
-      }
+      },
+      "testAnchor": "FED.2026.b_mfs_loss_limit",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f1040.7b",
