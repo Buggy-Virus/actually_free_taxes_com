@@ -2752,25 +2752,109 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     capitalGainRateTax: line16.capitalGainRateTax
   };
 
-  // Form 6251: Alternative Minimum Tax (AMT). Figured before the credits: it goes on Schedule 2 line 2 and through line 3
-  // to Form 1040 line 17, so line 18 (lines 16 + 17) is the tax the nonrefundable credits are limited to.
-  // AMTI = AGI - AMT-allowed itemized deductions (Medical + Mortgage + Charity, i.e., SALT and Standard Deduction added back)
-  const amtAllowedDeductions = allowableMedical + mortgageInterest + charity + allowableGamblingLosses;
-  // Form 6251 line 2g: specified private activity bond interest (1099-INT box 9, 1099-DIV box 13).
-  const amti = Math.max(0, agi - amtAllowedDeductions - qbiDeduction + privateActivityBondInterest);
+  // Schedule 3 line 1, the foreign tax credit, is needed here for Form 6251 lines 8 and 10. The typed amount is a credit
+  // figured on Form 1116. Without one, foreign tax from 1099-INT box 6 and 1099-DIV box 7 is claimed directly when it is
+  // not more than $300 ($600 married filing jointly): "Enter on line 1 the smaller of (a) your total foreign taxes, or (b)
+  // the total of the amounts on Form 1040 line 16 and Schedule 2, line 1a" (Form 1040 instructions 2024, 2025, 2026
+  // draft). The other conditions of that exception (all foreign income is 1099 interest and dividends, the 16-day
+  // holding period, no treaty refund) are taken as met. Above the limit Form 1116 is required, which is not modeled.
+  const typedForeignTaxCredit = Math.max(0, Number(state.dependents?.foreignTaxCredit) || 0);
+  const foreignTaxNo1116Limit = isJointReturn ? 600 : 300;
+  const foreignTaxCreditNo1116 = typedForeignTaxCredit === 0 && form1099ForeignTax > 0 && form1099ForeignTax <= foreignTaxNo1116Limit
+    ? Math.round(Math.min(form1099ForeignTax, taxBeforeCredits) * 100) / 100
+    : 0;
+  const foreignTaxCreditRaw = typedForeignTaxCredit > 0 ? typedForeignTaxCredit : foreignTaxCreditNo1116;
+
+  // Form 6251 (2024, 2025 and 2026 forms and instructions). Figured before the credits: it goes on Schedule 2 line 2 and
+  // through line 3 to Form 1040 line 17, so line 18 (lines 16 + 17) is the tax the nonrefundable credits are limited to.
+  // Line 1a is Form 1040 line 14 less the Schedule 1-A senior deduction (2025 line 37, 2026 line 43), so tips, overtime
+  // and car loan interest stay deducted; line 1b = AGI - line 1a (may be negative). Line 2a adds back the Schedule A
+  // taxes (line 7) when itemizing, or the standard deduction (line 12e) when not; line 2b subtracts the state and local
+  // income tax refund included on Schedule 1 line 1; line 2g adds specified private activity bond interest (1099-INT
+  // box 9, 1099-DIV box 13). The other adjustments and preferences (ISOs, depreciation, NOLs) have no inputs.
+  const form6251: Record<string, number> = {};
+  form6251['1a'] = r2(chosenDeduction + qbiDeduction + additionalDeductionsTotal - seniorDeduction);
+  form6251['1b'] = r2(agi - form6251['1a']);
+  form6251['2a'] = chosenMethod === 'itemized' ? allowableSalt : standardDeductionBase;
+  form6251['2b'] = -recoveries.scheduleLine1;
+  form6251['2g'] = r2(privateActivityBondInterest);
+  let amtLine4 = r2(form6251['1b'] + form6251['2a'] + form6251['2b'] + form6251['2g']);
   const amtExemptionBase = rules.amt.exemption[effectiveStatus];
   const amtPhaseoutThreshold = rules.amt.phaseoutStart[effectiveStatus];
-  // Exemption phases out at 25% of AMTI over the threshold (50% from 2026 under OBBBA)
+  // Line 4, married filing separately: above the point where the exemption is gone, add 25% (50% from 2026) of the
+  // excess, up to the exemption ($900,350 and $68,500 for 2025; $875,950 and $66,650 for 2024; $640,200 and $70,100 for
+  // 2026).
+  if (effectiveStatus === 'married_separate') {
+    const zeroPoint = amtPhaseoutThreshold + amtExemptionBase / rules.amt.phaseoutRate;
+    if (amtLine4 > zeroPoint) amtLine4 = r2(amtLine4 + Math.min(amtExemptionBase, (amtLine4 - zeroPoint) * rules.amt.phaseoutRate));
+  }
+  form6251['4'] = amtLine4;
+  const amti = amtLine4;
+  // Line 5, Exemption Worksheet: the exemption less 25% (50% from 2026) of line 4 over the phase-out start.
   const amtExemptionReduction = Math.max(0, (amti - amtPhaseoutThreshold) * rules.amt.phaseoutRate);
-  const amtExemption = Math.max(0, amtExemptionBase - amtExemptionReduction);
-  const amtTaxableExcess = Math.max(0, amti - amtExemption);
-  const amtOrdinaryExcess = Math.max(0, amtTaxableExcess - preferentialIncome);
+  const amtExemption = r2(Math.max(0, amtExemptionBase - amtExemptionReduction));
+  form6251['5'] = amtExemption;
+  form6251['6'] = r2(Math.max(0, amti - amtExemption));
   const amt28Breakpoint = effectiveStatus === 'married_separate' ? rules.amt.rate28BreakpointMfs : rules.amt.rate28Breakpoint;
-  const tmtOrdinary = amtOrdinaryExcess <= amt28Breakpoint
-    ? amtOrdinaryExcess * 0.26
-    : (amt28Breakpoint * 0.26 + (amtOrdinaryExcess - amt28Breakpoint) * 0.28);
-  const tentativeMinimumTax = Math.round((tmtOrdinary + line16.capitalGainRateTax) * 100) / 100;
-  const amt = amti > amtExemptionBase ? Math.max(0, Math.round((tentativeMinimumTax - taxBeforeCredits) * 100) / 100) : 0;
+  // Line 7: 26% up to the breakpoint, otherwise 28% less 2% of the breakpoint ($4,782 / $2,391 for 2025; $4,652 for
+  // 2024; $4,890 for 2026, as printed).
+  const amtRateTax = (x: number) => r2(x <= amt28Breakpoint ? x * 0.26 : x * 0.28 - amt28Breakpoint * 0.02);
+  // Part III when the regular tax used the Qualified Dividends and Capital Gain Tax Worksheet or the Schedule D Tax
+  // Worksheet (qualified dividends, capital gain distributions, or a gain on Schedule D lines 15 and 16). Lines 13-15,
+  // 20 and 27 are those worksheets' lines as figured for the regular tax (no AMT basis differences are entered).
+  let form6251PartIII: Record<string, number> | undefined;
+  if (form6251['6'] > 0 && (line16.method === 'qdcg_worksheet' || line16.method === 'schedule_d_worksheet')) {
+    const W16 = line16.lines;
+    const sdtw = line16.method === 'schedule_d_worksheet';
+    const P: Record<string, number> = {};
+    P['12'] = form6251['6'];
+    P['13'] = sdtw ? W16[13] : W16[4];
+    P['14'] = sdtw ? unrecaptured1250Gain : 0;
+    P['15'] = sdtw ? Math.min(r2(P['13'] + P['14']), W16[10]) : P['13'];
+    P['16'] = Math.min(P['12'], P['15']);
+    P['17'] = r2(P['12'] - P['16']);
+    P['18'] = amtRateTax(P['17']);
+    P['19'] = ltcgBrackets[0].max;
+    P['20'] = sdtw ? W16[14] : W16[5];
+    P['21'] = r2(Math.max(0, P['19'] - P['20']));
+    P['22'] = Math.min(P['12'], P['13']);
+    P['23'] = Math.min(P['21'], P['22']);
+    P['24'] = r2(P['22'] - P['23']);
+    P['25'] = ltcgBrackets[1].max;
+    P['26'] = P['21'];
+    P['27'] = sdtw ? W16[21] : W16[5];
+    P['28'] = r2(P['26'] + P['27']);
+    P['29'] = r2(Math.max(0, P['25'] - P['28']));
+    P['30'] = Math.min(P['24'], P['29']);
+    P['31'] = r2(P['30'] * 0.15);
+    P['32'] = r2(P['23'] + P['30']);
+    P['34'] = 0;
+    P['37'] = 0;
+    if (P['32'] !== P['12']) {
+      P['33'] = r2(P['22'] - P['32']);
+      P['34'] = r2(P['33'] * 0.20);
+      if (P['14'] > 0) {
+        P['35'] = r2(P['17'] + P['32'] + P['33']);
+        P['36'] = r2(P['12'] - P['35']);
+        P['37'] = r2(P['36'] * 0.25);
+      }
+    }
+    P['38'] = r2(P['18'] + P['31'] + P['34'] + P['37']);
+    P['39'] = amtRateTax(P['12']);
+    P['40'] = Math.min(P['38'], P['39']);
+    form6251PartIII = P;
+  }
+  form6251['7'] = form6251['6'] > 0 ? (form6251PartIII ? form6251PartIII['40'] : amtRateTax(form6251['6'])) : 0;
+  // Line 10: Form 1040 line 16 less Schedule 3 line 1. Line 8: the AMT foreign tax credit, the same as Schedule 3 line 1
+  // when that was claimed without Form 1116 (taken the same with a typed Form 1116 credit), used only when line 10 is
+  // less than line 7.
+  form6251['10'] = r2(Math.max(0, taxBeforeCredits - foreignTaxCreditRaw));
+  form6251['8'] = form6251['10'] < form6251['7'] ? Math.min(foreignTaxCreditRaw, form6251['7']) : 0;
+  form6251['9'] = r2(form6251['7'] - form6251['8']);
+  const tentativeMinimumTax = form6251['9'];
+  const amt = r2(Math.max(0, form6251['9'] - form6251['10']));
+  form6251['11'] = amt;
+  const amtAllowedDeductions = r2(agi - amti - qbiDeduction);
 
   // Form 1040 lines 17 and 18. Line 17 is Schedule 2 line 3 (line 1z additions + line 2 AMT); the line 1 additions,
   // such as excess advance premium tax credit repayment, are not modeled (FED.sch2.1z).
@@ -2933,18 +3017,6 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   }
   const saversCreditRaw = Math.round(saversEligibleContrib * saversRate * 100) / 100;
 
-  // Schedule 3 line 1. The typed amount is a credit figured on Form 1116. Without one, foreign tax from 1099-INT box 6
-  // and 1099-DIV box 7 is claimed directly when it is not more than $300 ($600 married filing jointly): "Enter on line 1
-  // the smaller of (a) your total foreign taxes, or (b) the total of the amounts on Form 1040 line 16 and Schedule 2,
-  // line 1a" (Form 1040 instructions 2024, 2025, 2026 draft). The other conditions of that exception (all foreign
-  // income is 1099 interest and dividends, the 16-day holding period, no treaty refund) are taken as met. Above the
-  // limit Form 1116 is required, which is not modeled.
-  const typedForeignTaxCredit = Math.max(0, Number(state.dependents?.foreignTaxCredit) || 0);
-  const foreignTaxNo1116Limit = isJointReturn ? 600 : 300;
-  const foreignTaxCreditNo1116 = typedForeignTaxCredit === 0 && form1099ForeignTax > 0 && form1099ForeignTax <= foreignTaxNo1116Limit
-    ? Math.round(Math.min(form1099ForeignTax, taxBeforeCredits) * 100) / 100
-    : 0;
-  const foreignTaxCreditRaw = typedForeignTaxCredit > 0 ? typedForeignTaxCredit : foreignTaxCreditNo1116;
   const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);
   const adoptionCreditTotal = Math.min(rules.adoptionCreditMax, Math.max(0, Number(state.dependents?.adoptionCredit) || 0));
   // 2025+: up to $5,000 ($5,120 for 2026) of the adoption credit is refundable (IRC §23(a)(4))
@@ -3107,6 +3179,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     amtAllowedDeductions,
     amtExemption,
     tentativeMinimumTax,
+    form6251,
+    form6251PartIII,
     earlyDist1099RTotal,
     scheduleTwoPartTwoTotal,
     w2ScheduleTwoTaxes,

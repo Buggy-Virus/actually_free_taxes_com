@@ -849,6 +849,9 @@ export interface OtherTaxesCalculation extends CalculationResult {
   form8959?: Record<string, number>;
   /** Form 8960 lines 1-17. */
   form8960?: Record<string, number>;
+  /** Form 6251 lines 1a-11 and Part III lines 12-40 (when the capital gain rates apply). WP-F6. */
+  form6251?: Record<string, number>;
+  form6251PartIII?: Record<string, number>;
 }
 
 /** Form 1040 lines 16 to 24. */

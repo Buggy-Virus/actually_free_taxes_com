@@ -13199,6 +13199,189 @@
         "otherTaxesCalc.form8960.13": 280000,
         "otherTaxesCalc.niit": 1900
       }
+    },
+    {
+      "id": "FED.2025.i6251_line4_mfs_addition",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i6251--2025.pdf",
+      "sourceNote": "Instructions for Form 6251 (2025), Line 4: \"if the amount on line 4 is $920,350, enter $925,350 instead—the additional $5,000 is 25% of $20,000\". Married filing separately, W-2 $920,350, standard deduction $15,750: line 1b 904,600 + line 2a 15,750 = 920,350; line 4 = 925,350; above $900,350 the exemption is 0 (Exemption Worksheet note).",
+      "covers": [
+        "FED.f6251.exemption",
+        "FED.f6251.amti"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 920350,
+            "box3": 176100
+          }
+        ]
+      },
+      "expect": {
+        "otherTaxesCalc.form6251.4": 925350,
+        "otherTaxesCalc.form6251.5": 0,
+        "otherTaxesCalc.form6251.6": 925350
+      }
+    },
+    {
+      "id": "FED.2024.i6251_line4_mfs_addition",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i6251--2024.pdf",
+      "sourceNote": "Instructions for Form 6251 (2024), Line 4: \"if the amount on line 4 is $895,950, enter $900,950 instead—the additional $5,000 is 25% of $20,000\". Married filing separately, W-2 $895,950, standard deduction $14,600: line 4 before the addition 895,950; line 4 = 900,950.",
+      "covers": [
+        "FED.f6251.exemption",
+        "FED.f6251.amti"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 895950,
+            "box3": 168600
+          }
+        ]
+      },
+      "expect": {
+        "otherTaxesCalc.form6251.4": 900950,
+        "otherTaxesCalc.form6251.5": 0
+      }
+    },
+    {
+      "id": "FED.2026.i6251_line4_mfs_addition",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/i6251--dft.pdf",
+      "sourceNote": "Instructions for Form 6251 (2026 draft), Line 4: \"if the amount on line 4 is $660,200, enter $670,200 instead—the additional $10,000 is 50% of $20,000\". Married filing separately, W-2 $660,200, standard deduction $16,100: line 4 = 670,200; at or above $640,200 the exemption is 0.",
+      "covers": [
+        "FED.f6251.exemption",
+        "FED.f6251.amti"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 660200,
+            "box3": 184500
+          }
+        ]
+      },
+      "expect": {
+        "otherTaxesCalc.form6251.4": 670200,
+        "otherTaxesCalc.form6251.5": 0
+      }
+    },
+    {
+      "id": "FED.2025.amt_standard_deduction_filer_no_itemized_subtraction",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f6251--2025.pdf",
+      "sourceNote": "2025 Form 6251 lines 1a-6. Single, W-2 $700,000, Schedule A amounts entered (mortgage 10,000, charity 5,000) but the $15,750 standard deduction is larger and is taken. Line 1a = Form 1040 line 14 = 15,750; line 1b = 684,250; line 2a = 15,750 (the standard deduction); line 4 = 700,000 (the Schedule A amounts are not subtracted). Exemption Worksheet: 88,100 - 25% x (700,000 - 626,350) = 69,687.50; line 6 = 630,312.50; line 7 = 28% x 630,312.50 - 4,782 = 171,705.50.",
+      "covers": [
+        "FED.f6251.amti",
+        "FED.f6251.exemption",
+        "FED.f6251.tentative_minimum_tax"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 700000,
+            "box3": 176100
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 10000,
+          "charity": 5000
+        }
+      },
+      "expect": {
+        "itemizedCalc.chosenMethod": "standard",
+        "otherTaxesCalc.form6251.4": 700000,
+        "otherTaxesCalc.form6251.5": 69687.5,
+        "otherTaxesCalc.form6251.7": 171705.5
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.amt_schedule_1a_tips_allowed_senior_added_back",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f6251--2025.pdf",
+      "sourceNote": "2025 Form 6251 line 1a: Form 1040 line 14 less Schedule 1-A line 37 (the senior deduction). Single, born 1959-06-01, W-2 $80,000, qualified tips $10,000 (one typed amount). Standard deduction 15,750 + 2,000 = 17,750; Schedule 1-A tips 10,000, senior 6,000 - 6% x 5,000 = 5,700; Form 1040 line 14 = 33,450; line 1a = 27,750; line 1b = 52,250; line 2a 17,750; line 4 = 70,000 (AGI less the tips, which stay deducted for the AMT).",
+      "covers": [
+        "FED.f6251.amti"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1959-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "additionalDeductions": {
+          "qualifiedTips": 10000
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.seniorDeduction": 5700,
+        "otherTaxesCalc.form6251.1a": 27750,
+        "otherTaxesCalc.form6251.4": 70000
+      }
+    },
+    {
+      "id": "FED.2025.amt_part_iii_qualified_dividends_pab_interest",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f6251--2025.pdf",
+      "sourceNote": "2025 Form 6251 Parts I-III. Single; qualified dividends 300,000 (1099-DIV box 1a = 1b); 1099-INT box 8 and box 9 private activity bond interest 200,000. Regular tax: taxable income 284,250; QDCG worksheet line 4 300,000, line 5 0; tax 15% x (284,250 - 48,350) = 35,385. Form 6251: line 1b 284,250, 2a 15,750, 2g 200,000, line 4 500,000, line 5 88,100, line 6 411,900. Part III: 12 411,900; 13 300,000; 15 300,000; 16 300,000; 17 111,900; 18 26% = 29,094; 19 48,350; 20 0; 21 48,350; 22 300,000; 23 48,350; 24 251,650; 25 533,400; 27 0; 28 48,350; 29 485,050; 30 251,650; 31 37,747.50; 32 300,000; 33 0; 34 0; 38 66,841.50; 39 28% x 411,900 - 4,782 = 110,550; 40 66,841.50 = line 7. Line 10 35,385; line 11 AMT = 31,456.50.",
+      "covers": [
+        "FED.f6251.tentative_minimum_tax",
+        "FED.f6251.amti",
+        "FED.sch2.2"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 300000,
+              "qualifiedDividends": 300000
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Muni fund",
+              "amount": 0,
+              "taxExemptInterest": 200000,
+              "privateActivityBondInterest": 200000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "taxBeforeCreditsCalc.result": 35385,
+        "otherTaxesCalc.form6251.4": 500000,
+        "otherTaxesCalc.form6251PartIII.38": 66841.5,
+        "otherTaxesCalc.form6251.7": 66841.5,
+        "otherTaxesCalc.amt": 31456.5,
+        "taxLines.line17": 31456.5
+      },
+      "rounding": "cent"
     }
   ]
 }

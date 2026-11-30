@@ -814,13 +814,15 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
       "status": "partial",
-      "engineAnchor": "const amtAllowedDeductions = allowableMedical + mortgageInterest + charity + allowableGamblingLosses;",
-      "gap": "AMTI = AGI − medical − mortgage − raw charity − gambling − QBI, whether or not the filer itemized: a standard-deduction filer who typed itemized amounts gets them subtracted for AMT, understating AMTI. Investment interest and casualty losses are not allowed; 2026 uses pre-floor charity and ignores the 2/37 limit; Schedule 1-A tips, overtime and car loan interest (allowed for AMT; only the senior deduction is added back, line 1a) are not subtracted, overstating AMTI. Mortgage interest on home equity debt not used to buy/improve is allowed regardless.",
+      "engineAnchor": "form6251['1a'] = r2(chosenDeduction + qbiDeduction + additionalDeductionsTotal - seniorDeduction);",
+      "gap": "Lines 1a-4 follow the form (otherTaxesCalc.form6251): line 1a is Form 1040 line 14 less the Schedule 1-A senior deduction (tips, overtime and car loan interest stay deducted), line 1b = AGI - line 1a, line 2a the Schedule A taxes or, for a filer who does not itemize, the standard deduction (so Schedule A amounts typed by a standard-deduction filer no longer reduce AMTI), line 2b the state and local income tax refund on Schedule 1 line 1, line 2g private activity bond interest, and the married-filing-separately addition to line 4. Open: line 2b leaves out tax refunds included on Schedule 1 line 8z (the other-recoveries input is one amount with no kind) (WP-F7); the 2026 net qualified disaster loss rule for line 2a and line 3 (no Form 4684 computation, FED.schA.casualty_floor, WP-F7); lines 2c-2t and 3 are FED.f6251.preferences.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i6251",
-        "finding": "2025 Form 6251 instructions: line 1a = Form 1040 line 14 minus Schedule 1-A line 37 (only the senior deduction is added back); line 2a adds back Schedule A line 7 taxes or the Form 1040 line 12e standard deduction; exemption $88,100/$137,000/$68,500, phase-out from $626,350/$1,252,700; 26% up to $239,100 ($119,550 MFS); line 10 regular tax is after the foreign tax credit."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/i6251--2025.pdf",
+        "finding": "Form 6251 and instructions for 2024, 2025 and 2026 (draft): line 1a = Form 1040 line 14 less Schedule 1-A line 37 (2026: line 43); line 1b = line 11b - line 1a, may be negative; line 2a Schedule A line 7 or the line 12e standard deduction; line 2b refunds on Schedule 1 line 1 attributable to income taxes and on line 8z attributable to other taxes, as a negative; line 4 MFS addition above $875,950 / $900,350 / $640,200 (25%, 25%, 50%, up to $66,650 / $68,500 / $70,100)."
+      },
+      "testAnchor": "FED.2025.amt_standard_deduction_filer_no_itemized_subtraction",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f6251.exemption",
@@ -829,15 +831,15 @@
       "form": "f6251",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "const amtExemptionReduction = Math.max(0, (amti - amtPhaseoutThreshold) * rules.amt.phaseoutRate);",
-      "testAnchor": "2026 AMT exemption: 90,100 − 50% × 100,000",
-      "gap": "Exemptions and phase-out starts match for 2024, 2025 and 2026. The MFS line 4 add-back (25% of AMTI above the exemption-zero point, up to the MFS exemption) is not applied.",
+      "testAnchor": "FED.2025.i6251_line4_mfs_addition",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i6251",
-        "finding": "2025 Form 6251 instructions: line 1a = Form 1040 line 14 minus Schedule 1-A line 37 (only the senior deduction is added back); line 2a adds back Schedule A line 7 taxes or the Form 1040 line 12e standard deduction; exemption $88,100/$137,000/$68,500, phase-out from $626,350/$1,252,700; 26% up to $239,100 ($119,550 MFS); line 10 regular tax is after the foreign tax credit."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-dft/i6251--dft.pdf",
+        "finding": "Exemption Worksheet (2024, 2025, 2026 draft): $85,700 / $133,300 / $66,650 less 25% over $609,350 / $1,218,700; $88,100 / $137,000 / $68,500 less 25% over $626,350 / $1,252,700; $90,100 / $140,200 / $70,100 less 50% over $500,000 / $1,000,000 (zero at $680,200 / $1,280,400 / $640,200). Line 4 MFS addition and its example in each year's instructions."
+      },
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f6251.tentative_minimum_tax",
@@ -847,13 +849,15 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const tentativeMinimumTax = Math.round((tmtOrdinary + line16.capitalGainRateTax) * 100) / 100;",
-      "gap": "26%/28% breakpoint is right ($232,600/$239,100/$244,500). Part III is not recomputed: the regular-tax preferential income and tax are reused, so when AMT taxable excess is below preferential income the full regular capital gain tax is still added. Line 10 regular tax is not reduced by the foreign tax credit and there is no AMT foreign tax credit. (Nonrefundable credits now offset the AMT through Form 1040 line 18.)",
+      "engineAnchor": "P['40'] = Math.min(P['38'], P['39']);",
+      "gap": "Line 7 (26% / 28% less 2% of the breakpoint) and Part III lines 12-40 are figured from the regular tax's worksheet lines (otherTaxesCalc.form6251PartIII), line 10 is Form 1040 line 16 less Schedule 3 line 1, and line 8 is the foreign tax credit when it was claimed without Form 1116. Open: with a Form 1116 credit the AMT foreign tax credit is taken as the same typed amount (Form 1116 is not modeled, WP-F8); Form 2555 filers need the Foreign Earned Income Tax Worksheet for line 7 (WP-F8); no AMT refiguring of capital gains (basis differences) has an input.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i6251",
-        "finding": "2025 Form 6251 instructions: line 1a = Form 1040 line 14 minus Schedule 1-A line 37 (only the senior deduction is added back); line 2a adds back Schedule A line 7 taxes or the Form 1040 line 12e standard deduction; exemption $88,100/$137,000/$68,500, phase-out from $626,350/$1,252,700; 26% up to $239,100 ($119,550 MFS); line 10 regular tax is after the foreign tax credit."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/f6251--2025.pdf",
+        "finding": "Form 6251 Part II and Part III for 2024 ($232,600 / $4,652; 0% $94,050 / $47,025 / $63,000; 15% $583,750 / $518,900 / $291,850 / $551,350), 2025 ($239,100 / $4,782; $96,700 / $48,350 / $64,750; $600,050 / $533,400 / $300,000 / $566,700) and 2026 draft ($244,500 / $4,890; $98,900 / $49,450 / $66,200; $613,700 / $545,500 / $306,850 / $579,600); line 8 instructions (no-1116 election: AMTFTC = Schedule 3 line 1); line 10."
+      },
+      "testAnchor": "FED.2025.amt_part_iii_qualified_dividends_pab_interest",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f6251.preferences",

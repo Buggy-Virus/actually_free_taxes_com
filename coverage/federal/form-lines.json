@@ -3452,14 +3452,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const amt = amti > amtExemptionBase ? Math.max(0, Math.round((tentativeMinimumTax - taxBeforeCredits) * 100) / 100) : 0;",
-      "testAnchor": "2026 AMT exemption: 90,100",
-      "gap": "Exemptions, phase-out thresholds and rates (25% to 2025, 50% from 2026) and the 28% breakpoint are right. Gaps: AMTI subtracts the itemized medical, mortgage, charity and gambling amounts even when the standard deduction is taken (understating AMT); charity is not floored and mortgage interest is not limited to acquisition debt; no ISO, private-activity-bond or depreciation adjustments; the capital gain part reuses the regular-tax stacking; no AMT foreign tax credit or kiddie-tax exemption cap;",
+      "engineAnchor": "const amt = r2(Math.max(0, form6251['9'] - form6251['10']));",
+      "testAnchor": "FED.2025.amt_part_iii_qualified_dividends_pab_interest",
+      "gap": "Form 6251 line 11 (FED.f6251.amti, .exemption, .tentative_minimum_tax), figured line by line since WP-F6. Open: the adjustments and preferences without inputs (FED.f6251.preferences: ISOs, depreciation, NOLs), the Form 1116 AMT foreign tax credit and the Form 2555 worksheet (WP-F8).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
         "finding": "Rev. Proc. 2025-32 sec. 4.10: 2026 exemption $90,100 / $140,200 / $70,100 MFS, phase-out from $500,000 / $1,000,000 / $500,000, 28% breakpoint $244,500 ($122,250 MFS); engine matches. 2024 and 2025 also match."
-      }
+      },
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch2.3",
