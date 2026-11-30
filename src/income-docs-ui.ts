@@ -86,10 +86,15 @@ export const SOURCE_AMOUNT_LABEL: Partial<Record<IncomeSourceType, string>> = {
   '1099-DIV': 'Box 1a Total ordinary dividends',
   '1099-R': 'Box 2a Taxable amount',
   'SSA-1099': 'Box 5 Net benefits (minus if repayments were larger)',
+  '1099-G': 'Box 1 Unemployment compensation',
 };
 
 /** The box fields of each document beyond the main amount, the payer and federal withholding (box 4). */
 export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[]>> = {
+  '1099-G': [
+    { field: 'stateRefund', label: 'Box 2 State or local income tax refund', kind: 'money', title: 'Taxable only if you itemized last year; enter last year\'s Schedule A figures in the Prior-Year Deductions panel.' },
+    { field: 'refundTaxYear', label: 'Box 3 Tax year of the refund', kind: 'number' },
+  ],
   '1099-NEC': [
     { field: 'businessId', label: 'Schedule C business', kind: 'select', title: 'Link the form to a business to deduct that business\'s expenses (and allow a loss).' },
     { field: 'goldenParachutePayments', label: 'Box 3 Excess golden parachute payments', kind: 'money' },
@@ -203,12 +208,12 @@ export function renderDocList(list: string, title: string, rows: Record<string, 
   return `<div class="w2-extra-section" data-doclist-section="${list}">
     <div class="w2-extra-title">${esc(title)}</div>
     ${body || '<div class="w2-extra-hint">None entered.</div>'}
-    <button type="button" class="btn btn-outline btn-sm" data-doclist-add="${list}">${esc(addLabel)}</button>
+    ${addLabel ? `<button type="button" class="btn btn-outline btn-sm" data-doclist-add="${list}">${esc(addLabel)}</button>` : ''}
   </div>`;
 }
 
 /** Bind a list rendered by renderDocList. getRows returns the live array (created when missing). */
-export function bindDocList(list: string, getRows: () => Record<string, unknown>[], makeRow: (id: number) => Record<string, unknown>, onChange: () => void, rerender: () => void): void {
+export function bindDocList(list: string, getRows: () => Record<string, unknown>[], makeRow: (id: number) => Record<string, unknown>, onChange: () => void, rerender: () => void, onRemove?: (i: number) => void): void {
   document.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[data-doclist="${list}"]`).forEach(el => {
     if (el.dataset.docBound) return;
     el.dataset.docBound = '1';
@@ -247,7 +252,8 @@ export function bindDocList(list: string, getRows: () => Record<string, unknown>
     btn.dataset.docBound = '1';
     btn.addEventListener('click', () => {
       const i = parseInt(btn.dataset.docIndex || '', 10);
-      getRows().splice(i, 1);
+      if (onRemove) onRemove(i);
+      else getRows().splice(i, 1);
       rerender();
       onChange();
     });
@@ -317,3 +323,17 @@ export const BUSINESS_EXPENSE_FIELDS: DocListField[] = [
   ['travel', '24a Travel'], ['meals', '24b Deductible meals (usually 50%)'], ['utilities', '25 Utilities'], ['wages', '26 Wages'],
   ['energyEfficientBuildings', '27a Energy efficient buildings'], ['otherExpenses', '27b Other expenses'],
 ].map(([key, label]) => ({ key: `expenses.${key}`, label, kind: 'money' as const }));
+
+/** Last year's Schedule A figures (one record, edited as a one-row list). */
+export const PRIOR_YEAR_FIELDS: DocListField[] = [
+  { key: 'itemized', label: 'I itemized deductions last year', kind: 'check' },
+  { key: 'deductedSalesTax', label: 'I deducted sales taxes instead of income taxes', kind: 'check' },
+  { key: 'incomeTaxesDeducted', label: 'Line 5a: state and local income taxes', kind: 'money' },
+  { key: 'saltPaid', label: 'Line 5d: total state and local taxes', kind: 'money' },
+  { key: 'saltDeducted', label: 'Line 5e: taxes deducted (after the cap)', kind: 'money' },
+  { key: 'totalItemized', label: 'Line 17: total itemized deductions', kind: 'money' },
+  { key: 'filingStatus', label: 'Filing status last year', kind: 'select', options: [['single', 'Single'], ['married_joint', 'Married filing jointly'], ['married_separate', 'Married filing separately'], ['head_of_household', 'Head of household'], ['qualifying_surviving_spouse', 'Qualifying surviving spouse']] },
+  { key: 'age65OrBlindBoxes', label: 'Line 12d boxes checked (65+ / blind)', kind: 'number' },
+  { key: 'spouseItemizedSeparately', label: 'Filed separately and my spouse itemized', kind: 'check' },
+  { key: 'taxableIncome', label: 'Line 15: taxable income (minus if it was a loss)', kind: 'signed' },
+];

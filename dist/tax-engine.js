@@ -5,7 +5,7 @@
 import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extractSourceIds } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
-import { computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
+import { itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 const SCHEDULE_1A_2025_2028 = {
     tipsMax: 25000,
     overtimeMax: { single: 12500, joint: 25000 },
@@ -1598,6 +1598,9 @@ export function calculateTaxes(state) {
     const linkedReceipts = new Map();
     // 1099-NEC box 3: excess golden parachute payments; the 20% excise tax goes on Schedule 2 (line 17k; 13k in 2026).
     let necGoldenParachute = 0;
+    // Form 1099-G box 2, and recoveries of other itemized deductions (Form 1098 box 4 refunds of interest are added later).
+    let stateRefundsReceived = 0;
+    const otherRecoveryAmounts = 0;
     extraSources.forEach(s => {
         let amt = Number(s.amount) || 0;
         extra1099WithheldTotal += Math.max(0, Number(s.federalTaxWithheld) || 0);
@@ -1668,13 +1671,19 @@ export function calculateTaxes(state) {
             ssaGrossTotal += amt;
         }
         else {
-            if (s.type === '1099-G')
+            if (s.type === '1099-G') {
                 unemployment1099G += amt;
+                stateRefundsReceived += Math.max(0, Number(s.stateRefund) || 0);
+            }
             else
                 otherSourcesIncome += amt;
             nonSsaExtraSourcesTotal += amt;
         }
     });
+    // Schedule 1 line 1 and the line 8z part of other recoveries: the State and Local Income Tax Refund Worksheet and Pub.
+    // 525 Worksheet 2 on last year's Schedule A figures (src/income-docs.ts).
+    const recoveries = itemizedRecoveries(year, stateRefundsReceived, Math.max(0, Number(state.otherIncome?.otherItemizedRecoveries) || 0) + otherRecoveryAmounts, state.otherIncome?.priorYearDeductions);
+    nonSsaExtraSourcesTotal += recoveries.scheduleLine1 + recoveries.scheduleLine8z;
     // Each Schedule C: net profit or loss to Schedule 1 line 3 and, except for a statutory employee, to the owner's
     // Schedule SE. A statutory employee business takes the owner's statutory W-2 wages as its line 1 (once per person);
     // those wages are already in the wage total, so only the difference is added.
@@ -1833,7 +1842,7 @@ export function calculateTaxes(state) {
     // Form 1040 income lines and Schedule 1 Part I, as the forms add them. Line 9 is the total income below.
     const r2 = (n) => Math.round(n * 100) / 100;
     const schedule1Lines = {
-        '1': 0,
+        '1': recoveries.scheduleLine1,
         '2a': alimonyReceived,
         '3': r2(netScheduleCProfit - scheduleFProfit + statutoryWagesTotal + statutoryScheduleCAdjustment),
         '4': 0,
@@ -1842,7 +1851,7 @@ export function calculateTaxes(state) {
         '7': r2(unemployment1099G),
         '8b': r2(gamblingWinningsTotal),
         '8d': r2(-foreignEarnedExclusion),
-        '8z': r2(otherSourcesIncome),
+        '8z': r2(otherSourcesIncome + recoveries.scheduleLine8z),
     };
     schedule1Lines['9'] = r2(schedule1Lines['8b'] + schedule1Lines['8d'] + schedule1Lines['8z']);
     schedule1Lines['10'] = r2(schedule1Lines['1'] + schedule1Lines['2a'] + schedule1Lines['3'] + schedule1Lines['4'] + schedule1Lines['5'] + schedule1Lines['6'] + schedule1Lines['7'] + schedule1Lines['9']);
@@ -2807,6 +2816,7 @@ export function calculateTaxes(state) {
         scheduleB,
         scheduleD,
         scheduleC,
+        recoveries,
         socialSecurity,
         retirementDistributions,
         w2Summary,

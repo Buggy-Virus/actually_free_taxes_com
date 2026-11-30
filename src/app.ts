@@ -34,7 +34,7 @@ import {
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
-import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS } from './income-docs-ui.js';
+import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -4630,6 +4630,7 @@ class TaxApp {
         case 'input-capital-gains-lt': return Number(this.state.otherIncome?.capitalGains?.longTerm) || 0;
         case 'input-cap-collectibles': return Number(this.state.otherIncome?.capitalGains?.collectiblesGain) || 0;
         case 'input-cap-1250': return Number(this.state.otherIncome?.capitalGains?.unrecaptured1250Gain) || 0;
+        case 'input-other-recoveries': return Number(this.state.otherIncome?.otherItemizedRecoveries) || 0;
         case 'input-cap-st-carryover': return Number(this.state.otherIncome?.capitalGains?.shortTermCarryover) || 0;
         case 'input-cap-lt-carryover': return Number(this.state.otherIncome?.capitalGains?.longTermCarryover) || 0;
         case 'input-sched-e-rents': return Number(this.state.otherIncome?.scheduleERental?.grossRents) || 0;
@@ -4701,6 +4702,10 @@ class TaxApp {
       inputsHtml = `${numBox(entry.inputIds[0], 'Business expenses for 1099 forms not linked to a business (cannot create a loss)')}
         ${renderDocList('business', 'Schedule C businesses', (this.state.otherIncome.scheduleCBusinesses || []) as unknown as Record<string, unknown>[], [...BUSINESS_FIELDS, ...BUSINESS_EXPENSE_FIELDS], '+ Add business')}
         <div class="w2-extra-hint">Link each 1099-NEC or 1099-K to its business in the form's panel. Net profit or loss goes to Schedule 1 line 3 and Schedule SE.</div>`;
+    } else if (entry.key === 'prior-year-deductions') {
+      const prior = this.state.otherIncome.priorYearDeductions;
+      inputsHtml = `${renderDocList('prioryear', 'Last year\'s Schedule A', (prior ? [prior] : []) as unknown as Record<string, unknown>[], PRIOR_YEAR_FIELDS, prior ? '' : '+ Enter last year\'s figures')}
+        ${numBox('input-other-recoveries', 'Other recoveries of last year\'s itemized deductions (e.g. medical reimbursements)')}`;
     } else if (entry.key === 'ssa-lump-sum') {
       inputsHtml = renderDocList('lumpsum', 'Lump-sum payments for earlier years', (this.state.otherIncome.socialSecurityLumpSums || []) as unknown as Record<string, unknown>[], LUMP_SUM_FIELDS, '+ Add earlier year');
     } else if (entry.key === 'schedule-e-rental') {
@@ -4773,6 +4778,14 @@ class TaxApp {
     bindDocList('business', () => (this.state.otherIncome.scheduleCBusinesses ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, name: `Business ${id}`, expenses: {} }),
       () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindNum('input-other-recoveries', v => this.state.otherIncome.otherItemizedRecoveries = v);
+    bindDocList('prioryear', () => {
+      const p = this.state.otherIncome.priorYearDeductions;
+      return (p ? [p] : []) as unknown as Record<string, unknown>[];
+    }, () => {
+      this.state.otherIncome.priorYearDeductions = { itemized: true, incomeTaxesDeducted: 0, saltPaid: 0, saltDeducted: 0, totalItemized: 0, filingStatus: this.state.filingStatus, taxableIncome: 0 };
+      return {};
+    }, () => this.recalculateAndRender(), () => this.renderFederalPanelSections(), () => { this.state.otherIncome.priorYearDeductions = undefined; });
     bindDocList('lumpsum', () => (this.state.otherIncome.socialSecurityLumpSums ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, year: this.state.year - 1, lumpSumAmount: 0, earlierYearBenefits: 0, earlierYearAgi: 0, earlierYearExclusions: 0, earlierYearTaxExemptInterest: 0, earlierYearTaxableBenefits: 0, earlierYearStatus: 'other' }),
       () => this.recalculateAndRender(), () => this.renderFederalPanelSections());

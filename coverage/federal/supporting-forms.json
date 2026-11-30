@@ -1773,10 +1773,16 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1099-g",
-      "status": "passthrough",
-      "engineAnchor": "// Additional Incomes (1099-NEC, 1099-K, Schedule F, 1099-DIV, 1099-INT, 1099-MISC, 1099-R, SSA-1099, Schedule K-1, 1099-G, W-2G)",
-      "gap": "Any amount entered is added to income. Box 1 unemployment is correctly fully taxable, but box 2 state/local refunds are taxable only under the tax benefit rule (State and Local Income Tax Refund Worksheet: only if itemized last year and only the benefit) and are not computed; box 5 RTAA, 6 taxable grants, 7 agricultural, 9 market gain not distinguished. Box 4 withholding credited.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "stateRefundsReceived += Math.max(0, Number(s.stateRefund) || 0);",
+      "gap": "Box 1 unemployment goes to Schedule 1 line 7 (the older single amount is read as box 1), box 2 state and local income tax refunds go through the refund worksheet to line 1, box 3 is recorded, box 4 is credited. Open (WP-F7): box 5 RTAA payments, box 6 taxable grants, box 7 agriculture payments and box 9 market gain have no fields; repaid unemployment (Schedule 1 line 24e or a section 1341 credit).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions 2024, 2025, 2026 draft Schedule 1 lines 1 and 7; Pub. 525 (2024, 2025, 2026 draft) recoveries of state and local income taxes."
+      },
+      "testAnchor": "FED.2025.g_state_refund_partly_taxable",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.1099_sa_5498_sa",

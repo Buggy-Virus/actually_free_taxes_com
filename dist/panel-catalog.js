@@ -111,6 +111,16 @@ export const PANEL_CATALOG = [
         inputIds: []
     },
     {
+        key: 'prior-year-deductions',
+        section: 'other-income',
+        title: 'Refunds of Last Year\'s Deductions',
+        officialTitle: 'Schedule 1 lines 1 and 8z • Pub. 525 Worksheet 2',
+        shortExplanation: 'Last year\'s Schedule A figures decide how much of a state tax refund (1099-G box 2) or other recovery is taxable.',
+        ratingKey: 'income-1099-g',
+        size: 'full',
+        inputIds: ['input-other-recoveries']
+    },
+    {
         key: 'schedule-k1',
         section: 'other-income',
         title: 'Partnership / S-Corp K-1',

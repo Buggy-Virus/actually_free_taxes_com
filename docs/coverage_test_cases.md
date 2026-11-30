@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 191 | 0 | 43 | 36 | 112 | 74 | 45 |
+| Federal | 205 | 0 | 53 | 36 | 116 | 74 | 44 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 191 | 0 | 43 | 36 | 112 | 124 | 95 |
+| All | 205 | 0 | 53 | 36 | 116 | 124 | 94 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 41 | 0 | 14 | 12 | 15 |
-| 2025 | 110 | 0 | 21 | 12 | 77 |
-| 2026 | 40 | 0 | 8 | 12 | 20 |
+| 2024 | 45 | 0 | 17 | 12 | 16 |
+| 2025 | 116 | 0 | 25 | 12 | 79 |
+| 2026 | 44 | 0 | 11 | 12 | 21 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 191 | 0 | 43 | 36 | 112 | 74 | 45 |
+| Federal | 205 | 0 | 53 | 36 | 116 | 74 | 44 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (95)
+## 1. Implemented entries with no case (94)
 
 `--strict-cases` fails on this list.
 
@@ -134,7 +134,6 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.f1040.34` | Form 1040 line 34: Amount overpaid |
 | `FED.f1040.35a` | Form 1040 line 35a: Amount of line 34 you want refunded to you (Form 8888 checkbox) |
 | `FED.f1040.37` | Form 1040 line 37: Amount you owe |
-| `FED.sch1.7` | Schedule 1 line 7: Unemployment compensation |
 | `FED.sch1.8b` | Schedule 1 line 8b: Gambling |
 | `FED.sch1.15` | Schedule 1 line 15: Deductible part of self-employment tax |
 | `FED.sch1.18` | Schedule 1 line 18: Penalty on early withdrawal of savings |
@@ -214,7 +213,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (24)
+## 2. Implemented entries whose only cases are hand calculations (25)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -232,6 +231,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.18` | Form 1040 line 18: Add lines 16 and 17 | `FED.2025.credits_offset_amt_line_18` |
 | `FED.f1040.22` | Form 1040 line 22: Subtract line 21 from line 18 | `FED.2025.credits_offset_amt_line_18` |
 | `FED.f1040.24` | Form 1040 line 24: Total tax | `FED.2025.credits_offset_amt_line_18` |
+| `FED.sch1.7` | Schedule 1 line 7: Unemployment compensation | `FED.2025.g_state_refund_partly_taxable`, `FED.2024.g_legacy_amount_is_box1` |
 | `FED.sch1.10` | Schedule 1 line 10: Additional income (combine lines 1 through 7 and 9) | `FED.2025.schc_loss_spouse_business` |
 | `FED.sch1a.9` | Schedule 1-A line 9: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.15` | Schedule 1-A line 15: Smaller of line 14c or $12,500 ($25,000 if MFJ) | `FED.2025.qss_schedule_1a_thresholds` |

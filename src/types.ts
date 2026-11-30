@@ -284,6 +284,9 @@ export interface IncomeSource {
   // Form 1099-NEC / 1099-K. WP-F4.
   businessId?: number | string; // the Schedule C business this form's income belongs to
   goldenParachutePayments?: number; // 1099-NEC box 3 (2025 revision on): excess golden parachute payments
+  // Form 1099-G. `amount` is box 1 (unemployment compensation, Schedule 1 line 7). WP-F4.
+  stateRefund?: number; // box 2: state or local income tax refunds, credits, or offsets
+  refundTaxYear?: number; // box 3: the tax year of the refund
   owner?: PersonRole; // whose document on a joint return (default taxpayer)
   state?: string;
 }
@@ -360,6 +363,28 @@ export interface ItemizedDeductionsInput {
   casualtyLoss?: number; // Form 4684 / Schedule A Line 15 (federally declared disaster)
 }
 
+/**
+ * Figures from last year's return that decide how much of a refund or other recovery of an itemized deduction is
+ * income this year (Schedule 1 line 1 and line 8z; Pub. 525 Worksheet 2). WP-F4.
+ */
+export interface PriorYearDeductions {
+  itemized: boolean; // itemized deductions on last year's Schedule A
+  deductedSalesTax?: boolean; // chose general sales taxes instead of income taxes (line 5a)
+  /** Line 5a income taxes (or the excess of them over the sales taxes you could have deducted). */
+  incomeTaxesDeducted: number;
+  saltPaid: number; // line 5d
+  saltDeducted: number; // line 5e (after the cap)
+  totalItemized: number; // line 17
+  filingStatus: FilingStatus;
+  /** Last year's line 12d boxes (age 65 or older, blind). */
+  age65OrBlindBoxes?: number;
+  /** Married filing separately last year and the spouse itemized (standard deduction zero). */
+  spouseItemizedSeparately?: boolean;
+  /** Use instead of the table when last year's standard deduction was different (for example a dependent's). */
+  standardDeductionOverride?: number;
+  taxableIncome: number; // last year's line 15; negative if it would have been a loss
+}
+
 /** Schedule C Part II expense lines (2025 numbering; 2026 adds vehicle loan interest as line 16b). */
 export type ScheduleCExpenseKey =
   | 'advertising' | 'carTruckActual' | 'commissions' | 'contractLabor' | 'depletion' | 'depreciation'
@@ -404,6 +429,10 @@ export interface OtherIncome {
   capitalSales?: CapitalAssetSale[];
   /** Schedule C businesses (WP-F4). 1099-NEC and 1099-K forms link to one by businessId. */
   scheduleCBusinesses?: ScheduleCBusiness[];
+  /** Last year's Schedule A figures, for refunds and other recoveries this year (Pub. 525). */
+  priorYearDeductions?: PriorYearDeductions;
+  /** Other recoveries this year of last year's itemized deductions (medical reimbursements and the like), each no more than what was deducted. */
+  otherItemizedRecoveries?: number;
   /** Lump-sum social security payments for earlier years (Pub. 915 lump-sum election). */
   socialSecurityLumpSums?: SocialSecurityLumpSumYear[];
   capitalGains?: CapitalGainsInput;
@@ -845,6 +874,15 @@ export interface ScheduleBResult {
   reasons: string[];
 }
 
+/** Recoveries of last year's itemized deductions (Pub. 525 Worksheet 2, with the SALT-cap step of Worksheet 2a). */
+export interface RecoveryResult {
+  lines: Record<string, number>;
+  /** Schedule 1 line 1 and the part that goes on line 8z. */
+  scheduleLine1: number;
+  scheduleLine8z: number;
+  notes: string[];
+}
+
 /** One Schedule C as figured. */
 export interface ScheduleCResult {
   id: number;
@@ -1026,6 +1064,8 @@ export interface TaxCalculationSummary {
   scheduleD?: ScheduleDResult;
   /** Each Schedule C business (forms not linked to a business use the older pooled-expense rule). */
   scheduleC?: ScheduleCResult[];
+  /** State and local income tax refunds and other itemized deduction recoveries. */
+  recoveries?: RecoveryResult;
   /** Social Security Benefits Worksheet and the lump-sum election. */
   socialSecurity?: SocialSecurityResult;
   /** Each Form 1099-R: line, gross and taxable amounts, codes, rollover, QCD, Simplified Method, 10% tax. */
