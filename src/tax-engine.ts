@@ -774,13 +774,7 @@ export const STATE_TAX_RULES: Record<string, StateTaxRuleDefinition> = {
     isFlat: true, flatRate: 0,
     notes: 'Florida has no state personal income tax.'
   },
-  GA: {
-    code: 'GA', name: 'Georgia', hasIncomeTax: true,
-    formResident: 'Form 500', formNonResident: 'Form 500 (Schedule 3)',
-    standardDeduction: { single: 12000, married_joint: 24000, married_separate: 12000, head_of_household: 12000 },
-    isFlat: true, flatRate: 0.0539,
-    notes: 'Georgia transitioned to a flat 5.39% income tax rate in 2024.'
-  },
+  // GA: figured by src/state-rules/ga.ts (WP-S1). Not in this legacy table.
   HI: {
     code: 'HI', name: 'Hawaii', hasIncomeTax: true,
     formResident: 'Form N-11', formNonResident: 'Form N-15',
