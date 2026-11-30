@@ -15,9 +15,10 @@ import { makeState } from './helpers.js';
 const panelKeys = new Set<string>();
 for (const [code, m] of Object.entries(STATE_MODULES)) {
   assert.strictEqual(m.code, code);
-  // A migrated state's legacy STATE_TAX_RULES entry and shared catalog entries stay until S1-S4 are merged
-  // (docs/state_module_guide.md: "Leave them in place"); getStateTaxRule and the panel lookups below never read them.
-  assert.ok(getStateTaxRule(code).flatRate === 0 && !getStateTaxRule(code).brackets, `${code}: the legacy table must not be read for a migrated state`);
+  // A registered state may still have a block in the legacy STATE_TAX_RULES table and lines in the shared panel catalog:
+  // they stay in place until every state batch has merged (see docs/state_module_guide.md). What must hold is that the
+  // module wins, so the legacy rule and the legacy panels are never read for it.
+  assert.strictEqual(getStateTaxRule(code).formResident, m.forms.resident, `${code}: the module must take precedence over the legacy table`);
   for (const y of Object.keys(m.years)) assert.ok((SUPPORTED_TAX_YEARS as number[]).includes(Number(y)), `${code}: year ${y} is not a supported tax year`);
   for (const p of m.panels) {
     assert.ok(p.key.startsWith(code.toLowerCase() + '-'), `${code}: panel key ${p.key} must start with "${code.toLowerCase()}-"`);
