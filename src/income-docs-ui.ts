@@ -7,6 +7,8 @@ import { IncomeSource, IncomeSourceType, W2Box14Item, W2Box14Kind, W2Data } from
 import { W2_BOX12_CODES, w2Box12Entries } from './income-docs.js';
 
 const esc = (v: unknown): string => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+/** HTML-escape a value for an attribute or text. */
+export const escapeHtml = esc;
 
 const BOX14_KINDS: [W2Box14Kind, string][] = [
   ['other', 'Other (no effect on the federal return)'],
@@ -102,9 +104,13 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
   '1099-NEC': [
     { field: 'businessId', label: 'Schedule C business', kind: 'select', title: 'Link the form to a business to deduct that business\'s expenses (and allow a loss).' },
     { field: 'goldenParachutePayments', label: 'Box 3 Excess golden parachute payments', kind: 'money' },
+    { field: 'qualifiedTips', label: 'Qualified tips included (2026: box 1(b); 2025: from your records)', kind: 'money', title: 'Schedule 1-A Part II. Only tips that are part of the amount on this form count.' },
+    { field: 'tippedOccupationCode', label: 'Treasury Tipped Occupation Code of the work', kind: 'text', title: 'See IRS.gov/TippedOccupations (for example 802 for rideshare drivers).' },
   ],
   '1099-K': [
     { field: 'businessId', label: 'Schedule C business', kind: 'select' },
+    { field: 'qualifiedTips', label: 'Qualified tips included (2026: box 1(c); 2025: from your records)', kind: 'money', title: 'Schedule 1-A Part II.' },
+    { field: 'tippedOccupationCode', label: 'Treasury Tipped Occupation Code of the work', kind: 'text' },
   ],
   '1099-R': [
     { field: 'grossDistribution', label: 'Box 1 Gross distribution', kind: 'money' },
@@ -390,3 +396,37 @@ export const SE_PLAN_FIELDS: DocListField[] = [
   { key: 'simpleHigherLimit', label: 'SIMPLE plan uses the higher SECURE 2.0 limits', kind: 'check' },
   { key: 'definedBenefitDeduction', label: 'Defined benefit: deduction figured by the actuary', kind: 'money' },
 ];
+
+/**
+ * Schedule 1-A inputs under a W-2 (WP-F5): the occupation code(s) of the tips and the amounts the worksheets need. An
+ * empty amount field means "not entered" (the W-2 boxes are then used).
+ */
+export function renderW2ScheduleOneA(w2: W2Data, year: number): string {
+  const v = (n: unknown) => (n === undefined || n === null || String(n) === '' ? '' : esc(n));
+  const a = (field: string) => `data-w2s1a="${w2.id}" data-w2s1a-field="${field}"`;
+  const tipsSource = year >= 2026 ? 'box 12 code TP' : 'box 14 qualified tips, or box 7';
+  return `
+    <div class="w2-extra-section" id="w2-${w2.id}-s1a">
+      <div class="w2-extra-title">Schedule 1-A: tips</div>
+      <div class="w2-extra-row">
+        <label class="panel-input-label" title="Box 14b from 2026. For 2025 enter the code of the job the tips were for (IRS.gov/TippedOccupations). Use 000 if some tips were in a job not on the list.">Tipped occupation code(s)
+          <input type="text" class="w2-input" style="padding-left:0.5rem;max-width:120px" value="${v(w2.tippedOccupationCodes)}" ${a('tippedOccupationCodes')} placeholder="e.g. 102"></label>
+        <label class="panel-input-label" title="Leave empty to use ${tipsSource}.">Qualified tips, if not ${tipsSource}
+          <input type="number" step="any" min="0" class="w2-input" style="padding-left:0.5rem;max-width:140px" value="${v(w2.qualifiedTips)}" ${a('qualifiedTips')}></label>
+        <label class="panel-input-label" title="Form 4137 line 1 column (c) for this employer.">Form 4137 tips for this employer
+          <input type="number" step="any" min="0" class="w2-input" style="padding-left:0.5rem;max-width:140px" value="${v(w2.form4137Tips)}" ${a('form4137Tips')}></label>
+      </div>
+    </div>`;
+}
+
+export function bindW2ScheduleOneA(w2: W2Data, onChange: () => void): void {
+  document.querySelectorAll<HTMLInputElement | HTMLSelectElement>(`[data-w2s1a="${w2.id}"]`).forEach(el => {
+    const field = el.dataset.w2s1aField || '';
+    el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', () => {
+      const rec = w2 as unknown as Record<string, unknown>;
+      if (field === 'tippedOccupationCodes') rec[field] = el.value.trim() || undefined;
+      else rec[field] = el.value === '' ? undefined : Number(el.value) || 0;
+      onChange();
+    });
+  });
+}

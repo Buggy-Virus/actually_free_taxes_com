@@ -10,6 +10,7 @@ import {
   PersonIncome,
   FilerInfo,
   HsaAccount,
+  IncomeSource,
   Form1040TaxLines,
   TaxAppState,
   W2Data,
@@ -55,7 +56,7 @@ import {
 } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult } from './adjustments.js';
+import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult } from './adjustments.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
@@ -1799,6 +1800,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const businesses = state.otherIncome?.scheduleCBusinesses || [];
   const businessIds = new Set(businesses.map(b => Number(b.id)));
   const linkedReceipts = new Map<number, number>();
+  // Net of each 1099-NEC / 1099-K not linked to a business, after the pooled expenses (Schedule 1-A tips limit).
+  const unlinkedFormNet = new Map<number, number>();
   // 1099-NEC box 3: excess golden parachute payments; the 20% excise tax goes on Schedule 2 (line 17k; 13k in 2026).
   let necGoldenParachute = 0;
   // Form 1099-G box 2, and recoveries of other itemized deductions (Form 1098 box 4 refunds of interest are added later).
@@ -1818,6 +1821,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
       const expUsed = Math.min(Math.max(0, amt), remainingSchedCExpenses);
       remainingSchedCExpenses -= expUsed;
       amt = Math.max(0, amt - expUsed);
+      if (s.type !== 'Schedule F') unlinkedFormNet.set(s.id, amt);
       netScheduleCProfit += amt;
       if (s.type === 'Schedule F') scheduleFProfit += amt;
       seProfitBy[ownerOf(s)] += amt;
@@ -2330,6 +2334,41 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   let overtimeDeduction = 0;
   let carLoanInterestDeduction = 0;
   let seniorDeduction = 0;
+  let tipsCalc: QualifiedTipsResult | undefined;
+  // Part II rows: each W-2 and each trade or business of a person with a valid SSN (src/adjustments.ts).
+  const s1aValidSsn = (who: PersonRole) => (((who === 'spouse' ? state.spouse : state.taxpayer) || {}).idType || 'ssn') === 'ssn';
+  const scheduleOneATips = (): QualifiedTipsResult => {
+    const employee: TipsEmployeeRow[] = w2List.filter(w => s1aValidSsn(ownerOf(w))).map(w => {
+      const t = w2QualifiedTips(year, w);
+      return { employer: w.employer || 'Employer', owner: ownerOf(w), codes: t.codes, w2Tips: t.w2Tips, form4137Tips: t.form4137Tips, qualified: Math.max(t.w2Tips, t.form4137Tips), note: t.note };
+    });
+    // Deductions allocable to a business: the owner's half SE tax and line 16 by its share of the owner's
+    // self-employment profit, and (taxpayer) the line 17 self-employed health insurance deduction.
+    const allocable = (who: PersonRole, profit: number) => {
+      const share = seProfitBy[who] > 0 ? Math.max(0, profit) / seProfitBy[who] : 0;
+      return (seTaxBy[who] / 2 + seRetirementBy[who] + (who === 'taxpayer' ? seHealthInsurance : 0)) * share;
+    };
+    const tipForm = (src: IncomeSource) => (src.type === '1099-NEC' || src.type === '1099-K') && tippedCodes(src.tippedOccupationCode).listed ? Math.max(0, Number(src.qualifiedTips) || 0) : 0;
+    const business: TipsBusinessRow[] = [];
+    scheduleC.filter(c => !c.statutoryEmployee && s1aValidSsn(c.owner)).forEach(c => {
+      const tips = extraSources.filter(src => Number(src.businessId) === Number(c.id) && src.businessId !== undefined && src.businessId !== '').reduce((t, src) => t + tipForm(src), 0);
+      if (tips <= 0) return;
+      const limit = Math.round(Math.max(0, c.netProfit - allocable(c.owner, c.netProfit)) * 100) / 100;
+      business.push({ name: c.name, owner: c.owner, tips, netIncomeLimit: limit, qualified: Math.min(tips, limit) });
+    });
+    extraSources.filter(src => unlinkedFormNet.has(src.id) && s1aValidSsn(ownerOf(src))).forEach(src => {
+      const tips = tipForm(src);
+      if (tips <= 0) return;
+      const net = unlinkedFormNet.get(src.id) || 0;
+      const limit = Math.round(Math.max(0, net - allocable(ownerOf(src), net)) * 100) / 100;
+      business.push({ name: src.payer || src.type, owner: ownerOf(src), tips, netIncomeLimit: limit, qualified: Math.min(tips, limit) });
+    });
+    // A return saved before WP-F5 has one typed amount and none of the details.
+    const detailed = w2List.some(w => !!w.tippedOccupationCodes || (w.qualifiedTips !== undefined && w.qualifiedTips !== null) || (Number(w.form4137Tips) || 0) > 0)
+      || extraSources.some(src => (Number(src.qualifiedTips) || 0) > 0);
+    const typed = Math.max(0, Number(s1aInput.qualifiedTips) || 0);
+    return computeQualifiedTips(employee, business, obbbaMagi, s1a!.tipsMax, pickThreshold(s1a!.tipsOvertimePhaseoutStart), !detailed && typed > 0 ? typed : null);
+  };
   if (s1a) {
     const tipsOtReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.tipsOvertimePhaseoutStart)) * s1a.tipsOvertimePhaseoutRate;
     // Tips, overtime and the senior deduction require a joint return if married, and a valid SSN: "You and/or your
@@ -2338,8 +2377,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     const filers = isJointReturn ? [state.taxpayer || {}, state.spouse || {}] : [state.taxpayer || {}];
     const validSsnFilers = filers.filter(p => (p.idType || 'ssn') === 'ssn');
     if (!isMfs && validSsnFilers.length > 0) {
-      const tipsRaw = Math.min(s1a.tipsMax, Math.max(0, Number(s1aInput.qualifiedTips) || 0));
-      tipsDeduction = Math.round(Math.max(0, tipsRaw - tipsOtReduction) * 100) / 100;
+      tipsCalc = scheduleOneATips();
+      tipsDeduction = tipsCalc.deduction;
       const overtimeRaw = Math.min(pickThreshold(s1a.overtimeMax), Math.max(0, Number(s1aInput.qualifiedOvertime) || 0));
       overtimeDeduction = Math.round(Math.max(0, overtimeRaw - tipsOtReduction) * 100) / 100;
       const maxSeniors = isJointReturn ? 2 : 1;
@@ -2416,6 +2455,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     seniorDeduction,
     nonItemizerCharityDeduction,
     total: additionalDeductionsTotal,
+    tips: tipsCalc,
     sourceFields: [
       'input-s1a-tips',
       'input-s1a-overtime',

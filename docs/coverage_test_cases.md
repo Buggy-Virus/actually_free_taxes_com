@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 267 | 0 | 92 | 36 | 139 | 79 | 31 |
+| Federal | 277 | 0 | 95 | 36 | 146 | 86 | 30 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 267 | 0 | 92 | 36 | 139 | 129 | 81 |
+| All | 277 | 0 | 95 | 36 | 146 | 136 | 80 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 62 | 0 | 31 | 12 | 19 |
-| 2025 | 149 | 0 | 43 | 12 | 94 |
-| 2026 | 56 | 0 | 18 | 12 | 26 |
+| 2025 | 157 | 0 | 46 | 12 | 99 |
+| 2026 | 58 | 0 | 18 | 12 | 28 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 267 | 0 | 92 | 36 | 139 | 79 | 31 |
+| Federal | 277 | 0 | 95 | 36 | 146 | 86 | 30 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (81)
+## 1. Implemented entries with no case (80)
 
 `--strict-cases` fails on this list.
 
@@ -129,7 +129,6 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.sch1.8b` | Schedule 1 line 8b: Gambling |
 | `FED.sch1a.1` | Schedule 1-A line 1: Amount from Form 1040, line 11b |
 | `FED.sch1a.2b` | Schedule 1-A line 2b: Amount from Form 2555, line 45 (foreign earned income exclusion) |
-| `FED.sch1a.7` | Schedule 1-A line 7: Smaller of line 6 or $25,000 |
 | `FED.sch1a.8` | Schedule 1-A line 8: Amount from line 3 (MAGI) |
 | `FED.sch1a.10` | Schedule 1-A line 10: Subtract line 9 from line 8 |
 | `FED.sch1a.16` | Schedule 1-A line 16: Amount from line 3 (MAGI) |

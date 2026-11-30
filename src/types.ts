@@ -2,7 +2,7 @@
  * Actually Free Taxes - Type Definitions
  */
 import type { EicResult, Schedule8812Result } from './family-credits.js';
-import type { IraResult, Form8889PartI, StudentLoanInterestResult, SeRetirementResult } from './adjustments.js';
+import type { IraResult, Form8889PartI, StudentLoanInterestResult, SeRetirementResult, QualifiedTipsResult } from './adjustments.js';
 
 export type FilingStatus =
   | 'single'
@@ -204,6 +204,19 @@ export interface W2Data {
    */
   box14Items?: W2Box14Item[];
   owner?: PersonRole; // whose W-2 on a joint return (default taxpayer)
+  /**
+   * Schedule 1-A Part II (WP-F5): the Treasury Tipped Occupation Code(s) of the tips, comma-separated: box 14b from
+   * 2026, entered by the employee for 2025. "000" means some tips were in an occupation not on the list.
+   */
+  tippedOccupationCodes?: string;
+  /**
+   * Qualified tips from this employer when not every tip in box 7 (2025) or code TP (2026) is qualified, or when
+   * another 2025 method is used (Forms 4070 total, an employer statement). Missing: box 14 qualified tips, then box 7
+   * (2025), or code TP (2026).
+   */
+  qualifiedTips?: number;
+  /** Form 4137 line 1 column (c) for this employer (qualified tips). */
+  form4137Tips?: number;
   states: StateTaxLine[];
 }
 
@@ -290,6 +303,12 @@ export interface IncomeSource {
   previouslyRecovered?: number; // amount recovered tax free in earlier years (line 10 of last year's worksheet)
   // Form 1099-NEC / 1099-K. WP-F4.
   businessId?: number | string; // the Schedule C business this form's income belongs to
+  /**
+   * Schedule 1-A Part II: qualified tips included in this 1099-NEC (box 1, 2026 box 1(b)) or 1099-K (box 1a, 2026
+   * box 1(c)), and the Treasury Tipped Occupation Code of the work. WP-F5.
+   */
+  qualifiedTips?: number;
+  tippedOccupationCode?: string;
   goldenParachutePayments?: number; // 1099-NEC box 3 (2025 revision on): excess golden parachute payments
   // Form 1099-G. `amount` is box 1 (unemployment compensation, Schedule 1 line 7). WP-F4.
   stateRefund?: number; // box 2: state or local income tax refunds, credits, or offsets
@@ -920,6 +939,8 @@ export interface AdditionalDeductionsCalculation extends CalculationResult {
   seniorDeduction: number;
   nonItemizerCharityDeduction: number;
   total: number;
+  /** Part II from W-2s, Forms 4137 and 1099s (WP-F5). */
+  tips?: QualifiedTipsResult;
 }
 
 /** What the W-2 boxes other than 1 to 6 and 15 to 20 add up to on the return (src/income-docs.ts). */

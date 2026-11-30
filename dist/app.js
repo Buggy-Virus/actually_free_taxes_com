@@ -4,7 +4,7 @@
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
-import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -3165,6 +3165,7 @@ class TaxApp {
         </div>
 
         ${renderW2Box14Items(w2)}
+        ${this.state.year >= 2025 ? renderW2ScheduleOneA(w2, this.state.year) : ''}
 
         <!-- State W-2 PDF Overlays -->
         ${stateW2CardsHtml}
@@ -3306,6 +3307,7 @@ class TaxApp {
                 });
             };
             bindW2Box14Items(w2, () => this.recalculateAndRender(), () => this.renderW2Forms());
+            bindW2ScheduleOneA(w2, () => this.recalculateAndRender());
             bindW2Field(1, 'box1', true);
             bindW2Field(2, 'box2');
             bindW2Field(3, 'box3');
@@ -4237,7 +4239,8 @@ class TaxApp {
         ensure('adj-se-retirement', (Number(this.state.adjustments?.seRetirement) || 0) !== 0 || (this.state.adjustments?.seRetirementPlans || []).length > 0);
         ensure('adj-se-health', (Number(this.state.adjustments?.seHealthInsurance) || 0) !== 0);
         ensure('adj-alimony', (Number(this.state.adjustments?.alimonyPaid) || 0) !== 0);
-        ensure('s1a-tips', (Number(this.state.additionalDeductions?.qualifiedTips) || 0) > 0);
+        ensure('s1a-tips', (Number(this.state.additionalDeductions?.qualifiedTips) || 0) > 0
+            || this.state.w2s.some(w => !!w.tippedOccupationCodes) || (this.state.otherIncome?.sources || []).some(x => (Number(x.qualifiedTips) || 0) > 0));
         ensure('s1a-overtime', (Number(this.state.additionalDeductions?.qualifiedOvertime) || 0) > 0);
         ensure('s1a-car-loan', (Number(this.state.additionalDeductions?.carLoanInterest) || 0) > 0);
         ensure('s1a-seniors', (Number(this.state.additionalDeductions?.seniorCount) || 0) > 0);
@@ -4557,6 +4560,16 @@ class TaxApp {
           </select>
         </div>
       </div>`;
+        }
+        else if (entry.key === 's1a-tips') {
+            const tips = calculateTaxes(this.state).additionalDeductionsCalc.tips;
+            const typed = Number(this.state.additionalDeductions?.qualifiedTips) || 0;
+            const rows = tips ? [
+                ...tips.employee.filter(r => r.qualified > 0 || r.note).map(r => `${escapeHtml(r.employer)}: ${formatCurrency(r.qualified)}${r.note ? ` (${escapeHtml(r.note)})` : ''}`),
+                ...tips.business.map(r => `${escapeHtml(r.name)}: ${formatCurrency(r.qualified)} of ${formatCurrency(r.tips)} (net income limit ${formatCurrency(r.netIncomeLimit)})`),
+            ] : [];
+            inputsHtml = `${typed > 0 ? numBox(entry.inputIds[0], 'Qualified tips as one amount (older entry; used only while no tip details are entered on W-2s or 1099s)') : ''}
+        <div class="w2-extra-hint">Tips come from each W-2 (occupation code, box 7 / box 14 for 2025, code TP for 2026, Form 4137) and from 1099-NEC and 1099-K panels (qualified tips and occupation code), for a person with an SSN valid for employment. Not allowed when married filing separately.${rows.length ? ` Counted: ${rows.join('; ')}.` : ''}${tips ? ` Deduction ${formatCurrency(tips.deduction)}.` : ''}</div>`;
         }
         else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind' || entry.key === 's1a-seniors') {
             inputsHtml = numBox(entry.inputIds[0], undefined, true);

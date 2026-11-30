@@ -321,3 +321,78 @@ export function computeSeRetirementPlan(year, plan, owner, f) {
     }
     return { id: plan.id, owner, planType: plan.planType, steps, maxDeduction: r2(maxDeduction), contributions: r2(contributions), deduction: r2(Math.min(contributions, maxDeduction)) };
 }
+/**
+ * Treasury Tipped Occupation Codes on IRS.gov/TippedOccupations (read 2026-11-29): 101-110, 201-211, 301-304, 401-409,
+ * 501-510, 601-611, 701-706 and 801-810.
+ */
+export const TIPPED_OCCUPATION_CODES = new Set([[1, 10], [2, 11], [3, 4], [4, 9], [5, 10], [6, 11], [7, 6], [8, 10]]
+    .flatMap(([group, n]) => Array.from({ length: n }, (_, i) => String(group * 100 + i + 1))));
+/** The codes entered for a W-2 or a 1099: whether at least one is on the list, and whether "000" or another code is. */
+export function tippedCodes(entered) {
+    const codes = String(entered || '').split(/[\s,;]+/).map(c => c.trim()).filter(Boolean);
+    const listed = codes.some(c => TIPPED_OCCUPATION_CODES.has(c));
+    return { codes, listed, allListed: listed && codes.every(c => TIPPED_OCCUPATION_CODES.has(c)) };
+}
+/**
+ * Schedule 1-A lines 11-12 and 19-20 (2025; 2026 lines 13-14 and 25-26): $100 for each whole $1,000 of modified AGI
+ * over the threshold ("decrease the result to the next lower whole number"). Lines 28-29 (car loan interest) count each
+ * $1,000 or part of $1,000 ("increase the result to the next higher whole number") at $200.
+ */
+export function phaseoutSteps(magi, threshold, perThousand, roundUp) {
+    const over = r2(magi - threshold);
+    if (over <= 0)
+        return 0;
+    const n = over / 1000;
+    return (roundUp ? Math.ceil(n - 1e-9) : Math.floor(n + 1e-9)) * perThousand;
+}
+/**
+ * Worksheet column (b) for one W-2. With a listed occupation code: the amount entered, or for 2025 the qualified tips
+ * an employer shows in box 14 (method 3), else box 7 (method 1); from 2026 box 12 code TP. Where box 14b (or the
+ * employee) shows "000" or another unlisted code, only an amount entered counts, since the W-2 then includes tips that
+ * are not qualified. Column (c) is the Form 4137 amount for the employer, with a listed code.
+ */
+export function w2QualifiedTips(year, w) {
+    const t = tippedCodes(w.tippedOccupationCodes);
+    const entered = w.qualifiedTips !== undefined && w.qualifiedTips !== null && String(w.qualifiedTips) !== '';
+    if (!t.listed) {
+        const hasTips = pos(w.box7) > 0 || w2Box12Entries(w).some(e => e.code === 'TP') || entered || pos(w.form4137Tips) > 0;
+        return { w2Tips: 0, form4137Tips: 0, codes: t.codes, note: hasTips ? 'No listed Treasury Tipped Occupation Code: the tips are not counted.' : '' };
+    }
+    let w2Tips = 0;
+    let note = '';
+    if (entered)
+        w2Tips = pos(w.qualifiedTips);
+    else if (!t.allListed)
+        note = 'Code 000 or an unlisted code: enter the qualified part of the tips.';
+    else if (year >= 2026)
+        w2Tips = w2Box12Entries(w).filter(e => e.code === 'TP').reduce((a, e) => a + e.amount, 0);
+    else {
+        const box14 = (w.box14Items || []).filter(i => i.kind === 'qualified_tips').reduce((a, i) => a + pos(i.amount), 0);
+        w2Tips = box14 > 0 ? box14 : pos(w.box7);
+    }
+    return { w2Tips: r2(w2Tips), form4137Tips: pos(w.form4137Tips), codes: t.codes, note };
+}
+/**
+ * Schedule 1-A Part II. Line 4c (2026 line 5) is the sum over employers of the larger of the W-2 and Form 4137 amounts,
+ * for a spouse with a valid SSN; line 5 (2026 line 7) the tips of each trade or business up to its net income (net
+ * profit less the deductions allocable to it); line 7 caps the total at $25,000 for the return; the reduction is
+ * $100 per whole $1,000 of modified AGI over $150,000 ($300,000 joint). A return saved before WP-F5 with no tip details
+ * uses its one typed amount for line 6.
+ */
+export function computeQualifiedTips(employee, business, magi, cap, threshold, typedAmount) {
+    const notes = [];
+    const line4c = r2(employee.reduce((t, r) => t + r.qualified, 0));
+    const line5 = r2(business.reduce((t, r) => t + r.qualified, 0));
+    const fromTypedAmount = typedAmount !== null;
+    const line6 = fromTypedAmount ? pos(typedAmount) : r2(line4c + line5);
+    const line7 = Math.min(line6, cap);
+    const line9 = threshold;
+    const line12 = phaseoutSteps(magi, line9, 100, false);
+    const deduction = r2(Math.max(0, line7 - line12));
+    employee.forEach(r => { if (r.note)
+        notes.push(`${r.employer}: ${r.note}`); });
+    return {
+        employee, business, fromTypedAmount, notes, deduction,
+        lines: { '4c': line4c, '5': line5, '6': line6, '7': line7, '8': r2(magi), '9': line9, '10': r2(Math.max(0, magi - line9)), '11': line12 / 100, '12': line12, '13': deduction },
+    };
+}
