@@ -1,0 +1,1904 @@
+{
+  "jurisdiction": "OR",
+  "cases": [
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.single_100k_wages",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "Line 7 = 100,000; line 10 = cap 8,250 (federal tax after credits on wages of 100,000 is larger; AGI under 125,000, Table 4); line 15 = 91,750; line 17 = 2,745; line 19 = 89,005; line 20 = chart S: 4,073 + 8.75% x (89,005 - 50,000) = 7,486; line 25 = 1 x 249 (AGI not more than 100,000); line 31 = 7,237; withholding 6,000; tax to pay 1,237.",
+      "covers": [
+        "OR.rates_brackets",
+        "OR.standard_deduction",
+        "OR.personal_exemptions",
+        "OR.additions_subtractions.federal_tax",
+        "OR.starting_point",
+        "OR.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000,
+                "stateTaxWithheld": 6000
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.stateFilingStatus": "1",
+        "stateReturnsCalc.OR.lines.10": 8250,
+        "stateReturnsCalc.OR.lines.17": 2745,
+        "stateReturnsCalc.OR.lines.19": 89005,
+        "stateReturnsCalc.OR.lines.20": 7486,
+        "stateReturnsCalc.OR.lines.25": 249,
+        "stateReturnsCalc.OR.lines.31": 7237,
+        "stateReturnsCalc.OR.amountOwed": 1237
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.mfj_150k_two_children",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "Line 7 = 150,000; line 10 = cap 8,250; line 17 = 5,495; line 19 = 136,255; line 20 = chart J: 3,774 + 8.75% x (136,255 - 50,000) = 11,321; line 6e = 4 (two regular, two dependents); line 25 = 4 x 249 = 996 (AGI not more than 200,000); line 31 = 10,325.",
+      "covers": [
+        "OR.rates_brackets",
+        "OR.standard_deduction",
+        "OR.personal_exemptions",
+        "OR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "dateOfBirth": "2014-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.stateFilingStatus": "2",
+        "stateReturnsCalc.OR.lines.6e": 4,
+        "stateReturnsCalc.OR.lines.19": 136255,
+        "stateReturnsCalc.OR.lines.20": 11321,
+        "stateReturnsCalc.OR.lines.25": 996,
+        "stateReturnsCalc.OR.lines.31": 10325
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.hoh_20k_child_under_3_eic_kids",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "Federal: head of household, wages 20,000, one child born 2022; federal taxable income 0 (standard deduction 21,900), so line 10 = 0; federal EITC 4,213 (one child, earned income on the plateau). Oregon: line 15 = 20,000; line 17 = 4,420; line 19 = 15,580; line 20 = tax table row 15,500-15,600 column J: 878; line 25 = 2 x 249 = 498; line 31 = 380; earned income credit = 4,213 x 0.12 (dependent under 3) = 506; Oregon Kids Credit: qualifying income 20,000 under 25,750, one child age 2: 1,000.",
+      "covers": [
+        "OR.eitc",
+        "OR.child_dependent_credits.kids_credit",
+        "OR.rates_brackets",
+        "OR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 20000,
+                "stateTaxWithheld": 400
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2022-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4213,
+        "stateReturnsCalc.OR.stateFilingStatus": "4",
+        "stateReturnsCalc.OR.lines.10": 0,
+        "stateReturnsCalc.OR.lines.19": 15580,
+        "stateReturnsCalc.OR.lines.20": 878,
+        "stateReturnsCalc.OR.lines.31": 380,
+        "stateReturnsCalc.OR.lines.36": 506,
+        "stateReturnsCalc.OR.lines.37": 1000,
+        "stateReturnsCalc.OR.refund": 1526
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.single_20k_federal_tax_subtraction",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "Federal: taxable income 20,000 - 14,600 = 5,400; Tax Table row midpoint at 10%: 543 (Form 1040 line 22). Oregon line 10 = 543 (under the cap); line 15 = 19,457; line 19 = 19,457 - 2,745 = 16,712; line 20 = tax table row 16,700-16,800 column S: 1,164; line 25 = 249; line 31 = 915.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax",
+        "OR.rates_brackets",
+        "OR.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "taxLines.line22": 543,
+        "stateReturnsCalc.OR.lines.10": 543,
+        "stateReturnsCalc.OR.lines.19": 16712,
+        "stateReturnsCalc.OR.lines.20": 1164,
+        "stateReturnsCalc.OR.lines.31": 915
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.single_under_standard_deduction",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "Wages 2,000: line 19 = 0 (line 18 2,745 is more than line 15); line 20 = 0. Federal EITC with no qualifying child: EIC Table row 2,000-2,050, 7.65% of the 2,025 midpoint = 155. Oregon EIC = 155 x 0.09 = 14; refund = withholding 30 + 14 = 44.",
+      "covers": [
+        "OR.rates_brackets",
+        "OR.withholding_payments",
+        "OR.eitc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 2000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 2000,
+                "stateTaxWithheld": 30
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "creditsCalc.eitc": 155,
+        "stateReturnsCalc.OR.lines.19": 0,
+        "stateReturnsCalc.OR.lines.20": 0,
+        "stateReturnsCalc.OR.lines.31": 0,
+        "stateReturnsCalc.OR.lines.36": 14,
+        "stateReturnsCalc.OR.refund": 44
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.single_132k_subtraction_phaseout",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "Federal AGI 132,000 is at least 130,000 but less than 135,000: Table 4 maximum = 8,250 less two steps of 1,650 = 4,950; federal tax is larger, so line 10 = 4,950. AGI over 100,000: no exemption credit.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax",
+        "OR.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 132000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 132000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.10": 4950,
+        "stateReturnsCalc.OR.lines.25": 0
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.retiree_social_security_age65",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "Born 1955. Pension 90,000 and Social Security 20,000: taxable Social Security = 0.85 x 20,000 = 17,000 (provisional income far over the base); AGI 107,000. Line 10 = cap 8,250; line 11 = 17,000; line 15 = 81,750; line 17 = 2,745 + 1,200 (65 or older, single) = 3,945; line 19 = 77,805; line 20 = chart S: 4,073 + 8.75% x (77,805 - 50,000) = 6,506; AGI over 100,000: exemption credit 0; retirement income credit 0 (household income over the limit).",
+      "covers": [
+        "OR.retirement_income.social_security",
+        "OR.standard_deduction",
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 90000,
+              "grossDistribution": 90000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.OR.lines.11": 17000,
+        "stateReturnsCalc.OR.lines.17": 3945,
+        "stateReturnsCalc.OR.lines.19": 77805,
+        "stateReturnsCalc.OR.lines.20": 6506,
+        "stateReturnsCalc.OR.lines.25": 0,
+        "stateReturnsCalc.OR.lines.31": 6506
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.single_100k_wages",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Line 7 = 100,000; line 10 = cap 8,500 (federal tax after credits on wages of 100,000 is larger; AGI under 125,000, Table 4); line 15 = 91,500; line 17 = 2,835; line 19 = 88,665; line 20 = chart S: 4,065 + 8.75% x (88,665 - 50,000) = 7,448; line 25 = 1 x 256 (AGI not more than 100,000); line 31 = 7,192; withholding 6,000; tax to pay 1,192.",
+      "covers": [
+        "OR.rates_brackets",
+        "OR.standard_deduction",
+        "OR.personal_exemptions",
+        "OR.additions_subtractions.federal_tax",
+        "OR.starting_point",
+        "OR.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000,
+                "stateTaxWithheld": 6000
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.stateFilingStatus": "1",
+        "stateReturnsCalc.OR.lines.10": 8500,
+        "stateReturnsCalc.OR.lines.17": 2835,
+        "stateReturnsCalc.OR.lines.19": 88665,
+        "stateReturnsCalc.OR.lines.20": 7448,
+        "stateReturnsCalc.OR.lines.25": 256,
+        "stateReturnsCalc.OR.lines.31": 7192,
+        "stateReturnsCalc.OR.amountOwed": 1192
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.mfj_150k_two_children",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Line 7 = 150,000; line 10 = cap 8,500; line 17 = 5,670; line 19 = 135,830; line 20 = chart J: 3,756 + 8.75% x (135,830 - 50,000) = 11,266; line 6e = 4 (two regular, two dependents); line 25 = 4 x 256 = 1,024 (AGI not more than 200,000); line 31 = 10,242.",
+      "covers": [
+        "OR.rates_brackets",
+        "OR.standard_deduction",
+        "OR.personal_exemptions",
+        "OR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "dateOfBirth": "2015-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.stateFilingStatus": "2",
+        "stateReturnsCalc.OR.lines.6e": 4,
+        "stateReturnsCalc.OR.lines.19": 135830,
+        "stateReturnsCalc.OR.lines.20": 11266,
+        "stateReturnsCalc.OR.lines.25": 1024,
+        "stateReturnsCalc.OR.lines.31": 10242
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.hoh_20k_child_under_3_eic_kids",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Federal: head of household, wages 20,000, one child born 2023; federal taxable income 0 (standard deduction 23,625), so line 10 = 0; federal EITC 4,328 (one child, earned income on the plateau). Oregon: line 15 = 20,000; line 17 = 4,560; line 19 = 15,440; line 20 = tax table row 15,400-15,500 column J: 867; line 25 = 2 x 256 = 512; line 31 = 355; earned income credit = 4,328 x 0.12 (dependent under 3) = 519; Oregon Kids Credit: qualifying income 20,000 under 26,550, one child age 2: 1,050.",
+      "covers": [
+        "OR.eitc",
+        "OR.child_dependent_credits.kids_credit",
+        "OR.rates_brackets",
+        "OR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 20000,
+                "stateTaxWithheld": 400
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2023-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4328,
+        "stateReturnsCalc.OR.stateFilingStatus": "4",
+        "stateReturnsCalc.OR.lines.10": 0,
+        "stateReturnsCalc.OR.lines.19": 15440,
+        "stateReturnsCalc.OR.lines.20": 867,
+        "stateReturnsCalc.OR.lines.31": 355,
+        "stateReturnsCalc.OR.lines.37": 519,
+        "stateReturnsCalc.OR.lines.38": 1050,
+        "stateReturnsCalc.OR.refund": 1614
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.single_20k_federal_tax_subtraction",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Federal: taxable income 20,000 - 15,750 = 4,250; Tax Table row midpoint at 10%: 428 (Form 1040 line 22). Oregon line 10 = 428 (under the cap); line 15 = 19,572; line 19 = 19,572 - 2,835 = 16,737; line 20 = tax table row 16,700-16,800 column S: 1,155; line 25 = 256; line 31 = 899.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax",
+        "OR.rates_brackets",
+        "OR.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "taxLines.line22": 428,
+        "stateReturnsCalc.OR.lines.10": 428,
+        "stateReturnsCalc.OR.lines.19": 16737,
+        "stateReturnsCalc.OR.lines.20": 1155,
+        "stateReturnsCalc.OR.lines.31": 899
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.single_under_standard_deduction",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Wages 2,000: line 19 = 0 (line 18 2,835 is more than line 15); line 20 = 0. Federal EITC with no qualifying child: EIC Table row 2,000-2,050, 7.65% of the 2,025 midpoint = 155. Oregon EIC = 155 x 0.09 = 14; refund = withholding 30 + 14 = 44.",
+      "covers": [
+        "OR.rates_brackets",
+        "OR.withholding_payments",
+        "OR.eitc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 2000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 2000,
+                "stateTaxWithheld": 30
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "creditsCalc.eitc": 155,
+        "stateReturnsCalc.OR.lines.19": 0,
+        "stateReturnsCalc.OR.lines.20": 0,
+        "stateReturnsCalc.OR.lines.31": 0,
+        "stateReturnsCalc.OR.lines.37": 14,
+        "stateReturnsCalc.OR.refund": 44
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.single_132k_subtraction_phaseout",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Federal AGI 132,000 is at least 130,000 but less than 135,000: Table 4 maximum = 8,500 less two steps of 1,700 = 5,100; federal tax is larger, so line 10 = 5,100. AGI over 100,000: no exemption credit.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax",
+        "OR.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 132000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 132000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.10": 5100,
+        "stateReturnsCalc.OR.lines.25": 0
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.retiree_social_security_age65",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Born 1955. Pension 90,000 and Social Security 20,000: taxable Social Security = 0.85 x 20,000 = 17,000 (provisional income far over the base); AGI 107,000. Line 10 = cap 8,500; line 11 = 17,000; line 15 = 81,500; line 17 = 2,835 + 1,200 (65 or older, single) = 4,035; line 19 = 77,465; line 20 = chart S: 4,065 + 8.75% x (77,465 - 50,000) = 6,468; AGI over 100,000: exemption credit 0; retirement income credit 0 (household income over the limit).",
+      "covers": [
+        "OR.retirement_income.social_security",
+        "OR.standard_deduction",
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 90000,
+              "grossDistribution": 90000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.OR.lines.11": 17000,
+        "stateReturnsCalc.OR.lines.17": 4035,
+        "stateReturnsCalc.OR.lines.19": 77465,
+        "stateReturnsCalc.OR.lines.20": 6468,
+        "stateReturnsCalc.OR.lines.25": 0,
+        "stateReturnsCalc.OR.lines.31": 6468
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2026.single_100k_wages",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+      "sourceNote": "Line 7 = 100,000; line 10 = cap 8,750 (federal tax after credits on wages of 100,000 is larger; AGI under 125,000, Table 4); line 15 = 91,250; line 17 = 2,910; line 19 = 88,340; line 20 = chart S: 4,056 + 8.75% x (88,340 - 50,000) = 7,411; line 25 = 1 x 263 (AGI not more than 100,000); line 31 = 7,148; withholding 6,000; tax to pay 1,148.",
+      "covers": [
+        "OR.rates_brackets",
+        "OR.standard_deduction",
+        "OR.personal_exemptions",
+        "OR.additions_subtractions.federal_tax",
+        "OR.starting_point",
+        "OR.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000,
+                "stateTaxWithheld": 6000
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.stateFilingStatus": "1",
+        "stateReturnsCalc.OR.lines.10": 8750,
+        "stateReturnsCalc.OR.lines.17": 2910,
+        "stateReturnsCalc.OR.lines.19": 88340,
+        "stateReturnsCalc.OR.lines.20": 7411,
+        "stateReturnsCalc.OR.lines.25": 263,
+        "stateReturnsCalc.OR.lines.31": 7148,
+        "stateReturnsCalc.OR.amountOwed": 1148
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2026.mfj_150k_two_children",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+      "sourceNote": "Line 7 = 150,000; line 10 = cap 8,750; line 17 = 5,820; line 19 = 135,430; line 20 = chart J: 3,737 + 8.75% x (135,430 - 50,000) = 11,212; line 6e = 4 (two regular, two dependents); line 25 = 4 x 263 = 1,052 (AGI not more than 200,000); line 31 = 10,160.",
+      "covers": [
+        "OR.rates_brackets",
+        "OR.standard_deduction",
+        "OR.personal_exemptions",
+        "OR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2018-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.stateFilingStatus": "2",
+        "stateReturnsCalc.OR.lines.6e": 4,
+        "stateReturnsCalc.OR.lines.19": 135430,
+        "stateReturnsCalc.OR.lines.20": 11212,
+        "stateReturnsCalc.OR.lines.25": 1052,
+        "stateReturnsCalc.OR.lines.31": 10160
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2026.hoh_20k_child_under_3_eic_kids",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+      "sourceNote": "Federal: head of household, wages 20,000, one child born 2024; federal taxable income 0 (standard deduction 24,150), so line 10 = 0; federal EITC 4,427 (one child, earned income on the plateau). Oregon: line 15 = 20,000; line 17 = 4,650; line 19 = 15,350; line 20 = 2026 table rule (no table published): row 15,300-15,400, tax at midpoint with whole-dollar bracket bases = 854; line 25 = 2 x 263 = 526; line 31 = 328; earned income credit = 4,427 x 0.17 (dependent under 3) = 753; Oregon Kids Credit: qualifying income 20,000 under 26,550, one child age 2: 1,050.",
+      "covers": [
+        "OR.eitc",
+        "OR.child_dependent_credits.kids_credit",
+        "OR.rates_brackets",
+        "OR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 20000,
+                "stateTaxWithheld": 400
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2024-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4427,
+        "stateReturnsCalc.OR.stateFilingStatus": "4",
+        "stateReturnsCalc.OR.lines.10": 0,
+        "stateReturnsCalc.OR.lines.19": 15350,
+        "stateReturnsCalc.OR.lines.20": 854,
+        "stateReturnsCalc.OR.lines.31": 328,
+        "stateReturnsCalc.OR.lines.37": 753,
+        "stateReturnsCalc.OR.lines.38": 1050,
+        "stateReturnsCalc.OR.refund": 1875
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2026.single_20k_federal_tax_subtraction",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+      "sourceNote": "Federal: taxable income 20,000 - 16,100 = 3,900; Tax Table row midpoint at 10%: 393 (Form 1040 line 22). Oregon line 10 = 393 (under the cap); line 15 = 19,607; line 19 = 19,607 - 2,910 = 16,697; line 20 = 2026 table rule (no table published): row 16,600-16,700, tax at midpoint with whole-dollar bracket bases = 1,137; line 25 = 263; line 31 = 874.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax",
+        "OR.rates_brackets",
+        "OR.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "taxLines.line22": 393,
+        "stateReturnsCalc.OR.lines.10": 393,
+        "stateReturnsCalc.OR.lines.19": 16697,
+        "stateReturnsCalc.OR.lines.20": 1137,
+        "stateReturnsCalc.OR.lines.31": 874
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2026.single_under_standard_deduction",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+      "sourceNote": "Wages 2,000: line 19 = 0 (line 18 2,910 is more than line 15); line 20 = 0. Federal EITC with no qualifying child: EIC Table row 2,000-2,050, 7.65% of the 2,025 midpoint = 155. Oregon EIC = 155 x 0.14 = 22; refund = withholding 30 + 22 = 52.",
+      "covers": [
+        "OR.rates_brackets",
+        "OR.withholding_payments",
+        "OR.eitc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 2000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 2000,
+                "stateTaxWithheld": 30
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "creditsCalc.eitc": 155,
+        "stateReturnsCalc.OR.lines.19": 0,
+        "stateReturnsCalc.OR.lines.20": 0,
+        "stateReturnsCalc.OR.lines.31": 0,
+        "stateReturnsCalc.OR.lines.37": 22,
+        "stateReturnsCalc.OR.refund": 52
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2026.single_132k_subtraction_phaseout",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+      "sourceNote": "Federal AGI 132,000 is at least 130,000 but less than 135,000: Table 4 maximum = 8,750 less two steps of 1,750 = 5,250; federal tax is larger, so line 10 = 5,250. AGI over 100,000: no exemption credit.",
+      "covers": [
+        "OR.additions_subtractions.federal_tax",
+        "OR.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 132000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 132000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.10": 5250,
+        "stateReturnsCalc.OR.lines.25": 0
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2026.retiree_social_security_age65",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/withholding-tax-formulas_206-436_2026.pdf",
+      "sourceNote": "Born 1955. Pension 90,000 and Social Security 20,000: taxable Social Security = 0.85 x 20,000 = 17,000 (provisional income far over the base); AGI 107,000. Line 10 = cap 8,750; line 11 = 17,000; line 15 = 81,250; line 17 = 2,910 + 1,200 (65 or older, single) = 4,110; line 19 = 77,140; line 20 = chart S: 4,056 + 8.75% x (77,140 - 50,000) = 6,431; AGI over 100,000: exemption credit 0; retirement income credit 0 (household income over the limit).",
+      "covers": [
+        "OR.retirement_income.social_security",
+        "OR.standard_deduction",
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 90000,
+              "grossDistribution": 90000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.OR.lines.11": 17000,
+        "stateReturnsCalc.OR.lines.17": 4110,
+        "stateReturnsCalc.OR.lines.19": 77140,
+        "stateReturnsCalc.OR.lines.20": 6431,
+        "stateReturnsCalc.OR.lines.25": 0,
+        "stateReturnsCalc.OR.lines.31": 6431
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.tax_table_example_emily",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Instructions line 20, Example 1: \"Emily, a single taxpayer, has taxable income of $19,525 ... at least $19,500 but less than $19,600. Emily enters $1,400 on line 20.\" Built as wages 23,100: federal taxable income 7,350, federal tax 738; line 19 = 23,100 - 738 - 2,835 = 19,527, in the same row.",
+      "covers": [
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 23100,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 23100,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.19": 19527,
+        "stateReturnsCalc.OR.lines.20": 1400
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.rate_chart_example_daniel_madison",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Instructions line 20, Example 2: joint taxable income $75,500: \"$3,756 ... $25,500 x 0.0875 ... + $2,231 ... $5,987\". Built as joint wages 87,404: federal taxable income 55,904, federal tax 6,234 (line 10); line 19 = 87,404 - 6,234 - 5,670 = 75,500.",
+      "covers": [
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 87404,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 87404,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "taxLines.line22": 6234,
+        "stateReturnsCalc.OR.lines.19": 75500,
+        "stateReturnsCalc.OR.lines.20": 5987
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.tax_table_S_12665",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "2025 tax table, Oregon taxable income 12,665 (wages 15,500 less the 2,835 standard deduction; no federal tax): tax table row 12,600-12,700 column S: 797.",
+      "covers": [
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15500,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 15500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.19": 12665,
+        "stateReturnsCalc.OR.lines.20": 797
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.tax_table_S_12165",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "2025 tax table, Oregon taxable income 12,165 (wages 15,000 less the 2,835 standard deduction; no federal tax): tax table row 12,100-12,200 column S: 753.",
+      "covers": [
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 15000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.19": 12165,
+        "stateReturnsCalc.OR.lines.20": 753
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.tax_table_S_4465",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "2025 tax table, Oregon taxable income 4,465 (wages 7,300 less the 2,835 standard deduction; no federal tax): tax table row 4,400-4,500 column S: 212.",
+      "covers": [
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 7300,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 7300,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.19": 4465,
+        "stateReturnsCalc.OR.lines.20": 212
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.tax_table_S_11255",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "2024 tax table, Oregon taxable income 11,255 (wages 14,000 less the 2,745 standard deduction; no federal tax): tax table row 11,200-11,300 column S: 683.",
+      "covers": [
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 14000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 14000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.19": 11255,
+        "stateReturnsCalc.OR.lines.20": 683
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.tax_table_S_11205",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "2024 tax table, Oregon taxable income 11,205 (wages 13,950 less the 2,745 standard deduction; no federal tax): tax table row 11,200-11,300 column S: 683.",
+      "covers": [
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 13950,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 13950,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.19": 11205,
+        "stateReturnsCalc.OR.lines.20": 683
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.tax_table_J_18440",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "2025 tax table, Oregon taxable income 18,440 (wages 23,000 less the 4,560 standard deduction; no federal tax): tax table row 18,400-18,500 column J: 1,069.",
+      "covers": [
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 23000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 23000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.19": 18440,
+        "stateReturnsCalc.OR.lines.20": 1069
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.tax_table_J_8840",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "2025 tax table, Oregon taxable income 8,840 (wages 13,400 less the 4,560 standard deduction; no federal tax): tax table row 8,800-8,900 column J: 421.",
+      "covers": [
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 13400,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 13400,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.19": 8840,
+        "stateReturnsCalc.OR.lines.20": 421
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.tax_table_J_17380",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "2024 tax table, Oregon taxable income 17,380 (wages 21,800 less the 4,420 standard deduction; no federal tax): tax table row 17,300-17,400 column J: 1,000.",
+      "covers": [
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 21800,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 21800,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.19": 17380,
+        "stateReturnsCalc.OR.lines.20": 1000
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.tax_table_J_8580",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "2024 tax table, Oregon taxable income 8,580 (wages 13,000 less the 4,420 standard deduction; no federal tax): tax table row 8,500-8,600 column J: 406.",
+      "covers": [
+        "OR.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 13000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 13000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.19": 8580,
+        "stateReturnsCalc.OR.lines.20": 406
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.kicker_example_george_part_a",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Kicker worksheet Example 1, George's Part A: tax before credits $6,500, credit using code 802 $300, total personal tax liability $6,200, line 4 = $6,200 x 0.09863 = $612. Here George files alone with the full 2024 figures (Part A only).",
+      "covers": [
+        "OR.other_credits.kicker"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "credits",
+            "itemKey": "or-kicker",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "priorTaxBeforeCredits": 6500,
+                "priorOtherStateCredit": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.32": 612
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.savings_plan_credit_example_carol",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "OR-17 (2025) Oregon higher education savings plan credit example: Carol is single, contributes $1,000, AGI $72,000, Table 14 percentage 25%: \"the lesser of 25 percent of her contribution ($1,000 x 0.25 = $250) or $180. Her credit is $180.\" Built as wages 72,000.",
+      "covers": [
+        "OR.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 72000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 72000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "credits",
+            "itemKey": "or-savings",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "plan529Contributions": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.ASC-F-896": 180,
+        "stateReturnsCalc.OR.lines.39": 180
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.able_credit_example_jesse_stacey",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "OR-17 (2025) ABLE account contributions example: Jesse and Stacey contribute $4,000, AGI $150,000, Table 14 percentage 10%: \"the lesser of 10 percent of their contribution ($4,000 x 0.10 = $400) or $360. Their credit is $360.\" Built as joint wages 150,000.",
+      "covers": [
+        "OR.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "credits",
+            "itemKey": "or-savings",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "ableContributions": 4000
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.ASC-F-897": 360,
+        "stateReturnsCalc.OR.lines.39": 360
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.kids_credit_phaseout",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Head of household, wages 28,550, one child born 2021 (age 4). Federal: taxable income 28,550 - 23,625 = 4,925, tax 493, less the child tax credit: Form 1040 line 22 = 0, so line 10 = 0 and line 15 = 28,550. Kids Credit worksheet: line 4 = 28,550; line 6 = 28,550 - 26,550 = 2,000; line 7 = 2,000 / 5,000 = 0.40; line 8 = 1 x 1,050; line 9 = 420; line 10 = 630 (line 38).",
+      "covers": [
+        "OR.child_dependent_credits.kids_credit"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 28550,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 28550,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2021-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "taxLines.line22": 0,
+        "stateReturnsCalc.OR.lines.10": 0,
+        "stateReturnsCalc.OR.lines.KC-4": 28550,
+        "stateReturnsCalc.OR.lines.KC-7": 40,
+        "stateReturnsCalc.OR.lines.KC-9": 420,
+        "stateReturnsCalc.OR.lines.KC-10": 630,
+        "stateReturnsCalc.OR.lines.38": 630
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.retirement_income_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Born 1955, single, pension 12,000, no Social Security; federal tax 0. Line 15 = 12,000; line 17 = 2,835 + 1,200 = 4,035; line 19 = 7,965; line 20 = tax table row 7,900-8,000 column S: 449. Retirement income credit worksheet: line 1 = 12,000; line 3 = 12,000; line 4 = 7,500; line 6 = 7,500; line 7 household income 12,000; line 9 = 0; line 10 = 7,500; line 11 = 7,500; line 12 = 9% = 675. Line 25 = 256; standard credits limited to the tax: line 31 = 0.",
+      "covers": [
+        "OR.retirement_income.pension"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 12000,
+              "grossDistribution": 12000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.19": 7965,
+        "stateReturnsCalc.OR.lines.20": 449,
+        "stateReturnsCalc.OR.lines.RC-12": 675,
+        "stateReturnsCalc.OR.lines.ASC-D-811": 675,
+        "stateReturnsCalc.OR.lines.31": 0
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.federal_pension_subtraction",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Federal civil service pension 65,000 with 40.9% of service before October 1, 1991 (OR-17 Example 1: 173 / 423 months): subtraction code 307 = 0.409 x 65,000 = 26,585.",
+      "covers": [
+        "OR.retirement_income.pension",
+        "OR.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1950-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 65000,
+              "grossDistribution": 65000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "adjustments",
+            "itemKey": "or-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "federal",
+                "pre1991Percent": 40.9
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.ASC-B-307": 26585
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.interest_other_state_and_us_bonds",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Wages 100,000; 1099-INT box 1 1,000, box 3 (U.S. savings bonds) 400, box 8 (tax-exempt, of which 300 from Oregon bonds) 900. Addition: 900 - 300 = 600 (line 8); subtraction code 315: 400.",
+      "covers": [
+        "OR.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 400,
+              "taxExemptInterest": 900
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "adjustments",
+            "itemKey": "or-interest-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "oregonObligationInterest": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.8": 600,
+        "stateReturnsCalc.OR.lines.ASC-B-315": 400
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.itemized_schedule_or_a",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/schedule-or-a-inst_101-007-1_2025.pdf",
+      "sourceNote": "Single, wages 100,000 with Oregon withholding 5,000; mortgage interest 12,000 (entered as one amount: federal Schedule A line 8b), real estate taxes 6,000, cash gifts 3,000. Schedule OR-A: line 5 = state income taxes 5,000 less Oregon income tax 5,000 = 0; line 6 = 6,000; line 9 = 6,000; line 13 = 12,000; line 21 = 3,000; line 23 = 21,000, more than the 2,835 standard deduction: line 18 = 21,000.",
+      "covers": [
+        "OR.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 100000,
+                "stateTaxWithheld": 5000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 6000,
+          "mortgageInterest": 12000,
+          "charity": 3000
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.A-5": 0,
+        "stateReturnsCalc.OR.lines.A-9": 6000,
+        "stateReturnsCalc.OR.lines.A-17": 12000,
+        "stateReturnsCalc.OR.lines.A-21": 3000,
+        "stateReturnsCalc.OR.lines.A-23": 21000,
+        "stateReturnsCalc.OR.lines.18": 21000
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.political_contribution_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Single, wages 60,000 (AGI not over 75,000), contributions 80 to an Oregon candidate: line 26 = the lesser of 80 and 50 = 50.",
+      "covers": [
+        "OR.other_credits.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "adjustments",
+            "itemKey": "or-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "politicalContributions": 80
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.26": 50
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.mfs_spouse_itemizes",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "sourceNote": "Married filing separately, wages 50,000, spouse itemizes for Oregon: Table 5 standard deduction 0.",
+      "covers": [
+        "OR.standard_deduction",
+        "OR.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "itemized",
+            "itemKey": "or-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "choice": "auto",
+                "spouseItemizes": true
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.stateFilingStatus": "3",
+        "stateReturnsCalc.OR.lines.17": 0
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2025.schedule_1a_tips_overtime_vehicle",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Single, wages 60,000; federal Schedule 1-A: qualified tips 5,000, qualified overtime 3,000, passenger vehicle loan interest 2,000 (all under the limits at MAGI 60,000). OR-17 (2025): subtraction codes 390 (tips), 391 (overtime) and 392 (vehicle loan interest) equal the federal deductions: line 13 = 10,000.",
+      "covers": [
+        "OR.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "additionalDeductions": {
+          "qualifiedTips": 5000,
+          "qualifiedOvertime": 3000,
+          "carLoanInterest": 2000
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.ASC-B-390": 5000,
+        "stateReturnsCalc.OR.lines.ASC-B-391": 3000,
+        "stateReturnsCalc.OR.lines.ASC-B-392": 2000,
+        "stateReturnsCalc.OR.lines.13": 10000,
+        "stateReturnsCalc.OR.lines.8": 0
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2026.schedule_1a_tips_overtime_vehicle",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://olis.oregonlegislature.gov/liz/2026R1/Downloads/MeasureDocument/SB1507/Enrolled",
+      "sourceNote": "Single, wages 60,000; federal Schedule 1-A: qualified tips 5,000, qualified overtime 3,000, passenger vehicle loan interest 2,000 (all under the limits at MAGI 60,000). OR-17 (2025): subtraction codes 390 (tips), 391 (overtime) and 392 (vehicle loan interest) equal the federal deductions: line 13 = 10,000. 2026: SB 1507 section 2 adds the vehicle loan interest back: line 8 = 2,000.",
+      "covers": [
+        "OR.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "additionalDeductions": {
+          "qualifiedTips": 5000,
+          "qualifiedOvertime": 3000,
+          "carLoanInterest": 2000
+        },
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.ASC-B-390": 5000,
+        "stateReturnsCalc.OR.lines.ASC-B-391": 3000,
+        "stateReturnsCalc.OR.lines.ASC-B-392": 2000,
+        "stateReturnsCalc.OR.lines.13": 10000,
+        "stateReturnsCalc.OR.lines.8": 2000
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.savings_plan_credit_example_carol",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2024.pdf",
+      "sourceNote": "OR-17 (2024) Oregon higher education savings plan credit example: single, $1,000 contribution, AGI $72,000, Table 14 25%: the lesser of $250 and $180 = $180. Built as wages 72,000.",
+      "covers": [
+        "OR.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 72000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 72000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "credits",
+            "itemKey": "or-savings",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "plan529Contributions": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.lines.ASC-F-896": 180,
+        "stateReturnsCalc.OR.lines.39": 180
+      }
+    },
+    {
+      "jurisdiction": "OR",
+      "id": "OR.2024.no_kicker_line_38_reserved",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2024.pdf",
+      "sourceNote": "2024 instructions: line 38 \"Reserved\" (no kicker on 2024 returns). Single, wages 30,000, the prior-year tax before credits entered: no kicker is credited and there are no refundable credits.",
+      "covers": [
+        "OR.other_credits.kicker"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OR",
+            "section": "credits",
+            "itemKey": "or-kicker",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "priorTaxBeforeCredits": 6500
+              }
+            ]
+          }
+        ],
+        "residentState": "OR"
+      },
+      "expect": {
+        "stateReturnsCalc.OR.refundableCredits": 0
+      }
+    }
+  ]
+}

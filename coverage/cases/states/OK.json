@@ -1,0 +1,1727 @@
+{
+  "jurisdiction": "OK",
+  "cases": [
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2024.single_50k_wages",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-Pkt-2024.pdf",
+      "sourceNote": "Line 1 = 50,000; no 511-A/B/C items; line 10 = standard deduction 6,350; line 11 = 1 x 1,000; line 13 = 42,650; line 14 = 2024 tax table row 42,650-42,700, column single / MFS: 1,839; line 18 = 1,839; withholding 2,000; refund 161.",
+      "covers": [
+        "OK.rates_brackets",
+        "OK.standard_deduction",
+        "OK.personal_exemptions",
+        "OK.starting_point",
+        "OK.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.stateFilingStatus": "1",
+        "stateReturnsCalc.OK.lines.10": 6350,
+        "stateReturnsCalc.OK.lines.11": 1000,
+        "stateReturnsCalc.OK.lines.13": 42650,
+        "stateReturnsCalc.OK.lines.14": 1839,
+        "stateReturnsCalc.OK.lines.18": 1839,
+        "stateReturnsCalc.OK.refund": 161
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2024.mfj_100k_two_children_ctc",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-Pkt-2024.pdf",
+      "sourceNote": "Line 1 = 100,000; line 10 = 12,700; exemptions: you, spouse, two dependents = 4, line 11 = 4,000; line 13 = 83,300; line 14 = 2024 tax table row 83,300-83,350, column joint / HOH: 3,581. Line 15: federal AGI is not over 100,000; no child care credit; federal child tax credit 2 x 2,000 = 4,000; 5% = 200. Line 18 = 3,381.",
+      "covers": [
+        "OK.rates_brackets",
+        "OK.standard_deduction",
+        "OK.personal_exemptions",
+        "OK.child_dependent_credits",
+        "OK.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2014-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.stateFilingStatus": "2",
+        "stateReturnsCalc.OK.lines.11": 4000,
+        "stateReturnsCalc.OK.lines.13": 83300,
+        "stateReturnsCalc.OK.lines.14": 3581,
+        "stateReturnsCalc.OK.lines.F-3": 4000,
+        "stateReturnsCalc.OK.lines.15": 200,
+        "stateReturnsCalc.OK.lines.18": 3381
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2024.hoh_60k_joint_column",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-Pkt-2024.pdf",
+      "sourceNote": "Head of household, wages 60,000, one dependent age 15: line 10 = 9,350; line 11 = 2 x 1,000; line 13 = 48,650; line 14 = 2024 tax table row 48,650-48,700, column joint / HOH: 1,935 (head of household reads the married filing joint column).",
+      "covers": [
+        "OK.rates_brackets",
+        "OK.standard_deduction",
+        "OK.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2009-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.stateFilingStatus": "4",
+        "stateReturnsCalc.OK.lines.10": 9350,
+        "stateReturnsCalc.OK.lines.13": 48650,
+        "stateReturnsCalc.OK.lines.14": 1935
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2024.single_5k_eic_sales_tax_relief",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-EIC-2024.pdf",
+      "sourceNote": "Single, wages 5,000, withholding 50: line 13 = 0, tax 0. Form 511-EIC: earned income 5,000, 2020 EIC Table row 5,000-5,050, no qualifying children: 384 (7.65% of 5,025); line 28 = 5% = 19. Form 538-S: household income 5,000 plus the federal EIC is under $20,000; 1 exemption x $40 = 40 (line 25). Refund = 50 + 19 + 40 = 109.",
+      "covers": [
+        "OK.eitc",
+        "OK.other_credits.sales_tax_relief",
+        "OK.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 5000,
+                "stateTaxWithheld": 50
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 0,
+        "stateReturnsCalc.OK.lines.14": 0,
+        "stateReturnsCalc.OK.lines.G-1": 384,
+        "stateReturnsCalc.OK.lines.28": 19,
+        "stateReturnsCalc.OK.lines.25": 40,
+        "stateReturnsCalc.OK.refund": 109
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2024.tax_table_example_jones",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-Pkt-2024.pdf",
+      "sourceNote": "Tax table instructions example: \"Mr. and Mrs. Jones are filing a joint return. Their Oklahoma Taxable Income is $14,793 ... find the $14,750 - $14,800 income line ... The amount shown ... is $325.\" Built as joint wages 29,493 less 12,700 and 2 x 1,000.",
+      "covers": [
+        "OK.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 29493,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 29493,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 14793,
+        "stateReturnsCalc.OK.lines.14": 325
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2024.retiree_social_security_pension",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-Pkt-2024.pdf",
+      "sourceNote": "Born 1955, pension 40,000 (private plan) and Social Security 20,000: taxable Social Security 17,000, federal AGI 57,000. Schedule 511-A line 2 = 17,000; line 6 = 10,000 (other retirement, $10,000 limit); line 7 = 30,000. Federal AGI over $15,000: no special exemption; line 11 = 1,000; line 13 = 22,650; line 14 = 2024 tax table row 22,650-22,700, column single / MFS: 889.",
+      "covers": [
+        "OK.retirement_income.social_security",
+        "OK.retirement_income.pension",
+        "OK.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.OK.lines.A-2": 17000,
+        "stateReturnsCalc.OK.lines.A-6": 10000,
+        "stateReturnsCalc.OK.lines.7": 30000,
+        "stateReturnsCalc.OK.lines.11": 1000,
+        "stateReturnsCalc.OK.lines.13": 22650,
+        "stateReturnsCalc.OK.lines.14": 889
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2024.use_tax_table_30000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-Pkt-2024.pdf",
+      "sourceNote": "Use Tax Table: federal AGI at least 29,670 but less than 31,420: $17. Wages 30,000.",
+      "covers": [
+        "OK.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OK",
+            "section": "credits",
+            "itemKey": "ok-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.19": 17
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.single_50k_wages",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Line 1 = 50,000; no 511-A/B/C items; line 10 = standard deduction 6,350; line 11 = 1 x 1,000; line 13 = 42,650; line 14 = 2025 tax table row 42,650-42,700, column single / MFS: 1,839; line 18 = 1,839; withholding 2,000; refund 161.",
+      "covers": [
+        "OK.rates_brackets",
+        "OK.standard_deduction",
+        "OK.personal_exemptions",
+        "OK.starting_point",
+        "OK.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.stateFilingStatus": "1",
+        "stateReturnsCalc.OK.lines.10": 6350,
+        "stateReturnsCalc.OK.lines.11": 1000,
+        "stateReturnsCalc.OK.lines.13": 42650,
+        "stateReturnsCalc.OK.lines.14": 1839,
+        "stateReturnsCalc.OK.lines.18": 1839,
+        "stateReturnsCalc.OK.refund": 161
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.mfj_100k_two_children_ctc",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Line 1 = 100,000; line 10 = 12,700; exemptions: you, spouse, two dependents = 4, line 11 = 4,000; line 13 = 83,300; line 14 = 2025 tax table row 83,300-83,350, column joint / HOH: 3,581. Line 15: federal AGI is not over 100,000; no child care credit; federal child tax credit 2 x 2,200 = 4,400; 5% = 220. Line 18 = 3,361.",
+      "covers": [
+        "OK.rates_brackets",
+        "OK.standard_deduction",
+        "OK.personal_exemptions",
+        "OK.child_dependent_credits",
+        "OK.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2017-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2015-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.stateFilingStatus": "2",
+        "stateReturnsCalc.OK.lines.11": 4000,
+        "stateReturnsCalc.OK.lines.13": 83300,
+        "stateReturnsCalc.OK.lines.14": 3581,
+        "stateReturnsCalc.OK.lines.F-3": 4400,
+        "stateReturnsCalc.OK.lines.15": 220,
+        "stateReturnsCalc.OK.lines.18": 3361
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.hoh_60k_joint_column",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Head of household, wages 60,000, one dependent age 15: line 10 = 9,350; line 11 = 2 x 1,000; line 13 = 48,650; line 14 = 2025 tax table row 48,650-48,700, column joint / HOH: 1,935 (head of household reads the married filing joint column).",
+      "covers": [
+        "OK.rates_brackets",
+        "OK.standard_deduction",
+        "OK.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2010-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.stateFilingStatus": "4",
+        "stateReturnsCalc.OK.lines.10": 9350,
+        "stateReturnsCalc.OK.lines.13": 48650,
+        "stateReturnsCalc.OK.lines.14": 1935
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.single_5k_eic_sales_tax_relief",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf",
+      "sourceNote": "Single, wages 5,000, withholding 50: line 13 = 0, tax 0. Form 511-EIC: earned income 5,000, 2020 EIC Table row 5,000-5,050, no qualifying children: 384 (7.65% of 5,025); line 28 = 5% = 19. Form 538-S: household income 5,000 plus the federal EIC is under $20,000; 1 exemption x $40 = 40 (line 25). Refund = 50 + 19 + 40 = 109.",
+      "covers": [
+        "OK.eitc",
+        "OK.other_credits.sales_tax_relief",
+        "OK.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 5000,
+                "stateTaxWithheld": 50
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 0,
+        "stateReturnsCalc.OK.lines.14": 0,
+        "stateReturnsCalc.OK.lines.G-1": 384,
+        "stateReturnsCalc.OK.lines.28": 19,
+        "stateReturnsCalc.OK.lines.25": 40,
+        "stateReturnsCalc.OK.refund": 109
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.tax_table_example_jones",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Tax table instructions example: \"Mr. and Mrs. Jones are filing a joint return. Their Oklahoma Taxable Income is $14,793 ... find the $14,750 - $14,800 income line ... The amount shown ... is $325.\" Built as joint wages 29,493 less 12,700 and 2 x 1,000.",
+      "covers": [
+        "OK.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 29493,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 29493,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 14793,
+        "stateReturnsCalc.OK.lines.14": 325
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.retiree_social_security_pension",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Born 1955, pension 40,000 (private plan) and Social Security 20,000: taxable Social Security 17,000, federal AGI 57,000. Schedule 511-A line 2 = 17,000; line 6 = 10,000 (other retirement, $10,000 limit); line 7 = 30,000. Federal AGI over $15,000: no special exemption; line 11 = 1,000; line 13 = 22,650; line 14 = 2025 tax table row 22,650-22,700, column single / MFS: 889.",
+      "covers": [
+        "OK.retirement_income.social_security",
+        "OK.retirement_income.pension",
+        "OK.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.OK.lines.A-2": 17000,
+        "stateReturnsCalc.OK.lines.A-6": 10000,
+        "stateReturnsCalc.OK.lines.7": 30000,
+        "stateReturnsCalc.OK.lines.11": 1000,
+        "stateReturnsCalc.OK.lines.13": 22650,
+        "stateReturnsCalc.OK.lines.14": 889
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.use_tax_table_30000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Use Tax Table: federal AGI at least 29,670 but less than 31,420: $17. Wages 30,000.",
+      "covers": [
+        "OK.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OK",
+            "section": "credits",
+            "itemKey": "ok-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.19": 17
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2026.single_50k_wages",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+      "sourceNote": "Line 1 = 50,000; no 511-A/B/C items; line 10 = standard deduction 6,350; line 11 = 1 x 1,000; line 13 = 42,650; line 14 = 2026 tax table row 42,650-42,700, column single / MFS: 1,706; line 18 = 1,706; withholding 2,000; refund 294.",
+      "covers": [
+        "OK.rates_brackets",
+        "OK.standard_deduction",
+        "OK.personal_exemptions",
+        "OK.starting_point",
+        "OK.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.stateFilingStatus": "1",
+        "stateReturnsCalc.OK.lines.10": 6350,
+        "stateReturnsCalc.OK.lines.11": 1000,
+        "stateReturnsCalc.OK.lines.13": 42650,
+        "stateReturnsCalc.OK.lines.14": 1706,
+        "stateReturnsCalc.OK.lines.18": 1706,
+        "stateReturnsCalc.OK.refund": 294
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2026.mfj_100k_two_children_ctc",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+      "sourceNote": "Line 1 = 100,000; line 10 = 12,700; exemptions: you, spouse, two dependents = 4, line 11 = 4,000; line 13 = 83,300; line 14 = 2026 tax table row 83,300-83,350, column joint / HOH: 3,320. Line 15: federal AGI is not over 100,000; no child care credit; federal child tax credit 2 x 2,200 = 4,400; 5% = 220. Line 18 = 3,100.",
+      "covers": [
+        "OK.rates_brackets",
+        "OK.standard_deduction",
+        "OK.personal_exemptions",
+        "OK.child_dependent_credits",
+        "OK.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2018-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2016-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.stateFilingStatus": "2",
+        "stateReturnsCalc.OK.lines.11": 4000,
+        "stateReturnsCalc.OK.lines.13": 83300,
+        "stateReturnsCalc.OK.lines.14": 3320,
+        "stateReturnsCalc.OK.lines.F-3": 4400,
+        "stateReturnsCalc.OK.lines.15": 220,
+        "stateReturnsCalc.OK.lines.18": 3100
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2026.hoh_60k_joint_column",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+      "sourceNote": "Head of household, wages 60,000, one dependent age 15: line 10 = 9,350; line 11 = 2 x 1,000; line 13 = 48,650; line 14 = 2026 tax table row 48,650-48,700, column joint / HOH: 1,761 (head of household reads the married filing joint column).",
+      "covers": [
+        "OK.rates_brackets",
+        "OK.standard_deduction",
+        "OK.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2011-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.stateFilingStatus": "4",
+        "stateReturnsCalc.OK.lines.10": 9350,
+        "stateReturnsCalc.OK.lines.13": 48650,
+        "stateReturnsCalc.OK.lines.14": 1761
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2026.single_5k_eic_sales_tax_relief",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-EIC-26.pdf",
+      "sourceNote": "Single, wages 5,000, withholding 50: line 13 = 0, tax 0. Form 511-EIC: earned income 5,000, 2020 EIC Table row 5,000-5,050, no qualifying children: 384 (7.65% of 5,025); line 28 = 5% = 19. Form 538-S: household income 5,000 plus the federal EIC is under $20,000; 1 exemption x $40 = 40 (line 25). Refund = 50 + 19 + 40 = 109.",
+      "covers": [
+        "OK.eitc",
+        "OK.other_credits.sales_tax_relief",
+        "OK.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 5000,
+                "stateTaxWithheld": 50
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 0,
+        "stateReturnsCalc.OK.lines.14": 0,
+        "stateReturnsCalc.OK.lines.G-1": 384,
+        "stateReturnsCalc.OK.lines.28": 19,
+        "stateReturnsCalc.OK.lines.25": 40,
+        "stateReturnsCalc.OK.refund": 109
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2026.tax_table_example_jones",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+      "sourceNote": "Tax table instructions example: \"Mr. and Mrs. Jones are filing a joint return. Their Oklahoma Taxable Income is $14,793 ... find the $14,750 - $14,800 income line ... The amount shown ... is $235.\" Built as joint wages 29,493 less 12,700 and 2 x 1,000.",
+      "covers": [
+        "OK.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 29493,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 29493,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 14793,
+        "stateReturnsCalc.OK.lines.14": 235
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2026.retiree_social_security_pension",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+      "sourceNote": "Born 1955, pension 40,000 (private plan) and Social Security 20,000: taxable Social Security 17,000, federal AGI 57,000. Schedule 511-A line 2 = 17,000; line 6 = 10,000 (other retirement, $10,000 limit); line 7 = 30,000. Federal AGI over $15,000: no special exemption; line 11 = 1,000; line 13 = 22,650; line 14 = 2026 tax table row 22,650-22,700, column single / MFS: 806.",
+      "covers": [
+        "OK.retirement_income.social_security",
+        "OK.retirement_income.pension",
+        "OK.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.OK.lines.A-2": 17000,
+        "stateReturnsCalc.OK.lines.A-6": 10000,
+        "stateReturnsCalc.OK.lines.7": 30000,
+        "stateReturnsCalc.OK.lines.11": 1000,
+        "stateReturnsCalc.OK.lines.13": 22650,
+        "stateReturnsCalc.OK.lines.14": 806
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2026.use_tax_table_30000",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+      "sourceNote": "Use Tax Table: federal AGI at least 29,670 but less than 31,420: $17. Wages 30,000.",
+      "covers": [
+        "OK.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OK",
+            "section": "credits",
+            "itemKey": "ok-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.19": 17
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.tax_table_S_650",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Line 13 = 650 (wages 8,000 less the standard deduction and exemptions); line 14 = 2025 tax table row 650-700, column single / MFS: 2.",
+      "covers": [
+        "OK.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 8000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 650,
+        "stateReturnsCalc.OK.lines.14": 2
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.tax_table_S_4650",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Line 13 = 4,650 (wages 12,000 less the standard deduction and exemptions); line 14 = 2025 tax table row 4,650-4,700, column single / MFS: 61.",
+      "covers": [
+        "OK.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 12000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 12000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 4650,
+        "stateReturnsCalc.OK.lines.14": 61
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.tax_table_S_91650",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Line 13 = 91,650 (wages 99,000 less the standard deduction and exemptions); line 14 = 2025 tax table row 91,650-91,700, column single / MFS: 4,166.",
+      "covers": [
+        "OK.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 99000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 99000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 91650,
+        "stateReturnsCalc.OK.lines.14": 4166
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2024.tax_table_S_10",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-Pkt-2024.pdf",
+      "sourceNote": "Line 13 = 10 (wages 7,360 less the standard deduction and exemptions); line 14 = 2024 tax table row 0-50, column single / MFS: 0.",
+      "covers": [
+        "OK.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 7360,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 7360,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 10,
+        "stateReturnsCalc.OK.lines.14": 0
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2024.tax_table_J_15300",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-Pkt-2024.pdf",
+      "sourceNote": "Line 13 = 15,300 (wages 30,000 less the standard deduction and exemptions); line 14 = 2024 tax table row 15,300-15,350, column joint / HOH: 351.",
+      "covers": [
+        "OK.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 15300,
+        "stateReturnsCalc.OK.lines.14": 351
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2026.tax_table_S_4100",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+      "sourceNote": "Line 13 = 4,100 (wages 11,450 less the standard deduction and exemptions); line 14 = 2026 tax table row 4,100-4,150, column single / MFS: 9.",
+      "covers": [
+        "OK.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 11450,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 11450,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 4100,
+        "stateReturnsCalc.OK.lines.14": 9
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2026.tax_table_S_4650",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+      "sourceNote": "Line 13 = 4,650 (wages 12,000 less the standard deduction and exemptions); line 14 = 2026 tax table row 4,650-4,700, column single / MFS: 23.",
+      "covers": [
+        "OK.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 12000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 12000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 4650,
+        "stateReturnsCalc.OK.lines.14": 23
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2026.tax_table_J_9300",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+      "sourceNote": "Line 13 = 9,300 (wages 24,000 less the standard deduction and exemptions); line 14 = 2026 tax table row 9,300-9,350, column joint / HOH: 46.",
+      "covers": [
+        "OK.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 24000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 24000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 9300,
+        "stateReturnsCalc.OK.lines.14": 46
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2026.tax_table_S_95650",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+      "sourceNote": "Line 13 = 95,650 (wages 103,000 less the standard deduction and exemptions); line 14 = $4,060 plus 0.045 over $95,000 = 4,089.",
+      "covers": [
+        "OK.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 103000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 103000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.13": 95650,
+        "stateReturnsCalc.OK.lines.14": 4089
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.use_tax_over_54670",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Use Tax Table: federal AGI 80,000 is over 54,670: 80,000 x 0.00056 = 44.8, rounded 45.",
+      "covers": [
+        "OK.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OK",
+            "section": "credits",
+            "itemKey": "ok-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.19": 45
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.military_and_government_retirement",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Joint, both born 1955. Taxpayer: military retirement 30,000 (511-A line 4, all excluded). Spouse: Oklahoma Teachers' Retirement System 25,000 (line 5, $10,000 limit). Line 2 = 40,000; line 7 = 55,000 - 40,000 = 15,000; federal AGI 55,000 is over 25,000, no special exemptions; line 11 = 2,000; line 13 = 15,000 - 12,700 - 2,000 = 300; line 14: table row 300-350, joint column: 1.",
+      "covers": [
+        "OK.retirement_income.pension"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7",
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "OTRS",
+              "amount": 25000,
+              "grossDistribution": 25000,
+              "distributionCode": "7",
+              "owner": "spouse"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OK",
+            "section": "adjustments",
+            "itemKey": "ok-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              },
+              {
+                "id": 2,
+                "sourceId": 2,
+                "kind": "gov"
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.A-4": 30000,
+        "stateReturnsCalc.OK.lines.A-5": 10000,
+        "stateReturnsCalc.OK.lines.A-6": 0,
+        "stateReturnsCalc.OK.lines.7": 15000,
+        "stateReturnsCalc.OK.lines.13": 300,
+        "stateReturnsCalc.OK.lines.14": 1
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.special_exemption_65",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Single, born 1955, pension 10,000 and Social Security 14,000: provisional income 17,000 is under 25,000, so no Social Security is taxable; federal AGI 10,000 is not over $15,000: regular plus special exemption = 2. Schedule 511-A line 6 = 10,000; line 7 = 0; line 13 = 0.",
+      "covers": [
+        "OK.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 14000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.Fa": 2,
+        "stateReturnsCalc.OK.lines.A-6": 10000,
+        "stateReturnsCalc.OK.lines.7": 0,
+        "stateReturnsCalc.OK.lines.13": 0
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.itemized_schedule_511d_limit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Single, wages 120,000 with Oklahoma withholding 6,000; mortgage interest 20,000, real estate taxes 4,000, cash gifts 5,000; the federal return itemizes (Schedule A line 17 = 10,000 taxes + 20,000 + 5,000 = 35,000), so Oklahoma must too. Schedule 511-D: line 1 = 35,000; line 2 = 6,000 (Schedule A line 5a, not limited); line 3 = 29,000; line 5 = 5,000; line 6 = 24,000, over 17,000: line 11 = 17,000 + 0 + 5,000 = 22,000. Line 13 = 120,000 - 22,000 - 1,000 = 97,000; line 14 = 2025 tax table row 97,000-97,050, column single / MFS: 4,420.",
+      "covers": [
+        "OK.itemized_deductions",
+        "OK.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 120000,
+                "stateTaxWithheld": 6000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 4000,
+          "mortgageInterest": 20000,
+          "charity": 5000
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.D-1": 35000,
+        "stateReturnsCalc.OK.lines.D-2": 6000,
+        "stateReturnsCalc.OK.lines.D-6": 24000,
+        "stateReturnsCalc.OK.lines.D-11": 22000,
+        "stateReturnsCalc.OK.lines.10": 22000,
+        "stateReturnsCalc.OK.lines.13": 97000,
+        "stateReturnsCalc.OK.lines.14": 4420
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.sales_tax_relief_with_dependent",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Joint, wages 40,000, one child age 6: household income 40,000 plus the federal EIC is under $50,000 (a dependent raises the limit from $20,000); exemptions you, spouse and the child = 3 x $40 = 120 (line 25).",
+      "covers": [
+        "OK.other_credits.sales_tax_relief"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2019-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.S-D": 3,
+        "stateReturnsCalc.OK.lines.25": 120
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.eic_one_child_2020_table",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf",
+      "sourceNote": "Head of household, wages 15,000, one qualifying child age 6. Form 511-EIC: earned income 15,000 and AGI 15,000; 2020 EIC Table, one child: 3,584 (the maximum between 10,540 and 19,330); line 28 = 5% = 179.2, rounded 179.",
+      "covers": [
+        "OK.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 15000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2019-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.G-1": 3584,
+        "stateReturnsCalc.OK.lines.28": 179
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.child_care_credit_20_percent",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Joint, wages 50,000 and 30,000, one child age 3, care expenses 4,000. Federal Form 2441: 3,000 x 20% = 600 (line 11). Schedule 511-F: 20% of 600 = 120; 5% of the child tax credit 2,200 = 110; line 15 = the larger, 120.",
+      "covers": [
+        "OK.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 4000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2022-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OK"
+      },
+      "expect": {
+        "creditsCalc.form2441.11": 600,
+        "stateReturnsCalc.OK.lines.F-2": 120,
+        "stateReturnsCalc.OK.lines.F-4": 110,
+        "stateReturnsCalc.OK.lines.15": 120
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.out_of_state_income_511e",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Single, wages 50,000 and 10,000 of rental income from property in another state (line 4). Federal AGI 60,000; line 3 = 60,000; line 5 = line 7 = 50,000. Schedule 511-E: line 3 = 6,350 + 1,000 = 7,350; line 4 = 50,000 / 60,000 = 83.33%; line 5 = 6,125 (line 12); line 13 = 43,875.",
+      "covers": [
+        "OK.business_income",
+        "OK.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Rental in Texas",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OK",
+            "section": "adjustments",
+            "itemKey": "ok-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "outOfStateIncome": 10000
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.1": 60000,
+        "stateReturnsCalc.OK.lines.4": 10000,
+        "stateReturnsCalc.OK.lines.7": 50000,
+        "stateReturnsCalc.OK.lines.E-5": 6125,
+        "stateReturnsCalc.OK.lines.12": 6125,
+        "stateReturnsCalc.OK.lines.13": 43875
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.plan_529_deduction_limit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Single, wages 60,000, contributions of 12,000 to an Oklahoma 529 College Savings Plan account: Schedule 511-C line 3 is limited to $10,000.",
+      "covers": [
+        "OK.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OK",
+            "section": "adjustments",
+            "itemKey": "ok-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "plan529Contributions": 12000
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.C-3": 10000,
+        "stateReturnsCalc.OK.lines.8": 10000,
+        "stateReturnsCalc.OK.lines.9": 50000
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.military_pay_and_interest",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+      "sourceNote": "Single, wages 40,000 of which 40,000 is active duty military pay (Schedule 511-C line 1); 1099-INT box 3 (U.S. Treasury) 300 (511-A line 1) and box 8 (other states' bonds) 200 (511-B line 1).",
+      "covers": [
+        "OK.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 0,
+              "treasuryInterest": 300,
+              "taxExemptInterest": 200
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OK",
+            "section": "adjustments",
+            "itemKey": "ok-person-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "militaryPay": 40000
+              }
+            ]
+          }
+        ],
+        "residentState": "OK"
+      },
+      "expect": {
+        "stateReturnsCalc.OK.lines.A-1": 300,
+        "stateReturnsCalc.OK.lines.B-1": 200,
+        "stateReturnsCalc.OK.lines.C-1": 40000
+      }
+    }
+  ]
+}

@@ -1,0 +1,588 @@
+import { dollars, legacyOtherStateCredit, localWithholding, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+const ORDOR = 'https://www.oregon.gov/dor/forms/FormsPubs';
+const RATES = [0.0475, 0.0675, 0.0875, 0.099];
+const TABLE14 = [{ upTo: 30000, pct: 100 }, { upTo: 70000, pct: 50 }, { upTo: 100000, pct: 25 }, { upTo: 250000, pct: 10 }, { upTo: Infinity, pct: 5 }];
+const LINES_2024 = { kicker: null, withholding: '32', priorYear: '33', estimated: '34', k1: '35', eic: '36', kids: '37', ascRefundable: '39' };
+const LINES_2025 = { kicker: '32', withholding: '33', priorYear: '34', estimated: '35', k1: '36', eic: '37', kids: '38', ascRefundable: '39' };
+export const OR_RULES = {
+    2024: {
+        sources: [`${ORDOR}/form-or-40-inst_101-040-1_2024.pdf`, `${ORDOR}/form-or-40_101-040_2024.pdf`, `${ORDOR}/publication-or-17_101-431_2024.pdf`, `${ORDOR}/schedule-or-a-inst_101-007-1_2024.pdf`],
+        // OR-17 (2025) back page, 2024 column: single 4.75% first $4,300, 6.75% to $10,750, 8.75% to $125,000; joint $8,600,
+        // $21,500, $250,000. Charts (instructions p. 28): $4,073 / $10,636 (S), $3,774 / $21,274 (J).
+        brackets: { S: { starts: [4300, 10750, 125000], rates: RATES }, J: { starts: [8600, 21500, 250000], rates: RATES } },
+        standardDeduction: { single: 2745, mfj: 5495, mfs: 2745, hoh: 4420, qss: 5495 },
+        agedBlind: { singleHoh: 1200, other: 1000 },
+        dependentDeduction: { minimum: 1300, earnedAddOn: 450 },
+        exemptionCredit: { amount: 249, agiLimit: { singleMfs: 100000, other: 200000 }, disabilityAgiLimit: 100000 },
+        federalTaxSubtraction: { cap: 8250, capMfs: 4125, phaseStart: { singleMfs: 125000, other: 250000 }, step: { singleMfs: 5000, other: 10000 } },
+        eicRate: { under3: 0.12, other: 0.09 },
+        kidsCredit: { perChild: 1000, fullTo: 25750, endAt: 30750, maxChildren: 5 },
+        kicker: null,
+        politicalCredit: { max: 50, maxJoint: 100, agi: 75000, agiJoint: 150000 },
+        savingsCredit: { max: 180, maxJoint: 360, table: TABLE14 },
+        vehicleInterestSubtraction: false,
+        vehicleInterestAddition: false,
+        lineMap: LINES_2024,
+        provisional: [],
+    },
+    2025: {
+        sources: [`${ORDOR}/form-or-40-inst_101-040-1_2025.pdf`, `${ORDOR}/form-or-40_101-040_2025.pdf`, `${ORDOR}/publication-or-17_101-431_2025.pdf`,
+            `${ORDOR}/schedule-or-a_101-007_2025.pdf`, `${ORDOR}/schedule-or-a-inst_101-007-1_2025.pdf`],
+        // OR-17 (2025) back page: single first $4,400, to $11,100, to $125,000; joint $8,800, $22,200, $250,000. Charts
+        // (instructions p. 32): $4,065 / $10,627 (S), $3,756 / $21,256 (J).
+        brackets: { S: { starts: [4400, 11100, 125000], rates: RATES }, J: { starts: [8800, 22200, 250000], rates: RATES } },
+        standardDeduction: { single: 2835, mfj: 5670, mfs: 2835, hoh: 4560, qss: 5670 },
+        agedBlind: { singleHoh: 1200, other: 1000 },
+        dependentDeduction: { minimum: 1350, earnedAddOn: 450 },
+        exemptionCredit: { amount: 256, agiLimit: { singleMfs: 100000, other: 200000 }, disabilityAgiLimit: 100000 },
+        federalTaxSubtraction: { cap: 8500, capMfs: 4250, phaseStart: { singleMfs: 125000, other: 250000 }, step: { singleMfs: 5000, other: 10000 } },
+        eicRate: { under3: 0.12, other: 0.09 },
+        kidsCredit: { perChild: 1050, fullTo: 26550, endAt: 31550, maxChildren: 5 },
+        kicker: 0.09863,
+        politicalCredit: { max: 50, maxJoint: 100, agi: 75000, agiJoint: 150000 },
+        savingsCredit: { max: 180, maxJoint: 360, table: TABLE14 },
+        vehicleInterestSubtraction: true,
+        vehicleInterestAddition: false,
+        lineMap: LINES_2025,
+        provisional: [],
+    },
+    2026: {
+        sources: [`${ORDOR}/withholding-tax-formulas_206-436_2026.pdf`, `${ORDOR}/publication-or-estimate_101-026_2026.pdf`,
+            'https://olis.oregonlegislature.gov/liz/2026R1/Downloads/MeasureDocument/SB1507/Enrolled'],
+        // Withholding Tax Formulas 2026: "WH = 479 + [(BASE - 4,550) x 0.0675]", "941 + [(BASE - 11,400) x 0.0875]",
+        // "10,618 + [(BASE - 125,000) x 0.099]"; married "695 + [(BASE - 9,100) ...]", "1,620 + [(BASE - 22,800) ...]",
+        // "21,237 + [(BASE - 250,000) x 0.099]" (the 263 allowance is included in the lower formulas).
+        brackets: { S: { starts: [4550, 11400, 125000], rates: RATES }, J: { starts: [9100, 22800, 250000], rates: RATES } },
+        // "standard deduction ($2,910[S])", "($5,820[M])"; head of household from 2026 OR-ESTIMATE ($4,650, estimated).
+        standardDeduction: { single: 2910, mfj: 5820, mfs: 2910, hoh: 4650, qss: 5820 },
+        agedBlind: { singleHoh: 1200, other: 1000 },
+        dependentDeduction: { minimum: 1350, earnedAddOn: 450 },
+        exemptionCredit: { amount: 263, agiLimit: { singleMfs: 100000, other: 200000 }, disabilityAgiLimit: 100000 },
+        // "federal tax withheld (not to exceed $8,750)", phase-out $7,000 / $5,250 / $3,500 / $1,750 / $0.
+        federalTaxSubtraction: { cap: 8750, capMfs: 4375, phaseStart: { singleMfs: 125000, other: 250000 }, step: { singleMfs: 5000, other: 10000 } },
+        eicRate: { under3: 0.17, other: 0.14 },
+        kidsCredit: { perChild: 1050, fullTo: 26550, endAt: 31550, maxChildren: 5 },
+        kicker: null,
+        politicalCredit: { max: 50, maxJoint: 100, agi: 75000, agiJoint: 150000 },
+        savingsCredit: { max: 180, maxJoint: 360, table: TABLE14 },
+        // The federal deduction is still subtracted (code 392, ORS 316.012 ties Oregon to federal taxable income) and SB 1507
+        // section 2 adds it back, so it has no net effect from 2026.
+        vehicleInterestSubtraction: true,
+        vehicleInterestAddition: true,
+        lineMap: LINES_2025,
+        provisional: [
+            'The 2026 Form OR-40 is not published yet: the brackets, the single and joint standard deduction, the $263 exemption credit and the $8,750 federal tax subtraction cap are from the Oregon withholding formulas for 2026; the head of household standard deduction ($4,650) is the 2026 OR-ESTIMATE estimate; the Oregon Kids Credit, the age 65 / blind additions and the dependent minimum are the 2025 figures; the tax table is generated by the 2024-2025 table rule.',
+        ],
+    },
+};
+/** The OR-40 filing status (boxes 1-5) and the chart it uses. */
+export function orFilingStatus(status) {
+    switch (status) {
+        case 'married_joint': return { code: '2', label: 'Married filing jointly', key: 'mfj', chart: 'J' };
+        case 'married_separate': return { code: '3', label: 'Married filing separately', key: 'mfs', chart: 'S' };
+        case 'head_of_household': return { code: '4', label: 'Head of household', key: 'hoh', chart: 'J' };
+        case 'qualifying_surviving_spouse': return { code: '5', label: 'Qualifying surviving spouse', key: 'qss', chart: 'J' };
+        default: return { code: '1', label: 'Single', key: 'single', chart: 'S' };
+    }
+}
+/** Tax at income `x` on a chart, with the tax at each bracket start rounded to whole dollars (the tables' rule). */
+function chartBaseTax(x, b) {
+    const starts = [0, ...b.starts];
+    let base = 0;
+    for (let k = 0; k < starts.length; k++) {
+        const end = k + 1 < starts.length ? starts[k + 1] : Infinity;
+        if (x <= end)
+            return base + (x - starts[k]) * b.rates[k];
+        base = dollars(base + (end - starts[k]) * b.rates[k]);
+    }
+    return base;
+}
+/**
+ * Form OR-40 line 20. Taxable income under $50,000: the tax table (rows $0-20, $20-50, $50-100, then $100 rows), the tax
+ * at the row's midpoint. $50,000 or more: the tax rate chart, "$4,065 plus 8.75% of excess over $50,000" (2025 Chart S),
+ * whose base amounts are the table rule at $50,000 and at the top bracket start, in whole dollars.
+ */
+export function orTax(taxable, chart, rules) {
+    const b = rules.brackets[chart];
+    const x = Math.max(0, taxable);
+    if (x < 50000) {
+        let lo;
+        let hi;
+        if (x < 20) {
+            lo = 0;
+            hi = 20;
+        }
+        else if (x < 50) {
+            lo = 20;
+            hi = 50;
+        }
+        else if (x < 100) {
+            lo = 50;
+            hi = 100;
+        }
+        else {
+            lo = Math.floor(x / 100) * 100;
+            hi = lo + 100;
+        }
+        return dollars(chartBaseTax((lo + hi) / 2, b));
+    }
+    const top = b.starts[2];
+    if (x <= top)
+        return dollars(dollars(chartBaseTax(50000, b)) + (x - 50000) * b.rates[2]);
+    return dollars(dollars(chartBaseTax(top, b)) + (x - top) * b.rates[3]);
+}
+/** Line 10, Table 4: the maximum federal tax liability subtraction for the filing status and federal AGI. */
+export function orFederalTaxCap(agi, key, rules) {
+    const f = rules.federalTaxSubtraction;
+    const cap = key === 'mfs' ? f.capMfs : f.cap;
+    const singleSide = key === 'single' || key === 'mfs';
+    const start = singleSide ? f.phaseStart.singleMfs : f.phaseStart.other;
+    const step = singleSide ? f.step.singleMfs : f.step.other;
+    if (agi < start)
+        return cap;
+    const steps = Math.floor((agi - start) / step) + 1;
+    return Math.max(0, cap - dollars(cap * 0.2) * steps);
+}
+/** Oregon Kids Credit worksheet lines 4-10 (2025 instructions p. 23). */
+export function orKidsCredit(qualifyingIncome, children, rules) {
+    const k = rules.kidsCredit;
+    const n = Math.min(k.maxChildren, Math.max(0, children));
+    if (n === 0 || qualifyingIncome >= k.endAt)
+        return { line6: 0, line7: 0, line8: 0, line9: 0, line10: 0 };
+    const line6 = Math.max(0, qualifyingIncome - k.fullTo);
+    const line7 = Math.round(line6 / (k.endAt - k.fullTo) * 100) / 100;
+    const line8 = n * k.perChild;
+    const line9 = dollars(line7 * line8);
+    return { line6, line7, line8, line9, line10: Math.max(0, line8 - line9) };
+}
+/** Retirement income credit worksheet (OR-17, credit code 811), lines 1-12. */
+export function orRetirementIncomeCredit(f) {
+    const L = {};
+    L['1'] = dollars(f.retirementIncome);
+    L['2'] = dollars(f.federalPensionSubtracted);
+    L['3'] = Math.max(0, L['1'] - L['2']);
+    L['4'] = f.joint ? 15000 : 7500;
+    L['5'] = dollars(f.socialSecurity);
+    L['6'] = Math.max(0, L['4'] - L['5']);
+    L['7'] = dollars(f.householdIncome);
+    L['8'] = f.joint ? 30000 : 15000;
+    L['9'] = Math.max(0, L['7'] - L['8']);
+    L['10'] = Math.max(0, L['6'] - L['9']);
+    L['11'] = Math.min(L['3'], L['10']);
+    L['12'] = dollars(L['11'] * 0.09);
+    return L;
+}
+/** Age at the end of the year (December 31). */
+const ageOf = (dob, year) => {
+    const y = dob ? Number(dob.slice(0, 4)) : 0;
+    return y ? year - y : null;
+};
+function computeOr(ctx, rules) {
+    const fed = ctx.federal;
+    const year = ctx.year;
+    const st = orFilingStatus(ctx.input.filingStatus);
+    const joint = st.key === 'mfj';
+    const notes = [];
+    const lines = {};
+    const A = {};
+    const ASC = {};
+    const sources = ctx.input.otherIncome?.sources || [];
+    const facts = panelRows(ctx, 'or-facts')[0] || {};
+    const person = (who) => (who === 'spouse' ? ctx.input.spouse : ctx.input.taxpayer) || {};
+    const agiRaw = num(fed.agiCalc.result);
+    lines['7'] = dollars(agiRaw);
+    const agi = lines['7'];
+    // ---- Exemptions, lines 6a-6e.
+    const claimable = (who) => !!(person(who).canBeClaimedAsDependent || person(who).claimedAsDependent);
+    const severe = (who) => !!facts[who === 'spouse' ? 'spouseSevereDisability' : 'severeDisability'];
+    const spouseCounts = joint || (st.key === 'mfs' && !!facts.mfsSpouseNoIncome);
+    const reg6a = claimable('taxpayer') ? 0 : 1;
+    const reg6b = spouseCounts && !claimable('spouse') ? 1 : 0;
+    lines['6a'] = reg6a + (severe('taxpayer') ? 1 : 0);
+    lines['6b'] = spouseCounts ? reg6b + (severe('spouse') ? 1 : 0) : 0;
+    const depCalc = fed.dependentsCalc;
+    const depPeople = depCalc.fromList ? depCalc.people.filter(p => p.dependent) : [];
+    lines['6c'] = depCalc.fromList ? depPeople.length : pos(ctx.input.dependents?.childrenCount) + pos(ctx.input.dependents?.otherDependentsCount);
+    lines['6d'] = Math.min(lines['6c'], pos(facts.disabledChildren));
+    lines['6e'] = lines['6a'] + lines['6b'] + lines['6c'] + lines['6d'];
+    // ---- Additions (Schedule OR-ASC Section A).
+    const interest = panelRows(ctx, 'or-interest-facts');
+    const muni = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);
+    ASC['A-interest'] = dollars(Math.max(0, muni - interest.reduce((s, r) => s + pos(r.oregonObligationInterest), 0)) + interest.reduce((s, r) => s + pos(r.otherStateInterestNotOn1099), 0));
+    const addCalc = fed.additionalDeductionsCalc;
+    ASC['A-vehicle'] = rules.vehicleInterestAddition ? dollars(pos(addCalc?.carLoanInterestDeduction)) : 0;
+    const typed = panelRows(ctx, 'or-asc');
+    const typedSum = (section) => dollars(typed.filter(r => String(r.section) === section).reduce((s, r) => s + pos(r.amount), 0));
+    ASC['A-other'] = typedSum('addition');
+    lines['8'] = ASC['A-interest'] + ASC['A-vehicle'] + ASC['A-other'];
+    lines['9'] = lines['7'] + lines['8'];
+    // ---- Line 10: federal tax liability subtraction worksheet.
+    const tl = fed.taxLines;
+    const W = {};
+    W['1'] = dollars(pos(tl?.line22));
+    W['2'] = 0; // excess advance premium tax credit repayment: not figured by the federal return
+    W['3'] = Math.max(0, W['1'] - W['2']);
+    W['4'] = dollars(pos(fed.otherTaxesCalc.earlyDistributionPenaltyTax)); // Schedule 2 line 8
+    W['5'] = W['3'] + W['4'];
+    W['6'] = dollars(pos(fed.creditsCalc.educationCreditRefundable)); // Form 1040 line 29
+    W['7'] = year >= 2025 ? dollars(pos(fed.creditsCalc.adoptionCreditRefundable)) : 0; // 2025 line 7 (Form 1040 line 30)
+    W['8'] = dollars(pos(ctx.input.dependents?.premiumTaxCredit)); // Form 8962 line 24
+    W['9'] = W['6'] + W['7'] + W['8'];
+    W['10'] = Math.max(0, W['5'] - W['9']);
+    W['11'] = orFederalTaxCap(agi, st.key, rules);
+    W['12'] = Math.min(W['10'], W['11']);
+    lines['10'] = W['12'];
+    // ---- Lines 11-13.
+    lines['11'] = dollars(pos(fed.socialSecurity?.taxable));
+    lines['12'] = Math.max(0, dollars(pos(fed.recoveries?.scheduleLine1) - pos(facts.nonOregonRefund)));
+    ASC['B-315'] = dollars(sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.treasuryInterest) - pos(src.treasuryBondPremium) : 0), 0) + interest.reduce((s, r) => s + pos(r.usObligationIncomeOther), 0));
+    // Code 307: federal pension income for service before October 1, 1991 (the user's percentage from the worksheet).
+    const retire = panelRows(ctx, 'or-retirement');
+    const distributions = fed.retirementDistributions || [];
+    let fedPension = 0;
+    retire.forEach(r => {
+        const d = distributions.find(x => String(x.id) === String(r.sourceId));
+        if (!d)
+            return;
+        if (String(r.kind) === 'federal')
+            fedPension += pos(d.taxable) * Math.min(100, pos(r.pre1991Percent)) / 100;
+    });
+    ASC['B-307'] = dollars(fedPension);
+    // Codes 390, 391 and 392: the federal Schedule 1-A tip, overtime and vehicle loan interest deductions (from 2025).
+    // Oregon allows no Schedule 1-A senior deduction.
+    ASC['B-390'] = year >= 2025 ? dollars(pos(addCalc?.tipsDeduction)) : 0;
+    ASC['B-391'] = year >= 2025 ? dollars(pos(addCalc?.overtimeDeduction)) : 0;
+    ASC['B-392'] = rules.vehicleInterestSubtraction ? dollars(pos(addCalc?.carLoanInterestDeduction)) : 0;
+    ASC['B-other'] = typedSum('subtraction');
+    lines['13'] = ASC['B-315'] + ASC['B-307'] + ASC['B-390'] + ASC['B-391'] + ASC['B-392'] + ASC['B-other'];
+    lines['14'] = lines['10'] + lines['11'] + lines['12'] + lines['13'];
+    lines['15'] = lines['9'] - lines['14'];
+    // ---- Lines 16-18: Schedule OR-A or the standard deduction.
+    const sa = fed.itemizedCalc.scheduleALines || {};
+    const ded = panelRows(ctx, 'or-deduction')[0] || {};
+    A['1'] = dollars(pos(sa['1']));
+    A['2'] = agi;
+    A['3'] = dollars(agi * 0.075);
+    A['4'] = Math.max(0, A['1'] - A['3']);
+    const orWithheld = stateWithholding(ctx).amount;
+    A['5'] = ctx.input.itemizedDeductions?.salesTaxElection ? 0 : Math.max(0, dollars(pos(sa['5a']) - orWithheld - pos(ded.oregonIncomeTaxPaid)));
+    A['6'] = dollars(pos(sa['5b']));
+    A['7'] = dollars(pos(sa['5c']));
+    const saltCap = num(fed.itemizedCalc.saltCap) > 0 ? num(fed.itemizedCalc.saltCap) : Infinity;
+    A['9'] = Math.min(A['5'] + A['6'] + A['7'], saltCap);
+    A['10'] = 0;
+    A['11'] = A['9'] + A['10'];
+    A['12'] = dollars(pos(sa['8a']));
+    A['13'] = dollars(pos(sa['8b']));
+    A['16'] = dollars(pos(sa['9']));
+    A['17'] = A['12'] + A['13'] + A['16'];
+    A['21'] = dollars(pos(sa['14']));
+    A['22'] = dollars(pos(sa['16']) + pos(ded.otherMiscellaneous));
+    A['23'] = A['4'] + A['11'] + A['17'] + A['21'] + A['22'];
+    // Standard deduction (Table 5, age 65 / blind boxes, dependent limit, MFS 0 when the spouse itemizes).
+    const turned65 = (who) => { const dob = person(who).dateOfBirth; return !!dob && dob <= `${year - 64}-01-01`; };
+    const boxes = ['taxpayer', 'spouse'].filter(w => w === 'taxpayer' || joint || st.key === 'mfs' && !!facts.mfsSpouseNoIncome)
+        .reduce((s, w) => s + (turned65(w) ? 1 : 0) + (person(w).blind ? 1 : 0), 0);
+    lines['17a-d'] = boxes;
+    const per = st.key === 'single' || st.key === 'hoh' ? rules.agedBlind.singleHoh : rules.agedBlind.other;
+    let basic = rules.standardDeduction[st.key];
+    if (claimable('taxpayer')) {
+        const earned = pos(fed.personIncome?.taxpayer?.earnedIncome) + (joint ? pos(fed.personIncome?.spouse?.earnedIncome) : 0);
+        basic = Math.min(basic, Math.max(rules.dependentDeduction.minimum, dollars(earned) + rules.dependentDeduction.earnedAddOn));
+    }
+    const spouseItemizes = st.key === 'mfs' && (fed.itemizedCalc.standardDeductionRule === 'spouse_itemizes' || !!ded.spouseItemizes);
+    const standard = spouseItemizes || !!facts.nonresidentAlien ? 0 : basic + boxes * per;
+    const choice = String(ded.choice || 'auto');
+    const itemize = choice === 'itemized' || (choice !== 'standard' && A['23'] > standard);
+    lines['16'] = itemize ? A['23'] : 0;
+    lines['17'] = standard;
+    lines['18'] = itemize ? Math.max(lines['16'], 0) : lines['17'];
+    lines['19'] = Math.max(0, lines['15'] - lines['18']);
+    // ---- Lines 20-24.
+    lines['20'] = orTax(lines['19'], st.chart, rules);
+    lines['21'] = dollars(pos(facts.installmentInterest));
+    lines['22'] = typedSum('recapture');
+    lines['23'] = lines['21'] + lines['22'];
+    lines['24'] = lines['20'] + lines['23'];
+    // ---- Lines 25-31: standard and carryforward credits.
+    const ex = rules.exemptionCredit;
+    const regLimit = st.key === 'single' || st.key === 'mfs' ? ex.agiLimit.singleMfs : ex.agiLimit.other;
+    const regCount = agi > regLimit ? 0 : reg6a + reg6b + lines['6c'];
+    const disCount = agi > ex.disabilityAgiLimit ? 0 : (severe('taxpayer') ? 1 : 0) + (spouseCounts && severe('spouse') ? 1 : 0) + lines['6d'];
+    lines['25'] = (regCount + disCount) * ex.amount;
+    const pc = rules.politicalCredit;
+    lines['26'] = agi > (joint ? pc.agiJoint : pc.agi) ? 0 : Math.min(dollars(pos(facts.politicalContributions)), joint ? pc.maxJoint : pc.max);
+    // Schedule OR-ASC Section D: retirement income credit (code 811), credit for tax paid to another state (old formula),
+    // typed standard credits.
+    const eligible = (who) => (ageOf(person(who).dateOfBirth, year) ?? 0) >= 62;
+    const ownerOf = (x) => (joint && x.owner === 'spouse' ? 'spouse' : 'taxpayer');
+    let retirementIncome = 0;
+    distributions.forEach(d => { if (d.line !== 'none' && eligible(ownerOf(d)))
+        retirementIncome += pos(d.taxable); });
+    let rc = {};
+    if (retirementIncome > 0) {
+        const ssGross = sources.filter(s => s.type === 'SSA-1099').reduce((s, x) => s + pos(x.amount), 0);
+        const household = agiRaw - pos(fed.socialSecurity?.taxable) + muni + pos(facts.otherHouseholdIncome);
+        rc = orRetirementIncomeCredit({ retirementIncome, federalPensionSubtracted: ASC['B-307'], socialSecurity: ssGross, householdIncome: household, joint });
+    }
+    ASC['D-811'] = rc['12'] || 0;
+    const osc = legacyOtherStateCredit(ctx, lines['24'], Math.max(0, lines['15']));
+    ASC['D-800'] = dollars(osc.total);
+    ASC['D-other'] = typedSum('standard_credit');
+    lines['27'] = ASC['D-811'] + ASC['D-800'] + ASC['D-other'];
+    lines['28'] = lines['25'] + lines['26'] + lines['27'];
+    lines['29'] = Math.max(0, lines['24'] - lines['28']);
+    lines['30'] = Math.min(lines['29'], typedSum('carryforward_credit'));
+    lines['31'] = lines['29'] - lines['30'];
+    if (rc['12'] && facts.otherHouseholdIncome === undefined)
+        notes.push('Retirement income credit: household income counts nontaxable income too (veterans\' benefits, gifts, nontaxable pensions); enter it under "Oregon facts" if you had any.');
+    // ---- Kicker, payments and refundable credits.
+    const L = rules.lineMap;
+    const kickerFacts = panelRows(ctx, 'or-kicker')[0] || {};
+    let kicker = 0;
+    if (rules.kicker !== null && L.kicker) {
+        const priorLiability = Math.max(0, pos(kickerFacts.priorTaxBeforeCredits) - pos(kickerFacts.priorOtherStateCredit));
+        kicker = kickerFacts.kickerAmount !== undefined && String(kickerFacts.kickerAmount) !== '' ? dollars(pos(kickerFacts.kickerAmount)) : dollars(priorLiability * rules.kicker);
+        if (kickerFacts.donate)
+            kicker = 0;
+        lines[L.kicker] = kicker;
+        if (!kickerFacts.priorTaxBeforeCredits && !kickerFacts.kickerAmount)
+            notes.push(`Oregon kicker: enter your ${year - 1} Oregon tax before credits under "Oregon kicker" (${(rules.kicker * 100).toFixed(3)}% of it is credited on line ${L.kicker}).`);
+    }
+    const wh = stateWithholding(ctx);
+    lines[L.withholding] = dollars(wh.amount);
+    const other = paymentsFromPanel(ctx, { estimated: L.estimated, priorYearOverpayment: L.priorYear, extension: L.estimated });
+    lines[L.priorYear] = dollars(other.filter(p => p.id === 'prior_year_overpayment').reduce((s, p) => s + p.amount, 0));
+    lines[L.estimated] = dollars(other.filter(p => p.id === 'estimated' || p.id === 'extension').reduce((s, p) => s + p.amount, 0));
+    const pay = panelRows(ctx, 'or-payments')[0] || {};
+    lines[L.k1] = dollars(pos(pay.pteEstimated));
+    // Earned income credit: a share of the federal EITC, larger with a dependent under 3 at the end of the year.
+    const ages = depPeople.map(p => p.age).filter((a) => a !== null);
+    const under3 = ages.some(a => a < 3) || !!facts.dependentUnder3;
+    const fedEitc = pos(fed.creditsCalc.eitc);
+    lines[`${L.eic}-federal`] = dollars(fedEitc);
+    lines[L.eic] = dollars(fedEitc * (under3 ? rules.eicRate.under3 : rules.eicRate.other));
+    // Oregon Kids Credit worksheet.
+    const kids = depCalc.fromList ? ages.filter(a => a <= 5).length : pos(facts.childrenUnder6);
+    const K = {};
+    if (kids > 0 && st.key !== 'mfs') {
+        K['1'] = lines['15'];
+        // Line 2: the tip, overtime and vehicle interest subtractions are added back (a vehicle subtraction already added
+        // back on line 8 under SB 1507 is not counted twice).
+        K['2'] = year >= 2025 ? ASC['B-390'] + ASC['B-391'] + (rules.vehicleInterestAddition ? 0 : ASC['B-392']) : 0;
+        const inc = fed.incomeLines || {};
+        const s1 = fed.schedule1Lines || {};
+        const loss = (v) => Math.max(0, -num(v));
+        K['11h'] = dollars(loss(inc['7']) + loss(s1['3']) + loss(s1['4']) + loss(s1['5']) + loss(s1['6']) + loss(s1['8a']));
+        K['11'] = Math.max(0, K['11h'] - 20000);
+        K['12'] = dollars(pos(s1['8d']));
+        K['3'] = K['11'] + K['12'];
+        K['4'] = K['1'] + K['2'] + K['3'];
+        const kc = orKidsCredit(K['4'], kids, rules);
+        K['5'] = rules.kidsCredit.fullTo;
+        K['6'] = kc.line6;
+        K['7'] = Math.round(kc.line7 * 100);
+        K['8'] = kc.line8;
+        K['9'] = kc.line9;
+        K['10'] = kc.line10;
+    }
+    lines[L.kids] = K['10'] || 0;
+    // Schedule OR-ASC Section F refundable credits: 529 (code 896) and ABLE (code 897) contributions, typed others
+    // (WFHDC code 895, PTE-E code 900, ...).
+    const sav = panelRows(ctx, 'or-savings')[0] || {};
+    const sc = rules.savingsCredit;
+    const pctRow = sc.table.find(r => agi <= r.upTo);
+    const savPct = pctRow ? pctRow.pct : 0;
+    const savMax = joint ? sc.maxJoint : sc.max;
+    ASC['F-896'] = Math.min(savMax, dollars(pos(sav.plan529Contributions) * savPct / 100));
+    ASC['F-897'] = Math.min(savMax, dollars(pos(sav.ableContributions) * savPct / 100));
+    ASC['F-other'] = typedSum('refundable_credit');
+    lines[L.ascRefundable] = ASC['F-896'] + ASC['F-897'] + ASC['F-other'];
+    const payLines = [L.kicker, L.withholding, L.priorYear, L.estimated, L.k1, L.eic, L.kids, L.ascRefundable].filter((l) => !!l);
+    lines['40'] = payLines.reduce((s, l) => s + (lines[l] || 0), 0);
+    lines['41'] = Math.max(0, lines['40'] - lines['31']);
+    lines['42'] = Math.max(0, lines['31'] - lines['40']);
+    lines['46'] = lines['42']; // penalties and interest (43-45) are not figured
+    lines['47'] = lines['41'];
+    let left = lines['47'];
+    const take = (v) => { const x = Math.min(left, dollars(pos(v))); left -= x; return x; };
+    lines['48'] = take(pay.applyToNextYear);
+    lines['49'] = take(pay.charitableCheckoff);
+    lines['50'] = take(pay.politicalParty);
+    lines['51'] = take(pay.savingsPlanDeposit);
+    lines['52'] = lines['48'] + lines['49'] + lines['50'] + lines['51'];
+    lines['53'] = lines['47'] - lines['52'];
+    if (lines['52'] > 0)
+        notes.push(`Of your $${lines['47']} refund, $${lines['52']} is applied to estimated tax, donations or a savings plan (lines 48-51); $${lines['53']} is refunded.`);
+    if (!depCalc.fromList && pos(ctx.input.dependents?.childrenCount) > 0 && facts.childrenUnder6 === undefined)
+        notes.push('Oregon Kids Credit and the 12% earned income credit depend on the children\'s ages: list your dependents with dates of birth, or enter the number of children age 5 or younger under "Oregon facts".');
+    rules.provisional.forEach(n => notes.push(n));
+    const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
+    const limitedOsc = Math.min(ASC['D-800'], Math.max(0, lines['24'] - lines['25'] - lines['26'] - ASC['D-811']));
+    const credits = [
+        nonref('exemption', '25', `Exemption credit (${regCount + disCount} x $${ex.amount})`, lines['25']),
+        nonref('political', '26', 'Political contribution credit', lines['26']),
+        nonref('retirement_income', '27', 'Retirement income credit (OR-ASC code 811)', ASC['D-811']),
+        nonref('other_states', '27', 'Credit for income taxes paid to another state (OR-ASC code 800s; generic formula until WP-M2)', limitedOsc),
+        nonref('or_asc_standard', '27', 'Other standard credits (Schedule OR-ASC Section D)', ASC['D-other']),
+        nonref('carryforward', '30', 'Carryforward credits (Schedule OR-ASC Section E)', lines['30']),
+        { id: 'kicker', line: L.kicker || '', label: 'Oregon surplus credit (kicker)', amount: kicker, refundable: true },
+        { id: 'eic', line: L.eic, label: `Oregon earned income credit (${((under3 ? rules.eicRate.under3 : rules.eicRate.other) * 100).toFixed(0)}% of federal)`, amount: lines[L.eic], refundable: true },
+        { id: 'kids', line: L.kids, label: 'Oregon Kids Credit', amount: lines[L.kids], refundable: true },
+        { id: 'or_asc_refundable', line: L.ascRefundable, label: 'Refundable credits (Schedule OR-ASC Section F: 529, ABLE, WFHDC and others)', amount: lines[L.ascRefundable], refundable: true },
+    ].filter(c => c.amount > 0);
+    const payments = [];
+    if (lines[L.withholding] > 0)
+        payments.push({ id: 'withholding', line: L.withholding, label: 'Oregon income tax withheld', amount: lines[L.withholding], sourceIds: wh.sourceIds });
+    other.forEach(p => payments.push({ ...p, amount: dollars(p.amount), line: p.id === 'prior_year_overpayment' ? L.priorYear : L.estimated }));
+    if (lines[L.k1] > 0)
+        payments.push({ id: 'pte_estimated', line: L.k1, label: 'Estimated payments from Schedule OR-K-1', amount: lines[L.k1] });
+    const otherTaxes = [];
+    const step = (line, label) => ({ line, label, amount: lines[line] || 0 });
+    const steps = [
+        step('7', 'Federal adjusted gross income'), step('8', 'Additions (Schedule OR-ASC)'), step('10', 'Federal tax liability subtraction'),
+        step('11', 'Social Security in federal income'), step('12', 'Oregon income tax refund'), step('13', 'Other subtractions (Schedule OR-ASC)'),
+        step('15', 'Income after subtractions'), step('18', itemize ? 'Oregon itemized deductions (Schedule OR-A)' : 'Standard deduction'),
+        step('19', 'Oregon taxable income'), step('20', `Tax (chart ${st.chart}${lines['19'] < 50000 ? ', tax table' : ''})`), step('24', 'Total tax before credits'),
+        step('25', 'Exemption credit'), step('28', 'Total standard credits'), step('31', 'Tax after standard and carryforward credits'),
+        ...(L.kicker ? [step(L.kicker, 'Kicker')] : []), step(L.withholding, 'Oregon tax withheld'), step(L.eic, 'Earned income credit'),
+        step(L.kids, 'Oregon Kids Credit'), step('40', 'Total payments and refundable credits'), step('42', 'Tax to pay'), step('47', 'Refund'),
+    ];
+    const local = localWithholding(ctx);
+    return {
+        filingStatus: st.code,
+        filingStatusLabel: st.label,
+        startingPoint: { label: 'OR-40 line 7: federal adjusted gross income', amount: agi },
+        stateIncome: lines['15'],
+        deductions: lines['18'],
+        exemptions: 0,
+        taxableIncome: lines['19'],
+        taxBeforeCredits: lines['24'],
+        credits,
+        otherTaxes,
+        payments,
+        lines: Object.assign(lines, Object.fromEntries(Object.entries(A).map(([k, v]) => [`A-${k}`, v])), Object.fromEntries(Object.entries(W).map(([k, v]) => [`FT-${k}`, v])), Object.fromEntries(Object.entries(ASC).map(([k, v]) => [`ASC-${k}`, v])), Object.fromEntries(Object.entries(K).map(([k, v]) => [`KC-${k}`, v])), Object.fromEntries(Object.entries(rc).map(([k, v]) => [`RC-${k}`, v]))),
+        steps,
+        notes,
+        creditedStates: osc.credited,
+        localTax: local > 0 ? { liability: local, withheld: local, label: 'OR local and transit taxes (copied from W-2 box 19; local returns are WP-L3)' } : undefined,
+    };
+}
+const PANELS = [
+    {
+        key: 'or-facts', section: 'adjustments', title: 'Oregon facts',
+        officialTitle: 'Form OR-40 lines 6a-6d, 12, 21, 26; Kids Credit; EIC',
+        shortExplanation: 'Facts the federal return does not hold: severe disability exemptions, children with a qualifying disability, political contributions, the part of your state refund that is not from Oregon, and, if your dependents are not listed with birth dates, how many are age 5 or younger.',
+        ratingKey: 'credits-other-dependents', size: 'lg',
+        fields: [
+            { key: 'severeDisability', label: 'You have a severe disability (physician\'s letter)', kind: 'check' },
+            { key: 'spouseSevereDisability', label: 'Your spouse has a severe disability', kind: 'check' },
+            { key: 'disabledChildren', label: 'Dependent children (21 or younger) with a qualifying disability (IEP / IFSP)', kind: 'number' },
+            { key: 'mfsSpouseNoIncome', label: 'Married filing separately: your spouse had no income', kind: 'check' },
+            { key: 'politicalContributions', label: 'Line 26: cash contributions to Oregon political parties, candidates or PACs', kind: 'money' },
+            { key: 'nonOregonRefund', label: 'Part of your state and local tax refund (Schedule 1 line 1) that is not from Oregon', kind: 'money' },
+            { key: 'installmentInterest', label: 'Line 21: interest on certain installment sales', kind: 'money' },
+            { key: 'childrenUnder6', label: 'Dependents not listed with birth dates: number age 5 or younger', kind: 'number' },
+            { key: 'dependentUnder3', label: 'Dependents not listed with birth dates: one is under age 3', kind: 'check' },
+            { key: 'otherHouseholdIncome', label: 'Retirement income credit: household income not in federal AGI (veterans\' benefits, gifts, nontaxable pensions)', kind: 'money' },
+            { key: 'nonresidentAlien', label: 'Non-U.S. citizen without permanent resident status (standard deduction $0)', kind: 'check' },
+        ],
+    },
+    {
+        key: 'or-retirement', section: 'adjustments', title: 'Oregon federal pension subtraction',
+        officialTitle: 'Schedule OR-ASC subtraction code 307',
+        shortExplanation: 'A federal (civil service or military) pension earned partly before October 1, 1991 is subtracted in that proportion. Mark each such 1099-R with the percentage from the OR-17 worksheet (months before October 1, 1991 / total months).',
+        ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add 1099-R',
+        fields: [
+            { key: 'sourceId', label: '1099-R (its number in the income list)', kind: 'number' },
+            { key: 'kind', label: 'Payer', kind: 'select', options: [['federal', 'Federal pension (civil service or military)'], ['other', 'Other']] },
+            { key: 'pre1991Percent', label: 'Subtraction percentage (service before October 1, 1991)', kind: 'number' },
+        ],
+    },
+    {
+        key: 'or-interest-facts', section: 'adjustments', title: 'Oregon interest facts',
+        officialTitle: 'Schedule OR-ASC additions and subtraction code 315',
+        shortExplanation: 'Oregon taxes other states\' bond interest (1099-INT box 8, 1099-DIV box 12 are added for you) and exempts U.S. bond interest (1099-INT box 3 is subtracted for you). Enter what your forms do not show.',
+        ratingKey: 'income-1099-misc', size: 'lg', repeatable: true, addLabel: '+ Add',
+        fields: [
+            { key: 'oregonObligationInterest', label: 'Part of box 8 / box 12 interest from Oregon bonds', kind: 'money' },
+            { key: 'otherStateInterestNotOn1099', label: 'Other states\' bond interest not on a 1099', kind: 'money' },
+            { key: 'usObligationIncomeOther', label: 'Other U.S. bond interest in federal AGI (e.g. the Treasury part of fund dividends)', kind: 'money' },
+        ],
+    },
+    {
+        key: 'or-asc', section: 'adjustments', title: 'Other Oregon additions, subtractions and credits (Schedule OR-ASC)',
+        officialTitle: 'Schedule OR-ASC Sections A-F',
+        shortExplanation: 'Schedule OR-ASC items the return does not figure, one row per code with its amount (see Publication OR-CODES): military pay, Oregon 529 deposits, the working family household and dependent care credit, carryforward credits.',
+        ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add OR-ASC line',
+        fields: [
+            { key: 'section', label: 'Section', kind: 'select', options: [['addition', 'A: addition'], ['subtraction', 'B: subtraction'], ['recapture', 'C: tax recapture'], ['standard_credit', 'D: standard credit'], ['carryforward_credit', 'E: carryforward credit used'], ['refundable_credit', 'F: refundable credit (e.g. WFHDC 895, PTE-E 900)']] },
+            { key: 'code', label: 'Code', kind: 'text' },
+            { key: 'amount', label: 'Amount', kind: 'money' },
+        ],
+    },
+    {
+        key: 'or-deduction', section: 'itemized', title: 'Oregon standard or itemized deduction (Schedule OR-A)',
+        officialTitle: 'Form OR-40 lines 16-18 • Schedule OR-A',
+        shortExplanation: 'Oregon itemized deductions follow your federal Schedule A, without Oregon income tax. Enter Oregon income tax you paid in the year other than withholding (estimated payments, last year\'s balance) so it is taken out.',
+        ratingKey: 'itemized-mortgage', size: 'lg',
+        fields: [
+            { key: 'choice', label: 'Deduction', kind: 'select', options: [['auto', 'The larger one'], ['standard', 'Standard deduction'], ['itemized', 'Oregon itemized deductions']] },
+            { key: 'oregonIncomeTaxPaid', label: 'Oregon income tax paid in the year other than withholding (included in federal state and local income taxes)', kind: 'money' },
+            { key: 'otherMiscellaneous', label: 'Line 22: other miscellaneous deductions not on the federal inputs', kind: 'money' },
+            { key: 'spouseItemizes', label: 'Married filing separately: my spouse itemizes for Oregon', kind: 'check' },
+        ],
+    },
+    {
+        key: 'or-kicker', section: 'credits', title: 'Oregon kicker (surplus credit)',
+        officialTitle: 'Form OR-40 line 32 (2025) • kicker worksheet',
+        shortExplanation: 'For 2025 the kicker is 9.863% of your 2024 Oregon tax before credits (2024 OR-40 line 24) less any credit for tax paid to another state (codes 802, 815). Use "What\'s My Kicker" on Revenue Online, or the worksheet if your filing status changed.',
+        ratingKey: 'credits-other-dependents', size: 'lg',
+        fields: [
+            { key: 'priorTaxBeforeCredits', label: 'Last year\'s Oregon tax before credits (OR-40 line 24)', kind: 'money' },
+            { key: 'priorOtherStateCredit', label: 'Last year\'s credit for tax paid to another state (codes 802, 815)', kind: 'money' },
+            { key: 'kickerAmount', label: 'Or: the kicker amount from Revenue Online or the prorated worksheet', kind: 'money' },
+            { key: 'donate', label: 'Donate the kicker to the State School Fund (line 55)', kind: 'check' },
+        ],
+    },
+    {
+        key: 'or-savings', section: 'credits', title: 'Oregon 529 and ABLE contribution credits',
+        officialTitle: 'Schedule OR-ASC credit codes 896 and 897',
+        shortExplanation: 'A refundable credit for contributions to an Oregon higher education savings plan or an Oregon ABLE account: a percentage of the contributions set by your AGI (100% to $30,000 down to 5% over $250,000), at most $180 ($360 joint) for each.',
+        ratingKey: 'credits-other-dependents', size: 'sm',
+        fields: [
+            { key: 'plan529Contributions', label: 'Contributions to Oregon higher education savings plan accounts this year', kind: 'money' },
+            { key: 'ableContributions', label: 'Contributions to Oregon ABLE accounts this year', kind: 'money' },
+        ],
+    },
+    {
+        ...paymentsPanel('OR'),
+        title: 'Oregon estimated and other payments',
+        officialTitle: 'Form OR-40 payments and lines 48-51',
+        fields: [
+            ...(paymentsPanel('OR').fields || []),
+            { key: 'pteEstimated', label: 'Estimated payments from Schedule OR-K-1 line 20', kind: 'money' },
+            { key: 'applyToNextYear', label: 'Line 48: refund to apply to next year\'s estimated tax', kind: 'money' },
+            { key: 'charitableCheckoff', label: 'Line 49: charitable checkoff donations (Schedule OR-DONATE)', kind: 'money' },
+            { key: 'politicalParty', label: 'Line 50: political party $3 checkoff', kind: 'money' },
+            { key: 'savingsPlanDeposit', label: 'Line 51: deposit to an Oregon savings plan (Schedule OR-529)', kind: 'money' },
+        ],
+    },
+];
+export const OR = {
+    code: 'OR',
+    name: 'Oregon',
+    forms: { resident: 'Form OR-40', nonresident: 'Form OR-40-N' },
+    years: OR_RULES,
+    computeResident: computeOr,
+    // Pre-M2: Oregon-source income less the full standard deduction, on the year's chart (the old table used the 2024
+    // single brackets for every year, doubled for joint filers).
+    legacyNonresidentTax: (sourced, status, rules) => {
+        const st = orFilingStatus(status);
+        const deduction = rules.standardDeduction[st.key];
+        const taxable = Math.max(0, sourced - deduction);
+        return { taxable, tax: orTax(taxable, st.chart, rules), deduction };
+    },
+    reciprocalWith: [],
+    panels: PANELS,
+};

@@ -1,0 +1,2457 @@
+{
+  "jurisdiction": "KY",
+  "cases": [
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.single_60k_wages",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20(2024).pdf",
+      "sourceNote": "Status 1. Line 5 = federal AGI 60,000; no Schedule M items; line 9 = 60,000; line 10 = standard deduction 3,160 (Form 740 line 10); line 11 = 56,840; line 12 = 56,840 x 4% = 2273.60, whole dollars 2,274; family size 1, MGI 60,000 over the table: 0%; line 26 = 2,274; line 31a = 2,200; owed 74.",
+      "covers": [
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.starting_point",
+        "KY.withholding_payments",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2200
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "1",
+        "stateReturnsCalc.KY.lines.5": 60000,
+        "stateReturnsCalc.KY.lines.9": 60000,
+        "stateReturnsCalc.KY.lines.10": 3160,
+        "stateReturnsCalc.KY.lines.11": 56840,
+        "stateReturnsCalc.KY.lines.12": 2274,
+        "stateReturnsCalc.KY.lines.21": 0,
+        "stateReturnsCalc.KY.lines.26": 2274,
+        "stateReturnsCalc.KY.lines.31a": 2200,
+        "stateReturnsCalc.KY.amountOwed": 74
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.mfj_one_earner_100k",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20(2024).pdf",
+      "sourceNote": "Federal joint return, only the taxpayer had income, so status 2 is not available (\"If both had income\") and the return is status 3. Line 5 = 100,000; line 10 = one standard deduction 3,160 (\"If filing a joint return, only one ... standard deduction is allowed\", packet p. 11); line 11 = 96,840; line 12 = x 4% = 3,874; family size 2, MGI 100,000: 0%; line 26 = 3,874.",
+      "covers": [
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "3",
+        "stateReturnsCalc.KY.lines.10": 3160,
+        "stateReturnsCalc.KY.lines.11": 96840,
+        "stateReturnsCalc.KY.lines.12": 3874,
+        "stateReturnsCalc.KY.lines.20": 2,
+        "stateReturnsCalc.KY.lines.26": 3874,
+        "stateReturnsCalc.KY.amountOwed": 3874
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.mfj_two_earners_status2",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20(2024).pdf",
+      "sourceNote": "Federal joint return; spouse wages 40,000 (column A), taxpayer 60,000 (column B). Status 2: line 10 = 3,160 in each column (packet p. 11: \"enter ... in both Columns A and B\"); line 11 A = 36,840, B = 56,840; line 12 A = 36,840 x 4% = 1,474, B = 56,840 x 4% = 2,274; line 19 = 3,748. Status 3 would be (100,000 - 3,160) x 4% = 3,874, so status 2 is kept (smaller). Family size 2, MGI 100,000: 0%.",
+      "covers": [
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "2",
+        "stateReturnsCalc.KY.lines.5-A": 40000,
+        "stateReturnsCalc.KY.lines.5": 60000,
+        "stateReturnsCalc.KY.lines.10-A": 3160,
+        "stateReturnsCalc.KY.lines.10": 3160,
+        "stateReturnsCalc.KY.lines.12-A": 1474,
+        "stateReturnsCalc.KY.lines.12": 2274,
+        "stateReturnsCalc.KY.lines.19": 3748,
+        "stateReturnsCalc.KY.lines.26": 3748
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.hoh_two_children_family_size",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2024).pdf",
+      "sourceNote": "Federal head of household is Kentucky status 1. Line 5 = 26,000; line 10 = 3,160; line 11 = 22,840; line 12 = x 4% = 914; line 19 = 914; family size 3, MGI 26,000: Family Size Tax Credit Table (Tax Year 2024) 90%; line 21 = 914 x 90% = 823; line 22 = line 26 = 91.",
+      "covers": [
+        "KY.other_credits.family_size",
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 26000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 26000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "1",
+        "stateReturnsCalc.KY.lines.12": 914,
+        "stateReturnsCalc.KY.lines.20": 3,
+        "stateReturnsCalc.KY.lines.21-pct": 90,
+        "stateReturnsCalc.KY.lines.21": 823,
+        "stateReturnsCalc.KY.lines.26": 91,
+        "stateReturnsCalc.KY.refund": 209
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.single_under_standard_deduction",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20(2024).pdf",
+      "sourceNote": "Line 5 = 3,000; line 10 = 3,160; line 11 = 3,000 - 3,160 = -160, taxed as zero; line 12 = 0; line 26 = 0; withholding 45 is refunded (packet p. 9: a return must be filed to claim a refund).",
+      "covers": [
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 3000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 3000,
+                "stateTaxWithheld": 45
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.11": -160,
+        "stateReturnsCalc.KY.lines.12": 0,
+        "stateReturnsCalc.KY.lines.26": 0,
+        "stateReturnsCalc.KY.refund": 45
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.retiree_pension_social_security",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20(2024).pdf",
+      "sourceNote": "Born 1955: 65 on or before 12/31/2024. Federal: provisional income 40,000 + 10,000 = 50,000; taxable Social Security = lesser of 0.85 x 20,000 = 17,000 and 0.85 x (50,000 - 34,000) + 4,500 = 18,100: 17,000; AGI 57,000. Schedule M line 9: taxable pension 40,000 is more than 31,110 and not government or railroad, so 31,110 (Pension Income Exclusion Worksheet step 3); line 10: 17,000; line 17 = 48,110; line 9 = 8,890; line 11 = 8,890 - 3,160 = 5,730; line 12 = x 4% = 229; Schedule ITC Section B line 1 = 40; line 18 = 189; MGI = greater of 57,000 and 8,890: 0%; line 26 = 189.",
+      "covers": [
+        "KY.retirement_income.social_security",
+        "KY.retirement_income.pension_exclusion",
+        "KY.personal_exemptions",
+        "KY.rates_brackets",
+        "KY.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.KY.lines.M-9": 31110,
+        "stateReturnsCalc.KY.lines.M-10": 17000,
+        "stateReturnsCalc.KY.lines.9": 8890,
+        "stateReturnsCalc.KY.lines.12": 229,
+        "stateReturnsCalc.KY.lines.ITC-B4": 40,
+        "stateReturnsCalc.KY.lines.17": 40,
+        "stateReturnsCalc.KY.lines.26": 189
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.mfj_personal_credits_65_blind",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2024).pdf",
+      "sourceNote": "Status 3 (only the taxpayer had income). Schedule ITC Section B: taxpayer 65 or over 40 + blind 40 = 80 (line 4); spouse 65 or over 40 (line 8); line 12 = 120 (not over 200). Line 11 = 40,000 - 3,160 = 36,840; line 12 = x 4% = 1,474; line 17 = 120; line 18 = line 19 = 1,354; family size 2, MGI 40,000: 0%.",
+      "covers": [
+        "KY.personal_exemptions",
+        "KY.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1950-01-01",
+          "blind": true
+        },
+        "spouse": {
+          "dateOfBirth": "1952-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "3",
+        "stateReturnsCalc.KY.lines.ITC-B4": 80,
+        "stateReturnsCalc.KY.lines.ITC-B8": 40,
+        "stateReturnsCalc.KY.lines.17": 120,
+        "stateReturnsCalc.KY.lines.19": 1354,
+        "stateReturnsCalc.KY.lines.26": 1354
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.single_60k_wages",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Status 1. Line 5 = federal AGI 60,000; no Schedule M items; line 9 = 60,000; line 10 = standard deduction 3,270 (Form 740 line 10); line 11 = 56,730; line 12 = 56,730 x 4% = 2269.20, whole dollars 2,269; family size 1, MGI 60,000 over the table: 0%; line 26 = 2,269; line 31a = 2,200; owed 69.",
+      "covers": [
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.starting_point",
+        "KY.withholding_payments",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2200
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "1",
+        "stateReturnsCalc.KY.lines.5": 60000,
+        "stateReturnsCalc.KY.lines.9": 60000,
+        "stateReturnsCalc.KY.lines.10": 3270,
+        "stateReturnsCalc.KY.lines.11": 56730,
+        "stateReturnsCalc.KY.lines.12": 2269,
+        "stateReturnsCalc.KY.lines.21": 0,
+        "stateReturnsCalc.KY.lines.26": 2269,
+        "stateReturnsCalc.KY.lines.31a": 2200,
+        "stateReturnsCalc.KY.amountOwed": 69
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.mfj_one_earner_100k",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Federal joint return, only the taxpayer had income, so status 2 is not available (\"If both had income\") and the return is status 3. Line 5 = 100,000; line 10 = one standard deduction 3,270 (\"If filing a joint return, only one ... standard deduction is allowed\", packet p. 11); line 11 = 96,730; line 12 = x 4% = 3,869; family size 2, MGI 100,000: 0%; line 26 = 3,869.",
+      "covers": [
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "3",
+        "stateReturnsCalc.KY.lines.10": 3270,
+        "stateReturnsCalc.KY.lines.11": 96730,
+        "stateReturnsCalc.KY.lines.12": 3869,
+        "stateReturnsCalc.KY.lines.20": 2,
+        "stateReturnsCalc.KY.lines.26": 3869,
+        "stateReturnsCalc.KY.amountOwed": 3869
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.mfj_two_earners_status2",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Federal joint return; spouse wages 40,000 (column A), taxpayer 60,000 (column B). Status 2: line 10 = 3,270 in each column (packet p. 11: \"enter ... in both Columns A and B\"); line 11 A = 36,730, B = 56,730; line 12 A = 36,730 x 4% = 1,469, B = 56,730 x 4% = 2,269; line 19 = 3,738. Status 3 would be (100,000 - 3,270) x 4% = 3,869, so status 2 is kept (smaller). Family size 2, MGI 100,000: 0%.",
+      "covers": [
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "2",
+        "stateReturnsCalc.KY.lines.5-A": 40000,
+        "stateReturnsCalc.KY.lines.5": 60000,
+        "stateReturnsCalc.KY.lines.10-A": 3270,
+        "stateReturnsCalc.KY.lines.10": 3270,
+        "stateReturnsCalc.KY.lines.12-A": 1469,
+        "stateReturnsCalc.KY.lines.12": 2269,
+        "stateReturnsCalc.KY.lines.19": 3738,
+        "stateReturnsCalc.KY.lines.26": 3738
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.hoh_two_children_family_size",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
+      "sourceNote": "Federal head of household is Kentucky status 1. Line 5 = 26,000; line 10 = 3,270; line 11 = 22,730; line 12 = x 4% = 909; line 19 = 909; family size 3, MGI 26,000: Family Size Tax Credit Table (Tax Year 2025) 100%; line 21 = 909 x 100% = 909; line 22 = line 26 = 0.",
+      "covers": [
+        "KY.other_credits.family_size",
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 26000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 26000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "1",
+        "stateReturnsCalc.KY.lines.12": 909,
+        "stateReturnsCalc.KY.lines.20": 3,
+        "stateReturnsCalc.KY.lines.21-pct": 100,
+        "stateReturnsCalc.KY.lines.21": 909,
+        "stateReturnsCalc.KY.lines.26": 0,
+        "stateReturnsCalc.KY.refund": 300
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.single_under_standard_deduction",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Line 5 = 3,000; line 10 = 3,270; line 11 = 3,000 - 3,270 = -270, taxed as zero; line 12 = 0; line 26 = 0; withholding 45 is refunded (packet p. 9: a return must be filed to claim a refund).",
+      "covers": [
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 3000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 3000,
+                "stateTaxWithheld": 45
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.11": -270,
+        "stateReturnsCalc.KY.lines.12": 0,
+        "stateReturnsCalc.KY.lines.26": 0,
+        "stateReturnsCalc.KY.refund": 45
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.retiree_pension_social_security",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Born 1955: 65 on or before 12/31/2025. Federal: provisional income 40,000 + 10,000 = 50,000; taxable Social Security = lesser of 0.85 x 20,000 = 17,000 and 0.85 x (50,000 - 34,000) + 4,500 = 18,100: 17,000; AGI 57,000. Schedule M line 9: taxable pension 40,000 is more than 31,110 and not government or railroad, so 31,110 (Pension Income Exclusion Worksheet step 3); line 10: 17,000; line 17 = 48,110; line 9 = 8,890; line 11 = 8,890 - 3,270 = 5,620; line 12 = x 4% = 225; Schedule ITC Section B line 1 = 40; line 18 = 185; MGI = greater of 57,000 and 8,890: 0%; line 26 = 185.",
+      "covers": [
+        "KY.retirement_income.social_security",
+        "KY.retirement_income.pension_exclusion",
+        "KY.personal_exemptions",
+        "KY.rates_brackets",
+        "KY.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.KY.lines.M-9": 31110,
+        "stateReturnsCalc.KY.lines.M-10": 17000,
+        "stateReturnsCalc.KY.lines.9": 8890,
+        "stateReturnsCalc.KY.lines.12": 225,
+        "stateReturnsCalc.KY.lines.ITC-B4": 40,
+        "stateReturnsCalc.KY.lines.17": 40,
+        "stateReturnsCalc.KY.lines.26": 185
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.mfj_personal_credits_65_blind",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
+      "sourceNote": "Status 3 (only the taxpayer had income). Schedule ITC Section B: taxpayer 65 or over 40 + blind 40 = 80 (line 4); spouse 65 or over 40 (line 8); line 12 = 120 (not over 200). Line 11 = 40,000 - 3,270 = 36,730; line 12 = x 4% = 1,469; line 17 = 120; line 18 = line 19 = 1,349; family size 2, MGI 40,000: 0%.",
+      "covers": [
+        "KY.personal_exemptions",
+        "KY.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1950-01-01",
+          "blind": true
+        },
+        "spouse": {
+          "dateOfBirth": "1952-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "3",
+        "stateReturnsCalc.KY.lines.ITC-B4": 80,
+        "stateReturnsCalc.KY.lines.ITC-B8": 40,
+        "stateReturnsCalc.KY.lines.17": 120,
+        "stateReturnsCalc.KY.lines.19": 1349,
+        "stateReturnsCalc.KY.lines.26": 1349
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2026.single_60k_wages",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+      "sourceNote": "Status 1. Line 5 = federal AGI 60,000; no Schedule M items; line 9 = 60,000; line 10 = standard deduction 3,360 (Form 740 line 10); line 11 = 56,640; line 12 = 56,640 x 3.5% = 1982.40, whole dollars 1,982; family size 1, MGI 60,000 over the table: 0%; line 26 = 1,982; line 31a = 2,200; refund 218.",
+      "covers": [
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.starting_point",
+        "KY.withholding_payments",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2200
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "1",
+        "stateReturnsCalc.KY.lines.5": 60000,
+        "stateReturnsCalc.KY.lines.9": 60000,
+        "stateReturnsCalc.KY.lines.10": 3360,
+        "stateReturnsCalc.KY.lines.11": 56640,
+        "stateReturnsCalc.KY.lines.12": 1982,
+        "stateReturnsCalc.KY.lines.21": 0,
+        "stateReturnsCalc.KY.lines.26": 1982,
+        "stateReturnsCalc.KY.lines.31a": 2200,
+        "stateReturnsCalc.KY.refund": 218
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2026.mfj_one_earner_100k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+      "sourceNote": "Federal joint return, only the taxpayer had income, so status 2 is not available (\"If both had income\") and the return is status 3. Line 5 = 100,000; line 10 = one standard deduction 3,360 (\"If filing a joint return, only one ... standard deduction is allowed\", packet p. 11); line 11 = 96,640; line 12 = x 3.5% = 3,382; family size 2, MGI 100,000: 0%; line 26 = 3,382.",
+      "covers": [
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "3",
+        "stateReturnsCalc.KY.lines.10": 3360,
+        "stateReturnsCalc.KY.lines.11": 96640,
+        "stateReturnsCalc.KY.lines.12": 3382,
+        "stateReturnsCalc.KY.lines.20": 2,
+        "stateReturnsCalc.KY.lines.26": 3382,
+        "stateReturnsCalc.KY.amountOwed": 3382
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2026.mfj_two_earners_status2",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+      "sourceNote": "Federal joint return; spouse wages 40,000 (column A), taxpayer 60,000 (column B). Status 2: line 10 = 3,360 in each column (packet p. 11: \"enter ... in both Columns A and B\"); line 11 A = 36,640, B = 56,640; line 12 A = 36,640 x 3.5% = 1,282, B = 56,640 x 3.5% = 1,982; line 19 = 3,264. Status 3 would be (100,000 - 3,360) x 3.5% = 3,382, so status 2 is kept (smaller). Family size 2, MGI 100,000: 0%.",
+      "covers": [
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "2",
+        "stateReturnsCalc.KY.lines.5-A": 40000,
+        "stateReturnsCalc.KY.lines.5": 60000,
+        "stateReturnsCalc.KY.lines.10-A": 3360,
+        "stateReturnsCalc.KY.lines.10": 3360,
+        "stateReturnsCalc.KY.lines.12-A": 1282,
+        "stateReturnsCalc.KY.lines.12": 1982,
+        "stateReturnsCalc.KY.lines.19": 3264,
+        "stateReturnsCalc.KY.lines.26": 3264
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2026.hoh_two_children_family_size",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
+      "sourceNote": "Federal head of household is Kentucky status 1. Line 5 = 26,000; line 10 = 3,360; line 11 = 22,640; line 12 = x 3.5% = 792; line 19 = 792; family size 3, MGI 26,000: Family Size Tax Credit Table (2025 table carried for 2026) 100%; line 21 = 792 x 100% = 792; line 22 = line 26 = 0.",
+      "covers": [
+        "KY.other_credits.family_size",
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 26000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 26000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "1",
+        "stateReturnsCalc.KY.lines.12": 792,
+        "stateReturnsCalc.KY.lines.20": 3,
+        "stateReturnsCalc.KY.lines.21-pct": 100,
+        "stateReturnsCalc.KY.lines.21": 792,
+        "stateReturnsCalc.KY.lines.26": 0,
+        "stateReturnsCalc.KY.refund": 300
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2026.single_under_standard_deduction",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+      "sourceNote": "Line 5 = 3,000; line 10 = 3,360; line 11 = 3,000 - 3,360 = -360, taxed as zero; line 12 = 0; line 26 = 0; withholding 45 is refunded (packet p. 9: a return must be filed to claim a refund).",
+      "covers": [
+        "KY.rates_brackets",
+        "KY.standard_deduction",
+        "KY.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 3000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 3000,
+                "stateTaxWithheld": 45
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.11": -360,
+        "stateReturnsCalc.KY.lines.12": 0,
+        "stateReturnsCalc.KY.lines.26": 0,
+        "stateReturnsCalc.KY.refund": 45
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2026.retiree_pension_social_security",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+      "sourceNote": "Born 1955: 65 on or before 12/31/2026. Federal: provisional income 40,000 + 10,000 = 50,000; taxable Social Security = lesser of 0.85 x 20,000 = 17,000 and 0.85 x (50,000 - 34,000) + 4,500 = 18,100: 17,000; AGI 57,000. Schedule M line 9: taxable pension 40,000 is more than 31,110 and not government or railroad, so 31,110 (Pension Income Exclusion Worksheet step 3); line 10: 17,000; line 17 = 48,110; line 9 = 8,890; line 11 = 8,890 - 3,360 = 5,530; line 12 = x 3.5% = 194; Schedule ITC Section B line 1 = 40; line 18 = 154; MGI = greater of 57,000 and 8,890: 0%; line 26 = 154.",
+      "covers": [
+        "KY.retirement_income.social_security",
+        "KY.retirement_income.pension_exclusion",
+        "KY.personal_exemptions",
+        "KY.rates_brackets",
+        "KY.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.KY.lines.M-9": 31110,
+        "stateReturnsCalc.KY.lines.M-10": 17000,
+        "stateReturnsCalc.KY.lines.9": 8890,
+        "stateReturnsCalc.KY.lines.12": 194,
+        "stateReturnsCalc.KY.lines.ITC-B4": 40,
+        "stateReturnsCalc.KY.lines.17": 40,
+        "stateReturnsCalc.KY.lines.26": 154
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2026.mfj_personal_credits_65_blind",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
+      "sourceNote": "Status 3 (only the taxpayer had income). Schedule ITC Section B: taxpayer 65 or over 40 + blind 40 = 80 (line 4); spouse 65 or over 40 (line 8); line 12 = 120 (not over 200). Line 11 = 40,000 - 3,360 = 36,640; line 12 = x 3.5% = 1,282; line 17 = 120; line 18 = line 19 = 1,162; family size 2, MGI 40,000: 0%.",
+      "covers": [
+        "KY.personal_exemptions",
+        "KY.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1950-01-01",
+          "blind": true
+        },
+        "spouse": {
+          "dateOfBirth": "1952-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "3",
+        "stateReturnsCalc.KY.lines.ITC-B4": 80,
+        "stateReturnsCalc.KY.lines.ITC-B8": 40,
+        "stateReturnsCalc.KY.lines.17": 120,
+        "stateReturnsCalc.KY.lines.19": 1162,
+        "stateReturnsCalc.KY.lines.26": 1162
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.family_size_1_mgi_15650",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2025), family size 1, MGI 15,650 (wages only, so federal AGI = KY AGI = MGI): 100%. Line 11 = 15,650 - 3,270 = 12,380; line 19 = x 4% = 495; line 21 = 495 x 100% = 495.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15650,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 15650,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 1,
+        "stateReturnsCalc.KY.lines.21-pct": 100,
+        "stateReturnsCalc.KY.lines.19": 495,
+        "stateReturnsCalc.KY.lines.21": 495
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.family_size_1_mgi_15651",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2025), family size 1, MGI 15,651 (wages only, so federal AGI = KY AGI = MGI): 90%. Line 11 = 15,651 - 3,270 = 12,381; line 19 = x 4% = 495; line 21 = 495 x 90% = 446.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15651,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 15651,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 1,
+        "stateReturnsCalc.KY.lines.21-pct": 90,
+        "stateReturnsCalc.KY.lines.19": 495,
+        "stateReturnsCalc.KY.lines.21": 446
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.family_size_1_mgi_20815",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2025), family size 1, MGI 20,815 (wages only, so federal AGI = KY AGI = MGI): 10%. Line 11 = 20,815 - 3,270 = 17,545; line 19 = x 4% = 702; line 21 = 702 x 10% = 70.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20815,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 20815,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 1,
+        "stateReturnsCalc.KY.lines.21-pct": 10,
+        "stateReturnsCalc.KY.lines.19": 702,
+        "stateReturnsCalc.KY.lines.21": 70
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.family_size_1_mgi_20816",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2025), family size 1, MGI 20,816 (wages only, so federal AGI = KY AGI = MGI): 0%. Line 11 = 20,816 - 3,270 = 17,546; line 19 = x 4% = 702; line 21 = 702 x 0% = 0.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20816,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 20816,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 1,
+        "stateReturnsCalc.KY.lines.21-pct": 0,
+        "stateReturnsCalc.KY.lines.19": 702,
+        "stateReturnsCalc.KY.lines.21": 0
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.family_size_2_mgi_26861",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2025), family size 2, MGI 26,861 (wages only, so federal AGI = KY AGI = MGI): 30%. Line 11 = 26,861 - 3,270 = 23,591; line 19 = x 4% = 944; line 21 = 944 x 30% = 283.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 26861,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 26861,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 2,
+        "stateReturnsCalc.KY.lines.21-pct": 30,
+        "stateReturnsCalc.KY.lines.19": 944,
+        "stateReturnsCalc.KY.lines.21": 283
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.family_size_3_mgi_33046",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2025), family size 3, MGI 33,046 (wages only, so federal AGI = KY AGI = MGI): 40%. Line 11 = 33,046 - 3,270 = 29,776; line 19 = x 4% = 1,191; line 21 = 1,191 x 40% = 476.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 33046,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 33046,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 3,
+        "stateReturnsCalc.KY.lines.21-pct": 40,
+        "stateReturnsCalc.KY.lines.19": 1191,
+        "stateReturnsCalc.KY.lines.21": 476
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.family_size_4_mgi_42760",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2025), family size 4, MGI 42,760 (wages only, so federal AGI = KY AGI = MGI): 10%. Line 11 = 42,760 - 3,270 = 39,490; line 19 = x 4% = 1,580; line 21 = 1,580 x 10% = 158.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 42760,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 42760,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 4,
+        "stateReturnsCalc.KY.lines.21-pct": 10,
+        "stateReturnsCalc.KY.lines.19": 1580,
+        "stateReturnsCalc.KY.lines.21": 158
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.family_size_4_mgi_42761",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2025).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2025), family size 4, MGI 42,761 (wages only, so federal AGI = KY AGI = MGI): 0%. Line 11 = 42,761 - 3,270 = 39,491; line 19 = x 4% = 1,580; line 21 = 1,580 x 0% = 0.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 42761,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 42761,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 4,
+        "stateReturnsCalc.KY.lines.21-pct": 0,
+        "stateReturnsCalc.KY.lines.19": 1580,
+        "stateReturnsCalc.KY.lines.21": 0
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.family_size_1_mgi_15060",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2024).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2024), family size 1, MGI 15,060 (wages only, so federal AGI = KY AGI = MGI): 100%. Line 11 = 15,060 - 3,160 = 11,900; line 19 = x 4% = 476; line 21 = 476 x 100% = 476.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15060,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 15060,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 1,
+        "stateReturnsCalc.KY.lines.21-pct": 100,
+        "stateReturnsCalc.KY.lines.19": 476,
+        "stateReturnsCalc.KY.lines.21": 476
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.family_size_1_mgi_15061",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2024).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2024), family size 1, MGI 15,061 (wages only, so federal AGI = KY AGI = MGI): 90%. Line 11 = 15,061 - 3,160 = 11,901; line 19 = x 4% = 476; line 21 = 476 x 90% = 428.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15061,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 15061,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 1,
+        "stateReturnsCalc.KY.lines.21-pct": 90,
+        "stateReturnsCalc.KY.lines.19": 476,
+        "stateReturnsCalc.KY.lines.21": 428
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.family_size_2_mgi_25959",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2024).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2024), family size 2, MGI 25,959 (wages only, so federal AGI = KY AGI = MGI): 30%. Line 11 = 25,959 - 3,160 = 22,799; line 19 = x 4% = 912; line 21 = 912 x 30% = 274.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 25959,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 25959,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 2,
+        "stateReturnsCalc.KY.lines.21-pct": 30,
+        "stateReturnsCalc.KY.lines.19": 912,
+        "stateReturnsCalc.KY.lines.21": 274
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.family_size_3_mgi_34341",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2024).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2024), family size 3, MGI 34,341 (wages only, so federal AGI = KY AGI = MGI): 10%. Line 11 = 34,341 - 3,160 = 31,181; line 19 = x 4% = 1,247; line 21 = 1,247 x 10% = 125.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 34341,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 34341,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 3,
+        "stateReturnsCalc.KY.lines.21-pct": 10,
+        "stateReturnsCalc.KY.lines.19": 1247,
+        "stateReturnsCalc.KY.lines.21": 125
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.family_size_4_mgi_31200",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2024).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2024), family size 4, MGI 31,200 (wages only, so federal AGI = KY AGI = MGI): 100%. Line 11 = 31,200 - 3,160 = 28,040; line 19 = x 4% = 1,122; line 21 = 1,122 x 100% = 1,122.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 31200,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 31200,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 4,
+        "stateReturnsCalc.KY.lines.21-pct": 100,
+        "stateReturnsCalc.KY.lines.19": 1122,
+        "stateReturnsCalc.KY.lines.21": 1122
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.family_size_4_mgi_41496",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2024).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2024), family size 4, MGI 41,496 (wages only, so federal AGI = KY AGI = MGI): 10%. Line 11 = 41,496 - 3,160 = 38,336; line 19 = x 4% = 1,533; line 21 = 1,533 x 10% = 153.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 41496,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 41496,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 4,
+        "stateReturnsCalc.KY.lines.21-pct": 10,
+        "stateReturnsCalc.KY.lines.19": 1533,
+        "stateReturnsCalc.KY.lines.21": 153
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.family_size_4_mgi_41497",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20ITC%20(2024).pdf",
+      "sourceNote": "Family Size Tax Credit Table (Schedule ITC 2024), family size 4, MGI 41,497 (wages only, so federal AGI = KY AGI = MGI): 0%. Line 11 = 41,497 - 3,160 = 38,337; line 19 = x 4% = 1,533; line 21 = 1,533 x 0% = 0.",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 41497,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 41497,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.20": 4,
+        "stateReturnsCalc.KY.lines.21-pct": 0,
+        "stateReturnsCalc.KY.lines.19": 1533,
+        "stateReturnsCalc.KY.lines.21": 0
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.itc_family_size_example_1",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Schedule ITC instructions, Family Size Tax Table, Example 1: \"A taxpayer is filing single, has one qualifying dependent child and their Modified Gross Income is $22,650. This taxpayer has a family size of two and would be entitled to a family size tax credit of 80% (.80).\" Built as wages 22,650 with one child (federal head of household, Kentucky status 1).",
+      "covers": [
+        "KY.other_credits.family_size"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 22650,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 22650,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "1",
+        "stateReturnsCalc.KY.lines.20": 2,
+        "stateReturnsCalc.KY.lines.MGI-j": 22650,
+        "stateReturnsCalc.KY.lines.21-pct": 80,
+        "stateReturnsCalc.KY.lines.21": 620
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.itc_family_size_example_2",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Schedule ITC instructions, Example 2: \"A taxpayer and spouse are filing married, filing a joint return and they have two qualifying dependent children and their modified gross income is $33,000. They would have a family size of four and would be entitled to a family size tax credit of 90% (.90).\" Built as one spouse's wages 33,000 (status 3).",
+      "covers": [
+        "KY.other_credits.family_size",
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 33000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 33000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "3",
+        "stateReturnsCalc.KY.lines.20": 4,
+        "stateReturnsCalc.KY.lines.MGI-j": 33000,
+        "stateReturnsCalc.KY.lines.21-pct": 90,
+        "stateReturnsCalc.KY.lines.21": 1070
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2026.withholding_formula_monthly_example",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://revenue.ky.gov/Forms/2026%20Withholding%20Formula.pdf",
+      "sourceNote": "2026 Kentucky Withholding Tax Formula, monthly example: \"$3,270 x 12 = $39,240\"; \"$39,240 - $3,360 = $35,880\"; \"$35,880 x 3.5% flat tax rate = $1,255.80\". The same income on Form 740: line 11 = 35,880, line 12 = 1,255.80 in whole dollars 1,256 (the form has no cents).",
+      "covers": [
+        "KY.rates_brackets",
+        "KY.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 39240,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 39240,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.10": 3360,
+        "stateReturnsCalc.KY.lines.11": 35880,
+        "stateReturnsCalc.KY.lines.12": 1256
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.use_tax_table_10000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Optional Use Tax Table: KY AGI 10,000 -> $5. Line 26 = 0; line 27 = 5; line 28 = 5.",
+      "covers": [
+        "KY.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "credits",
+            "itemKey": "ky-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.27": 5,
+        "stateReturnsCalc.KY.lines.28": 5
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.use_tax_table_10001",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Optional Use Tax Table: KY AGI 10,001 -> $15. Line 26 = 0; line 27 = 15; line 28 = 15.",
+      "covers": [
+        "KY.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 10001,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 10001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "credits",
+            "itemKey": "ky-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.27": 15,
+        "stateReturnsCalc.KY.lines.28": 15
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.use_tax_table_75000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Optional Use Tax Table: KY AGI 75,000 -> $60. Line 26 = 2,869; line 27 = 60; line 28 = 2,929.",
+      "covers": [
+        "KY.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 75000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "credits",
+            "itemKey": "ky-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.27": 60,
+        "stateReturnsCalc.KY.lines.28": 2929
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.use_tax_table_100000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Optional Use Tax Table: KY AGI 100,000 -> $80. Line 26 = 3,869; line 27 = 80; line 28 = 3,949.",
+      "covers": [
+        "KY.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "credits",
+            "itemKey": "ky-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.27": 80,
+        "stateReturnsCalc.KY.lines.28": 3949
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.use_tax_table_150000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://revenue.ky.gov/Forms/740-NP%20instructions%20packet%20(2024).pdf",
+      "sourceNote": "Optional Use Tax Table: KY AGI 150,000 -> 150,000 x 0.0008 = 120. Line 26 = 5,874; line 27 = 120; line 28 = 5,994.",
+      "covers": [
+        "KY.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "credits",
+            "itemKey": "ky-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.27": 120,
+        "stateReturnsCalc.KY.lines.28": 5994
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.schedule_m_interest_and_refund",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Wages 50,000; 1099-INT box 1 1,000, box 3 (U.S. Treasury) 500, box 8 (tax-exempt, other state bonds) 800; 2024 state refund 400 fully taxable federally (itemized 32,000 with 5,000 income taxes). Federal AGI = 50,000 + 1,000 + 500 + 400 = 51,900. Schedule M line 1 = 800 (other states' bond interest); line 7 = 400 (state refund); line 8 = 500 (U.S. obligations); line 9 = 51,900 + 800 - 900 = 51,800; line 11 = 48,530; line 12 = x 4% = 1,941; MGI 52,700: 0%.",
+      "covers": [
+        "KY.additions_subtractions",
+        "KY.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 5000,
+            "saltPaid": 8000,
+            "saltDeducted": 8000,
+            "totalItemized": 32000,
+            "filingStatus": "single",
+            "taxableIncome": 60000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 800
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "KY",
+              "amount": 0,
+              "stateRefund": 400,
+              "refundTaxYear": 2024
+            }
+          ]
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "agiCalc.result": 51900,
+        "stateReturnsCalc.KY.lines.M-1": 800,
+        "stateReturnsCalc.KY.lines.M-7": 400,
+        "stateReturnsCalc.KY.lines.M-8": 500,
+        "stateReturnsCalc.KY.lines.6": 800,
+        "stateReturnsCalc.KY.lines.8": 900,
+        "stateReturnsCalc.KY.lines.9": 51800,
+        "stateReturnsCalc.KY.lines.12": 1941
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.schedule_p_government_pension_post1997",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20P%20(2025).pdf",
+      "sourceNote": "Born 1955. Wages 30,000; 1099-R from a Kentucky retirement system 50,000 (retired after 1997, Schedule P worksheet exempt percentage 40%); IRA distribution 10,000. Schedule P: line 1(b) = 50,000 x 40% = 20,000; line 2 = 30,000 + 10,000 = 40,000; line 3 = lesser of 40,000 and 31,110 = 31,110; line 4 = 51,110 (Schedule M line 9). Federal AGI 90,000; line 9 = 38,890; line 11 = 35,620; line 12 = x 4% = 1,425; personal credit 40; line 26 = 1,385.",
+      "covers": [
+        "KY.retirement_income.pension_exclusion"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Kentucky Retirement Systems",
+              "amount": 50000,
+              "grossDistribution": 50000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "adjustments",
+            "itemKey": "ky-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "gov_post1997",
+                "exemptPercent": 40
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.P-1c": 20000,
+        "stateReturnsCalc.KY.lines.P-2": 40000,
+        "stateReturnsCalc.KY.lines.P-3": 31110,
+        "stateReturnsCalc.KY.lines.P-4": 51110,
+        "stateReturnsCalc.KY.lines.M-9": 51110,
+        "stateReturnsCalc.KY.lines.9": 38890,
+        "stateReturnsCalc.KY.lines.26": 1385
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.schedule_p_government_pension_pre1998",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/Schedule%20P%20(2025).pdf",
+      "sourceNote": "Born 1950. Wages 30,000; federal civil service pension 60,000, retired before January 1, 1998. Schedule P line 1(a) = 60,000 (entire pension exempt); line 2 = 0; line 4 = 60,000. Line 9 = 90,000 - 60,000 = 30,000; line 11 = 26,730; line 12 = 1,069; personal credit 40; line 26 = 1,029.",
+      "covers": [
+        "KY.retirement_income.pension_exclusion"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1950-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "adjustments",
+            "itemKey": "ky-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "gov_pre1998"
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.P-1c": 60000,
+        "stateReturnsCalc.KY.lines.M-9": 60000,
+        "stateReturnsCalc.KY.lines.9": 30000,
+        "stateReturnsCalc.KY.lines.26": 1029
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.active_duty_military_pay",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Wages 45,000, all active duty military pay. Schedule M line 13 = 45,000; line 17 = 45,000; line 9 = 0; line 11 = -3,270, taxed as zero; line 26 = 0; the 500 withheld is refunded.",
+      "covers": [
+        "KY.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 45000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "adjustments",
+            "itemKey": "ky-person-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "activeDutyMilitaryPay": 45000
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.M-13": 45000,
+        "stateReturnsCalc.KY.lines.9": 0,
+        "stateReturnsCalc.KY.lines.26": 0,
+        "stateReturnsCalc.KY.refund": 500
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.single_itemized_mortgage_charity",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Schedule%20A%20(2025).pdf",
+      "sourceNote": "Wages 80,000; home mortgage interest 9,000 (entered as one amount, which the federal Schedule A carries on line 8b, interest not on Form 1098), cash gifts to charity 2,000, real estate taxes 5,000. Kentucky Schedule A: line 2 = 9,000; line 6 = 9,000; line 7 = 2,000; line 11 = 2,000; line 15 = 11,000 (real estate taxes are not deductible in Kentucky, differences chart item 26). 11,000 > 3,270, so line 10 = 11,000; line 11 = 69,000; line 12 = x 4% = 2,760.",
+      "covers": [
+        "KY.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 5000,
+          "mortgageInterest": 9000,
+          "charity": 2000
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.A-2": 9000,
+        "stateReturnsCalc.KY.lines.A-6": 9000,
+        "stateReturnsCalc.KY.lines.A-11": 2000,
+        "stateReturnsCalc.KY.lines.A-15": 11000,
+        "stateReturnsCalc.KY.lines.10": 11000,
+        "stateReturnsCalc.KY.lines.10-itemized": 1,
+        "stateReturnsCalc.KY.lines.12": 2760
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.child_care_credit_20_percent",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20(2024).pdf",
+      "sourceNote": "Head of household (Kentucky status 1), wages 100,000, one child under 13, care expenses 3,000. Federal Form 2441: AGI over 43,000, 20%; line 11 = 3,000 x 20% = 600 (federal tax is larger). Form 740 line 24 = 600 x 20% = 120. Line 12 = (100,000 - 3,160) x 4% = 3,874; family size 2, MGI 100,000: 0%; line 26 = 3,754.",
+      "covers": [
+        "KY.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1,
+          "childCareExpenses": 3000
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "creditsCalc.form2441.11": 600,
+        "stateReturnsCalc.KY.lines.24-federal": 600,
+        "stateReturnsCalc.KY.lines.24": 120,
+        "stateReturnsCalc.KY.lines.26": 3754
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.child_care_credit_20_percent",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Head of household (Kentucky status 1), wages 100,000, one child under 13, care expenses 3,000. Federal Form 2441: AGI over 43,000, 20%; line 11 = 3,000 x 20% = 600 (federal tax is larger). Form 740 line 24 = 600 x 20% = 120. Line 12 = (100,000 - 3,270) x 4% = 3,869; family size 2, MGI 100,000: 0%; line 26 = 3,749.",
+      "covers": [
+        "KY.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1,
+          "childCareExpenses": 3000
+        },
+        "residentState": "KY"
+      },
+      "expect": {
+        "creditsCalc.form2441.11": 600,
+        "stateReturnsCalc.KY.lines.24-federal": 600,
+        "stateReturnsCalc.KY.lines.24": 120,
+        "stateReturnsCalc.KY.lines.26": 3749
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2024.education_tuition_credit_aotc",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/8863-K%20(2024).pdf",
+      "sourceNote": "Federal joint return, wages 100,000; one student, 4,000 of undergraduate tuition at a Kentucky institution, American opportunity credit. Federal Form 8863: line 1 = 2,500, line 6 = 1.000 (MAGI under 160,000), line 7 = 2,500. Form 8863-K: line 2 = 2,500; line 3 = 1.000; line 4 = 2,500; line 11 = 2,500; line 12 = x 25% = 625; line 13 = Form 740 line 22 = 3,874; line 16 = 625; line 17 = 625 (Form 740 line 23). Line 26 = 3,874 - 625 = 3,249.",
+      "covers": [
+        "KY.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "educationStudents": [
+            {
+              "id": 1,
+              "name": "Student",
+              "credit": "aotc",
+              "qualifiedExpenses": 4000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "credits",
+            "itemKey": "ky-education",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "studentId": 1,
+                "kentuckyInstitution": true,
+                "undergraduate": true
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "creditsCalc.form8863.lines.7": 2500,
+        "stateReturnsCalc.KY.lines.K-4": 2500,
+        "stateReturnsCalc.KY.lines.K-12": 625,
+        "stateReturnsCalc.KY.lines.23": 625,
+        "stateReturnsCalc.KY.lines.26": 3249
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.education_tuition_credit_aotc",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/8863-K%20(2025).pdf",
+      "sourceNote": "Federal joint return, wages 100,000; one student, 4,000 of undergraduate tuition at a Kentucky institution, American opportunity credit. Federal Form 8863: line 1 = 2,500, line 6 = 1.000 (MAGI under 160,000), line 7 = 2,500. Form 8863-K: line 2 = 2,500; line 3 = 1.000; line 4 = 2,500; line 11 = 2,500; line 12 = x 25% = 625; line 13 = Form 740 line 22 = 3,869; line 16 = 625; line 17 = 625 (Form 740 line 23). Line 26 = 3,869 - 625 = 3,244.",
+      "covers": [
+        "KY.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "educationStudents": [
+            {
+              "id": 1,
+              "name": "Student",
+              "credit": "aotc",
+              "qualifiedExpenses": 4000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "credits",
+            "itemKey": "ky-education",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "studentId": 1,
+                "kentuckyInstitution": true,
+                "undergraduate": true
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "creditsCalc.form8863.lines.7": 2500,
+        "stateReturnsCalc.KY.lines.K-4": 2500,
+        "stateReturnsCalc.KY.lines.K-12": 625,
+        "stateReturnsCalc.KY.lines.23": 625,
+        "stateReturnsCalc.KY.lines.26": 3244
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.reciprocity_ohio_resident_wages",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Ohio resident with 50,000 of wages earned in Kentucky and 1,000 of Kentucky tax withheld. Schedule ITC instructions, Reciprocal States: \"Ohio--wages and salaries\" are taxed only by the state of residence, so the Kentucky return shows no tax and the withholding is refunded (the packet says to file Form 740-NP-R).",
+      "covers": [
+        "KY.reciprocity"
+      ],
+      "input": {
+        "residentState": "OH",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.KY.reciprocityExemption": true,
+        "stateReturnsCalc.KY.stateTaxLiability": 0,
+        "stateReturnsCalc.KY.netOutcome": 1000
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.mfs_separate_returns_status4",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Federal married filing separately: Kentucky status 4 (separate returns). Line 10 = 3,270; line 11 = 46,730; line 12 = 1,869; family size 2 (spouse in the same household), MGI 50,000 + spouse 0: 0%.",
+      "covers": [
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "4",
+        "stateReturnsCalc.KY.lines.20": 2,
+        "stateReturnsCalc.KY.lines.12": 1869,
+        "stateReturnsCalc.KY.lines.26": 1869
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.mfj_status3_chosen",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Same couple as the status 2 case (60,000 and 40,000), with status 3 chosen: one standard deduction, line 11 = 96,730, line 12 = 3,869.",
+      "covers": [
+        "KY.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "adjustments",
+            "itemKey": "ky-filing",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "status": "3"
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.stateFilingStatus": "3",
+        "stateReturnsCalc.KY.lines.10": 3270,
+        "stateReturnsCalc.KY.lines.12": 3869
+      }
+    },
+    {
+      "jurisdiction": "KY",
+      "id": "KY.2025.payments_refundable_credit_forward",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.ky.gov/Forms/740%20Packet%20Instructions.pdf",
+      "sourceNote": "Wages 60,000, withholding 1,000; estimated payments 1,500; refundable pass-through entity tax credit 250 (line 31g). Line 26 = 2,269; line 32 = 2,750; line 37 = 481; line 40 credit forward 100; line 41 = 381.",
+      "covers": [
+        "KY.withholding_payments",
+        "KY.other_credits.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "KY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "KY",
+            "section": "credits",
+            "itemKey": "ky-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1500,
+                "creditForward": 100
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "KY",
+            "section": "credits",
+            "itemKey": "ky-credits-other",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "pteCredit": 250
+              }
+            ]
+          }
+        ],
+        "residentState": "KY"
+      },
+      "expect": {
+        "stateReturnsCalc.KY.lines.31b": 1500,
+        "stateReturnsCalc.KY.lines.31g": 250,
+        "stateReturnsCalc.KY.lines.32": 2750,
+        "stateReturnsCalc.KY.lines.37": 481,
+        "stateReturnsCalc.KY.lines.40": 100,
+        "stateReturnsCalc.KY.lines.41": 381,
+        "stateReturnsCalc.KY.refund": 481
+      }
+    }
+  ]
+}
