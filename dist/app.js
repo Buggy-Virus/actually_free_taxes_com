@@ -4,7 +4,7 @@
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
-import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, IRA_FIELDS, HSA_FIELDS } from './income-docs-ui.js';
+import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -4234,7 +4234,7 @@ class TaxApp {
         ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0);
         ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0);
         ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0);
-        ensure('adj-se-retirement', (Number(this.state.adjustments?.seRetirement) || 0) !== 0);
+        ensure('adj-se-retirement', (Number(this.state.adjustments?.seRetirement) || 0) !== 0 || (this.state.adjustments?.seRetirementPlans || []).length > 0);
         ensure('adj-se-health', (Number(this.state.adjustments?.seHealthInsurance) || 0) !== 0);
         ensure('adj-alimony', (Number(this.state.adjustments?.alimonyPaid) || 0) !== 0);
         ensure('s1a-tips', (Number(this.state.additionalDeductions?.qualifiedTips) || 0) > 0);
@@ -4535,6 +4535,14 @@ class TaxApp {
         ${renderDocList('hsa', 'HSAs (Form 8889 Part I)', (rows || []), HSA_FIELDS, '+ Add HSA')}
         <div class="w2-extra-hint">Employer and payroll contributions come from W-2 box 12 code W of the same person. The age 55 amount comes from the date of birth in the household panel.${result ? ` Form 8889: ${result}.` : ''}</div>`;
         }
+        else if (entry.key === 'adj-se-retirement') {
+            const rows = this.state.adjustments.seRetirementPlans;
+            const se = calculateTaxes(this.state).schedule1Adjustments?.seRetirement;
+            const result = se && se.plans.length ? se.plans.map(p => `${p.planType.replace('_', ' ')}: maximum ${formatCurrency(p.maxDeduction)}, deduction ${formatCurrency(p.deduction)}`).join('; ') : '';
+            inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], 'Plan deduction as one amount (older entry; used as entered until a plan is added below)')}
+        ${renderDocList('seplan', 'Self-employed retirement plans', (rows || []), SE_PLAN_FIELDS, '+ Add plan')}
+        <div class="w2-extra-hint">Limits use the owner's Schedule C and partnership self-employment profit, the deduction for half of self-employment tax and W-2 deferrals (box 12 codes D, E, F, S, AA, BB). Ages 50 and 60-63 come from the date of birth.${result ? ` ${result}.` : ''}</div>`;
+        }
         else if (entry.key === 'schedule-e-rental') {
             const propState = this.state.otherIncome?.scheduleERental?.propertyState || '';
             inputsHtml = `<div class="panel-multi-inputs">
@@ -4644,6 +4652,7 @@ class TaxApp {
             }
             return this.state.adjustments.hsaAccounts;
         }, id => ({ id, owner: 'taxpayer', coverage: 'self', decemberCoverage: 'none', contributions: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('seplan', () => { var _a; return ((_a = this.state.adjustments).seRetirementPlans ?? (_a.seRetirementPlans = [])); }, id => ({ id, owner: 'taxpayer', planType: 'sep', contributionRatePercent: 25, employerContribution: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindNum('input-adj-student-loan', v => this.state.adjustments.studentLoan = v);
         bindNum('input-adj-ira', v => this.state.adjustments.ira = v);
         bindNum('input-adj-hsa', v => this.state.adjustments.hsa = v);

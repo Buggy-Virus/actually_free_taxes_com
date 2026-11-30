@@ -218,3 +218,106 @@ export function computeStudentLoanInterest(year, interestPaid, modifiedAgi, join
     const deduction = barred ? 0 : r2(line1 - line8);
     return { lines: { '1': line1, '4': r2(modifiedAgi), '5': line5, '6': line6, '7': line7, '8': line8, '9': deduction }, barred, deduction };
 }
+/**
+ * Notice 2023-75 (2024), Notice 2024-80 (2025), Notice 2025-67 (2026). The ages 60-63 limits start in 2025. The 2024
+ * section 117 amounts ($17,600 and $3,850) are the ones Notice 2024-80 says "remain" for 2025.
+ */
+export const SE_RETIREMENT_LIMITS = {
+    2024: { definedContribution: 69000, electiveDeferral: 23000, compensation: 345000, catchUp: 7500, catchUp60to63: null, simple: 16000, simpleHigher: 17600, simpleCatchUp: 3500, simpleCatchUpHigher: 3850, simpleCatchUp60to63: null },
+    2025: { definedContribution: 70000, electiveDeferral: 23500, compensation: 350000, catchUp: 7500, catchUp60to63: 11250, simple: 16500, simpleHigher: 17600, simpleCatchUp: 3500, simpleCatchUpHigher: 3850, simpleCatchUp60to63: 5250 },
+    2026: { definedContribution: 72000, electiveDeferral: 24500, compensation: 360000, catchUp: 8000, catchUp60to63: 11250, simple: 17000, simpleHigher: 18100, simpleCatchUp: 4000, simpleCatchUpHigher: 3850, simpleCatchUp60to63: 5250 },
+};
+/** Rate Table for Self-Employed (whole percentages, six places) or Rate Worksheet (rounded to three places, as in its example). */
+export function selfEmployedRate(planRatePercent) {
+    const r = Math.max(0, Number(planRatePercent) || 0) / 100;
+    if (r <= 0)
+        return 0;
+    const whole = Math.abs(planRatePercent - Math.round(planRatePercent)) < 1e-9;
+    const x = r / (1 + r);
+    return whole ? Math.round(x * 1e6) / 1e6 : Math.round(x * 1000) / 1000;
+}
+/**
+ * Schedule 1 line 16 for one plan of a self-employed person.
+ *
+ * SEP, profit-sharing and 401(k) plans follow the Deduction Worksheet for Self-Employed (Pub. 560 chapter 5), on whole
+ * dollars as its example does: step 3 = net profit - the line 15 deduction; step 5 = step 3 x the reduced rate; step 6
+ * = compensation limit x the plan rate; step 7 = the smaller; step 8 = the 415(c) limit. Without elective deferrals the
+ * maximum is the smaller of steps 7 and 8. With them, step 9 is the deferrals (at most the 402(g) limit less deferrals
+ * made in W-2 jobs), steps 10-15 fit the employer part and the deferrals under the limits, steps 16-18 add catch-up
+ * contributions (limit $7,500 / $7,500 / $8,000 at 50, $11,250 at 60-63 from 2025), and steps 20-21 take out designated
+ * Roth contributions. A SIMPLE IRA plan allows the salary reduction contributions up to the SIMPLE limit (and catch-up
+ * contributions), plus a match of up to 3% or a 2% nonelective contribution of compensation, where compensation is net
+ * earnings from self-employment (Schedule SE line 4a) before the contributions. A defined benefit plan's deduction is
+ * the actuary's figure. The deduction is the contributions made, not more than the maximum.
+ */
+export function computeSeRetirementPlan(year, plan, owner, f) {
+    const L = SE_RETIREMENT_LIMITS[year];
+    const steps = {};
+    const age = f.age ?? 0;
+    const in60to63 = age >= 60 && age <= 63;
+    const roth = pos(plan.rothContributions);
+    const deferrals = pos(plan.electiveDeferrals);
+    const catchUp = age >= 50 ? pos(plan.catchUpContributions) : 0;
+    let maxDeduction = 0;
+    let contributions = 0;
+    if (plan.planType === 'defined_benefit') {
+        maxDeduction = pos(plan.definedBenefitDeduction);
+        contributions = maxDeduction;
+        steps.actuarial = maxDeduction;
+    }
+    else if (plan.planType === 'simple_ira') {
+        const comp = r2(Math.max(0, f.netProfit) * 0.9235);
+        const srLimit = plan.simpleHigherLimit ? L.simpleHigher : L.simple;
+        const cuLimit = in60to63 && L.simpleCatchUp60to63 !== null ? L.simpleCatchUp60to63 : (plan.simpleHigherLimit ? L.simpleCatchUpHigher : L.simpleCatchUp);
+        const sr = Math.min(deferrals, srLimit, comp);
+        const cu = Math.min(catchUp, cuLimit, Math.max(0, comp - sr));
+        const employerMax = (plan.simpleEmployerKind || 'match') === 'nonelective'
+            ? 0.02 * Math.min(comp, L.compensation)
+            : Math.min(sr + cu, 0.03 * comp);
+        const employer = Math.min(pos(plan.employerContribution), employerMax);
+        steps.compensation = comp;
+        steps.salaryReduction = r2(sr);
+        steps.catchUp = r2(cu);
+        steps.employerMax = r2(employerMax);
+        maxDeduction = r2(Math.max(0, sr + cu - roth) + employerMax);
+        contributions = r2(Math.max(0, sr + cu - roth) + employer);
+    }
+    else {
+        const rate = Math.max(0, Number(plan.contributionRatePercent) || 0);
+        steps['1'] = Math.round(f.netProfit);
+        steps['2'] = Math.round(f.halfSeTax);
+        steps['3'] = Math.max(0, steps['1'] - steps['2']);
+        steps['4'] = selfEmployedRate(rate);
+        steps['5'] = Math.round(steps['3'] * steps['4']);
+        steps['6'] = Math.round(L.compensation * rate / 100);
+        steps['7'] = Math.min(steps['5'], steps['6']);
+        steps['8'] = L.definedContribution;
+        if (deferrals > 0 && plan.planType !== 'sep') {
+            steps['9'] = Math.min(deferrals, Math.max(0, L.electiveDeferral - f.w2ElectiveDeferrals));
+            steps['10'] = steps['8'] - steps['9'];
+            steps['11'] = steps['3'] - steps['9'];
+            steps['12'] = Math.round(steps['11'] / 2);
+            steps['13'] = Math.max(0, Math.min(steps['7'], steps['10'], steps['12']));
+            steps['14'] = steps['3'] - steps['13'];
+            steps['15'] = Math.max(0, Math.min(steps['9'], steps['14']));
+            steps['18'] = 0;
+            if (catchUp > 0) {
+                const cuLimit = in60to63 && L.catchUp60to63 !== null ? L.catchUp60to63 : L.catchUp;
+                const w2CatchUp = Math.max(0, f.w2ElectiveDeferrals - L.electiveDeferral);
+                steps['16'] = Math.max(0, steps['14'] - steps['15']);
+                steps['17'] = Math.min(catchUp, Math.max(0, cuLimit - w2CatchUp));
+                steps['18'] = Math.min(steps['16'], steps['17']);
+            }
+            steps['19'] = steps['13'] + steps['15'] + steps['18'];
+            steps['20'] = Math.min(roth, steps['15'] + steps['18']);
+            steps['21'] = Math.max(0, steps['19'] - steps['20']);
+            contributions = r2(pos(plan.employerContribution) + Math.max(0, Math.min(deferrals, steps['9']) + Math.min(catchUp, steps['18']) - roth));
+        }
+        else {
+            steps['21'] = Math.min(steps['7'], steps['8']);
+            contributions = pos(plan.employerContribution);
+        }
+        maxDeduction = steps['21'];
+    }
+    return { id: plan.id, owner, planType: plan.planType, steps, maxDeduction: r2(maxDeduction), contributions: r2(contributions), deduction: r2(Math.min(contributions, maxDeduction)) };
+}

@@ -55,8 +55,8 @@ import {
 } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest } from './adjustments.js';
-import { form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
+import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult } from './adjustments.js';
+import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
 
@@ -2003,7 +2003,25 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const hsaDeduction = Math.round(hsaForms.reduce((t, f) => t + f.deduction, 0) * 100) / 100;
   const maxEducator = (isJointReturn ? 2 : 1) * rules.educatorExpenseMax;
   const educatorExpenses = Math.min(maxEducator, Math.max(0, Number(state.adjustments?.educatorExpenses) || 0));
-  const seRetirement = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
+  // Schedule 1 line 16 (src/adjustments.ts): each self-employed plan with Pub. 560's limits, from the owner's net
+  // profit and line 15 deduction. A return saved before the plan rows holds one typed amount, kept as the taxpayer's.
+  const sePlanRows = state.adjustments?.seRetirementPlans;
+  const seRetirementPlans: SeRetirementResult[] = (sePlanRows || []).filter(p => isJointReturn || ownerOf(p) === 'taxpayer').map(p => {
+    const who = ownerOf(p);
+    const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
+    const w2Deferrals = w2List.filter(w => ownerOf(w) === who).reduce((t, w) =>
+      t + w2Box12Entries(w).filter(e => ['D', 'E', 'F', 'S', 'AA', 'BB'].includes(e.code)).reduce((a, e) => a + e.amount, 0), 0);
+    return computeSeRetirementPlan(year, p, who, {
+      netProfit: seProfitBy[who],
+      halfSeTax: seTaxBy[who] / 2,
+      age: ageAtEndOfYear(info.dateOfBirth, year),
+      w2ElectiveDeferrals: w2Deferrals,
+    });
+  });
+  const seRetirementBy: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
+  if (sePlanRows) seRetirementPlans.forEach(p => { seRetirementBy[p.owner] += p.deduction; });
+  else seRetirementBy.taxpayer = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
+  const seRetirement = Math.round((seRetirementBy.taxpayer + seRetirementBy.spouse) * 100) / 100;
   const seHealthInsurance = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
   const alimonyPaid = Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
   const militaryMoving = Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
@@ -2058,7 +2076,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   // Worksheet 1-1 line 6 adds back employer-provided adoption benefits excluded on Form 8839; the engine leaves every
   // W-2 box 12 code T amount out of income, so all of it is added back.
   const iraModifiedAgi = Math.round((incomeBesidesBenefits + ssForIraMagi - adjustmentsBeforeIra + foreignEarnedExclusion + w2Summary.adoptionBenefits) * 100) / 100;
-  const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, { taxpayer: seRetirement, spouse: 0 }, alimonyReceived + unreportedTips);
+  const iraFacts = iraPersonFacts(state, year, isJointReturn, w2List, ownerOf, w2Summary, seProfitBy, seTaxBy, seRetirementBy, alimonyReceived + unreportedTips);
   const iraCategory: IraFilingCategory = isJointReturn ? 'joint'
     : filingStatus === 'qualifying_surviving_spouse' ? 'qss'
       : (filingStatus === 'married_separate' && !state.household?.livedApartFromSpouseAllYear ? 'separate' : 'single');
@@ -3135,7 +3153,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     scheduleC,
     recoveries,
     socialSecurity,
-    schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, ira: iraCalc, studentLoanInterest, studentLoan: studentLoanCalc, hsa: { deduction: hsaDeduction, forms: hsaForms } },
+    schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, ira: iraCalc, studentLoanInterest, studentLoan: studentLoanCalc, seRetirement: { deduction: seRetirement, plans: seRetirementPlans }, hsa: { deduction: hsaDeduction, forms: hsaForms } },
     retirementDistributions,
     w2Summary,
     form2441PartIII
@@ -4118,7 +4136,9 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
   const adjHsa = summary.schedule1Adjustments?.hsa.deduction ?? Math.max(0, Number(state.adjustments?.hsa) || 0);
   const adjHsaEntered = (Number(state.adjustments?.hsa) || 0) !== 0 || (state.adjustments?.hsaAccounts || []).some(a => (Number(a.contributions) || 0) !== 0);
   const adjEducator = Math.max(0, Number(state.adjustments?.educatorExpenses) || 0);
-  const adjSeRet = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
+  // Line 16 as allowed; the panel counts as set up when a plan or the older amount is entered.
+  const adjSeRet = summary.schedule1Adjustments?.seRetirement.deduction ?? Math.max(0, Number(state.adjustments?.seRetirement) || 0);
+  const adjSeRetEntered = (Number(state.adjustments?.seRetirement) || 0) !== 0 || (state.adjustments?.seRetirementPlans || []).length > 0;
   const adjSeHealth = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
   const adjAlimony = Math.max(0, Number(state.adjustments?.alimonyPaid) || 0);
   const adjMilitary = Math.max(0, Number(state.adjustments?.militaryMoving) || 0);
@@ -4500,7 +4520,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
       { label: 'Traditional IRA', sign: '+', amount: adjIra, amountFormatted: formatCurrency(adjIra), isSetUp: adjIraEntered, targetElementId: 'input-adj-ira', panelKey: 'adj-ira', panelSection: 'adjustments' },
       { label: 'HSA Contributions', sign: '+', amount: adjHsa, amountFormatted: formatCurrency(adjHsa), isSetUp: adjHsaEntered, targetElementId: 'input-adj-hsa', panelKey: 'adj-hsa', panelSection: 'adjustments' },
       { label: 'Educator Expenses', sign: '+', amount: adjEducator, amountFormatted: formatCurrency(adjEducator), isSetUp: adjEducator !== 0, targetElementId: 'input-adj-educator', panelKey: 'adj-educator', panelSection: 'adjustments' },
-      { label: 'SEP / Solo 401(k)', sign: '+', amount: adjSeRet, amountFormatted: formatCurrency(adjSeRet), isSetUp: adjSeRet !== 0, targetElementId: 'input-adj-se-retirement', panelKey: 'adj-se-retirement', panelSection: 'adjustments' },
+      { label: 'SEP / Solo 401(k)', sign: '+', amount: adjSeRet, amountFormatted: formatCurrency(adjSeRet), isSetUp: adjSeRetEntered, targetElementId: 'input-adj-se-retirement', panelKey: 'adj-se-retirement', panelSection: 'adjustments' },
       { label: 'SE Health Insurance', sign: '+', amount: adjSeHealth, amountFormatted: formatCurrency(adjSeHealth), isSetUp: adjSeHealth !== 0, targetElementId: 'input-adj-se-health', panelKey: 'adj-se-health', panelSection: 'adjustments' },
       { label: 'Alimony Paid', sign: '+', amount: adjAlimony, amountFormatted: formatCurrency(adjAlimony), isSetUp: adjAlimony !== 0, targetElementId: 'input-adj-alimony', panelKey: 'adj-alimony', panelSection: 'adjustments' },
       { label: 'Military Moving Expenses (Form 3903)', sign: '+', amount: adjMilitary, amountFormatted: formatCurrency(adjMilitary), isSetUp: adjMilitary !== 0, targetElementId: 'input-adj-military-moving', panelKey: 'adj-military-moving', panelSection: 'adjustments' },

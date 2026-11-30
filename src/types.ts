@@ -2,7 +2,7 @@
  * Actually Free Taxes - Type Definitions
  */
 import type { EicResult, Schedule8812Result } from './family-credits.js';
-import type { IraResult, Form8889PartI, StudentLoanInterestResult } from './adjustments.js';
+import type { IraResult, Form8889PartI, StudentLoanInterestResult, SeRetirementResult } from './adjustments.js';
 
 export type FilingStatus =
   | 'single'
@@ -505,6 +505,33 @@ export interface HsaAccount {
   fundingDistribution?: number;
 }
 
+/** A retirement plan of a self-employed person's business, with the contributions made for that person (WP-F5). */
+export interface SeRetirementPlan {
+  id: number;
+  owner?: PersonRole; // whose self-employment (default taxpayer); spouse rows count on a joint return only
+  /**
+   * 'sep' (SEP-IRA), 'profit_sharing' (profit-sharing or money purchase plan), 'solo_401k' (401(k) with employer
+   * contributions), 'simple_ira', or 'defined_benefit' (the deduction figured by the plan's actuary).
+   */
+  planType: 'sep' | 'profit_sharing' | 'solo_401k' | 'simple_ira' | 'defined_benefit';
+  /** SEP, profit-sharing and 401(k): the plan's contribution rate for employer contributions, in percent (e.g. 25). */
+  contributionRatePercent?: number;
+  /** Employer (nonelective or matching) contributions made for yourself. */
+  employerContribution?: number;
+  /** 401(k) elective deferrals or SIMPLE salary reduction contributions, not counting catch-up contributions. */
+  electiveDeferrals?: number;
+  /** Catch-up contributions (age 50 or older). */
+  catchUpContributions?: number;
+  /** Designated Roth contributions included in the deferrals and catch-up contributions (not deductible). */
+  rothContributions?: number;
+  /** SIMPLE IRA: employer contributions are a match (up to 3%) or 2% nonelective contributions. */
+  simpleEmployerKind?: 'match' | 'nonelective';
+  /** SIMPLE IRA plan with the higher SECURE 2.0 section 117 limits. */
+  simpleHigherLimit?: boolean;
+  /** Defined benefit plan: the deductible contribution figured by the plan's actuary. */
+  definedBenefitDeduction?: number;
+}
+
 export interface Adjustments {
   /** Interest paid on qualified student loans (Form 1098-E box 1, plus qualifying interest not on a 1098-E). */
   studentLoan: number;
@@ -524,7 +551,13 @@ export interface Adjustments {
   /** Form 8889 Part I per account holder (WP-F5). When present, `hsa` is ignored. */
   hsaAccounts?: HsaAccount[];
   educatorExpenses?: number; // Schedule 1 Line 11 (up to $300 / $600 MFJ)
-  seRetirement?: number; // Schedule 1 Line 16 (SEP, SIMPLE, Solo 401k)
+  /**
+   * Schedule 1 line 16 as one typed amount (returns saved before WP-F5): kept as entered, the taxpayer's, when
+   * `seRetirementPlans` is absent.
+   */
+  seRetirement?: number;
+  /** Self-employed plans with their contributions (WP-F5). When present, `seRetirement` is ignored. */
+  seRetirementPlans?: SeRetirementPlan[];
   seHealthInsurance?: number; // Schedule 1 Line 17 (Self-employed health insurance)
   alimonyPaid?: number; // Schedule 1 Line 19a (Pre-2019 divorce agreements)
   militaryMoving?: number; // Form 3903 / Schedule 1 Line 14
@@ -1159,6 +1192,8 @@ export interface Schedule1Adjustments {
   /** Line 21 and its worksheet. */
   studentLoanInterest: number;
   studentLoan: StudentLoanInterestResult;
+  /** Line 16: each plan's deduction limit and deduction. */
+  seRetirement: { deduction: number; plans: SeRetirementResult[] };
   /** Line 13 and Form 8889 Part I for each account holder (taxpayer, then spouse). */
   hsa: { deduction: number; forms: Form8889PartI[] };
 }

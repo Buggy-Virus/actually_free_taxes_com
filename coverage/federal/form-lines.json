@@ -2040,15 +2040,17 @@
       "form": "sch1",
       "line": "16",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const seRetirement = Math.max(0, Number(state.adjustments?.seRetirement) || 0);",
-      "gap": "Typed amount is deducted with no limit (20% of net SE earnings for a sole proprietor, annual dollar caps, elective deferral limits).",
+      "engineAnchor": "const seRetirementPlans: SeRetirementResult[] = (sePlanRows || []).filter(p => isJointReturn || ownerOf(p) === 'taxpayer').map(p => {",
+      "gap": "Each plan row is limited by Pub. 560 (src/adjustments.ts computeSeRetirementPlan): SEP, profit-sharing and 401(k) plans by the Deduction Worksheet for Self-Employed (reduced rate, 401(a)(17) compensation and 415(c) limits, 402(g) deferrals less W-2 deferrals in box 12 codes D, E, F, S, AA, BB, catch-up at 50 and 60-63, designated Roth taken out); SIMPLE IRA plans by the salary reduction and catch-up limits (regular or section 117), a 3% match or 2% nonelective contribution of net earnings (Schedule SE line 4a), for 2024-2026. Open (WP-F7): a return saved before the plan rows keeps its one typed amount as entered (no limit applied); a defined benefit plan's deduction is the actuary's figure, entered; the worksheet uses all of the owner's self-employment profit, not only the business that has the plan, and a person with more than one defined contribution plan gets one worksheet per plan (Pub. 560's worksheet covers one plan); the higher section 117 SIMPLE employer contributions (4% match, 3% nonelective) and SIMPLE deferrals against the 402(g) limit with other plans are not applied; SARSEPs are not covered.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 16: \"Self-employed SEP, SIMPLE, and qualified plans\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+        "finding": "Pub. 560 2024 (irs-prior) and 2025 (Feb 18, 2026): chapter 5 Rate Table, Rate Worksheet and Deduction Worksheet for Self-Employed with the 8.5% example (14,576 for 2024, 14,540 for 2025), chapter 3 SIMPLE contribution limits and examples. No 2026 Pub. 560 is published (irs-dft/p560--dft.pdf is still the 2025 edition); 2026 limits from Notice 2025-67: $72,000, $24,500, $360,000, catch-up $8,000 / $11,250 at 60-63, SIMPLE $17,000 / $18,100, catch-up $4,000 / $3,850 / $5,250. Pub. 560 (2025) chapter 3 Example 2 still says the maximum salary reduction is $12,500, and the 'What's New' section gives $18,100 as the 2025 section 117 limit where chapter 3 and Notice 2024-80 give $17,600; the engine uses the Notice."
+      },
+      "testAnchor": "FED.2025.se_plan_pub560_rate_8_5_percent",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1.17",

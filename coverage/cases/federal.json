@@ -10161,6 +10161,471 @@
         "schedule1Adjustments.studentLoan.lines.7": 0.27,
         "schedule1Adjustments.studentLoanInterest": 1832.5
       }
+    },
+    {
+      "id": "FED.2024.se_plan_pub560_rate_8_5_percent",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p560--2024.pdf",
+      "sourceNote": "Pub. 560 (2024) chapter 5, Rate Worksheet and Deduction Worksheet for Self-Employed example: sole proprietor, no employees, plan rate 8 1/2%, Schedule C line 31 $200,000, no elective deferrals, Schedule 1 line 15 $13,131. Rate 0.085 / 1.085 = 0.078; step 3 186,869; step 5 14,576; step 6 = $345,000 x 0.085 = 29,325; step 7 14,576; step 21 14,576. With $20,000 contributed, line 16 is 14,576.",
+      "covers": [
+        "FED.sch1.16",
+        "FED.sch1.15"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1975-01-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "profit_sharing",
+              "contributionRatePercent": 8.5,
+              "employerContribution": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.2": 13131,
+        "schedule1Adjustments.seRetirement.plans.0.steps.3": 186869,
+        "schedule1Adjustments.seRetirement.plans.0.steps.5": 14576,
+        "schedule1Adjustments.seRetirement.plans.0.steps.6": 29325,
+        "schedule1Adjustments.seRetirement.plans.0.maxDeduction": 14576,
+        "schedule1Adjustments.seRetirement.deduction": 14576
+      }
+    },
+    {
+      "id": "FED.2024.se_plan_pub560_simple_match",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p560--2024.pdf",
+      "sourceNote": "Pub. 560 (2024) chapter 3, Employer matching contributions, Example: net earnings from self-employment $40,000; you contribute 10% of your earnings to your SIMPLE IRA ($4,000 salary reduction) and make 3% matching contributions ($1,200); 'The total contribution you make for yourself is $5,200.' Compensation for the self-employed is Schedule SE line 4 before contributions, so net profit is 40,000 / 0.9235 = $43,313.48.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1980-01-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 43313.48
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "simple_ira",
+              "electiveDeferrals": 4000,
+              "employerContribution": 1200,
+              "simpleEmployerKind": "match"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.compensation": 40000,
+        "schedule1Adjustments.seRetirement.deduction": 5200
+      }
+    },
+    {
+      "id": "FED.2024.se_plan_pub560_simple_nonelective",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p560--2024.pdf",
+      "sourceNote": "Pub. 560 (2024) chapter 3, Nonelective contributions, Example 1: net earnings from self-employment $50,000, you contribute 10% to your SIMPLE IRA ($5,000) and make a 2% nonelective contribution ($1,000), under 50: 'The total contribution you make for yourself is $6,000.' Net profit 50,000 / 0.9235 = $54,141.85.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1980-01-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 54141.85
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "simple_ira",
+              "electiveDeferrals": 5000,
+              "employerContribution": 1000,
+              "simpleEmployerKind": "nonelective"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.employerMax": 1000,
+        "schedule1Adjustments.seRetirement.deduction": 6000
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_pub560_rate_8_5_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025) chapter 5, Rate Worksheet and Deduction Worksheet for Self-Employed example: sole proprietor, no employees, plan rate 8 1/2%, Schedule C line 31 $200,000, no elective deferrals, Schedule 1 line 15 $13,596. Rate 0.085 / 1.085 = 0.078; step 3 186,404; step 5 14,540; step 6 = $350,000 x 0.085 = 29,750; step 7 14,540; step 21 14,540. With $20,000 contributed, line 16 is 14,540.",
+      "covers": [
+        "FED.sch1.16",
+        "FED.sch1.15"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1975-01-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 200000
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "profit_sharing",
+              "contributionRatePercent": 8.5,
+              "employerContribution": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.2": 13596,
+        "schedule1Adjustments.seRetirement.plans.0.steps.3": 186404,
+        "schedule1Adjustments.seRetirement.plans.0.steps.5": 14540,
+        "schedule1Adjustments.seRetirement.plans.0.steps.6": 29750,
+        "schedule1Adjustments.seRetirement.plans.0.maxDeduction": 14540,
+        "schedule1Adjustments.seRetirement.deduction": 14540
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_pub560_simple_match",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025) chapter 3, Employer matching contributions, Example: net earnings from self-employment $40,000; you contribute 10% of your earnings to your SIMPLE IRA ($4,000 salary reduction) and make 3% matching contributions ($1,200); 'The total contribution you make for yourself is $5,200.' Compensation for the self-employed is Schedule SE line 4 before contributions, so net profit is 40,000 / 0.9235 = $43,313.48.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1980-01-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 43313.48
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "simple_ira",
+              "electiveDeferrals": 4000,
+              "employerContribution": 1200,
+              "simpleEmployerKind": "match"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.compensation": 40000,
+        "schedule1Adjustments.seRetirement.deduction": 5200
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_pub560_simple_nonelective",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025) chapter 3, Nonelective contributions, Example 1: net earnings from self-employment $50,000, you contribute 10% to your SIMPLE IRA ($5,000) and make a 2% nonelective contribution ($1,000), under 50: 'The total contribution you make for yourself is $6,000.' Net profit 50,000 / 0.9235 = $54,141.85.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1980-01-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 54141.85
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "simple_ira",
+              "electiveDeferrals": 5000,
+              "employerContribution": 1000,
+              "simpleEmployerKind": "nonelective"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.employerMax": 1000,
+        "schedule1Adjustments.seRetirement.deduction": 6000
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_solo_401k_deferrals",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025) Deduction Worksheet for Self-Employed with elective deferrals: net profit $100,000; Schedule SE: 92,350 x 12.4% = 11,451.40 + 92,350 x 2.9% = 2,678.15 = 14,129.55, line 15 = 7,064.78 (7,065 on the worksheet). Plan rate 25% (rate table 0.200000), $23,500 deferrals, $18,587 employer contribution. Step 3 92,935; 5 18,587; 6 87,500; 7 18,587; 8 70,000; 9 23,500; 10 46,500; 11 69,435; 12 34,718; 13 18,587; 14 74,348; 15 23,500; 19 42,087; 21 42,087. AGI = 100,000 - 7,064.78 - 42,087 = 50,848.22.",
+      "covers": [
+        "FED.sch1.16",
+        "FED.sch1.15"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1980-01-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 100000
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "solo_401k",
+              "contributionRatePercent": 25,
+              "employerContribution": 18587,
+              "electiveDeferrals": 23500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.12": 34718,
+        "schedule1Adjustments.seRetirement.plans.0.steps.13": 18587,
+        "schedule1Adjustments.seRetirement.plans.0.steps.21": 42087,
+        "schedule1Adjustments.seRetirement.deduction": 42087,
+        "agiCalc.result": 50848
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_401k_w2_deferrals_share_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p560.pdf",
+      "sourceNote": "Pub. 560 (2025): the $23,500 elective deferral limit applies to deferrals under all plans; step 9 is the 'allowable elective deferrals'. Same business as FED.2025.se_plan_solo_401k_deferrals, plus a W-2 job with $20,000 of 401(k) deferrals (box 12 code D). Step 9 = 23,500 - 20,000 = 3,500; 10 66,500; 11 89,435; 12 44,718; 13 18,587; 14 74,348; 15 3,500; 19 22,087; 21 22,087; deduction = 18,587 + 3,500 = 22,087.",
+      "covers": [
+        "FED.sch1.16",
+        "FED.input_docs.w2_box12"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1980-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "box3": 70000,
+            "box5": 70000,
+            "box12aCode": "D",
+            "box12aAmount": 20000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 100000
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "solo_401k",
+              "contributionRatePercent": 25,
+              "employerContribution": 18587,
+              "electiveDeferrals": 23500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.9": 3500,
+        "schedule1Adjustments.seRetirement.plans.0.steps.21": 22087,
+        "schedule1Adjustments.seRetirement.deduction": 22087
+      }
+    },
+    {
+      "id": "FED.2026.se_plan_sep_25_percent",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+      "sourceNote": "Notice 2025-67: 2026 compensation limit $360,000 and 415(c) limit $72,000; Pub. 560 Deduction Worksheet for Self-Employed. SEP at 25%, net profit $80,000: SE tax 73,880 x 15.3% = 9,161.12 + 2,142.52 = 11,303.64, line 15 5,651.82 (5,652). Step 3 74,348; step 5 = 74,348 x 0.2 = 14,869.60, 14,870; step 6 90,000; step 8 72,000; step 21 14,870. $15,000 contributed: deduction 14,870.",
+      "covers": [
+        "FED.sch1.16",
+        "FED.sch1.15"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1980-01-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 80000
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "sep",
+              "contributionRatePercent": 25,
+              "employerContribution": 15000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.6": 90000,
+        "schedule1Adjustments.seRetirement.plans.0.steps.8": 72000,
+        "schedule1Adjustments.seRetirement.deduction": 14870
+      }
+    },
+    {
+      "id": "FED.2026.se_plan_401k_catch_up_age_61",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-drop/n-25-67.pdf",
+      "sourceNote": "Notice 2025-67: 2026 402(g) limit $24,500; catch-up for those who attain 60, 61, 62 or 63 in 2026 $11,250. Solo 401(k), age 61, no employer contributions, net profit $140,000: SE tax 129,290 x 12.4% = 16,031.96 + 3,749.41 = 19,781.37, line 15 9,890.69 (9,891). Step 3 130,109; steps 5-7 0; 8 72,000; 9 24,500; 10 47,500; 11 105,609; 12 52,805; 13 0; 14 130,109; 15 24,500; 16 105,609; 17 11,250; 18 11,250; 19 35,750; 21 35,750.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1965-05-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 140000
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirementPlans": [
+            {
+              "id": 1,
+              "planType": "solo_401k",
+              "contributionRatePercent": 0,
+              "electiveDeferrals": 24500,
+              "catchUpContributions": 11250
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.plans.0.steps.17": 11250,
+        "schedule1Adjustments.seRetirement.plans.0.steps.21": 35750,
+        "schedule1Adjustments.seRetirement.deduction": 35750
+      }
+    },
+    {
+      "id": "FED.2025.se_plan_older_single_amount_kept",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
+      "sourceNote": "Returns saved before WP-F5 hold Schedule 1 line 16 as one typed amount (adjustments.seRetirement) with no plan; it is kept as entered, as before: $5,000 with $60,000 of Schedule C profit gives line 16 = 5,000. Line 15: 55,410 x 15.3% = 8,477.73 / 2 = 4,238.87 (Schedule SE). AGI = 60,000 - 4,238.87 - 5,000 = 50,761.13.",
+      "covers": [
+        "FED.sch1.16"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Shop",
+              "otherReceipts": 60000
+            }
+          ]
+        },
+        "adjustments": {
+          "seRetirement": 5000
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.seRetirement.deduction": 5000,
+        "agiCalc.result": 50761
+      }
     }
   ]
 }

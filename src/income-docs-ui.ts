@@ -376,3 +376,17 @@ export const HSA_FIELDS: DocListField[] = [
   { key: 'familyLimitShare', label: 'Line 6 Your share of the family limit in dollars, if your spouse also has an HSA (blank: half on a joint return when both HSAs are entered, all of it otherwise)', kind: 'text' },
   { key: 'fundingDistribution', label: 'Line 10 Qualified HSA funding distribution from an IRA', kind: 'money' },
 ];
+
+/** Self-employed retirement plans (Schedule 1 line 16), one row per plan. */
+export const SE_PLAN_FIELDS: DocListField[] = [
+  { key: 'owner', label: 'Whose self-employment', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse (joint return)']] },
+  { key: 'planType', label: 'Plan', kind: 'select', options: [['sep', 'SEP-IRA'], ['solo_401k', '401(k) (solo or with employees)'], ['profit_sharing', 'Profit-sharing or money purchase'], ['simple_ira', 'SIMPLE IRA'], ['defined_benefit', 'Defined benefit']] },
+  { key: 'contributionRatePercent', label: 'Plan contribution rate for employer contributions, % (SEP, 401(k), profit-sharing)', kind: 'number', title: 'The rate in the plan, before the self-employed reduction (25% gives 20%).' },
+  { key: 'employerContribution', label: 'Employer contributions made for yourself', kind: 'money' },
+  { key: 'electiveDeferrals', label: 'Elective deferrals / SIMPLE salary reduction (not catch-up)', kind: 'money' },
+  { key: 'catchUpContributions', label: 'Catch-up contributions (age 50+)', kind: 'money' },
+  { key: 'rothContributions', label: 'Designated Roth part of the deferrals and catch-up', kind: 'money' },
+  { key: 'simpleEmployerKind', label: 'SIMPLE employer contribution', kind: 'select', options: [['match', 'Match up to 3%'], ['nonelective', '2% nonelective']] },
+  { key: 'simpleHigherLimit', label: 'SIMPLE plan uses the higher SECURE 2.0 limits', kind: 'check' },
+  { key: 'definedBenefitDeduction', label: 'Defined benefit: deduction figured by the actuary', kind: 'money' },
+];
