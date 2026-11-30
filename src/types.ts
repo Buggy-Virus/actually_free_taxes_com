@@ -2,7 +2,7 @@
  * Actually Free Taxes - Type Definitions
  */
 import type { EicResult, Schedule8812Result } from './family-credits.js';
-import type { IraResult, Form8889PartI, StudentLoanInterestResult, SeRetirementResult, QualifiedTipsResult } from './adjustments.js';
+import type { IraResult, Form8889PartI, StudentLoanInterestResult, SeRetirementResult, QualifiedTipsResult, QualifiedOvertimeResult } from './adjustments.js';
 
 export type FilingStatus =
   | 'single'
@@ -217,6 +217,15 @@ export interface W2Data {
   qualifiedTips?: number;
   /** Form 4137 line 1 column (c) for this employer (qualified tips). */
   form4137Tips?: number;
+  /**
+   * Schedule 1-A Part III for 2025 (WP-F5): an overtime amount from a pay statement or payroll records and what it is:
+   * 'flsa_premium' (the "half" of time-and-a-half, or an amount you figured), 'total_overtime_pay' (all pay for the
+   * overtime hours) or 'premium_portion' (the pay above the regular rate), at `overtimeMultiplier` times the regular
+   * rate (default 1.5). Missing: box 14 qualified overtime. From 2026 only box 12 code TT counts.
+   */
+  overtimeAmount?: number;
+  overtimeBasis?: 'flsa_premium' | 'total_overtime_pay' | 'premium_portion';
+  overtimeMultiplier?: number;
   states: StateTaxLine[];
 }
 
@@ -309,6 +318,8 @@ export interface IncomeSource {
    */
   qualifiedTips?: number;
   tippedOccupationCode?: string;
+  /** Schedule 1-A Part III: qualified overtime included in this 1099-NEC (2026 box 1d) or 1099-MISC (2026 box 14). */
+  qualifiedOvertime?: number;
   goldenParachutePayments?: number; // 1099-NEC box 3 (2025 revision on): excess golden parachute payments
   // Form 1099-G. `amount` is box 1 (unemployment compensation, Schedule 1 line 7). WP-F4.
   stateRefund?: number; // box 2: state or local income tax refunds, credits, or offsets
@@ -941,6 +952,8 @@ export interface AdditionalDeductionsCalculation extends CalculationResult {
   total: number;
   /** Part II from W-2s, Forms 4137 and 1099s (WP-F5). */
   tips?: QualifiedTipsResult;
+  /** Part III from W-2s and 1099s (WP-F5). */
+  overtime?: QualifiedOvertimeResult;
 }
 
 /** What the W-2 boxes other than 1 to 6 and 15 to 20 add up to on the return (src/income-docs.ts). */

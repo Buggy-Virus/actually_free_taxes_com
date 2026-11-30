@@ -396,3 +396,47 @@ export function computeQualifiedTips(employee, business, magi, cap, threshold, t
         lines: { '4c': line4c, '5': line5, '6': line6, '7': line7, '8': r2(magi), '9': line9, '10': r2(Math.max(0, magi - line9)), '11': line12 / 100, '12': line12, '13': deduction },
     };
 }
+/**
+ * The qualified overtime in one W-2. 2025 (instructions, Determining the amount of qualified overtime compensation,
+ * methods 1-4 and Examples 1-5): an amount entered, as the FLSA premium, or as all the pay for the overtime hours
+ * (divided by the multiplier, then halved: $15,000 / 1.5 / 2 = $5,000, the "divided by 3" of Example 1), or as the pay
+ * above the regular rate (times 0.5 / (multiplier - 1): $10,000 at double time gives $5,000, Example 2); without an
+ * amount, the qualified overtime an employer shows in box 14. From 2026, box 12 code TT ("Enter on line 16 only the
+ * qualified overtime compensation amount that is reported on Form W-2, box 12 with code 'TT'").
+ */
+export function w2QualifiedOvertime(year, w) {
+    if (year >= 2026) {
+        const tt = w2Box12Entries(w).filter(e => e.code === 'TT').reduce((a, e) => a + e.amount, 0);
+        return { qualified: r2(tt), how: tt > 0 ? 'box 12 code TT' : '' };
+    }
+    const amount = pos(w.overtimeAmount);
+    if (amount > 0) {
+        const m = Number(w.overtimeMultiplier) > 1 ? Number(w.overtimeMultiplier) : 1.5;
+        const basis = w.overtimeBasis || 'flsa_premium';
+        if (basis === 'total_overtime_pay')
+            return { qualified: r2(amount / m * 0.5), how: `overtime pay ${amount} / ${m} x 0.5` };
+        if (basis === 'premium_portion')
+            return { qualified: r2(amount * 0.5 / (m - 1)), how: `premium ${amount} x 0.5 / ${r2(m - 1)}` };
+        return { qualified: amount, how: 'FLSA premium entered' };
+    }
+    const box14 = (w.box14Items || []).filter(i => i.kind === 'qualified_overtime').reduce((a, i) => a + pos(i.amount), 0);
+    return { qualified: r2(box14), how: box14 > 0 ? 'box 14 qualified overtime' : '' };
+}
+/**
+ * Schedule 1-A Part III: line 14c = W-2 and Form 1099 qualified overtime of people with a valid SSN; line 15 caps it
+ * at $12,500 ($25,000 joint) for the return; lines 16-21 reduce it by $100 per whole $1,000 of modified AGI over
+ * $150,000 ($300,000 joint). A return saved before WP-F5 with no overtime details uses its one typed amount for 14c.
+ */
+export function computeQualifiedOvertime(rows, magi, cap, threshold, typedAmount) {
+    const line14a = r2(rows.filter(r => r.line === '14a').reduce((t, r) => t + r.qualified, 0));
+    const line14b = r2(rows.filter(r => r.line === '14b').reduce((t, r) => t + r.qualified, 0));
+    const fromTypedAmount = typedAmount !== null;
+    const line14c = fromTypedAmount ? pos(typedAmount) : r2(line14a + line14b);
+    const line15 = Math.min(line14c, cap);
+    const line20 = phaseoutSteps(magi, threshold, 100, false);
+    const deduction = r2(Math.max(0, line15 - line20));
+    return {
+        rows, fromTypedAmount, deduction,
+        lines: { '14a': line14a, '14b': line14b, '14c': line14c, '15': line15, '16': r2(magi), '17': threshold, '18': r2(Math.max(0, magi - threshold)), '19': line20 / 100, '20': line20, '21': deduction },
+    };
+}

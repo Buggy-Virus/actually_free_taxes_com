@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 277 | 0 | 95 | 36 | 146 | 86 | 30 |
+| Federal | 287 | 0 | 100 | 36 | 151 | 92 | 30 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 277 | 0 | 95 | 36 | 146 | 136 | 80 |
+| All | 287 | 0 | 100 | 36 | 151 | 142 | 80 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 62 | 0 | 31 | 12 | 19 |
-| 2025 | 157 | 0 | 46 | 12 | 99 |
-| 2026 | 58 | 0 | 18 | 12 | 28 |
+| 2025 | 166 | 0 | 51 | 12 | 103 |
+| 2026 | 59 | 0 | 18 | 12 | 29 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 277 | 0 | 95 | 36 | 146 | 86 | 30 |
+| Federal | 287 | 0 | 100 | 36 | 151 | 92 | 30 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -199,7 +199,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (32)
+## 2. Implemented entries whose only cases are hand calculations (34)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -225,8 +225,10 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch1.10` | Schedule 1 line 10: Additional income (combine lines 1 through 7 and 9) | `FED.2025.schc_loss_spouse_business` |
 | `FED.sch1.18` | Schedule 1 line 18: Penalty on early withdrawal of savings | `FED.2025.int_schedule_b_part1_adjustments` |
 | `FED.sch1a.9` | Schedule 1-A line 9: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
-| `FED.sch1a.15` | Schedule 1-A line 15: Smaller of line 14c or $12,500 ($25,000 if MFJ) | `FED.2025.qss_schedule_1a_thresholds` |
+| `FED.sch1a.14b` | Schedule 1-A line 14b: Qualified overtime compensation included in Form 1099-NEC or 1099-MISC | `FED.2026.overtime_w2_code_tt_and_1099` |
 | `FED.sch1a.17` | Schedule 1-A line 17: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
+| `FED.sch1a.19` | Schedule 1-A line 19: Divide line 18 by $1,000, rounded down to a whole number | `FED.2025.overtime_box14_and_phaseout` |
+| `FED.sch1a.20` | Schedule 1-A line 20: Multiply line 19 by $100 | `FED.2025.overtime_box14_and_phaseout` |
 | `FED.sch1a.26` | Schedule 1-A line 26: $100,000 ($200,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.32` | Schedule 1-A line 32: $75,000 ($150,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch2.13` | Schedule 2 line 13: Uncollected social security and Medicare or RRTA tax on tips or group-term life insurance (W-2 box 12) | `FED.2025.w2_box12_uncollected_tax`, `FED.2025.w2_box12_legacy_single_field` |

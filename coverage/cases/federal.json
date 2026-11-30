@@ -11061,6 +11061,366 @@
         "additionalDeductionsCalc.tips.fromTypedAmount": true,
         "additionalDeductionsCalc.tipsDeduction": 8000
       }
+    },
+    {
+      "id": "FED.2025.overtime_instructions_ex1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 1-A Part III, Determining the amount of qualified overtime compensation, Example 1: an FLSA-eligible employee received $50,000 of regular pay and $15,000 for overtime hours; the W-2 does not show qualified overtime, but payroll records show $15,000 paid for overtime hours: 'You can include $5,000 ... ($15,000 divided by 3).' Single, MAGI below $150,000: line 15 and line 21 = 5,000.",
+      "covers": [
+        "FED.sch1a.14a",
+        "FED.sch1a.14c",
+        "FED.sch1a.15",
+        "FED.sch1a.21",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 65000,
+            "overtimeAmount": 15000,
+            "overtimeBasis": "total_overtime_pay",
+            "overtimeMultiplier": 1.5
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.overtime.lines.14a": 5000,
+        "additionalDeductionsCalc.overtimeDeduction": 5000
+      }
+    },
+    {
+      "id": "FED.2025.overtime_instructions_ex2",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 1-A Part III, Determining the amount of qualified overtime compensation, Example 2: the employer pays twice the regular rate; $20,000 was paid for overtime hours, and a pay stub shows $10,000 of it was the premium above the regular rate: time-and-a-half would be $15,000, and its 'half' portion is $5,000. Single, MAGI below $150,000: line 15 and line 21 = 5,000.",
+      "covers": [
+        "FED.sch1a.14a",
+        "FED.sch1a.14c",
+        "FED.sch1a.15",
+        "FED.sch1a.21",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 70000,
+            "overtimeAmount": 10000,
+            "overtimeBasis": "premium_portion",
+            "overtimeMultiplier": 2
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.overtime.lines.14a": 5000,
+        "additionalDeductionsCalc.overtimeDeduction": 5000
+      }
+    },
+    {
+      "id": "FED.2025.overtime_instructions_ex3",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 1-A Part III, Determining the amount of qualified overtime compensation, Example 3: as Example 2, but the pay stub shows only the $20,000 total for the overtime hours (double time): regular wages for those hours are $10,000 and the 'half' portion is $5,000. Single, MAGI below $150,000: line 15 and line 21 = 5,000.",
+      "covers": [
+        "FED.sch1a.14a",
+        "FED.sch1a.14c",
+        "FED.sch1a.15",
+        "FED.sch1a.21",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 70000,
+            "overtimeAmount": 20000,
+            "overtimeBasis": "total_overtime_pay",
+            "overtimeMultiplier": 2
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.overtime.lines.14a": 5000,
+        "additionalDeductionsCalc.overtimeDeduction": 5000
+      }
+    },
+    {
+      "id": "FED.2025.overtime_instructions_ex4",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 1-A Part III, Determining the amount of qualified overtime compensation, Example 4: a law enforcement employee under a special section 7 rule was paid $15,000 for overtime hours on a 14-day work period: 'You can include $5,000 ... ($15,000 divided by 3).' Single, MAGI below $150,000: line 15 and line 21 = 5,000.",
+      "covers": [
+        "FED.sch1a.14a",
+        "FED.sch1a.14c",
+        "FED.sch1a.15",
+        "FED.sch1a.21",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 80000,
+            "overtimeAmount": 15000,
+            "overtimeBasis": "total_overtime_pay",
+            "overtimeMultiplier": 1.5
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.overtime.lines.14a": 5000,
+        "additionalDeductionsCalc.overtimeDeduction": 5000
+      }
+    },
+    {
+      "id": "FED.2025.overtime_instructions_ex5",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 1-A Part III, Determining the amount of qualified overtime compensation, Example 5: a state agency pays compensatory time at one and one-half hours per overtime hour; $4,500 was paid for compensatory time taken: 'You can include $1,500 ... ($4,500 divided by 3).' Single, MAGI below $150,000: line 15 and line 21 = 1,500.",
+      "covers": [
+        "FED.sch1a.14a",
+        "FED.sch1a.14c",
+        "FED.sch1a.15",
+        "FED.sch1a.21",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "overtimeAmount": 4500,
+            "overtimeBasis": "total_overtime_pay",
+            "overtimeMultiplier": 1.5
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.overtime.lines.14a": 1500,
+        "additionalDeductionsCalc.overtimeDeduction": 1500
+      }
+    },
+    {
+      "id": "FED.2025.overtime_box14_and_phaseout",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "2025 instructions: an employer's box 14 qualified overtime can be relied on. 2025 Schedule 1-A lines 14a-21: single, wages $170,900 with $14,000 of qualified overtime in box 14. Line 14c 14,000; line 15 = 12,500 (cap); line 18 = 20,900; line 19 = 20; line 20 = 2,000; line 21 = 10,500.",
+      "covers": [
+        "FED.sch1a.14a",
+        "FED.sch1a.14c",
+        "FED.sch1a.15",
+        "FED.sch1a.21",
+        "FED.sch1a.38",
+        "FED.f1040.13b",
+        "FED.sch1a.19",
+        "FED.sch1a.20",
+        "FED.input_docs.w2_boxes_14_20"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 170900,
+            "box3": 170900,
+            "box14Items": [
+              {
+                "label": "QUAL OT",
+                "amount": 14000,
+                "kind": "qualified_overtime"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.overtime.lines.15": 12500,
+        "additionalDeductionsCalc.overtime.lines.20": 2000,
+        "additionalDeductionsCalc.overtimeDeduction": 10500
+      }
+    },
+    {
+      "id": "FED.2025.overtime_joint_cap_two_employers",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 instructions Part III: the $25,000 joint maximum 'applies to your combined overtime compensation. It is not a per spouse limit'; Qualified Overtime Compensation From More Than One Employer Worksheet adds the W-2 amounts. You $16,000 FLSA premium, spouse $12,000: line 14a 28,000; line 15 25,000; MAGI below $300,000; line 21 25,000.",
+      "covers": [
+        "FED.sch1a.14a",
+        "FED.sch1a.14c",
+        "FED.sch1a.15",
+        "FED.sch1a.21",
+        "FED.sch1a.38",
+        "FED.f1040.13b",
+        "FED.cross_cutting.spouse_attribution"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 90000,
+            "overtimeAmount": 16000
+          },
+          {
+            "box1": 80000,
+            "overtimeAmount": 12000,
+            "owner": "spouse"
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.overtime.lines.14a": 28000,
+        "additionalDeductionsCalc.overtimeDeduction": 25000
+      }
+    },
+    {
+      "id": "FED.2026.overtime_w2_code_tt_and_1099",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/f1040s1a--dft.pdf",
+      "sourceNote": "2026 draft Schedule 1-A (6/16/26) lines 16-27 and draft instructions (Nov 24, 2026): line 16 is only the qualified overtime in W-2 box 12 code TT; line 18 the amounts in Form 1099-NEC box 1d or 1099-MISC box 14. W-2 code TT $6,000 (an amount the employee typed for 2025-style methods is not used for 2026), Form 1099-NEC with $1,500 in box 1d: line 17 6,000; line 19 1,500; line 20 7,500; line 21 7,500; MAGI below $150,000; line 27 7,500.",
+      "covers": [
+        "FED.sch1a.14a",
+        "FED.sch1a.14c",
+        "FED.sch1a.15",
+        "FED.sch1a.21",
+        "FED.sch1a.38",
+        "FED.f1040.13b",
+        "FED.sch1a.14b",
+        "FED.input_docs.w2_box12"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 70000,
+            "box12aCode": "TT",
+            "box12aAmount": 6000,
+            "overtimeAmount": 9000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Agency",
+              "amount": 8000,
+              "qualifiedOvertime": 1500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.overtime.lines.14a": 6000,
+        "additionalDeductionsCalc.overtime.lines.14b": 1500,
+        "additionalDeductionsCalc.overtimeDeduction": 7500
+      }
+    },
+    {
+      "id": "FED.2025.overtime_ssn_and_separate_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "2025 Schedule 1-A Part III caution: 'If married, you must file jointly to claim this deduction.' Married filing separately, $5,000 FLSA premium: line 21 = 0.",
+      "covers": [
+        "FED.sch1a.14a",
+        "FED.sch1a.14c",
+        "FED.sch1a.15",
+        "FED.sch1a.21",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "overtimeAmount": 5000
+          }
+        ]
+      },
+      "expect": {
+        "additionalDeductionsCalc.overtimeDeduction": 0
+      }
+    },
+    {
+      "id": "FED.2025.overtime_older_single_amount",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "Returns saved before WP-F5 hold qualified overtime as one typed amount (additionalDeductions.qualifiedOvertime) with nothing on the W-2s; it is line 14c as before: $3,000, single, MAGI $60,000: line 21 = 3,000, the same as entering $3,000 as the FLSA premium on the W-2 (FED.2025.overtime_instructions_ex5 shows that path).",
+      "covers": [
+        "FED.sch1a.14a",
+        "FED.sch1a.14c",
+        "FED.sch1a.15",
+        "FED.sch1a.21",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "additionalDeductions": {
+          "qualifiedOvertime": 3000
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.overtime.fromTypedAmount": true,
+        "additionalDeductionsCalc.overtimeDeduction": 3000
+      }
     }
   ]
 }

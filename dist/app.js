@@ -4241,7 +4241,8 @@ class TaxApp {
         ensure('adj-alimony', (Number(this.state.adjustments?.alimonyPaid) || 0) !== 0);
         ensure('s1a-tips', (Number(this.state.additionalDeductions?.qualifiedTips) || 0) > 0
             || this.state.w2s.some(w => !!w.tippedOccupationCodes) || (this.state.otherIncome?.sources || []).some(x => (Number(x.qualifiedTips) || 0) > 0));
-        ensure('s1a-overtime', (Number(this.state.additionalDeductions?.qualifiedOvertime) || 0) > 0);
+        ensure('s1a-overtime', (Number(this.state.additionalDeductions?.qualifiedOvertime) || 0) > 0
+            || this.state.w2s.some(w => (Number(w.overtimeAmount) || 0) > 0) || (this.state.otherIncome?.sources || []).some(x => (Number(x.qualifiedOvertime) || 0) > 0));
         ensure('s1a-car-loan', (Number(this.state.additionalDeductions?.carLoanInterest) || 0) > 0);
         ensure('s1a-seniors', (Number(this.state.additionalDeductions?.seniorCount) || 0) > 0);
         ensure('cred-children', (Number(this.state.dependents?.childrenCount) || 0) > 0);
@@ -4570,6 +4571,13 @@ class TaxApp {
             ] : [];
             inputsHtml = `${typed > 0 ? numBox(entry.inputIds[0], 'Qualified tips as one amount (older entry; used only while no tip details are entered on W-2s or 1099s)') : ''}
         <div class="w2-extra-hint">Tips come from each W-2 (occupation code, box 7 / box 14 for 2025, code TP for 2026, Form 4137) and from 1099-NEC and 1099-K panels (qualified tips and occupation code), for a person with an SSN valid for employment. Not allowed when married filing separately.${rows.length ? ` Counted: ${rows.join('; ')}.` : ''}${tips ? ` Deduction ${formatCurrency(tips.deduction)}.` : ''}</div>`;
+        }
+        else if (entry.key === 's1a-overtime') {
+            const ot = calculateTaxes(this.state).additionalDeductionsCalc.overtime;
+            const typed = Number(this.state.additionalDeductions?.qualifiedOvertime) || 0;
+            const rows = ot ? ot.rows.map(r => `${escapeHtml(r.payer)}: ${formatCurrency(r.qualified)} (${escapeHtml(r.how)})`) : [];
+            inputsHtml = `${typed > 0 ? numBox(entry.inputIds[0], 'Qualified overtime as one amount (older entry; used only while no overtime details are entered on W-2s or 1099s)') : ''}
+        <div class="w2-extra-hint">Overtime comes from each W-2 (2025: an overtime amount from your pay records or box 14; 2026: box 12 code TT) and from 1099-NEC / 1099-MISC panels, for a person with an SSN valid for employment. Not allowed when married filing separately.${rows.length ? ` Counted: ${rows.join('; ')}.` : ''}${ot ? ` Deduction ${formatCurrency(ot.deduction)}.` : ''}</div>`;
         }
         else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind' || entry.key === 's1a-seniors') {
             inputsHtml = numBox(entry.inputIds[0], undefined, true);

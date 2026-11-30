@@ -5,7 +5,7 @@
 import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extractSourceIds } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
-import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes } from './adjustments.js';
+import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime } from './adjustments.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 const SCHEDULE_1A_2025_2028 = {
     tipsMax: 25000,
@@ -2164,8 +2164,26 @@ export function calculateTaxes(state) {
         const typed = Math.max(0, Number(s1aInput.qualifiedTips) || 0);
         return computeQualifiedTips(employee, business, obbbaMagi, s1a.tipsMax, pickThreshold(s1a.tipsOvertimePhaseoutStart), !detailed && typed > 0 ? typed : null);
     };
+    let overtimeCalc;
+    // Part III rows: W-2s (line 14a) and Forms 1099-NEC / 1099-MISC (line 14b) of people with a valid SSN.
+    const scheduleOneAOvertime = () => {
+        const rows = [];
+        w2List.filter(w => s1aValidSsn(ownerOf(w))).forEach(w => {
+            const o = w2QualifiedOvertime(year, w);
+            if (o.qualified > 0)
+                rows.push({ payer: w.employer || 'Employer', owner: ownerOf(w), line: '14a', qualified: o.qualified, how: o.how });
+        });
+        extraSources.filter(src => (src.type === '1099-NEC' || src.type === '1099-MISC') && s1aValidSsn(ownerOf(src))).forEach(src => {
+            const q = Math.max(0, Number(src.qualifiedOvertime) || 0);
+            if (q > 0)
+                rows.push({ payer: src.payer || src.type, owner: ownerOf(src), line: '14b', qualified: q, how: src.type });
+        });
+        const detailed = w2List.some(w => (Number(w.overtimeAmount) || 0) > 0 || (w.box14Items || []).some(i => i.kind === 'qualified_overtime') || w2Box12Entries(w).some(e => e.code === 'TT'))
+            || extraSources.some(src => (Number(src.qualifiedOvertime) || 0) > 0);
+        const typed = Math.max(0, Number(s1aInput.qualifiedOvertime) || 0);
+        return computeQualifiedOvertime(rows, obbbaMagi, pickThreshold(s1a.overtimeMax), pickThreshold(s1a.tipsOvertimePhaseoutStart), !detailed && typed > 0 ? typed : null);
+    };
     if (s1a) {
-        const tipsOtReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.tipsOvertimePhaseoutStart)) * s1a.tipsOvertimePhaseoutRate;
         // Tips, overtime and the senior deduction require a joint return if married, and a valid SSN: "You and/or your
         // spouse who received qualified tips [overtime] must have a valid social security number" (2025 Schedule 1-A).
         // Who received them is not an input, so on a joint return one valid SSN is enough here.
@@ -2174,8 +2192,8 @@ export function calculateTaxes(state) {
         if (!isMfs && validSsnFilers.length > 0) {
             tipsCalc = scheduleOneATips();
             tipsDeduction = tipsCalc.deduction;
-            const overtimeRaw = Math.min(pickThreshold(s1a.overtimeMax), Math.max(0, Number(s1aInput.qualifiedOvertime) || 0));
-            overtimeDeduction = Math.round(Math.max(0, overtimeRaw - tipsOtReduction) * 100) / 100;
+            overtimeCalc = scheduleOneAOvertime();
+            overtimeDeduction = overtimeCalc.deduction;
             const maxSeniors = isJointReturn ? 2 : 1;
             // Lines 36a and 36b: each person with a valid SSN who was born before January 2 of (tax year - 64), i.e. age 65
             // or older at the end of the year. With a taxpayer date of birth the count comes from the dates; otherwise
@@ -2252,6 +2270,7 @@ export function calculateTaxes(state) {
         nonItemizerCharityDeduction,
         total: additionalDeductionsTotal,
         tips: tipsCalc,
+        overtime: overtimeCalc,
         sourceFields: [
             'input-s1a-tips',
             'input-s1a-overtime',

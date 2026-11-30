@@ -89,6 +89,10 @@ export const SOURCE_BOX_FIELDS = {
         { field: 'goldenParachutePayments', label: 'Box 3 Excess golden parachute payments', kind: 'money' },
         { field: 'qualifiedTips', label: 'Qualified tips included (2026: box 1(b); 2025: from your records)', kind: 'money', title: 'Schedule 1-A Part II. Only tips that are part of the amount on this form count.' },
         { field: 'tippedOccupationCode', label: 'Treasury Tipped Occupation Code of the work', kind: 'text', title: 'See IRS.gov/TippedOccupations (for example 802 for rideshare drivers).' },
+        { field: 'qualifiedOvertime', label: 'Qualified overtime included (2026: box 1d; 2025: the FLSA premium)', kind: 'money', title: 'Schedule 1-A line 14b: only the "half" of time-and-a-half required by the FLSA.' },
+    ],
+    '1099-MISC': [
+        { field: 'qualifiedOvertime', label: 'Qualified overtime included (2026: box 14; 2025: the FLSA premium)', kind: 'money', title: 'Schedule 1-A line 14b.' },
     ],
     '1099-K': [
         { field: 'businessId', label: 'Schedule C business', kind: 'select' },
@@ -379,7 +383,7 @@ export function renderW2ScheduleOneA(w2, year) {
     const tipsSource = year >= 2026 ? 'box 12 code TP' : 'box 14 qualified tips, or box 7';
     return `
     <div class="w2-extra-section" id="w2-${w2.id}-s1a">
-      <div class="w2-extra-title">Schedule 1-A: tips</div>
+      <div class="w2-extra-title">Schedule 1-A: tips and overtime</div>
       <div class="w2-extra-row">
         <label class="panel-input-label" title="Box 14b from 2026. For 2025 enter the code of the job the tips were for (IRS.gov/TippedOccupations). Use 000 if some tips were in a job not on the list.">Tipped occupation code(s)
           <input type="text" class="w2-input" style="padding-left:0.5rem;max-width:120px" value="${v(w2.tippedOccupationCodes)}" ${a('tippedOccupationCodes')} placeholder="e.g. 102"></label>
@@ -388,6 +392,16 @@ export function renderW2ScheduleOneA(w2, year) {
         <label class="panel-input-label" title="Form 4137 line 1 column (c) for this employer.">Form 4137 tips for this employer
           <input type="number" step="any" min="0" class="w2-input" style="padding-left:0.5rem;max-width:140px" value="${v(w2.form4137Tips)}" ${a('form4137Tips')}></label>
       </div>
+      ${year >= 2026 ? '<div class="w2-extra-hint">Qualified overtime: box 12 code TT.</div>' : `<div class="w2-extra-row">
+        <label class="panel-input-label" title="From a pay statement or payroll records. Leave empty to use box 14 qualified overtime.">Overtime amount
+          <input type="number" step="any" min="0" class="w2-input" style="padding-left:0.5rem;max-width:140px" value="${v(w2.overtimeAmount)}" ${a('overtimeAmount')}></label>
+        <label class="panel-input-label">The amount is
+          <select class="w2-input" style="max-width:260px" ${a('overtimeBasis')}>
+            ${[['flsa_premium', 'the FLSA premium (the half of time-and-a-half)'], ['total_overtime_pay', 'all pay for the overtime hours'], ['premium_portion', 'the pay above the regular rate']].map(([k, l]) => `<option value="${k}" ${(w2.overtimeBasis || 'flsa_premium') === k ? 'selected' : ''}>${l}</option>`).join('')}
+          </select></label>
+        <label class="panel-input-label" title="1.5 for time-and-a-half, 2 for double time.">Overtime rate x regular
+          <input type="number" step="any" min="1" class="w2-input" style="padding-left:0.5rem;max-width:90px" value="${v(w2.overtimeMultiplier)}" ${a('overtimeMultiplier')} placeholder="1.5"></label>
+      </div>`}
     </div>`;
 }
 export function bindW2ScheduleOneA(w2, onChange) {
@@ -397,6 +411,8 @@ export function bindW2ScheduleOneA(w2, onChange) {
             const rec = w2;
             if (field === 'tippedOccupationCodes')
                 rec[field] = el.value.trim() || undefined;
+            else if (field === 'overtimeBasis')
+                rec[field] = el.value;
             else
                 rec[field] = el.value === '' ? undefined : Number(el.value) || 0;
             onChange();

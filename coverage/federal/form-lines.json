@@ -2706,12 +2706,13 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const tipsOtReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.tipsOvertimePhaseoutStart)) * s1a.tipsOvertimePhaseoutRate;",
+      "engineAnchor": "'10': r2(Math.max(0, magi - line9)), '11': line12 / 100",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
         "finding": "2025 Schedule 1-A (form read) shows line 10: \"Subtract line 9 from line 8\"."
-      }
+      },
+      "engineFile": "src/adjustments.ts"
     },
     {
       "id": "FED.sch1a.11",
@@ -2778,15 +2779,18 @@
       "form": "sch1a",
       "line": "14a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const overtimeRaw = Math.min(pickThreshold(s1a.overtimeMax), Math.max(0, Number(s1aInput.qualifiedOvertime) || 0));",
-      "gap": "One typed \"qualified overtime\" amount stands in for lines 14a-14c; no FLSA overtime-premium logic or SSN check.",
+      "engineAnchor": "export function w2QualifiedOvertime(year: TaxYear, w: W2Data): { qualified: number; how: string } {",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 14a: \"Qualified overtime compensation included in Form W-2, box 1\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, Schedule 1-A Part III (qualified overtime compensation, amounts that are not qualified, methods 1-5, Examples 1-5, valid SSN, line 14a, worksheet for more than one employer); 2026 draft Schedule 1-A lines 16-17 and draft instructions line 16 (code TT); 2026 Instructions for Forms W-2 and W-3 code TT."
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.overtime_instructions_ex2",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Per W-2 of a person with an SSN valid for employment. 2025: an overtime amount from pay records with what it is (the FLSA premium, all pay for the overtime hours, or the pay above the regular rate) and the overtime rate, which gives the 'half' portion as the instructions' methods 1-4 and Examples 1-5 do (also for special section 7 rules and compensatory time); an amount the employee figured (method 5) or qualified overtime not in box 1 is entered as the premium; without an amount, the employer's box 14 qualified overtime. 2026: box 12 code TT only (2026 line 16). A return saved before WP-F5 with no overtime details uses its one typed amount for line 14c. Whether the pay is FLSA overtime (an FLSA-eligible employee, not premium pay beyond the FLSA) is the user's statement."
     },
     {
       "id": "FED.sch1a.14b",
@@ -2795,15 +2799,17 @@
       "form": "sch1a",
       "line": "14b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const overtimeRaw = Math.min(pickThreshold(s1a.overtimeMax), Math.max(0, Number(s1aInput.qualifiedOvertime) || 0));",
-      "gap": "Single typed amount; no separate 1099 overtime input.",
+      "engineAnchor": "if (q > 0) rows.push({ payer: src.payer || src.type, owner: ownerOf(src), line: '14b', qualified: q, how: src.type });",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 14b: \"Qualified overtime compensation included in Form 1099-NEC or 1099-MISC\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 instructions line 14b and the Qualified Overtime Compensation From More Than One Payor Worksheet; 2026 draft lines 18-19 (Form 1099-NEC box 1d, Form 1099-MISC box 14)."
+      },
+      "testAnchor": "FED.2026.overtime_w2_code_tt_and_1099",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Qualified overtime entered on each Form 1099-NEC (2026 box 1d) and 1099-MISC (2026 box 14) of a person with a valid SSN (2026 lines 18-19)."
     },
     {
       "id": "FED.sch1a.14c",
@@ -2812,15 +2818,17 @@
       "form": "sch1a",
       "line": "14c",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const overtimeRaw = Math.min(pickThreshold(s1a.overtimeMax), Math.max(0, Number(s1aInput.qualifiedOvertime) || 0));",
-      "gap": "Single typed amount.",
+      "engineAnchor": "const line14c = fromTypedAmount ? pos(typedAmount) : r2(line14a + line14b);",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 14c: \"Add lines 14a and 14b\"."
-      }
+        "finding": "2025 Schedule 1-A line 14c 'Add lines 14a and 14b'; 2026 draft line 20."
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.overtime_joint_cap_two_employers",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.15",
@@ -2831,9 +2839,9 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const overtimeRaw = Math.min(pickThreshold(s1a.overtimeMax), Math.max(0, Number(s1aInput.qualifiedOvertime) || 0));",
+      "engineAnchor": "overtimeMax: { single: 12500, joint: 25000 },",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.qss_schedule_1a_thresholds",
+      "testAnchor": "FED.2025.overtime_box14_and_phaseout",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -2883,12 +2891,13 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const tipsOtReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.tipsOvertimePhaseoutStart)) * s1a.tipsOvertimePhaseoutRate;",
+      "engineAnchor": "'18': r2(Math.max(0, magi - threshold)), '19': line20 / 100",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
         "finding": "2025 Schedule 1-A (form read) shows line 18: \"Subtract line 17 from line 16\"."
-      }
+      },
+      "engineFile": "src/adjustments.ts"
     },
     {
       "id": "FED.sch1a.19",
@@ -2897,15 +2906,17 @@
       "form": "sch1a",
       "line": "19",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const tipsOtReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.tipsOvertimePhaseoutStart)) * s1a.tipsOvertimePhaseoutRate;",
-      "gap": "Continuous 10% reduction instead of whole $1,000 steps; up to $99.90 too large.",
+      "engineAnchor": "const line20 = phaseoutSteps(magi, threshold, 100, false);",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 19: \"Divide line 18 by $1,000, rounded down to a whole number\"."
-      }
+        "finding": "2025 Schedule 1-A line 19 and 2026 draft line 25: divide by $1,000, decrease to the next lower whole number."
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.overtime_box14_and_phaseout",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.20",
@@ -2914,15 +2925,17 @@
       "form": "sch1a",
       "line": "20",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const tipsOtReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.tipsOvertimePhaseoutStart)) * s1a.tipsOvertimePhaseoutRate;",
-      "gap": "See line 19.",
+      "engineAnchor": "const line20 = phaseoutSteps(magi, threshold, 100, false);",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 20: \"Multiply line 19 by $100\"."
-      }
+        "finding": "2025 Schedule 1-A line 20 and 2026 draft line 26: multiply by $100."
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.overtime_box14_and_phaseout",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.21",
@@ -2931,15 +2944,18 @@
       "form": "sch1a",
       "line": "21",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "overtimeDeduction = Math.round(Math.max(0, overtimeRaw - tipsOtReduction) * 100) / 100;",
-      "gap": "Phase-out rounding (line 19) and unchecked input (lines 14a-14c).",
+      "engineAnchor": "const deduction = r2(Math.max(0, line15 - line20));",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 21: \"Qualified overtime compensation deduction\"."
-      }
+        "finding": "2025 Schedule 1-A line 21 'Qualified overtime compensation deduction. Subtract line 20 from line 15'; 2026 draft line 27."
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.overtime_box14_and_phaseout",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Line 15 less line 20 (2026 line 27), for a joint or unmarried filer; nothing when married filing separately."
     },
     {
       "id": "FED.sch1a.22a",
