@@ -122,3 +122,74 @@ export function iraPersonFacts(state, year, joint, w2s, ownerOf, w2Summary, sePr
         };
     });
 }
+/** Rev. Proc. 2023-23 (2024), 2024-25 (2025), 2025-19 (2026); the same amounts are printed on Form 8889 line 3. */
+export const HSA_LIMITS = {
+    2024: { selfOnly: 4150, family: 8300, catchUp: 1000 },
+    2025: { selfOnly: 4300, family: 8550, catchUp: 1000 },
+    2026: { selfOnly: 4400, family: 8750, catchUp: 1000 },
+};
+/** Each account holder's months: self-only, family, and the coverage on December 1. */
+export function hsaMonths(a) {
+    const cov = a.coverage || 'family';
+    if (cov === 'self')
+        return { self: 12, family: 0, december: 'self' };
+    if (cov === 'family')
+        return { self: 0, family: 12, december: 'family' };
+    const clamp = (n) => Math.max(0, Math.min(12, Math.floor(Number(n) || 0)));
+    const family = clamp(a.familyMonths);
+    const self = Math.min(clamp(a.selfOnlyMonths), 12 - family);
+    return { self, family, december: a.decemberCoverage || 'none' };
+}
+/**
+ * Form 8889 Part I for one account holder.
+ *
+ * - Line 3: with the last-month rule (an eligible individual on December 1) the person is treated as eligible all year
+ *   with the December coverage, and line 3 is the greater of the Line 3 worksheet and the full amount for that coverage
+ *   (instructions items 2 to 4). Otherwise line 3 is the worksheet: each month's amount ($4,150 / $8,300 for 2024,
+ *   $4,300 / $8,550 for 2025, $4,400 / $8,750 for 2026), totalled and divided by 12. The $1,000 age-55 amount is part
+ *   of each month's amount for someone unmarried, or married with self-only coverage all year; a married person with
+ *   family coverage at any time takes it on line 7 instead.
+ * - Line 5 = line 3 - line 4. Line 6: spouses with separate HSAs share the family part of the limit (half each unless
+ *   they agree otherwise); the part of line 5 for self-only months stays the person's own (steps 1-4).
+ * - Line 7 (married, age 55, family coverage): $1,000 x months eligible / 12 (12 with the last-month rule).
+ * - Line 9: code W less last year's contributions in it, plus this year's contributions made next year. Line 12 =
+ *   line 8 - lines 9 and 10, not below zero. Line 13 = the smaller of lines 2 and 12. Someone who can be claimed as a
+ *   dependent cannot deduct contributions.
+ */
+export function computeForm8889PartI(year, inp) {
+    const L = HSA_LIMITS[year];
+    const a = inp.account;
+    const m = hsaMonths(a);
+    const lastMonthRule = m.december !== 'none';
+    const anyFamily = m.family > 0 || m.december === 'family';
+    const catchUpOnLine3 = inp.age55 && (!inp.married || !anyFamily);
+    const monthlySelf = L.selfOnly + (catchUpOnLine3 ? L.catchUp : 0);
+    const monthlyFamily = L.family + (catchUpOnLine3 ? L.catchUp : 0);
+    const worksheet = r2((m.self * monthlySelf + m.family * monthlyFamily) / 12);
+    const fullForDecember = m.december === 'family' ? monthlyFamily : m.december === 'self' ? monthlySelf : 0;
+    const line3 = lastMonthRule ? Math.max(worksheet, fullForDecember) : worksheet;
+    const line4 = pos(a.archerMsaContributions);
+    const line5 = r2(Math.max(0, line3 - line4));
+    // The family part of line 5 (step 1): the whole line with family coverage on December 1, otherwise the family months.
+    const familyLine3 = m.december === 'family' ? line3 : r2(m.family * monthlyFamily / 12);
+    const familyLine5 = anyFamily ? r2(Math.max(0, Math.min(line5, familyLine3 - line4))) : 0;
+    const shareGiven = a.familyLimitShare !== undefined && a.familyLimitShare !== null && String(a.familyLimitShare) !== '';
+    const ownFamily = shareGiven ? Math.min(familyLine5, pos(a.familyLimitShare)) : r2(familyLine5 * inp.defaultFamilyShare);
+    const line6 = r2(line5 - familyLine5 + ownFamily);
+    const eligibleMonths = lastMonthRule ? 12 : m.self + m.family;
+    const line7 = inp.age55 && inp.married && anyFamily ? r2(L.catchUp * eligibleMonths / 12) : 0;
+    const line8 = r2(line6 + line7);
+    const line9 = r2(Math.max(0, inp.employerW2 - pos(a.employerContributionsPriorYear) + pos(a.employerContributionsNextYear)));
+    const line10 = pos(a.fundingDistribution);
+    const line11 = r2(line9 + line10);
+    const line12 = r2(Math.max(0, line8 - line11));
+    const line2 = pos(a.contributions);
+    const deduction = inp.dependent ? 0 : r2(Math.min(line2, line12));
+    return {
+        lines: { worksheet, '2': line2, '3': line3, '4': line4, '5': line5, '6': line6, '7': line7, '8': line8, '9': line9, '10': line10, '11': line11, '12': line12, '13': deduction },
+        coverage: anyFamily ? 'family' : 'self',
+        lastMonthRule,
+        deduction,
+        excessContributions: r2(Math.max(0, line2 - deduction)),
+    };
+}

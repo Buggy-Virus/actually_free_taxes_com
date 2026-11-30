@@ -949,10 +949,17 @@
       "form": "f8889",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8889",
-      "status": "passthrough",
-      "engineAnchor": "const hsaDeduction = Math.max(0, Number(state.adjustments?.hsa) || 0);",
-      "gap": "Any typed HSA amount is deducted. No self-only/family limit ($4,150/$8,300 2024, $4,300/$8,550 2025, $4,400/$8,750 2026, +$1,000 age 55), no reduction for employer contributions in W-2 box 12 code W, no last-month rule or testing period, no 1099-SA distributions or 20% additional tax, no 6% excess-contribution tax (Form 5329).",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "export function computeForm8889PartI(year: TaxYear, inp: Form8889Input): Form8889PartI {",
+      "gap": "Part I is figured per account holder for 2024-2026 (FED.sch1.13). Open (WP-F8): Part II distributions from Form 1099-SA (taxable distributions to Schedule 1 line 8f and the 20% additional tax on Schedule 2 line 17c), Part III income and 10% tax when the testing period is failed (last-month rule or funding distribution), excess employer contributions over line 8 reported as other income, and the 6% tax on excess contributions (Form 5329 Part VII). Line 2 above line 13 is shown as an excess but not taxed.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8889.pdf",
+        "finding": "Form 8889 and instructions 2024, 2025, 2026 (draft instructions with the OBBBA eligibility changes of Notice 2026-5: bronze and catastrophic plans and direct primary care from 2026, which change who is eligible, not the arithmetic); Rev. Procs. 2023-23, 2024-25, 2025-19; Pub. 969 2024, 2025, 2026 draft."
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.hsa_pub969_medicare_age_65",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8962.ptc",
@@ -1547,7 +1554,7 @@
       "tier": "core",
       "authority": "https://www.irs.gov/instructions/iw2w3",
       "status": "partial",
-      "gap": "Codes with an effect now in the engine: A, B, M, N (Schedule 2 line 13 and Schedule 8812 line 22), K (Schedule 2 line 17k), Z (20% on Schedule 2 line 17h), Q (EIC and Schedule 8812), D, E, F, G, H, S, AA, BB, EE (Form 8880 line 2, per person). Codes C, J, L, P, V, Y, DD, GG, HH and TA need nothing on the employee's return. Open: the section 409A interest on code Z (WP-F7); W employer HSA contributions for Form 8889 line 9 and TP / TT for Schedule 1-A (WP-F5); T adoption benefits for Form 8839 Part III and Form 1040 line 1f (WP-F8); II Medicaid waiver payments for line 1d and Schedule 1 line 8s (WP-F7); FF for Form 8962 (WP-F8); R Archer MSA (WP-F9). Code G can include employer contributions, which do not count on Form 8880; the W-2 does not separate them.",
+      "gap": "Codes with an effect now in the engine: A, B, M, N (Schedule 2 line 13 and Schedule 8812 line 22), K (Schedule 2 line 17k), Z (20% on Schedule 2 line 17h), Q (EIC and Schedule 8812), D, E, F, G, H, S, AA, BB, EE (Form 8880 line 2, per person), W (Form 8889 line 9, per person; FED.2025.hsa_employer_code_w_reduces_limit). Codes C, J, L, P, V, Y, DD, GG, HH and TA need nothing on the employee's return. Open: the section 409A interest on code Z (WP-F7); TP / TT for Schedule 1-A (WP-F5); T adoption benefits for Form 8839 Part III and Form 1040 line 1f (WP-F8); II Medicaid waiver payments for line 1d and Schedule 1 line 8s (WP-F7); FF for Form 8962 (WP-F8); R Archer MSA (WP-F9). Code G can include employer contributions, which do not count on Form 8880; the W-2 does not separate them.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/iw2w3.pdf",

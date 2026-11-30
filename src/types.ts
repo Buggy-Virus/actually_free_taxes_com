@@ -2,7 +2,7 @@
  * Actually Free Taxes - Type Definitions
  */
 import type { EicResult, Schedule8812Result } from './family-credits.js';
-import type { IraResult } from './adjustments.js';
+import type { IraResult, Form8889PartI } from './adjustments.js';
 
 export type FilingStatus =
   | 'single'
@@ -479,6 +479,32 @@ export interface IraContribution {
   roth?: number;
 }
 
+/**
+ * One account holder's Form 8889 Part I facts (WP-F5). Months are those in which the person was an eligible individual
+ * on the first day (covered by an HDHP, no other disqualifying coverage, not enrolled in Medicare).
+ */
+export interface HsaAccount {
+  id: number;
+  owner?: PersonRole; // default taxpayer; spouse rows count on a joint return only
+  /** Line 1: HDHP coverage for the whole year, or 'changed' to give the months below. Missing: family (older returns). */
+  coverage?: 'self' | 'family' | 'changed';
+  /** With 'changed': months eligible with self-only and with family coverage, and the coverage on December 1. */
+  selfOnlyMonths?: number;
+  familyMonths?: number;
+  decemberCoverage?: 'self' | 'family' | 'none';
+  /** Line 2: contributions you (or others for you, not your employer) made for the year. */
+  contributions?: number;
+  /** Line 4: Archer MSA contributions (Form 8853 lines 1 and 2). */
+  archerMsaContributions?: number;
+  /** Line 6: the part of the family limit allocated to this account holder, when spouses have separate HSAs. */
+  familyLimitShare?: number;
+  /** Employer Contribution Worksheet line 2 (last year's contributions in this year's code W) and line 4. */
+  employerContributionsPriorYear?: number;
+  employerContributionsNextYear?: number;
+  /** Line 10: qualified HSA funding distribution from an IRA. */
+  fundingDistribution?: number;
+}
+
 export interface Adjustments {
   studentLoan: number;
   /**
@@ -489,7 +515,13 @@ export interface Adjustments {
   ira: number;
   /** IRA contributions per person (WP-F5). When present, `ira` is ignored. */
   iraContributions?: IraContribution[];
+  /**
+   * HSA contributions entered as one amount (returns saved before WP-F5): Form 8889 line 2 of the taxpayer, with family
+   * coverage for the whole year. Used only when `hsaAccounts` is absent.
+   */
   hsa: number;
+  /** Form 8889 Part I per account holder (WP-F5). When present, `hsa` is ignored. */
+  hsaAccounts?: HsaAccount[];
   educatorExpenses?: number; // Schedule 1 Line 11 (up to $300 / $600 MFJ)
   seRetirement?: number; // Schedule 1 Line 16 (SEP, SIMPLE, Solo 401k)
   seHealthInsurance?: number; // Schedule 1 Line 17 (Self-employed health insurance)
@@ -1125,6 +1157,8 @@ export interface Schedule1Adjustments {
   ira: IraResult;
   /** Line 21. */
   studentLoanInterest: number;
+  /** Line 13 and Form 8889 Part I for each account holder (taxpayer, then spouse). */
+  hsa: { deduction: number; forms: Form8889PartI[] };
 }
 
 export type ArrowColorCategory =

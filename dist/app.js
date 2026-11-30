@@ -4,7 +4,7 @@
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
-import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, IRA_FIELDS } from './income-docs-ui.js';
+import { renderW2Box14Items, bindW2Box14Items, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, IRA_FIELDS, HSA_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -4232,7 +4232,7 @@ class TaxApp {
         ensure('itemized-mortgage', (this.state.itemizedDeductions?.form1098s || []).length > 0);
         ensure('adj-student-loan', (Number(this.state.adjustments?.studentLoan) || 0) !== 0);
         ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0 || (this.state.adjustments?.iraContributions || []).length > 0);
-        ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0);
+        ensure('adj-hsa', (Number(this.state.adjustments?.hsa) || 0) !== 0 || (this.state.adjustments?.hsaAccounts || []).length > 0);
         ensure('adj-educator', (Number(this.state.adjustments?.educatorExpenses) || 0) !== 0);
         ensure('adj-se-retirement', (Number(this.state.adjustments?.seRetirement) || 0) !== 0);
         ensure('adj-se-health', (Number(this.state.adjustments?.seHealthInsurance) || 0) !== 0);
@@ -4527,6 +4527,14 @@ class TaxApp {
         ${renderDocList('ira', 'IRA contributions by person', (rows || []), IRA_FIELDS, '+ Add IRA contributions')}
         <div class="w2-extra-hint">The limit and the phase-out for someone covered by a workplace plan (W-2 box 13, a self-employed plan, or the household panel checkbox) are applied per person. Age 50 comes from the date of birth in the household panel.${result ? ` ${result}.` : ''}</div>`;
         }
+        else if (entry.key === 'adj-hsa') {
+            const rows = this.state.adjustments.hsaAccounts;
+            const hsa = calculateTaxes(this.state).schedule1Adjustments?.hsa;
+            const result = hsa ? hsa.forms.map(f => `limit ${formatCurrencyExact(f.lines['12'])}, deduction ${formatCurrencyExact(f.deduction)}${f.excessContributions > 0 ? `, ${formatCurrencyExact(f.excessContributions)} over the limit (withdraw it by the due date or pay the 6% tax on Form 5329)` : ''}`).join('; ') : '';
+            inputsHtml = `${rows ? '' : numBox(entry.inputIds[0], 'HSA contributions as one amount (older entry; counted as yours with family coverage all year until an account is added below)')}
+        ${renderDocList('hsa', 'HSAs (Form 8889 Part I)', (rows || []), HSA_FIELDS, '+ Add HSA')}
+        <div class="w2-extra-hint">Employer and payroll contributions come from W-2 box 12 code W of the same person. The age 55 amount comes from the date of birth in the household panel.${result ? ` Form 8889: ${result}.` : ''}</div>`;
+        }
         else if (entry.key === 'schedule-e-rental') {
             const propState = this.state.otherIncome?.scheduleERental?.propertyState || '';
             inputsHtml = `<div class="panel-multi-inputs">
@@ -4627,6 +4635,15 @@ class TaxApp {
             }
             return this.state.adjustments.iraContributions;
         }, id => ({ id, owner: 'taxpayer', traditional: 0, roth: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('hsa', () => {
+            if (!this.state.adjustments.hsaAccounts) {
+                // The first row takes over the older single amount, which was counted with family coverage all year.
+                const legacy = Number(this.state.adjustments.hsa) || 0;
+                this.state.adjustments.hsaAccounts = legacy > 0 ? [{ id: 1, owner: 'taxpayer', coverage: 'family', contributions: legacy }] : [];
+                this.state.adjustments.hsa = 0;
+            }
+            return this.state.adjustments.hsaAccounts;
+        }, id => ({ id, owner: 'taxpayer', coverage: 'self', decemberCoverage: 'none', contributions: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindNum('input-adj-student-loan', v => this.state.adjustments.studentLoan = v);
         bindNum('input-adj-ira', v => this.state.adjustments.ira = v);
         bindNum('input-adj-hsa', v => this.state.adjustments.hsa = v);

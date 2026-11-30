@@ -336,3 +336,17 @@ export const IRA_FIELDS = [
     { key: 'traditional', label: 'Traditional IRA contributions for the year (Form 5498 box 1)', kind: 'money', title: 'Include contributions made by the return due date for this year. Leave out rollovers.' },
     { key: 'roth', label: 'Roth IRA contributions for the year (Form 5498 box 10)', kind: 'money', title: 'Not deductible; on a joint return they lower the other spouse’s spousal IRA limit.' },
 ];
+/** Form 8889 Part I, one row per account holder (Schedule 1 line 13). */
+export const HSA_FIELDS = [
+    { key: 'owner', label: 'Whose HSA', kind: 'select', options: [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse (joint return)']] },
+    { key: 'coverage', label: 'Line 1 HDHP coverage', kind: 'select', options: [['self', 'Self-only, all year'], ['family', 'Family, all year'], ['changed', 'Changed or not all year (months below)']], title: 'If you and your spouse are both eligible and either has family coverage, you both count as having family coverage.' },
+    { key: 'selfOnlyMonths', label: 'Months eligible with self-only coverage', kind: 'number', title: 'Count a month when you were eligible on its first day. Leave out months you were enrolled in Medicare.' },
+    { key: 'familyMonths', label: 'Months eligible with family coverage', kind: 'number' },
+    { key: 'decemberCoverage', label: 'Coverage on December 1 (last-month rule)', kind: 'select', options: [['none', 'Not eligible on December 1'], ['self', 'Self-only'], ['family', 'Family']] },
+    { key: 'contributions', label: 'Line 2 Contributions you made for the year (not through payroll)', kind: 'money', title: 'Payroll contributions through a cafeteria plan are employer contributions (W-2 box 12 code W).' },
+    { key: 'employerContributionsPriorYear', label: 'Code W amounts that were for last year', kind: 'money' },
+    { key: 'employerContributionsNextYear', label: 'Employer contributions for this year made next year', kind: 'money' },
+    { key: 'archerMsaContributions', label: 'Line 4 Archer MSA contributions', kind: 'money' },
+    { key: 'familyLimitShare', label: 'Line 6 Your share of the family limit in dollars, if your spouse also has an HSA (blank: half on a joint return when both HSAs are entered, all of it otherwise)', kind: 'text' },
+    { key: 'fundingDistribution', label: 'Line 10 Qualified HSA funding distribution from an IRA', kind: 'money' },
+];

@@ -9224,6 +9224,570 @@
         "taxBeforeCreditsCalc.result": 1553,
         "creditsCalc.saversCredit": 1500
       }
+    },
+    {
+      "id": "FED.2024.hsa_pub969_last_month_rule_family",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p969--2024.pdf",
+      "sourceNote": "Pub. 969 (2024), Last-month rule, Example 1: 'You, age 53, become an eligible individual on December 1, 2024. You have family HDHP coverage on that date. Under the last-month rule, you contribute $8,300 to your HSA.' Form 8889 line 3 is the full family amount; line 13 = 8300.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1971-06-01"
+        },
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "coverage": "changed",
+              "familyMonths": 1,
+              "decemberCoverage": "family",
+              "contributions": 8300
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.3": 8300,
+        "schedule1Adjustments.hsa.deduction": 8300,
+        "adjustmentsCalc.result": 8300
+      }
+    },
+    {
+      "id": "FED.2024.hsa_pub969_changed_to_family",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p969--2024.pdf",
+      "sourceNote": "Pub. 969 (2024), Last-month rule, Example 2: age 39, self-only coverage from January 1, family coverage from November 1; because of family coverage on December 1 you contribute $8,300. The Line 3 Limitation Chart totals 10 x 4150 + 2 x 8300 and divided by 12 gives the printed limitation $4841.67; with the last-month rule line 3 is the greater amount, 8300.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1985-06-01"
+        },
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "coverage": "changed",
+              "selfOnlyMonths": 10,
+              "familyMonths": 2,
+              "decemberCoverage": "family",
+              "contributions": 8300
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.worksheet": 4842,
+        "schedule1Adjustments.hsa.forms.0.lines.3": 8300,
+        "schedule1Adjustments.hsa.deduction": 8300
+      }
+    },
+    {
+      "id": "FED.2024.hsa_pub969_medicare_age_65",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p969--2024.pdf",
+      "sourceNote": "Pub. 969 (2024), Enrolled in Medicare, Example: 'You turned age 65 in July 2024 and enrolled in Medicare. You had an HDHP with self-only coverage and are eligible for an additional contribution of $1,000. Your contribution limit is $2,575 ($5,150 x 6 / 12).' Six eligible months (January to June), not eligible on December 1; $3,000 contributed: line 13 = 2575.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1959-07-15"
+        },
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "coverage": "changed",
+              "selfOnlyMonths": 6,
+              "decemberCoverage": "none",
+              "contributions": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.3": 2575,
+        "schedule1Adjustments.hsa.deduction": 2575,
+        "schedule1Adjustments.hsa.forms.0.excessContributions": 425
+      }
+    },
+    {
+      "id": "FED.2024.hsa_pub969_spouses_both_55_family",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p969--2024.pdf",
+      "sourceNote": "Pub. 969 (2024), Rules for married people: each spouse has family coverage under a separate plan; the family limit is split equally unless agreed otherwise; 'If both spouses meet the age requirement, the total contributions under family coverage can't be more than $10,300. Each spouse must make the additional contribution to their own HSA.' Joint return, both 56, each contributes 5150: each Form 8889 has line 6 = 8300 / 2 and line 7 = 1,000 (Instructions for Form 8889, line 7), line 13 5150; total 10300.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1968-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1968-04-01"
+        },
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "coverage": "family",
+              "contributions": 5150
+            },
+            {
+              "id": 2,
+              "owner": "spouse",
+              "coverage": "family",
+              "contributions": 5150
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.6": 4150,
+        "schedule1Adjustments.hsa.forms.0.lines.7": 1000,
+        "schedule1Adjustments.hsa.forms.1.lines.13": 5150,
+        "schedule1Adjustments.hsa.deduction": 10300
+      }
+    },
+    {
+      "id": "FED.2025.hsa_pub969_last_month_rule_family",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p969.pdf",
+      "sourceNote": "Pub. 969 (2025), Last-month rule, Example 1: 'You, age 53, become an eligible individual on December 1, 2025. You have family HDHP coverage on that date. Under the last-month rule, you contribute $8,550 to your HSA.' Form 8889 line 3 is the full family amount; line 13 = 8550.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1972-06-01"
+        },
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "coverage": "changed",
+              "familyMonths": 1,
+              "decemberCoverage": "family",
+              "contributions": 8550
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.3": 8550,
+        "schedule1Adjustments.hsa.deduction": 8550,
+        "adjustmentsCalc.result": 8550
+      }
+    },
+    {
+      "id": "FED.2025.hsa_pub969_changed_to_family",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p969.pdf",
+      "sourceNote": "Pub. 969 (2025), Last-month rule, Example 2: age 39, self-only coverage from January 1, family coverage from November 1; because of family coverage on December 1 you contribute $8,550. The Line 3 Limitation Chart totals 10 x 4300 + 2 x 8550 and divided by 12 gives the printed limitation $5008.33; with the last-month rule line 3 is the greater amount, 8550.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1986-06-01"
+        },
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "coverage": "changed",
+              "selfOnlyMonths": 10,
+              "familyMonths": 2,
+              "decemberCoverage": "family",
+              "contributions": 8550
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.worksheet": 5008,
+        "schedule1Adjustments.hsa.forms.0.lines.3": 8550,
+        "schedule1Adjustments.hsa.deduction": 8550
+      }
+    },
+    {
+      "id": "FED.2025.hsa_pub969_medicare_age_65",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p969.pdf",
+      "sourceNote": "Pub. 969 (2025), Enrolled in Medicare, Example: 'You turned age 65 in July 2025 and enrolled in Medicare. You had an HDHP with self-only coverage and are eligible for an additional contribution of $1,000. Your contribution limit is $2,650 ($5,300 x 6 / 12).' Six eligible months (January to June), not eligible on December 1; $3,000 contributed: line 13 = 2650.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1960-07-15"
+        },
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "coverage": "changed",
+              "selfOnlyMonths": 6,
+              "decemberCoverage": "none",
+              "contributions": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.3": 2650,
+        "schedule1Adjustments.hsa.deduction": 2650,
+        "schedule1Adjustments.hsa.forms.0.excessContributions": 350
+      }
+    },
+    {
+      "id": "FED.2025.hsa_pub969_spouses_both_55_family",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p969.pdf",
+      "sourceNote": "Pub. 969 (2025), Rules for married people: each spouse has family coverage under a separate plan; the family limit is split equally unless agreed otherwise; 'If both spouses meet the age requirement, the total contributions under family coverage can't be more than $10,550. Each spouse must make the additional contribution to their own HSA.' Joint return, both 56, each contributes 5275: each Form 8889 has line 6 = 8550 / 2 and line 7 = 1,000 (Instructions for Form 8889, line 7), line 13 5275; total 10550.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1969-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1969-04-01"
+        },
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "coverage": "family",
+              "contributions": 5275
+            },
+            {
+              "id": 2,
+              "owner": "spouse",
+              "coverage": "family",
+              "contributions": 5275
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.6": 4275,
+        "schedule1Adjustments.hsa.forms.0.lines.7": 1000,
+        "schedule1Adjustments.hsa.forms.1.lines.13": 5275,
+        "schedule1Adjustments.hsa.deduction": 10550
+      }
+    },
+    {
+      "id": "FED.2026.hsa_pub969_last_month_rule_family",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p969--dft.pdf",
+      "sourceNote": "Pub. 969 (2026 draft, Nov 17, 2026), Last-month rule, Example 1: 'You, age 53, become an eligible individual on December 1, 2026. You have family HDHP coverage on that date. Under the last-month rule, you contribute $8,750 to your HSA.' Form 8889 line 3 is the full family amount; line 13 = 8750.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1973-06-01"
+        },
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "coverage": "changed",
+              "familyMonths": 1,
+              "decemberCoverage": "family",
+              "contributions": 8750
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.3": 8750,
+        "schedule1Adjustments.hsa.deduction": 8750,
+        "adjustmentsCalc.result": 8750
+      }
+    },
+    {
+      "id": "FED.2026.hsa_pub969_changed_to_family",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p969--dft.pdf",
+      "sourceNote": "Pub. 969 (2026 draft, Nov 17, 2026), Last-month rule, Example 2: age 39, self-only coverage from January 1, family coverage from November 1; because of family coverage on December 1 you contribute $8,750. The Line 3 Limitation Chart totals 10 x 4400 + 2 x 8750 and divided by 12 gives the printed limitation $5125.00; with the last-month rule line 3 is the greater amount, 8750.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1987-06-01"
+        },
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "coverage": "changed",
+              "selfOnlyMonths": 10,
+              "familyMonths": 2,
+              "decemberCoverage": "family",
+              "contributions": 8750
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.worksheet": 5125,
+        "schedule1Adjustments.hsa.forms.0.lines.3": 8750,
+        "schedule1Adjustments.hsa.deduction": 8750
+      }
+    },
+    {
+      "id": "FED.2026.hsa_pub969_medicare_age_65",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p969--dft.pdf",
+      "sourceNote": "Pub. 969 (2026 draft, Nov 17, 2026), Enrolled in Medicare, Example: 'You turned age 65 in July 2026 and enrolled in Medicare. You had an HDHP with self-only coverage and are eligible for an additional contribution of $1,000. Your contribution limit is $2,700 ($5,400 x 6 / 12).' Six eligible months (January to June), not eligible on December 1; $3,000 contributed: line 13 = 2700.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1961-07-15"
+        },
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "coverage": "changed",
+              "selfOnlyMonths": 6,
+              "decemberCoverage": "none",
+              "contributions": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.3": 2700,
+        "schedule1Adjustments.hsa.deduction": 2700,
+        "schedule1Adjustments.hsa.forms.0.excessContributions": 300
+      }
+    },
+    {
+      "id": "FED.2026.hsa_pub969_spouses_both_55_family",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p969--dft.pdf",
+      "sourceNote": "Pub. 969 (2026 draft, Nov 17, 2026), Rules for married people: each spouse has family coverage under a separate plan; the family limit is split equally unless agreed otherwise; 'If both spouses meet the age requirement, the total contributions under family coverage can't be more than $10,750. Each spouse must make the additional contribution to their own HSA.' Joint return, both 56, each contributes 5375: each Form 8889 has line 6 = 8750 / 2 and line 7 = 1,000 (Instructions for Form 8889, line 7), line 13 5375; total 10750.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1970-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1970-04-01"
+        },
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "coverage": "family",
+              "contributions": 5375
+            },
+            {
+              "id": 2,
+              "owner": "spouse",
+              "coverage": "family",
+              "contributions": 5375
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.6": 4375,
+        "schedule1Adjustments.hsa.forms.0.lines.7": 1000,
+        "schedule1Adjustments.hsa.forms.1.lines.13": 5375,
+        "schedule1Adjustments.hsa.deduction": 10750
+      }
+    },
+    {
+      "id": "FED.2025.hsa_employer_code_w_reduces_limit",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8889.pdf",
+      "sourceNote": "Instructions for Form 8889 (2025), line 9: employer contributions, including payroll contributions through a cafeteria plan, are shown in W-2 box 12 code W. Single, self-only HDHP all year, age 40, code W $1,500, own contributions $3,000. Line 3 4,300; line 5 4,300; line 6 4,300; line 8 4,300; line 9 1,500; line 12 2,800; line 13 = smaller of line 2 (3,000) and line 12 = 2,800.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction",
+        "FED.input_docs.w2_box12"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1985-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "box12aCode": "W",
+            "box12aAmount": 1500
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "coverage": "self",
+              "contributions": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.9": 1500,
+        "schedule1Adjustments.hsa.forms.0.lines.12": 2800,
+        "schedule1Adjustments.hsa.deduction": 2800,
+        "agiCalc.result": 57200
+      }
+    },
+    {
+      "id": "FED.2025.hsa_unmarried_55_self_only",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8889.pdf",
+      "sourceNote": "Instructions for Form 8889 (2025), line 3 item 6: at age 55 or older and unmarried, the $1,000 additional contribution amount is added on line 3. Single, age 58, self-only all year, $6,000 contributed: line 3 = 4,300 + 1,000 = 5,300; line 13 = 5,300.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1967-05-01"
+        },
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "coverage": "self",
+              "contributions": 6000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.3": 5300,
+        "schedule1Adjustments.hsa.deduction": 5300
+      }
+    },
+    {
+      "id": "FED.2025.hsa_dependent_no_deduction",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8889.pdf",
+      "sourceNote": "Instructions for Form 8889 (2025), Figuring Your HSA Deduction: 'you cannot deduct contributions if you are someone else's dependent for 2025.' Single, can be claimed as a dependent, self-only coverage, $1,000 contributed: line 13 = 0.",
+      "covers": [
+        "FED.sch1.13",
+        "FED.f8889.hsa_deduction"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "2004-05-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 9000
+          }
+        ],
+        "adjustments": {
+          "hsaAccounts": [
+            {
+              "id": 1,
+              "coverage": "self",
+              "contributions": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.deduction": 0,
+        "agiCalc.result": 9000
+      }
+    },
+    {
+      "id": "FED.2025.hsa_older_single_amount_family",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i8889.pdf",
+      "sourceNote": "Returns saved before WP-F5 hold HSA contributions as one amount (adjustments.hsa), with no coverage type; it is the taxpayer's line 2 with family coverage all year, the same result as an account entered with family coverage. Single, age 40, $9,000 entered: line 3 = 8,550 (2025 family amount), line 13 = 8,550.",
+      "covers": [
+        "FED.sch1.13"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1985-05-01"
+        },
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ],
+        "adjustments": {
+          "hsa": 9000
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.hsa.forms.0.lines.3": 8550,
+        "schedule1Adjustments.hsa.deduction": 8550,
+        "agiCalc.result": 61450
+      }
     }
   ]
 }

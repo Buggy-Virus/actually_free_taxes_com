@@ -1,5 +1,6 @@
 /**
- * Schedule 1 Part II adjustments with limits of their own (WP-F5): the traditional IRA deduction (line 20). The engine
+ * Schedule 1 Part II adjustments with limits of their own (WP-F5): the traditional IRA deduction (line 20) and the HSA
+ * deduction (line 13, Form 8889 Part I). The engine
  * (src/tax-engine.ts) gathers each person's facts and the modified AGI; this module does the worksheet arithmetic.
  *
  * Sources, read 2026-11-29:
@@ -11,8 +12,14 @@
  *   Nov 24, 2026).
  * - Notice 2023-75 (2024), Notice 2024-80 (2025) and Notice 2025-67 (2026): IRC 219(b)(5)(A) deductible amount,
  *   219(b)(5)(B) age-50 increase, 219(g)(3)(B)(i)/(ii)/(iii) and 219(g)(7)(A) applicable amounts.
+ * - Form 8889 and its instructions for 2024 (irs-prior), 2025 (irs-pdf i8889, Nov 25, 2025) and 2026 (final form
+ *   irs-pdf/f8889, draft instructions irs-dft/i8889--dft): Part I lines 1-13, the Line 3 Limitation Chart and Worksheet,
+ *   the line 6 rules for spouses with separate HSAs, the Additional Contribution Amount Worksheet and the Employer
+ *   Contribution Worksheet. Rev. Proc. 2023-23, 2024-25 and 2025-19 (self-only and family limits). Pub. 969 for 2024,
+ *   2025 and the 2026 draft (Nov 17, 2026): Limit on Contributions, last-month rule, rules for married people,
+ *   Enrolled in Medicare.
  */
-import { PersonRole, TaxAppState, TaxYear, W2Data, W2Summary } from './types.js';
+import { HsaAccount, PersonRole, TaxAppState, TaxYear, W2Data, W2Summary } from './types.js';
 import { ageAtEndOfYear } from './household.js';
 import { w2Box12Entries } from './income-docs.js';
 
@@ -210,4 +217,108 @@ export function iraPersonFacts(
       covered: w2Summary.retirementPlan[who] || !!info(who).coveredByRetirementPlan || seRetirementBy[who] > 0,
     };
   });
+}
+
+export interface HsaYearLimits {
+  selfOnly: number;
+  family: number;
+  /** IRC 223(b)(3): additional contribution amount at age 55 (not indexed). */
+  catchUp: number;
+}
+
+/** Rev. Proc. 2023-23 (2024), 2024-25 (2025), 2025-19 (2026); the same amounts are printed on Form 8889 line 3. */
+export const HSA_LIMITS: Record<TaxYear, HsaYearLimits> = {
+  2024: { selfOnly: 4150, family: 8300, catchUp: 1000 },
+  2025: { selfOnly: 4300, family: 8550, catchUp: 1000 },
+  2026: { selfOnly: 4400, family: 8750, catchUp: 1000 },
+};
+
+export interface Form8889Input {
+  account: HsaAccount;
+  /** Age 55 or older at the end of the year. */
+  age55: boolean;
+  /** Married (joint or separate return): the age-55 amount then goes on line 7 when there was family coverage. */
+  married: boolean;
+  /** Someone else can claim the account holder as a dependent: no deduction. */
+  dependent: boolean;
+  /** W-2 box 12 code W of this person's W-2s (Employer Contribution Worksheet line 1). */
+  employerW2: number;
+  /** Share of the family limit when no amount is given on the account: 1, or 0.5 for spouses who both have HSAs with family coverage. */
+  defaultFamilyShare: number;
+}
+
+export interface Form8889PartI {
+  /** Lines 2 to 13 by number, and the Line 3 worksheet total for the months. */
+  lines: Record<string, number>;
+  coverage: 'self' | 'family';
+  lastMonthRule: boolean;
+  /** Line 13. */
+  deduction: number;
+  /** Line 2 above line 13 (an excess unless withdrawn in time; Form 5329). */
+  excessContributions: number;
+}
+
+/** Each account holder's months: self-only, family, and the coverage on December 1. */
+export function hsaMonths(a: HsaAccount): { self: number; family: number; december: 'self' | 'family' | 'none' } {
+  const cov = a.coverage || 'family';
+  if (cov === 'self') return { self: 12, family: 0, december: 'self' };
+  if (cov === 'family') return { self: 0, family: 12, december: 'family' };
+  const clamp = (n: unknown) => Math.max(0, Math.min(12, Math.floor(Number(n) || 0)));
+  const family = clamp(a.familyMonths);
+  const self = Math.min(clamp(a.selfOnlyMonths), 12 - family);
+  return { self, family, december: a.decemberCoverage || 'none' };
+}
+
+/**
+ * Form 8889 Part I for one account holder.
+ *
+ * - Line 3: with the last-month rule (an eligible individual on December 1) the person is treated as eligible all year
+ *   with the December coverage, and line 3 is the greater of the Line 3 worksheet and the full amount for that coverage
+ *   (instructions items 2 to 4). Otherwise line 3 is the worksheet: each month's amount ($4,150 / $8,300 for 2024,
+ *   $4,300 / $8,550 for 2025, $4,400 / $8,750 for 2026), totalled and divided by 12. The $1,000 age-55 amount is part
+ *   of each month's amount for someone unmarried, or married with self-only coverage all year; a married person with
+ *   family coverage at any time takes it on line 7 instead.
+ * - Line 5 = line 3 - line 4. Line 6: spouses with separate HSAs share the family part of the limit (half each unless
+ *   they agree otherwise); the part of line 5 for self-only months stays the person's own (steps 1-4).
+ * - Line 7 (married, age 55, family coverage): $1,000 x months eligible / 12 (12 with the last-month rule).
+ * - Line 9: code W less last year's contributions in it, plus this year's contributions made next year. Line 12 =
+ *   line 8 - lines 9 and 10, not below zero. Line 13 = the smaller of lines 2 and 12. Someone who can be claimed as a
+ *   dependent cannot deduct contributions.
+ */
+export function computeForm8889PartI(year: TaxYear, inp: Form8889Input): Form8889PartI {
+  const L = HSA_LIMITS[year];
+  const a = inp.account;
+  const m = hsaMonths(a);
+  const lastMonthRule = m.december !== 'none';
+  const anyFamily = m.family > 0 || m.december === 'family';
+  const catchUpOnLine3 = inp.age55 && (!inp.married || !anyFamily);
+  const monthlySelf = L.selfOnly + (catchUpOnLine3 ? L.catchUp : 0);
+  const monthlyFamily = L.family + (catchUpOnLine3 ? L.catchUp : 0);
+  const worksheet = r2((m.self * monthlySelf + m.family * monthlyFamily) / 12);
+  const fullForDecember = m.december === 'family' ? monthlyFamily : m.december === 'self' ? monthlySelf : 0;
+  const line3 = lastMonthRule ? Math.max(worksheet, fullForDecember) : worksheet;
+  const line4 = pos(a.archerMsaContributions);
+  const line5 = r2(Math.max(0, line3 - line4));
+  // The family part of line 5 (step 1): the whole line with family coverage on December 1, otherwise the family months.
+  const familyLine3 = m.december === 'family' ? line3 : r2(m.family * monthlyFamily / 12);
+  const familyLine5 = anyFamily ? r2(Math.max(0, Math.min(line5, familyLine3 - line4))) : 0;
+  const shareGiven = a.familyLimitShare !== undefined && a.familyLimitShare !== null && String(a.familyLimitShare) !== '';
+  const ownFamily = shareGiven ? Math.min(familyLine5, pos(a.familyLimitShare)) : r2(familyLine5 * inp.defaultFamilyShare);
+  const line6 = r2(line5 - familyLine5 + ownFamily);
+  const eligibleMonths = lastMonthRule ? 12 : m.self + m.family;
+  const line7 = inp.age55 && inp.married && anyFamily ? r2(L.catchUp * eligibleMonths / 12) : 0;
+  const line8 = r2(line6 + line7);
+  const line9 = r2(Math.max(0, inp.employerW2 - pos(a.employerContributionsPriorYear) + pos(a.employerContributionsNextYear)));
+  const line10 = pos(a.fundingDistribution);
+  const line11 = r2(line9 + line10);
+  const line12 = r2(Math.max(0, line8 - line11));
+  const line2 = pos(a.contributions);
+  const deduction = inp.dependent ? 0 : r2(Math.min(line2, line12));
+  return {
+    lines: { worksheet, '2': line2, '3': line3, '4': line4, '5': line5, '6': line6, '7': line7, '8': line8, '9': line9, '10': line10, '11': line11, '12': line12, '13': deduction },
+    coverage: anyFamily ? 'family' : 'self',
+    lastMonthRule,
+    deduction,
+    excessContributions: r2(Math.max(0, line2 - deduction)),
+  };
 }

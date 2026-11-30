@@ -1987,15 +1987,17 @@
       "form": "sch1",
       "line": "13",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const hsaDeduction = Math.max(0, Number(state.adjustments?.hsa) || 0);",
-      "gap": "Typed amount is deducted with no contribution limit (self-only/family limits and $1,000 catch-up), no reduction for employer contributions in W-2 box 12 code W, and no eligibility check.",
+      "engineAnchor": "const hsaDeduction = Math.round(hsaForms.reduce((t, f) => t + f.deduction, 0) * 100) / 100;",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1.pdf",
-        "finding": "2025 Schedule 1 (form read) shows line 13: \"Health savings account deduction (Form 8889)\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i8889.pdf",
+        "finding": "Form 8889 and instructions 2024 (irs-prior), 2025 (Nov 25, 2025), 2026 (form Nov 18, 2026; draft instructions): lines 1-13, Line 3 Limitation Chart and Worksheet ($4,150/$8,300 2024, $4,300/$8,550 2025, $4,400/$8,750 2026, +$1,000 at 55), line 6 steps 1-4, line 7 Additional Contribution Amount Worksheet, line 9 Employer Contribution Worksheet; Rev. Procs. 2023-23, 2024-25, 2025-19; Pub. 969 2024, 2025, 2026 draft examples reproduced as cases."
+      },
+      "testAnchor": "FED.2025.hsa_pub969_changed_to_family",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Form 8889 line 13 for each account holder (src/adjustments.ts computeForm8889PartI): self-only and family limits for 2024-2026, months by coverage with the Line 3 Limitation Chart and the last-month rule, the age-55 amount on line 3 (unmarried, or married self-only all year) or line 7 (married with family coverage), the line 6 split between spouses with separate HSAs (half each unless an amount is entered), Archer MSA contributions, employer contributions from W-2 box 12 code W adjusted by the Employer Contribution Worksheet, qualified HSA funding distributions, and no deduction for someone who can be claimed as a dependent. Each spouse with an HSA needs a row (a spouse whose HSA has only code W contributions shares the family limit only when entered). On a separate return the share of the family limit is entered when the spouse also has an HSA. A return saved before the per-person accounts holds one amount: the taxpayer's contributions with family coverage all year. Distributions, the testing period and excess contributions are on FED.f8889.hsa_deduction."
     },
     {
       "id": "FED.sch1.14",

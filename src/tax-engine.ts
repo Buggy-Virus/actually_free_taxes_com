@@ -9,6 +9,7 @@ import {
   PersonRole,
   PersonIncome,
   FilerInfo,
+  HsaAccount,
   Form1040TaxLines,
   TaxAppState,
   W2Data,
@@ -54,7 +55,7 @@ import {
 } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { computeIraDeduction, iraPersonFacts, IraFilingCategory } from './adjustments.js';
+import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI } from './adjustments.js';
 import { form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
@@ -1974,7 +1975,33 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
 
   // Above-the-Line Adjustments (Schedule 1 Part II)
   const studentLoanInterest = Math.min(2500, Math.max(0, Number(state.adjustments?.studentLoan) || 0));
-  const hsaDeduction = Math.max(0, Number(state.adjustments?.hsa) || 0);
+  // Schedule 1 line 13: Form 8889 Part I for each account holder (src/adjustments.ts). Returns saved before the
+  // per-person accounts hold one contribution amount: the taxpayer's, with family coverage all year.
+  const legacyHsa = Math.max(0, Number(state.adjustments?.hsa) || 0);
+  const hsaAccounts: HsaAccount[] = state.adjustments?.hsaAccounts
+    || (legacyHsa > 0 ? [{ id: 0, owner: 'taxpayer', contributions: legacyHsa }] : []);
+  const hsaRoles: PersonRole[] = isJointReturn ? ['taxpayer', 'spouse'] : ['taxpayer'];
+  const hasFamilyHsa = (who: PersonRole) => hsaAccounts.some(a => {
+    if (ownerOf(a) !== who) return false;
+    const m = hsaMonths(a);
+    return m.family > 0 || m.december === 'family';
+  });
+  const bothFamilyHsa = isJointReturn && hasFamilyHsa('taxpayer') && hasFamilyHsa('spouse');
+  const hsaForms: Form8889PartI[] = [];
+  hsaRoles.forEach(who => {
+    const account = hsaAccounts.find(a => ownerOf(a) === who);
+    if (!account) return;
+    const info = (who === 'spouse' ? state.spouse : state.taxpayer) || {};
+    hsaForms.push(computeForm8889PartI(year, {
+      account,
+      age55: (ageAtEndOfYear(info.dateOfBirth, year) ?? 0) >= 55,
+      married: filingStatus === 'married_joint' || filingStatus === 'married_separate',
+      dependent: !!info.canBeClaimedAsDependent,
+      employerW2: w2Summary.employerHsa[who],
+      defaultFamilyShare: bothFamilyHsa ? 0.5 : 1,
+    }));
+  });
+  const hsaDeduction = Math.round(hsaForms.reduce((t, f) => t + f.deduction, 0) * 100) / 100;
   const maxEducator = (isJointReturn ? 2 : 1) * rules.educatorExpenseMax;
   const educatorExpenses = Math.min(maxEducator, Math.max(0, Number(state.adjustments?.educatorExpenses) || 0));
   const seRetirement = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
@@ -3102,7 +3129,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     scheduleC,
     recoveries,
     socialSecurity,
-    schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, ira: iraCalc, studentLoanInterest },
+    schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, ira: iraCalc, studentLoanInterest, hsa: { deduction: hsaDeduction, forms: hsaForms } },
     retirementDistributions,
     w2Summary,
     form2441PartIII
@@ -4079,7 +4106,9 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
   // Line 20 as allowed by the IRA worksheet; the panel counts as set up when contributions are entered.
   const adjIra = summary.schedule1Adjustments?.ira.deduction ?? Math.max(0, Number(state.adjustments?.ira) || 0);
   const adjIraEntered = (Number(state.adjustments?.ira) || 0) !== 0 || (state.adjustments?.iraContributions || []).some(r => (Number(r.traditional) || 0) !== 0);
-  const adjHsa = Math.max(0, Number(state.adjustments?.hsa) || 0);
+  // Line 13 as allowed by Form 8889; the panel counts as set up when contributions are entered.
+  const adjHsa = summary.schedule1Adjustments?.hsa.deduction ?? Math.max(0, Number(state.adjustments?.hsa) || 0);
+  const adjHsaEntered = (Number(state.adjustments?.hsa) || 0) !== 0 || (state.adjustments?.hsaAccounts || []).some(a => (Number(a.contributions) || 0) !== 0);
   const adjEducator = Math.max(0, Number(state.adjustments?.educatorExpenses) || 0);
   const adjSeRet = Math.max(0, Number(state.adjustments?.seRetirement) || 0);
   const adjSeHealth = Math.max(0, Number(state.adjustments?.seHealthInsurance) || 0);
@@ -4461,7 +4490,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
     const adjContribs: CalcVariableContributor[] = [
       { label: 'Student Loan Interest', sign: '+', amount: adjStudentLoan, amountFormatted: formatCurrency(adjStudentLoan), isSetUp: adjStudentLoan !== 0, targetElementId: 'input-adj-student-loan', panelKey: 'adj-student-loan', panelSection: 'adjustments' },
       { label: 'Traditional IRA', sign: '+', amount: adjIra, amountFormatted: formatCurrency(adjIra), isSetUp: adjIraEntered, targetElementId: 'input-adj-ira', panelKey: 'adj-ira', panelSection: 'adjustments' },
-      { label: 'HSA Contributions', sign: '+', amount: adjHsa, amountFormatted: formatCurrency(adjHsa), isSetUp: adjHsa !== 0, targetElementId: 'input-adj-hsa', panelKey: 'adj-hsa', panelSection: 'adjustments' },
+      { label: 'HSA Contributions', sign: '+', amount: adjHsa, amountFormatted: formatCurrency(adjHsa), isSetUp: adjHsaEntered, targetElementId: 'input-adj-hsa', panelKey: 'adj-hsa', panelSection: 'adjustments' },
       { label: 'Educator Expenses', sign: '+', amount: adjEducator, amountFormatted: formatCurrency(adjEducator), isSetUp: adjEducator !== 0, targetElementId: 'input-adj-educator', panelKey: 'adj-educator', panelSection: 'adjustments' },
       { label: 'SEP / Solo 401(k)', sign: '+', amount: adjSeRet, amountFormatted: formatCurrency(adjSeRet), isSetUp: adjSeRet !== 0, targetElementId: 'input-adj-se-retirement', panelKey: 'adj-se-retirement', panelSection: 'adjustments' },
       { label: 'SE Health Insurance', sign: '+', amount: adjSeHealth, amountFormatted: formatCurrency(adjSeHealth), isSetUp: adjSeHealth !== 0, targetElementId: 'input-adj-se-health', panelKey: 'adj-se-health', panelSection: 'adjustments' },
