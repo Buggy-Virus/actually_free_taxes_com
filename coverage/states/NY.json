@@ -11,9 +11,16 @@
       "form": "Form IT-201, filing status items A-C",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "Federal status is copied straight to NY (QSS mapped to MFJ). Missing: the NY filing-requirement test (must file if a federal return is required, or NY AGI over $4,000 / $3,100 for a dependent filer), the item C dependent-filer flag, and the NY rule letting spouses with different residency file MFS when they filed MFJ federally.",
-      "verified": null
+      "engineAnchor": "export function nyFilingStatus",
+      "gap": "Statuses 1-5 follow the federal status (QSS is status 5 on the joint schedule), item C (can be claimed as a dependent) from the household inputs, and a note when New York AGI is $4,000 or less. Not done: the full who-must-file test (federal filing requirement, $3,100 for a dependent filer) and the rule letting spouses with different residency file separately (WP-M1). Not done in this session; still WP-S1.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "IT-201-I 2025: Who must file, filing status items A1-A5, item C; same in 2024."
+      },
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.dependent_filer_standard_deduction"
     },
     {
       "id": "NY.starting_point",
@@ -22,9 +29,16 @@
       "form": "Form IT-201, lines 1-19 (federal amounts)",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Resident income is max(state W-2 wages + 1099s, federal AGI, federal wages), not federal AGI. If Box 16 state wages exceed Box 1 (e.g. 414(h) or pre-tax items that NY adds back), the larger number silently replaces AGI. NY conformity to federal changes (NY decoupled from post-2017 federal changes for itemized deductions and from bonus depreciation) is not tracked; OBBBA Schedule 1-A deductions are below AGI so they correctly do not flow in.",
-      "verified": null
+      "engineAnchor": "L['19'] = dollars(fedAgi);",
+      "gap": "Line 19 is federal AGI and lines 20-33 are figured to New York AGI. Not done: New York's decoupling from post-2017 federal changes that change AGI (for example bonus depreciation on Form IT-398) and the IT-225 modifications other than as entered totals. Not done in this session; still WP-S1.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "IT-201-I lines 1-33."
+      },
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.modifications"
     },
     {
       "id": "NY.additions_subtractions.general",
@@ -32,11 +46,17 @@
       "title": "NY additions and subtractions (IT-225, other-state muni interest, US obligation interest, state refund)",
       "form": "Form IT-201, lines 20-31; Form IT-225",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "No automatic modifications. Other-state municipal bond interest (line 20), US Treasury interest subtraction (line 28), the taxable state/local refund subtraction (line 25) and all IT-225 items must be computed by the user and typed into generic state panels.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/ny.ts",
+      "engineAnchor": "let l20 = 0;",
+      "gap": "Figured: line 20 other states' bond interest (1099-INT box 8, 1099-DIV box 12) less the New York part entered per form, line 25 state refunds (federal Schedule 1 line 1), line 28 U.S. obligation interest (1099-INT box 3), line 30 New York 529 contributions (up to $5,000 / $10,000) and earnings, line 22 nonqualified 529 withdrawals and lines 23 / 31 (IT-225) as entered amounts. Not done: the IT-225 items one by one. Not done in this session; still WP-S1.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "IT-201-I lines 20-31 and the line 30 worksheet."
+      },
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.modifications"
     },
     {
       "id": "NY.additions_subtractions.414h",
@@ -44,11 +64,17 @@
       "title": "Public employee 414(h) retirement contribution addition",
       "form": "Form IT-201, line 21",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'ny-414h-addback'",
-      "gap": "User must read the 414(h) amount from W-2 Box 14 and type it in; the engine does not read Box 14 or apply the addition itself.",
-      "verified": null
+      "status": "implemented",
+      "engineFile": "src/state-rules/ny.ts",
+      "engineAnchor": "414\\s*\\(?h\\)?",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "IT-201-I line 21: 414(h) contributions shown on Form W-2 for NYS and NYC public retirement systems."
+      },
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.modifications",
+      "notes": "Line 21 reads W-2 box 14 entries labelled 414(h) (and the old one-amount panel). The user must label the box 14 entry as 414(h), as employers print it."
     },
     {
       "id": "NY.retirement_income.social_security",
@@ -56,9 +82,16 @@
       "title": "Subtraction of taxable Social Security benefits",
       "form": "Form IT-201, line 27",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
-      "status": "not_modeled",
-      "gap": "NY fully exempts Social Security, but the engine starts from federal AGI, which includes taxable Social Security, and never subtracts it. Retirees are overtaxed unless they type the amount into a generic subtraction panel.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "IT-201-I line 27: the taxable amount of Social Security from line 15 is subtracted."
+      },
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "engineAnchor": "L['27'] = L['15'];",
+      "testAnchor": "NY.2025.modifications"
     },
     {
       "id": "NY.retirement_income.pension_exclusion",
@@ -66,9 +99,17 @@
       "title": "Pension and annuity exclusion ($20,000, age 59 1/2) and government pension subtraction",
       "form": "Form IT-201, lines 26 and 29",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
-      "status": "not_modeled",
-      "gap": "Missing the up-to-$20,000 per-person private pension/IRA exclusion for those 59 1/2 or older (line 29) and the full subtraction of NY State/local and federal government pensions (line 26). No age input exists for the taxpayer.",
-      "verified": null
+      "status": "partial",
+      "gap": "Line 26 (NYS, local and federal government pensions) and line 29 (up to $20,000 per person 59 1/2 before the year) are figured from the 1099-R facts and dates of birth. Not done: a person who reaches 59 1/2 during the year (prorated by months here, this module's reading; the payment dates are not inputs), beneficiaries' share of the decedent's exclusion, and the qualifying-income rules beyond the user's \"not qualifying\" check. Not done in this session; still WP-S1.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "IT-201-I lines 26 and 29 (59 1/2 before January 1; $20,000 limit; qualifying pension and annuity income list)."
+      },
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "engineAnchor": "L['29'] = dollars(l29);",
+      "testAnchor": "NY.2025.modifications"
     },
     {
       "id": "NY.standard_deduction",
@@ -76,11 +117,21 @@
       "title": "NY standard deduction",
       "form": "Form IT-201, line 34",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "married_joint: 16050,",
-      "gap": "Engine single $8,000, MFJ $16,050, MFS $8,000, HOH $11,200 match the official amounts (NY amounts are fixed by Tax Law 614 and not indexed, so the same values apply to 2024, 2025 and 2026). Partial because the dependent-filer standard deduction ($3,100) is not modeled: a single filer who can be claimed as a dependent gets $8,000 instead of $3,100.",
-      "verified": { "date": "2026-11-22", "source": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm", "finding": "2025 line 34 table: single $8,000 (dependent $3,100), MFJ $16,050, MFS $8,000, HOH $11,200, QSS $16,050." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "const std = status.code === '1' ? (itemC ? 3100 : 8000)",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pdf/2026/inc/it2105i_2026.pdf",
+        "finding": "IT-201-I 2024 and 2025 line 34 table: single item C Yes $3,100, single $8,000, MFJ $16,050, MFS $8,000, HOH $11,200, QSS $16,050; IT-2105-I (2026) gives the same table."
+      },
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.dependent_filer_standard_deduction"
     },
     {
       "id": "NY.itemized_deductions",
@@ -88,10 +139,11 @@
       "title": "NY itemized deductions (Form IT-196)",
       "form": "Form IT-196; Form IT-201, line 34",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
-      "status": "partial",
-      "engineAnchor": "stateItemizedDed = itemizedCalc.allowableMedical + propTax + itemizedCalc.mortgage + itemizedCalc.charity;",
-      "gap": "Engine = federal medical + min($10,000, real estate tax) + mortgage + charity. NY IT-196 follows pre-TCJA rules: real estate (and other non-income) taxes are not subject to the $10,000 federal SALT cap, miscellaneous deductions over 2% of AGI (incl. unreimbursed employee expenses) are allowed, and the IT-196 itemized-deduction reduction for NY AGI over $100,000 (25%/50% of charity-limited deductions above $1M/$10M) is not applied. Also no college tuition itemized deduction option.",
-      "verified": null
+      "status": "passthrough",
+      "engineAnchor": "key: 'ny-itemized'",
+      "gap": "The New York itemized deduction is entered as the Form IT-196 line 49 total and the larger of it and the standard deduction is used. IT-196 itself (pre-2018 Schedule A rules, the New York AGI reductions) is not figured. Not done in this session; still WP-S1.",
+      "verified": null,
+      "engineFile": "src/state-rules/ny.ts"
     },
     {
       "id": "NY.personal_exemptions",
@@ -100,11 +152,21 @@
       "form": "Form IT-201, line 36",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "implemented",
-      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "implemented" },
-      "engineAnchor": "NY: 1000, NJ: 1500",
-      "gap": null,
-      "verified": { "date": "2026-11-22", "source": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm", "finding": "2025 instructions: each NY dependent exemption is $1,000; no exemption for taxpayer or spouse. Amount is statutory and unchanged for 2024 and 2026." },
-      "notes": "Engine applies $1,000 to childrenCount + otherDependentsCount and no personal exemption, which matches NY for all three years."
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "L['36'] = dependents * 1000;",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "IT-201-I line 36: the number of dependents in item H times $1,000."
+      },
+      "notes": "Engine applies $1,000 to childrenCount + otherDependentsCount and no personal exemption, which matches NY for all three years.",
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.two_dependent_exemptions"
     },
     {
       "id": "NY.rates_brackets",
@@ -113,10 +175,21 @@
       "form": "Form IT-201, line 39",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "partial",
-      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.0685, min: 215400, max: 1077550 },",
-      "gap": "Explicit single/MFJ/MFS/HOH schedules (not makeBrackets) match 2024 and 2025 exactly. 2026: the FY2026 budget cut the first five rates by 0.1 point for 2026 (4%, 4.5%, 5.25%, 5.5%, 6% become 3.9%, 4.4%, 5.15%, 5.4%, 5.9%; a further 0.1 in 2027); the engine still applies the 2024 rates to 2026. The tax table used for taxable income under $65,000 ($50 bands, midpoint) is approximated by the exact schedule, a difference of a few dollars.",
-      "verified": { "date": "2026-11-22", "source": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm", "finding": "2025 schedules match engine: single 8,500/11,700/13,900/80,650/215,400/1,077,550/5M/25M; MFJ 17,150/23,600/27,900/161,550/323,200/2,155,350; HOH 12,800/17,650/20,900/107,650/269,300/1,616,450. tax.ny.gov/bus/wt/rate.htm confirms the 2026 schedules were revised for enacted rate cuts (exact 2026 rates not read there)." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function nyTax(",
+      "gap": "2024 and 2025: the NYS tax table stored row by row (1,302 rows, the same both years; 22 of its joint-column cells do not follow the printed-base midpoint rule, so the table is data, not a rule), the schedule from $65,000, and the tax computation worksheets over $107,650. 2026: the rate schedules and worksheets from IT-2105-I (2026); the 2026 tax table is not published, so the 2026 schedule at the middle of each row is used.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pdf/2026/inc/it2105i_2026.pdf",
+        "finding": "IT-201-I 2025 p. 33 schedule; tax.ny.gov 2024 and 2025 tax tables (every row read; example $38,275 joint = $1,773); IT-2105-I (2026) p. 13 schedules (3.90% ... 5.90%)."
+      },
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.tax_table_example_mfj_38275"
     },
     {
       "id": "NY.capital_gains",
@@ -125,10 +198,13 @@
       "form": "Form IT-201, line 7",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "implemented",
-      "engineAnchor": "let stateLtcgExclusion = 0;",
+      "engineAnchor": "L['19'] = dollars(fedAgi);",
       "gap": null,
       "verified": null,
-      "notes": "NY has no capital gains exclusion or preferential rate; gains flow in through federal AGI and NY is correctly absent from the LTCG exclusion list. NY capital loss carryovers follow federal."
+      "notes": "NY has no capital gains exclusion or preferential rate; gains flow in through federal AGI and NY is correctly absent from the LTCG exclusion list. NY capital loss carryovers follow federal.",
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.capital_gain_in_federal_agi"
     },
     {
       "id": "NY.surtaxes_amt_recapture.benefit_recapture",
@@ -136,9 +212,21 @@
       "title": "Tax benefit recapture (supplemental tax) for NY AGI over $107,650",
       "form": "Form IT-201, line 39 (Tax computation worksheets 1-16)",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
-      "status": "not_modeled",
-      "gap": "When NY AGI exceeds $107,650 NY recaptures the benefit of the lower brackets (phase-in over $50,000, then flat recapture amounts such as $333/$807 MFJ, $568/$1,831 single; above $25M AGI all income at 10.9%). The engine only applies graduated brackets, so every filer with NY AGI over $107,650 is undertaxed (e.g. a single filer with $160,000 taxable income is short about $400).",
-      "verified": { "date": "2026-11-22", "source": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm", "finding": "2025 instructions require the tax computation worksheets when NYS AGI (line 33) is over $107,650." }
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pdf/2026/inc/it2105i_2026.pdf",
+        "finding": "IT-201-I 2024 and 2025 worksheets 1-16 (amounts the same both years); IT-2105-I (2026) worksheets 1-16 (2026 amounts: joint 333/807, 1,140/3,071, 4,211/60,350, 64,561/32,500; single 567/2,047, 2,614/30,172, 32,786/32,500; HOH 787/2,559, 3,346/45,260, 48,606/32,500)."
+      },
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "engineAnchor": "const w = rules.recapture[sched].find(",
+      "testAnchor": "NY.2025.worksheet8_single_300000",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      }
     },
     {
       "id": "NY.surtaxes_amt_recapture.minimum_tax",
@@ -178,9 +266,10 @@
       "form": "Form IT-112-R; Form IT-201, line 41",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "partial",
-      "engineAnchor": "const homeAttributable = Math.round(resTentativeTax * ratio * 100) / 100;",
-      "gap": "Credit = min(other-state tax, NY tax x other-state wages / resident income). Uses the engine's simplified nonresident tax for the other state rather than the tax actually due; the ratio uses W-2 state wages rather than income derived from the other state as modified for NY; no separate NYC/Yonkers resident credit portions; local income taxes of other states (and the IT-112-C Canadian credit) not handled.",
-      "verified": null
+      "engineAnchor": "legacyOtherStateCredit(ctx, L['39'], L['33'])",
+      "gap": "Line 41 uses the old generic formula (lower of the other state's tax and NY tax times the share of income), in whole dollars, until WP-M2 implements IT-112-R (and IT-112-C).",
+      "verified": null,
+      "engineFile": "src/state-rules/ny.ts"
     },
     {
       "id": "NY.reciprocity",
@@ -198,9 +287,10 @@
       "form": "Form IT-203",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it203i.htm",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "Engine taxes NY-source wages minus the full standard deduction on the brackets. IT-203 computes tax on all income as if a resident, then multiplies by NY-source income / federal AGI, so the engine applies too-low rates. Convenience-of-the-employer allocation of remote work days, Yonkers nonresident earnings tax (0.5%) and IT-203-B allocation are missing.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) =>",
+      "gap": "Until WP-M2 the module keeps the old approximation: NY-source income less the standard deduction through the year's brackets. IT-203 (tax on all income times the NY-source ratio), the convenience-of-the-employer rule and IT-203-B are WP-M2.",
+      "verified": null,
+      "engineFile": "src/state-rules/ny.ts"
     },
     {
       "id": "NY.part_year",
@@ -219,9 +309,16 @@
       "form": "Form IT-215; Form IT-201, line 65",
       "authority": "https://www.tax.ny.gov/pit/credits/earned_income_credit.htm",
       "status": "partial",
-      "engineAnchor": "NY: 0.30, NJ: 0.40, DC: 0.70",
-      "gap": "Rate of 30% of federal EIC is right, but the engine nets it inside max(0, ...) so the refundable excess is lost, and it is not reduced by the NYS household credit as IT-215 requires. The separate NYC EIC (10%-30% of federal for NYC residents) is not modeled.",
-      "verified": null
+      "engineAnchor": "const l12 = dollars(fedEic * 0.30);",
+      "gap": "IT-215 lines 10-16: 30% of the federal EIC less the smaller of the household credit and NYS tax less the resident credit, refundable. Not done: the accumulation distribution credit (Worksheet B line 3), the MFS-from-joint split (line 17), and the NYC EIC (WP-L1). Not done in this session; still WP-S1.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it215i_2025.pdf",
+        "finding": "Form IT-215 (2025, 2024) lines 10-16 and Worksheet B."
+      },
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.eic_hoh_two_children"
     },
     {
       "id": "NY.child_dependent_credits.empire_state_child",
@@ -230,9 +327,21 @@
       "form": "Form IT-213; Form IT-201, line 63",
       "authority": "https://www.tax.ny.gov/pit/credits/empire_state_child_credit.htm",
       "status": "partial",
-      "engineAnchor": "stateExemptionCredit = numChildrenDep * 330;",
-      "gap": "Engine: flat $330 per child, cut to $0 above income $110,000 MFJ / $75,000 other, nonrefundable. Law: 2024 greater of 33% of federal CTC or $100 per child, phased out gradually ($16.50 per $1,000) above those thresholds; for 2025 the FY2026 budget raised it to $1,000 per child under 4 and $330 for ages 4-16, and $500 for ages 4-16 in 2026. The credit is refundable. No child-age input exists.",
-      "verified": null
+      "engineAnchor": "if (rules.escc) {",
+      "gap": "2025 and 2026: $1,000 per child under 4 and $330 (2025) / $500 (2026) per child 4-16, less 1.65% of federal AGI (rounded down to $1,000) over $110,000 / $75,000 / $55,000, refundable; qualifying children from the dependents (under 17, qualifying child). 2024: Worksheet A (the credit as $1,000 per child with the 5% phase-out, limited by federal tax less Schedule 3 credits), the larger of 33% of it or $100 per child. Not done for 2024: Worksheet B (the additional child tax credit part when the federal tax limit binds) and the line 11 worksheet for the mortgage interest, adoption, clean energy and DC homebuyer credits. Not done in this session; still WP-S1.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pit/credits/empire_state_child_credit.htm",
+        "finding": "IT-213 (2025) lines 1-9; IT-213-I (2024) Worksheets A and B; tax.ny.gov ESCC page (updated March 10, 2026): 2026 and 2027 $1,000 / $500."
+      },
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "byYear": {
+        "2024": "partial",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "testAnchor": "NY.2025.empire_state_child_credit"
     },
     {
       "id": "NY.child_dependent_credits.child_care",
@@ -241,9 +350,9 @@
       "form": "Form IT-216; Form IT-201, lines 64 and 70",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'ny-child-care-credit'",
-      "gap": "User must work out the 20%-110% of the federal credit and type it in; the engine does not derive it from dependents.childCareExpenses. The NYC child care credit (IT-216 line 70) is not modeled.",
+      "engineFile": "src/state-rules/ny.ts",
+      "engineAnchor": "key: 'childCareIt216'",
+      "gap": "The NYS child and dependent care credit is entered from Form IT-216 (line 14) and treated as refundable; IT-216's own computation (the line 10 chart and the line 13 New York AGI decimal table) and the NYC credit are not figured. A note asks for it when the federal return has a child care credit. Not done in this session; still WP-S1.",
       "verified": null
     },
     {
@@ -275,10 +384,17 @@
       "form": "Form IT-201, line 30",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "implemented",
-      "engineAnchor": "case 'ny-529-deduction': return Math.min(isMfj ? 10000 : 5000, amt);",
+      "engineAnchor": "L['30'] = dollars(Math.min(joint ? 10000 : 5000",
       "gap": null,
-      "verified": null,
-      "notes": "Cap applied to the user-entered NY 529 contribution. Recapture of nonqualified withdrawals (addition) is not modeled."
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "IT-201-I line 30 and the Line 30 worksheet: contributions up to $5,000 ($10,000 joint) plus 529 distributions included in federal AGI; same in 2024."
+      },
+      "notes": "Cap applied to the user-entered NY 529 contribution. Recapture of nonqualified withdrawals (addition) is not modeled.",
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.ny529_deduction_joint_cap"
     },
     {
       "id": "NY.education_529.tuition_credit",
@@ -297,9 +413,17 @@
       "title": "NYS household credit and NYC household credit",
       "form": "Form IT-201, lines 40 and 48",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
-      "status": "not_modeled",
-      "gap": "Nonrefundable household credit by federal AGI and household size (e.g. NYC single $15 at AGI up to $10,000; NYS up to $75 single, more for families, none above $28,000 / $32,000) is not computed for state or city.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "IT-201-I 2025 (and 2024) household credit tables 1-3 and notes (item C Yes: no credit)."
+      },
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "engineAnchor": "export function nyHouseholdCredit",
+      "testAnchor": "NY.2025.household_credit_mfj_family",
+      "notes": "Married filing separately uses table 3 with both spouses' federal AGI and dependents, entered on the household panel. NYC household credit is WP-L1."
     },
     {
       "id": "NY.other_credits.general",
@@ -308,9 +432,9 @@
       "form": "Form IT-201-ATT",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "All IT-201-ATT credits are typed in as one amount; no refundable/nonrefundable split, limits or carryovers.",
+      "engineFile": "src/state-rules/ny.ts",
+      "engineAnchor": "key: 'nonrefundable', label: 'Line 42",
+      "gap": "IT-201-ATT credits are entered as a nonrefundable total (line 42) and a refundable total (line 71), now kept apart so refundable credits can be refunded. Each credit's own form is not figured. Not done in this session; still WP-S1.",
       "verified": null
     },
     {
@@ -330,10 +454,17 @@
       "form": "Form IT-201, lines 47-58",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "partial",
-      "engineAnchor": "const nycBList = NYC_LOCAL_BRACKETS[effectiveStatus] || NYC_LOCAL_BRACKETS.single;",
-      "gap": "NYC tax on NY taxable income with the 2025 NYC brackets (3.078%-3.876%) and Yonkers 16.75% of NY tax (after credits on the form; engine uses tax before credits) are computed. NYC residency is inferred from the W-2 locality name, which reflects where the employee works, so NYC commuters are wrongly charged NYC resident tax. Missing: NYC household credit, NYC school tax credit, NYC EIC, NYC child care credit, Yonkers nonresident earnings tax, MCTMT.",
-      "verified": { "date": "2026-11-22", "source": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm", "finding": "2025 NYC rate schedule single 12,000/25,000/50,000, MFJ 21,600/45,000/90,000, HOH 14,400/30,000/60,000 at 3.078/3.762/3.819/3.876% matches engine; Yonkers worksheet rate 16.75%." },
-      "notes": "Locality detail is in coverage/local/NY.json."
+      "engineAnchor": "L['47a'] = r2(bracketTax(L['47'], NYC_BRACKETS[status.schedule]));",
+      "gap": "Kept as the old engine figured it until WP-L1: NYC resident tax on line 38 with the 2025 NYC brackets when a New York W-2 locality names NYC / New York (or NY local tax is withheld), or Yonkers 16.75% of line 39; now reported as local tax with box 19 withholding, never in the state refund or liability. Residency is still inferred from the W-2 locality; NYC household, school, EIC and child care credits, Yonkers nonresident tax and MCTMT are WP-L1.",
+      "verified": {
+        "date": "2026-11-22",
+        "source": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
+        "finding": "2025 NYC rate schedule single 12,000/25,000/50,000, MFJ 21,600/45,000/90,000, HOH 14,400/30,000/60,000 at 3.078/3.762/3.819/3.876% matches engine; Yonkers worksheet rate 16.75%."
+      },
+      "notes": "Locality detail is in coverage/local/NY.json.",
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.nyc_resident_tax_local"
     },
     {
       "id": "NY.withholding_payments",
@@ -342,9 +473,12 @@
       "form": "Form IT-201, lines 72-77; Form IT-2105.9",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "partial",
-      "engineAnchor": "const totalResWithholding = localTaxLiability > 0 ? (resWithholding + resLocalTax) : resWithholding;",
-      "gap": "W-2 Box 17 state and Box 19 local withholding are credited. No input for NY estimated payments (IT-2105), extension payments or prior-year overpayment applied, and no IT-2105.9 underpayment penalty or interest.",
-      "verified": null
+      "engineAnchor": "L['72'] = dollars(wh.amount);",
+      "gap": "Line 72 takes NYS withholding from every document (W-2 box 17, 1099s, W-2G); line 75 estimated, extension and prior-year overpayment payments; NYC / Yonkers withholding (box 19) is local (lines 73-74). Not done: the IT-2105.9 underpayment penalty and line 79 (overpayment applied to next year). Not done in this session; still WP-S1.",
+      "verified": null,
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.nyc_resident_tax_local"
     },
     {
       "id": "NY.other_lines",
@@ -352,9 +486,11 @@
       "title": "Sales and use tax, voluntary gifts, refund applied to next year",
       "form": "Form IT-201, lines 59, 60, 79",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
-      "status": "not_modeled",
-      "gap": "Sales or use tax due (line 59), voluntary contributions (line 60), and the amount of overpayment applied to next year's estimated tax are not modeled.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "Line 59 sales or use tax and line 60 voluntary contributions are entered amounts added to the tax. Not done: the sales and use tax worksheet / table and line 79. Not done in this session; still WP-S1.",
+      "verified": null,
+      "engineFile": "src/state-rules/ny.ts",
+      "engineAnchor": "key: 'salesUseTax'"
     },
     {
       "id": "NY.return_output",

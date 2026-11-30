@@ -1,0 +1,2478 @@
+{
+  "jurisdiction": "NY",
+  "cases": [
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.tax_table_example_mfj_38275",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2024.htm",
+      "sourceNote": "NYS tax table example: \"A married couple ... taxable income on line 38 is $38,275 ... the 38,250 - 38,300 income line ... Married filing jointly ... $1,773.\" Wages 38,275 + standard deduction 16,050 = 54,325.",
+      "covers": [
+        "NY.rates_brackets",
+        "NY.standard_deduction"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 54325,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 54325,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.stateFilingStatus": "2",
+        "stateReturnsCalc.NY.lines.34": 16050,
+        "stateReturnsCalc.NY.lines.38": 38275,
+        "stateReturnsCalc.NY.lines.39": 1773
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.tax_table_single_30025",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2024.htm",
+      "sourceNote": "2024 NYS tax table row 30,000 - 30,050: column single $1,487. Taxable income 30,025 = wages 38,025 less standard deduction 8,000.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 38025,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 38025,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 30025,
+        "stateReturnsCalc.NY.lines.39": 1487
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.tax_table_married_joint_30025",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2024.htm",
+      "sourceNote": "2024 NYS tax table row 30,000 - 30,050: column married_joint $1,319. Taxable income 30,025 = wages 46,075 less standard deduction 16,050.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 46075,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 46075,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 30025,
+        "stateReturnsCalc.NY.lines.39": 1319
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.tax_table_head_of_household_30025",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2024.htm",
+      "sourceNote": "2024 NYS tax table row 30,000 - 30,050: column head_of_household $1,403. Taxable income 30,025 = wages 42,225 less standard deduction 11,200 and one dependent exemption 1,000.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 42225,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 42225,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 30025,
+        "stateReturnsCalc.NY.lines.39": 1403
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.tax_table_single_52025",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2024.htm",
+      "sourceNote": "2024 NYS tax table row 52,000 - 52,050: column single $2,697. Taxable income 52,025 = wages 60,025 less standard deduction 8,000.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 60025,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 60025,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 52025,
+        "stateReturnsCalc.NY.lines.39": 2697
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.tax_table_married_joint_52025",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2024.htm",
+      "sourceNote": "2024 NYS tax table row 52,000 - 52,050: column married_joint $2,529. Taxable income 52,025 = wages 68,075 less standard deduction 16,050.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 68075,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 68075,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 52025,
+        "stateReturnsCalc.NY.lines.39": 2529
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.tax_table_head_of_household_52025",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2024.htm",
+      "sourceNote": "2024 NYS tax table row 52,000 - 52,050: column head_of_household $2,613. Taxable income 52,025 = wages 64,225 less standard deduction 11,200 and one dependent exemption 1,000.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 64225,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 64225,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 52025,
+        "stateReturnsCalc.NY.lines.39": 2613
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.tax_table_single_64975",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2024.htm",
+      "sourceNote": "2024 NYS tax table row 64,950 - 65,000: column single $3,409. Taxable income 64,975 = wages 72,975 less standard deduction 8,000.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 72975,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 72975,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 64975,
+        "stateReturnsCalc.NY.lines.39": 3409
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.tax_table_married_joint_64975",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2024.htm",
+      "sourceNote": "2024 NYS tax table row 64,950 - 65,000: column married_joint $3,241. Taxable income 64,975 = wages 81,025 less standard deduction 16,050.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 81025,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 81025,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 64975,
+        "stateReturnsCalc.NY.lines.39": 3241
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.tax_table_head_of_household_64975",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2024.htm",
+      "sourceNote": "2024 NYS tax table row 64,950 - 65,000: column head_of_household $3,325. Taxable income 64,975 = wages 77,175 less standard deduction 11,200 and one dependent exemption 1,000.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 77175,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 77175,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 64975,
+        "stateReturnsCalc.NY.lines.39": 3325
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.tax_table_example_mfj_38275",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2025.htm",
+      "sourceNote": "NYS tax table example: \"A married couple ... taxable income on line 38 is $38,275 ... the 38,250 - 38,300 income line ... Married filing jointly ... $1,773.\" Wages 38,275 + standard deduction 16,050 = 54,325.",
+      "covers": [
+        "NY.rates_brackets",
+        "NY.standard_deduction"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 54325,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 54325,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.stateFilingStatus": "2",
+        "stateReturnsCalc.NY.lines.34": 16050,
+        "stateReturnsCalc.NY.lines.38": 38275,
+        "stateReturnsCalc.NY.lines.39": 1773
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.tax_table_single_30025",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2025.htm",
+      "sourceNote": "2025 NYS tax table row 30,000 - 30,050: column single $1,487. Taxable income 30,025 = wages 38,025 less standard deduction 8,000.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 38025,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 38025,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 30025,
+        "stateReturnsCalc.NY.lines.39": 1487
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.tax_table_married_joint_30025",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2025.htm",
+      "sourceNote": "2025 NYS tax table row 30,000 - 30,050: column married_joint $1,319. Taxable income 30,025 = wages 46,075 less standard deduction 16,050.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 46075,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 46075,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 30025,
+        "stateReturnsCalc.NY.lines.39": 1319
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.tax_table_head_of_household_30025",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2025.htm",
+      "sourceNote": "2025 NYS tax table row 30,000 - 30,050: column head_of_household $1,403. Taxable income 30,025 = wages 42,225 less standard deduction 11,200 and one dependent exemption 1,000.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 42225,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 42225,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 30025,
+        "stateReturnsCalc.NY.lines.39": 1403
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.tax_table_single_52025",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2025.htm",
+      "sourceNote": "2025 NYS tax table row 52,000 - 52,050: column single $2,697. Taxable income 52,025 = wages 60,025 less standard deduction 8,000.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 60025,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 60025,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 52025,
+        "stateReturnsCalc.NY.lines.39": 2697
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.tax_table_married_joint_52025",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2025.htm",
+      "sourceNote": "2025 NYS tax table row 52,000 - 52,050: column married_joint $2,529. Taxable income 52,025 = wages 68,075 less standard deduction 16,050.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 68075,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 68075,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 52025,
+        "stateReturnsCalc.NY.lines.39": 2529
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.tax_table_head_of_household_52025",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2025.htm",
+      "sourceNote": "2025 NYS tax table row 52,000 - 52,050: column head_of_household $2,613. Taxable income 52,025 = wages 64,225 less standard deduction 11,200 and one dependent exemption 1,000.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 64225,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 64225,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 52025,
+        "stateReturnsCalc.NY.lines.39": 2613
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.tax_table_single_64975",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2025.htm",
+      "sourceNote": "2025 NYS tax table row 64,950 - 65,000: column single $3,409. Taxable income 64,975 = wages 72,975 less standard deduction 8,000.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 72975,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 72975,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 64975,
+        "stateReturnsCalc.NY.lines.39": 3409
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.tax_table_married_joint_64975",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2025.htm",
+      "sourceNote": "2025 NYS tax table row 64,950 - 65,000: column married_joint $3,241. Taxable income 64,975 = wages 81,025 less standard deduction 16,050.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 81025,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 81025,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 64975,
+        "stateReturnsCalc.NY.lines.39": 3241
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.tax_table_head_of_household_64975",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2025.htm",
+      "sourceNote": "2025 NYS tax table row 64,950 - 65,000: column head_of_household $3,325. Taxable income 64,975 = wages 77,175 less standard deduction 11,200 and one dependent exemption 1,000.",
+      "covers": [
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 77175,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 77175,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 64975,
+        "stateReturnsCalc.NY.lines.39": 3325
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.worksheet7_single_120000",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "Tax computation worksheet 7 (single, NYAGI over 107,650, taxable income 215,400 or less): line 3 = 112,000 x 6% = 6,720.00; line 4 schedule tax = 6,152.00; line 5 = 568.00; line 6 = 12,350; line 7 = 0.2470; line 8 = 140.30; line 9 = 6,292.",
+      "covers": [
+        "NY.surtaxes_amt_recapture.benefit_recapture",
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 120000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.33": 120000,
+        "stateReturnsCalc.NY.lines.38": 112000,
+        "stateReturnsCalc.NY.lines.39": 6292
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.worksheet8_single_300000",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "Tax computation worksheet 8 (taxable income over 215,400, not over 1,077,550): line 3 schedule tax on 292,000 = 17,603.10; line 4 recapture base 568; line 5 incremental benefit 1,831; line 6 = 84,600, line 7 = 50,000, line 8 = 1.0000; line 10 = 20,002.",
+      "covers": [
+        "NY.surtaxes_amt_recapture.benefit_recapture"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 300000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 300000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 292000,
+        "stateReturnsCalc.NY.lines.39": 20002
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.worksheet2_mfj_200000",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "Tax computation worksheet 2 (joint, taxable income over 161,550, not over 323,200): line 3 schedule tax on 183,950 = 9,897.00; base 333; benefit 807 x (38,450 / 50,000 = 0.769) = 620.58; line 10 = 10,851.",
+      "covers": [
+        "NY.surtaxes_amt_recapture.benefit_recapture"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 200000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 183950,
+        "stateReturnsCalc.NY.lines.39": 10851
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.worksheet7_single_120000",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Tax computation worksheet 7 (single, NYAGI over 107,650, taxable income 215,400 or less): line 3 = 112,000 x 6% = 6,720.00; line 4 schedule tax = 6,152.00; line 5 = 568.00; line 6 = 12,350; line 7 = 0.2470; line 8 = 140.30; line 9 = 6,292.",
+      "covers": [
+        "NY.surtaxes_amt_recapture.benefit_recapture",
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 120000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.33": 120000,
+        "stateReturnsCalc.NY.lines.38": 112000,
+        "stateReturnsCalc.NY.lines.39": 6292
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.worksheet8_single_300000",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Tax computation worksheet 8 (taxable income over 215,400, not over 1,077,550): line 3 schedule tax on 292,000 = 17,603.10; line 4 recapture base 568; line 5 incremental benefit 1,831; line 6 = 84,600, line 7 = 50,000, line 8 = 1.0000; line 10 = 20,002.",
+      "covers": [
+        "NY.surtaxes_amt_recapture.benefit_recapture"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 300000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 300000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 292000,
+        "stateReturnsCalc.NY.lines.39": 20002
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.worksheet2_mfj_200000",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Tax computation worksheet 2 (joint, taxable income over 161,550, not over 323,200): line 3 schedule tax on 183,950 = 9,897.00; base 333; benefit 807 x (38,450 / 50,000 = 0.769) = 620.58; line 10 = 10,851.",
+      "covers": [
+        "NY.surtaxes_amt_recapture.benefit_recapture"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 200000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 183950,
+        "stateReturnsCalc.NY.lines.39": 10851
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2026.worksheet7_single_120000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2026/inc/it2105i_2026.pdf",
+      "sourceNote": "IT-2105-I (2026) worksheet 7: line 3 = 112,000 x 5.90% = 6,608.00; line 4 2026 schedule tax = 6,040.65; line 7 = 0.2470; line 9 = 6,181.",
+      "covers": [
+        "NY.surtaxes_amt_recapture.benefit_recapture",
+        "NY.rates_brackets"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 120000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.39": 6181
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2026.worksheet8_single_300000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2026/inc/it2105i_2026.pdf",
+      "sourceNote": "IT-2105-I (2026) worksheet 8: schedule tax on 292,000 = 17,388.10 + base 567 + benefit 2,047 x 1.0000 = 20,002.",
+      "covers": [
+        "NY.surtaxes_amt_recapture.benefit_recapture"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 300000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 300000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.39": 20002
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2026.single_60000_table_rule",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2026/inc/it2105i_2026.pdf",
+      "sourceNote": "2026 schedule (IT-2105-I) at the middle of the $52,000-$52,050 row (the 2026 table is not published): 586 + (52,025 - 13,900) x 5.40% = 2,644.75 -> 2,645. Standard deduction 8,000.",
+      "covers": [
+        "NY.rates_brackets",
+        "NY.standard_deduction"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 60000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.34": 8000,
+        "stateReturnsCalc.NY.lines.38": 52000,
+        "stateReturnsCalc.NY.lines.39": 2645
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.worksheet11_over_25m",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Tax computation worksheet 11: NYAGI over $25,000,000: taxable income x 10.9%.",
+      "covers": [
+        "NY.surtaxes_amt_recapture.benefit_recapture"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 26000000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 26000000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.39": 2833128
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2026.worksheet11_over_25m",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2026/inc/it2105i_2026.pdf",
+      "sourceNote": "Tax computation worksheet 11: NYAGI over $25,000,000: taxable income x 10.9%.",
+      "covers": [
+        "NY.surtaxes_amt_recapture.benefit_recapture"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 26000000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 26000000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.39": 2833128
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.no_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "No income: lines 19, 33, 38, 39 are 0.",
+      "covers": [
+        "NY.rates_brackets",
+        "NY.starting_point"
+      ],
+      "input": {
+        "residentState": "NY"
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.19": 0,
+        "stateReturnsCalc.NY.lines.33": 0,
+        "stateReturnsCalc.NY.lines.38": 0,
+        "stateReturnsCalc.NY.lines.39": 0,
+        "stateReturnsCalc.NY.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.dependent_filer_standard_deduction",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "Line 34 standard deduction table: single and item C Yes (can be claimed as a dependent) $3,100. Wages 5,000: taxable income 1,900; no household credit with item C Yes.",
+      "covers": [
+        "NY.standard_deduction",
+        "NY.other_credits.household"
+      ],
+      "input": {
+        "residentState": "NY",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 5000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.34": 3100,
+        "stateReturnsCalc.NY.lines.38": 1900,
+        "stateReturnsCalc.NY.lines.40": 0
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.two_dependent_exemptions",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "Line 36: 2 dependents x $1,000 = 2,000. Joint wages 50,000 less 16,050 = 33,950; line 38 = 31,950.",
+      "covers": [
+        "NY.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.36": 2000,
+        "stateReturnsCalc.NY.lines.38": 31950
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.no_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "No income: lines 19, 33, 38, 39 are 0.",
+      "covers": [
+        "NY.rates_brackets",
+        "NY.starting_point"
+      ],
+      "input": {
+        "residentState": "NY"
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.19": 0,
+        "stateReturnsCalc.NY.lines.33": 0,
+        "stateReturnsCalc.NY.lines.38": 0,
+        "stateReturnsCalc.NY.lines.39": 0,
+        "stateReturnsCalc.NY.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.dependent_filer_standard_deduction",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Line 34 standard deduction table: single and item C Yes (can be claimed as a dependent) $3,100. Wages 5,000: taxable income 1,900; no household credit with item C Yes.",
+      "covers": [
+        "NY.standard_deduction",
+        "NY.other_credits.household"
+      ],
+      "input": {
+        "residentState": "NY",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 5000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.34": 3100,
+        "stateReturnsCalc.NY.lines.38": 1900,
+        "stateReturnsCalc.NY.lines.40": 0
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.two_dependent_exemptions",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Line 36: 2 dependents x $1,000 = 2,000. Joint wages 50,000 less 16,050 = 33,950; line 38 = 31,950.",
+      "covers": [
+        "NY.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.36": 2000,
+        "stateReturnsCalc.NY.lines.38": 31950
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2026.no_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "No income: lines 19, 33, 38, 39 are 0.",
+      "covers": [
+        "NY.rates_brackets",
+        "NY.starting_point"
+      ],
+      "input": {
+        "residentState": "NY"
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.19": 0,
+        "stateReturnsCalc.NY.lines.33": 0,
+        "stateReturnsCalc.NY.lines.38": 0,
+        "stateReturnsCalc.NY.lines.39": 0,
+        "stateReturnsCalc.NY.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2026.dependent_filer_standard_deduction",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Line 34 standard deduction table: single and item C Yes (can be claimed as a dependent) $3,100. Wages 5,000: taxable income 1,900; no household credit with item C Yes.",
+      "covers": [
+        "NY.standard_deduction",
+        "NY.other_credits.household"
+      ],
+      "input": {
+        "residentState": "NY",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 5000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.34": 3100,
+        "stateReturnsCalc.NY.lines.38": 1900,
+        "stateReturnsCalc.NY.lines.40": 0
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2026.two_dependent_exemptions",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Line 36: 2 dependents x $1,000 = 2,000. Joint wages 50,000 less 16,050 = 33,950; line 38 = 31,950.",
+      "covers": [
+        "NY.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.36": 2000,
+        "stateReturnsCalc.NY.lines.38": 31950
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.modifications",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "Line 20 other-state bond interest (1099-INT box 8) 1,000; line 21 414(h) from W-2 box 14 2,000; line 26 federal pension 10,000; line 27 taxable Social Security (the federal line 6b amount, subtracted in full); line 28 U.S. Treasury interest (box 3) 500; line 29 IRA 25,000 for a taxpayer born 1955 (59 1/2 before the year), limited to 20,000.",
+      "covers": [
+        "NY.additions_subtractions.general",
+        "NY.additions_subtractions.414h",
+        "NY.retirement_income.social_security",
+        "NY.retirement_income.pension_exclusion"
+      ],
+      "input": {
+        "residentState": "NY",
+        "taxpayer": {
+          "dateOfBirth": "1955-01-15"
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "box14Items": [
+              {
+                "label": "414(H)",
+                "amount": 2000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Muni fund",
+              "amount": 0,
+              "taxExemptInterest": 1000,
+              "treasuryInterest": 500
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 3,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 25000,
+              "grossDistribution": 25000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            },
+            {
+              "id": 4,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-retirement-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 2,
+                "governmentPension": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.20": 1000,
+        "stateReturnsCalc.NY.lines.21": 2000,
+        "stateReturnsCalc.NY.lines.26": 10000,
+        "stateReturnsCalc.NY.lines.28": 500,
+        "stateReturnsCalc.NY.lines.29": 20000
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.modifications",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Line 20 other-state bond interest (1099-INT box 8) 1,000; line 21 414(h) from W-2 box 14 2,000; line 26 federal pension 10,000; line 27 taxable Social Security (the federal line 6b amount, subtracted in full); line 28 U.S. Treasury interest (box 3) 500; line 29 IRA 25,000 for a taxpayer born 1955 (59 1/2 before the year), limited to 20,000.",
+      "covers": [
+        "NY.additions_subtractions.general",
+        "NY.additions_subtractions.414h",
+        "NY.retirement_income.social_security",
+        "NY.retirement_income.pension_exclusion"
+      ],
+      "input": {
+        "residentState": "NY",
+        "taxpayer": {
+          "dateOfBirth": "1955-01-15"
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "box14Items": [
+              {
+                "label": "414(H)",
+                "amount": 2000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Muni fund",
+              "amount": 0,
+              "taxExemptInterest": 1000,
+              "treasuryInterest": 500
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 3,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 25000,
+              "grossDistribution": 25000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            },
+            {
+              "id": 4,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-retirement-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 2,
+                "governmentPension": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.20": 1000,
+        "stateReturnsCalc.NY.lines.21": 2000,
+        "stateReturnsCalc.NY.lines.26": 10000,
+        "stateReturnsCalc.NY.lines.28": 500,
+        "stateReturnsCalc.NY.lines.29": 20000
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2026.modifications",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Line 20 other-state bond interest (1099-INT box 8) 1,000; line 21 414(h) from W-2 box 14 2,000; line 26 federal pension 10,000; line 27 taxable Social Security (the federal line 6b amount, subtracted in full); line 28 U.S. Treasury interest (box 3) 500; line 29 IRA 25,000 for a taxpayer born 1955 (59 1/2 before the year), limited to 20,000.",
+      "covers": [
+        "NY.additions_subtractions.general",
+        "NY.additions_subtractions.414h",
+        "NY.retirement_income.social_security",
+        "NY.retirement_income.pension_exclusion"
+      ],
+      "input": {
+        "residentState": "NY",
+        "taxpayer": {
+          "dateOfBirth": "1955-01-15"
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "box14Items": [
+              {
+                "label": "414(H)",
+                "amount": 2000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Muni fund",
+              "amount": 0,
+              "taxExemptInterest": 1000,
+              "treasuryInterest": 500
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 3,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 25000,
+              "grossDistribution": 25000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            },
+            {
+              "id": 4,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-retirement-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 2,
+                "governmentPension": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.20": 1000,
+        "stateReturnsCalc.NY.lines.21": 2000,
+        "stateReturnsCalc.NY.lines.26": 10000,
+        "stateReturnsCalc.NY.lines.28": 500,
+        "stateReturnsCalc.NY.lines.29": 20000
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.household_credit_mfj_family",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "Household credit table 2: federal AGI 24,000 (over 22,000, not over 25,000), 4 people (2 dependents + 2): $80.",
+      "covers": [
+        "NY.other_credits.household"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 24000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 24000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.40": 80
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.household_credit_single",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "Household credit table 1: single, federal AGI 19,000 (over 7,000, not over 20,000): $45.",
+      "covers": [
+        "NY.other_credits.household"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 19000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 19000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.40": 45
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.household_credit_mfj_family",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Household credit table 2: federal AGI 24,000 (over 22,000, not over 25,000), 4 people (2 dependents + 2): $80.",
+      "covers": [
+        "NY.other_credits.household"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 24000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 24000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.40": 80
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.household_credit_single",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Household credit table 1: single, federal AGI 19,000 (over 7,000, not over 20,000): $45.",
+      "covers": [
+        "NY.other_credits.household"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 19000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 19000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.40": 45
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.eic_hoh_two_children",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it215i_2024.pdf",
+      "sourceNote": "IT-215: line 10 federal EIC 6,475 (pinned below); line 12 = 30% = 1,943; line 13 (Worksheet B: NYS tax 473 less resident credit 0) and line 14 household credit 70: line 15 = 70; line 16 = 1,873.",
+      "covers": [
+        "NY.eitc",
+        "NY.other_credits.household"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child A",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child B",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 25000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 25000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.40": 70,
+        "stateReturnsCalc.NY.lines.65": 1873,
+        "creditsCalc.eitc": 6475
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.eic_hoh_two_children",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it215i_2025.pdf",
+      "sourceNote": "IT-215: line 10 federal EIC 6,799 (pinned below); line 12 = 30% = 2,040; line 13 (Worksheet B: NYS tax 473 less resident credit 0) and line 14 household credit 70: line 15 = 70; line 16 = 1,970.",
+      "covers": [
+        "NY.eitc",
+        "NY.other_credits.household"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child A",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child B",
+              "dateOfBirth": "2019-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 25000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 25000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.40": 70,
+        "stateReturnsCalc.NY.lines.65": 1970,
+        "creditsCalc.eitc": 6799
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.empire_state_child_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it213i_2025.pdf",
+      "sourceNote": "IT-213 (2025): one child under 4 ($1,000) and one age 8 ($330): line 5 = 1,330; line 6 federal AGI 120,000; line 7 = 120,000 - 110,000 = 10,000; line 8 = 1.65% = 165; line 9 = 1,165.",
+      "covers": [
+        "NY.child_dependent_credits.empire_state_child"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 120000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2023-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid",
+              "dateOfBirth": "2017-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.63": 1165
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2026.empire_state_child_credit",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pit/credits/empire_state_child_credit.htm",
+      "sourceNote": "IT-213 (2026): one child under 4 ($1,000) and one age 8 ($500): line 5 = 1,500; line 6 federal AGI 120,000; line 7 = 120,000 - 110,000 = 10,000; line 8 = 1.65% = 165; line 9 = 1,335.",
+      "covers": [
+        "NY.child_dependent_credits.empire_state_child"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 120000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2024-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.63": 1335
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.empire_state_child_credit_worksheet_a",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it213i_2024.pdf",
+      "sourceNote": "IT-213 (2024) Worksheet A: line 1 = 2 x 1,000 = 2,000; line 4 federal AGI 120,000; line 6 = 120,000 - 110,000 = 10,000; line 7 = 500; line 8 = 1,500; federal tax (line 18) is more than 1,500, so line 13 = 1,500. IT-213 line 8 = 33% = 495; line 9 = 2 x 100 = 200; line 10 = 495.",
+      "covers": [
+        "NY.child_dependent_credits.empire_state_child"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 120000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid",
+              "dateOfBirth": "2016-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.63": 495
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.nyc_resident_tax_local",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "NYC resident tax (line 47a) on line 38 52,000, single, 2025 NYC rate schedule (12,000 x 3.078% + 13,000 x 3.762% + 25,000 x 3.819% + 2,000 x 3.876%) = 1,890.69; reported as local tax, kept out of the state liability (WP-L1). NYS withheld 2,500 on line 72; NYC withheld 1,500.",
+      "covers": [
+        "NY.local_income_taxes",
+        "NY.withholding_payments"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 60000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500,
+                "localWages": 60000,
+                "localTaxWithheld": 1500,
+                "localityName": "NYC"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 52000,
+        "stateReturnsCalc.NY.lines.72": 2500,
+        "stateReturnsCalc.NY.localTaxLiability": 1891,
+        "stateReturnsCalc.NY.localTaxWithheld": 1500
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.nyc_resident_tax_local",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "NYC resident tax (line 47a) on line 38 52,000, single, 2025 NYC rate schedule (12,000 x 3.078% + 13,000 x 3.762% + 25,000 x 3.819% + 2,000 x 3.876%) = 1,890.69; reported as local tax, kept out of the state liability (WP-L1). NYS withheld 2,500 on line 72; NYC withheld 1,500.",
+      "covers": [
+        "NY.local_income_taxes",
+        "NY.withholding_payments"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 60000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500,
+                "localWages": 60000,
+                "localTaxWithheld": 1500,
+                "localityName": "NYC"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.38": 52000,
+        "stateReturnsCalc.NY.lines.72": 2500,
+        "stateReturnsCalc.NY.localTaxLiability": 1891,
+        "stateReturnsCalc.NY.localTaxWithheld": 1500
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.ny529_deduction_joint_cap",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "Line 30 worksheet: contributions 12,000 to New York's 529 program, limited to $10,000 on a joint return; line 33 = 80,000 - 10,000 = 70,000.",
+      "covers": [
+        "NY.education_529.deduction"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 80000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "adjustments",
+            "itemKey": "ny-modifications",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "ny529Contributions": 12000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.30": 10000,
+        "stateReturnsCalc.NY.lines.33": 70000
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.capital_gain_in_federal_agi",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "IT-201 line 7 is the federal capital gain; New York taxes it as ordinary income through federal AGI (line 19). Wages 50,000 + long-term gain 5,000: line 19 = line 33 = 55,000.",
+      "covers": [
+        "NY.capital_gains",
+        "NY.starting_point"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 15000,
+              "costBasis": 10000,
+              "term": "long"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.19": 55000,
+        "stateReturnsCalc.NY.lines.33": 55000
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.ny529_deduction_joint_cap",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Line 30 worksheet: contributions 12,000 to New York's 529 program, limited to $10,000 on a joint return; line 33 = 80,000 - 10,000 = 70,000.",
+      "covers": [
+        "NY.education_529.deduction"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 80000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "adjustments",
+            "itemKey": "ny-modifications",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "ny529Contributions": 12000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.30": 10000,
+        "stateReturnsCalc.NY.lines.33": 70000
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.capital_gain_in_federal_agi",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "IT-201 line 7 is the federal capital gain; New York taxes it as ordinary income through federal AGI (line 19). Wages 50,000 + long-term gain 5,000: line 19 = line 33 = 55,000.",
+      "covers": [
+        "NY.capital_gains",
+        "NY.starting_point"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 15000,
+              "costBasis": 10000,
+              "term": "long"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.19": 55000,
+        "stateReturnsCalc.NY.lines.33": 55000
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2026.ny529_deduction_joint_cap",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "Line 30 worksheet: contributions 12,000 to New York's 529 program, limited to $10,000 on a joint return; line 33 = 80,000 - 10,000 = 70,000.",
+      "covers": [
+        "NY.education_529.deduction"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 80000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "adjustments",
+            "itemKey": "ny-modifications",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "ny529Contributions": 12000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.30": 10000,
+        "stateReturnsCalc.NY.lines.33": 70000
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2026.capital_gain_in_federal_agi",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "IT-201 line 7 is the federal capital gain; New York taxes it as ordinary income through federal AGI (line 19). Wages 50,000 + long-term gain 5,000: line 19 = line 33 = 55,000.",
+      "covers": [
+        "NY.capital_gains",
+        "NY.starting_point"
+      ],
+      "input": {
+        "residentState": "NY",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "NY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 15000,
+              "costBasis": 10000,
+              "term": "long"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.19": 55000,
+        "stateReturnsCalc.NY.lines.33": 55000
+      }
+    }
+  ]
+}
