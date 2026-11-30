@@ -1,0 +1,4367 @@
+{
+  "jurisdiction": "IL",
+  "cases": [
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.single_60k_withholding",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-instr.pdf",
+      "sourceNote": "2024 IL-1040: Line 1 federal AGI 60,000 (W-2 box 1); Lines 2-8 zero; Line 9 = 60,000; Line 10a single, Line C not checked = 2,775; Line 11 = 57,225; Line 12 = 57,225 x 4.95% = 2832.6375 -> 2,833; Line 25 withheld 2,500; Line 26 estimated 400; Line 31 = 2,900; refund/owed = 2,900 - 2,833.",
+      "covers": [
+        "IL.starting_point",
+        "IL.personal_exemptions",
+        "IL.rates_brackets",
+        "IL.withholding_payments",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 400
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 60000,
+        "stateReturnsCalc.IL.lines.9": 60000,
+        "stateReturnsCalc.IL.lines.10": 2775,
+        "stateReturnsCalc.IL.lines.11": 57225,
+        "stateReturnsCalc.IL.lines.12": 2833,
+        "stateReturnsCalc.IL.lines.26": 400,
+        "stateReturnsCalc.IL.lines.31": 2900,
+        "stateReturnsCalc.IL.stateFilingStatus": "single",
+        "stateReturnsCalc.IL.stateStandardDeduction": 0,
+        "stateReturnsCalc.IL.refund": 67,
+        "stateReturnsCalc.IL.amountOwed": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.mfj_100k_two_children",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-instr.pdf",
+      "sourceNote": "2024 IL-1040: Line 1 = 100,000; Line 10a married filing jointly = 2 x 2,775 = 5,550; Schedule IL-E/EITC Step 2 line 1 = 2 dependents x 2,775 = 5,550 (Line 10d); Line 10 = 11,100; Line 11 = 88,900; Line 12 = 4400.5500 -> 4,401. Federal AGI 100,000 is too high for the EITC, so no Illinois EITC or Child Tax Credit.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1985-05-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1986-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2019-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "dateOfBirth": "2015-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10a": 5550,
+        "stateReturnsCalc.IL.lines.10d": 5550,
+        "stateReturnsCalc.IL.lines.10": 11100,
+        "stateReturnsCalc.IL.lines.11": 88900,
+        "stateReturnsCalc.IL.lines.12": 4401,
+        "stateReturnsCalc.IL.lines.29": 0,
+        "stateReturnsCalc.IL.lines.30": 0,
+        "stateReturnsCalc.IL.stateFilingStatus": "married_joint"
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.hoh_45k_eitc_child_14",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-schedule-il-e-eic.pdf",
+      "sourceNote": "2024 IL-1040: head of household; Line 10a 2,775 (single column), Line 10d 1 x 2,775; Line 11 = 45,000 - 5,550 = 39,450; Line 12 = 1,953. Federal EIC Table, one child, earned income and AGI 45,000 (row 45,000-45,050, midpoint 45,025): 4,213 - 15.98% x (45,025 - 22,720) = 648.66 -> 649 (Rev. Proc. amounts). Schedule IL-E/EITC line 6 = 649; line 7 = 20% = 129.80 -> 130; line 9 = 130 (Line 29). Step 5: the only child is 14 at year end, not under 12, so Line 30 = 0.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.eitc",
+        "IL.child_dependent_credits",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1980-01-15"
+        },
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Teen",
+              "dateOfBirth": "2010-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "creditsCalc.eitc": 649,
+        "stateReturnsCalc.IL.lines.10": 5550,
+        "stateReturnsCalc.IL.lines.11": 39450,
+        "stateReturnsCalc.IL.lines.12": 1953,
+        "stateReturnsCalc.IL.lines.29": 130,
+        "stateReturnsCalc.IL.lines.30": 0,
+        "stateReturnsCalc.IL.stateFilingStatus": "head_of_household"
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.mfs_50k",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-instr.pdf",
+      "sourceNote": "2024 IL-1040: married filing separately is in the \"Single\" column of the Line 10a chart: 2,775. Line 11 = 50,000 - 2,775 = 47,225; Line 12 = 2337.6375 -> 2,338.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10": 2775,
+        "stateReturnsCalc.IL.lines.11": 47225,
+        "stateReturnsCalc.IL.lines.12": 2338,
+        "stateReturnsCalc.IL.stateFilingStatus": "married_separate"
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.qss_widowed_70k",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-instr.pdf",
+      "sourceNote": "2024 IL-1040: federal qualifying surviving spouse files \"Widowed\" (booklet, Line B), which the Line 10a chart puts in the Single column: 2,775; Line 10d 1 dependent x 2,775; Line 11 = 70,000 - 5,550 = 64,450; Line 12 = 3,190.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "taxpayer": {
+          "dateOfBirth": "1982-02-02"
+        },
+        "household": {
+          "spouseDeathYear": 2023
+        },
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2009-07-07",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.stateFilingStatus": "widowed",
+        "stateReturnsCalc.IL.lines.10a": 2775,
+        "stateReturnsCalc.IL.lines.10": 5550,
+        "stateReturnsCalc.IL.lines.11": 64450,
+        "stateReturnsCalc.IL.lines.12": 3190
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.zero_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-instr.pdf",
+      "sourceNote": "2024 IL-1040: no income: Line 9 = 0; Line 10 = 2,775; Line 11 = 0 (\"may not be less than zero\"); Line 12 = 0; nothing owed or refunded.",
+      "covers": [
+        "IL.rates_brackets",
+        "IL.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.9": 0,
+        "stateReturnsCalc.IL.lines.10": 2775,
+        "stateReturnsCalc.IL.lines.11": 0,
+        "stateReturnsCalc.IL.lines.12": 0,
+        "stateReturnsCalc.IL.refund": 0,
+        "stateReturnsCalc.IL.amountOwed": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.single_agi_250000_exemption",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-instr.pdf",
+      "sourceNote": "2024 IL-1040: federal AGI 250,000 is not greater than $250,000 (Income Exceptions), so Line 10 = 2,775; Line 11 = 247,225; Line 12 = 12237.6375 -> 12,238.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 250000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 250000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10": 2775,
+        "stateReturnsCalc.IL.lines.12": 12238
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.single_agi_250001_no_exemption",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-instr.pdf",
+      "sourceNote": "2024 IL-1040: federal AGI 250,001 is greater than $250,000: \"you are not entitled to an exemption allowance on Line 10. Enter zero\". Line 11 = 250,001; Line 12 = 12,375.0495 -> 12,375.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 250001,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 250001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10": 0,
+        "stateReturnsCalc.IL.lines.11": 250001,
+        "stateReturnsCalc.IL.lines.12": 12375
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.dependent_of_another_low_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-instr.pdf",
+      "sourceNote": "2024 IL-1040: Line C checked; base income 2,000 is \"2,775 or below\", so Line 10a = 2,775; Line 11 = 0; tax 0.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true,
+          "dateOfBirth": "2007-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 2000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 2000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10a": 2775,
+        "stateReturnsCalc.IL.lines.11": 0,
+        "stateReturnsCalc.IL.lines.12": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.dependent_of_another_5000",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-instr.pdf",
+      "sourceNote": "2024 IL-1040: Line C checked; base income 5,000 is \"2,776 or greater\", so Line 10a = 0; Line 11 = 5,000; Line 12 = 5,000 x 4.95% = 247.50, rounded half up to 248.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true,
+          "dateOfBirth": "2007-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10a": 0,
+        "stateReturnsCalc.IL.lines.11": 5000,
+        "stateReturnsCalc.IL.lines.12": 248
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.single_parent_20k_eitc_ctc",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-schedule-il-e-eic.pdf",
+      "sourceNote": "2024 IL-1040: head of household, one child aged 5. Federal EIC Table, one child, 20,000 lies between the earned income amount and the phaseout threshold, so the maximum 4,213 (Rev. Proc.). Schedule IL-E/EITC line 7 = 20% x 4,213 = 842.60 -> 843 (Line 29). Step 5: a dependent child under 12 at year end; line 12 = 20% x 843 = 168.60 -> 169 (Line 30). Both refundable: Line 11 = 20,000 - 5,550 = 14,450, Line 12 = 715, refund = 1,012 - 715.",
+      "covers": [
+        "IL.eitc",
+        "IL.child_dependent_credits",
+        "IL.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1995-01-15"
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2019-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4213,
+        "stateReturnsCalc.IL.lines.29": 843,
+        "stateReturnsCalc.IL.lines.30": 169,
+        "stateReturnsCalc.IL.lines.12": 715,
+        "stateReturnsCalc.IL.refund": 297
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.expanded_eitc_age_22",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-schedule-il-e-eic.pdf",
+      "sourceNote": "Schedule IL-E/EITC instructions (2024): the Illinois EITC is allowed to a filer \"age 18-24 or 65 and older\" with no qualifying child who meets the other federal rules. Single, age 22, wages 8,000: no federal EIC (age test). Expanded EITC Worksheet: line 15 earned income 8,000 is under Table 1; line 18 = EIC Table, no children, row 8,000-8,050, midpoint 8,025 x 7.65% = 613.91 -> 614; line 19 AGI = line 17, so line 23 = 614. Line 7 = 20% = 122.80 -> 123.",
+      "covers": [
+        "IL.eitc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2002-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 8000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "creditsCalc.eitc": 0,
+        "stateReturnsCalc.IL.lines.E-6": 614,
+        "stateReturnsCalc.IL.lines.29": 123
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.mfj_property_tax_k12_credits",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-icr.pdf",
+      "sourceNote": "2024 IL-1040 Schedule ICR: wages 90,000 married filing jointly, Line 14 = (90,000 - 5,550) x 4.95% = 4180.2750 -> 4,180. Line 4a property tax 6,000, 4e 0, 4g = 5% = 300; line 5 = 300; line 6 = 3,880. K-12: 2,000 of tuition; 7c = 2,000 - 250 = 1,750; 7d = 25% = 437.50 -> 438; line 8 = 438. Line 13 = 738 (Line 16); Line 19 = 3,442.",
+      "covers": [
+        "IL.property_rent_credits",
+        "IL.education_529.k12_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "county": "Cook",
+                "propertyTax": 6000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-k12-expenses",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "student": "Kid",
+                "schoolType": "N",
+                "expenses": 2000,
+                "eligible": true
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.14": 4180,
+        "stateReturnsCalc.IL.lines.ICR-4g": 300,
+        "stateReturnsCalc.IL.lines.ICR-7d": 438,
+        "stateReturnsCalc.IL.lines.16": 738,
+        "stateReturnsCalc.IL.lines.19": 3442
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.single_long_term_gain",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-instr.pdf",
+      "sourceNote": "2024 IL-1040: wages 50,000 and a long-term gain of 10,000 (Form 8949: proceeds 25,000, basis 15,000). Federal AGI 60,000 includes the gain (Illinois has no capital gain exclusion or rate); Line 11 = 60,000 - 2,775 = 57,225; Line 12 = 2,833.",
+      "covers": [
+        "IL.capital_gains",
+        "IL.starting_point",
+        "IL.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 25000,
+              "costBasis": 15000,
+              "term": "long"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 60000,
+        "stateReturnsCalc.IL.lines.11": 57225,
+        "stateReturnsCalc.IL.lines.12": 2833
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.single_60k_withholding",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "2025 IL-1040: Line 1 federal AGI 60,000 (W-2 box 1); Lines 2-8 zero; Line 9 = 60,000; Line 10a single, Line C not checked = 2,850; Line 11 = 57,150; Line 12 = 57,150 x 4.95% = 2828.9250 -> 2,829; Line 25 withheld 2,500; Line 26 estimated 400; Line 31 = 2,900; refund/owed = 2,900 - 2,829.",
+      "covers": [
+        "IL.starting_point",
+        "IL.personal_exemptions",
+        "IL.rates_brackets",
+        "IL.withholding_payments",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 400
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 60000,
+        "stateReturnsCalc.IL.lines.9": 60000,
+        "stateReturnsCalc.IL.lines.10": 2850,
+        "stateReturnsCalc.IL.lines.11": 57150,
+        "stateReturnsCalc.IL.lines.12": 2829,
+        "stateReturnsCalc.IL.lines.26": 400,
+        "stateReturnsCalc.IL.lines.31": 2900,
+        "stateReturnsCalc.IL.stateFilingStatus": "single",
+        "stateReturnsCalc.IL.stateStandardDeduction": 0,
+        "stateReturnsCalc.IL.refund": 71,
+        "stateReturnsCalc.IL.amountOwed": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.mfj_100k_two_children",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "2025 IL-1040: Line 1 = 100,000; Line 10a married filing jointly = 2 x 2,850 = 5,700; Schedule IL-E/EITC Step 2 line 1 = 2 dependents x 2,850 = 5,700 (Line 10d); Line 10 = 11,400; Line 11 = 88,600; Line 12 = 4385.7000 -> 4,386. Federal AGI 100,000 is too high for the EITC, so no Illinois EITC or Child Tax Credit.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1985-05-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1986-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "dateOfBirth": "2016-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10a": 5700,
+        "stateReturnsCalc.IL.lines.10d": 5700,
+        "stateReturnsCalc.IL.lines.10": 11400,
+        "stateReturnsCalc.IL.lines.11": 88600,
+        "stateReturnsCalc.IL.lines.12": 4386,
+        "stateReturnsCalc.IL.lines.29": 0,
+        "stateReturnsCalc.IL.lines.30": 0,
+        "stateReturnsCalc.IL.stateFilingStatus": "married_joint"
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.hoh_45k_eitc_child_14",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic.pdf",
+      "sourceNote": "2025 IL-1040: head of household; Line 10a 2,850 (single column), Line 10d 1 x 2,850; Line 11 = 45,000 - 5,700 = 39,300; Line 12 = 1,945. Federal EIC Table, one child, earned income and AGI 45,000 (row 45,000-45,050, midpoint 45,025): 4,328 - 15.98% x (45,025 - 23,350) = 864.34 -> 864 (Rev. Proc. amounts). Schedule IL-E/EITC line 6 = 864; line 7 = 20% = 172.80 -> 173; line 9 = 173 (Line 29). Step 5: the only child is 14 at year end, not under 12, so Line 30 = 0.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.eitc",
+        "IL.child_dependent_credits",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1980-01-15"
+        },
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Teen",
+              "dateOfBirth": "2011-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "creditsCalc.eitc": 864,
+        "stateReturnsCalc.IL.lines.10": 5700,
+        "stateReturnsCalc.IL.lines.11": 39300,
+        "stateReturnsCalc.IL.lines.12": 1945,
+        "stateReturnsCalc.IL.lines.29": 173,
+        "stateReturnsCalc.IL.lines.30": 0,
+        "stateReturnsCalc.IL.stateFilingStatus": "head_of_household"
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.mfs_50k",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "2025 IL-1040: married filing separately is in the \"Single\" column of the Line 10a chart: 2,850. Line 11 = 50,000 - 2,850 = 47,150; Line 12 = 2333.9250 -> 2,334.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10": 2850,
+        "stateReturnsCalc.IL.lines.11": 47150,
+        "stateReturnsCalc.IL.lines.12": 2334,
+        "stateReturnsCalc.IL.stateFilingStatus": "married_separate"
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.qss_widowed_70k",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "2025 IL-1040: federal qualifying surviving spouse files \"Widowed\" (booklet, Line B), which the Line 10a chart puts in the Single column: 2,850; Line 10d 1 dependent x 2,850; Line 11 = 70,000 - 5,700 = 64,300; Line 12 = 3,183.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "taxpayer": {
+          "dateOfBirth": "1982-02-02"
+        },
+        "household": {
+          "spouseDeathYear": 2024
+        },
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2010-07-07",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.stateFilingStatus": "widowed",
+        "stateReturnsCalc.IL.lines.10a": 2850,
+        "stateReturnsCalc.IL.lines.10": 5700,
+        "stateReturnsCalc.IL.lines.11": 64300,
+        "stateReturnsCalc.IL.lines.12": 3183
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.zero_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "2025 IL-1040: no income: Line 9 = 0; Line 10 = 2,850; Line 11 = 0 (\"may not be less than zero\"); Line 12 = 0; nothing owed or refunded.",
+      "covers": [
+        "IL.rates_brackets",
+        "IL.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.9": 0,
+        "stateReturnsCalc.IL.lines.10": 2850,
+        "stateReturnsCalc.IL.lines.11": 0,
+        "stateReturnsCalc.IL.lines.12": 0,
+        "stateReturnsCalc.IL.refund": 0,
+        "stateReturnsCalc.IL.amountOwed": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.single_agi_250000_exemption",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "2025 IL-1040: federal AGI 250,000 is not greater than $250,000 (Income Exceptions), so Line 10 = 2,850; Line 11 = 247,150; Line 12 = 12233.9250 -> 12,234.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 250000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 250000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10": 2850,
+        "stateReturnsCalc.IL.lines.12": 12234
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.single_agi_250001_no_exemption",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "2025 IL-1040: federal AGI 250,001 is greater than $250,000: \"you are not entitled to an exemption allowance on Line 10. Enter zero\". Line 11 = 250,001; Line 12 = 12,375.0495 -> 12,375.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 250001,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 250001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10": 0,
+        "stateReturnsCalc.IL.lines.11": 250001,
+        "stateReturnsCalc.IL.lines.12": 12375
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.dependent_of_another_low_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "2025 IL-1040: Line C checked; base income 2,000 is \"2,850 or below\", so Line 10a = 2,850; Line 11 = 0; tax 0.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true,
+          "dateOfBirth": "2008-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 2000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 2000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10a": 2850,
+        "stateReturnsCalc.IL.lines.11": 0,
+        "stateReturnsCalc.IL.lines.12": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.dependent_of_another_5000",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "2025 IL-1040: Line C checked; base income 5,000 is \"2,851 or greater\", so Line 10a = 0; Line 11 = 5,000; Line 12 = 5,000 x 4.95% = 247.50, rounded half up to 248.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true,
+          "dateOfBirth": "2008-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10a": 0,
+        "stateReturnsCalc.IL.lines.11": 5000,
+        "stateReturnsCalc.IL.lines.12": 248
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.single_parent_20k_eitc_ctc",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic.pdf",
+      "sourceNote": "2025 IL-1040: head of household, one child aged 5. Federal EIC Table, one child, 20,000 lies between the earned income amount and the phaseout threshold, so the maximum 4,328 (Rev. Proc.). Schedule IL-E/EITC line 7 = 20% x 4,328 = 865.60 -> 866 (Line 29). Step 5: a dependent child under 12 at year end; line 12 = 40% x 866 = 346.40 -> 346 (Line 30). Both refundable: Line 11 = 20,000 - 5,700 = 14,300, Line 12 = 708, refund = 1,212 - 708.",
+      "covers": [
+        "IL.eitc",
+        "IL.child_dependent_credits",
+        "IL.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1995-01-15"
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2020-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4328,
+        "stateReturnsCalc.IL.lines.29": 866,
+        "stateReturnsCalc.IL.lines.30": 346,
+        "stateReturnsCalc.IL.lines.12": 708,
+        "stateReturnsCalc.IL.refund": 504
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.expanded_eitc_age_22",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic.pdf",
+      "sourceNote": "Schedule IL-E/EITC instructions (2025): the Illinois EITC is allowed to a filer \"age 18-24 or 65 and older\" with no qualifying child who meets the other federal rules. Single, age 22, wages 8,000: no federal EIC (age test). Expanded EITC Worksheet: line 15 earned income 8,000 is under Table 1; line 18 = EIC Table, no children, row 8,000-8,050, midpoint 8,025 x 7.65% = 613.91 -> 614; line 19 AGI = line 17, so line 23 = 614. Line 7 = 20% = 122.80 -> 123.",
+      "covers": [
+        "IL.eitc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2003-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 8000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "creditsCalc.eitc": 0,
+        "stateReturnsCalc.IL.lines.E-6": 614,
+        "stateReturnsCalc.IL.lines.29": 123
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.mfj_property_tax_k12_credits",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-icr.pdf",
+      "sourceNote": "2025 IL-1040 Schedule ICR: wages 90,000 married filing jointly, Line 14 = (90,000 - 5,700) x 4.95% = 4172.8500 -> 4,173. Line 4a property tax 6,000, 4e 0, 4g = 5% = 300; line 5 = 300; line 6 = 3,873. K-12: 2,000 of tuition; 7c = 2,000 - 250 = 1,750; 7d = 25% = 437.50 -> 438; line 8 = 438. Line 13 = 738 (Line 16); Line 19 = 3,435.",
+      "covers": [
+        "IL.property_rent_credits",
+        "IL.education_529.k12_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "county": "Cook",
+                "propertyTax": 6000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-k12-expenses",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "student": "Kid",
+                "schoolType": "N",
+                "expenses": 2000,
+                "eligible": true
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.14": 4173,
+        "stateReturnsCalc.IL.lines.ICR-4g": 300,
+        "stateReturnsCalc.IL.lines.ICR-7d": 438,
+        "stateReturnsCalc.IL.lines.16": 738,
+        "stateReturnsCalc.IL.lines.19": 3435
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.single_long_term_gain",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "2025 IL-1040: wages 50,000 and a long-term gain of 10,000 (Form 8949: proceeds 25,000, basis 15,000). Federal AGI 60,000 includes the gain (Illinois has no capital gain exclusion or rate); Line 11 = 60,000 - 2,850 = 57,150; Line 12 = 2,829.",
+      "covers": [
+        "IL.capital_gains",
+        "IL.starting_point",
+        "IL.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 25000,
+              "costBasis": 15000,
+              "term": "long"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 60000,
+        "stateReturnsCalc.IL.lines.11": 57150,
+        "stateReturnsCalc.IL.lines.12": 2829
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.single_60k_withholding",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+      "sourceNote": "2026 (IL-1040 not yet published; exemption from IDOR answer.851, rate from the 2026 IL-1040-ES): Line 1 federal AGI 60,000 (W-2 box 1); Lines 2-8 zero; Line 9 = 60,000; Line 10a single, Line C not checked = 2,925; Line 11 = 57,075; Line 12 = 57,075 x 4.95% = 2825.2125 -> 2,825; Line 25 withheld 2,500; Line 26 estimated 400; Line 31 = 2,900; refund/owed = 2,900 - 2,825.",
+      "covers": [
+        "IL.starting_point",
+        "IL.personal_exemptions",
+        "IL.rates_brackets",
+        "IL.withholding_payments",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 400
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 60000,
+        "stateReturnsCalc.IL.lines.9": 60000,
+        "stateReturnsCalc.IL.lines.10": 2925,
+        "stateReturnsCalc.IL.lines.11": 57075,
+        "stateReturnsCalc.IL.lines.12": 2825,
+        "stateReturnsCalc.IL.lines.26": 400,
+        "stateReturnsCalc.IL.lines.31": 2900,
+        "stateReturnsCalc.IL.stateFilingStatus": "single",
+        "stateReturnsCalc.IL.stateStandardDeduction": 0,
+        "stateReturnsCalc.IL.refund": 75,
+        "stateReturnsCalc.IL.amountOwed": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.mfj_100k_two_children",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+      "sourceNote": "2026 (IL-1040 not yet published; exemption from IDOR answer.851, rate from the 2026 IL-1040-ES): Line 1 = 100,000; Line 10a married filing jointly = 2 x 2,925 = 5,850; Schedule IL-E/EITC Step 2 line 1 = 2 dependents x 2,925 = 5,850 (Line 10d); Line 10 = 11,700; Line 11 = 88,300; Line 12 = 4370.8500 -> 4,371. Federal AGI 100,000 is too high for the EITC, so no Illinois EITC or Child Tax Credit.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1985-05-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1986-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2021-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "dateOfBirth": "2017-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10a": 5850,
+        "stateReturnsCalc.IL.lines.10d": 5850,
+        "stateReturnsCalc.IL.lines.10": 11700,
+        "stateReturnsCalc.IL.lines.11": 88300,
+        "stateReturnsCalc.IL.lines.12": 4371,
+        "stateReturnsCalc.IL.lines.29": 0,
+        "stateReturnsCalc.IL.lines.30": 0,
+        "stateReturnsCalc.IL.stateFilingStatus": "married_joint"
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.hoh_45k_eitc_child_14",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic.pdf",
+      "sourceNote": "2026 (IL-1040 not yet published; exemption from IDOR answer.851, rate from the 2026 IL-1040-ES): head of household; Line 10a 2,925 (single column), Line 10d 1 x 2,925; Line 11 = 45,000 - 5,850 = 39,150; Line 12 = 1,938. Federal EIC Table, one child, earned income and AGI 45,000 (row 45,000-45,050, midpoint 45,025): 4,427 - 15.98% x (45,025 - 23,890) = 1049.63 -> 1,050 (Rev. Proc. amounts). Schedule IL-E/EITC line 6 = 1,050; line 7 = 20% = 210.00 -> 210; line 9 = 210 (Line 29). Step 5: the only child is 14 at year end, not under 12, so Line 30 = 0.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.eitc",
+        "IL.child_dependent_credits",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1980-01-15"
+        },
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Teen",
+              "dateOfBirth": "2012-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "creditsCalc.eitc": 1050,
+        "stateReturnsCalc.IL.lines.10": 5850,
+        "stateReturnsCalc.IL.lines.11": 39150,
+        "stateReturnsCalc.IL.lines.12": 1938,
+        "stateReturnsCalc.IL.lines.29": 210,
+        "stateReturnsCalc.IL.lines.30": 0,
+        "stateReturnsCalc.IL.stateFilingStatus": "head_of_household"
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.mfs_50k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+      "sourceNote": "2026 (IL-1040 not yet published; exemption from IDOR answer.851, rate from the 2026 IL-1040-ES): married filing separately is in the \"Single\" column of the Line 10a chart: 2,925. Line 11 = 50,000 - 2,925 = 47,075; Line 12 = 2330.2125 -> 2,330.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10": 2925,
+        "stateReturnsCalc.IL.lines.11": 47075,
+        "stateReturnsCalc.IL.lines.12": 2330,
+        "stateReturnsCalc.IL.stateFilingStatus": "married_separate"
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.qss_widowed_70k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+      "sourceNote": "2026 (IL-1040 not yet published; exemption from IDOR answer.851, rate from the 2026 IL-1040-ES): federal qualifying surviving spouse files \"Widowed\" (booklet, Line B), which the Line 10a chart puts in the Single column: 2,925; Line 10d 1 dependent x 2,925; Line 11 = 70,000 - 5,850 = 64,150; Line 12 = 3,175.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "taxpayer": {
+          "dateOfBirth": "1982-02-02"
+        },
+        "household": {
+          "spouseDeathYear": 2025
+        },
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2011-07-07",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.stateFilingStatus": "widowed",
+        "stateReturnsCalc.IL.lines.10a": 2925,
+        "stateReturnsCalc.IL.lines.10": 5850,
+        "stateReturnsCalc.IL.lines.11": 64150,
+        "stateReturnsCalc.IL.lines.12": 3175
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.zero_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+      "sourceNote": "2026 (IL-1040 not yet published; exemption from IDOR answer.851, rate from the 2026 IL-1040-ES): no income: Line 9 = 0; Line 10 = 2,925; Line 11 = 0 (\"may not be less than zero\"); Line 12 = 0; nothing owed or refunded.",
+      "covers": [
+        "IL.rates_brackets",
+        "IL.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.9": 0,
+        "stateReturnsCalc.IL.lines.10": 2925,
+        "stateReturnsCalc.IL.lines.11": 0,
+        "stateReturnsCalc.IL.lines.12": 0,
+        "stateReturnsCalc.IL.refund": 0,
+        "stateReturnsCalc.IL.amountOwed": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.single_agi_250000_exemption",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+      "sourceNote": "2026 (IL-1040 not yet published; exemption from IDOR answer.851, rate from the 2026 IL-1040-ES): federal AGI 250,000 is not greater than $250,000 (Income Exceptions), so Line 10 = 2,925; Line 11 = 247,075; Line 12 = 12230.2125 -> 12,230.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 250000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 250000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10": 2925,
+        "stateReturnsCalc.IL.lines.12": 12230
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.single_agi_250001_no_exemption",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+      "sourceNote": "2026 (IL-1040 not yet published; exemption from IDOR answer.851, rate from the 2026 IL-1040-ES): federal AGI 250,001 is greater than $250,000: \"you are not entitled to an exemption allowance on Line 10. Enter zero\". Line 11 = 250,001; Line 12 = 12,375.0495 -> 12,375.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 250001,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 250001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10": 0,
+        "stateReturnsCalc.IL.lines.11": 250001,
+        "stateReturnsCalc.IL.lines.12": 12375
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.dependent_of_another_low_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+      "sourceNote": "2026 (IL-1040 not yet published; exemption from IDOR answer.851, rate from the 2026 IL-1040-ES): Line C checked; base income 2,000 is \"2,925 or below\", so Line 10a = 2,925; Line 11 = 0; tax 0.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true,
+          "dateOfBirth": "2009-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 2000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 2000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10a": 2925,
+        "stateReturnsCalc.IL.lines.11": 0,
+        "stateReturnsCalc.IL.lines.12": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.dependent_of_another_5000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+      "sourceNote": "2026 (IL-1040 not yet published; exemption from IDOR answer.851, rate from the 2026 IL-1040-ES): Line C checked; base income 5,000 is \"2,926 or greater\", so Line 10a = 0; Line 11 = 5,000; Line 12 = 5,000 x 4.95% = 247.50, rounded half up to 248.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true,
+          "dateOfBirth": "2009-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10a": 0,
+        "stateReturnsCalc.IL.lines.11": 5000,
+        "stateReturnsCalc.IL.lines.12": 248
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.single_parent_20k_eitc_ctc",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic.pdf",
+      "sourceNote": "2026 (IL-1040 not yet published; exemption from IDOR answer.851, rate from the 2026 IL-1040-ES): head of household, one child aged 5. Federal EIC Table, one child, 20,000 lies between the earned income amount and the phaseout threshold, so the maximum 4,427 (Rev. Proc.). Schedule IL-E/EITC line 7 = 20% x 4,427 = 885.40 -> 885 (Line 29). Step 5: a dependent child under 12 at year end; line 12 = 40% x 885 = 354.00 -> 354 (Line 30). Both refundable: Line 11 = 20,000 - 5,850 = 14,150, Line 12 = 700, refund = 1,239 - 700.",
+      "covers": [
+        "IL.eitc",
+        "IL.child_dependent_credits",
+        "IL.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1995-01-15"
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2021-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4427,
+        "stateReturnsCalc.IL.lines.29": 885,
+        "stateReturnsCalc.IL.lines.30": 354,
+        "stateReturnsCalc.IL.lines.12": 700,
+        "stateReturnsCalc.IL.refund": 539
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.expanded_eitc_age_22",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic.pdf",
+      "sourceNote": "Schedule IL-E/EITC instructions (2025): the Illinois EITC is allowed to a filer \"age 18-24 or 65 and older\" with no qualifying child who meets the other federal rules. Single, age 22, wages 8,000: no federal EIC (age test). Expanded EITC Worksheet: line 15 earned income 8,000 is under Table 1; line 18 = EIC Table, no children, row 8,000-8,050, midpoint 8,025 x 7.65% = 613.91 -> 614; line 19 AGI = line 17, so line 23 = 614. Line 7 = 20% = 122.80 -> 123.",
+      "covers": [
+        "IL.eitc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2004-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 8000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "creditsCalc.eitc": 0,
+        "stateReturnsCalc.IL.lines.E-6": 614,
+        "stateReturnsCalc.IL.lines.29": 123
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.mfj_property_tax_k12_credits",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-icr.pdf",
+      "sourceNote": "2026 (IL-1040 not yet published; exemption from IDOR answer.851, rate from the 2026 IL-1040-ES) Schedule ICR: wages 90,000 married filing jointly, Line 14 = (90,000 - 5,850) x 4.95% = 4165.4250 -> 4,165. Line 4a property tax 6,000, 4e 0, 4g = 5% = 300; line 5 = 300; line 6 = 3,865. K-12: 2,000 of tuition; 7c = 2,000 - 250 = 1,750; 7d = 25% = 437.50 -> 438; line 8 = 438. Line 13 = 738 (Line 16); Line 19 = 3,427.",
+      "covers": [
+        "IL.property_rent_credits",
+        "IL.education_529.k12_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "county": "Cook",
+                "propertyTax": 6000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-k12-expenses",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "student": "Kid",
+                "schoolType": "N",
+                "expenses": 2000,
+                "eligible": true
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.14": 4165,
+        "stateReturnsCalc.IL.lines.ICR-4g": 300,
+        "stateReturnsCalc.IL.lines.ICR-7d": 438,
+        "stateReturnsCalc.IL.lines.16": 738,
+        "stateReturnsCalc.IL.lines.19": 3427
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.single_long_term_gain",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/questionsandanswers/answer.851.html",
+      "sourceNote": "2026 (IL-1040 not yet published; exemption from IDOR answer.851, rate from the 2026 IL-1040-ES): wages 50,000 and a long-term gain of 10,000 (Form 8949: proceeds 25,000, basis 15,000). Federal AGI 60,000 includes the gain (Illinois has no capital gain exclusion or rate); Line 11 = 60,000 - 2,925 = 57,075; Line 12 = 2,825.",
+      "covers": [
+        "IL.capital_gains",
+        "IL.starting_point",
+        "IL.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 25000,
+              "costBasis": 15000,
+              "term": "long"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 60000,
+        "stateReturnsCalc.IL.lines.11": 57075,
+        "stateReturnsCalc.IL.lines.12": 2825
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.itin_filer_eitc",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-il-e-eic.pdf",
+      "sourceNote": "2025 Schedule IL-E/EITC line 5a (\"I did not qualify for the federal EITC because I have an ITIN\"): head of household with an ITIN, child aged 3 with an SSN, wages 20,000. Federal EIC 0 (Step 1). Expanded EITC Worksheet line 18: one child, 20,000 -> maximum 4,328; line 23 = 4,328; line 7 = 866; Child Tax Credit 40% = 346.",
+      "covers": [
+        "IL.eitc",
+        "IL.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-15",
+          "idType": "itin"
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2022-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "creditsCalc.eitc": 0,
+        "stateReturnsCalc.IL.lines.29": 866,
+        "stateReturnsCalc.IL.lines.30": 346
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.retiree_ss_pension_line5",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/research/publications/pubs/documents/pub-120.pdf",
+      "sourceNote": "Publication 120 and the 2025 booklet, Line 5: single, born 1955 (70), pension 1099-R 30,000 (code 7, taxable) and Social Security 20,000. Federal Social Security Benefits Worksheet: line 2 = 10,000; line 6 = 30,000 + 10,000 = 40,000; over 25,000 by 15,000; line 10 = 9,000; line 11 = 6,000; line 13 = 4,500; line 15 = 5,100; line 16 = 9,600; taxable = min(9,600, 17,000) = 9,600 (Form 1040 line 6b). AGI = 39,600. IL Line 5 = 30,000 + 9,600 = 39,600; Line 9 = 0; Line 10 = 2,850 + 1,000 (Line 10b, 65 or older) = 3,850; tax 0.",
+      "covers": [
+        "IL.retirement_income",
+        "IL.starting_point",
+        "IL.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "incomeLines.6b": 9600,
+        "stateReturnsCalc.IL.lines.1": 39600,
+        "stateReturnsCalc.IL.lines.5": 39600,
+        "stateReturnsCalc.IL.lines.9": 0,
+        "stateReturnsCalc.IL.lines.10b": 1000,
+        "stateReturnsCalc.IL.lines.10": 3850,
+        "stateReturnsCalc.IL.lines.12": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.code_d_annuity_not_subtracted",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/research/publications/pubs/documents/pub-120.pdf",
+      "sourceNote": "Publication 120, \"What federally taxed income may I not subtract\": income that is not from a qualified employee benefit plan. Single, wages 40,000, a commercial annuity 1099-R 10,000 taxable with code D (nonqualified annuity) and an IRA 1099-R 5,000 code 7. AGI = 55,000; Line 5 = 5,000 (the IRA only); Line 9 = 50,000; Line 11 = 47,150; Line 12 = 2,333.925 -> 2,334.",
+      "covers": [
+        "IL.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1964-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Insurance Co",
+              "amount": 10000,
+              "grossDistribution": 30000,
+              "distributionCode": "7D"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 5000,
+              "grossDistribution": 5000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 55000,
+        "stateReturnsCalc.IL.lines.5": 5000,
+        "stateReturnsCalc.IL.lines.11": 47150,
+        "stateReturnsCalc.IL.lines.12": 2334
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.mfj_65_and_blind",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "2025 booklet Lines 10b and 10c: married filing jointly, both born 1958 (67) and the taxpayer legally blind: 10a = 5,700; 10b = 2 x 1,000; 10c = 1 x 1,000; Line 10 = 8,700. Wages 80,000: Line 11 = 71,300; Line 12 = 3,529.35 -> 3,529.",
+      "covers": [
+        "IL.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1958-02-02",
+          "blind": true
+        },
+        "spouse": {
+          "dateOfBirth": "1958-09-09"
+        },
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10a": 5700,
+        "stateReturnsCalc.IL.lines.10b": 2000,
+        "stateReturnsCalc.IL.lines.10c": 1000,
+        "stateReturnsCalc.IL.lines.10": 8700,
+        "stateReturnsCalc.IL.lines.12": 3529
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.single_529_able_limits",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-m.pdf",
+      "sourceNote": "2025 Schedule M line 13: Bright Start 6,000 + Bright Directions 7,000 = 13,000 (13a); line 13 = lesser of 13,000 and 10,000 = 10,000. Line 20a ABLE 3,000; line 20 = 3,000. Line 42 = 13,000 (Line 7). Wages 80,000: Line 9 = 67,000; Line 11 = 64,150; Line 12 = 3,175.425 -> 3,175.",
+      "covers": [
+        "IL.education_529.deduction",
+        "IL.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "adjustments",
+            "itemKey": "il-529-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "account": "BS1",
+                "amount": 6000
+              },
+              {
+                "id": 2,
+                "account": "BD1",
+                "amount": 7000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "adjustments",
+            "itemKey": "il-able-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "account": "AB1",
+                "amount": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.M-13a": 13000,
+        "stateReturnsCalc.IL.lines.M-13": 10000,
+        "stateReturnsCalc.IL.lines.M-20": 3000,
+        "stateReturnsCalc.IL.lines.7": 13000,
+        "stateReturnsCalc.IL.lines.9": 67000,
+        "stateReturnsCalc.IL.lines.12": 3175
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.mfj_529_limit_20000",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-m.pdf",
+      "sourceNote": "2025 Schedule M line 13 on a joint return: contributions 25,000, limited to 20,000. Wages 120,000: Line 9 = 100,000; Line 10 = 5,700; Line 11 = 94,300; Line 12 = 4,667.85 -> 4,668.",
+      "covers": [
+        "IL.education_529.deduction"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "adjustments",
+            "itemKey": "il-529-deduction",
+            "amount": 25000
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.M-13": 20000,
+        "stateReturnsCalc.IL.lines.9": 100000,
+        "stateReturnsCalc.IL.lines.12": 4668
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.exempt_interest_and_treasury",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-m.pdf",
+      "sourceNote": "2025 IL-1040 Line 2 (Form 1040 line 2a) and Schedule M line 22: wages 40,000; 1099-INT box 1 1,000, box 3 (U.S. Treasury) 400, box 8 (tax-exempt) 300. AGI = 41,400; Line 2 = 300; Line 4 = 41,700; Schedule M line 22 = 400 (Line 7); Line 9 = 41,300; Line 11 = 38,450; Line 12 = 1,903.275 -> 1,903.",
+      "covers": [
+        "IL.additions_subtractions",
+        "IL.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 400,
+              "taxExemptInterest": 300
+            }
+          ]
+        },
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 41400,
+        "stateReturnsCalc.IL.lines.2": 300,
+        "stateReturnsCalc.IL.lines.M-22": 400,
+        "stateReturnsCalc.IL.lines.9": 41300,
+        "stateReturnsCalc.IL.lines.12": 1903
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.property_tax_credit_limited_to_tax",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-icr.pdf",
+      "sourceNote": "2025 Schedule ICR line 5 (\"Compare Lines 3 and 4g, and enter the lesser\"): single, wages 5,000; Line 11 = 2,150; Line 14 = 106.425 -> 106. Property tax 4,000: 4g = 200; line 5 = 106. Line 19 = 0.",
+      "covers": [
+        "IL.property_rent_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTax": 4000
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.14": 106,
+        "stateReturnsCalc.IL.lines.ICR-4g": 200,
+        "stateReturnsCalc.IL.lines.16": 106,
+        "stateReturnsCalc.IL.lines.19": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.mfj_agi_over_500000_no_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-icr.pdf",
+      "sourceNote": "2025 booklet Income Exceptions and Schedule ICR: married filing jointly, federal AGI 500,001: Line 10 = 0, and no property tax credit. Line 12 = 500,001 x 4.95% = 24,750.0495 -> 24,750.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.property_rent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 500001,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 500001,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTax": 9000
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10": 0,
+        "stateReturnsCalc.IL.lines.12": 24750,
+        "stateReturnsCalc.IL.lines.16": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.use_tax_table",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "2025 booklet Line 21, UT Table: AGI 60,000 is in the $50,001 - $75,000 row: $31. Line 23 = Line 19 + 31.",
+      "covers": [
+        "IL.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useTable": true
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.21": 31,
+        "stateReturnsCalc.IL.lines.23": 2860,
+        "stateReturnsCalc.IL.totalTax": 2860
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.use_tax_worksheet",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-instr.pdf",
+      "sourceNote": "2025 booklet Line 21, UT Worksheet: 1a 1,000 x 6.25% = 62.50 -> 63; 2a 200 x 1% = 2; line 3 = 65; line 4 sales tax paid elsewhere 10; line 5 = 55.",
+      "covers": [
+        "IL.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "generalMerchandise": 1000,
+                "foodDrugs": 200,
+                "salesTaxPaid": 10
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.UT-1b": 63,
+        "stateReturnsCalc.IL.lines.UT-2b": 2,
+        "stateReturnsCalc.IL.lines.21": 55
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.vew_pass_through_donations",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-icr.pdf",
+      "sourceNote": "2025: single, wages 60,000, Line 14 = 2,829. Schedule ICR line 10c = 500 (Line 16). Line 19 = 2,329. K-1-P pass-through withholding 300 (Line 27) and PTE credit 200 (Line 28). Withholding 2,000 (Line 25). Line 31 = 2,500; Line 32 = 171; Schedule G donation 50 (Line 35); Line 37 = 121.",
+      "covers": [
+        "IL.withholding_payments",
+        "IL.other_lines",
+        "IL.other_credits",
+        "IL.business_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-volunteer-emergency-worker",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "taxpayerAwarded": true
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-pass-through",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "entity": "LLC",
+                "withholding": 300,
+                "pteCredit": 200
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-donations",
+            "amount": 50
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.16": 500,
+        "stateReturnsCalc.IL.lines.19": 2329,
+        "stateReturnsCalc.IL.lines.27": 300,
+        "stateReturnsCalc.IL.lines.28": 200,
+        "stateReturnsCalc.IL.lines.31": 2500,
+        "stateReturnsCalc.IL.lines.37": 121,
+        "stateReturnsCalc.IL.refund": 121
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.il1371_test_case_1",
+      "year": 2024,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/IL-1371%20R1224.pdf",
+      "sourceNote": "IL-1371 Test Case 1 (tax year 2024): single, Line C \"You\" box checked, W-2 870 with 30 Illinois tax withheld. Line 1 870; Line 10a 2,775; Line 14 0; Line 25 30; Line 38 refund 30.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.withholding_payments",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1967-08-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 870,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 870,
+                "stateTaxWithheld": 30
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 870,
+        "stateReturnsCalc.IL.lines.10a": 2775,
+        "stateReturnsCalc.IL.lines.14": 0,
+        "stateReturnsCalc.IL.lines.25": 30,
+        "stateReturnsCalc.IL.lines.38": 30,
+        "stateReturnsCalc.IL.refund": 30
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.il1371_test_case_3",
+      "year": 2024,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/IL-1371%20R1224.pdf",
+      "sourceNote": "IL-1371 Test Case 3 (tax year 2024): single, born 03/03/1947, blind. Schedule IL-WIT: W-2 8,100 (234 withheld), W-2G 332 (23), 1099-R 48 (9), 1099-R 450 (1), 1099-G 1,200 (35). Line 1 11,680 (the forms plus 1,550 of U.S. obligation interest, here a 1099-INT box 3); Line 5 498; Schedule M line 22 1,550 (Line 7); Line 10a 2,775, 10b 1,000, 10c 1,000; Line 14 240; Schedule ICR property tax 350, line 5 = 18 (Line 16); Line 20 household employment tax 30; Line 25 302; Schedule G donations 20 + 30 + 48 = 98 (Line 35); Line 41 owed 48. Lines 31 and 41 are not checked: the package does not claim the Illinois EITC, but this filer (over 65, no qualifying child, earned income 8,100) meets the Schedule IL-E/EITC expanded rule, so the app claims it.",
+      "covers": [
+        "IL.rates_brackets",
+        "IL.retirement_income",
+        "IL.additions_subtractions",
+        "IL.personal_exemptions",
+        "IL.property_rent_credits",
+        "IL.other_lines",
+        "IL.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1947-03-03",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 8100,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 8100,
+                "stateTaxWithheld": 234
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Payer 1",
+              "amount": 332,
+              "state": "IL",
+              "stateTaxWithheld": 23
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Payer 2",
+              "amount": 48,
+              "state": "IL",
+              "stateTaxWithheld": 9,
+              "grossDistribution": 48,
+              "distributionCode": "7"
+            },
+            {
+              "id": 3,
+              "type": "1099-R",
+              "payer": "Payer 3",
+              "amount": 450,
+              "state": "IL",
+              "stateTaxWithheld": 1,
+              "grossDistribution": 450,
+              "distributionCode": "7"
+            },
+            {
+              "id": 4,
+              "type": "1099-G",
+              "payer": "Payer 4",
+              "amount": 1200,
+              "state": "IL",
+              "stateTaxWithheld": 35
+            },
+            {
+              "id": 5,
+              "type": "1099-INT",
+              "payer": "U.S. Treasury",
+              "amount": 0,
+              "treasuryInterest": 1550
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "county": "Clay",
+                "propertyTax": 350
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-other-taxes",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "householdEmployment": 30
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-donations",
+            "amount": 98
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 11680,
+        "stateReturnsCalc.IL.lines.5": 498,
+        "stateReturnsCalc.IL.lines.7": 1550,
+        "stateReturnsCalc.IL.lines.10a": 2775,
+        "stateReturnsCalc.IL.lines.10b": 1000,
+        "stateReturnsCalc.IL.lines.10c": 1000,
+        "stateReturnsCalc.IL.lines.14": 240,
+        "stateReturnsCalc.IL.lines.ICR-5": 18,
+        "stateReturnsCalc.IL.lines.16": 18,
+        "stateReturnsCalc.IL.lines.20": 30,
+        "stateReturnsCalc.IL.lines.25": 302,
+        "stateReturnsCalc.IL.lines.35": 98,
+        "stateReturnsCalc.IL.lines.24": 252
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.il1371_test_case_4",
+      "year": 2024,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/IL-1371%20R1224.pdf",
+      "sourceNote": "IL-1371 Test Case 4 (tax year 2024): married filing jointly. Line 1 96,403; Line 6 Illinois refund 946; Line 10a 5,550; Line 14 4,450; Schedule ICR property tax 1,214 -> 61 (Line 16); Schedule 1299-C 710 (Line 17). Federal inputs built for the AGI: W-2 8,000, W-2G 382, a 1099-G Illinois refund of 946 that is taxable in full (last year itemized with room above the standard deduction), and taxable interest for the rest. Lines 25 and 41 are not checked: the package prints Line 25 as 266 while its Schedule IL-WIT adds to 257.",
+      "covers": [
+        "IL.additions_subtractions",
+        "IL.property_rent_credits",
+        "IL.other_credits",
+        "IL.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1967-06-02"
+        },
+        "spouse": {
+          "dateOfBirth": "1969-09-20"
+        },
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 8000,
+                "stateTaxWithheld": 234
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 87075,
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 5000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 45000,
+            "filingStatus": "married_joint",
+            "taxableIncome": 60000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Payer 1",
+              "amount": 382,
+              "state": "IL",
+              "stateTaxWithheld": 23
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "Illinois Department of Revenue",
+              "amount": 0,
+              "stateRefund": 946,
+              "refundTaxYear": 2023,
+              "state": "IL"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "county": "Cook",
+                "propertyTax": 1214
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-schedule-1299c",
+            "amount": 710
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 96403,
+        "stateReturnsCalc.IL.lines.6": 946,
+        "stateReturnsCalc.IL.lines.10a": 5550,
+        "stateReturnsCalc.IL.lines.14": 4450,
+        "stateReturnsCalc.IL.lines.16": 61,
+        "stateReturnsCalc.IL.lines.17": 710
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.il1371_test_case_5",
+      "year": 2024,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/IL-1371%20R1224.pdf",
+      "sourceNote": "IL-1371 Test Case 5 (tax year 2024): married filing jointly, two dependents born 2012 and 2013. Line 1 71,750; Line 2 225; Line 5 16,042; Schedule M line 13 Bright Start 10,000 (Line 7); Line 10a 5,550; Line 10d 5,550; Line 14 1,724; Line 21 use tax 500; Line 25 1,298 + 1 + 323 = 1,622; Line 41 602. Federal inputs built for the AGI: W-2s 44,733 and 10,750, a 1099-R with 16,042 taxable, 225 of tax-exempt interest (1099-INT box 8) and taxable interest for the rest; use tax from the UT Worksheet on 8,000 of purchases (x 6.25% = 500).",
+      "covers": [
+        "IL.rates_brackets",
+        "IL.retirement_income",
+        "IL.education_529.deduction",
+        "IL.additions_subtractions",
+        "IL.personal_exemptions",
+        "IL.other_lines",
+        "IL.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1976-06-02"
+        },
+        "spouse": {
+          "dateOfBirth": "1975-11-07"
+        },
+        "w2s": [
+          {
+            "box1": 44733,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 44733,
+                "stateTaxWithheld": 1298
+              }
+            ]
+          },
+          {
+            "box1": 10750,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 10750,
+                "stateTaxWithheld": 323
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Anthony",
+              "dateOfBirth": "2012-12-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Stephanie",
+              "dateOfBirth": "2013-05-27",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Payer 1",
+              "amount": 16042,
+              "state": "IL",
+              "stateTaxWithheld": 1,
+              "grossDistribution": 16342,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 225,
+              "taxExemptInterest": 225
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "adjustments",
+            "itemKey": "il-529-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "account": "A1111111111111111111",
+                "amount": 10000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "generalMerchandise": 8000
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 71750,
+        "stateReturnsCalc.IL.lines.2": 225,
+        "stateReturnsCalc.IL.lines.5": 16042,
+        "stateReturnsCalc.IL.lines.7": 10000,
+        "stateReturnsCalc.IL.lines.10a": 5550,
+        "stateReturnsCalc.IL.lines.10d": 5550,
+        "stateReturnsCalc.IL.lines.14": 1724,
+        "stateReturnsCalc.IL.lines.21": 500,
+        "stateReturnsCalc.IL.lines.25": 1622,
+        "stateReturnsCalc.IL.lines.41": 602,
+        "stateReturnsCalc.IL.amountOwed": 602
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.il1371_test_case_6",
+      "year": 2024,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/IL-1371%20R1224.pdf",
+      "sourceNote": "IL-1371 Test Case 6 (tax year 2024): married filing jointly, born 1943 and 1947, one dependent born 2012. Line 1 (11,555) (a federal loss; here a Schedule C loss); Schedule M line 1 1,900 and line 4 210 (Line 3 2,110); Line 10a 5,550; 10b 2,000; 10d 2,775; Line 14 0; Line 26 estimated payments 1,000; Line 40 1,000 credited forward. Lines 1 and 9 are not checked: the federal engine reports a negative AGI as zero (src/tax-engine.ts, const agi = ... Math.max(0, ...)), so Line 1 is 0 here; Line 14 is 0 either way.",
+      "covers": [
+        "IL.starting_point",
+        "IL.additions_subtractions",
+        "IL.personal_exemptions",
+        "IL.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1943-06-02"
+        },
+        "spouse": {
+          "dateOfBirth": "1947-06-02"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kerry",
+              "dateOfBirth": "2012-09-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Farm",
+              "owner": "taxpayer",
+              "otherReceipts": 0,
+              "expenses": {
+                "otherExpenses": 11555
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "other-income",
+            "itemKey": "il-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "1",
+                "amount": 1900
+              },
+              {
+                "id": 2,
+                "line": "4",
+                "amount": 210
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1000,
+                "creditForward": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.3": 2110,
+        "stateReturnsCalc.IL.lines.10a": 5550,
+        "stateReturnsCalc.IL.lines.10b": 2000,
+        "stateReturnsCalc.IL.lines.10d": 2775,
+        "stateReturnsCalc.IL.lines.14": 0,
+        "stateReturnsCalc.IL.lines.26": 1000,
+        "stateReturnsCalc.IL.lines.40": 1000,
+        "stateReturnsCalc.IL.lines.38": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.il1371_test_case_1",
+      "year": 2025,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2025%20IL1371%20R0925.pdf",
+      "sourceNote": "IL-1371 Test Case 1 (tax year 2025): single, Line C \"You\" box checked, W-2 870 with 30 Illinois tax withheld. Line 1 870; Line 10a 2,850; Line 14 0; Line 25 30; Line 38 refund 30.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.withholding_payments",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1967-08-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 870,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 870,
+                "stateTaxWithheld": 30
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 870,
+        "stateReturnsCalc.IL.lines.10a": 2850,
+        "stateReturnsCalc.IL.lines.14": 0,
+        "stateReturnsCalc.IL.lines.25": 30,
+        "stateReturnsCalc.IL.lines.38": 30,
+        "stateReturnsCalc.IL.refund": 30
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.il1371_test_case_3",
+      "year": 2025,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2025%20IL1371%20R0925.pdf",
+      "sourceNote": "IL-1371 Test Case 3 (tax year 2025): single, born 03/03/1947, blind. Schedule IL-WIT: W-2 8,170 (234 withheld), W-2G 332 (23), 1099-R 48 (9), 1099-R 450 (1), 1099-G 1,200 (35). Line 1 11,750 (the forms plus 1,550 of U.S. obligation interest, here a 1099-INT box 3); Line 5 498; Schedule M line 22 1,550 (Line 7); Line 10a 2,850, 10b 1,000, 10c 1,000; Line 14 240; Schedule ICR property tax 350, line 5 = 18 (Line 16); Line 20 household employment tax 30; Line 25 302; Schedule G donations 20 + 30 + 48 = 98 (Line 35); Line 41 owed 48. Lines 31 and 41 are not checked: the package does not claim the Illinois EITC, but this filer (over 65, no qualifying child, earned income 8,170) meets the Schedule IL-E/EITC expanded rule, so the app claims it.",
+      "covers": [
+        "IL.rates_brackets",
+        "IL.retirement_income",
+        "IL.additions_subtractions",
+        "IL.personal_exemptions",
+        "IL.property_rent_credits",
+        "IL.other_lines",
+        "IL.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1947-03-03",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 8170,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 8170,
+                "stateTaxWithheld": 234
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Payer 1",
+              "amount": 332,
+              "state": "IL",
+              "stateTaxWithheld": 23
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Payer 2",
+              "amount": 48,
+              "state": "IL",
+              "stateTaxWithheld": 9,
+              "grossDistribution": 48,
+              "distributionCode": "7"
+            },
+            {
+              "id": 3,
+              "type": "1099-R",
+              "payer": "Payer 3",
+              "amount": 450,
+              "state": "IL",
+              "stateTaxWithheld": 1,
+              "grossDistribution": 450,
+              "distributionCode": "7"
+            },
+            {
+              "id": 4,
+              "type": "1099-G",
+              "payer": "Payer 4",
+              "amount": 1200,
+              "state": "IL",
+              "stateTaxWithheld": 35
+            },
+            {
+              "id": 5,
+              "type": "1099-INT",
+              "payer": "U.S. Treasury",
+              "amount": 0,
+              "treasuryInterest": 1550
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "county": "Clay",
+                "propertyTax": 350
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-other-taxes",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "householdEmployment": 30
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-donations",
+            "amount": 98
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 11750,
+        "stateReturnsCalc.IL.lines.5": 498,
+        "stateReturnsCalc.IL.lines.7": 1550,
+        "stateReturnsCalc.IL.lines.10a": 2850,
+        "stateReturnsCalc.IL.lines.10b": 1000,
+        "stateReturnsCalc.IL.lines.10c": 1000,
+        "stateReturnsCalc.IL.lines.14": 240,
+        "stateReturnsCalc.IL.lines.ICR-5": 18,
+        "stateReturnsCalc.IL.lines.16": 18,
+        "stateReturnsCalc.IL.lines.20": 30,
+        "stateReturnsCalc.IL.lines.25": 302,
+        "stateReturnsCalc.IL.lines.35": 98,
+        "stateReturnsCalc.IL.lines.24": 252
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.il1371_test_case_4",
+      "year": 2025,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2025%20IL1371%20R0925.pdf",
+      "sourceNote": "IL-1371 Test Case 4 (tax year 2025): married filing jointly. Line 1 96,540; Line 6 Illinois refund 946; Line 10a 5,700; Line 14 4,450; Schedule ICR property tax 1,214 -> 61 (Line 16); Schedule 1299-C 710 (Line 17). Federal inputs built for the AGI: W-2 8,137, W-2G 382, a 1099-G Illinois refund of 946 that is taxable in full (last year itemized with room above the standard deduction), and taxable interest for the rest. Lines 25 and 41 are not checked: the package prints Line 25 as 266 while its Schedule IL-WIT adds to 257.",
+      "covers": [
+        "IL.additions_subtractions",
+        "IL.property_rent_credits",
+        "IL.other_credits",
+        "IL.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1967-06-02"
+        },
+        "spouse": {
+          "dateOfBirth": "1969-09-20"
+        },
+        "w2s": [
+          {
+            "box1": 8137,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 8137,
+                "stateTaxWithheld": 234
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 87075,
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 5000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 45000,
+            "filingStatus": "married_joint",
+            "taxableIncome": 60000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Payer 1",
+              "amount": 382,
+              "state": "IL",
+              "stateTaxWithheld": 23
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "Illinois Department of Revenue",
+              "amount": 0,
+              "stateRefund": 946,
+              "refundTaxYear": 2024,
+              "state": "IL"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "county": "Cook",
+                "propertyTax": 1214
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-schedule-1299c",
+            "amount": 710
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 96540,
+        "stateReturnsCalc.IL.lines.6": 946,
+        "stateReturnsCalc.IL.lines.10a": 5700,
+        "stateReturnsCalc.IL.lines.14": 4450,
+        "stateReturnsCalc.IL.lines.16": 61,
+        "stateReturnsCalc.IL.lines.17": 710
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.il1371_test_case_5",
+      "year": 2025,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2025%20IL1371%20R0925.pdf",
+      "sourceNote": "IL-1371 Test Case 5 (tax year 2025): married filing jointly, two dependents born 2012 and 2013. Line 1 72,050; Line 2 225; Line 5 16,042; Schedule M line 13 Bright Start 10,000 (Line 7); Line 10a 5,700; Line 10d 5,700; Line 14 1,724; Line 21 use tax 500; Line 25 1,298 + 1 + 323 = 1,622; Line 41 602. Federal inputs built for the AGI: W-2s 44,733 and 10,750, a 1099-R with 16,042 taxable, 225 of tax-exempt interest (1099-INT box 8) and taxable interest for the rest; use tax from the UT Worksheet on 8,000 of purchases (x 6.25% = 500).",
+      "covers": [
+        "IL.rates_brackets",
+        "IL.retirement_income",
+        "IL.education_529.deduction",
+        "IL.additions_subtractions",
+        "IL.personal_exemptions",
+        "IL.other_lines",
+        "IL.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1976-06-02"
+        },
+        "spouse": {
+          "dateOfBirth": "1975-11-07"
+        },
+        "w2s": [
+          {
+            "box1": 44733,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 44733,
+                "stateTaxWithheld": 1298
+              }
+            ]
+          },
+          {
+            "box1": 10750,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 10750,
+                "stateTaxWithheld": 323
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Anthony",
+              "dateOfBirth": "2012-12-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Stephanie",
+              "dateOfBirth": "2013-05-27",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Payer 1",
+              "amount": 16042,
+              "state": "IL",
+              "stateTaxWithheld": 1,
+              "grossDistribution": 16342,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 525,
+              "taxExemptInterest": 225
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "adjustments",
+            "itemKey": "il-529-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "account": "A1111111111111111111",
+                "amount": 10000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "generalMerchandise": 8000
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 72050,
+        "stateReturnsCalc.IL.lines.2": 225,
+        "stateReturnsCalc.IL.lines.5": 16042,
+        "stateReturnsCalc.IL.lines.7": 10000,
+        "stateReturnsCalc.IL.lines.10a": 5700,
+        "stateReturnsCalc.IL.lines.10d": 5700,
+        "stateReturnsCalc.IL.lines.14": 1724,
+        "stateReturnsCalc.IL.lines.21": 500,
+        "stateReturnsCalc.IL.lines.25": 1622,
+        "stateReturnsCalc.IL.lines.41": 602,
+        "stateReturnsCalc.IL.amountOwed": 602
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.il1371_test_case_6",
+      "year": 2025,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2025%20IL1371%20R0925.pdf",
+      "sourceNote": "IL-1371 Test Case 6 (tax year 2025): married filing jointly, born 1943 and 1947, one dependent born 2012. Line 1 (11,555) (a federal loss; here a Schedule C loss); Schedule M line 1 1,900 and line 4 210 (Line 3 2,110); Line 10a 5,700; 10b 2,000; 10d 2,850; Line 14 0; Line 26 estimated payments 1,000; Line 40 1,000 credited forward. Lines 1 and 9 are not checked: the federal engine reports a negative AGI as zero (src/tax-engine.ts, const agi = ... Math.max(0, ...)), so Line 1 is 0 here; Line 14 is 0 either way.",
+      "covers": [
+        "IL.starting_point",
+        "IL.additions_subtractions",
+        "IL.personal_exemptions",
+        "IL.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1943-06-02"
+        },
+        "spouse": {
+          "dateOfBirth": "1947-06-02"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kerry",
+              "dateOfBirth": "2012-09-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Farm",
+              "owner": "taxpayer",
+              "otherReceipts": 0,
+              "expenses": {
+                "otherExpenses": 11555
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "other-income",
+            "itemKey": "il-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "1",
+                "amount": 1900
+              },
+              {
+                "id": 2,
+                "line": "4",
+                "amount": 210
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1000,
+                "creditForward": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.3": 2110,
+        "stateReturnsCalc.IL.lines.10a": 5700,
+        "stateReturnsCalc.IL.lines.10b": 2000,
+        "stateReturnsCalc.IL.lines.10d": 2850,
+        "stateReturnsCalc.IL.lines.14": 0,
+        "stateReturnsCalc.IL.lines.26": 1000,
+        "stateReturnsCalc.IL.lines.40": 1000,
+        "stateReturnsCalc.IL.lines.38": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.il1371_test_case_1",
+      "year": 2026,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2026-il1371.pdf",
+      "sourceNote": "IL-1371 Test Case 1 (tax year 2026): single, Line C \"You\" box checked, W-2 870 with 30 Illinois tax withheld. Line 1 870; Line 10a 2,925; Line 14 0; Line 25 30; Line 38 refund 30.",
+      "covers": [
+        "IL.personal_exemptions",
+        "IL.withholding_payments",
+        "IL.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1967-08-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 870,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 870,
+                "stateTaxWithheld": 30
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 870,
+        "stateReturnsCalc.IL.lines.10a": 2925,
+        "stateReturnsCalc.IL.lines.14": 0,
+        "stateReturnsCalc.IL.lines.25": 30,
+        "stateReturnsCalc.IL.lines.38": 30,
+        "stateReturnsCalc.IL.refund": 30
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.il1371_test_case_3",
+      "year": 2026,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2026-il1371.pdf",
+      "sourceNote": "IL-1371 Test Case 3 (tax year 2026): single, born 03/03/1947, blind. Schedule IL-WIT: W-2 8,170 (234 withheld), W-2G 332 (23), 1099-R 48 (9), 1099-R 450 (1), 1099-G 1,200 (35). Line 1 11,750 (the forms plus 1,550 of U.S. obligation interest, here a 1099-INT box 3); Line 5 498; Schedule M line 22 1,550 (Line 7); Line 10a 2,925, 10b 1,000, 10c 1,000; Line 14 236; Schedule ICR property tax 350, line 5 = 18 (Line 16); Line 20 household employment tax 30; Line 25 302; Schedule G donations 20 + 30 + 48 = 98 (Line 35); Line 41 owed 44. Lines 31 and 41 are not checked: the package does not claim the Illinois EITC, but this filer (over 65, no qualifying child, earned income 8,170) meets the Schedule IL-E/EITC expanded rule, so the app claims it.",
+      "covers": [
+        "IL.rates_brackets",
+        "IL.retirement_income",
+        "IL.additions_subtractions",
+        "IL.personal_exemptions",
+        "IL.property_rent_credits",
+        "IL.other_lines",
+        "IL.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1947-03-03",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 8170,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 8170,
+                "stateTaxWithheld": 234
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Payer 1",
+              "amount": 332,
+              "state": "IL",
+              "stateTaxWithheld": 23
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Payer 2",
+              "amount": 48,
+              "state": "IL",
+              "stateTaxWithheld": 9,
+              "grossDistribution": 48,
+              "distributionCode": "7"
+            },
+            {
+              "id": 3,
+              "type": "1099-R",
+              "payer": "Payer 3",
+              "amount": 450,
+              "state": "IL",
+              "stateTaxWithheld": 1,
+              "grossDistribution": 450,
+              "distributionCode": "7"
+            },
+            {
+              "id": 4,
+              "type": "1099-G",
+              "payer": "Payer 4",
+              "amount": 1200,
+              "state": "IL",
+              "stateTaxWithheld": 35
+            },
+            {
+              "id": 5,
+              "type": "1099-INT",
+              "payer": "U.S. Treasury",
+              "amount": 0,
+              "treasuryInterest": 1550
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "county": "Clay",
+                "propertyTax": 350
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-other-taxes",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "householdEmployment": 30
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-donations",
+            "amount": 98
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 11750,
+        "stateReturnsCalc.IL.lines.5": 498,
+        "stateReturnsCalc.IL.lines.7": 1550,
+        "stateReturnsCalc.IL.lines.10a": 2925,
+        "stateReturnsCalc.IL.lines.10b": 1000,
+        "stateReturnsCalc.IL.lines.10c": 1000,
+        "stateReturnsCalc.IL.lines.14": 236,
+        "stateReturnsCalc.IL.lines.ICR-5": 18,
+        "stateReturnsCalc.IL.lines.16": 18,
+        "stateReturnsCalc.IL.lines.20": 30,
+        "stateReturnsCalc.IL.lines.25": 302,
+        "stateReturnsCalc.IL.lines.35": 98,
+        "stateReturnsCalc.IL.lines.24": 248
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.il1371_test_case_4",
+      "year": 2026,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2026-il1371.pdf",
+      "sourceNote": "IL-1371 Test Case 4 (tax year 2026): married filing jointly. Line 1 96,540; Line 6 Illinois refund 946; Line 10a 5,850; Line 14 4,442; Schedule ICR property tax 1,214 -> 61 (Line 16); Schedule 1299-C 710 (Line 17). Federal inputs built for the AGI: W-2 8,137, W-2G 382, a 1099-G Illinois refund of 946 that is taxable in full (last year itemized with room above the standard deduction), and taxable interest for the rest. Lines 25 and 41 are not checked: the package prints Line 25 as 266 while its Schedule IL-WIT adds to 257.",
+      "covers": [
+        "IL.additions_subtractions",
+        "IL.property_rent_credits",
+        "IL.other_credits",
+        "IL.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1967-06-02"
+        },
+        "spouse": {
+          "dateOfBirth": "1969-09-20"
+        },
+        "w2s": [
+          {
+            "box1": 8137,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 8137,
+                "stateTaxWithheld": 234
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 87075,
+          "priorYearDeductions": {
+            "itemized": true,
+            "incomeTaxesDeducted": 5000,
+            "saltPaid": 9000,
+            "saltDeducted": 9000,
+            "totalItemized": 45000,
+            "filingStatus": "married_joint",
+            "taxableIncome": 60000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Payer 1",
+              "amount": 382,
+              "state": "IL",
+              "stateTaxWithheld": 23
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "Illinois Department of Revenue",
+              "amount": 0,
+              "stateRefund": 946,
+              "refundTaxYear": 2025,
+              "state": "IL"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "county": "Cook",
+                "propertyTax": 1214
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-schedule-1299c",
+            "amount": 710
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 96540,
+        "stateReturnsCalc.IL.lines.6": 946,
+        "stateReturnsCalc.IL.lines.10a": 5850,
+        "stateReturnsCalc.IL.lines.14": 4442,
+        "stateReturnsCalc.IL.lines.16": 61,
+        "stateReturnsCalc.IL.lines.17": 710
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.il1371_test_case_5",
+      "year": 2026,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2026-il1371.pdf",
+      "sourceNote": "IL-1371 Test Case 5 (tax year 2026): married filing jointly, two dependents born 2012 and 2013. Line 1 72,050; Line 2 225; Line 5 16,042; Schedule M line 13 Bright Start 10,000 (Line 7); Line 10a 5,850; Line 10d 5,850; Line 14 1,709; Line 21 use tax 500; Line 25 1,298 + 1 + 323 = 1,622; Line 41 587. Federal inputs built for the AGI: W-2s 44,733 and 10,750, a 1099-R with 16,042 taxable, 225 of tax-exempt interest (1099-INT box 8) and taxable interest for the rest; use tax from the UT Worksheet on 8,000 of purchases (x 6.25% = 500).",
+      "covers": [
+        "IL.rates_brackets",
+        "IL.retirement_income",
+        "IL.education_529.deduction",
+        "IL.additions_subtractions",
+        "IL.personal_exemptions",
+        "IL.other_lines",
+        "IL.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1976-06-02"
+        },
+        "spouse": {
+          "dateOfBirth": "1975-11-07"
+        },
+        "w2s": [
+          {
+            "box1": 44733,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 44733,
+                "stateTaxWithheld": 1298
+              }
+            ]
+          },
+          {
+            "box1": 10750,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 10750,
+                "stateTaxWithheld": 323
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Anthony",
+              "dateOfBirth": "2012-12-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Stephanie",
+              "dateOfBirth": "2013-05-27",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Payer 1",
+              "amount": 16042,
+              "state": "IL",
+              "stateTaxWithheld": 1,
+              "grossDistribution": 16342,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 525,
+              "taxExemptInterest": 225
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "adjustments",
+            "itemKey": "il-529-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "account": "A1111111111111111111",
+                "amount": 10000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "generalMerchandise": 8000
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 72050,
+        "stateReturnsCalc.IL.lines.2": 225,
+        "stateReturnsCalc.IL.lines.5": 16042,
+        "stateReturnsCalc.IL.lines.7": 10000,
+        "stateReturnsCalc.IL.lines.10a": 5850,
+        "stateReturnsCalc.IL.lines.10d": 5850,
+        "stateReturnsCalc.IL.lines.14": 1709,
+        "stateReturnsCalc.IL.lines.21": 500,
+        "stateReturnsCalc.IL.lines.25": 1622,
+        "stateReturnsCalc.IL.lines.41": 587,
+        "stateReturnsCalc.IL.amountOwed": 587
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.il1371_test_case_6",
+      "year": 2026,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2026-il1371.pdf",
+      "sourceNote": "IL-1371 Test Case 6 (tax year 2026): married filing jointly, born 1943 and 1947, one dependent born 2012. Line 1 (11,555) (a federal loss; here a Schedule C loss); Schedule M line 1 1,900 and line 4 210 (Line 3 2,110); Line 10a 5,850; 10b 2,000; 10d 2,925; Line 14 0; Line 26 estimated payments 1,000; Line 40 1,000 credited forward. Lines 1 and 9 are not checked: the federal engine reports a negative AGI as zero (src/tax-engine.ts, const agi = ... Math.max(0, ...)), so Line 1 is 0 here; Line 14 is 0 either way.",
+      "covers": [
+        "IL.starting_point",
+        "IL.additions_subtractions",
+        "IL.personal_exemptions",
+        "IL.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1943-06-02"
+        },
+        "spouse": {
+          "dateOfBirth": "1947-06-02"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kerry",
+              "dateOfBirth": "2012-09-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Farm",
+              "owner": "taxpayer",
+              "otherReceipts": 0,
+              "expenses": {
+                "otherExpenses": 11555
+              }
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "other-income",
+            "itemKey": "il-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "1",
+                "amount": 1900
+              },
+              {
+                "id": 2,
+                "line": "4",
+                "amount": 210
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "section": "credits",
+            "itemKey": "il-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1000,
+                "creditForward": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.3": 2110,
+        "stateReturnsCalc.IL.lines.10a": 5850,
+        "stateReturnsCalc.IL.lines.10b": 2000,
+        "stateReturnsCalc.IL.lines.10d": 2925,
+        "stateReturnsCalc.IL.lines.14": 0,
+        "stateReturnsCalc.IL.lines.26": 1000,
+        "stateReturnsCalc.IL.lines.40": 1000,
+        "stateReturnsCalc.IL.lines.38": 0
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2024.il1371_test_case_7",
+      "year": 2024,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/IL-1371%20R1224.pdf",
+      "sourceNote": "IL-1371 Test Case 7 (tax year 2024): married filing separately. Line 1 125,150; Schedule M line 4 1,600 (Line 3); Line 5 35,000 (a 1099-R); Schedule M line 22 356 (Line 7); Line 10a 2,775; Line 14 4,387. Federal inputs built for the AGI: the 1099-R, 356 of U.S. Treasury interest (1099-INT box 3) and wages for the rest. Line 16 is not checked: the package allows $1,000 of volunteer emergency worker credit, which Schedule ICR line 10c gives only on a joint return.",
+      "covers": [
+        "IL.retirement_income",
+        "IL.additions_subtractions",
+        "IL.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "1978-07-08"
+        },
+        "w2s": [
+          {
+            "box1": 89794,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 89794,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Payer 1",
+              "amount": 35000,
+              "state": "IL",
+              "stateTaxWithheld": 1050,
+              "grossDistribution": 35000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "U.S. Treasury",
+              "amount": 0,
+              "treasuryInterest": 356
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "other-income",
+            "itemKey": "il-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "4",
+                "amount": 1600
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 125150,
+        "stateReturnsCalc.IL.lines.3": 1600,
+        "stateReturnsCalc.IL.lines.5": 35000,
+        "stateReturnsCalc.IL.lines.7": 356,
+        "stateReturnsCalc.IL.lines.10a": 2775,
+        "stateReturnsCalc.IL.lines.14": 4387
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.il1371_test_case_7",
+      "year": 2025,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2025%20IL1371%20R0925.pdf",
+      "sourceNote": "IL-1371 Test Case 7 (tax year 2025): married filing separately. Line 1 125,225; Schedule M line 4 1,600 (Line 3); Line 5 35,000 (a 1099-R); Schedule M line 22 356 (Line 7); Line 10a 2,850; Line 14 4,387. Federal inputs built for the AGI: the 1099-R, 356 of U.S. Treasury interest (1099-INT box 3) and wages for the rest. Line 16 is not checked: the package allows $1,000 of volunteer emergency worker credit, which Schedule ICR line 10c gives only on a joint return.",
+      "covers": [
+        "IL.retirement_income",
+        "IL.additions_subtractions",
+        "IL.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "1978-07-08"
+        },
+        "w2s": [
+          {
+            "box1": 89869,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 89869,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Payer 1",
+              "amount": 35000,
+              "state": "IL",
+              "stateTaxWithheld": 1050,
+              "grossDistribution": 35000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "U.S. Treasury",
+              "amount": 0,
+              "treasuryInterest": 356
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IL",
+            "section": "other-income",
+            "itemKey": "il-additions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "4",
+                "amount": 1600
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.1": 125225,
+        "stateReturnsCalc.IL.lines.3": 1600,
+        "stateReturnsCalc.IL.lines.5": 35000,
+        "stateReturnsCalc.IL.lines.7": 356,
+        "stateReturnsCalc.IL.lines.10a": 2850,
+        "stateReturnsCalc.IL.lines.14": 4387
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2025.il1371_test_case_10",
+      "year": 2025,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2025%20IL1371%20R0925.pdf",
+      "sourceNote": "IL-1371 Test Case 10 (tax year 2025): married filing jointly, both spouses with ITINs (900- numbers), two sons with SSNs born 2015 and 2012, W-2 23,700 with 1,410 withheld. Schedule IL-E/EITC line 5a; Expanded EITC Worksheet line 18 = 7,152, line 23 = 7,152 (line 6); line 9 = 1,430 (Line 29); a son under 12, line 12 = 572 (Line 30). Line 10a 5,700, 10d 5,700, Line 14 609; refund 2,803.",
+      "covers": [
+        "IL.eitc",
+        "IL.child_dependent_credits",
+        "IL.personal_exemptions",
+        "IL.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1976-07-04",
+          "idType": "itin"
+        },
+        "spouse": {
+          "dateOfBirth": "1978-04-12",
+          "idType": "itin"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Bradley",
+              "dateOfBirth": "2015-07-10",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Mark",
+              "dateOfBirth": "2012-12-08",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 23700,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 23700,
+                "stateTaxWithheld": 1410
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "creditsCalc.eitc": 0,
+        "stateReturnsCalc.IL.lines.E-6": 7152,
+        "stateReturnsCalc.IL.lines.29": 1430,
+        "stateReturnsCalc.IL.lines.30": 572,
+        "stateReturnsCalc.IL.lines.10": 11400,
+        "stateReturnsCalc.IL.lines.14": 609,
+        "stateReturnsCalc.IL.lines.38": 2803,
+        "stateReturnsCalc.IL.refund": 2803
+      }
+    },
+    {
+      "jurisdiction": "IL",
+      "id": "IL.2026.il1371_test_case_10",
+      "year": 2026,
+      "kind": "vendor_scenario",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/taxprofessionals/documents/2026-il1371.pdf",
+      "sourceNote": "IL-1371 Test Case 10 (tax year 2026): as for 2025, W-2 23,700. Expanded EITC Worksheet line 23 = 7,316; Line 29 = 1,463; Line 14 = (23,700 - 11,700) x 4.95% = 594; refund 2,864. Not checked: Schedule IL-E/EITC lines 6 and 9 and IL-1040 Line 30, which the 2026 package prints with the 2025 amounts (7,152, 1,430, 572) while its Line 29 and refund use 1,463 and a Child Tax Credit of 585.",
+      "covers": [
+        "IL.eitc",
+        "IL.personal_exemptions",
+        "IL.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1976-07-04",
+          "idType": "itin"
+        },
+        "spouse": {
+          "dateOfBirth": "1978-04-12",
+          "idType": "itin"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Bradley",
+              "dateOfBirth": "2015-07-10",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Mark",
+              "dateOfBirth": "2012-12-08",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 23700,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 23700,
+                "stateTaxWithheld": 1410
+              }
+            ]
+          }
+        ],
+        "residentState": "IL"
+      },
+      "expect": {
+        "creditsCalc.eitc": 0,
+        "stateReturnsCalc.IL.lines.E-6": 7316,
+        "stateReturnsCalc.IL.lines.29": 1463,
+        "stateReturnsCalc.IL.lines.14": 594,
+        "stateReturnsCalc.IL.refund": 2864
+      }
+    }
+  ]
+}

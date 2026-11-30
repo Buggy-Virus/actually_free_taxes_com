@@ -11,13 +11,16 @@
       "form": "Form 500, Line 5; IT-511 Filing Requirements",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "Engine maps the federal status (Georgia follows it). It does not test the filing requirement (required to file federally, Georgia-only taxable income, or income above the Georgia standard deduction: $12,000 single/MFS/HOH/QSS, $24,000 MFJ for 2025).",
+      "gap": "A joint return where one spouse is a nonresident without Georgia income may be filed jointly or separately (WP-M1). The filing requirement is a note; the federal requirement is not tested.",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "2025 IT-511: residents must file if required federally, have GA-only taxable income, or income over $24,000 MFJ / $12,000 single, MFS, HOH, QSS."
-      }
+        "finding": "Form 500 line 5 (2024, 2025): A single, B married filing jointly, C married filing separately, D head of household or qualifying surviving spouse; use the federal status. IT-511: a resident files if required federally, has Georgia-only taxable income, or income over the standard deduction."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "if (status === 'head_of_household' || status === 'qualifying_surviving_spouse') return { code: 'D'",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.qss_70k"
     },
     {
       "id": "GA.starting_point",
@@ -26,13 +29,16 @@
       "form": "Form 500, Line 8",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Georgia starts from federal AGI and adopts the IRC as of a fixed date each year. The engine uses max(state wages + 1099, AGI, federal wages), which can exceed AGI. Georgia's own 2026 overtime and tip exclusions (up to $1,750 each, instead of the federal OBBBA deductions) and decoupling items (bonus depreciation) are not applied.",
+      "gap": "A federal net loss reaches line 8 as zero (the federal engine floors AGI at zero; WP-F6b). Adjustments for federal law changes Georgia has not adopted are typed (Schedule 1 other subtractions and additions).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://dor.georgia.gov/taxes/important-tax-updates",
-        "finding": "2026 changes: Georgia did not adopt the federal overtime/tip exclusions; up to $1,750 of each may be exempted."
-      }
+        "date": "2026-11-30",
+        "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+        "finding": "Form 500 line 8: federal adjusted gross income from Form 1040 (\"Do not use Federal taxable income\"); Schedule 1 adjusts for Georgia law, including federal tax changes Georgia has not adopted (subtraction 16 and the additions)."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "L['8'] = dollars(agi);",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.single_60k"
     },
     {
       "id": "GA.additions_subtractions",
@@ -40,15 +46,17 @@
       "title": "Schedule 1 additions and subtractions",
       "form": "Form 500 Schedule 1",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "No Georgia modification logic. Other-state municipal interest addback, US obligation interest, other-state income tax refunds, high-deductible health plan premiums, organ donation, combat pay and the 2026 overtime/tip exclusions must be typed into the generic panels.",
+      "status": "partial",
+      "gap": "Figured: line 1 (with the Georgia part entered), 7a-7f, 8, 9, 10, other-state refunds in line 12, organ donation cap, 2026 overtime and tips (once per return, our reading). Typed with no logic: lump sum, depreciation, NOL addition, HDHP premiums (the itemizer reduction is not figured), combat pay, entity-level taxed income (PTEADD / PTEDED, other-state entity tax), federal tax change adjustments.",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "2025 IT-511 pages 22-25 list the Schedule 1 subtractions (retirement, military retirement, US obligations, Social Security, other-state refunds, 529, HDHP premiums)."
-      }
+        "finding": "Schedule 1 (2024, 2025): additions 1-5 (non-Georgia municipal interest, Form 4972 lump sums, depreciation, NOL carryover, other); subtractions 7-12 (retirement and military exclusions, Social Security, Path2College, U.S. obligations, depreciation, other: other-state refunds, HDHP premiums, organ donation up to $25,000, combat pay, entity-level taxed income). 2026: overtime and tips up to $1,750 each (DOR updates)."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "S['10'] = dollars(sources.filter(s => s.type === '1099-INT')",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.interest_adjustments"
     },
     {
       "id": "GA.retirement_income.exclusion",
@@ -56,16 +64,23 @@
       "title": "Retirement income exclusion ($35,000 age 62-64 or disabled, $65,000 age 65+, per spouse)",
       "form": "Form 500 Schedule 1, page 2",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'ga-retirement-excl'",
-      "gap": "The 'ga-retirement-excl' panel subtracts whatever the user types with no cap (evalStatePanelAmt has no case for it). Not enforced: the $35,000/$65,000 per-person caps, separate qualification per spouse, age tests, the $5,000 earned-income limit within the exclusion, or proration for nonresidents.",
+      "status": "partial",
+      "gap": "Income is assigned by the owner on each form; jointly owned accounts must be split with the correction field. K-1 income is counted as unearned. 2026: the Form 500 and IT-511 are not published (checked 2026-11-30); the figure is the 2025 one, carried, and every 2026 return says so in a note.",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "Max exclusion $35,000 for age 62-64 or disabled, $65,000 for 65+, each spouse separately; up to $5,000 may be earned income."
+        "finding": "Schedule 1 page 2 (2024, 2025): per person, earned income up to $5,000 plus interest, dividends, alimony, capital gains, other income, taxable IRAs and pensions, rents, royalties and partnership income, up to $35,000 (62-64, or under 62 and permanently disabled) or $65,000 (65 or older); each spouse separately; jointly owned income half to each; Social Security and income not taxed by Georgia left out."
       },
-      "notes": "evalStatePanelAmt in src/tax-engine.ts has no case for this panel key, so the default branch passes the typed amount through uncapped."
+      "notes": "evalStatePanelAmt in src/tax-engine.ts has no case for this panel key, so the default branch passes the typed amount through uncapped.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "R[p] = gaRetirementExclusion({ wages: earned[p].wages, otherEarned: earned[p].se",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.retirement_exclusion_earned_cap_age_63"
     },
     {
       "id": "GA.retirement_income.social_security",
@@ -73,15 +88,17 @@
       "title": "Social Security and Railroad Retirement fully exempt",
       "form": "Form 500 Schedule 1, subtraction 5",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "Taxable Social Security in federal AGI is taxed by the engine unless the user types it into a subtraction panel; it is not taken from the SSA-1099 input automatically.",
+      "status": "implemented",
+      "gap": null,
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "Subtraction 5: Social Security and Railroad Retirement included in federal AGI."
-      }
+        "finding": "Schedule 1 line 8 / subtraction 5: Social Security and Railroad Retirement included in federal AGI (Form 1040 line 6b)."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "S['8'] = dollars(pos(fedLines['6b']));",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.retiree_65_exclusion_social_security"
     },
     {
       "id": "GA.retirement_income.military",
@@ -89,15 +106,22 @@
       "title": "Military retirement exclusion (under 62: $17,500 plus $17,500 with earned income)",
       "form": "Form 500 Schedule 1",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'ga-retirement-excl'",
-      "gap": "No logic for the $17,500 base and $17,500 additional exclusion (needs more than $17,500 of Georgia earned income); the user must work it out and enter it.",
+      "status": "partial",
+      "gap": "The user marks each military 1099-R. 2026: the Form 500 and IT-511 are not published (checked 2026-11-30); the figure is the 2025 one, carried, and every 2026 return says so in a note.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "Up to $17,500 of military retirement excluded under age 62, plus $17,500 more with over $17,500 of Georgia earned income."
-      }
+        "date": "2026-11-30",
+        "source": "https://apps.dor.ga.gov/FillableForms/webpdf/examples/2025GA500.pdf",
+        "finding": "Schedule 1 page 3: under 62, the lesser of military retirement and $17,500; with Georgia earned income over $17,500, the lesser of military retirement and $35,000."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "L['8'] = L['1'] > m.base && L['6'] > m.earnedOver ? Math.min(L['1'], L['7']) : L['3'];",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.military_retirement_under_62"
     },
     {
       "id": "GA.standard_deduction",
@@ -105,15 +129,22 @@
       "title": "Georgia standard deduction",
       "form": "Form 500, Line 11",
       "authority": "https://dor.georgia.gov/taxes/important-tax-updates",
-      "status": "partial",
-      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 12000, married_joint: 24000, married_separate: 12000, head_of_household: 12000 }",
-      "gap": "Engine: $12,000 single/MFS/HOH, $24,000 MFJ for every year. Correct for 2024 and 2025. 2026: $15,000 single/MFS/HOH and $30,000 MFJ. Also, Georgia lets the standard deduction be taken only when the federal standard deduction was taken; the engine always uses it (see GA.itemized_deductions). Nonresident pass does not prorate it.",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "gap": null,
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://dor.georgia.gov/taxes/important-tax-updates",
-        "finding": "2026: standard deduction raised to $15,000 single and $30,000 MFJ (DOR 2026 withholding guide: $15,000 also for HOH and MFS). 2025 IT-511 Line 11: $12,000 single/MFS/HOH/QSS, $24,000 MFJ."
-      }
+        "finding": "2024 and 2025 line 11: $12,000 (A, C, D), $24,000 (B); \"If you use the standard deduction on your Federal return, you must use the Georgia standard deduction\". 2026 (DOR Important Tax Updates): \"$15,000 for single taxpayers, heads of households, and married taxpayers filing separately, or $30,000 for married taxpayers filing jointly\"."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "L['11'] = joint ? rules.standardDeduction.joint : rules.standardDeduction.other;",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2026.single_60k"
     },
     {
       "id": "GA.itemized_deductions",
@@ -121,13 +152,17 @@
       "title": "Itemized deductions (must match federal election; minus non-Georgia income taxes)",
       "form": "Form 500, Lines 12a-12c",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-      "status": "not_modeled",
-      "gap": "Georgia requires itemizing when the federal return itemizes (or the MFS spouse itemizes), using federal Schedule A less income taxes paid to other states (prorated under the SALT cap formula). The engine never carries itemized deductions for GA and always uses the Georgia standard deduction.",
+      "status": "partial",
+      "gap": "Schedule A is the federal one as figured; Georgia adjustments for federal changes it has not adopted (the 2025 booklet still describes the $10,000 SALT limit) are not figured. Line 19 gives $300 for each spouse on a joint return: the booklet says \"per taxpayer\" without saying how a joint return counts (our reading).",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "Line 12: if you itemize federally you must itemize on Georgia; 12b removes income taxes other than Georgia using the SALT-cap ratio."
-      }
+        "finding": "Lines 12a-12c: itemize when the federal return itemizes (or the separate-filing spouse itemizes); 12a federal Schedule A; 12b other states' income taxes in the share the SALT limit allowed (other-state tax / line 5d x the lesser of line 5d and the limit) and interest expense for income exempt from Georgia. Line 19: itemizer credit \"up to $300 per taxpayer\", not more than the tax."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "L['12b'] = dollars(otherStateTax * allowedShare + panelSum(ctx, 'ga-itemized', 'exemptIncomeInterest'));",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.itemizer_other_state_tax"
     },
     {
       "id": "GA.personal_exemptions",
@@ -136,14 +171,21 @@
       "form": "Form 500, Line 14",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "partial" },
-      "engineAnchor": "NY: 1000, NJ: 1500, IL: 2775, MA: 1000, MI: 5600, MD: 3200, GA: 4000,",
-      "gap": "Engine: $4,000 per dependent and no personal exemption, which matches 2024 and 2025. 2026: the 2026 IT-511 is not published; no change to the $4,000 dependent exemption appears in the DOR 2026 update list, but this is unverified. Nonresident pass does not prorate it.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "gap": "2026: the $4,000 dependent exemption is the 2025 figure, carried (DOR's 2026 update list does not mention it).",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "2025 Line 14: number of dependents x $4,000; no taxpayer/spouse exemption line."
-      }
+        "finding": "Line 14 (2024, 2025): number of dependents on line 7c (qualified dependents under federal rules plus unborn dependents, line 7b) x $4,000; no personal exemption."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "L['14'] = L['7c'] * rules.dependentExemption;",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.unborn_dependent"
     },
     {
       "id": "GA.rates_brackets",
@@ -151,15 +193,22 @@
       "title": "Flat income tax rate",
       "form": "Form 500, Line 16",
       "authority": "https://dor.georgia.gov/taxes/important-tax-updates",
-      "status": "partial",
-      "byYear": { "2024": "implemented", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "isFlat: true, flatRate: 0.0539,",
-      "gap": "Engine applies 5.39% to every year and every status. Official: 5.39% (2024), 5.19% (2025), 4.99% (2026). A 2025 filer with $50,000 taxable income is overtaxed by $100; 2026 by $200.",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "gap": null,
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "2025 IT-511: rate is 5.19% effective Jan 1, 2025 (Line 16). DOR Important Tax Updates: 2026 flat rate reduced to 4.99%."
-      }
+        "date": "2026-11-30",
+        "source": "https://dor.georgia.gov/taxes/important-tax-updates",
+        "finding": "Line 16: 5.39% (2024 form), 5.19% (2025 booklet and form), 4.99% for 2026 (DOR Important Tax Updates: \"reduced to a flat rate of 4.99%\"); one rate for every status; rounded to the dollar."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "rate: 0.0499,",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2026.single_60k"
     },
     {
       "id": "GA.capital_gains",
@@ -168,10 +217,17 @@
       "form": "Form 500, Line 8",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "implemented",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
       "gap": null,
-      "verified": null,
-      "notes": "No Georgia exclusion or special rate for general capital gains; they flow through federal AGI at the flat rate. Gains count toward the retirement exclusion as unearned income for qualifying seniors (see GA.retirement_income.exclusion)."
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+        "finding": "Capital gains are in federal AGI with no Georgia exclusion or rate; they count as unearned income for the retirement exclusion."
+      },
+      "notes": "No Georgia exclusion or special rate for general capital gains; they flow through federal AGI at the flat rate. Gains count toward the retirement exclusion as unearned income for qualifying seniors (see GA.retirement_income.exclusion).",
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "L['8'] = dollars(agi);",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.retiree_65_exclusion_social_security"
     },
     {
       "id": "GA.surtaxes_amt_recapture",
@@ -180,8 +236,13 @@
       "form": "Form 500",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "not_applicable",
-      "verified": null,
-      "notes": "Georgia has no individual AMT or high-income surtax. Credit recapture applies only to specific business credits claimed in earlier years."
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+        "finding": "No surtax, AMT or recapture line on the 2024 or 2025 Form 500."
+      },
+      "notes": "Georgia has no individual AMT or high-income surtax. Credit recapture applies only to specific business credits claimed in earlier years.",
+      "gap": null
     },
     {
       "id": "GA.business_income",
@@ -190,9 +251,16 @@
       "form": "Form 500 Schedule 1; Form 4562",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income reaches Georgia only through AGI. Not modeled: exclusion of income from an electing pass-through entity that paid Georgia tax at the entity level (and the PTEADD loss addback), the subtraction for entity income taxed by another state (including Texas margin tax), Georgia depreciation differences from federal bonus depreciation, and the 80% NOL limit.",
-      "verified": null
+      "gap": "Entity-level taxed pass-through income, the other-state entity tax subtraction and Georgia depreciation differences are typed amounts. The NOL carryforwards are entered by the user.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+        "finding": "Business income reaches Georgia through federal AGI; line 15b NOL worksheet: NOLs from 2018 on cannot exceed 80% of Georgia income before NOLs; Schedule 1 handles entity-level taxed income (PTEADD / PTEDED) and depreciation differences."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "const nolPost = Math.min(dollars(pos(nol.from2018)), dollars(base15a * rules.nolLimit), base15a - nolPre);",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.nol_80_percent_limit"
     },
     {
       "id": "GA.credit_other_states",
@@ -201,9 +269,14 @@
       "form": "Form 500, Line 18; IT-511 other state tax credit worksheet",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Engine limit is GA tax x (other-state wages / resident income), using its own estimate of the other state's tax. The Georgia worksheet uses income taxed by the other state that is also in Georgia AGI, divided by Georgia AGI, applied to Georgia tax after the low income credit; it excludes local taxes and requires the other state's return.",
-      "verified": null
+      "gap": "Line 18 uses the pre-M2 generic formula, not the Georgia worksheet. WP-M2.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+        "finding": "Line 18 and the worksheet on p. 34: income taxed by the other state and in Georgia AGI over Georgia AGI, times Georgia tax after the low income credit, limited to the other state's tax."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, Math.max(0, L['16'] - L['17c']), L['10']);"
     },
     {
       "id": "GA.reciprocity",
@@ -212,8 +285,13 @@
       "form": "None",
       "authority": "https://dor.georgia.gov/residency-filing-requirements",
       "status": "not_applicable",
-      "verified": null,
-      "notes": "Georgia has no reciprocal wage agreement with any state; residents claim the credit for taxes paid to other states instead. The engine correctly has no reciprocalWith entry for GA and no other state lists GA."
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+        "finding": "The IT-511 describes no reciprocal agreement; residents claim the credit for taxes paid to other states."
+      },
+      "notes": "Georgia has no reciprocal wage agreement with any state; the module lists none.",
+      "gap": null
     },
     {
       "id": "GA.nonresident_sourcing",
@@ -222,9 +300,14 @@
       "form": "Form 500 Schedule 3",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "engineAnchor": "const baseStdDed = rule.standardDeduction[effectiveStatus] || 0;",
-      "gap": "Schedule 3 starts from total federal AGI with Georgia adjustments, then prorates the standard or itemized deduction and dependent exemptions by Georgia-source income / total income (Line 9 ratio) and taxes the Georgia-source remainder. The engine taxes Georgia W-2 + 1099 + rental income minus the full unprorated standard deduction, with no dependent exemptions, at the 2024 rate of 5.39% for every year.",
-      "verified": null
+      "gap": "Until WP-M2 the nonresident tax is the old table's approximation kept in the module: Georgia-source income less $12,000 ($24,000 joint) at 5.39% for every year, not Schedule 3.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+        "finding": "Schedule 3 prorates deductions and exemptions by the Georgia share of income and taxes the Georgia share."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "legacyNonresidentTax: (sourced, status) => {"
     },
     {
       "id": "GA.part_year",
@@ -253,14 +336,21 @@
       "form": "Form 500 Schedule 2, Credit Code 202",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "byYear": { "2024": "implemented", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "case 'ga-child-care-credit': return Math.round(amt * 0.30 * 100) / 100;",
-      "gap": "Engine panel takes 30% of the federal child and dependent care credit the user types. 30% is right for 2024; from 2025 the credit is 50% of the federal credit (2026 assumed 50%, unverified). The credit is nonrefundable and the engine also never auto-fills it from the federal Form 2441 result.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "gap": "2026: the 50% rate is the 2025 figure, carried.",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "What's New 2025: credit code 202 increased to 50% of the federal child and dependent care expense credit (worksheet line 3 = line 1 x .50)."
-      }
+        "finding": "IND-CR 202: the federal child and dependent care credit claimed on Form 1040 times 30% (2024) or 50% (2025, \"Georgia allowable rate 50%\"); not carried forward; nonrefundable."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "const indcr202 = dollars(pos(fed.creditsCalc.childCareCredit) * rules.childCareRate);",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.child_care_credit_ind_cr_202"
     },
     {
       "id": "GA.property_rent_credits",
@@ -279,13 +369,21 @@
       "form": "Form 500 Schedule 1, subtraction 15",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "engineAnchor": "case 'ga-529-deduction': return Math.min(isMfj ? 8000 : 4000, amt);",
-      "gap": "Official cap is $4,000 per beneficiary ($8,000 per beneficiary MFJ). The engine caps the whole return at $4,000/$8,000, so a family contributing for two or more children is under-deducted.",
+      "gap": "2026: the limits are the 2025 figures, carried. Taxable withdrawals (addition 8) are typed as other additions.",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "Subtraction 15: Path2College contributions, not more than $4,000 per beneficiary, $8,000 per beneficiary MFJ."
-      }
+        "finding": "Schedule 1 subtraction 15 (line 9): Path2College contributions, \"cannot exceed $4,000 per beneficiary. If a married filing joint return is filed, then the amount cannot exceed $8,000 per beneficiary.\""
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "panelItems(ctx, 'ga-path2college').forEach(it => { (it.rows || []).forEach(r => { p2c += Math.min(capP2C, pos(r.amount)); }); });",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.path2college_per_beneficiary"
     },
     {
       "id": "GA.other_credits.low_income",
@@ -293,15 +391,22 @@
       "title": "Low income credit (federal AGI under $20,000)",
       "form": "Form 500, Line 17",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "Not computed. The worksheet gives a per-person credit by AGI band for filers with federal AGI under $20,000 who are not dependents, nonrefundable, extra for 65+. Only the generic credit panel can carry it.",
+      "status": "partial",
+      "gap": "A separate return gets only the credit a joint return would have had; the app notes it rather than figuring the joint amount. 2026: the Form 500 and IT-511 are not published (checked 2026-11-30); the figure is the 2025 one, carried, and every 2026 return says so in a note.",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-30",
         "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-        "finding": "Line 17: low income credit if federal AGI under $20,000 and not a dependent; cannot exceed liability."
-      }
+        "finding": "Low Income Credit Worksheet (2024, 2025): federal AGI under $20,000, not a dependent; exemptions are self, spouse and natural or legally adopted children (not unborn), plus 1 for each spouse 65 or older; credit per exemption $26 (under $6,000), $20, $14, $8, $5 (to $19,999); limited to the tax with the other credits (line 22)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "L['17a'] = perExemption ? (joint ? 2 : 1) + children + seniors : 0;",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.low_income_credit_hoh"
     },
     {
       "id": "GA.other_credits.schedule2",
@@ -310,10 +415,14 @@
       "form": "Form 500 Schedule 2 / IND-CR",
       "authority": "https://dor.georgia.gov/tax-credits",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "No logic for any Schedule 2 credit (foster child adoption $2,000 per child, QEE scholarship, rural hospital, timber refundable credit, carryforwards). The user types the final amount into the generic credit panel, which the engine treats as nonrefundable.",
-      "verified": null
+      "gap": "Schedule 2 credits, IND-CR credits other than 202, and Schedule 2B refundable credits are typed totals with no logic of their own.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.georgia.gov/tax-credits",
+        "finding": "Schedule 2 (series 100) and the IND-CR forms (series 200) list each credit with its own rules; Schedule 2B holds the refundable timber credits."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "L['21'] = dollars(panelSum(ctx, 'ga-schedule2'));"
     },
     {
       "id": "GA.payroll_contributions",
@@ -342,9 +451,16 @@
       "form": "Form 500 Lines 23-27; Form 500 UET",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
       "status": "partial",
-      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
-      "gap": "W-2 Box 17 Georgia withholding is credited. Not modeled: 1099 and G2-A/G2-LP withholding, Form 500-ES estimated payments, Form IT-560 extension payments, and Form 500 UET underpayment interest plus late filing/payment penalties.",
-      "verified": null
+      "gap": "The Form 500 UET underpayment penalty, late filing and payment penalties and interest (lines 42-44) are not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+        "finding": "Lines 24-28: Georgia withholding on W-2s and 1099s, G2-A / G2-FL / G2-LP / G2-RP withholding, estimated tax and IT-560 payments with amounts credited from a previous return, Schedule 2B refundable credits; lines 42-44: Form 500 UET penalty, late penalties, interest."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "L['26'] = dollars(pay.reduce((s, p) => s + p.amount, 0));",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.payments_and_contributions"
     },
     {
       "id": "GA.other_lines",
@@ -352,9 +468,18 @@
       "title": "Voluntary contributions, refund applied to next year, use tax",
       "form": "Form 500 Lines 28-37",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-      "status": "not_modeled",
-      "gap": "Voluntary fund contributions (Georgia Fund for Children and Elderly and others), applying an overpayment to next year's estimated tax, and Georgia sales and use tax due on out-of-state purchases are not modeled.",
-      "verified": null
+      "status": "implemented",
+      "gap": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+        "finding": "Line 31 credit to next year's estimated tax; lines 32-41 voluntary contributions (whole dollars, at least $1); line 45 amount due; line 46 refund. The Form 500 has no use tax line."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "L['46'] = Math.max(0, L['30'] - L['31'] - L['32-41']);",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.payments_and_contributions",
+      "notes": "Voluntary contributions are one total; Georgia sales and use tax is not reported on Form 500."
     },
     {
       "id": "GA.return_output",
