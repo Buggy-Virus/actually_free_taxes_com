@@ -65,7 +65,7 @@ It is filled in by hand, one row at a time, by the session that finishes that ju
 | SC | South Carolina | not checked | | | | | |
 | UT | Utah | not checked | | | | | |
 | VT | Vermont | not checked | | | | | |
-| VA | Virginia | not checked | | | | | |
+| VA | Virginia | e-File Developer Specifications page: Virginia Tax has "created substitute versions of existing tax forms, and put all software vendors through our testing and approval process"; "We require software companies to support print versions of any form or schedule that is supported within e-File"; the substitute form guidelines and standards for formatting, content and approval, 760CG exact specifications and test scripts are on the State Exchange System. | yes | Submit the 2026 Software Provider Letter of Intent (one per product) to start the approval process, then get access to the State Exchange System for the substitute form guidelines, 760CG specifications and test scripts, and pass testing; early-release draft forms may be submitted for approval but not released before final forms are published. | registration required (test packages and 760CG test scripts are on the State Exchange System for approved software providers; none public. The booklet worked examples, the Smiths STA example and the rate schedule example, are cases) | https://www.tax.virginia.gov/e-file-developer-specifications ; https://www.tax.virginia.gov/sites/default/files/inline-files/virginia-tax-software-provider-letter-of-intent.pdf | 2026-11-30 |
 | WA | Washington | not checked | | | | | |
 | WV | West Virginia | not checked | | | | | |
 | WI | Wisconsin | not checked | | | | | |
