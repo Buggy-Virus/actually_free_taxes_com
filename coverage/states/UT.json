@@ -9,56 +9,88 @@
       "category": "filing_status_requirements",
       "title": "Who must file and filing status (federal status; qualified exempt taxpayer)",
       "form": "TC-40 line 1; line 21",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "testAnchor": null,
-      "gap": "Filing status follows the federal return, as the engine does; a resident must file when a federal return is required. The qualified exempt taxpayer rule (no Utah tax when federal AGI does not exceed the federal standard deduction without age/blind additions: $15,750 single, $31,500 MFJ, $23,625 HOH for 2025) is not applied. The engine maps HOH to the single taxpayer-credit phase-out start.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.utah.gov/forms/current/tc-40inst.pdf", "finding": "Residents must file if required to file federally; line 21 exempts filers whose federal AGI is at or below the federal standard deduction ($15,750 single, $23,625 HOH, $31,500 MFJ for 2025)." }
+      "engineAnchor": "case 'qualifying_surviving_spouse': return { code: '5'",
+      "testAnchor": "UT.2025.qualified_exempt_at_standard_deduction",
+      "gap": "Filing statuses 1-5 are mapped and the qualified exempt taxpayer worksheet (line 21) is figured for each year (federal AGI against the standard deduction, plus the senior deduction from 2025; Utah taxable income from 2026). The filing requirement (a resident must file when a federal return is required) is not checked, and the Special Instructions for Married Couples (status 9, one spouse a resident) need residency inputs (WP-M1).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "Who Must File (p. 2); line 1 filing status codes 1-5 and 9 (p. 7); line 21 Qualified Exempt Taxpayer Worksheet: 2024 federal AGI against $14,600 / $21,900 / $29,200 (MFS $14,600, or 0 if the spouse itemized); 2025 $15,750 / $23,625 / $31,500 plus the Schedule 1-A senior deduction; 2026 draft: Utah taxable income against $16,100 / $24,150 / $32,200 plus the senior deduction (HB 60, 2025)."
+      },
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.starting_point",
       "category": "starting_point",
       "title": "Federal AGI starting point with rolling IRC conformity",
       "form": "TC-40 line 4",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "testAnchor": null,
-      "gap": "Engine uses the larger of federal AGI, gross income or wages instead of federal AGI. Utah additions (other-state municipal interest, lump-sum distributions, my529 and medical savings addbacks, PTE tax paid) and the line 7 state refund subtraction for prior-year itemizers are not computed.",
-      "verified": null
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "status": "implemented",
+      "engineAnchor": "L['4'] = dollars(num(fed.agiCalc.result));",
+      "testAnchor": "UT.2025.interest_additions_subtractions",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "Line 4: federal adjusted gross income from Form 1040 line 11a; line 6 total income = line 4 + additions; line 9 = line 6 - line 7 (state refund on Schedule 1 line 1, prior-year itemizers) - line 8 (2024-2025; 2026 lines 2-7)."
+      },
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.additions_subtractions",
       "category": "additions_subtractions",
       "title": "TC-40A Part 1 additions and Part 2 subtractions",
       "form": "TC-40 lines 5, 7, 8; TC-40A",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "passthrough",
-      "engineAnchor": "const resSpOther = resSpList.filter(p => p.section === 'other-income')",
-      "testAnchor": null,
-      "gap": "No Utah modification is computed. US government and Utah municipal interest, railroad retirement, Native American income, nonresident military pay, previously taxed retirement income, and additions such as other-state municipal interest must be typed into the generic panels.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.utah.gov/forms/current/tc-40inst.pdf", "finding": "Line 8 subtractions include Utah municipal and US government interest, Native American income, railroad retirement, nonresident military pay, FDIC premiums, previously taxed retirement income." }
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "status": "partial",
+      "engineAnchor": "A['57'] = dollars(Math.max(0, box8 - pos(facts.utahExemptInterest)));",
+      "testAnchor": "UT.2025.interest_additions_subtractions",
+      "gap": "Figured: non-Utah municipal interest (code 57, from 1099-INT box 8 and 1099-DIV box 12 less the part the user marks exempt), U.S. government interest (code 71, 1099-INT box 3), railroad retirement (code 78, 1099-Rs the user marks plus railroad benefits in line 6b), the state refund (line 7). Typed by code: 51, 53, 54, 56, 60, 61, 67, 68, 69, 71 (Utah municipal interest in AGI), 77, 79, 82, 85, 88, 89, 90 and the 2026 Social Security repayment subtraction.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "TC-40A Part 1 codes 51-69 and Part 2 codes 71-90 (pp. 16-18); 2026 draft: the same items as AD001PT-AD014PT and SU001PT-SU014PT, with the new Social Security repayment subtraction (HB 60, 2025)."
+      },
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.retirement_income.social_security_credit",
       "category": "retirement_income",
       "title": "Social Security benefits credit (rate times taxable benefits, income phase-out)",
       "form": "TC-40A Part 3 code AH",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "not_modeled",
-      "gap": "Not computed. The nonrefundable credit equals the Utah rate times federally taxable Social Security, phased out above modified AGI thresholds that Utah has raised several times since 2021 (current thresholds not re-read in this audit).",
-      "verified": null
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-150.pdf",
+        "finding": "Social Security Credit Worksheet: 2024 4.55% of line 6b, MAGI = total income - code 57 + 2a, 2.5% over $37,500 MFS / $75,000 MFJ, QSS, HOH / $45,000 single; 2025 4.5% of line 6b less benefits in codes 77 / 78, MAGI from Utah taxable income (line 9), over $45,000 / $90,000 / $54,000; 2026 (TC-150, final 11/24/26) .0445, MAGI from total income (line 4), same thresholds. Not with the retirement credit."
+      },
+      "engineAnchor": "SS['4'] = dollars(SS['3'] * rules.rate);",
+      "testAnchor": "UT.2025.social_security_credit_mfj_phaseout",
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.retirement_income.retirement_and_military",
       "category": "retirement_income",
       "title": "Retirement credit ($450, born before 1953) and military retirement credit",
       "form": "TC-40A Part 3 codes 18 and AJ",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "not_modeled",
-      "gap": "Neither credit is computed; the rule that the retirement credit cannot be combined with the Social Security or military retirement credit is also absent.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.utah.gov/forms/current/tc-40inst.pdf", "finding": "Retirement credit up to $450 per individual born on or before 1952-12-31; not allowed with the Social Security benefits credit or military retirement credit." }
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "Retirement credit (code 18): born on or before Dec. 31, 1952, $450 per person, 2.5% of MAGI over $16,000 MFS / $32,000 MFJ, QSS, HOH / $25,000 single, not with codes AH or AJ (2024-2026). Military retirement credit (AJ): taxable military retirement pay times .0455 (2024), .045 (2025), .0445 (2026, TC-150)."
+      },
+      "engineAnchor": "const useRetirement = choice",
+      "testAnchor": "UT.2025.retirement_credit_beats_social_security",
+      "notes": "The module takes whichever is larger, the retirement credit or the Social Security plus military retirement credits, unless the user chooses.",
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.standard_deduction",
@@ -66,62 +98,99 @@
       "title": "No Utah standard deduction (federal deduction enters only the 6% taxpayer tax credit)",
       "form": "TC-40 lines 9-20",
       "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 14600, married_joint: 29200, married_separate: 14600, head_of_household: 21900 }",
+      "status": "not_applicable",
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
+      },
       "testAnchor": null,
-      "gap": "Utah taxable income (line 9) is total income minus subtractions, with no standard deduction. The engine subtracts a $14,600 / $29,200 / $14,600 / $21,900 deduction from Utah income in every year and then also grants the taxpayer tax credit built from the federal deduction, so the deduction is counted twice and Utah tax is understated by about 4.5% of the deduction amount (about $660 single, $1,330 MFJ).",
-      "verified": { "date": "2026-11-23", "source": "https://tax.utah.gov/forms/current/tc-40inst.pdf", "finding": "Line 9 Utah taxable income = total income minus state refund and subtractions; line 10 = line 9 x 4.5%; federal deductions enter only line 13 of the taxpayer credit." }
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "Line 9 Utah taxable income = total income less the state refund and subtractions; line 12 (the federal deduction) is used only in the 6% taxpayer tax credit (lines 11-20). Same in 2024 and the 2026 draft (lines 7, 10-18)."
+      },
+      "notes": "Utah has no standard deduction. The federal standard or itemized deduction (TC-40 line 12) enters only the taxpayer tax credit base (UT.other_credits.taxpayer_credit)."
     },
     {
       "id": "UT.itemized_deductions",
       "category": "itemized_deductions",
       "title": "Federal itemized deductions less state income tax, used in the taxpayer tax credit",
       "form": "TC-40 lines 13-14",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "partial",
-      "engineAnchor": "const utBase = Math.round(((itemizedCalc?.chosenDeduction || 14600) + totalDependents * 2000) * 0.06 * 100) / 100;",
-      "testAnchor": null,
-      "gap": "Engine uses the federal chosen deduction in the credit base but does not subtract state and local income tax included in federal itemized deductions (line 14: Schedule A line 5e minus lines 5b and 5c), so itemizers get too large a credit.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.utah.gov/forms/current/tc-40inst.pdf", "finding": "Line 14: if state and local income tax was itemized, enter Schedule A line 5e minus lines 5b and 5c (not less than zero)." }
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "status": "implemented",
+      "engineAnchor": "L['14'] = itemized && !salesTax",
+      "testAnchor": "UT.2025.itemizer_state_income_tax_line14",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "Line 12: federal standard or itemized deduction (line 12e); line 14: Schedule A line 5e less lines 5b and 5c, not less than zero, no sales tax (2024-2026; the 2026 draft adds that state income tax lost to the federal SALT phaseout is left out, which 5e already reflects)."
+      },
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.personal_exemptions",
       "category": "personal_exemptions",
       "title": "Utah personal exemption per dependent (enters the taxpayer tax credit base)",
       "form": "TC-40 line 11",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "const utBase = Math.round(((itemizedCalc?.chosenDeduction || 14600) + totalDependents * 2000) * 0.06 * 100) / 100;",
-      "testAnchor": null,
-      "gap": "Engine uses $2,000 per dependent in every year. Official: $2,046 (2024), $2,111 (2025), $2,167 (2026 per the draft 2026 TC-40). Extra exemptions for dependents with disabilities (line 2c) are not counted.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.utah.gov/forms/current/tc-40inst.pdf", "finding": "2025 Utah personal exemption is $2,111 per dependent; draft 2026 TC-40 (files.tax.utah.gov/tax/forms/drafts/tc-40.pdf) uses $2,167." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "L['11'] = L['2d'] * rules.exemption;",
+      "testAnchor": "UT.2025.child_born_this_year_counts_twice",
+      "gap": "Implemented for 2024 and 2025. The 2026 figures are from the draft 2026 TC-40 instructions (DRAFT 11/17/26): check them against the final instructions. Extra exemptions for dependents with disabilities are not counted (the instructions read do not list them for 2024-2026).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "Line 11: $2,046 (2024), $2,111 (2025), $2,167 (2026 draft) per qualifying dependent (line 2d: dependents 16 or younger, other dependents for whom a federal credit is allowed, and dependents born in the year counted again)."
+      },
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.rates_brackets",
       "category": "rates_brackets",
       "title": "Utah flat rate and taxpayer tax credit phase-out",
       "form": "TC-40 lines 10, 16-20",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "isFlat: true, flatRate: 0.0455,",
-      "testAnchor": null,
-      "gap": "Rate 4.55% is right for 2024 only; 2025 is 4.5% (HB 106) and 2026 is 4.45% (draft 2026 TC-40). Taxpayer credit phase-out base is $16,682 single/MFS/HOH and $33,364 MFJ in the engine for every year; official 2025 bases are $18,213 single/MFS, $27,320 HOH, $36,426 MFJ, and 2026 draft is $18,696 single/MFS. HOH gets the single base in the engine. The 2024 bases were not re-read.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.utah.gov/forms/current/tc-40inst.pdf", "finding": "2025 rate 4.5% (down from 4.55%); credit phase-out 1.3% over $18,213 single/MFS, $27,320 HOH, $36,426 MFJ. Draft 2026 TC-40 shows 4.45% and $18,696 single base." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "L['10'] = Math.max(0, dollars(L['9'] * rules.rate));",
+      "testAnchor": "UT.2025.s_50000",
+      "gap": "Implemented for 2024 (4.55%) and 2025 (4.5%). The 2026 figures are from the draft 2026 TC-40 instructions (DRAFT 11/17/26): check them against the final instructions.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+        "finding": "Line 10: 4.55% (2024, SB 69), 4.5% (2025, HB 106); 2026 draft line 8: 4.45% (SB 60, 2026). Taxpayer credit base phase-out amounts: $17,652 / $35,304 / $26,478 (2024), $18,213 / $36,426 / $27,320 (2025), $18,696 / $37,392 / $28,045 (2026 draft) for single and MFS / MFJ and QSS / HOH."
+      },
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.capital_gains",
       "category": "capital_gains",
       "title": "Capital gains taxed at the flat rate; capital gain transactions credit",
       "form": "TC-40A Part 3 code 21",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "partial",
-      "engineAnchor": "isFlat: true, flatRate: 0.0455,",
-      "testAnchor": null,
-      "gap": "Gains are taxed at the (stale) flat rate, which is the general rule. The nonrefundable capital gain transactions credit for gains reinvested in Utah small businesses is not modeled.",
-      "verified": null
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "status": "implemented",
+      "engineAnchor": "A['04'] = dollars(pos(facts.utahSmallBusinessGain) * rules.rate);",
+      "testAnchor": "UT.2024.capital_gain_in_federal_agi",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "Capital gains are in federal AGI and taxed at the flat rate; the capital gain transactions credit (code 04) is the eligible gain reinvested in a qualified Utah small business times the year's rate (the eligible gain is entered)."
+      },
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.surtaxes_amt_recapture",
@@ -137,22 +206,29 @@
       "category": "business_income",
       "title": "Business income and pass-through entity tax credit",
       "form": "TC-40A Part 4 code 39; TC-65 PTE",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "not_modeled",
-      "gap": "Business income flows from federal AGI at the flat rate. The addback of and refundable credit for Utah pass-through entity tax paid on the owner's behalf, and pass-through withholding (TC-675R), are not modeled.",
-      "verified": null
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "status": "partial",
+      "gap": "Business income flows through federal AGI. The pass-through entity tax addback (code 67) is typed; the pass-through entity taxpayer credit (Part 4) is a typed total; pass-through and mineral production withholding (TC-675R, TC-40W Parts 2-3) are not modeled.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "Code 67 (tax paid on behalf of a pass-through entity taxpayer), credit AP (Part 4, carryforward 10 years from 2025), line 33 withholding with TC-40W Parts 2 and 3."
+      },
+      "engineAnchor": "['51', 'Addition 51: lump sum distribution (federal Form 4972)']",
+      "engineFile": "src/state-rules/ut.ts"
     },
     {
       "id": "UT.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to another state (TC-40A code 17)",
       "form": "TC-40A Part 3 code 17",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, L['25'], Math.max(0, L['9']));",
       "testAnchor": null,
-      "gap": "Engine limits the credit with a wage ratio of its own and the engine's nonresident tax. Utah limits it to Utah tax times other-state income over Utah income (from the official worksheet) using tax actually paid to the other state.",
-      "verified": null
+      "gap": "TC-40S (code 17) uses the old generic ratio formula until WP-M2; it is now a Part 4 (nonapportionable) credit after the Part 3 credits, as on the form.",
+      "verified": null,
+      "engineFile": "src/state-rules/ut.ts"
     },
     {
       "id": "UT.reciprocity",
@@ -170,10 +246,11 @@
       "form": "TC-40B",
       "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
       "status": "partial",
-      "engineAnchor": "const adjStateWages = Math.max(0, stateWages + spOther - spAdj);",
+      "engineAnchor": "the year's rate on the income sourced to Utah",
       "testAnchor": null,
-      "gap": "TC-40B computes Utah tax on total income less the taxpayer credit and multiplies by Utah income over total income. The engine taxes Utah-source wages minus the non-existent standard deduction at the stale rate with no taxpayer credit.",
-      "verified": null
+      "gap": "Until WP-M2 the nonresident tax is the year's rate on the income tagged to Utah, with no taxpayer tax credit. TC-40B figures the full-year tax less credits and multiplies by Utah income over total income.",
+      "verified": null,
+      "engineFile": "src/state-rules/ut.ts"
     },
     {
       "id": "UT.part_year",
@@ -190,20 +267,34 @@
       "category": "eitc",
       "title": "Utah earned income tax credit (20% of federal EITC, limited to Utah W-2 wages, nonrefundable)",
       "form": "TC-40A Part 3 code AM",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "not_modeled",
-      "gap": "UT is absent from STATE_EITC_MULTIPLIERS, so no Utah EITC is computed.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.utah.gov/forms/current/tc-40inst.pdf", "finding": "Utah EITC = lesser of 20% of federal EITC or Utah W-2 box 16 wages; nonrefundable, no carryover." }
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "Earned Income Tax Credit Worksheet (code AM, 2026 AN001PT): 20% of the federal EIC, not more than Utah wages on W-2 box 16; apportionable nonrefundable; 2024, 2025 and the 2026 TC-150 alike."
+      },
+      "engineAnchor": "A['AM'] = Math.min(dollars(A['AM-1'] * 0.2), dollars(utWages));",
+      "testAnchor": "UT.2025.eitc_limited_to_utah_wages",
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.child_dependent_credits",
       "category": "child_dependent_credits",
       "title": "Utah child tax credit ($1,000 per qualifying child; age limit expanded for 2025)",
       "form": "TC-40A Part 3 code AT",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "not_modeled",
-      "gap": "Not computed. 2025 rule: $1,000 per federal CTC child age 5 or younger, reduced by 10% of modified AGI over $43,000 single/HOH, $54,000 MFJ, $27,000 MFS; nonrefundable. 2024 covered children ages 1-3 only.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.utah.gov/forms/current/tc-40inst.pdf", "finding": "Child Tax Credit Worksheet: $1,000 per child 5 and younger at end of 2025, less 10% of MAGI over $43,000 single/HOH, $54,000 MFJ, $27,000 MFS." }
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-150.pdf",
+        "finding": "Child Tax Credit Worksheet: $1,000 per federal CTC child; 2024 ages 1-3 at year end, $27,000 MFS / $54,000 MFJ / $43,000 single, QSS, HOH; 2025 five or younger, $27,000 / $54,000 / $43,000 single and HOH / $54,000 QSS; 2026 (TC-150, HB 290) $30,500 / $61,000 / $49,000 / $61,000; reduced by 10% of MAGI (total income - code 57 + line 2a) over the threshold; nonrefundable."
+      },
+      "engineAnchor": "A['AT-10'] = dollars(A['AT-9'] * 0.10);",
+      "testAnchor": "UT.2025.child_tax_credit_mfj",
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.property_rent_credits",
@@ -220,36 +311,53 @@
       "category": "education_529",
       "title": "my529 credit (rate times contributions, capped per beneficiary)",
       "form": "TC-40A Part 3 code 20",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "partial",
-      "engineAnchor": "case 'ut-my529-credit': return Math.round(amt * 0.0455 * 100) / 100;",
-      "testAnchor": null,
-      "gap": "Engine multiplies the full contribution by 4.55% in every year with no cap. The credit uses the year's tax rate (4.5% for 2025, 4.45% for 2026) and only contributions up to the inflation-indexed per-beneficiary limit (single/joint amounts on TC-675H) count; the my529 addback for qualified withdrawals is also missing.",
-      "verified": null
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "status": "implemented",
+      "engineAnchor": "A['20'] = dollars(pos(joint ? facts.my529Box1B : facts.my529Box1A));",
+      "testAnchor": "UT.2025.my529_credit_box_1b_joint",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "my529 credit (code 20): enter TC-675H box 1A (single, HOH, MFS, QSS) or box 1B (married filing jointly); contributions deducted federally do not count; the my529 addback is code 54 (typed). 2026: AN008PT the same."
+      },
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.other_credits.taxpayer_credit",
       "category": "other_credits",
       "title": "Taxpayer tax credit (6% of exemptions plus federal deduction, phased out at 1.3%)",
       "form": "TC-40 lines 11-20",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
       "status": "partial",
-      "engineAnchor": "const utThresh = isMfj ? 33364 : 16682;",
-      "testAnchor": null,
-      "gap": "Structure (6% of base minus 1.3% of income over a threshold) is right, but the exemption ($2,000), thresholds ($16,682/$33,364) and HOH mapping are stale or wrong (see UT.rates_brackets and UT.personal_exemptions); the fallback base of $14,600 ignores the year's federal deduction when no itemized calc is present; and it is combined with a non-existent standard deduction (see UT.standard_deduction).",
-      "verified": { "date": "2026-11-23", "source": "https://tax.utah.gov/forms/current/tc-40inst.pdf", "finding": "Line 16 = line 15 x 6%; line 19 = (line 9 - base) x 1.3%; line 20 credit = line 16 - line 19." }
+      "engineAnchor": "export function utTaxpayerCredit(",
+      "testAnchor": "UT.2025.hoh_40000",
+      "gap": "Implemented for 2024 and 2025 (6% of exemptions plus the federal deduction less state income tax itemized, less 1.3% of Utah taxable income over the base). The 2026 figures are from the draft 2026 TC-40 instructions (DRAFT 11/17/26): check them against the final instructions.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "Lines 11-20 (2026 draft lines 9-18); base phase-out amounts by filing status as in UT.rates_brackets."
+      },
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.other_credits.tc40a",
       "category": "other_credits",
       "title": "Other TC-40A nonrefundable and refundable credits (adoption, at-home parent, renewable energy, etc.)",
       "form": "TC-40A Parts 3-4",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "passthrough",
-      "engineAnchor": "const resSpCred = resSpList.filter(p => p.section === 'credits')",
-      "testAnchor": null,
-      "gap": "Only through the generic credit panel. Refundable credits (refundable adoption credit, PTE credit) are lost because the engine floors tax at zero, and nonrefundable carryovers are not tracked.",
-      "verified": null
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "status": "partial",
+      "engineAnchor": "A['23'] = Math.min(healthCap, dollars(pos(facts.healthPremiumsNet) * rules.rate));",
+      "testAnchor": "UT.2024.health_benefit_plan_credit",
+      "gap": "Figured: health benefit plan credit from net premiums (the exclusions on the worksheet are applied by the user), capital gain transactions and gold and silver coin credits from the eligible gain. Typed totals: other Part 3 credits (adoption, employer childcare), Part 4 credits other than tax paid to another state, Part 5 and Part 6 refundable credits (now refundable). Carryforwards are not tracked.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "TC-40A Parts 3-6 (pp. 18-27): health benefit plan credit = rate x net premiums, at most $300 single / $600 married filing jointly / $900 with dependents."
+      },
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.payroll_contributions",
@@ -274,22 +382,36 @@
       "category": "withholding_payments",
       "title": "Withholding (TC-40W), prepayments, extension, penalties and interest",
       "form": "TC-40 lines 30-38; TC-40W",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "testAnchor": null,
-      "gap": "Only W-2 box 17 withholding is credited. 1099 and TC-675R pass-through withholding, prepayments, the 90%/100% extension prepayment rule and penalty, and late payment interest are not modeled.",
-      "verified": null
+      "engineAnchor": "L['33'] = dollars(wh.amount);",
+      "testAnchor": "UT.2025.withholding_and_prepayment",
+      "gap": "Withholding from every W-2 and 1099 for Utah (line 33) and prepayments with the prior-year refund applied (line 34) are figured. Mineral production and pass-through entity withholding (TC-40W Parts 2-3), the extension prepayment rule and penalties and interest (line 40) are not.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "Lines 33-44 (pp. 11-12): withholding from TC-40W; line 34 prepayments (TC-546) and prior-year refund applied; extension prepayment 90% / 100%."
+      },
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.other_lines",
       "category": "other_lines",
       "title": "Use tax, voluntary contributions, recapture, AGR credit",
       "form": "TC-40 lines 26-29",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "not_modeled",
-      "gap": "Use tax on untaxed purchases, voluntary contributions (including the new 2025 Diapering Supplies Fund), recapture of credits and refund contributions to my529 are not available.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.utah.gov/forms/current/tc-40inst.pdf", "finding": "2025 HB 547 created a voluntary contribution for the Diapering Supplies Fund." }
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "status": "partial",
+      "gap": "Use tax (line 31: purchases times the rate the user reads from the Use Tax Rate Chart, grocery food at 3%, less sales tax paid elsewhere) is figured; voluntary contributions (line 28) and the low-income housing recapture (line 30) are typed totals; line 43 (my529 deposit, apply to next year) is on the form lines only.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "Lines 28-31 and 43 (pp. 10-12) with the Use Tax Worksheet and Use Tax Rate Chart."
+      },
+      "engineAnchor": "L['31'] = dollars(useRows.reduce(",
+      "testAnchor": "UT.2025.use_tax",
+      "engineFile": "src/state-rules/ut.ts",
+      "testFile": "coverage/cases/states/UT.json"
     },
     {
       "id": "UT.return_output",
