@@ -3,11 +3,11 @@
  * Tax results of each state are cases in coverage/cases/states/XX.json.
  */
 import assert from 'assert';
-import { calculateTaxes, STATE_TAX_RULES, SUPPORTED_TAX_YEARS } from '../tax-engine.js';
+import { calculateTaxes, getStateTaxRule, SUPPORTED_TAX_YEARS } from '../tax-engine.js';
 import { STATE_MODULES } from '../state-rules/index.js';
 import { finalizeModuleReturn, runModuleReturn } from '../state-rules/engine.js';
 import { collectStateDocuments } from '../state-rules/common.js';
-import { getStateCatalogForSection, STATE_PANEL_CATALOG } from '../state-panel-catalog.js';
+import { getStateCatalogForSection } from '../state-panel-catalog.js';
 import type { StateComputation, StateContext, StateModule } from '../state-rules/types.js';
 import { makeState } from './helpers.js';
 
@@ -15,8 +15,9 @@ import { makeState } from './helpers.js';
 const panelKeys = new Set<string>();
 for (const [code, m] of Object.entries(STATE_MODULES)) {
   assert.strictEqual(m.code, code);
-  assert.ok(!(code in STATE_TAX_RULES), `${code} has a module and must not be in the legacy STATE_TAX_RULES`);
-  assert.ok(!STATE_PANEL_CATALOG.some(e => e.states !== '*' && e.states.includes(code)), `${code} has a module and must not have entries in the shared panel catalog`);
+  // A migrated state's legacy STATE_TAX_RULES entry and shared catalog entries stay until S1-S4 are merged
+  // (docs/state_module_guide.md: "Leave them in place"); getStateTaxRule and the panel lookups below never read them.
+  assert.ok(getStateTaxRule(code).flatRate === 0 && !getStateTaxRule(code).brackets, `${code}: the legacy table must not be read for a migrated state`);
   for (const y of Object.keys(m.years)) assert.ok((SUPPORTED_TAX_YEARS as number[]).includes(Number(y)), `${code}: year ${y} is not a supported tax year`);
   for (const p of m.panels) {
     assert.ok(p.key.startsWith(code.toLowerCase() + '-'), `${code}: panel key ${p.key} must start with "${code.toLowerCase()}-"`);

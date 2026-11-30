@@ -55,7 +55,7 @@ It is filled in by hand, one row at a time, by the session that finishes that ju
 | NJ | New Jersey | not checked | | | | | |
 | NM | New Mexico | not checked | | | | | |
 | NY | New York | not checked | | | | | |
-| NC | North Carolina | not checked | | | | | |
+| NC | North Carolina | D-401 (2025) pp. 7 and 11: "Any facsimile or substitute tax form must be approved by the Department of Revenue prior to its use. If you use computer-generated returns, the software company is responsible for requesting approval and receiving an assigned identification number"; photocopies are not accepted, and software-generated and web-fill versions of the forms may not be mixed in one return (p. 4). | yes | Before developing substitute NC forms or MeF testing, submit a Letter of Intent: request State Exchange System access by emailing allaboutforms@ncdor.gov (subject "SES LOI Access Request"), complete the LOI from SES and email it to allaboutforms@ncdor.gov; NCDOR publishes the approved software developers. Until then a printable return can only be the NCDOR web-fill D-400 and schedules, filled in. | registration required (MeF ATS through the LOI; the public 2025 VITA Test Booklet holds blank forms only, no scenarios or answers) | https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open ; https://www.ncdor.gov/file-pay/efile-resources-taxpayers/resources-software-developers/instructions-submitting-letter-intent ; https://www.ncdor.gov/2025-vita-test-booklet/open | 2026-11-30 |
 | ND | North Dakota | not checked | | | | | |
 | OH | Ohio | not checked | | | | | |
 | OK | Oklahoma | not checked | | | | | |

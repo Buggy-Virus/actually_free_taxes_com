@@ -9,54 +9,100 @@
       "category": "filing_status_requirements",
       "title": "NC filing requirement and filing status",
       "form": "Form D-400, lines 1-5",
-      "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
-      "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "NC uses the federal filing status, which the engine copies. The NC filing requirement (gross income at least the NC standard deduction for the status) is not tested, and the MFS rule tying one spouse's deduction to the other's choice is not modeled.",
-      "verified": null
+      "authority": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "status": "implemented",
+      "engineAnchor": "export function ncFilingStatus(",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "Lines 1-5: \"Fill in the circle next to the same filing status you checked on your federal tax return\" (p. 12); Filing Requirements Chart (p. 6): federal gross income over 12,750 single / 25,500 MFJ and QSS / 12,750 MFS (0 if the spouse itemizes) / 19,125 HOH. 2024 booklet identical."
+      },
+      "engineFile": "src/state-rules/nc.ts",
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.qss_70k_one_child",
+      "notes": "Module maps the federal status to D-400 circles 1-5 (QSS uses the MFJ amounts) and notes when gross income is under the filing threshold. A joint federal return with a nonresident spouse who may file NC MFS is residency (WP-M1)."
     },
     {
       "id": "NC.starting_point",
       "category": "starting_point",
       "title": "Federal AGI as the NC starting point",
       "form": "Form D-400, line 6",
-      "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "NC starts from federal AGI, but the engine uses the larger of W-2 state wages, 1099 totals, AGI or federal wages. NC's fixed IRC conformity date (and its decoupling from items such as bonus depreciation) is not tracked.",
-      "verified": null
+      "authority": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "status": "implemented",
+      "engineAnchor": "lines['6'] = dollars(num(fed.agiCalc.result));",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "Line 6: \"The starting point for determining North Carolina taxable income is federal adjusted gross income\" (pp. 12-13). Schedule S (p. 17): the Code as of January 1, 2023 for 2025; S.L. 2026-31 section 12.(a) and the NCDOR notice of July 23, 2026 (updated Oct. 9, 2026) move the reference to July 5, 2025."
+      },
+      "engineFile": "src/state-rules/nc.ts",
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.single_60k_wages",
+      "notes": "Line 6 is the federal AGI the engine figured, rounded to whole dollars. Decoupling adjustments are Schedule S lines (NC.additions_subtractions, NC.business_income)."
     },
     {
       "id": "NC.additions_subtractions",
       "category": "additions_subtractions",
       "title": "NC additions and deductions (Schedule S)",
       "form": "Form D-400 Schedule S",
-      "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "No automatic Schedule S items: non-NC muni interest addition, US obligation interest, state refund, and others must be typed into generic panels.",
-      "verified": null
+      "authority": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "status": "partial",
+      "engineFile": "src/state-rules/nc.ts",
+      "engineAnchor": "S['16'] = ADDITION_LINES.reduce",
+      "gap": "Figured from the return: Part A line 1 (1099-INT box 8 and 1099-DIV box 12 less the NC-obligation part), Part B lines 17 (state refund in AGI), 18 (1099-INT box 3 and fund dividends from U.S. obligations), 19-21 (NC.retirement_income). The other Schedule S lines (A2-A15, B22-B40: opportunity fund gains, 85% bonus depreciation and section 179 add-backs and their 20% deductions, NOL, basis differences, taxed pass-through entity amounts, tribal income, grants) are entered as amounts per line with no logic, because the app has no depreciation, NOL or K-1 entity detail; they need federal Form 4562 and NC-NOL inputs (WP-F8) before they can be figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "Schedule S Part A lines 1-16 and Part B lines 17-41 as printed on the 2024 and 2025 web-fill Schedule S and described on pp. 17-20; 2024 differs only in the years named on lines 23 and 24."
+      },
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.interest_other_states_and_us_obligations"
     },
     {
       "id": "NC.retirement_income.social_security",
       "category": "retirement_income",
       "title": "Deduction of taxable Social Security and railroad retirement",
       "form": "Form D-400 Schedule S, Part B",
-      "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
-      "status": "not_modeled",
-      "gap": "NC does not tax Social Security; the engine starts from federal AGI and never subtracts taxable benefits, so retirees are overtaxed.",
-      "verified": null
+      "authority": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "Schedule S line 19 (p. 18): deduct Title 2 Social Security and Tier 1 or Tier 2 railroad retirement benefits included in federal AGI; G.S. 105-153.5(b)(3)."
+      },
+      "engineFile": "src/state-rules/nc.ts",
+      "engineAnchor": "S['19'] = dollars(pos(fed.socialSecurity?.taxable)",
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.single_social_security_and_pension",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "notes": "Taxable Social Security is Form 1040 line 6b; a 1099-R marked as railroad retirement in the NC retirement panel adds its taxable amount."
     },
     {
       "id": "NC.retirement_income.bailey_military",
       "category": "retirement_income",
       "title": "Bailey settlement and uniformed services retirement deductions",
       "form": "Form D-400 Schedule S, Part B",
-      "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
-      "status": "not_modeled",
-      "gap": "Full deduction of state/local/federal government retirement for Bailey-vested retirees (5 years of service by August 12, 1989) and of military retirement pay is not modeled.",
-      "verified": null
+      "authority": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "Schedule S line 20 (p. 18): Bailey settlement, government retirement with five years of creditable service by August 12, 1989 (and 401(k)/457 contributions before that date); line 21 (pp. 18-19): uniformed services retirement with 20 years or medical retirement, and Survivor Benefit Plan payments, not deducted on line 20."
+      },
+      "engineFile": "src/state-rules/nc.ts",
+      "engineAnchor": "S['20'] = dollars(byKind('bailey'));",
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.uniformed_services_retirement",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "notes": "The user marks each 1099-R as Bailey, uniformed services or railroad; its federally taxable amount is deducted on the line."
     },
     {
       "id": "NC.standard_deduction",
@@ -64,23 +110,46 @@
       "title": "NC standard deduction",
       "form": "Form D-400, line 11",
       "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax/north-carolina-standard-deduction-or-north-carolina-itemized-deductions",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 12750, married_joint: 25500, married_separate: 12750, head_of_household: 19125 },",
-      "gap": "Engine single $12,750, MFJ $25,500, MFS $12,750, HOH $19,125 match the statutory amounts for 2024, 2025 and (absent a change in the 2026 session laws, not yet reflected in published 2026 instructions) 2026. Partial because MFS filers whose spouse itemizes must use $0, and filers ineligible for the federal standard deduction get $0; neither is modeled.",
-      "verified": { "date": "2026-11-23", "source": "https://www.ncdor.gov/taxes-forms/individual-income-tax/north-carolina-standard-deduction-or-north-carolina-itemized-deductions", "finding": "2025: single $12,750, MFJ/QSS $25,500, MFS $12,750 ($0 if spouse itemizes), HOH $19,125; no age/blind addition." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "const standard = spouseItemizes ? 0 : rules.standardDeduction[status.group];",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/individual-estimated-income-tax/open",
+        "finding": "D-401 2024 and 2025 p. 14 chart: single 12,750; MFJ/QSS 25,500; MFS 12,750 (0 if spouse claims itemized deductions); HOH 19,125; zero if not eligible for the federal standard deduction; no age or blind addition. 2026 NC-40 instructions, \"For Tax Years Beginning on or after January 1, 2026\": the same four amounts."
+      },
+      "engineFile": "src/state-rules/nc.ts",
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.mfs_spouse_itemizes_zero_standard",
+      "notes": "Zero for married filing separately when the spouse itemizes (federal household flag or the NC panel). 2026 amounts read from the NC-40 instructions (the 2026 D-401 is not published)."
     },
     {
       "id": "NC.itemized_deductions",
       "category": "itemized_deductions",
       "title": "NC itemized deductions (mortgage + property tax capped at $20,000, charity, medical)",
       "form": "Form D-400 Schedule A",
-      "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax/north-carolina-standard-deduction-or-north-carolina-itemized-deductions",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'nc-itemized'",
-      "gap": "No computation from the federal Schedule A inputs. The user types an amount into the 'nc-itemized' panel, and the engine ADDS it to the standard deduction (resStdDed = standard + panel) instead of using the larger of the two, so NC itemizers get both. The $20,000 combined mortgage/property-tax cap, $10,000 real estate tax limit and MFS proration are not enforced.",
-      "verified": { "date": "2026-11-23", "source": "https://www.ncdor.gov/taxes-forms/individual-income-tax/north-carolina-standard-deduction-or-north-carolina-itemized-deductions", "finding": "NC itemized = mortgage interest + real estate taxes (combined cap $20,000), federal charitable contributions, federal medical, claim-of-right repayments." }
+      "authority": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "status": "partial",
+      "engineFile": "src/state-rules/nc.ts",
+      "engineAnchor": "A['10'] = A['5'] + A['6'] + A['7d'] + A['8'] + A['9'];",
+      "gap": "2026: the D-401 is not published. With the Code referenced as of July 5, 2025 (S.L. 2026-31), the module limits real estate taxes by the federal section 164 limit of the return (the 2025 instructions print $10,000 / $5,000) and takes charity after the 2026 0.5% floor; both are this session's reading of the statute until the 2026 instructions confirm them (WP-S1 follow-up). Joint obligations paid from joint accounts by MFS spouses are prorated by the share each paid, not by income (the user enters the spouse's amount).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "Schedule A lines 1-10 (pp. 20-21): 163(h) mortgage interest plus real estate taxes (limit $10,000, $5,000 MFS for 2024 and 2025; FAQ A10 of Feb. 27, 2026) capped at $20,000 for both spouses with MFS proration; IRC 170 charity; medical over 7.5% of AGI; claim of right worksheet (repayment over $3,000 in full, otherwise less 2% of AGI). NCDOR notice (Oct. 9, 2026): gambling losses under 165(d) on line 9 from 2025."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.mfs_itemized_proration_and_5000_limit",
+      "notes": "Figured from the federal Schedule A inputs; the old one-amount nc-itemized panel is read only when those are empty. The larger of standard and itemized is used unless the user chooses."
     },
     {
       "id": "NC.personal_exemptions",
@@ -88,8 +157,16 @@
       "title": "Personal exemptions",
       "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
       "status": "not_applicable",
-      "byYear": { "2024": "not_applicable", "2025": "not_applicable", "2026": "not_applicable" },
-      "verified": null,
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
+      },
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "The 2024 and 2025 D-400 have no personal exemption line; lines 10-11 are the child deduction and the standard or itemized deduction."
+      },
       "notes": "NC repealed personal exemptions from 2014; NC is absent from STATE_PERSONAL_EXEMPTION, which is correct. The per-child deduction that replaced the dependent exemption is covered by NC.child_dependent_credits.child_deduction."
     },
     {
@@ -98,11 +175,22 @@
       "title": "NC flat income tax rate",
       "form": "Form D-400, line 15",
       "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax/tax-rate-schedules",
-      "status": "partial",
-      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "partial" },
-      "engineAnchor": "resTentativeTax = resTaxable * 0.0425;",
-      "gap": "Engine 4.5% for 2024 and 4.25% for 2025 match. For 2026 the engine keeps 4.25%, but the rate is 3.99% for tax years after 2025 (S.L. 2023-134), overstating 2026 tax by 0.26% of taxable income. The nonresident pass uses flatRate 0.045 for every year.",
-      "verified": { "date": "2026-11-23", "source": "https://www.ncdor.gov/taxes-forms/individual-income-tax/tax-rate-schedules", "finding": "2024 4.50%, 2025 4.25%, tax years after 2025 3.99% (further trigger-based cuts possible from 2027)." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "lines['15'] = Math.max(0, dollars(lines['14'] * rules.rate));",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/taxes-forms/individual-income-tax/tax-rate-schedules",
+        "finding": "2024 4.50%, 2025 4.25%, tax years after 2025 3.99% (S.L. 2023-134); the 2026 NC-40 and NC-30 use 3.99%; D-401 p. 14: tax is line 14 times the rate, zero if line 14 is zero or less, whole dollars."
+      },
+      "engineFile": "src/state-rules/nc.ts",
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2026.single_60k_wages",
+      "notes": "Rate trigger cuts under G.S. 105-153.7(a1) can apply only from 2027."
     },
     {
       "id": "NC.capital_gains",
@@ -110,10 +198,17 @@
       "title": "Capital gains taxed as ordinary income",
       "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
       "status": "implemented",
-      "engineAnchor": "let stateLtcgExclusion = 0;",
+      "engineAnchor": "startingPoint: { label: 'D-400 line 6: federal adjusted gross income'",
       "gap": null,
-      "verified": null,
-      "notes": "NC has no capital gains exclusion or separate rate; gains flow through federal AGI at the flat rate."
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "No capital gain line or rate on the D-400 or Schedule S; gains are in federal AGI and taxed at the flat rate. Schedule S line 26 deducts gain on exempt NC obligations issued before July 1, 1995 (typed, NC.additions_subtractions)."
+      },
+      "notes": "NC has no capital gains exclusion or separate rate; gains flow through federal AGI at the flat rate.",
+      "engineFile": "src/state-rules/nc.ts",
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.long_term_gain_at_flat_rate"
     },
     {
       "id": "NC.surtaxes_amt_recapture",
@@ -131,9 +226,14 @@
       "form": "Form D-400 Schedule S",
       "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income flows through federal AGI. NC's 85% bonus depreciation addback (deducted 20% per year over five years), the section 179 excess addback and the NC taxed pass-through entity deduction/credit are not modeled.",
-      "verified": null
+      "engineAnchor": "['3', 'A3 Bonus depreciation (85%)']",
+      "gap": "Business income flows through federal AGI. The NC decoupling adjustments (85% bonus depreciation and section 179 add-backs with the 20% deductions in later years, the 80% domestic R&E add-back of S.L. 2026-31, NC-NOL, taxed pass-through entity income and loss) are entered as amounts on their Schedule S lines; nothing figures them because the app does not collect Form 4562, NOL or NC K-1 detail (WP-F8).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/taxes-forms/information-tax-professionals/tax-bulletins-directives-and-other-important-notices/important-notices-and-frequently-asked-questions-personal-taxes/important-notice-impact-recently-enacted-laws-north-carolina-individual-and-corporate-income",
+        "finding": "Schedule S lines 3, 4, 14, 23, 24, 38, 39 (D-401 2025 pp. 17-20); NCDOR notice: domestic R&E add-back reported on Schedule S line 15 and the deduction on line 40."
+      },
+      "engineFile": "src/state-rules/nc.ts"
     },
     {
       "id": "NC.credit_other_states",
@@ -142,9 +242,10 @@
       "form": "Form D-400TC, Part 2",
       "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
       "status": "partial",
-      "engineAnchor": "const homeAttributable = Math.round(resTentativeTax * ratio * 100) / 100;",
-      "gap": "Generic formula min(other-state tax, NC tax x other-state wages / income). NC uses income taxed by the other state over total income as adjusted for NC and caps the credit; the other-state tax used is the engine's simplified nonresident figure.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['15']",
+      "gap": "D-400TC Part 1 still uses the old generic formula (lower of the other state's tax and NC tax times other-state wages over income) until WP-M2 implements NC's worksheet (income taxed by the other state over income modified by NC adjustments, times D-400 line 15, against net tax paid).",
+      "verified": null,
+      "engineFile": "src/state-rules/nc.ts"
     },
     {
       "id": "NC.reciprocity",
@@ -162,9 +263,10 @@
       "form": "Form D-400 Schedule PN",
       "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "Schedule PN taxes all income as if a resident and multiplies by NC-source income / total income, so the standard deduction is effectively prorated. The engine subtracts the full NC standard deduction from NC-source wages and uses 4.5% for every year.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
+      "gap": "Schedule PN (tax on all income as if a resident times the NC share) is WP-M2. Until then the module keeps the old approximation (NC-source income less the full standard deduction), now at the year's rate instead of 4.5% for every year.",
+      "verified": null,
+      "engineFile": "src/state-rules/nc.ts"
     },
     {
       "id": "NC.part_year",
@@ -182,7 +284,11 @@
       "title": "State earned income credit",
       "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
       "status": "not_applicable",
-      "verified": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "The 2024 and 2025 D-400 and D-400TC have no earned income credit line."
+      },
       "notes": "North Carolina's earned income tax credit expired after tax year 2013; there is no state EITC for 2024-2026. NC is correctly absent from STATE_EITC_MULTIPLIERS."
     },
     {
@@ -191,10 +297,22 @@
       "title": "NC child deduction",
       "form": "Form D-400 Schedule S, line 41",
       "authority": "https://www.ncdor.gov/taxes-forms/north-carolina-child-deduction",
-      "status": "partial",
-      "engineAnchor": "const ncPerChild = residentTotalWages <= (isMfj ? 40000 : 20000) ? 3000 : (residentTotalWages <= (isMfj ? 100000 : 50000) ? 1500 : 500);",
-      "gap": "Engine uses three tiers ($3,000 / $1,500 / $500) and gives $500 per child at any income. Official table has seven $500 steps by AGI and status: MFJ $3,000 up to $40,000 down to $0 over $140,000; single/MFS $3,000 up to $20,000 to $0 over $70,000; HOH $3,000 up to $30,000 to $0 over $105,000 (engine treats HOH as single). Example: MFJ at $70,000 gets $2,000 per child, engine $1,500; single at $90,000 gets $0, engine $500.",
-      "verified": { "date": "2026-11-23", "source": "https://www.ncdor.gov/taxes-forms/north-carolina-child-deduction", "finding": "2025 table: MFJ $3,000 (<= $40k) ... $500 ($120k-$140k), $0 over $140k; HOH $0 over $105k; single/MFS $0 over $70k; child must qualify for the federal CTC." }
+      "status": "implemented",
+      "engineAnchor": "lines['10b'] = kids * ncChildDeductionPerChild(",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "Child Deduction Worksheet and Table (p. 13; same in 2024): per child allowed the federal child tax credit, by federal AGI: MFJ/QSS 3,000 up to 40,000 then 500 less per 20,000 to 0 over 140,000; HOH 3,000 up to 30,000, steps of 15,000, 0 over 105,000; single/MFS 3,000 up to 20,000, steps of 10,000, 0 over 70,000. G.S. 105-153.5(a1) (read on ncleg.gov) fixes the same table for 2026."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/nc.ts",
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.child_deduction_mfj_40001_edge",
+      "notes": "The count is the federal child tax credit children (Schedule 8812)."
     },
     {
       "id": "NC.child_dependent_credits.child_care",
@@ -229,11 +347,17 @@
       "title": "Other NC tax credits (D-400TC)",
       "form": "Form D-400TC",
       "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "Remaining credits (historic rehabilitation, carryforwards, the 50%-of-tax limit) are typed in as one amount without limits.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/nc.ts",
+      "engineAnchor": "TC['20'] = Math.min(TC['18'] + TC['19'], lines['15']);",
+      "gap": "D-400TC Parts 2 and 3 are figured as printed (lines 16-20, total limited to D-400 line 15), but each credit is an entered installment: the historic rehabilitation credits (Articles 3D, 3H, 3L with Form NC-Rehab) and Form NC-478 business credits with its 50%-of-tax limit are not computed. No package owns NC-Rehab or NC-478 yet.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "D-400TC lines 7a-20 (pp. 22-24): line 16 adds 7a, 8, 9, 10b, 11b, 12, 13, 14; line 18 lesser of 16 and D-400 line 15; line 20 = 18 + 19 (NC-478), not more than line 15."
+      },
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.d400tc_carryover_limited_to_tax"
     },
     {
       "id": "NC.payroll_contributions",
@@ -258,21 +382,41 @@
       "category": "withholding_payments",
       "title": "NC withholding, estimated payments and underpayment interest",
       "form": "Form D-400 lines 20-26; D-422",
-      "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
+      "authority": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
       "status": "partial",
-      "engineAnchor": "const totalResWithholding = localTaxLiability > 0 ? (resWithholding + resLocalTax) : resWithholding;",
-      "gap": "W-2 Box 17 withholding is credited. NC estimated payments (NC-40), extension payments, partnership/nonresident withholding and the D-422 underpayment interest are not modeled.",
-      "verified": null
+      "engineAnchor": "lines['20a'] = dollars(whBy('taxpayer'));",
+      "gap": "Lines 20a/20b (each spouse's NC withholding from W-2s and 1099s), 21a (estimated payments including last year's overpayment applied) and 21b (extension) are figured. Lines 21c/21d are nonresident partner and shareholder payments (WP-M2). Penalties, interest and Form D-422 underpayment interest (lines 26b-26e) are not figured; no package owns them yet.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "Lines 20-28 (pp. 14-16): 20a your withholding, 20b spouse; 21a estimated tax including the prior refund applied; 21b paid with extension; 21c/21d nonresident partnership and S corporation payments; 26e D-422 interest."
+      },
+      "engineFile": "src/state-rules/nc.ts",
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.mfj_payments_and_contributions"
     },
     {
       "id": "NC.other_lines",
       "category": "other_lines",
       "title": "Consumer use tax, contributions, refund applied forward",
       "form": "Form D-400 lines 18, 31-33",
-      "authority": "https://www.ncdor.gov/taxes-forms/individual-income-tax",
-      "status": "not_modeled",
-      "gap": "Consumer use tax (line 18), the nongame/wildlife and other contributions, and overpayment applied to next year are not modeled.",
-      "verified": null
+      "authority": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "status": "partial",
+      "gap": "2026: no consumer use tax table or county rate list is published (sales tax rates changed July 1, 2026); the module figures 2026 use tax only from the worksheet with the rate the user picks, and the table option gives a note. Lines 29-34 (applied to next year, the three contributions, refund) are figured; the engine's refund is line 28, before them.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+        "finding": "Line 18 consumer use tax: table by D-400 line 14 ($1 under 2,200 ... $30 under 45,200, then line 14 x .000675) or worksheet (purchases x county rate 6.75%, 7%, 7.25% or 7.5%, less sales tax paid elsewhere), p. 26, identical in 2024 (Washington County moved to 7% in 2025); lines 29-34 p. 16."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/nc.ts",
+      "engineAnchor": "export function ncUseTaxFromTable(",
+      "testFile": "coverage/cases/states/NC.json",
+      "testAnchor": "NC.2025.use_tax_table_over_45200"
     },
     {
       "id": "NC.return_output",
