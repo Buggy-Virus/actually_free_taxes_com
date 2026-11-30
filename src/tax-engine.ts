@@ -774,7 +774,13 @@ export const STATE_TAX_RULES: Record<string, StateTaxRuleDefinition> = {
     isFlat: true, flatRate: 0,
     notes: 'Florida has no state personal income tax.'
   },
-  // GA: figured by src/state-rules/ga.ts (WP-S1). Not in this legacy table.
+  GA: {
+    code: 'GA', name: 'Georgia', hasIncomeTax: true,
+    formResident: 'Form 500', formNonResident: 'Form 500 (Schedule 3)',
+    standardDeduction: { single: 12000, married_joint: 24000, married_separate: 12000, head_of_household: 12000 },
+    isFlat: true, flatRate: 0.0539,
+    notes: 'Georgia transitioned to a flat 5.39% income tax rate in 2024.'
+  },
   HI: {
     code: 'HI', name: 'Hawaii', hasIncomeTax: true,
     formResident: 'Form N-11', formNonResident: 'Form N-15',
@@ -803,7 +809,18 @@ export const STATE_TAX_RULES: Record<string, StateTaxRuleDefinition> = {
     isFlat: true, flatRate: 0.05695,
     notes: 'Idaho imposes a flat 5.695% income tax rate.'
   },
-  // IL: figured by src/state-rules/il.ts (WP-S1). Not in this legacy table.
+  IL: {
+    code: 'IL',
+    name: 'Illinois',
+    hasIncomeTax: true,
+    formResident: 'Form IL-1040',
+    formNonResident: 'Form IL-1040 Schedule NR',
+    standardDeduction: { single: 2775, married_joint: 5550, married_separate: 2775, head_of_household: 2775 },
+    isFlat: true,
+    flatRate: 0.0495,
+    reciprocalWith: ['IA', 'KY', 'MI', 'WI'],
+    notes: 'Flat 4.95% individual income tax rate. Reciprocal agreements with IA, KY, MI, WI.'
+  },
   IN: {
     code: 'IN', name: 'Indiana', hasIncomeTax: true,
     formResident: 'Form IT-40', formNonResident: 'Form IT-40PNR',
@@ -1139,7 +1156,19 @@ export const STATE_TAX_RULES: Record<string, StateTaxRuleDefinition> = {
     reciprocalWith: ['MN', 'MT'],
     notes: 'North Dakota exempts the first $44,725 of single taxable income and caps rates at 2.5%.'
   },
-  // OH: figured by src/state-rules/oh.ts (WP-S1). Not in this legacy table.
+  OH: {
+    code: 'OH', name: 'Ohio', hasIncomeTax: true,
+    formResident: 'Form IT 1040', formNonResident: 'Form IT 1040 (Schedule IT NRC)',
+    standardDeduction: { single: 2400, married_joint: 4800, married_separate: 2400, head_of_household: 2400 },
+    isFlat: false,
+    brackets: makeBrackets([
+      { rate: 0.00, min: 0, max: 26050 },
+      { rate: 0.0275, min: 26050, max: 100000 },
+      { rate: 0.035, min: 100000, max: Infinity }
+    ], 1),
+    reciprocalWith: ['IN', 'KY', 'MI', 'PA', 'WV'],
+    notes: 'Ohio exempts the first $26,050 of income and has two brackets (2.75% and 3.5%).'
+  },
   OK: {
     code: 'OK', name: 'Oklahoma', hasIncomeTax: true,
     formResident: 'Form 511', formNonResident: 'Form 511NR',

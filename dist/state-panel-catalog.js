@@ -222,6 +222,16 @@ export const STATE_PANEL_CATALOG = [
         size: 'sm'
     },
     {
+        key: 'oh-bid',
+        states: ['OH'],
+        section: 'adjustments',
+        title: 'OH Business Income Deduction',
+        officialTitle: 'Form IT BUS • Up to $250k Exempt',
+        shortExplanation: 'Ohio deducts up to $250,000 of Schedule C / E / K-1 business income.',
+        ratingKey: 'income-1099-nec',
+        size: 'sm'
+    },
+    {
         key: 'co-529-deduction',
         states: ['CO'],
         section: 'adjustments',
@@ -292,6 +302,16 @@ export const STATE_PANEL_CATALOG = [
         size: 'sm'
     },
     {
+        key: 'ga-retirement-excl',
+        states: ['GA'],
+        section: 'adjustments',
+        title: 'GA Retirement Income Exclusion',
+        officialTitle: 'Form 500 Schedule 1 ($35k/$65k)',
+        shortExplanation: 'Up to $35,000 (ages 62–64) or $65,000 (65+) retirement income exclusion.',
+        ratingKey: 'income-1099-r',
+        size: 'sm'
+    },
+    {
         key: 'ky-pension-excl',
         states: ['KY'],
         section: 'adjustments',
@@ -325,7 +345,9 @@ export const STATE_PANEL_CATALOG = [
     { key: 'ar-529-deduction', states: ['AR'], section: 'adjustments', title: 'AR 529 (GIFT) Deduction', officialTitle: 'AR1000F • Max $5k / $10k MFJ', shortExplanation: 'Contributions to Arkansas GIFT 529 plan up to $5,000 ($10,000 MFJ).', ratingKey: 'adj-ira', size: 'sm' },
     { key: 'az-529-deduction', states: ['AZ'], section: 'adjustments', title: 'AZ 529 Deduction', officialTitle: 'Form 140 • Max $2k / $4k MFJ', shortExplanation: 'Arizona 529 plan contributions up to $2,000 ($4,000 MFJ).', ratingKey: 'adj-ira', size: 'sm' },
     { key: 'ct-529-deduction', states: ['CT'], section: 'adjustments', title: 'CT CHET 529 Deduction', officialTitle: 'CT-1040 • Max $5k / $10k MFJ', shortExplanation: 'Connecticut CHET 529 contributions up to $5,000 ($10,000 MFJ).', ratingKey: 'adj-ira', size: 'sm' },
+    { key: 'ga-529-deduction', states: ['GA'], section: 'adjustments', title: 'GA Path2College 529 Deduction', officialTitle: 'Form 500 • Max $4k / $8k MFJ', shortExplanation: 'Georgia Path2College 529 contributions up to $4,000 ($8,000 MFJ).', ratingKey: 'adj-ira', size: 'sm' },
     { key: 'id-529-deduction', states: ['ID'], section: 'adjustments', title: 'ID IDeal 529 Deduction', officialTitle: 'Form 40 • Max $6k / $12k MFJ', shortExplanation: 'Idaho IDeal 529 contributions up to $6,000 ($12,000 MFJ).', ratingKey: 'adj-ira', size: 'sm' },
+    { key: 'il-529-deduction', states: ['IL'], section: 'adjustments', title: 'IL Bright Start 529 Deduction', officialTitle: 'Schedule M • Max $10k / $20k MFJ', shortExplanation: 'Illinois 529 plan contributions up to $10,000 ($20,000 MFJ).', ratingKey: 'adj-ira', size: 'sm' },
     { key: 'ks-529-deduction', states: ['KS'], section: 'adjustments', title: 'KS Learning Quest 529 Deduction', officialTitle: 'Form K-40 • Max $3k / $6k MFJ', shortExplanation: 'Kansas 529 contributions up to $3,000 ($6,000 MFJ) per beneficiary.', ratingKey: 'adj-ira', size: 'sm' },
     { key: 'md-529-deduction', states: ['MD'], section: 'adjustments', title: 'MD 529 Deduction', officialTitle: 'Form 502 • Max $2,500/beneficiary', shortExplanation: 'Maryland 529 contributions up to $2,500 per beneficiary.', ratingKey: 'adj-ira', size: 'sm' },
     { key: 'mi-529-deduction', states: ['MI'], section: 'adjustments', title: 'MI MESP 529 Deduction', officialTitle: 'Schedule 1 • Max $5k / $10k MFJ', shortExplanation: 'Michigan MESP 529 contributions up to $5,000 ($10,000 MFJ).', ratingKey: 'adj-ira', size: 'sm' },
@@ -335,6 +357,7 @@ export const STATE_PANEL_CATALOG = [
     { key: 'nj-529-deduction', states: ['NJ'], section: 'adjustments', title: 'NJ NJBEST 529 Deduction', officialTitle: 'NJ-1040 • Max $10,000', shortExplanation: 'New Jersey NJBEST 529 contributions up to $10,000 (AGI ≤ $200k).', ratingKey: 'adj-ira', size: 'sm' },
     { key: 'ok-529-deduction', states: ['OK'], section: 'adjustments', title: 'OK 529 Deduction', officialTitle: 'Form 511 • Max $10k / $20k MFJ', shortExplanation: 'Oklahoma 529 contributions up to $10,000 ($20,000 MFJ).', ratingKey: 'adj-ira', size: 'sm' },
     { key: 'wv-529-deduction', states: ['WV'], section: 'adjustments', title: 'WV SMART529 Deduction', officialTitle: 'Form IT-140 • 100% Deductible', shortExplanation: 'Full deduction for West Virginia SMART529 contributions.', ratingKey: 'adj-ira', size: 'sm' },
+    { key: 'ga-child-care-credit', states: ['GA'], section: 'credits', title: 'GA Child & Dependent Care Credit', officialTitle: 'Form 500 • 30% of Fed Form 2441', shortExplanation: '30% of your Federal Child & Dependent Care Credit.', ratingKey: 'credits-child-care', size: 'sm' },
     { key: 'ok-child-care-credit', states: ['OK'], section: 'credits', title: 'OK Child & Dependent Care Credit', officialTitle: 'Form 511 • 20% of Fed Form 2441', shortExplanation: '20% of your Federal Child & Dependent Care Credit.', ratingKey: 'credits-child-care', size: 'sm' },
     { key: 'hi-food-renter-credit', states: ['HI'], section: 'credits', title: 'HI Food / Renter Tax Credit', officialTitle: 'Form N-11 • Schedule X', shortExplanation: 'Refundable Hawaii Food/Excise and Low-Income Renter credits.', ratingKey: 'credits-other-dependents', size: 'sm' },
     { key: 'me-property-fairness-credit', states: ['ME'], section: 'credits', title: 'ME Property Tax Fairness Credit', officialTitle: 'Form 1040ME • Schedule PTFC', shortExplanation: 'Refundable Maine credit for property tax or rent paid.', ratingKey: 'itemized-salt', size: 'sm' },
