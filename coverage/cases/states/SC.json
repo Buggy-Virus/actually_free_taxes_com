@@ -1967,6 +1967,48 @@
   },
   {
    "jurisdiction": "SC",
+   "id": "SC.2025.two_wage_earner_self_employed_spouse",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "Taxpayer wages 60,000; spouse self-employment (1099-NEC) 20,000. Schedule SE: 20,000 x 92.35% x 15.3% = 2,825.96; deductible part 1,412.98. Two wage earner worksheet: spouse line 3 = 20,000, line 4 = 1,412.98 (deductible part of self-employment tax), line 5 = 18,587; line 6 = lesser of 60,000 and 18,587; credit 18,587 x .007 = 130.11, 130.",
+   "covers": [
+    "SC.other_credits.two_wage_earner"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-NEC",
+       "payer": "Client",
+       "amount": 20000,
+       "owner": "spouse"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.TWE-5b": 18587,
+    "stateReturnsCalc.SC.lines.12": 130
+   }
+  },
+  {
+   "jurisdiction": "SC",
    "id": "SC.2025.two_wage_earner_single_not_allowed",
    "year": 2025,
    "kind": "hand_calculation",

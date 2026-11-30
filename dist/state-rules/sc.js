@@ -447,18 +447,20 @@ function computeSc(ctx, rules) {
     const childCare = status.group === 'mfs' || !(fed.creditsCalc.childCareCredit > 0) ? 0
         : Math.min(careMax, dollars(pos(f2441['6']) * rules.childCare.rate));
     // Line 12: two wage earner credit (married filing jointly). Qualified earned income = wages + self-employment
-    // income - the person's IRA deduction - the self-employment adjustments (shared by each spouse's self-employment
-    // income).
+    // income - the person's IRA deduction and self-employment retirement plan deduction - the deductible part of
+    // self-employment tax and self-employed health insurance (shared by each spouse's self-employment income).
     let twoWage = 0;
     if (joint) {
         const pi = fed.personIncome || {};
-        const seAdj = num(fed.schedule1Lines?.['15']) + num(fed.schedule1Lines?.['16']) + num(fed.schedule1Lines?.['17']);
+        const seShared = pos(fed.otherTaxesCalc?.selfEmploymentTax) / 2 + pos(input.adjustments?.seHealthInsurance);
+        const sePlans = fed.schedule1Adjustments?.seRetirement?.plans || [];
         const seTotal = pos(pi.taxpayer?.selfEmploymentProfit) + pos(pi.spouse?.selfEmploymentProfit);
         const iraPersons = fed.schedule1Adjustments?.ira?.persons || [];
         const qei = (p, i) => {
             const se = pos(pi[p]?.selfEmploymentProfit);
-            const seShare = seTotal > 0 ? seAdj * se / seTotal : 0;
-            return dollars(num(pi[p]?.wages) + se - seShare - pos(iraPersons[i]?.deduction));
+            const seShare = seTotal > 0 ? seShared * se / seTotal : 0;
+            const plan = sePlans.filter(x => x.owner === p).reduce((s, x) => s + pos(x.deduction), 0);
+            return dollars(num(pi[p]?.wages) + se - seShare - plan - pos(iraPersons[i]?.deduction));
         };
         L['TWE-5a'] = qei('taxpayer', 0);
         L['TWE-5b'] = qei('spouse', 1);
