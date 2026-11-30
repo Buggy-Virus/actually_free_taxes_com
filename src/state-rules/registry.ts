@@ -13,6 +13,7 @@ export { NC } from './nc.js';
 export { NJ } from './nj.js';
 export { NY } from './ny.js';
 export { OH } from './oh.js';
+export { OK } from './ok.js';
 export { OR } from './or.js';
 export { PA } from './pa.js';
 export { VA } from './va.js';

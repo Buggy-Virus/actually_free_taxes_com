@@ -11,9 +11,16 @@
       "form": "Form 511, filing status",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "Oklahoma uses the federal status, and head of household uses the married-filing-joint tax column. The engine gives HOH the single brackets scaled by 1.4. The filing requirement (gross income over standard deduction plus exemptions, e.g. $14,700 MFJ; nonresidents with $1,000+ of Oklahoma-source income) is not tested.",
-      "verified": { "date": "2026-11-23", "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf", "finding": "2026 tax table has two columns: single/MFS and married filing joint or head of household; resident filing threshold $14,700 for MFJ." }
+      "engineAnchor": "export function okFilingStatus(",
+      "gap": "The federal status is used; head of household and qualifying surviving spouse read the married filing joint column. The Chart A / Chart B filing requirement is noted. Not modeled: a resident filing a joint federal return with a nonresident civilian spouse (Oklahoma married filing separate with Form 574, or joint as residents), which needs residency inputs (WP-M1).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Filing status (Top of Form E): same as federal with the resident / nonresident spouse exception; Chart A ($7,350 single and MFS, $14,700 joint, $10,350 HOH, $13,700 QSS) and Chart B ($6,350 dependents); the tax table columns \"Single or married filing separate\" and \"Married filing joint or head of household\" (QSS uses the joint column). 2024 and 2026 packets the same."
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.hoh_60k_joint_column"
     },
     {
       "id": "OK.starting_point",
@@ -21,10 +28,16 @@
       "title": "Federal AGI as the Oklahoma starting point",
       "form": "Form 511, line 1",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Oklahoma starts from federal AGI, but the engine uses the larger of W-2 state wages, 1099 totals, AGI or federal wages. Oklahoma's federal EITC computation frozen at 2020 rules and other conformity differences are not tracked.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "lines['1'] = dollars(num(fed.agiCalc.result));",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Line 1: federal AGI from Form 1040; amounts rounded to the nearest dollar (Before you begin); line 4 out-of-state income, line 7 Oklahoma AGI."
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.single_50k_wages"
     },
     {
       "id": "OK.additions_subtractions",
@@ -32,11 +45,17 @@
       "title": "Oklahoma additions and subtractions (Schedules 511-A, 511-B)",
       "form": "Form 511 Schedules 511-A and 511-B",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "US obligation interest, non-Oklahoma muni interest addition, Indian-country income exclusion, military pay exclusion and other Schedule 511-A/511-B items must be typed into generic panels.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/ok.ts",
+      "engineAnchor": "B['1'] = dollars(Math.max(0, muni",
+      "gap": "Figured: 511-A line 1 (1099-INT box 3 and other U.S. interest entered), lines 2-7 (Social Security and the retirement exclusions), line 13 (state refund in federal income); 511-B line 1 (1099-INT box 8, 1099-DIV box 12 less the Oklahoma part); 511-C line 1 (military pay entered per person) and line 3 (Oklahoma 529, limited); line 4 out-of-state income with the 511-E proration. The other lines of 511-A (depletion, NOL, tribal income, capital gain deduction, PTE income, bonus depreciation ...), 511-B (out-of-state losses, lump sums, federal NOL, recaptures ...) and 511-C (disability, foster care, HSA, ABLE ...) are entered as amounts per line with no logic.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Schedule 511-A lines 1-18, 511-B lines 1-10, 511-C lines 1-7 and their instructions (pp. 16-24); 2024 and 2026 packets have the same lines."
+      },
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.military_pay_and_interest"
     },
     {
       "id": "OK.retirement_income.social_security",
@@ -44,9 +63,21 @@
       "title": "Subtraction of Social Security benefits",
       "form": "Schedule 511-A, line A2",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
-      "status": "not_modeled",
-      "gap": "Social Security included in federal AGI is fully subtracted in Oklahoma; the engine does not subtract it.",
-      "verified": { "date": "2026-11-23", "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf", "finding": "Schedule 511-A line A2: Social Security benefits included in federal AGI are subtracted." }
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Schedule 511-A line 2: \"Social Security benefits that are included in the Federal AGI shall be subtracted.\" 2024 and 2026 the same."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "engineAnchor": "A['2'] = dollars(pos(fed.socialSecurity?.taxable));",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.retiree_social_security_pension"
     },
     {
       "id": "OK.retirement_income.pension",
@@ -54,9 +85,22 @@
       "title": "Retirement exclusions (CSRS, military, $10,000 other retirement)",
       "form": "Schedule 511-A, lines A3-A6",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
-      "status": "not_modeled",
-      "gap": "100% CSRS-in-lieu-of-Social-Security exclusion, 100% military retirement exclusion, and the up-to-$10,000 per person exclusion for Oklahoma government and private retirement income are not modeled.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Schedule 511-A A3 (CSRS in lieu of Social Security, 100%), A4 (military retirement, 100%), A5 (Oklahoma public retirement systems and federal civil service, up to $10,000 per person; early distributions code 1 go to A6), A6 (other qualified retirement, up to $10,000 less A5 per person), A7 (Railroad Retirement Board benefits). 2024 and 2026 the same."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "engineAnchor": "const a5 = (w: PersonRole) => Math.min(rules.retirementExclusion, sum.gov[w]);",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.military_and_government_retirement",
+      "notes": "Each 1099-R is marked by kind (default: other retirement); the exclusions are figured per person from the taxable amounts."
     },
     {
       "id": "OK.standard_deduction",
@@ -64,11 +108,21 @@
       "title": "Oklahoma standard deduction",
       "form": "Form 511, line 10",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 6350, married_joint: 12700, married_separate: 6350, head_of_household: 9350 },",
-      "gap": "Engine single $6,350, MFJ $12,700, MFS $6,350, HOH $9,350 match the fixed statutory amounts for 2024, 2025 and 2026. Partial because Oklahoma ties the choice to the federal return (federal itemizers must itemize for Oklahoma, federal standard-deduction filers must take the Oklahoma standard deduction); the engine always applies the standard deduction.",
-      "verified": { "date": "2026-11-23", "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf", "finding": "2026 line 10: $6,350 single/MFS, $9,350 HOH, $12,700 MFJ/QSS; standard deduction required if claimed federally." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "const fedItemized = fed.itemizedCalc.chosenMethod === 'itemized';",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Line 10: \"If you claimed the standard deduction on your federal return, you must claim the Oklahoma standard deduction. If you claimed itemized deductions on your federal return, you must claim Oklahoma itemized deductions\"; $6,350 single and MFS, $9,350 HOH, $12,700 joint and QSS. Same in the 2024 packet and the 2026 packet (OTC Developer Forms list: Form 511 \"Final 10/13\")."
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.itemized_schedule_511d_limit"
     },
     {
       "id": "OK.itemized_deductions",
@@ -76,11 +130,17 @@
       "title": "Oklahoma itemized deductions ($17,000 cap excluding medical and charity)",
       "form": "Form 511, line 10; Schedule 511-D",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-itemized-general'",
-      "gap": "OK is not in the engine's state-itemized list. Federal itemized deductions minus state income taxes, capped at $17,000 except medical and charitable, are not computed; the generic itemized panel amount is ADDED to the standard deduction instead of replacing it.",
-      "verified": { "date": "2026-11-23", "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf", "finding": "Oklahoma itemized deductions may not exceed $17,000; charitable contributions and medical expenses are not subject to the limit; state income taxes are added back." }
+      "status": "partial",
+      "engineFile": "src/state-rules/ok.ts",
+      "engineAnchor": "D['11'] = D['6'] > rules.itemizedLimit ? rules.itemizedLimit + D['4'] + D['5'] : D['3'];",
+      "gap": "Schedule 511-D is figured from the federal Schedule A: line 17 total, less state and local income or sales tax, medical and charity outside the $17,000 limit. Interpretation: when the federal SALT deduction (line 5e) is limited, the part of line 5a inside it is taken in proportion to line 5d (the form does not say how to allocate the limit among 5a, 5b and 5c).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Schedule 511-D lines 1-11: federal Schedule A line 17, less line 5a (or the part of 5a in 5e when limited), medical (line 4) and charity (line 14) outside the $17,000 maximum. The 2026 forms read federal lines 18 and 15 (renumbered federal Schedule A)."
+      },
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.itemized_schedule_511d_limit"
     },
     {
       "id": "OK.personal_exemptions",
@@ -89,10 +149,21 @@
       "form": "Form 511, line 11",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "OK: 1000, RI: 4900, VA: 930",
-      "gap": "Engine allows $1,000 per taxpayer, spouse (MFJ) and dependent, which matches the amount for all three years. Missing: the additional $1,000 'special' exemption for taxpayers 65 or older under the income limits, the additional $1,000 blind exemption, and the rule that a taxpayer who can be claimed as a dependent gets no personal exemption.",
-      "verified": { "date": "2026-11-23", "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf", "finding": "Oklahoma allows $1,000 for each exemption claimed (regular, special and blind)." }
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineAnchor": "const ex = (who: PersonRole) => (claimable(who) ? 0 : 1)",
+      "gap": "$1,000 per exemption: regular (none for a filer who can be claimed as a dependent), spouse (joint, or MFS / HOH with a spouse who had no income), special 65 or older under the federal AGI limits ($15,000 single, $25,000 joint, $12,500 MFS, $19,000 HOH), blind, dependents. Not settled: a qualifying surviving spouse 65 or older, whose AGI limit the instructions do not give (the joint limit is used), and the exclusion of Roth conversion income from the special-exemption AGI test.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Top of Form F: Regular, Special (1)-(4), Legally Blind, Dependents; line 11 \"X $1,000\"; G: 65 on or before December 31 (or turned 65 on January 1 of the next year). 2024 and 2026 the same."
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.special_exemption_65"
     },
     {
       "id": "OK.rates_brackets",
@@ -100,11 +171,21 @@
       "title": "Oklahoma income tax rates",
       "form": "Form 511, line 14",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.0475, min: 7200, max: Infinity }",
-      "gap": "Engine single 0.25% to $1,000, 0.75% to $2,500, 1.75% to $3,750, 2.75% to $4,900, 3.75% to $7,200, 4.75% above; MFJ doubled; HOH x1.4. 2024 and 2025 single/MFS/MFJ match, but HOH must use the joint schedule (engine HOH thresholds $1,400 ... $10,080 vs joint $2,000 ... $14,400). 2026 (HB 2764): 0% up to $3,750, 2.5% to $4,900, 3.5% to $7,200, 4.5% above (joint/HOH doubled: $7,500 / $9,800 / $14,400); engine still applies the old six-bracket 4.75% schedule, overstating 2026 tax for everyone.",
-      "verified": { "date": "2026-11-23", "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf", "finding": "2026 packet: top rate decreased to 4.5%; tax table shows $0 tax on single taxable income below $3,750 and values consistent with 2.5% / 3.5% / 4.5% brackets at $3,750 / $4,900 / $7,200." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "export function okTax(",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
+        "finding": "Tax tables (every row of the 2024, 2025 and 2026 tables checked: tax at the midpoint of each $50 row on 0.25% / 0.75% / 1.75% / 2.75% / 3.75% / 4.75% brackets at $1,000 / $2,500 / $3,750 / $4,900 / $7,200 (doubled for the joint column) for 2024-2025, and 0% / 2.5% / 3.5% / 4.5% at $3,750 / $4,900 / $7,200 for 2026); computation above the table: \"$4,562\" / \"$4,373 plus 0.0475 over $100,000\" (2024, 2025), \"$4,060\" / \"$3,845 plus 0.045 over $95,000\" (2026). Jones example: $325 (2024, 2025), $235 (2026)."
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.tax_table_example_jones"
     },
     {
       "id": "OK.capital_gains",
@@ -112,9 +193,15 @@
       "title": "Oklahoma capital gain deduction",
       "form": "Schedule 511-A, line A4; Form 561",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
-      "status": "not_modeled",
-      "gap": "Oklahoma deducts qualifying gains on Oklahoma real or tangible property held 5 years and on Oklahoma company stock or ownership interests held 2 years (Form 561); not modeled. Ordinary gains otherwise flow through AGI correctly.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "Gains are taxed through federal AGI. The Oklahoma capital gain deduction (Form 561: Oklahoma property held 5 years, Oklahoma company stock held 2 years) and gains on exempt government obligations are entered as Schedule 511-A amounts with no logic.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Schedule 511-A lines 11 and 12 and Form 561 requirements (pp. 18-19)."
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "engineAnchor": "['A12', '511-A line 12: Oklahoma capital gain deduction (Form 561)']"
     },
     {
       "id": "OK.surtaxes_amt_recapture",
@@ -132,9 +219,16 @@
       "form": "Form 511; Schedule 511-A",
       "authority": "https://oklahoma.gov/tax.html",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income flows through federal AGI. The exclusion of income taxed at the entity level under Oklahoma's PTE election, the small business incubator exclusion and other business modifications are not modeled.",
-      "verified": null
+      "engineAnchor": "lines['4'] = dollars(pos(facts.outOfStateIncome));",
+      "gap": "Business income flows through federal AGI. Out-of-state business and property income (line 4) is entered and Schedule 511-E prorates deductions and exemptions. PTE election income and losses (511-A line 14, 511-B line 7), bonus depreciation and depletion are entered amounts.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Line 4 out-of-state income; Schedule 511-E (deductions and exemptions times Oklahoma AGI over federal AGI less 511-A subtractions)."
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.out_of_state_income_511e"
     },
     {
       "id": "OK.credit_other_states",
@@ -143,9 +237,14 @@
       "form": "Form 511TX",
       "authority": "https://oklahoma.gov/tax.html",
       "status": "partial",
-      "engineAnchor": "const homeAttributable = Math.round(resTentativeTax * ratio * 100) / 100;",
-      "gap": "Generic formula min(other-state tax, OK tax x other-state wages / income). Oklahoma limits the credit to tax on wages and personal-service income (and certain pass-through income) earned in the other state; the other-state tax used is the engine's simplified nonresident figure.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines",
+      "gap": "Line 16 (Form 511-TX) still uses the old generic formula until WP-M2 implements Oklahoma's computation on personal-service and other income taxed by the other state.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Line 16: credit for tax paid to another state on Form 511-TX for income from personal services also taxed by the other state."
+      },
+      "engineFile": "src/state-rules/ok.ts"
     },
     {
       "id": "OK.reciprocity",
@@ -163,9 +262,10 @@
       "form": "Form 511-NR",
       "authority": "https://oklahoma.gov/tax.html",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "Form 511-NR computes tax on all income and multiplies by Oklahoma AGI / federal AGI (deductions and exemptions effectively prorated). The engine subtracts the full standard deduction from Oklahoma wages and taxes the rest on the brackets, applying lower rates.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
+      "gap": "The module keeps the old approximation (Oklahoma-source income less the standard deduction, now on the year's table and column) until WP-M2. Form 511-NR figures tax on all income and multiplies by Oklahoma AGI over federal AGI; not modeled.",
+      "verified": null,
+      "engineFile": "src/state-rules/ok.ts"
     },
     {
       "id": "OK.part_year",
@@ -183,9 +283,17 @@
       "title": "Oklahoma earned income credit (5% of federal, refundable)",
       "form": "Form 511, line 28; Schedule 511-G",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
-      "status": "not_modeled",
-      "gap": "OK is not in STATE_EITC_MULTIPLIERS. The refundable credit is 5% of the federal EITC computed under 2020 federal rules (so filers whose federal EITC depends on post-2020 changes differ).",
-      "verified": { "date": "2026-11-23", "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf", "finding": "Line 28: credit equals 5% of the federal earned income credit computed under federal rules in effect for 2020." }
+      "status": "partial",
+      "gap": "Form 511-EIC is figured: the 2020 EIC Table (generated with the 2020 parameters; every printed cell of the table on the 2025 Form 511-EIC checked) on this year's earned income and AGI, or on last year's if entered and larger, 5%, prorated when Oklahoma AGI is less than federal AGI, refundable. Eligibility (qualifying children, filing status, age) is taken from the federal EIC of the year; the 2020 investment income limit and the other 2020-only requirements are not checked.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-EIC.pdf",
+        "finding": "Form 511-EIC (2025): \"must be calculated using the same requirements for computing the EIC for federal income tax purposes in effect for the 2020 income tax year\"; lines 1-20 with two year columns (\"Enter the larger amount\"); 2020 EIC Table pages. Schedule 511-G: 5%, prorated. 2024 and 2026 forms the same."
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "engineAnchor": "export function okEic2020(",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.eic_one_child_2020_table"
     },
     {
       "id": "OK.child_dependent_credits",
@@ -193,10 +301,21 @@
       "title": "Child care / child tax credit",
       "form": "Form 511, line 15",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
-      "status": "partial",
-      "engineAnchor": "case 'ok-child-care-credit': return Math.round(amt * 0.20 * 100) / 100;",
-      "gap": "User types the federal child care credit and the engine takes 20%. Law: if federal AGI is $100,000 or less, the credit is the greater of 20% of the federal child care credit or 5% of the federal child tax credit (including the refundable ACTC); the engine never computes the 5%-of-CTC alternative, never derives either from inputs, and ignores the $100,000 limit.",
-      "verified": { "date": "2026-11-23", "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf", "finding": "Line 15: with federal AGI $100,000 or less, credit is the greater of 20% of the federal child care credit or 5% of the federal child tax credit." }
+      "status": "implemented",
+      "engineAnchor": "F['5'] = Math.max(F['2'], F['4']);",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Line 15 and Schedule 511-F: with federal AGI $100,000 or less, the greater of 20% of the federal child care credit or 5% of the child tax credit (nonrefundable plus additional), prorated when Oklahoma AGI is less than federal AGI; none over $100,000. 2024 and 2026 the same."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.child_care_credit_20_percent"
     },
     {
       "id": "OK.property_rent_credits",
@@ -204,9 +323,15 @@
       "title": "Property tax refund for seniors and disabled (Form 538-H)",
       "form": "Form 538-H",
       "authority": "https://oklahoma.gov/tax.html",
-      "status": "not_modeled",
-      "gap": "Refund of property tax exceeding 1% of household income for homeowners 65+ or disabled with income of $12,000 or less (max $200) is not computed.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "The low income property tax credit (Form 538-H: 65 or older or disabled, household income $12,000 or less, up to $200) is entered as an amount; Form 538-H is not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Line 24: credit for property tax relief, household income not over $12,000, not over $200, claimed on Form 538-H."
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "engineAnchor": "lines['24'] = dollars(pos(refundable.propertyTaxRelief));"
     },
     {
       "id": "OK.education_529",
@@ -214,11 +339,18 @@
       "title": "Oklahoma 529 contribution deduction ($10,000 / $20,000 MFJ)",
       "form": "Schedule 511-A",
       "authority": "https://oklahoma.gov/tax.html",
-      "status": "implemented",
-      "engineAnchor": "case 'ok-529-deduction': return Math.min(isMfj ? 20000 : 10000, amt);",
-      "gap": null,
-      "verified": null,
-      "notes": "Cap matches the Oklahoma 529 College Savings Plan subtraction. The 5-year carryforward of excess contributions and recapture of nonqualified withdrawals are not modeled."
+      "status": "partial",
+      "engineAnchor": "C['3'] = Math.min(joint ? rules.plan529.joint : rules.plan529.single",
+      "gap": "Schedule 511-C line 3: contributions to Oklahoma 529 and OklahomaDream 529 accounts entered, limited to $10,000 ($20,000 joint). Not modeled: the five-year carryforward of contributions not deducted and the reduction for rollovers or nonqualified withdrawals (511-B line 6 recapture is an entered amount).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Schedule 511-C line C3: \"In no event can this deduction exceed $10,000 ($20,000 on a joint return) per tax year\", carryforward five years, reduction for rollovers and nonqualified withdrawals."
+      },
+      "notes": "Cap matches the Oklahoma 529 College Savings Plan subtraction. The 5-year carryforward of excess contributions and recapture of nonqualified withdrawals are not modeled.",
+      "engineFile": "src/state-rules/ok.ts",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.plan_529_deduction_limit"
     },
     {
       "id": "OK.other_credits.sales_tax_relief",
@@ -226,9 +358,17 @@
       "title": "Sales tax relief credit (Form 538-S)",
       "form": "Form 511, line 25; Form 538-S",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
-      "status": "not_modeled",
-      "gap": "Refundable $40 per exemption credit for households with gross income up to $20,000 ($50,000 with a dependent, age 65+, or disabled) is not computed.",
-      "verified": { "date": "2026-11-23", "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf", "finding": "Sales tax relief requires full-year residency and household income up to $20,000, or $50,000 with a dependent, age 65+, or disability." }
+      "status": "partial",
+      "gap": "Form 538-S is figured: $40 per exemption (yourself, spouse, dependents) when total gross household income is $20,000 or less, or $50,000 or less with a dependent, someone 65 or older or a disability. Household income is built from the return (wages, interest and dividends including tax-exempt, Social Security, gross retirement distributions, unemployment, self-employment profit, the federal EIC) plus an amount entered for other household income; nontaxable wages, rental and business gross income and income of other household members are only included if entered.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Line 25 and Form 538-S (2025): Part 3 lines 1-14 (gross household income), line 15 \"Total qualified exemptions ... x $40\"; Steps 1-3 ($20,000; $50,000 with a dependent, age 65, or a disability); exceptions (TANF, inmates, visas)."
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "engineAnchor": "S['15'] = fullYear && S['14'] <= S['limit']",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.sales_tax_relief_with_dependent"
     },
     {
       "id": "OK.other_credits.general",
@@ -237,10 +377,16 @@
       "form": "Form 511CR",
       "authority": "https://oklahoma.gov/tax.html",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "Form 511CR credits and the refundable parental choice and natural disaster credits are typed in as one nonrefundable amount with no limits.",
-      "verified": null
+      "engineFile": "src/state-rules/ok.ts",
+      "engineAnchor": "['17', 'Form 511 line 17: other credits (Form 511-CR)']",
+      "gap": "Form 511-CR credits (line 17) and the refundable natural disaster credit (Form 576), Form 578 credit and the parental choice homeschool credit (Form 591-D) are entered as amounts with no logic; nonrefundable ones are limited to the tax.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Line 17 and the Form 511-CR credit list (pp. 11-12); lines 26, 27 and 29."
+      },
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.single_50k_wages"
     },
     {
       "id": "OK.payroll_contributions",
@@ -267,9 +413,16 @@
       "form": "Form 511 lines 22-24, 33-38; Form OW-8-P",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
       "status": "partial",
-      "engineAnchor": "const totalResWithholding = localTaxLiability > 0 ? (resWithholding + resLocalTax) : resWithholding;",
-      "gap": "W-2 Box 17 withholding is credited. Oklahoma estimated payments, extension payments, pass-through withholding and the OW-8-P underpayment interest (66.67%/70% safe harbors) are not modeled.",
-      "verified": null
+      "engineAnchor": "lines['21'] = dollars(wh.amount);",
+      "gap": "Figured: line 21 Oklahoma withholding from every document, line 22 estimated payments (with the prior-year overpayment applied), line 23 extension payment, lines 35-38. Not figured: underpayment of estimated tax interest (line 40, Form OW-8-P) and the 5% penalty and 1.25% monthly interest on late payment (lines 41a-b).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Lines 21-23, 31-42 (pp. 14-16)."
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.single_50k_wages"
     },
     {
       "id": "OK.other_lines",
@@ -277,9 +430,17 @@
       "title": "Use tax, donations, refund applied forward",
       "form": "Form 511 lines 29-32, Schedule 511-H",
       "authority": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/software-developers/Dev511-Pkt-26.pdf",
-      "status": "not_modeled",
-      "gap": "Use tax (table at 0.056% of AGI or actual), Schedule 511-H donations and overpayment applied to next year are not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Line 19 use tax (the Use Tax Table by federal AGI or AGI x 0.00056 over $54,670, plus 7% or the local rate on purchases of $1,000 or more, or Worksheet One from records, less tax paid to another state) and lines 35-36 (overpayment applied, donations as one total) are figured. Amended-return lines 30 and 32 are not supported.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Line 19 instructions, Use Tax Worksheets One and Two and the Oklahoma Use Tax Table (rows to $54,670, then 0.00056); the 2024 and 2026 packets print the same table."
+      },
+      "engineFile": "src/state-rules/ok.ts",
+      "engineAnchor": "export function okUseTaxFromTable(",
+      "testFile": "coverage/cases/states/OK.json",
+      "testAnchor": "OK.2025.use_tax_table_30000"
     },
     {
       "id": "OK.return_output",
@@ -288,8 +449,12 @@
       "form": "Form 511",
       "authority": "https://oktap.tax.ok.gov",
       "status": "not_modeled",
-      "gap": "The app prints a summary worksheet, not the official Form 511 and schedules, and cannot e-file. The Oklahoma Tax Commission advertises online filing through OkTAP (oktap.tax.ok.gov) in the 2026 packet; filers can also use approved software or paper.",
-      "verified": null
+      "gap": "The app prints a summary worksheet, not the official Form 511 and schedules, and cannot e-file. Residents can file free on OkTAP (oktap.tax.ok.gov), use approved software, or file on paper; software-printed forms are substitute forms with developer QR barcodes.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/current/511-Pkt.pdf",
+        "finding": "Packet pages: \"Fast, free, 24/7 online filing services on OkTAP at oktap.tax.ok.gov\"; Developer Forms list (11/9/26) on QR codes and substitute forms."
+      }
     }
   ]
 }
