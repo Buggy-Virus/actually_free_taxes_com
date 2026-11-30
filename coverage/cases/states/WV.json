@@ -1,0 +1,2978 @@
+{
+  "jurisdiction": "WV",
+  "cases": [
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.single_50k_wages",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Line 1 = 50,000; no Schedule M items; line 5 = 0 (AGI over 10,000); exemption box (a) = 1, line 6 = 2,000 (there is no standard deduction line); line 7 = 48,000; line 8: 2024 Tax Table row 48,000-48,050: $1,618; withholding 1,800; refund 182.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions",
+        "WV.standard_deduction",
+        "WV.starting_point",
+        "WV.withholding_payments",
+        "WV.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.stateFilingStatus": "1",
+        "stateReturnsCalc.WV.lines.1": 50000,
+        "stateReturnsCalc.WV.lines.4": 50000,
+        "stateReturnsCalc.WV.lines.6": 2000,
+        "stateReturnsCalc.WV.lines.7": 48000,
+        "stateReturnsCalc.WV.lines.8": 1618,
+        "stateReturnsCalc.WV.lines.10": 1618,
+        "stateReturnsCalc.WV.lines.15": 1800,
+        "stateReturnsCalc.WV.refund": 182
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.mfj_90k_two_children",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Line 1 = 90,000; exemptions you, spouse and 2 dependents = 4, line 6 = 8,000; line 7 = 82,000; line 8: 2024 Tax Table row 82,000-82,050: $3,311. Family Tax Credit: modified AGI 90,000 is above every limit, 0%.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions",
+        "WV.standard_deduction",
+        "WV.other_credits.family_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2014-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.stateFilingStatus": "3",
+        "stateReturnsCalc.WV.lines.Ee": 4,
+        "stateReturnsCalc.WV.lines.6": 8000,
+        "stateReturnsCalc.WV.lines.7": 82000,
+        "stateReturnsCalc.WV.lines.8": 3311,
+        "stateReturnsCalc.WV.lines.FTC-6": 0,
+        "stateReturnsCalc.WV.lines.10": 3311
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.rate_schedule_I_example",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.TaxRateSchedules.2024.pdf",
+      "sourceNote": "Tax Rate Schedules page 35, Rate Schedule I example (taxable income 117,635, total tax 4,831.51 in 2025 / 5,134.41 in 2024, rounded). Single, wages 119,635 less one 2,000 exemption = 117,635; Rate Schedule I on 117,635 = 5134.41, rounded 5134.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 119635,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 119635,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.7": 117635,
+        "stateReturnsCalc.WV.lines.8": 5134
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.rate_schedule_II_example",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.TaxRateSchedules.2024.pdf",
+      "sourceNote": "Tax Rate Schedules page 35, Rate Schedule II example (taxable income 118,460, total tax 5,290.52 in 2025 / 5,620.90 in 2024, rounded). Married filing separately, wages 120,460 less 2,000 = 118,460; Rate Schedule II on 118,460 = 5620.90, rounded 5621.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 120460,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 120460,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.stateFilingStatus": "4",
+        "stateReturnsCalc.WV.lines.7": 118460,
+        "stateReturnsCalc.WV.lines.8": 5621
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.hoh_22k_family_tax_credit",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Head of household, one child, wages 22,000. Line 6 = 2 x 2,000; line 7 = 18,000; line 8: 2024 Tax Table row 18,000-18,100: $490. Schedule FTC-1: modified AGI 22,000, family size 2; 2024 Family Tax Credit Table 1, family of 2: 100% up to 20,440, then 10 points less per $300 row: 40%. Credit 40% x 490 = 196; line 10 = 294.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions",
+        "WV.standard_deduction",
+        "WV.other_credits.family_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 22000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 22000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.stateFilingStatus": "2",
+        "stateReturnsCalc.WV.lines.7": 18000,
+        "stateReturnsCalc.WV.lines.8": 490,
+        "stateReturnsCalc.WV.lines.FTC-4": 22000,
+        "stateReturnsCalc.WV.lines.FTC-5": 2,
+        "stateReturnsCalc.WV.lines.FTC-6": 40,
+        "stateReturnsCalc.WV.lines.FTC-8": 196,
+        "stateReturnsCalc.WV.credits.family_tax_credit.allowed": 196,
+        "stateReturnsCalc.WV.lines.10": 294
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.mfs_family_tax_credit_table2",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Married filing separately, wages 8,400; line 5 = 0 (AGI over 5,000); line 7 = 6,400; line 8: Rate Schedule II on 6,400 = 162.10, rounded 162. Family Tax Credit Table 2 (married filing separately), family of 1: 100% up to 7,530, then 10 points less per $150 row: 40%; credit 40% x 162 = 65.",
+      "covers": [
+        "WV.other_credits.family_tax_credit",
+        "WV.other_credits.low_income_exclusion",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 8400,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 8400,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.5": 0,
+        "stateReturnsCalc.WV.lines.7": 6400,
+        "stateReturnsCalc.WV.lines.8": 162,
+        "stateReturnsCalc.WV.lines.FTC-6": 40,
+        "stateReturnsCalc.WV.lines.FTC-8": 65
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.single_8k_low_income_exclusion",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Low-income earned income exclusion worksheet: A federal AGI 8,000 (not over 10,000); B earned income 8,000; C 10,000; D the smallest = 8,000 -> line 5. Line 6 = 2,000; line 7 = max(0, 8,000 - 8,000 - 2,000) = 0; tax 0; the 100 withheld is refunded.",
+      "covers": [
+        "WV.other_credits.low_income_exclusion",
+        "WV.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 8000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.LI-D": 8000,
+        "stateReturnsCalc.WV.lines.5": 8000,
+        "stateReturnsCalc.WV.lines.7": 0,
+        "stateReturnsCalc.WV.lines.8": 0,
+        "stateReturnsCalc.WV.refund": 100
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.zero_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "No income: line 1 = 0, line 6 = 2,000, line 7 = 0 (not below zero), line 8 = 0.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions",
+        "WV.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.1": 0,
+        "stateReturnsCalc.WV.lines.7": 0,
+        "stateReturnsCalc.WV.lines.8": 0,
+        "stateReturnsCalc.WV.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.senior_deduction_booklet_example",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Schedule M instructions, \"Example of senior citizen deduction calculation\" (John 69, Mary 65, joint): John police retirement 7,000, IRA 4,000, half of joint interest 1,500, half of savings bond interest 500; Mary IRA 1,000, wages 10,000, joint interest 1,500, savings bond interest 500; federal AGI 26,000. Line 29: 500 each; line 31: 7,000 (John). Senior line 49: (c) 8,000 each; (d) 7,500 and 500; deduction 500 (column A) and 7,500 (column B). Beyond the example: line 3 = 16,000, line 4 = 10,000, line 6 = 4,000, line 7 = 6,000; line 8: 2024 Tax Table row 6,000-6,100: $143.",
+      "covers": [
+        "WV.retirement_income.senior_and_pension",
+        "WV.additions_subtractions",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1959-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "WV Police Retirement",
+              "amount": 7000,
+              "grossDistribution": 7000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 4000,
+              "grossDistribution": 4000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 3,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 1000,
+              "grossDistribution": 1000,
+              "distributionCode": "7",
+              "owner": "spouse"
+            },
+            {
+              "id": 4,
+              "type": "1099-INT",
+              "payer": "Bank (joint, John half)",
+              "amount": 1500,
+              "treasuryInterest": 500
+            },
+            {
+              "id": 5,
+              "type": "1099-INT",
+              "payer": "Bank (joint, Mary half)",
+              "amount": 1500,
+              "treasuryInterest": 500,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "adjustments",
+            "itemKey": "wv-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "wvPolice"
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "agiCalc.result": 26000,
+        "stateReturnsCalc.WV.lines.M-29A": 500,
+        "stateReturnsCalc.WV.lines.M-29B": 500,
+        "stateReturnsCalc.WV.lines.M-31A": 7000,
+        "stateReturnsCalc.WV.lines.M-senior-cA": 8000,
+        "stateReturnsCalc.WV.lines.M-senior-cB": 8000,
+        "stateReturnsCalc.WV.lines.M-senior-dA": 7500,
+        "stateReturnsCalc.WV.lines.M-senior-dB": 500,
+        "stateReturnsCalc.WV.lines.M-49A": 500,
+        "stateReturnsCalc.WV.lines.M-49B": 7500,
+        "stateReturnsCalc.WV.lines.3": 16000,
+        "stateReturnsCalc.WV.lines.4": 10000,
+        "stateReturnsCalc.WV.lines.7": 6000,
+        "stateReturnsCalc.WV.lines.8": 143
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.senior_68_pension_8000_modification",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Single, 68, pension (1099-R) 20,000, Social Security 6,000: provisional income 20,000 + 3,000 = 23,000 is under 25,000, so no benefits are taxable; federal AGI 20,000. Senior line 49: (c) min(8,000, 20,000) = 8,000, (d) lines 29-34 = 0, deduction 8,000. Line 4 = 12,000, line 7 = 10,000; line 8: 2024 Tax Table row 10,000-10,100: $238.",
+      "covers": [
+        "WV.retirement_income.senior_and_pension",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1956-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 6000
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "agiCalc.result": 20000,
+        "stateReturnsCalc.WV.lines.M-49A": 8000,
+        "stateReturnsCalc.WV.lines.3": 8000,
+        "stateReturnsCalc.WV.lines.7": 10000,
+        "stateReturnsCalc.WV.lines.8": 238
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.single_70_social_security_above_50k",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Single, 70, IRA 50,000 and Social Security 30,000: federal taxable benefits 85% = 25,500, AGI 75,500. AGI is over 50,000, so line 34 = 35% x 25,500 = 8925 (Schedule M line 34). Senior deduction: (c) 8,000 less (d) 8925 = 0. Line 3 = 8925; line 7 = 75,500 - 8925 - 2,000 = 64575; line 8: 2024 Tax Table row 64,550-64,600: $2,418.",
+      "covers": [
+        "WV.retirement_income.social_security",
+        "WV.retirement_income.senior_and_pension",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1954-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 50000,
+              "grossDistribution": 50000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "socialSecurity.taxable": 25500,
+        "agiCalc.result": 75500,
+        "stateReturnsCalc.WV.lines.SS-pct": 35,
+        "stateReturnsCalc.WV.lines.M-34A": 8925,
+        "stateReturnsCalc.WV.lines.M-49A": 0,
+        "stateReturnsCalc.WV.lines.3": 8925,
+        "stateReturnsCalc.WV.lines.7": 64575,
+        "stateReturnsCalc.WV.lines.8": 2418
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.single_66_social_security_below_50k",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Single, 66, pension 30,000, Social Security 20,000: provisional income 40,000; taxable benefits = min(0.85 x 20,000, 0.85 x (40,000 - 34,000) + min(4,500, 10,000)) = 9,600; AGI 39,600 is not over 50,000, so line 34 = 100% = 9,600. Senior: (c) 8,000 less (d) 9,600 = 0. Line 3 = 9,600; line 7 = 39,600 - 9,600 - 2,000 = 28,000.",
+      "covers": [
+        "WV.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1958-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "socialSecurity.taxable": 9600,
+        "stateReturnsCalc.WV.lines.SS-pct": 100,
+        "stateReturnsCalc.WV.lines.M-34A": 9600,
+        "stateReturnsCalc.WV.lines.3": 9600,
+        "stateReturnsCalc.WV.lines.7": 28000
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.mfj_military_retirement_and_pers_cap",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Joint, both under 65: wages 40,000 (you), military retirement 30,000 (you), WV PERS pension 5,000 (spouse). Line 32 column A = 30,000 (in full); line 33 column B = PERS 5,000 limited to 2,000. Line 3 = 32,000; line 4 = 43,000; line 6 = 4,000; line 7 = 39,000; line 8: 2024 Tax Table row 38,980-39,040: $1,204.",
+      "covers": [
+        "WV.retirement_income.senior_and_pension",
+        "WV.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1975-01-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1972-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "WV CPRB (PERS)",
+              "amount": 5000,
+              "grossDistribution": 5000,
+              "distributionCode": "7",
+              "owner": "spouse"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "adjustments",
+            "itemKey": "wv-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              },
+              {
+                "id": 2,
+                "sourceId": 2,
+                "kind": "wvPers"
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.M-32A": 30000,
+        "stateReturnsCalc.WV.lines.M-33B": 2000,
+        "stateReturnsCalc.WV.lines.3": 32000,
+        "stateReturnsCalc.WV.lines.4": 43000,
+        "stateReturnsCalc.WV.lines.7": 39000,
+        "stateReturnsCalc.WV.lines.8": 1204
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.interest_us_obligations_and_other_state_bonds",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Single, wages 40,000; 1099-INT box 1 1,000, box 3 (Treasury) 500, box 8 (tax-exempt, other states) 800. AGI 41,500. Schedule M line 29 = 500 (subtraction); line 54 = 800 (addition). Line 4 = 41,500 + 800 - 500 = 41,800; line 7 = 39,800; line 8: 2024 Tax Table row 39,760-39,820: $1,232.",
+      "covers": [
+        "WV.additions_subtractions",
+        "WV.starting_point",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 800
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.1": 41500,
+        "stateReturnsCalc.WV.lines.M-29A": 500,
+        "stateReturnsCalc.WV.lines.M-54": 800,
+        "stateReturnsCalc.WV.lines.2": 800,
+        "stateReturnsCalc.WV.lines.3": 500,
+        "stateReturnsCalc.WV.lines.4": 41800,
+        "stateReturnsCalc.WV.lines.7": 39800,
+        "stateReturnsCalc.WV.lines.8": 1232
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.schedule_ut_booklet_example",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Schedule UT instructions example: state use tax measure 3,333.34 (the 200 owed after the 4% paid to State B, divided by 6%) and municipal measure 5,000 at 1% (the 50 owed after the 0.5% paid to Municipality B). Part I line 3 = 3,333 x 6% = 200; Part II = 5,000 x 1% = 50; line 11 = 250 -> IT-140 line 13.",
+      "covers": [
+        "WV.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "credits",
+            "itemKey": "wv-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "statePurchases": 3333.34,
+                "city": "Municipality A",
+                "municipalPurchases": 5000,
+                "municipalRate": 0.01
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.UT-3": 200,
+        "stateReturnsCalc.WV.lines.UT-8": 50,
+        "stateReturnsCalc.WV.lines.13": 250,
+        "stateReturnsCalc.WV.lines.14": 250,
+        "stateReturnsCalc.WV.amountOwed": 250
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.mfj_child_care_credit_half_federal",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Joint, wages 30,000 each (both spouses work), one child age 5, care expenses 3,000. Federal Form 2441: 20% x 3,000 = 600. Recap line 18 = 50% x 600 = 300 (Important Information page). Line 6 = 3 x 2,000; line 7 = 54,000; line 8: 2024 Tax Table row 54,000-54,050: $1,901; Family Tax Credit 0% (modified AGI 60,000); line 10 = 1601.",
+      "covers": [
+        "WV.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2019-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "creditsCalc.childCareCredit": 600,
+        "stateReturnsCalc.WV.lines.R-18": 300,
+        "stateReturnsCalc.WV.credits.child_care.allowed": 300,
+        "stateReturnsCalc.WV.lines.7": 54000,
+        "stateReturnsCalc.WV.lines.10": 1601
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.heptc_single_property_tax",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Single, wages 30,000, property tax on the owner-occupied home 2,000, household of 1 (Schedule HEPTC-1 Part I limit 45,180). Part II: line 3 = 2,000; line 6 = 30,000; line 7 = 4% = 1,200; line 9 = min(1,000, 2,000 - 1,200) = 800 -> IT-140 line 19 (refundable). Line 7 = 28,000; line 8: 2024 Tax Table row 28,000-28,060: $816; no withholding: amount owed = |800 - 816| = 16.",
+      "covers": [
+        "WV.property_rent_credits.senior_heptc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "credits",
+            "itemKey": "wv-heptc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTax": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.H-7": 1200,
+        "stateReturnsCalc.WV.lines.H-9": 800,
+        "stateReturnsCalc.WV.lines.19": 800,
+        "stateReturnsCalc.WV.lines.8": 816,
+        "stateReturnsCalc.WV.amountOwed": 16
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.dependent_filer_zero_exemptions",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Single, can be claimed as a dependent: box (a) blank, box (e) = 0, so line 6 = 500. Wages 12,000; line 7 = 11,500; line 8: 2024 Tax Table row 11,500-11,600: $285. No Family Tax Credit with zero exemptions.",
+      "covers": [
+        "WV.personal_exemptions",
+        "WV.other_credits.family_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 12000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 12000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.Ee": 0,
+        "stateReturnsCalc.WV.lines.6": 500,
+        "stateReturnsCalc.WV.lines.7": 11500,
+        "stateReturnsCalc.WV.lines.8": 285,
+        "stateReturnsCalc.WV.lines.FTC-8": 0
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.single_bracket_edge_25000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Single, wages 27,000; line 7 = 25,000, the first row of the third bracket; line 8: 2024 Tax Table row 25,000-25,060: $710.",
+      "covers": [
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 27000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 27000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.7": 25000,
+        "stateReturnsCalc.WV.lines.8": 710
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.single_100000_rate_schedule",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.TaxRateSchedules.2024.pdf",
+      "sourceNote": "Single, wages 102,000; line 7 = 100,000 is not less than 100,000, so the rate schedule applies instead of the table: Rate Schedule I on 100,000 = 4231.50, rounded 4232.",
+      "covers": [
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 102000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 102000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.7": 100000,
+        "stateReturnsCalc.WV.lines.8": 4232
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.capital_gain_distribution_ordinary_rates",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Single, wages 40,000 and a 1099-DIV with 500 ordinary dividends and 10,000 capital gain distributions (box 2a): federal AGI 50,500. West Virginia has no capital gain line or exclusion: line 7 = 50,500 - 2,000 = 48,500; line 8: 2024 Tax Table row 48,500-48,550: $1,642.",
+      "covers": [
+        "WV.capital_gains",
+        "WV.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 500,
+              "capitalGainDistributions": 10000
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "agiCalc.result": 50500,
+        "stateReturnsCalc.WV.lines.1": 50500,
+        "stateReturnsCalc.WV.lines.7": 48500,
+        "stateReturnsCalc.WV.lines.8": 1642
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.single_50k_wages",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Line 1 = 50,000; no Schedule M items; line 5 = 0 (AGI over 10,000); exemption box (a) = 1, line 6 = 2,000 (there is no standard deduction line); line 7 = 48,000; line 8: 2025 Tax Table row 48,000-48,050: $1,522; withholding 1,800; refund 278.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions",
+        "WV.standard_deduction",
+        "WV.starting_point",
+        "WV.withholding_payments",
+        "WV.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.stateFilingStatus": "1",
+        "stateReturnsCalc.WV.lines.1": 50000,
+        "stateReturnsCalc.WV.lines.4": 50000,
+        "stateReturnsCalc.WV.lines.6": 2000,
+        "stateReturnsCalc.WV.lines.7": 48000,
+        "stateReturnsCalc.WV.lines.8": 1522,
+        "stateReturnsCalc.WV.lines.10": 1522,
+        "stateReturnsCalc.WV.lines.15": 1800,
+        "stateReturnsCalc.WV.refund": 278
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.mfj_90k_two_children",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Line 1 = 90,000; exemptions you, spouse and 2 dependents = 4, line 6 = 8,000; line 7 = 82,000; line 8: 2025 Tax Table row 82,000-82,050: $3,115. Family Tax Credit: modified AGI 90,000 is above every limit, 0%.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions",
+        "WV.standard_deduction",
+        "WV.other_credits.family_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2014-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.stateFilingStatus": "3",
+        "stateReturnsCalc.WV.lines.Ee": 4,
+        "stateReturnsCalc.WV.lines.6": 8000,
+        "stateReturnsCalc.WV.lines.7": 82000,
+        "stateReturnsCalc.WV.lines.8": 3115,
+        "stateReturnsCalc.WV.lines.FTC-6": 0,
+        "stateReturnsCalc.WV.lines.10": 3115
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.rate_schedule_I_example",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.TaxRateSchedules.2025.pdf",
+      "sourceNote": "Tax Rate Schedules page 35, Rate Schedule I example (taxable income 117,635, total tax 4,831.51 in 2025 / 5,134.41 in 2024, rounded). Single, wages 119,635 less one 2,000 exemption = 117,635; Rate Schedule I on 117,635 = 4831.51, rounded 4832.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 119635,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 119635,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.7": 117635,
+        "stateReturnsCalc.WV.lines.8": 4832
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.rate_schedule_II_example",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.TaxRateSchedules.2025.pdf",
+      "sourceNote": "Tax Rate Schedules page 35, Rate Schedule II example (taxable income 118,460, total tax 5,290.52 in 2025 / 5,620.90 in 2024, rounded). Married filing separately, wages 120,460 less 2,000 = 118,460; Rate Schedule II on 118,460 = 5290.52, rounded 5291.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 120460,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 120460,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.stateFilingStatus": "4",
+        "stateReturnsCalc.WV.lines.7": 118460,
+        "stateReturnsCalc.WV.lines.8": 5291
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.hoh_22k_family_tax_credit",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Head of household, one child, wages 22,000. Line 6 = 2 x 2,000; line 7 = 18,000; line 8: 2025 Tax Table row 18,000-18,100: $460. Schedule FTC-1: modified AGI 22,000, family size 2; 2025 Family Tax Credit Table 1, family of 2: 100% up to 21,150, then 10 points less per $300 row: 70%. Credit 70% x 460 = 322; line 10 = 138.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions",
+        "WV.standard_deduction",
+        "WV.other_credits.family_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 22000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 22000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.stateFilingStatus": "2",
+        "stateReturnsCalc.WV.lines.7": 18000,
+        "stateReturnsCalc.WV.lines.8": 460,
+        "stateReturnsCalc.WV.lines.FTC-4": 22000,
+        "stateReturnsCalc.WV.lines.FTC-5": 2,
+        "stateReturnsCalc.WV.lines.FTC-6": 70,
+        "stateReturnsCalc.WV.lines.FTC-8": 322,
+        "stateReturnsCalc.WV.credits.family_tax_credit.allowed": 322,
+        "stateReturnsCalc.WV.lines.10": 138
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.mfs_family_tax_credit_table2",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Married filing separately, wages 9,000; line 5 = 0 (AGI over 5,000); line 7 = 7,000; line 8: Rate Schedule II on 7,000 = 170.20, rounded 170. Family Tax Credit Table 2 (married filing separately), family of 1: 100% up to 7,825, then 10 points less per $150 row: 20%; credit 20% x 170 = 34.",
+      "covers": [
+        "WV.other_credits.family_tax_credit",
+        "WV.other_credits.low_income_exclusion",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 9000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 9000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.5": 0,
+        "stateReturnsCalc.WV.lines.7": 7000,
+        "stateReturnsCalc.WV.lines.8": 170,
+        "stateReturnsCalc.WV.lines.FTC-6": 20,
+        "stateReturnsCalc.WV.lines.FTC-8": 34
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.single_8k_low_income_exclusion",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Low-income earned income exclusion worksheet: A federal AGI 8,000 (not over 10,000); B earned income 8,000; C 10,000; D the smallest = 8,000 -> line 5. Line 6 = 2,000; line 7 = max(0, 8,000 - 8,000 - 2,000) = 0; tax 0; the 100 withheld is refunded.",
+      "covers": [
+        "WV.other_credits.low_income_exclusion",
+        "WV.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 8000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.LI-D": 8000,
+        "stateReturnsCalc.WV.lines.5": 8000,
+        "stateReturnsCalc.WV.lines.7": 0,
+        "stateReturnsCalc.WV.lines.8": 0,
+        "stateReturnsCalc.WV.refund": 100
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.zero_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "No income: line 1 = 0, line 6 = 2,000, line 7 = 0 (not below zero), line 8 = 0.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions",
+        "WV.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.1": 0,
+        "stateReturnsCalc.WV.lines.7": 0,
+        "stateReturnsCalc.WV.lines.8": 0,
+        "stateReturnsCalc.WV.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.senior_deduction_booklet_example",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Schedule M instructions, \"Example of senior citizen deduction calculation\" (John 69, Mary 65, joint): John police retirement 7,000, IRA 4,000, half of joint interest 1,500, half of savings bond interest 500; Mary IRA 1,000, wages 10,000, joint interest 1,500, savings bond interest 500; federal AGI 26,000. Line 29: 500 each; line 31: 7,000 (John). Senior line 47: (c) 8,000 each; (d) 7,500 and 500; deduction 500 (column A) and 7,500 (column B). Beyond the example: line 3 = 16,000, line 4 = 10,000, line 6 = 4,000, line 7 = 6,000; line 8: 2025 Tax Table row 6,000-6,100: $134.",
+      "covers": [
+        "WV.retirement_income.senior_and_pension",
+        "WV.additions_subtractions",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1956-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1960-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "WV Police Retirement",
+              "amount": 7000,
+              "grossDistribution": 7000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 4000,
+              "grossDistribution": 4000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 3,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 1000,
+              "grossDistribution": 1000,
+              "distributionCode": "7",
+              "owner": "spouse"
+            },
+            {
+              "id": 4,
+              "type": "1099-INT",
+              "payer": "Bank (joint, John half)",
+              "amount": 1500,
+              "treasuryInterest": 500
+            },
+            {
+              "id": 5,
+              "type": "1099-INT",
+              "payer": "Bank (joint, Mary half)",
+              "amount": 1500,
+              "treasuryInterest": 500,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "adjustments",
+            "itemKey": "wv-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "wvPolice"
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "agiCalc.result": 26000,
+        "stateReturnsCalc.WV.lines.M-29A": 500,
+        "stateReturnsCalc.WV.lines.M-29B": 500,
+        "stateReturnsCalc.WV.lines.M-31A": 7000,
+        "stateReturnsCalc.WV.lines.M-senior-cA": 8000,
+        "stateReturnsCalc.WV.lines.M-senior-cB": 8000,
+        "stateReturnsCalc.WV.lines.M-senior-dA": 7500,
+        "stateReturnsCalc.WV.lines.M-senior-dB": 500,
+        "stateReturnsCalc.WV.lines.M-47A": 500,
+        "stateReturnsCalc.WV.lines.M-47B": 7500,
+        "stateReturnsCalc.WV.lines.3": 16000,
+        "stateReturnsCalc.WV.lines.4": 10000,
+        "stateReturnsCalc.WV.lines.7": 6000,
+        "stateReturnsCalc.WV.lines.8": 134
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.senior_68_pension_8000_modification",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Single, 68, pension (1099-R) 20,000, Social Security 6,000: provisional income 20,000 + 3,000 = 23,000 is under 25,000, so no benefits are taxable; federal AGI 20,000. Senior line 47: (c) min(8,000, 20,000) = 8,000, (d) lines 29-34 = 0, deduction 8,000. Line 4 = 12,000, line 7 = 10,000; line 8: 2025 Tax Table row 10,000-10,100: $223.",
+      "covers": [
+        "WV.retirement_income.senior_and_pension",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1957-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 6000
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "agiCalc.result": 20000,
+        "stateReturnsCalc.WV.lines.M-47A": 8000,
+        "stateReturnsCalc.WV.lines.3": 8000,
+        "stateReturnsCalc.WV.lines.7": 10000,
+        "stateReturnsCalc.WV.lines.8": 223
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.single_70_social_security_above_50k",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Single, 70, IRA 50,000 and Social Security 30,000: federal taxable benefits 85% = 25,500, AGI 75,500. AGI is over 50,000, so line 34 = 65% x 25,500 = 16575 (Schedule M line 34). Senior deduction: (c) 8,000 less (d) 16575 = 0. Line 3 = 16575; line 7 = 75,500 - 16575 - 2,000 = 56925; line 8: 2025 Tax Table row 56,900-56,950: $1,917.",
+      "covers": [
+        "WV.retirement_income.social_security",
+        "WV.retirement_income.senior_and_pension",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 50000,
+              "grossDistribution": 50000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "socialSecurity.taxable": 25500,
+        "agiCalc.result": 75500,
+        "stateReturnsCalc.WV.lines.SS-pct": 65,
+        "stateReturnsCalc.WV.lines.M-34A": 16575,
+        "stateReturnsCalc.WV.lines.M-47A": 0,
+        "stateReturnsCalc.WV.lines.3": 16575,
+        "stateReturnsCalc.WV.lines.7": 56925,
+        "stateReturnsCalc.WV.lines.8": 1917
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.single_66_social_security_below_50k",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Single, 66, pension 30,000, Social Security 20,000: provisional income 40,000; taxable benefits = min(0.85 x 20,000, 0.85 x (40,000 - 34,000) + min(4,500, 10,000)) = 9,600; AGI 39,600 is not over 50,000, so line 34 = 100% = 9,600. Senior: (c) 8,000 less (d) 9,600 = 0. Line 3 = 9,600; line 7 = 39,600 - 9,600 - 2,000 = 28,000.",
+      "covers": [
+        "WV.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1959-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "socialSecurity.taxable": 9600,
+        "stateReturnsCalc.WV.lines.SS-pct": 100,
+        "stateReturnsCalc.WV.lines.M-34A": 9600,
+        "stateReturnsCalc.WV.lines.3": 9600,
+        "stateReturnsCalc.WV.lines.7": 28000
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.mfj_military_retirement_and_pers_cap",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Joint, both under 65: wages 40,000 (you), military retirement 30,000 (you), WV PERS pension 5,000 (spouse). Line 32 column A = 30,000 (in full); line 33 column B = PERS 5,000 limited to 2,000. Line 3 = 32,000; line 4 = 43,000; line 6 = 4,000; line 7 = 39,000; line 8: 2025 Tax Table row 38,980-39,040: $1,133.",
+      "covers": [
+        "WV.retirement_income.senior_and_pension",
+        "WV.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1975-01-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1972-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "WV CPRB (PERS)",
+              "amount": 5000,
+              "grossDistribution": 5000,
+              "distributionCode": "7",
+              "owner": "spouse"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "adjustments",
+            "itemKey": "wv-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              },
+              {
+                "id": 2,
+                "sourceId": 2,
+                "kind": "wvPers"
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.M-32A": 30000,
+        "stateReturnsCalc.WV.lines.M-33B": 2000,
+        "stateReturnsCalc.WV.lines.3": 32000,
+        "stateReturnsCalc.WV.lines.4": 43000,
+        "stateReturnsCalc.WV.lines.7": 39000,
+        "stateReturnsCalc.WV.lines.8": 1133
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.interest_us_obligations_and_other_state_bonds",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Single, wages 40,000; 1099-INT box 1 1,000, box 3 (Treasury) 500, box 8 (tax-exempt, other states) 800. AGI 41,500. Schedule M line 29 = 500 (subtraction); line 52 = 800 (addition). Line 4 = 41,500 + 800 - 500 = 41,800; line 7 = 39,800; line 8: 2025 Tax Table row 39,760-39,820: $1,159.",
+      "covers": [
+        "WV.additions_subtractions",
+        "WV.starting_point",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 800
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.1": 41500,
+        "stateReturnsCalc.WV.lines.M-29A": 500,
+        "stateReturnsCalc.WV.lines.M-52": 800,
+        "stateReturnsCalc.WV.lines.2": 800,
+        "stateReturnsCalc.WV.lines.3": 500,
+        "stateReturnsCalc.WV.lines.4": 41800,
+        "stateReturnsCalc.WV.lines.7": 39800,
+        "stateReturnsCalc.WV.lines.8": 1159
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.schedule_ut_booklet_example",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Schedule UT instructions example: state use tax measure 3,333.34 (the 200 owed after the 4% paid to State B, divided by 6%) and municipal measure 5,000 at 1% (the 50 owed after the 0.5% paid to Municipality B). Part I line 3 = 3,333 x 6% = 200; Part II = 5,000 x 1% = 50; line 11 = 250 -> IT-140 line 13.",
+      "covers": [
+        "WV.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "credits",
+            "itemKey": "wv-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "statePurchases": 3333.34,
+                "city": "Municipality A",
+                "municipalPurchases": 5000,
+                "municipalRate": 0.01
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.UT-3": 200,
+        "stateReturnsCalc.WV.lines.UT-8": 50,
+        "stateReturnsCalc.WV.lines.13": 250,
+        "stateReturnsCalc.WV.lines.14": 250,
+        "stateReturnsCalc.WV.amountOwed": 250
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.mfj_child_care_credit_half_federal",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Joint, wages 30,000 each (both spouses work), one child age 5, care expenses 3,000. Federal Form 2441: 20% x 3,000 = 600. Recap line 18 = 50% x 600 = 300 (Important Information page). Line 6 = 3 x 2,000; line 7 = 54,000; line 8: 2025 Tax Table row 54,000-54,050: $1,788; Family Tax Credit 0% (modified AGI 60,000); line 10 = 1488.",
+      "covers": [
+        "WV.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "creditsCalc.childCareCredit": 600,
+        "stateReturnsCalc.WV.lines.R-18": 300,
+        "stateReturnsCalc.WV.credits.child_care.allowed": 300,
+        "stateReturnsCalc.WV.lines.7": 54000,
+        "stateReturnsCalc.WV.lines.10": 1488
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.heptc_single_property_tax",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Single, wages 30,000, property tax on the owner-occupied home 2,000, household of 1 (Schedule HEPTC-1 Part I limit 46,950). Part II: line 3 = 2,000; line 6 = 30,000; line 7 = 4% = 1,200; line 9 = min(1,000, 2,000 - 1,200) = 800 -> IT-140 line 19 (refundable). Line 7 = 28,000; line 8: 2025 Tax Table row 28,000-28,060: $767; no withholding: refund = |800 - 767| = 33.",
+      "covers": [
+        "WV.property_rent_credits.senior_heptc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "credits",
+            "itemKey": "wv-heptc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTax": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.H-7": 1200,
+        "stateReturnsCalc.WV.lines.H-9": 800,
+        "stateReturnsCalc.WV.lines.19": 800,
+        "stateReturnsCalc.WV.lines.8": 767,
+        "stateReturnsCalc.WV.refund": 33
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.dependent_filer_zero_exemptions",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Single, can be claimed as a dependent: box (a) blank, box (e) = 0, so line 6 = 500. Wages 12,000; line 7 = 11,500; line 8: 2025 Tax Table row 11,500-11,600: $268. No Family Tax Credit with zero exemptions.",
+      "covers": [
+        "WV.personal_exemptions",
+        "WV.other_credits.family_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 12000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 12000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.Ee": 0,
+        "stateReturnsCalc.WV.lines.6": 500,
+        "stateReturnsCalc.WV.lines.7": 11500,
+        "stateReturnsCalc.WV.lines.8": 268,
+        "stateReturnsCalc.WV.lines.FTC-8": 0
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.single_bracket_edge_25000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Single, wages 27,000; line 7 = 25,000, the first row of the third bracket; line 8: 2025 Tax Table row 25,000-25,060: $667.",
+      "covers": [
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 27000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 27000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.7": 25000,
+        "stateReturnsCalc.WV.lines.8": 667
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.single_100000_rate_schedule",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.TaxRateSchedules.2025.pdf",
+      "sourceNote": "Single, wages 102,000; line 7 = 100,000 is not less than 100,000, so the rate schedule applies instead of the table: Rate Schedule I on 100,000 = 3981.50, rounded 3982.",
+      "covers": [
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 102000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 102000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.7": 100000,
+        "stateReturnsCalc.WV.lines.8": 3982
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.capital_gain_distribution_ordinary_rates",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Single, wages 40,000 and a 1099-DIV with 500 ordinary dividends and 10,000 capital gain distributions (box 2a): federal AGI 50,500. West Virginia has no capital gain line or exclusion: line 7 = 50,500 - 2,000 = 48,500; line 8: 2025 Tax Table row 48,500-48,550: $1,544.",
+      "covers": [
+        "WV.capital_gains",
+        "WV.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 500,
+              "capitalGainDistributions": 10000
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "agiCalc.result": 50500,
+        "stateReturnsCalc.WV.lines.1": 50500,
+        "stateReturnsCalc.WV.lines.7": 48500,
+        "stateReturnsCalc.WV.lines.8": 1544
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.single_50k_wages",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Line 1 = 50,000; no Schedule M items; line 5 = 0 (AGI over 10,000); exemption box (a) = 1, line 6 = 2,000 (there is no standard deduction line); line 7 = 48,000; line 8: no 2026 table is published; row 48,000-48,050 built as in 2024 and 2025: rate schedule at the midpoint 48,025.0 = 1445.16, rounded 1445; withholding 1,800; refund 355.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions",
+        "WV.standard_deduction",
+        "WV.starting_point",
+        "WV.withholding_payments",
+        "WV.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.stateFilingStatus": "1",
+        "stateReturnsCalc.WV.lines.1": 50000,
+        "stateReturnsCalc.WV.lines.4": 50000,
+        "stateReturnsCalc.WV.lines.6": 2000,
+        "stateReturnsCalc.WV.lines.7": 48000,
+        "stateReturnsCalc.WV.lines.8": 1445,
+        "stateReturnsCalc.WV.lines.10": 1445,
+        "stateReturnsCalc.WV.lines.15": 1800,
+        "stateReturnsCalc.WV.refund": 355
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.mfj_90k_two_children",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Line 1 = 90,000; exemptions you, spouse and 2 dependents = 4, line 6 = 8,000; line 7 = 82,000; line 8: no 2026 table is published; row 82,000-82,050 built as in 2024 and 2025: rate schedule at the midpoint 82,025.0 = 2959.24, rounded 2959. Family Tax Credit: modified AGI 90,000 is above every limit, 0%.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions",
+        "WV.standard_deduction",
+        "WV.other_credits.family_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2014-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.stateFilingStatus": "3",
+        "stateReturnsCalc.WV.lines.Ee": 4,
+        "stateReturnsCalc.WV.lines.6": 8000,
+        "stateReturnsCalc.WV.lines.7": 82000,
+        "stateReturnsCalc.WV.lines.8": 2959,
+        "stateReturnsCalc.WV.lines.FTC-6": 0,
+        "stateReturnsCalc.WV.lines.10": 2959
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.rate_schedule_I_example",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "2026 Rate Cut page, Schedule I: 1,950.50 + 4.58% x (117,635 - 60,000) = 4590.18, rounded 4590.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 119635,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 119635,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.7": 117635,
+        "stateReturnsCalc.WV.lines.8": 4590
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.rate_schedule_II_example",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "2026 Rate Cut page, married filing separately: 975.25 + 4.58% x (118,460 - 30,000) = 5026.72, rounded 5027.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 120460,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 120460,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.stateFilingStatus": "4",
+        "stateReturnsCalc.WV.lines.7": 118460,
+        "stateReturnsCalc.WV.lines.8": 5027
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.hoh_22k_family_tax_credit",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Head of household, one child, wages 22,000. Line 6 = 2 x 2,000; line 7 = 18,000; line 8: no 2026 table is published; row 18,000-18,100 built as in 2024 and 2025: rate schedule at the midpoint 18,050.0 = 437.21, rounded 437. Schedule FTC-1: modified AGI 22,000, family size 2; 2025 Family Tax Credit Table 1, family of 2: 100% up to 21,150, then 10 points less per $300 row: 70%. Credit 70% x 437 = 306; line 10 = 131.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions",
+        "WV.standard_deduction",
+        "WV.other_credits.family_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 22000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 22000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.stateFilingStatus": "2",
+        "stateReturnsCalc.WV.lines.7": 18000,
+        "stateReturnsCalc.WV.lines.8": 437,
+        "stateReturnsCalc.WV.lines.FTC-4": 22000,
+        "stateReturnsCalc.WV.lines.FTC-5": 2,
+        "stateReturnsCalc.WV.lines.FTC-6": 70,
+        "stateReturnsCalc.WV.lines.FTC-8": 306,
+        "stateReturnsCalc.WV.credits.family_tax_credit.allowed": 306,
+        "stateReturnsCalc.WV.lines.10": 131
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.mfs_family_tax_credit_table2",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Married filing separately, wages 9,000; line 5 = 0 (AGI over 5,000); line 7 = 7,000; line 8: Rate Schedule II on 7,000 = 161.70, rounded 162. Family Tax Credit Table 2 (married filing separately), family of 1: 100% up to 7,825, then 10 points less per $150 row: 20%; credit 20% x 162 = 32.",
+      "covers": [
+        "WV.other_credits.family_tax_credit",
+        "WV.other_credits.low_income_exclusion",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 9000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 9000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.5": 0,
+        "stateReturnsCalc.WV.lines.7": 7000,
+        "stateReturnsCalc.WV.lines.8": 162,
+        "stateReturnsCalc.WV.lines.FTC-6": 20,
+        "stateReturnsCalc.WV.lines.FTC-8": 32
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.single_8k_low_income_exclusion",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Low-income earned income exclusion worksheet: A federal AGI 8,000 (not over 10,000); B earned income 8,000; C 10,000; D the smallest = 8,000 -> line 5. Line 6 = 2,000; line 7 = max(0, 8,000 - 8,000 - 2,000) = 0; tax 0; the 100 withheld is refunded.",
+      "covers": [
+        "WV.other_credits.low_income_exclusion",
+        "WV.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 8000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.LI-D": 8000,
+        "stateReturnsCalc.WV.lines.5": 8000,
+        "stateReturnsCalc.WV.lines.7": 0,
+        "stateReturnsCalc.WV.lines.8": 0,
+        "stateReturnsCalc.WV.refund": 100
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.zero_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "No income: line 1 = 0, line 6 = 2,000, line 7 = 0 (not below zero), line 8 = 0.",
+      "covers": [
+        "WV.rates_brackets",
+        "WV.personal_exemptions",
+        "WV.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.1": 0,
+        "stateReturnsCalc.WV.lines.7": 0,
+        "stateReturnsCalc.WV.lines.8": 0,
+        "stateReturnsCalc.WV.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.senior_deduction_booklet_example",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Schedule M instructions, \"Example of senior citizen deduction calculation\" (John 69, Mary 65, joint): John police retirement 7,000, IRA 4,000, half of joint interest 1,500, half of savings bond interest 500; Mary IRA 1,000, wages 10,000, joint interest 1,500, savings bond interest 500; federal AGI 26,000. Line 29: 500 each; line 31: 7,000 (John). Senior line 47: (c) 8,000 each; (d) 7,500 and 500; deduction 500 (column A) and 7,500 (column B). Beyond the example: line 3 = 16,000, line 4 = 10,000, line 6 = 4,000, line 7 = 6,000; line 8: no 2026 table is published; row 6,000-6,100 built as in 2024 and 2025: rate schedule at the midpoint 6,050.0 = 127.66, rounded 128.",
+      "covers": [
+        "WV.retirement_income.senior_and_pension",
+        "WV.additions_subtractions",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1957-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1961-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "WV Police Retirement",
+              "amount": 7000,
+              "grossDistribution": 7000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 4000,
+              "grossDistribution": 4000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 3,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 1000,
+              "grossDistribution": 1000,
+              "distributionCode": "7",
+              "owner": "spouse"
+            },
+            {
+              "id": 4,
+              "type": "1099-INT",
+              "payer": "Bank (joint, John half)",
+              "amount": 1500,
+              "treasuryInterest": 500
+            },
+            {
+              "id": 5,
+              "type": "1099-INT",
+              "payer": "Bank (joint, Mary half)",
+              "amount": 1500,
+              "treasuryInterest": 500,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "adjustments",
+            "itemKey": "wv-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "wvPolice"
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "agiCalc.result": 26000,
+        "stateReturnsCalc.WV.lines.M-29A": 500,
+        "stateReturnsCalc.WV.lines.M-29B": 500,
+        "stateReturnsCalc.WV.lines.M-31A": 7000,
+        "stateReturnsCalc.WV.lines.M-senior-cA": 8000,
+        "stateReturnsCalc.WV.lines.M-senior-cB": 8000,
+        "stateReturnsCalc.WV.lines.M-senior-dA": 7500,
+        "stateReturnsCalc.WV.lines.M-senior-dB": 500,
+        "stateReturnsCalc.WV.lines.M-47A": 500,
+        "stateReturnsCalc.WV.lines.M-47B": 7500,
+        "stateReturnsCalc.WV.lines.3": 16000,
+        "stateReturnsCalc.WV.lines.4": 10000,
+        "stateReturnsCalc.WV.lines.7": 6000,
+        "stateReturnsCalc.WV.lines.8": 128
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.senior_68_pension_8000_modification",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Single, 68, pension (1099-R) 20,000, Social Security 6,000: provisional income 20,000 + 3,000 = 23,000 is under 25,000, so no benefits are taxable; federal AGI 20,000. Senior line 47: (c) min(8,000, 20,000) = 8,000, (d) lines 29-34 = 0, deduction 8,000. Line 4 = 12,000, line 7 = 10,000; line 8: no 2026 table is published; row 10,000-10,100 built as in 2024 and 2025: rate schedule at the midpoint 10,050.0 = 212.41, rounded 212.",
+      "covers": [
+        "WV.retirement_income.senior_and_pension",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1958-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 6000
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "agiCalc.result": 20000,
+        "stateReturnsCalc.WV.lines.M-47A": 8000,
+        "stateReturnsCalc.WV.lines.3": 8000,
+        "stateReturnsCalc.WV.lines.7": 10000,
+        "stateReturnsCalc.WV.lines.8": 212
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.single_70_social_security_above_50k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/SeniorCitizens/Pages/SeniorCitizenSocialSecurityModification.aspx",
+      "sourceNote": "Single, 70, IRA 50,000 and Social Security 30,000: federal taxable benefits 85% = 25,500, AGI 75,500. AGI is over 50,000, so line 34 = 100% x 25,500 = 25500 (Social Security Modification page: 100% in tax year 2026). Senior deduction: (c) 8,000 less (d) 25500 = 0. Line 3 = 25500; line 7 = 75,500 - 25500 - 2,000 = 48000; line 8: no 2026 table is published; row 48,000-48,050 built as in 2024 and 2025: rate schedule at the midpoint 48,025.0 = 1445.16, rounded 1445.",
+      "covers": [
+        "WV.retirement_income.social_security",
+        "WV.retirement_income.senior_and_pension",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1956-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 50000,
+              "grossDistribution": 50000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "socialSecurity.taxable": 25500,
+        "agiCalc.result": 75500,
+        "stateReturnsCalc.WV.lines.SS-pct": 100,
+        "stateReturnsCalc.WV.lines.M-34A": 25500,
+        "stateReturnsCalc.WV.lines.M-47A": 0,
+        "stateReturnsCalc.WV.lines.3": 25500,
+        "stateReturnsCalc.WV.lines.7": 48000,
+        "stateReturnsCalc.WV.lines.8": 1445
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.single_66_social_security_below_50k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/SeniorCitizens/Pages/SeniorCitizenSocialSecurityModification.aspx",
+      "sourceNote": "Single, 66, pension 30,000, Social Security 20,000: provisional income 40,000; taxable benefits = min(0.85 x 20,000, 0.85 x (40,000 - 34,000) + min(4,500, 10,000)) = 9,600; AGI 39,600 is not over 50,000, so line 34 = 100% = 9,600. Senior: (c) 8,000 less (d) 9,600 = 0. Line 3 = 9,600; line 7 = 39,600 - 9,600 - 2,000 = 28,000.",
+      "covers": [
+        "WV.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1960-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "socialSecurity.taxable": 9600,
+        "stateReturnsCalc.WV.lines.SS-pct": 100,
+        "stateReturnsCalc.WV.lines.M-34A": 9600,
+        "stateReturnsCalc.WV.lines.3": 9600,
+        "stateReturnsCalc.WV.lines.7": 28000
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.mfj_military_retirement_and_pers_cap",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Joint, both under 65: wages 40,000 (you), military retirement 30,000 (you), WV PERS pension 5,000 (spouse). Line 32 column A = 30,000 (in full); line 33 column B = PERS 5,000 limited to 2,000. Line 3 = 32,000; line 4 = 43,000; line 6 = 4,000; line 7 = 39,000; line 8: no 2026 table is published; row 38,980-39,040 built as in 2024 and 2025: rate schedule at the midpoint 39,010.0 = 1075.22, rounded 1075.",
+      "covers": [
+        "WV.retirement_income.senior_and_pension",
+        "WV.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1975-01-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1972-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "WV CPRB (PERS)",
+              "amount": 5000,
+              "grossDistribution": 5000,
+              "distributionCode": "7",
+              "owner": "spouse"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "adjustments",
+            "itemKey": "wv-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              },
+              {
+                "id": 2,
+                "sourceId": 2,
+                "kind": "wvPers"
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.M-32A": 30000,
+        "stateReturnsCalc.WV.lines.M-33B": 2000,
+        "stateReturnsCalc.WV.lines.3": 32000,
+        "stateReturnsCalc.WV.lines.4": 43000,
+        "stateReturnsCalc.WV.lines.7": 39000,
+        "stateReturnsCalc.WV.lines.8": 1075
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.interest_us_obligations_and_other_state_bonds",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Single, wages 40,000; 1099-INT box 1 1,000, box 3 (Treasury) 500, box 8 (tax-exempt, other states) 800. AGI 41,500. Schedule M line 29 = 500 (subtraction); line 52 = 800 (addition). Line 4 = 41,500 + 800 - 500 = 41,800; line 7 = 39,800; line 8: no 2026 table is published; row 39,760-39,820 built as in 2024 and 2025: rate schedule at the midpoint 39,790.0 = 1099.86, rounded 1100.",
+      "covers": [
+        "WV.additions_subtractions",
+        "WV.starting_point",
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 800
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.1": 41500,
+        "stateReturnsCalc.WV.lines.M-29A": 500,
+        "stateReturnsCalc.WV.lines.M-52": 800,
+        "stateReturnsCalc.WV.lines.2": 800,
+        "stateReturnsCalc.WV.lines.3": 500,
+        "stateReturnsCalc.WV.lines.4": 41800,
+        "stateReturnsCalc.WV.lines.7": 39800,
+        "stateReturnsCalc.WV.lines.8": 1100
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.schedule_ut_booklet_example",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Schedule UT instructions example: state use tax measure 3,333.34 (the 200 owed after the 4% paid to State B, divided by 6%) and municipal measure 5,000 at 1% (the 50 owed after the 0.5% paid to Municipality B). Part I line 3 = 3,333 x 6% = 200; Part II = 5,000 x 1% = 50; line 11 = 250 -> IT-140 line 13.",
+      "covers": [
+        "WV.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "credits",
+            "itemKey": "wv-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "statePurchases": 3333.34,
+                "city": "Municipality A",
+                "municipalPurchases": 5000,
+                "municipalRate": 0.01
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.UT-3": 200,
+        "stateReturnsCalc.WV.lines.UT-8": 50,
+        "stateReturnsCalc.WV.lines.13": 250,
+        "stateReturnsCalc.WV.lines.14": 250,
+        "stateReturnsCalc.WV.amountOwed": 250
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.mfj_child_care_credit_half_federal",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Joint, wages 30,000 each (both spouses work), one child age 5, care expenses 3,000. Federal Form 2441: 35% x 3,000 = 1,050 (2026 Form 2441: 50% less 1 point per $2,000 of AGI over $15,000, not below 35%). Recap line 18 = 50% x 1050 = 525 (Important Information page). Line 6 = 3 x 2,000; line 7 = 54,000; line 8: no 2026 table is published; row 54,000-54,050 built as in 2024 and 2025: rate schedule at the midpoint 54,025.0 = 1698.36, rounded 1698; Family Tax Credit 0% (modified AGI 60,000); line 10 = 1173.",
+      "covers": [
+        "WV.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2021-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "creditsCalc.childCareCredit": 1050,
+        "stateReturnsCalc.WV.lines.R-18": 525,
+        "stateReturnsCalc.WV.credits.child_care.allowed": 525,
+        "stateReturnsCalc.WV.lines.7": 54000,
+        "stateReturnsCalc.WV.lines.10": 1173
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.heptc_single_property_tax",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Single, wages 30,000, property tax on the owner-occupied home 2,000, household of 1 (Schedule HEPTC-1 Part I limit 46,950). Part II: line 3 = 2,000; line 6 = 30,000; line 7 = 4% = 1,200; line 9 = min(1,000, 2,000 - 1,200) = 800 -> IT-140 line 19 (refundable). Line 7 = 28,000; line 8: no 2026 table is published; row 28,000-28,060 built as in 2024 and 2025: rate schedule at the midpoint 28,030.0 = 728.25, rounded 728; no withholding: refund = |800 - 728| = 72.",
+      "covers": [
+        "WV.property_rent_credits.senior_heptc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WV",
+            "section": "credits",
+            "itemKey": "wv-heptc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTax": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.H-7": 1200,
+        "stateReturnsCalc.WV.lines.H-9": 800,
+        "stateReturnsCalc.WV.lines.19": 800,
+        "stateReturnsCalc.WV.lines.8": 728,
+        "stateReturnsCalc.WV.refund": 72
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.dependent_filer_zero_exemptions",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Single, can be claimed as a dependent: box (a) blank, box (e) = 0, so line 6 = 500. Wages 12,000; line 7 = 11,500; line 8: no 2026 table is published; row 11,500-11,600 built as in 2024 and 2025: rate schedule at the midpoint 11,550.0 = 254.56, rounded 255. No Family Tax Credit with zero exemptions.",
+      "covers": [
+        "WV.personal_exemptions",
+        "WV.other_credits.family_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 12000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 12000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.Ee": 0,
+        "stateReturnsCalc.WV.lines.6": 500,
+        "stateReturnsCalc.WV.lines.7": 11500,
+        "stateReturnsCalc.WV.lines.8": 255,
+        "stateReturnsCalc.WV.lines.FTC-8": 0
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.single_bracket_edge_25000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Single, wages 27,000; line 7 = 25,000, the first row of the third bracket; line 8: no 2026 table is published; row 25,000-25,060 built as in 2024 and 2025: rate schedule at the midpoint 25,030.0 = 633.45, rounded 633.",
+      "covers": [
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 27000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 27000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.7": 25000,
+        "stateReturnsCalc.WV.lines.8": 633
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.single_100000_rate_schedule",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Single, wages 102,000; line 7 = 100,000 is not less than 100,000, so the rate schedule applies instead of the table: Rate Schedule I on 100,000 = 3782.50, rounded 3783.",
+      "covers": [
+        "WV.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 102000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 102000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WV"
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.7": 100000,
+        "stateReturnsCalc.WV.lines.8": 3783
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2026.capital_gain_distribution_ordinary_rates",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+      "sourceNote": "Single, wages 40,000 and a 1099-DIV with 500 ordinary dividends and 10,000 capital gain distributions (box 2a): federal AGI 50,500. West Virginia has no capital gain line or exclusion: line 7 = 50,500 - 2,000 = 48,500; line 8: no 2026 table is published; row 48,500-48,550 built as in 2024 and 2025: rate schedule at the midpoint 48,525.0 = 1466.26, rounded 1466.",
+      "covers": [
+        "WV.capital_gains",
+        "WV.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 500,
+              "capitalGainDistributions": 10000
+            }
+          ]
+        },
+        "residentState": "WV"
+      },
+      "expect": {
+        "agiCalc.result": 50500,
+        "stateReturnsCalc.WV.lines.1": 50500,
+        "stateReturnsCalc.WV.lines.7": 48500,
+        "stateReturnsCalc.WV.lines.8": 1466
+      }
+    }
+  ]
+}

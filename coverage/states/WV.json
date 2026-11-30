@@ -11,10 +11,16 @@
       "form": "IT-140 instructions, Who Must File",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "testAnchor": null,
-      "gap": "Engine reuses the federal filing status (West Virginia requires separate state returns when federal returns are separate, which matches). No filing test: a resident must file when WV AGI exceeds the personal exemption allowance ($2,000 per exemption, or $500 with zero exemptions), plus the senior modification for those 65+.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf", "finding": "Must file if WV AGI exceeds $2,000 per exemption (or $500 with zero exemptions); MFS federal filers must file separate state returns." }
+      "engineAnchor": "export function wvFilingStatus(status: FilingStatus)",
+      "testAnchor": "WV.2025.rate_schedule_II_example",
+      "gap": "The five statuses map from the federal status (married filing separately uses Rate Schedule II) and the module notes when WV AGI is not over the exemption allowance. Not supported: a couple filing jointly federally who elect separate West Virginia returns (each spouse's AGI figured as if separate), and a joint resident return with one nonresident spouse.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Filing Status (page 19): five statuses; joint federal filers may file WV MFJ (Schedule I) or MFS (Schedule II); separate federal returns require separate WV returns. Who Must File: WV AGI over $2,000 per exemption ($500 with none); 65+ exception with the $8,000 senior modification. Same in the 2024 booklet."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "testFile": "coverage/cases/states/WV.json"
     },
     {
       "id": "WV.starting_point",
@@ -22,11 +28,16 @@
       "title": "Federal AGI starting point with Schedule M modifications",
       "form": "IT-140 lines 1-4",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "testAnchor": null,
-      "gap": "Engine uses the larger of federal AGI, gross income or wages rather than federal AGI, and computes no Schedule M additions or subtractions.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "lines['1'] = dollars(num(fed.agiCalc.result));",
+      "testAnchor": "WV.2025.single_50k_wages",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Line 1 federal adjusted gross income; line 4 = line 1 + line 2 (Schedule M additions) - line 3 (Schedule M subtractions). Same in 2024."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "testFile": "coverage/cases/states/WV.json"
     },
     {
       "id": "WV.additions_subtractions",
@@ -34,11 +45,17 @@
       "title": "Schedule M modifications (US obligation interest, other-state bond interest, state refund, military pay, disability, etc.)",
       "form": "IT-140 Schedule M",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "status": "passthrough",
-      "engineAnchor": "const resSpOther = resSpList.filter(p => p.section === 'other-income')",
-      "testAnchor": null,
-      "gap": "No Schedule M modification is computed. US obligation interest, other-state municipal interest, total and permanent disability, military and law-enforcement pensions and other items must be entered in the generic panels.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "setM('usObligations', w,",
+      "testAnchor": "WV.2025.interest_us_obligations_and_other_state_bonds",
+      "gap": "Computed: line 29 U.S. obligation interest (1099-INT box 3 less premium, plus a per-person fact), line 38 state refunds (Schedule 1 line 1), line 39 SMART529 contributions, and the other-state bond interest addition (1099-INT box 8 and 1099-DIV box 12, less West Virginia bonds). Typed per line and person with no logic: S corporation bank assets, active duty and separation military pay, long-term care premiums, IRC 1341, ABLE, Jumpstart, PBGC, gambling losses (the limit to WV winnings and federal itemizing is not checked), 2024 autism and QOZ, and the additions other than other-state bonds. Joint income from jointly owned property is put in the column of the 1099's owner, not split by ownership share.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Schedule M 2025: subtractions lines 29-48 per person, additions 51-58, totals 50 and 59. 2024 (it140 2024 booklet): lines 29-50 including 43 autism and 47 QOZ, totals 52 and 61, additions 53-60."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "testFile": "coverage/cases/states/WV.json"
     },
     {
       "id": "WV.retirement_income.social_security",
@@ -46,10 +63,22 @@
       "title": "Social Security modification (100% exempt below AGI $50,000 / $100,000 MFJ; partial above, phasing to 100% by 2026)",
       "form": "IT-140 Schedule M line 34",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "status": "not_modeled",
-      "byYear": { "2024": "not_modeled", "2025": "not_modeled", "2026": "not_modeled" },
-      "gap": "Not computed. Taxable Social Security is fully subtracted when federal AGI is at most $50,000 (single/HOH/MFS) or $100,000 (MFJ); above that 35% (2024), 65% (2025) and 100% (2026, per the enacted phase-in) is subtracted.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf", "finding": "2025: benefits 100% exempt when AGI does not exceed $100,000 MFJ / $50,000 others; above that, 65% of benefits is a decreasing modification." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Individuals/SeniorCitizens/Pages/SeniorCitizenSocialSecurityModification.aspx",
+        "finding": "Taxable benefits are 100% subtracted when federal AGI is not over $50,000 ($100,000 joint); above that 35% (2024), 65% (2025), 100% (2026). Schedule M line 34 of the 2024 and 2025 booklets: \"Multiply 34(c) by 0.35\" / \"by 0.65\"."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "engineAnchor": "const ssPct = lines['1'] <= ssLimit ? 1 : rules.socialSecurity.pctAbove;",
+      "testFile": "coverage/cases/states/WV.json",
+      "testAnchor": "WV.2025.single_70_social_security_above_50k",
+      "notes": "On a joint return the taxable benefits are split between columns A and B by each person's share of the gross benefits on the SSA-1099s (the column matters only for the senior deduction): our reading, the booklet does not say how to split."
     },
     {
       "id": "WV.retirement_income.senior_and_pension",
@@ -57,9 +86,17 @@
       "title": "Senior citizen modification (up to $8,000 per person 65+), military retirement and public pension exclusions",
       "form": "IT-140 Schedule M",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "status": "not_modeled",
-      "gap": "The $8,000 senior modification per taxpayer 65+ (or disabled), the full military retirement exclusion and the $2,000 public pension (PERS, teachers, federal) exclusion are not computed although the app collects age and 1099-R data.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf", "finding": "Filing test includes up to $8,000 of income received by each taxpayer 65 or older (senior citizen modification)." }
+      "status": "partial",
+      "gap": "Implemented from each 1099-R marked by payer: military, WV police / deputy sheriff / fire and federal law enforcement retirement in full, WV teachers / PERS plus federal retirement up to $2,000 per person, railroad retirement; the senior (65+) or certified-disabled deduction (8,000 cap less lines 29-34); the surviving spouse deduction. Approximations: on a joint return a person's total income for box (c) is the spouse's identifiable income (W-2, self-employment, own 1099s, 1099-R, share of Social Security) and the rest for the taxpayer, unless the user enters it; the surviving spouse deduction is 8,000 less lines 29-34 and the senior line (our reading of the instructions). 2026 carries the 2025 Schedule M.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Schedule M lines 30-33 and 47-48 and their instructions (pages 26-28), with the worked example (John and Mary Doe: deduction 500 and 7,500), which the module reproduces. 2024: lines 49-50, same rule and example."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "engineAnchor": "setM('senior', w, Math.max(0, c - d));",
+      "testFile": "coverage/cases/states/WV.json",
+      "testAnchor": "WV.2025.senior_deduction_booklet_example"
     },
     {
       "id": "WV.standard_deduction",
@@ -67,12 +104,22 @@
       "title": "No standard deduction (West Virginia allows only exemptions and the low-income earned income exclusion)",
       "form": "IT-140 lines 4-7",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 2000, married_joint: 4000, married_separate: 2000, head_of_household: 2000 }",
-      "testAnchor": null,
-      "gap": "West Virginia taxable income is WV AGI minus the low-income earned income exclusion and $2,000 per exemption, with no standard deduction. The engine subtracts a $2,000 / $4,000 'standard deduction' and then also the $2,000-per-exemption amount, so every resident gets the exemption twice (about $47-$102 of tax too little for a single filer, double for MFJ) in every year.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf", "finding": "Line 7 WV taxable income = line 4 (WV AGI) minus line 5 (low-income earned income exclusion) and line 6 (exemptions x $2,000); no standard deduction line." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "lines['7'] = Math.max(0, lines['4'] - lines['5'] - lines['6']);",
+      "testAnchor": "WV.2025.single_50k_wages",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Form IT-140 lines 4-7: no standard deduction line in 2024 or 2025. 2026: the March 2026 withholding tables (it100.2a.pdf) subtract only $2,000 per exemption."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "testFile": "coverage/cases/states/WV.json",
+      "notes": "West Virginia has no standard deduction: line 7 is WV AGI less the low-income earned income exclusion and the exemptions. The legacy table's $2,000 / $4,000 deduction is no longer used for residents."
     },
     {
       "id": "WV.itemized_deductions",
@@ -80,8 +127,12 @@
       "title": "Itemized deductions",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
       "status": "not_applicable",
-      "notes": "West Virginia has no itemized deductions; the engine does not carry federal itemized deductions to WV.",
-      "verified": null
+      "notes": "West Virginia has no itemized deductions. Gambling losses of federal itemizers are a Schedule M subtraction (WV.additions_subtractions).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Itemized Deductions (page 20): West Virginia does not recognize most itemized deductions; only gambling losses, claimed on Schedule M."
+      }
     },
     {
       "id": "WV.personal_exemptions",
@@ -89,12 +140,21 @@
       "title": "Personal exemptions ($2,000 each; $500 if zero exemptions)",
       "form": "IT-140 line 6",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "VT: 5100, WI: 700, WV: 2000",
-      "testAnchor": null,
-      "gap": "The $2,000 per taxpayer, spouse and dependent matches all years (statutory), but it is effectively doubled by the engine's fake standard deduction (WV.standard_deduction). The $500 allowance for a filer with zero exemptions (e.g. claimable as a dependent) and the extra exemption for a surviving spouse are not applied.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf", "finding": "Line 6: total exemptions x $2,000; if box e is zero enter $500." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "lines['6'] = lines['Ee'] > 0 ? lines['Ee'] * rules.exemption : rules.zeroExemption;",
+      "testAnchor": "WV.2025.dependent_filer_zero_exemptions",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Exemption boxes (a)-(e): you (blank if claimable), spouse on a joint return, dependents, surviving spouse (two years after the death, not remarried); line 6 = box (e) x $2,000, $500 if zero. Same in 2024. 2026: IT-100.2A (March 2026) uses $2,000 per exemption."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "testFile": "coverage/cases/states/WV.json"
     },
     {
       "id": "WV.rates_brackets",
@@ -103,11 +163,21 @@
       "form": "IT-140 line 8; Tax Rate Schedules",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.TaxRateSchedules.2025.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.0512, min: 60000, max: Infinity }",
-      "testAnchor": null,
-      "gap": "Engine has the 2024 rates (2.36% / 3.15% / 3.54% / 4.72% / 5.12% at $10,000 / $25,000 / $40,000 / $60,000), correct in 2024 for single and MFJ. Wrong in 2024 for HOH (makeBrackets scales HOH thresholds by 1.4, but HOH uses Schedule I) and MFS (Schedule II halves the thresholds to $5,000 / $12,500 / $20,000 / $30,000; engine uses single). 2025 rates are 2.22% / 2.96% / 3.33% / 4.44% / 4.82%; the engine still uses 2024 rates. 2026 rates depend on the statutory revenue trigger and were not found published; unverified.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.wv.gov/Documents/PIT/2025/it140.TaxRateSchedules.2025.pdf", "finding": "2025 Schedule I: 2.22% <$10k, 2.96%, 3.33%, 4.44%, 4.82% over $60k; Schedule II (MFS) same rates at $5k/$12.5k/$20k/$30k. 2024 schedule (it140.TaxRateSchedules.2024.pdf): 2.36/3.15/3.54/4.72/5.12%." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function wvTax(taxable: number, mfs: boolean, rules: WvYearRules)",
+      "testAnchor": "WV.2025.rate_schedule_I_example",
+      "gap": "2026: the rates are published (SB 392) but the 2026 tax table is not; the module builds it the way the 2024 and 2025 tables are built (same rows, rate schedule at the row midpoint). Check against the printed 2026 table when the booklet is out.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx",
+        "finding": "2026 (SB 392, retroactive to 2026-01-01): 2.11% / 2.81% / 3.16% / 4.22% / 4.58% at $10,000 / $25,000 / $40,000 / $60,000 (MFS $5,000 / $12,500 / $20,000 / $30,000). 2024 and 2025 rate schedules (page 35, with their examples) and every one of the 1,702 rows of each year's tax table (pages 36-42) match the module: table below $100,000 except MFS, tax at the row midpoint."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "testFile": "coverage/cases/states/WV.json"
     },
     {
       "id": "WV.capital_gains",
@@ -115,10 +185,16 @@
       "title": "Capital gains taxed as ordinary income",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
       "status": "implemented",
-      "engineAnchor": "const bList = residentRule.brackets?.[effectiveStatus] || residentRule.brackets?.['single'] || [];",
-      "testAnchor": null,
-      "notes": "West Virginia has no general capital gain exclusion; gains flow through federal AGI at the regular (stale) rates. The narrow Schedule M subtraction for gains on certain qualified opportunity zone or WV-specific assets is not modeled.",
-      "verified": null
+      "engineAnchor": "export function wvTax(taxable: number, mfs: boolean, rules: WvYearRules)",
+      "testAnchor": "WV.2025.capital_gain_distribution_ordinary_rates",
+      "notes": "West Virginia taxes capital gains as ordinary income through federal AGI. The 2024 qualified opportunity zone subtraction is a typed Schedule M line.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "No capital gain line or exclusion on IT-140 or Schedule M in 2025; 2024 Schedule M line 47 QOZ business income only."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "testFile": "coverage/cases/states/WV.json"
     },
     {
       "id": "WV.surtaxes_amt_recapture",
@@ -127,7 +203,11 @@
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
       "status": "not_applicable",
       "notes": "The 2025 IT-140 has no minimum tax or surtax line; credit recapture applies only to specific business credits.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf", "finding": "IT-140 lines 8-14: income tax, credits, penalty (IT-210) and use tax only; no minimum tax line." }
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "IT-140 lines 8-14: income tax, credits, penalty (IT-210) and use tax only; no minimum tax or surtax. Same in 2024."
+      }
     },
     {
       "id": "WV.business_income",
@@ -135,9 +215,15 @@
       "title": "Business income and elective pass-through entity income credit",
       "form": "Tax Credit Recap Schedule (EK-1 income credit)",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "status": "not_modeled",
-      "gap": "The credit for tax paid by an electing pass-through entity (EK-1), pass-through nonresident withholding, and WV depreciation differences are not modeled.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf", "finding": "EK-1 recipients claim the elective income credit for tax paid by a pass-through entity on the Recap." }
+      "status": "passthrough",
+      "gap": "The EK-1 elective pass-through entity income credit (Recap line 26) can only be typed into the Recap credits panel; no carryforward, no nonresident pass-through withholding (IT-140 line 15 takes 1099 / K-1 withholding only through the documents the app has). West Virginia depreciation differences are not modeled.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Recap line 26: Elective Income Credit for tax paid by a Pass-through Entity (EK-1), includes prior carryforward."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "engineAnchor": "key: 'wv-recap'"
     },
     {
       "id": "WV.credit_other_states",
@@ -146,10 +232,14 @@
       "form": "Schedule E; Tax Credit Recap",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "testAnchor": null,
-      "gap": "Engine limits the credit with its own wage ratio and nonresident tax. Schedule E limits it to WV tax times income taxed by the other state over WV AGI, using tax actually paid, and ignores the reciprocal states.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['8'], Math.max(0, lines['4']));",
+      "gap": "Recap line 1 uses the old generic formula until WP-M2 (it is applied after the other Recap credits, as Schedule E line 9 limits it). Schedule E: the smallest of the other state's tax, WV tax x other-state income / WV AGI, WV tax less the tax on WV taxable income without that income, and WV tax less the other Recap credits; no credit for wages from the reciprocal states.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Schedule E lines 1-10 and instructions (page 33)."
+      },
+      "engineFile": "src/state-rules/wv.ts"
     },
     {
       "id": "WV.reciprocity",
@@ -158,10 +248,14 @@
       "form": "IT-140NRS; WV/IT-104R",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
       "status": "partial",
-      "engineAnchor": "reciprocalWith: ['KY', 'MD', 'OH', 'PA', 'VA']",
-      "testAnchor": null,
+      "engineAnchor": "reciprocalWith: ['KY', 'MD', 'OH', 'PA', 'VA'], // Schedule A Part II",
       "gap": "Partner list matches. Reciprocity covers wages and salaries only, but the engine also exempts 1099 income tagged with the reciprocal state; nonresidents still owe WV tax on WV business, rental and gambling income.",
-      "verified": null
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Schedule A Part II: residents of Kentucky, Maryland, Ohio, Pennsylvania or Virginia whose only WV income is wages. PA and VA residents who spend more than 183 days in WV are WV residents."
+      },
+      "engineFile": "src/state-rules/wv.ts"
     },
     {
       "id": "WV.nonresident_sourcing",
@@ -170,10 +264,14 @@
       "form": "IT-140 Schedule A",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-A.2025.pdf",
       "status": "partial",
-      "engineAnchor": "const adjStateWages = Math.max(0, stateWages + spOther - spAdj);",
-      "testAnchor": null,
-      "gap": "Schedule A computes tax on total income as if a resident and multiplies by WV-source income over federal AGI. The engine taxes only WV-source amounts minus its fake standard deduction, at 2024 rates.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
+      "gap": "Until WP-M2 a nonresident return is approximated as tax on West Virginia-source income less one $2,000 exemption per filer at the year's rates. Schedule A computes tax on all income as a resident and multiplies it by WV income / federal AGI (rounded to 4 decimals).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Schedule A Part I lines 1-4: tentative tax on line 7 x (WV income / federal AGI, 4 decimals)."
+      },
+      "engineFile": "src/state-rules/wv.ts"
     },
     {
       "id": "WV.part_year",
@@ -192,7 +290,11 @@
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
       "status": "not_applicable",
       "notes": "West Virginia has no state EITC; low-income relief comes from the low-income earned income exclusion and the Family Tax Credit (WV.other_credits).",
-      "verified": null
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "No earned income credit on IT-140 or the Recap in 2024 or 2025; low-income relief is the low-income earned income exclusion and the Family Tax Credit."
+      }
     },
     {
       "id": "WV.child_dependent_credits",
@@ -200,9 +302,22 @@
       "title": "Child and dependent care expenses credit (50% of federal Form 2441 credit)",
       "form": "Tax Credit Recap line 18",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "status": "not_modeled",
-      "gap": "Not derived from the federal child and dependent care credit. West Virginia has no separate child tax credit.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf", "finding": "Child and Dependent Care Credit on Recap line 18 equals 50% of the credit on federal Form 2441." }
+      "status": "partial",
+      "gap": "2026: The 2026 IT-140 booklet is not published (checked 2026-11-30); the 2025 rule is carried for 2026. West Virginia has no child tax credit.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Important Information for 2025 (and 2024): Recap line 18, the child and dependent care credit is 50% of the credit taken on federal Form 2441."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "engineAnchor": "R['18'] = dollars(fed2441 * rules.childCareShare);",
+      "testFile": "coverage/cases/states/WV.json",
+      "testAnchor": "WV.2025.mfj_child_care_credit_half_federal"
     },
     {
       "id": "WV.property_rent_credits.senior_heptc",
@@ -210,9 +325,22 @@
       "title": "Senior Citizen Tax Credit and Homestead Excess Property Tax Credit (refundable, up to $1,000)",
       "form": "IT-140 lines 18-19; SCTC-A; HEPTC-1",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "status": "not_modeled",
-      "gap": "Neither refundable property tax credit is computed (HEPTC: property tax above 4% of income for low-income owners, up to $1,000).",
-      "verified": { "date": "2026-11-23", "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf", "finding": "HEPTC is a refundable credit up to $1,000 when owner-occupied property tax exceeds 4% of income." }
+      "status": "partial",
+      "gap": "HEPTC-1 is figured from the property tax paid and household facts (federal AGI path; the \"not required to file a federal return\" path is not offered). The Senior Citizen Tax Credit (line 18) is typed from the SCTC-A the Tax Division mails; it is not computed. 2026 carries the 2025 HEPTC income limits (not published).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Schedule HEPTC-1: limit $46,950 for one person plus $16,500 each (2024: $45,180 plus $16,140); line 9 = lesser of (property tax less SCTC) - 4% of income and $1,000. SCTC: 150% of poverty, amount from Form SCTC-A."
+      },
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "engineAnchor": "H['9'] = H['3'] > H['7'] ? Math.min(rules.heptc.max, H['3'] - H['7']) : 0;",
+      "testFile": "coverage/cases/states/WV.json",
+      "testAnchor": "WV.2025.heptc_single_property_tax"
     },
     {
       "id": "WV.property_rent_credits.property_tax_adjustment",
@@ -220,9 +348,15 @@
       "title": "Property tax adjustment credits (motor vehicle, disabled veteran real property, small business) and Build WV credit",
       "form": "IT-140 lines 20-21",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "status": "not_modeled",
-      "gap": "The refundable motor vehicle property tax adjustment credit (personal property tax paid on vehicles), the disabled veteran and small business credits, and the Build WV credit are not modeled. The vehicle credit affects most WV car owners.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf", "finding": "Line 21 WV Property Tax Adjustment Tax Credits: motor vehicle property tax, disabled veteran real property tax, small business property tax." }
+      "status": "passthrough",
+      "gap": "Lines 20 (Build WV) and 21A-21C (motor vehicle, disabled veteran real property, small business property tax credits) are typed amounts from their schedules; they are refundable and reach the refund. No logic of their own (TSD 454-456 not read).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "IT-140 lines 20-21 and General Information (pages 19-20): refundable property tax adjustment credits."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "engineAnchor": "lines['21'] = lines['21A'] + lines['21B'] + lines['21C'];"
     },
     {
       "id": "WV.education_529",
@@ -230,12 +364,15 @@
       "title": "SMART529 contribution subtraction (no cap)",
       "form": "Schedule M",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "engineFile": "src/state-panel-catalog.ts",
-      "status": "passthrough",
-      "engineAnchor": "key: 'wv-529-deduction'",
-      "testAnchor": null,
-      "gap": "The user types the contribution into the WV 529 panel and the engine subtracts it in full; there is no tie to plan type (WV-sponsored plans only) and no recapture on nonqualified withdrawals.",
-      "verified": null
+      "engineFile": "src/state-rules/wv.ts",
+      "status": "partial",
+      "engineAnchor": "people.forEach(w => setM('plan529', w, dollars(pos(personFacts(w).plan529Contributions))));",
+      "gap": "Contributions to the West Virginia Prepaid Tuition / SMART529 plans are subtracted in full per person from the contribution entered (no cap). Withdrawals not used for qualified expenses are a typed addition, not derived from Form 1099-Q.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Schedule M line 39 (contributions, annual statement required) and line 56 (nonqualified withdrawals)."
+      }
     },
     {
       "id": "WV.other_credits.family_tax_credit",
@@ -243,9 +380,22 @@
       "title": "Family Tax Credit (low-income, percentage of tax by family size and income)",
       "form": "Tax Credit Recap line 2; Family Tax Credit Tables",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "status": "not_modeled",
-      "gap": "Not computed. The credit eliminates or reduces tax for families below poverty-based income levels (2025 tables start at 100% up to $15,650 for a family of one); filers paying federal AMT are ineligible.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf", "finding": "2025 Family Tax Credit Tables give 100% credit for modified AGI up to $15,650 (family size 1, Table 1)." }
+      "status": "partial",
+      "gap": "2026: the Family Tax Credit Tables are not published; the 2025 tables are used.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Schedule FTC-1 and the 2025 Family Tax Credit Tables (page 12): Table 1 100% up to $15,650 for one, +$5,500 per member, 10 points less per $300; Table 2 (MFS) half; no credit with zero exemptions or federal AMT. 2024 tables: $15,060 / +$5,380 (MFS $7,530 / +$2,690)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "engineAnchor": "export function wvFamilyCreditPct(",
+      "testFile": "coverage/cases/states/WV.json",
+      "testAnchor": "WV.2025.hoh_22k_family_tax_credit"
     },
     {
       "id": "WV.other_credits.low_income_exclusion",
@@ -253,9 +403,22 @@
       "title": "Low-income earned income exclusion (up to $10,000)",
       "form": "IT-140 line 5",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "status": "not_modeled",
-      "gap": "Not computed; filers with federal AGI of $10,000 or less ($5,000 MFS) may exclude earned income up to that amount.",
-      "verified": null
+      "status": "partial",
+      "gap": "2026: The 2026 IT-140 booklet is not published (checked 2026-11-30); the 2025 rule is carried for 2026.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Low-income earned income exclusion worksheet (page 29): federal AGI not over $10,000 ($5,000 MFS); smaller of AGI, earned income (wages and Schedule C) and $10,000 ($5,000). Same in 2024."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "engineAnchor": "LI['D'] = Math.max(0, Math.min(LI['A'], LI['B'], LI['C']));",
+      "testFile": "coverage/cases/states/WV.json",
+      "testAnchor": "WV.2025.single_8k_low_income_exclusion"
     },
     {
       "id": "WV.other_credits.recap",
@@ -264,10 +427,14 @@
       "form": "Tax Credit Recap Schedule; IT-140 line 17",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.RECAP.2025.pdf",
       "status": "passthrough",
-      "engineAnchor": "const resSpCred = resSpList.filter(p => p.section === 'credits')",
-      "testAnchor": null,
-      "gap": "Only through the generic credit panel; refundable credits are lost because the engine floors tax at zero, and carryovers are not tracked.",
-      "verified": null
+      "engineAnchor": "key: 'wv-recap'",
+      "gap": "Recap credits other than the Family Tax Credit, the child care credit and the other-state credit are typed totals with no logic or carryforward; refundable non-family adoption (line 17) is typed.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Tax Credit Recap Schedule lines 1-27 (2025 and 2024)."
+      },
+      "engineFile": "src/state-rules/wv.ts"
     },
     {
       "id": "WV.payroll_contributions",
@@ -284,8 +451,12 @@
       "title": "Local income taxes",
       "authority": "https://tax.wv.gov",
       "status": "not_applicable",
-      "notes": "West Virginia localities do not tax individual income. Several cities (e.g. Charleston, Huntington, Wheeling) charge flat weekly city service fees withheld by employers; these are payroll fees, not income taxes, and are not reconciled on the IT-140.",
-      "verified": null
+      "notes": "No West Virginia locality taxes income. The municipal city service (user) fees withheld by employers in about ten cities are payroll fees, not income taxes, and never reach the IT-140; they are tracked as open in coverage/local/WV.json (WV.city_service_fee.flat_fee) for WP-L3.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Line 15 instructions: \"Local or municipal fees cannot be claimed as West Virginia income tax withheld.\""
+      }
     },
     {
       "id": "WV.withholding_payments",
@@ -294,10 +465,16 @@
       "form": "IT-140 lines 12, 15-16; IT-210",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "testAnchor": null,
-      "gap": "Only W-2 box 17 withholding is credited. 1099/K-1 and nonresident real estate withholding, estimated and extension payments, the IT-210 underpayment penalty and late penalties and interest are not modeled.",
-      "verified": null
+      "engineAnchor": "lines['15'] = dollars(wh.amount);",
+      "testAnchor": "WV.2025.single_50k_wages",
+      "gap": "Withholding from every W-2, 1099 and W-2G for West Virginia, estimated and extension payments and last year's overpayment (line 16) are credited; line 27 credit to next year and line 26 donations are taken from the overpayment. The IT-210 underpayment penalty (line 12) and late-filing penalties and interest are not figured; nonresident real estate (NRSR) withholding needs its own document.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Lines 15-16 and 24-28 instructions; IT-210 penalty when line 8 less credits and withholding exceeds $600."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "testFile": "coverage/cases/states/WV.json"
     },
     {
       "id": "WV.other_lines",
@@ -305,9 +482,17 @@
       "title": "Use tax (state and municipal), contributions, overpayment credited to next year",
       "form": "IT-140 lines 13, 26-27; Schedule UT",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-      "status": "not_modeled",
-      "gap": "State and municipal use tax (Schedule UT, more municipalities added for 2025), check-off contributions and crediting an overpayment to next year are not available.",
-      "verified": null
+      "status": "partial",
+      "gap": "Schedule UT (6% state use tax plus municipal use tax from purchases and rates entered), line 26 donations and line 27 credit forward are figured. The user must find their city's use tax rate; amended-return lines 11 and 22 are always zero.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "Schedule UT and instructions (pages 43-44), with the worked example (state 200, municipal 50); IT-140 lines 26-27."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "engineAnchor": "UT['11'] = UT['3'] + UT['8'];",
+      "testFile": "coverage/cases/states/WV.json",
+      "testAnchor": "WV.2025.schedule_ut_booklet_example"
     },
     {
       "id": "WV.return_output",

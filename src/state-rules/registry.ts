@@ -26,3 +26,4 @@ export { PA } from './pa.js';
 export { SC } from './sc.js';
 export { VA } from './va.js';
 export { WI } from './wi.js';
+export { WV } from './wv.js';
