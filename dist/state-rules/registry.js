@@ -5,4 +5,5 @@
  */
 export { MI } from './mi.js';
 export { NC } from './nc.js';
+export { NJ } from './nj.js';
 export { PA } from './pa.js';
