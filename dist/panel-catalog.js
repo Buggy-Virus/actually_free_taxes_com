@@ -340,11 +340,11 @@ export const PANEL_CATALOG = [
     {
         key: 'itemized-real-estate',
         section: 'itemized',
-        title: 'Real Estate & Property Tax',
-        officialTitle: 'Schedule A • Line 5b (SALT $10k Cap)',
-        shortExplanation: 'Property taxes paid on your home (combined with state income tax, capped at $10,000).',
+        title: 'State & Local Taxes (SALT)',
+        officialTitle: 'Schedule A • Lines 5a–5e',
+        shortExplanation: 'Real estate, personal property and state income (or sales) taxes, limited to $10,000 (2024) or $40,000 / $40,400 less 30% of MAGI over $500,000 / $505,000 (2025, 2026).',
         ratingKey: 'itemized-salt',
-        size: 'sm',
+        size: 'full',
         inputIds: ['input-itemized-real-estate']
     },
     {
@@ -352,7 +352,7 @@ export const PANEL_CATALOG = [
         section: 'itemized',
         title: 'Mortgage Interest',
         officialTitle: 'Schedule A • Lines 8a and 5b (Forms 1098, boxes 1-11)',
-        shortExplanation: 'Home mortgage interest paid on up to $750k of acquisition debt.',
+        shortExplanation: 'Home mortgage interest and points on up to $750,000 of acquisition debt ($1,000,000 before December 16, 2017); 2026 mortgage insurance premiums.',
         ratingKey: 'itemized-mortgage',
         size: 'full',
         inputIds: ['input-itemized-mortgage']
@@ -361,10 +361,10 @@ export const PANEL_CATALOG = [
         key: 'itemized-charity',
         section: 'itemized',
         title: 'Charitable Donations',
-        officialTitle: 'Schedule A • Lines 11–14',
-        shortExplanation: 'Cash and non-cash donations to qualified 501(c)(3) charities.',
+        officialTitle: 'Schedule A • Lines 11–14 (Pub. 526 limits)',
+        shortExplanation: 'Gifts to qualified charities, limited to 60%, 50%, 30% or 20% of AGI by kind of gift and organization, with 5-year carryovers.',
         ratingKey: 'itemized-charity',
-        size: 'sm',
+        size: 'full',
         inputIds: ['input-itemized-charity']
     },
     {

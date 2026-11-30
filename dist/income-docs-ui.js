@@ -80,6 +80,9 @@ export const SOURCE_BOX_FIELDS = {
         { field: 'k1Passive', label: 'Passive activity', kind: 'check' },
         { field: 'partnershipSeEarnings', label: 'Box 14 code A Self-employment earnings (Form 1065)', kind: 'money' },
     ],
+    'SSA-1099': [
+        { field: 'medicarePremiums', label: 'Medicare premiums deducted (Part B, C and D, shown in the box 3 description)', kind: 'money', title: 'Added to medical expenses on Schedule A line 1 (Pub. 915).' },
+    ],
     '1099-G': [
         { field: 'stateRefund', label: 'Box 2 State or local income tax refund', kind: 'money', title: 'Taxable only if you itemized last year; enter last year\'s Schedule A figures in the Prior-Year Deductions panel.' },
         { field: 'refundTaxYear', label: 'Box 3 Tax year of the refund', kind: 'number' },
@@ -168,7 +171,7 @@ export function renderSourceBoxFields(src, businesses = []) {
     }).join('');
 }
 /** HTML for a list of document rows. `list` names the list in data attributes; each row is a plain object. */
-export function renderDocList(list, title, rows, fields, addLabel, rowNote) {
+export function renderDocList(list, title, rows, fields, addLabel, rowNote, noRemove = false) {
     const body = rows.map((row, i) => {
         const cells = fields.map(f => {
             const v = f.key.includes('.') ? row[f.key.split('.')[0]]?.[f.key.split('.')[1]] : row[f.key];
@@ -187,8 +190,8 @@ export function renderDocList(list, title, rows, fields, addLabel, rowNote) {
             return `<label${t}>${esc(f.label)}<input type="number" step="${step}"${min} class="w2-input" style="padding-left:0.5rem" ${a} value="${Number(v) || 0}"></label>`;
         }).join('');
         return `<div class="doc-list-row" data-doclist-row="${list}-${i}">
-      <div class="doc-list-head"><strong>${esc(String(row.description || row.name || row.lender || `${title} ${i + 1}`))}</strong>
-        <button type="button" class="btn btn-sm" data-doclist-remove="${list}" data-doc-index="${i}" title="Remove">✕</button></div>
+      ${noRemove ? '' : `<div class="doc-list-head"><strong>${esc(String(row.description || row.name || row.lender || `${title} ${i + 1}`))}</strong>
+        <button type="button" class="btn btn-sm" data-doclist-remove="${list}" data-doc-index="${i}" title="Remove">✕</button></div>`}
       <div class="doc-list-fields">${cells}</div>
       ${rowNote ? `<div class="doc-result-note">${rowNote(i)}</div>` : ''}
     </div>`;
@@ -339,6 +342,28 @@ export const FORM_1098_FIELDS = [
     { key: 'points', label: 'Box 6 Points paid on purchase', kind: 'money' },
     { key: 'realEstateTaxes', label: 'Box 10 Real estate taxes paid from escrow', kind: 'money' },
     { key: 'acquisitionDate', label: 'Box 11 Acquisition date', kind: 'date' },
+    { key: 'averageBalance', label: 'Average balance for the year (Pub. 936; box 2 is used if empty)', kind: 'money' },
+    { key: 'debtCategory', label: 'Debt for the $750,000 / $1,000,000 limit', kind: 'select', options: [['auto', 'From box 3 date'], ['after_dec_15_2017', 'Bought, built or improved the home: after Dec 15, 2017'], ['before_dec_16_2017', 'Bought, built or improved the home: Oct 14, 1987 to Dec 15, 2017 (or a binding contract before Dec 16, 2017)'], ['grandfathered', 'Taken out on or before Oct 13, 1987'], ['not_home_acquisition', 'Not used to buy, build or improve the home (not deductible here)']], title: 'Pub. 936 Table 1. A refinanced loan keeps the date of the debt it replaced up to that balance. For a loan used partly for other things, enter one row per part with its own interest.' },
+    { key: 'notOnForm1098', label: 'No Form 1098 (interest paid to a person; Schedule A line 8b)', kind: 'check' },
+];
+/** Schedule A lines 5a-5c beyond W-2 withholding and real estate tax (one record, the itemized deductions). */
+export const SALT_DETAIL_FIELDS = [
+    { key: 'stateLocalIncomeTaxPaid', label: 'Other state and local income taxes paid this year: estimated payments, a balance paid for last year, withholding on Forms 1099 / W-2G', kind: 'money' },
+    { key: 'personalPropertyTax', label: 'Line 5c: personal property tax (yearly, based on value alone, such as part of a car registration fee)', kind: 'money' },
+    { key: 'salesTaxElection', label: 'Deduct general sales taxes instead of income taxes (line 5a box)', kind: 'check' },
+    { key: 'generalSalesTax', label: 'General sales taxes: actual amount, or the IRS Sales Tax Deduction Calculator amount with specified items', kind: 'money' },
+];
+/** Gifts to charity by Pub. 526 Worksheet 2 category, and carryovers (one record, the itemized deductions). */
+export const CHARITY_FIELDS = [
+    { key: 'charityNoncash50', label: 'Property other than capital gain property (or reduced to basis) to 50% limit organizations', kind: 'money' },
+    { key: 'charityCapitalGain50', label: 'Capital gain property to 50% limit organizations, at fair market value (30% limit)', kind: 'money' },
+    { key: 'charityOther30', label: 'Cash and other gifts to organizations that are not 50% limit organizations, and gifts "for the use of" (30% limit)', kind: 'money' },
+    { key: 'charityCapitalGain20', label: 'Capital gain property to organizations that are not 50% limit organizations (20% limit)', kind: 'money' },
+    { key: 'charityCarryover.cash60', label: 'Carryover: cash to 50% limit organizations', kind: 'money' },
+    { key: 'charityCarryover.noncash50', label: 'Carryover: other property to 50% limit organizations', kind: 'money' },
+    { key: 'charityCarryover.capitalGain30', label: 'Carryover: capital gain property to 50% limit organizations', kind: 'money' },
+    { key: 'charityCarryover.other30', label: 'Carryover: gifts to other organizations (30%)', kind: 'money' },
+    { key: 'charityCarryover.capitalGain20', label: 'Carryover: capital gain property to other organizations (20%)', kind: 'money' },
 ];
 /** IRA contributions for the year, one row per person (Schedule 1 line 20). */
 export const IRA_FIELDS = [

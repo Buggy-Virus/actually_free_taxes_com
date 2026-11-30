@@ -326,6 +326,8 @@ export interface IncomeSource {
   // Form 1099-G. `amount` is box 1 (unemployment compensation, Schedule 1 line 7). WP-F4.
   stateRefund?: number; // box 2: state or local income tax refunds, credits, or offsets
   refundTaxYear?: number; // box 3: the tax year of the refund
+  // Form SSA-1099 / RRB-1099. `amount` is box 5 (net benefits). WP-F6.
+  medicarePremiums?: number; // Medicare Part B, C and D premiums deducted from the benefits (Schedule A line 1; Pub. 915)
   // Schedule K-1. `amount` is the income or loss reported on Schedule E Part II. WP-F4.
   k1Passive?: boolean; // a passive activity (Pub. 596 Worksheet 1 lines 11-12 for the EIC investment income limit)
   partnershipSeEarnings?: number; // Form 1065 Schedule K-1 box 14 code A: Schedule SE line 2, EIC Worksheet B
@@ -407,6 +409,21 @@ export interface Form1098 {
   points?: number; // box 6: points on the purchase of the main home
   realEstateTaxes?: number; // box 10 (other information): real estate taxes paid from escrow
   acquisitionDate?: string; // box 11
+  /** Pub. 936 average balance for the year; box 2 (the principal at the start of the year) is used when empty. WP-F6. */
+  averageBalance?: number;
+  /** Pub. 936 Table 1 category; 'auto' or empty takes it from box 3. WP-F6. */
+  debtCategory?: 'auto' | 'grandfathered' | 'before_dec_16_2017' | 'after_dec_15_2017' | 'not_home_acquisition';
+  /** A home loan with no Form 1098 (Schedule A line 8b): enter the interest paid as box 1. WP-F6. */
+  notOnForm1098?: boolean;
+}
+
+/** Gifts to charity by Pub. 526 Worksheet 2 category (WP-F6). */
+export interface CharityAmounts {
+  cash60: number; // line 10: cash to 50% limit organizations (60% of AGI)
+  noncash50: number; // line 9: noncash gifts to 50% limit organizations other than capital gain property at FMV (50%)
+  capitalGain30: number; // line 8: capital gain property to 50% limit organizations deducted at FMV (30%)
+  other30: number; // lines 5 and 7: other gifts to organizations that aren't 50% limit organizations, and "for the use of" (30%)
+  capitalGain20: number; // lines 4 and 6: capital gain property to other organizations, and "for the use of" (20%)
 }
 
 export interface ItemizedDeductionsInput {
@@ -419,6 +436,23 @@ export interface ItemizedDeductionsInput {
   casualtyLoss?: number; // Form 4684 / Schedule A Line 15 (federally declared disaster)
   /** Forms 1098 (WP-F4): boxes 1 and 6 add to line 8a, box 10 escrow taxes to line 5b, box 4 is a recovery. */
   form1098s?: Form1098[];
+  /** Line 5a: state and local income taxes paid in the year besides W-2 boxes 17 and 19 (estimated payments, a balance
+   * paid for an earlier year, withholding on Forms 1099 and W-2G, mandatory state disability fund contributions). WP-F6. */
+  stateLocalIncomeTaxPaid?: number;
+  /** Line 5a box: deduct general sales taxes instead of income taxes. WP-F6. */
+  salesTaxElection?: boolean;
+  /** Line 5a when the box is checked: actual sales taxes, or the State and Local General Sales Tax Deduction Worksheet
+   * / IRS Sales Tax Deduction Calculator amount with the specified items. WP-F6. */
+  generalSalesTax?: number;
+  /** Line 5c: personal property taxes based on value alone and imposed yearly. WP-F6. */
+  personalPropertyTax?: number;
+  /** Pub. 526 Worksheet 2 categories; `charity` above is line 10, cash to 50% limit organizations. WP-F6. */
+  charityNoncash50?: number;
+  charityCapitalGain50?: number;
+  charityOther30?: number;
+  charityCapitalGain20?: number;
+  /** Unused contributions carried over from the 5 earlier years, by the category they had in the year of the gift. */
+  charityCarryover?: Partial<CharityAmounts>;
 }
 
 /**
@@ -964,6 +998,11 @@ export interface ItemizedDeductionCalculation extends CalculationResult {
   basicStandardDeduction?: number;
   /** Earned income used by the Standard Deduction Worksheet for Dependents. */
   dependentEarnedIncome?: number;
+  /** Schedule A lines by number (1-18; 2025 numbering) and the worksheets behind them. WP-F6. */
+  scheduleALines?: Record<string, number>;
+  saltWorksheet?: import('./itemized.js').SaltWorksheet;
+  homeMortgage?: import('./itemized.js').HomeMortgageInterestResult;
+  charityWorksheet?: import('./itemized.js').CharityWorksheetResult;
 }
 
 /** Schedule 1-A Additional Deductions plus the 2026+ non-itemizer charitable deduction (Form 1040 Line 13b). */

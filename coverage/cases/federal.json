@@ -12024,6 +12024,873 @@
         "deductionCalc.result": 33100,
         "taxableIncomeCalc.result": 72900
       }
+    },
+    {
+      "id": "FED.2025.salt_worksheet_mfs_phase_down",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf",
+      "sourceNote": "2025 Schedule A instructions, State and Local Tax Deduction Worksheet. Married filing separately, W-2 $300,000, state income taxes paid $30,000 (line 5d 30,000). Line 1 $40,000; line 2 (Form 1040 line 11b) 300,000; line 4 300,000; line 5 $250,000 (married filing separately); line 6 50,000; line 7 30% = 15,000; line 8 25,000; line 9 larger of line 8 or $10,000 = 25,000; line 10 smaller of half of line 9 (12,500) or line 5d = 12,500.",
+      "covers": [
+        "FED.schA.salt_cap",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 300000,
+            "box3": 176100
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 30000
+        }
+      },
+      "expect": {
+        "itemizedCalc.saltWorksheet.lines.8": 25000,
+        "itemizedCalc.saltCap": 12500,
+        "itemizedCalc.allowableSalt": 12500
+      }
+    },
+    {
+      "id": "FED.2026.salt_worksheet_mfs_phase_down",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/f1040sa--dft.pdf",
+      "sourceNote": "2026 Schedule A (draft, created 5/12/26) line 5e: $40,400 ($20,200 married filing separately), $505,000 ($252,500); worksheet steps as in the 2025 State and Local Tax Deduction Worksheet (2026 instructions not yet published). Married filing separately, MAGI 300,000, taxes 30,000: 300,000 - 252,500 = 47,500; x 30% = 14,250; 40,400 - 14,250 = 26,150 (more than $10,000); half = 13,075.",
+      "covers": [
+        "FED.schA.salt_cap"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 300000,
+            "box3": 184500
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 30000
+        }
+      },
+      "expect": {
+        "itemizedCalc.saltCap": 13075,
+        "itemizedCalc.allowableSalt": 13075
+      }
+    },
+    {
+      "id": "FED.2025.salt_worksheet_single_550k",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf",
+      "sourceNote": "2025 State and Local Tax Deduction Worksheet. Single, MAGI 550,000, real estate tax 20,000 + state income taxes 35,000 (line 5d 55,000). Line 6 = 550,000 - 500,000 = 50,000; line 7 = 15,000; line 8 = 40,000 - 15,000 = 25,000; line 9 = 25,000; line 10 = smaller of 25,000 or 55,000 = 25,000.",
+      "covers": [
+        "FED.schA.salt_cap",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 550000,
+            "box3": 176100
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 20000,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 35000
+        }
+      },
+      "expect": {
+        "itemizedCalc.saltPaid": 55000,
+        "itemizedCalc.saltCap": 25000,
+        "itemizedCalc.allowableSalt": 25000
+      }
+    },
+    {
+      "id": "FED.2024.salt_limit_mfs_5000",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sca--2024.pdf",
+      "sourceNote": "2024 Schedule A line 5e: the smaller of line 5d or $10,000 ($5,000 if married filing separately). Married filing separately, real estate tax 6,000 + state income tax paid 3,000 = 9,000; line 5e = 5,000.",
+      "covers": [
+        "FED.schA.salt_cap",
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 120000
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 6000,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 3000
+        }
+      },
+      "expect": {
+        "itemizedCalc.saltCap": 5000,
+        "itemizedCalc.allowableSalt": 5000
+      }
+    },
+    {
+      "id": "FED.2025.salt_sales_tax_election",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf",
+      "sourceNote": "2025 Schedule A instructions line 5a: \"You can elect to deduct state and local general sales taxes instead of state and local income taxes. You can't deduct both.\" Box checked, general sales taxes 2,100 (the $1,000 of income taxes paid is not used); line 5b real estate tax 5,000; line 5c personal property tax 400; line 5d = 7,500, under the $40,000 limit, so line 5e = 7,500.",
+      "covers": [
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 5000,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 1000,
+          "salesTaxElection": true,
+          "generalSalesTax": 2100,
+          "personalPropertyTax": 400
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.5a": 2100,
+        "itemizedCalc.scheduleALines.5c": 400,
+        "itemizedCalc.scheduleALines.5d": 7500,
+        "itemizedCalc.allowableSalt": 7500
+      }
+    },
+    {
+      "id": "FED.2025.salt_income_taxes_w2_and_paid",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf",
+      "sourceNote": "2025 Schedule A instructions line 5a (state and local income taxes withheld, shown on Form W-2, and taxes paid in 2025 for a prior year), line 5b, line 5c. W-2 box 17 4,455 (Illinois) + 600 paid with last year's state return = line 5a 5,055; line 5b 3,000; line 5c 250; line 5d 8,305 = line 5e.",
+      "covers": [
+        "FED.schA.salt_taxes_paid"
+      ],
+      "input": {
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 90000,
+                "stateTaxWithheld": 4455
+              }
+            ]
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 3000,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 600,
+          "personalPropertyTax": 250
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.5a": 5055,
+        "itemizedCalc.scheduleALines.5d": 8305,
+        "itemizedCalc.allowableSalt": 8305
+      }
+    },
+    {
+      "id": "FED.2025.pub936_table1_post_2017_900k",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p936.pdf",
+      "sourceNote": "Pub. 936 (2025) Table 1. Single; one Form 1098, box 3 2021-05-01 (after December 15, 2017), box 2 900,000 used as the average balance, box 1 45,000. Lines 1-2 = 0; line 3 1,000,000; line 4 1,000,000; line 5 0; line 6 0; line 7 900,000; line 8 750,000; line 9 750,000; line 10 900,000; line 11 750,000; line 12 900,000; line 13 45,000; line 14 750,000 / 900,000 = 0.833 (three places); line 15 = 45,000 x 0.833 = 37,485.",
+      "covers": [
+        "FED.schA.mortgage_interest",
+        "FED.input_docs.1098"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 250000,
+            "box3": 176100
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "form1098s": [
+            {
+              "id": 1,
+              "lender": "Bank",
+              "mortgageInterest": 45000,
+              "outstandingPrincipal": 900000,
+              "originationDate": "2021-05-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.homeMortgage.table1.11": 750000,
+        "itemizedCalc.scheduleALines.8a": 37485,
+        "itemizedCalc.scheduleALines.8e": 37485
+      }
+    },
+    {
+      "id": "FED.2024.pub936_table1_two_loans_mfj",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p936--2024.pdf",
+      "sourceNote": "Pub. 936 (2024) Table 1. Married filing jointly. Loan A (box 3 2015-06-01): average balance 600,000, interest 24,000 = line 2. Loan B (box 3 2019-03-01, used to improve the home): 400,000, interest 20,000 = line 7. Line 3 1,000,000; line 4 1,000,000; line 5 600,000; line 6 600,000 (less than 750,000, so go to line 7); line 8 750,000; line 9 750,000; line 10 1,000,000; line 11 750,000; line 12 1,000,000; line 13 44,000; line 14 0.75; line 15 33,000.",
+      "covers": [
+        "FED.schA.mortgage_interest",
+        "FED.input_docs.1098"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 300000,
+            "box3": 168600
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "form1098s": [
+            {
+              "id": 1,
+              "lender": "Bank A",
+              "mortgageInterest": 24000,
+              "outstandingPrincipal": 600000,
+              "originationDate": "2015-06-01"
+            },
+            {
+              "id": 2,
+              "lender": "Bank B",
+              "mortgageInterest": 20000,
+              "averageBalance": 400000,
+              "originationDate": "2019-03-01"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.homeMortgage.table1.6": 600000,
+        "itemizedCalc.homeMortgage.table1.11": 750000,
+        "itemizedCalc.scheduleALines.8a": 33000
+      }
+    },
+    {
+      "id": "FED.2026.pub936_mfs_pre_2017_and_mortgage_insurance",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/p936--dft.pdf",
+      "sourceNote": "Pub. 936 (2026 draft) Table 1 and Mortgage Insurance Premiums; 2021 Schedule A instructions Mortgage Insurance Premiums Deduction Worksheet. Married filing separately, AGI 52,000. Form 1098: box 3 2010-04-01, box 2 450,000, box 1 18,000, box 5 1,200. Table 1: line 2 450,000; line 3 500,000; line 6 450,000 (at least 375,000, so line 11 = 450,000); line 12 450,000: not limited, line 8a 18,000. Line 8d: 52,000 - 50,000 = 2,000 (a multiple of $500); 2,000 / 5,000 = 0.4; 1,200 x 0.4 = 480 not deductible; 720 deductible. Line 8e 18,720.",
+      "covers": [
+        "FED.schA.mortgage_interest",
+        "FED.input_docs.1098"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 52000
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "form1098s": [
+            {
+              "id": 1,
+              "lender": "Bank",
+              "mortgageInterest": 18000,
+              "outstandingPrincipal": 450000,
+              "originationDate": "2010-04-01",
+              "mortgageInsurancePremiums": 1200
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.homeMortgage.loans.0.deductible": 18000,
+        "itemizedCalc.scheduleALines.8a": 18000,
+        "itemizedCalc.scheduleALines.8d": 720,
+        "itemizedCalc.scheduleALines.8e": 18720
+      }
+    },
+    {
+      "id": "FED.2026.mortgage_insurance_phaseout_single",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/p936--dft.pdf",
+      "sourceNote": "Pub. 936 (2026 draft): premiums limited above AGI $100,000, none above $109,000; 2021 Schedule A Mortgage Insurance Premiums Deduction Worksheet steps. Single, AGI 104,500, box 5 2,000: 4,500 increased to 5,000; 5,000 / 10,000 = 0.5; 1,000 not deductible; line 8d 1,000.",
+      "covers": [
+        "FED.schA.mortgage_interest"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 104500
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "form1098s": [
+            {
+              "id": 1,
+              "lender": "Bank",
+              "mortgageInterest": 9000,
+              "outstandingPrincipal": 300000,
+              "originationDate": "2024-02-01",
+              "mortgageInsurancePremiums": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.homeMortgage.mortgageInsuranceWorksheet.4": 5000,
+        "itemizedCalc.scheduleALines.8d": 1000,
+        "itemizedCalc.scheduleALines.8e": 10000
+      }
+    },
+    {
+      "id": "FED.2025.mortgage_insurance_not_deductible",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf",
+      "sourceNote": "2025 Schedule A instructions: \"Line 8d Reserved for future use\". Form 1098 box 1 9,000 and box 5 1,500: line 8a 9,000, line 8d 0.",
+      "covers": [
+        "FED.schA.mortgage_interest",
+        "FED.input_docs.1098"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "form1098s": [
+            {
+              "id": 1,
+              "lender": "Bank",
+              "mortgageInterest": 9000,
+              "outstandingPrincipal": 300000,
+              "originationDate": "2024-02-01",
+              "mortgageInsurancePremiums": 1500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.8d": 0,
+        "itemizedCalc.scheduleALines.8e": 9000
+      }
+    },
+    {
+      "id": "FED.2025.mortgage_home_equity_not_for_home",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p936.pdf",
+      "sourceNote": "Pub. 936 (2025) Reminders: \"you can no longer deduct the interest from a loan secured by your home to the extent the loan proceeds weren't used to buy, build, or substantially improve your home\". First mortgage box 1 12,000 (balance 400,000, after 2017, within the limit); home equity loan used to buy a car, box 1 3,000: line 8a = 12,000 and the line 8 box is checked.",
+      "covers": [
+        "FED.schA.mortgage_interest"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 150000
+          }
+        ],
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "form1098s": [
+            {
+              "id": 1,
+              "lender": "Bank",
+              "mortgageInterest": 12000,
+              "outstandingPrincipal": 400000,
+              "originationDate": "2022-01-01"
+            },
+            {
+              "id": 2,
+              "lender": "HELOC",
+              "mortgageInterest": 3000,
+              "outstandingPrincipal": 50000,
+              "originationDate": "2023-01-01",
+              "debtCategory": "not_home_acquisition"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.8a": 12000,
+        "itemizedCalc.homeMortgage.proceedsNotAllUsedForHome": true
+      }
+    },
+    {
+      "id": "FED.2024.pub526_land_and_foundation",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p526--2024.pdf",
+      "sourceNote": "Pub. 526 (2024), How To Figure Your Deduction When Limits Apply, Example: AGI $50,000; $2,000 cash and land (FMV $28,000, capital gain property) to a place of worship; $5,000 cash to a private nonoperating foundation. \"For this year, your deduction is limited to $17,000\"; the $5,000 and $13,000 of the land carry over.",
+      "covers": [
+        "FED.schA.charity_limits"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 2000,
+          "charityCapitalGain50": 28000,
+          "charityOther30": 5000
+        }
+      },
+      "expect": {
+        "itemizedCalc.charityWorksheet.deduction": 17000,
+        "itemizedCalc.charityWorksheet.carryoverOut.other30": 5000,
+        "itemizedCalc.charityWorksheet.carryoverOut.capitalGain30": 13000
+      }
+    },
+    {
+      "id": "FED.2025.pub526_land_and_foundation",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p526.pdf",
+      "sourceNote": "Pub. 526 (2025) page 26, Example: AGI $50,000; $2,000 cash and land (FMV $28,000) to a place of worship; $5,000 cash to a private nonoperating foundation. \"For this year, your deduction is limited to $17,000 ($2,000 + $15,000)\"; $13,000 of the land and the $5,000 carry over.",
+      "covers": [
+        "FED.schA.charity_limits"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 2000,
+          "charityCapitalGain50": 28000,
+          "charityOther30": 5000
+        }
+      },
+      "expect": {
+        "itemizedCalc.charityWorksheet.deduction": 17000,
+        "itemizedCalc.charityWorksheet.carryoverOutTotal": 18000
+      }
+    },
+    {
+      "id": "FED.2024.pub526_capital_gain_property_election",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p526--2024.pdf",
+      "sourceNote": "Pub. 526 (2024), Capital gain property election, Example: the same gifts, with the land reduced to its basis of $22,000 under the 50% limit: \"You can now deduct $1,000 of the amount donated to the private nonoperating foundation\"; total deduction $25,000; $4,000 carries over.",
+      "covers": [
+        "FED.schA.charity_limits"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 2000,
+          "charityNoncash50": 22000,
+          "charityOther30": 5000
+        }
+      },
+      "expect": {
+        "itemizedCalc.charityWorksheet.deduction": 25000,
+        "itemizedCalc.charityWorksheet.carryoverOutTotal": 4000
+      }
+    },
+    {
+      "id": "FED.2025.pub526_capital_gain_property_election",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p526.pdf",
+      "sourceNote": "Pub. 526 (2025) page 26, Capital gain property election, Example: land at its $22,000 basis under the 50% limit; total deduction $25,000 ($2,000 + $22,000 + $1,000 of the foundation gift); $4,000 carries over.",
+      "covers": [
+        "FED.schA.charity_limits"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 2000,
+          "charityNoncash50": 22000,
+          "charityOther30": 5000
+        }
+      },
+      "expect": {
+        "itemizedCalc.charityWorksheet.deduction": 25000,
+        "itemizedCalc.charityWorksheet.carryoverOutTotal": 4000
+      }
+    },
+    {
+      "id": "FED.2024.pub526_two_30_percent_limits",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p526--2024.pdf",
+      "sourceNote": "Pub. 526 (2024), 30% limit, Example: AGI $50,000; capital gain property (FMV $15,000) to a 50% limit organization and $10,000 cash to an organization that isn't one. Both are fully deductible ($10,000 is not more than 50% of AGI minus $15,000; $15,000 is not more than 30% of AGI): $25,000.",
+      "covers": [
+        "FED.schA.charity_limits"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "charityCapitalGain50": 15000,
+          "charityOther30": 10000
+        }
+      },
+      "expect": {
+        "itemizedCalc.charityWorksheet.deduction": 25000,
+        "itemizedCalc.charityWorksheet.carryoverOutTotal": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub526_two_30_percent_limits",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p526.pdf",
+      "sourceNote": "Pub. 526 (2025) page 24, 30% limit, Example: AGI $50,000; capital gain property FMV $15,000 to a 50% limit organization and $10,000 cash to another organization; both fully deductible, $25,000.",
+      "covers": [
+        "FED.schA.charity_limits"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "charityCapitalGain50": 15000,
+          "charityOther30": 10000
+        }
+      },
+      "expect": {
+        "itemizedCalc.charityWorksheet.deduction": 25000
+      }
+    },
+    {
+      "id": "FED.2024.pub526_carryover_example_1",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p526--2024.pdf",
+      "sourceNote": "Pub. 526 (2024), Carryovers, Example 1: AGI $20,000; $9,500 cash to 50% limit organizations and a $1,000 cash carryover; both deductible in full because $10,500 is less than $12,000 (60% of $20,000).",
+      "covers": [
+        "FED.schA.charity_limits"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 9500,
+          "charityCarryover": {
+            "cash60": 1000
+          }
+        }
+      },
+      "expect": {
+        "itemizedCalc.charityWorksheet.deduction": 10500,
+        "itemizedCalc.charityWorksheet.carryoverDeducted": 1000,
+        "itemizedCalc.scheduleALines.13": 1000
+      }
+    },
+    {
+      "id": "FED.2025.pub526_carryover_example_1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p526.pdf",
+      "sourceNote": "Pub. 526 (2025) page 28, Carryovers, Example 1: AGI $20,000; $9,500 cash plus a $1,000 cash carryover, both deductible ($10,500 is less than 60% of $20,000).",
+      "covers": [
+        "FED.schA.charity_limits"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 9500,
+          "charityCarryover": {
+            "cash60": 1000
+          }
+        }
+      },
+      "expect": {
+        "itemizedCalc.charityWorksheet.deduction": 10500,
+        "itemizedCalc.charityWorksheet.carryoverDeducted": 1000
+      }
+    },
+    {
+      "id": "FED.2024.pub526_carryover_example_2",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p526--2024.pdf",
+      "sourceNote": "Pub. 526 (2024), Carryovers, Example 2: AGI $24,000; $6,000 cash (60% limit), $3,000 subject to the 30% limit, and a $5,000 carryover of capital gain property given to a 50% limit organization. \"Your deduction is $12,000 ($6,000 + $1,000 + $5,000). You carry over the $2,000 balance\".",
+      "covers": [
+        "FED.schA.charity_limits"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 24000
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 6000,
+          "charityOther30": 3000,
+          "charityCarryover": {
+            "capitalGain30": 5000
+          }
+        }
+      },
+      "expect": {
+        "itemizedCalc.charityWorksheet.deduction": 12000,
+        "itemizedCalc.charityWorksheet.carryoverDeducted": 5000,
+        "itemizedCalc.charityWorksheet.carryoverOut.other30": 2000
+      }
+    },
+    {
+      "id": "FED.2025.pub526_carryover_example_2",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p526.pdf",
+      "sourceNote": "Pub. 526 (2025) page 29, Carryovers, Example 2: AGI $24,000; $6,000 cash, $3,000 under the 30% limit, $5,000 capital gain property carryover: deduction $12,000, $2,000 carried over.",
+      "covers": [
+        "FED.schA.charity_limits"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 24000
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 6000,
+          "charityOther30": 3000,
+          "charityCarryover": {
+            "capitalGain30": 5000
+          }
+        }
+      },
+      "expect": {
+        "itemizedCalc.charityWorksheet.deduction": 12000,
+        "itemizedCalc.charityWorksheet.carryoverOutTotal": 2000
+      }
+    },
+    {
+      "id": "FED.2025.charity_single_amount_saved_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p526.pdf",
+      "sourceNote": "A return saved before the Pub. 526 categories has one charity amount, read as cash to 50% limit organizations (Worksheet 2 line 10). AGI 100,000, charity 5,000: line 13 = smaller of 5,000 or 60% x 100,000 = 5,000, the same deduction as before. Itemized: 5,000 + mortgage 14,000 = 19,000 > 15,750.",
+      "covers": [
+        "FED.schA.charity_limits"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 14000,
+          "charity": 5000
+        }
+      },
+      "expect": {
+        "itemizedCalc.charityWorksheet.deduction": 5000,
+        "itemizedCalc.charity": 5000,
+        "itemizedCalc.mortgage": 14000,
+        "deductionCalc.result": 19000
+      }
+    },
+    {
+      "id": "FED.2025.charity_cash_over_60_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p526.pdf",
+      "sourceNote": "Pub. 526 (2025) Worksheet 2: AGI 100,000 (line 11), cash to 50% limit organizations 70,000 (line 10); line 12 = 60,000; line 13 = 60,000 deductible; line 14 = 10,000 carryover.",
+      "covers": [
+        "FED.schA.charity_limits"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 70000
+        }
+      },
+      "expect": {
+        "itemizedCalc.charityWorksheet.lines.13": 60000,
+        "itemizedCalc.charityWorksheet.carryoverOut.cash60": 10000,
+        "itemizedCalc.charityAllowed": 60000
+      }
+    },
+    {
+      "id": "FED.2025.ssa1099_medicare_premiums_medical",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
+      "sourceNote": "Pub. 915 (2025), Medicare premiums deducted from your benefits: they may be deducted as medical expenses on Schedule A. Medical expenses paid 3,000 + Medicare premiums 2,220 shown on Form SSA-1099 = Schedule A line 1, 5,220.",
+      "covers": [
+        "FED.input_docs.ssa_1099",
+        "FED.schA.medical_floor"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": 24000,
+              "medicarePremiums": 2220
+            }
+          ]
+        },
+        "itemizedDeductions": {
+          "medicalExpenses": 3000,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0
+        }
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.1": 5220
+      }
     }
   ]
 }

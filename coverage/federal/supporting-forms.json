@@ -17,7 +17,7 @@
         "source": "https://www.irs.gov/instructions/i1040sca",
         "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
       },
-      "notes": "Floor arithmetic is right for all three years. What counts as a medical expense (insurance reimbursements, LTC premium caps by age) is left to the user."
+      "notes": "Floor arithmetic is right for all three years. Line 1 adds the Medicare premiums shown on Forms SSA-1099 (FED.2025.ssa1099_medicare_premiums_medical). What counts as a medical expense (insurance reimbursements, LTC premium caps by age) is left to the user."
     },
     {
       "id": "FED.schA.salt_cap",
@@ -27,14 +27,16 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
       "status": "implemented",
-      "engineAnchor": "const saltCap = Math.round(Math.max(Math.min(saltFloor, saltBaseCap), saltBaseCap - saltPhaseDown) * 100) / 100;",
-      "testAnchor": "2025 SALT cap is $40,000",
+      "engineAnchor": "const limit = r2(isMfs ? L['9'] / 2 : L['9']);",
+      "testAnchor": "FED.2025.salt_worksheet_mfs_phase_down",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040sca",
-        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf",
+        "finding": "2024 Schedule A instructions line 5e: smaller of line 5d or $10,000 ($5,000 MFS). 2025 State and Local Tax Deduction Worksheet: line 1 $40,000 for every status; line 5 $500,000 ($250,000 MFS); line 7 30%; line 9 larger of line 8 or $10,000; line 10 the smaller of line 9 (half of line 9 if MFS) or line 5d. So a separate filer's limit is half of the reduced joint-size limit, falling 15% of MAGI over $250,000 (the engine used 30% before WP-F6). 2026 Schedule A draft (5/12/26) line 5e: $40,400 ($20,200), $505,000 ($252,500); the 2026 instructions are not yet published."
       },
-      "notes": "Cap, MFS halves, phase-down start and floor match for 2024, 2025 and 2026 (2026: $40,400 cap, $505,000 start). MAGI = AGI + Form 2555 exclusion; Forms 4563 / Puerto Rico exclusions not added."
+      "notes": "Worksheet lines 1-10 in itemizedCalc.saltWorksheet. MAGI (line 4) = AGI + the Form 2555 exclusion; worksheet lines 3a (Puerto Rico income), 3c (Form 2555 housing) and 3d (Form 4563) have no inputs, as for FED.sch8812.phaseout (rare forms, WP-F9 / decision D3). 2026 uses the figures printed on the 2026 draft Schedule A with the 2025 worksheet steps, which the statute (IRC 164(b)(7)) does not change.",
+      "engineFile": "src/itemized.ts",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.schA.salt_taxes_paid",
@@ -44,13 +46,15 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
       "status": "partial",
-      "engineAnchor": "const totalSaltPaid = realEstateTax + totalStateTaxWithheld + totalLocalTaxWithheld;",
-      "gap": "Taxes paid = real estate tax input + W-2 boxes 17 and 19 only. Missing: state estimated payments and prior-year balance paid in the year, state withholding on 1099s/W-2G, W-2 box 14 SDI/state taxes, the general sales tax election (line 5a alternative, Sales Tax Deduction Calculator), personal property tax (line 5c), and the rule that a prior-year state refund received may be taxable.",
+      "engineAnchor": "const scheduleALine5a = salesTaxElected ? Math.max(0, Number(itm?.generalSalesTax) || 0) : incomeTaxesForLine5a;",
+      "gap": "Lines 5a-5d now follow the instructions: 5a is W-2 boxes 17 and 19 plus other state and local income taxes paid in the year (estimated payments, a balance paid for an earlier year, withholding on Forms 1099 and W-2G, mandatory disability fund contributions), or general sales taxes when the box is checked (not both); 5b real estate tax plus Form 1098 box 10; 5c personal property tax. Open: the Optional State and Local Sales Tax Tables and the State and Local General Sales Tax Deduction Worksheet are not built in, so the sales tax amount is entered from receipts or the IRS Sales Tax Deduction Calculator (WP-F7); W-2 box 14 state disability and family leave contributions are not read from the W-2 (WP-P1); state withholding on Forms 1099 / W-2G is entered as one amount until those forms carry state boxes (WP-S0).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040sca",
-        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/i1040sca--2025.pdf",
+        "finding": "2025 Schedule A instructions line 5a (income taxes withheld on W-2, W-2G, 1099-G, 1099-R, 1099-MISC, 1099-NEC; taxes paid for a prior year; estimated payments; mandatory CA, NJ, NY, RI, WA disability and family leave contributions; or general sales taxes instead, actual or the optional tables and worksheet), line 5b, line 5c (based on value alone, imposed yearly). Same in the 2024 instructions; 2026 Schedule A draft has the same lines 5a-5d."
+      },
+      "testAnchor": "FED.2025.salt_sales_tax_election",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.schA.mortgage_interest",
@@ -59,14 +63,23 @@
       "form": "schA",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
-      "status": "passthrough",
-      "engineAnchor": "const mortgageInterest = (Number(state.itemizedDeductions?.mortgageInterest) || 0) + form1098.line8a;",
-      "gap": "Any amount typed is deducted in full. No acquisition-debt limit ($750,000/$375,000 MFS for post-12/15/2017 debt, $1,000,000/$500,000 grandfathered) or Pub. 936 worksheet, no use-of-proceeds test for home equity debt, no points (1098 box 6) or seller-paid points, no second-home rule. Mortgage insurance premiums, deductible again as interest from 2026 under OBBBA, have no input.",
+      "status": "partial",
+      "engineAnchor": "T['14'] = Math.round((T['11'] / T['12']) * 1000) / 1000;",
+      "gap": "2026 only: line 8d mortgage insurance premiums use the AGI thresholds printed in the 2026 draft Pub. 936 ($100,000 / $50,000, none above $109,000 / $54,500) with the steps of the 2021 Mortgage Insurance Premiums Deduction Worksheet, because the 2026 Schedule A instructions (with the 2026 worksheet) are not yet published. Recheck when they are.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040sca",
-        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p936.pdf",
+        "finding": "Pub. 936 (2024, 2025, 2026 draft) Table 1 lines 1-16 (identical all three years; line 14 rounded to three places; points get the line 14 ratio; MIP not on line 13), Average Mortgage Balance methods, home equity interest not deductible. Schedule A instructions 2024 and 2025: Limits on home mortgage interest ($1,000,000 / $500,000 before Dec 16, 2017; $750,000 / $375,000 after, reduced by the older debt), line 8d reserved. Pub. 936 (2026 draft) What's New: qualified mortgage insurance premiums reinstated for 2026, limited above AGI $100,000 ($50,000 MFS) and not deductible above $109,000 ($54,500)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/itemized.ts",
+      "testAnchor": "FED.2025.pub936_table1_post_2017_900k",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Each Form 1098 (or a loan without one, line 8b) is a row with its average balance (box 2 when none is entered; Pub. 936 allows the highest balance) and Table 1 category (from box 3, or chosen: a refinanced or binding-contract loan, or proceeds not used for the home). A loan used for several purposes is entered as one row per part, with the interest traced to it. Prepaid premiums (84-month allocation), points to amortize over the loan, and Form 8396 credit holders' reduction are the amounts the user enters. A typed single amount from older returns is added to line 8b without the limit, as before."
     },
     {
       "id": "FED.schA.charity_limits",
@@ -75,20 +88,23 @@
       "form": "schA",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
-      "status": "passthrough",
+      "status": "partial",
       "byYear": {
-        "2024": "passthrough",
-        "2025": "passthrough",
+        "2024": "implemented",
+        "2025": "implemented",
         "2026": "partial"
       },
-      "engineAnchor": "const charityAllowed = Math.round(Math.max(0, charity - rules.itemizedCharityAgiFloor * agi) * 100) / 100;",
-      "testAnchor": "2026 charity: 10,000 − 0.5% × 200,000",
-      "gap": "One charity amount deducted in full: no 60% (cash to public charities), 50%, 30% (capital gain property, private foundations) or 20% AGI limits, no 5-year carryover in or out, no cash vs noncash split (Form 8283 over $500, appraisal over $5,000), no substantiation. 2026: the 0.5%-of-AGI floor is applied; the 35%-benefit cap on deductions for 37% bracket filers is covered only through the 2/37 limitation entry. Form 6251 uses the pre-floor amount.",
+      "engineAnchor": "L['52'] = r2(L['13'] + L['17'] + L['24'] + L['30'] + L['40']);",
+      "testAnchor": "FED.2025.pub526_land_and_foundation",
+      "gap": "2026: Schedule A line 13 is \"line 6 of the Charitable Contribution Limitation Worksheet\" in the 2026 instructions, which are not yet published, nor is a 2026 Pub. 526. The engine applies Pub. 526 Worksheet 2 and then the 0.5%-of-AGI floor (IRC 170(b)(1)(I)) to the total; how the floor interacts with the categories and carryovers must be checked against that worksheet.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040sca",
-        "finding": "2025 Schedule A instructions: SALT limit $40,000 ($20,000 MFS), reduced by 30% of MAGI over $500,000 ($250,000 MFS), not below $10,000 ($5,000); medical over 7.5% of AGI; mortgage debt limits $750,000/$375,000 (post-12/15/2017) and $1,000,000/$500,000; casualty $100 per loss and 10% of AGI; gambling losses limited to Schedule 1 line 8b winnings."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p526.pdf",
+        "finding": "Pub. 526 (2024 and 2025): Limits on Deductions (60% cash to 50% limit organizations, 50% noncash, 30% capital gain property to them and gifts to other organizations, 20% capital gain property to other organizations), How To Figure Your Deduction When Limits Apply steps 1-8, Worksheet 2 lines 1-52, Carryovers (5 years, same limits, current year first, carryover to a 50% limit organization before current gifts to others) and Examples 1 and 2; the five numeric examples are cases for both years. 2026 Schedule A draft line 13 refers to a Charitable Contribution Limitation Worksheet; irs-dft/p526--dft.pdf is the 2025 text."
+      },
+      "engineFile": "src/itemized.ts",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Categories are inputs (the panel's single cash amount from older returns is cash to 50% limit organizations, so their result is unchanged unless it was over 60% of AGI). The capital gain property election is made by entering the property at its reduced value on the noncash line. Qualified conservation contributions (Worksheet 2 lines 1-2) have no input (rare; WP-F9 / D3). The carryover to next year is in itemizedCalc.charityWorksheet.carryoverOut; expired carryovers (over 5 years) are the user's to leave out. Form 8283 is not produced (WP-O2)."
     },
     {
       "id": "FED.schA.casualty_floor",
@@ -1753,7 +1769,7 @@
       "authority": "https://www.ssa.gov/manage-benefits/get-benefit-letter",
       "status": "partial",
       "engineAnchor": "ssaGrossTotal += amt;",
-      "gap": "Box 5 (net benefits, which may be negative) of every form feeds the worksheet, with each form's owner on a joint return; box 6 withholding is credited; lump-sum payments for earlier years are entered with the earlier year's figures for the Pub. 915 election. Open: net repayments over $3,000 of benefits taxed in an earlier year (itemized deduction or section 1341 credit, Pub. 915) (WP-F6); Medicare premiums shown on the form for Schedule A medical expenses (WP-F6); Form RRB-1099 tier 1 has no separate input type (it can be entered as an SSA-1099) (WP-F7).",
+      "gap": "Box 5 (net benefits, which may be negative) of every form feeds the worksheet, with each form's owner on a joint return; box 6 withholding is credited; Medicare premiums shown on the form are added to Schedule A line 1 (WP-F6); lump-sum payments for earlier years are entered with the earlier year's figures for the Pub. 915 election. Open: net repayments over $3,000 of benefits taxed in an earlier year (Schedule A line 16 deduction, or the IRC 1341 credit figured by refiguring the earlier years, whichever gives less tax; Pub. 915 Repayments More Than Gross Benefits) (WP-F7); Form RRB-1099 tier 1 has no separate input type (it can be entered as an SSA-1099) (WP-F7).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
@@ -1855,7 +1871,7 @@
       "authority": "https://www.irs.gov/forms-pubs/about-form-1098",
       "status": "partial",
       "engineAnchor": "export function form1098Totals(forms: Form1098[] | undefined): Form1098Totals {",
-      "gap": "Each Form 1098 is entered box by box: boxes 1 and 6 go to Schedule A line 8a, box 10 escrow real estate taxes to line 5b, box 4 refunds of earlier-year interest through Pub. 525 Worksheet 2 to Schedule 1 line 8z; boxes 2, 3 and 11 are recorded; the older typed mortgage interest still adds. Open (WP-F6): the $750,000 / $1,000,000 home acquisition debt limit (Pub. 936 Table 1, using boxes 2, 3 and 11); box 5 mortgage insurance premiums, which the 2026 draft Form 1040 instructions say are deductible again from 2026 but whose 2026 Schedule A rules are not yet published (not deductible for 2024 and 2025: Schedule A line 8d is reserved); points not reported on Form 1098 and refinancing points.",
+      "gap": "Boxes 1, 2, 3, 4, 5, 6 and 10 are used: box 2 (or an entered average balance) and box 3 (or a chosen category) give the Pub. 936 Table 1 limit (FED.schA.mortgage_interest); box 5 goes to line 8d for 2026 only. Open: the 2026 Schedule A instructions with the line 8d worksheet are not yet published (the 2026 phase-out uses the draft Pub. 936 thresholds; see FED.schA.mortgage_interest). Box 11 (acquisition date) is recorded but not needed by Table 1.",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040sca.pdf",

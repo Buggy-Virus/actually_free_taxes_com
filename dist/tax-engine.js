@@ -6,6 +6,7 @@ import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extr
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
 import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest, computeSeniorDeduction } from './adjustments.js';
+import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 const SCHEDULE_1A_2025_2028 = {
     tipsMax: 25000,
@@ -116,7 +117,7 @@ export const TAX_CONSTANTS = {
         additionalStdDeduction: { unmarried: 1950, married: 1550 },
         // Rev. Proc. 2023-34 sec. 3.15(2); 2024 Form 1040 instructions, Standard Deduction Worksheet for Dependents
         dependentStandardDeduction: { minimum: 1300, earnedIncomeAddOn: 450 },
-        salt: { cap: 10000, capMfs: 5000, phaseoutStart: Infinity, phaseoutStartMfs: Infinity, phaseoutRate: 0, floor: 10000, floorMfs: 5000 },
+        salt: { cap: 10000, phaseoutStart: Infinity, phaseoutStartMfs: Infinity, phaseoutRate: 0, floor: 10000 },
         amt: {
             exemption: { single: 85700, married_joint: 133300, married_separate: 66650, head_of_household: 85700 },
             phaseoutStart: { single: 609350, married_joint: 1218700, married_separate: 609350, head_of_household: 609350 },
@@ -240,7 +241,7 @@ export const TAX_CONSTANTS = {
         additionalStdDeduction: { unmarried: 2000, married: 1600 },
         // Rev. Proc. 2024-40 sec. 2.15(2); 2025 Form 1040 instructions, Standard Deduction Worksheet for Dependents
         dependentStandardDeduction: { minimum: 1350, earnedIncomeAddOn: 450 },
-        salt: { cap: 40000, capMfs: 20000, phaseoutStart: 500000, phaseoutStartMfs: 250000, phaseoutRate: 0.30, floor: 10000, floorMfs: 5000 },
+        salt: { cap: 40000, phaseoutStart: 500000, phaseoutStartMfs: 250000, phaseoutRate: 0.30, floor: 10000 },
         amt: {
             exemption: { single: 88100, married_joint: 137000, married_separate: 68500, head_of_household: 88100 },
             phaseoutStart: { single: 626350, married_joint: 1252700, married_separate: 626350, head_of_household: 626350 },
@@ -364,7 +365,7 @@ export const TAX_CONSTANTS = {
         // Rev. Proc. 2025-32 sec. 4.14(2); 2026 Form 1040 instructions (draft of Nov 24, 2026), Standard Deduction
         // Worksheet for Dependents
         dependentStandardDeduction: { minimum: 1350, earnedIncomeAddOn: 450 },
-        salt: { cap: 40400, capMfs: 20200, phaseoutStart: 505000, phaseoutStartMfs: 252500, phaseoutRate: 0.30, floor: 10000, floorMfs: 5000 },
+        salt: { cap: 40400, phaseoutStart: 505000, phaseoutStartMfs: 252500, phaseoutRate: 0.30, floor: 10000 },
         amt: {
             exemption: { single: 90100, married_joint: 140200, married_separate: 70100, head_of_household: 90100 },
             phaseoutStart: { single: 500000, married_joint: 1000000, married_separate: 500000, head_of_household: 500000 },
@@ -2090,26 +2091,39 @@ export function calculateTaxes(state) {
         basicStandardDeduction = Math.min(dependentLine2, regularBasicStandardDeduction);
     }
     const standardDeductionBase = spouseItemizesSeparately ? 0 : Math.round((basicStandardDeduction + additionalStandardDeduction) * 100) / 100;
-    const medicalRaw = Number(state.itemizedDeductions?.medicalExpenses) || 0;
+    // Schedule A line 1: medical and dental expenses, with the Medicare premiums deducted from social security benefits
+    // (Form SSA-1099; Pub. 915 "Medicare premiums deducted from your benefits").
+    const itm = state.itemizedDeductions;
+    const ssaMedicarePremiums = r2(extraSources.filter(s => s.type === 'SSA-1099').reduce((t, s) => t + Math.max(0, Number(s.medicarePremiums) || 0), 0));
+    const medicalRaw = r2((Number(itm?.medicalExpenses) || 0) + ssaMedicarePremiums);
     const medicalThreshold = 0.075 * agi;
     const allowableMedical = Math.max(0, medicalRaw - medicalThreshold);
     // MAGI for the SALT phase-down and Schedule 1-A phaseouts = AGI + excluded foreign earned income (Form 2555)
     const obbbaMagi = Math.round((agi + foreignEarnedExclusion) * 100) / 100;
     const isMfs = effectiveStatus === 'married_separate';
-    // SALT limitation: $10,000 through 2024; OBBBA raises it to $40,000 (2025) / $40,400 (2026),
-    // reduced by 30% of MAGI over $500,000 / $505,000, but never below $10,000 ($5,000 MFS for each figure).
-    // Schedule A line 5b: the typed amount plus real estate taxes paid from escrow (Form 1098 box 10).
-    const realEstateTax = (Number(state.itemizedDeductions?.realEstateTax) || 0) + form1098.realEstateTaxes;
-    const totalSaltPaid = realEstateTax + totalStateTaxWithheld + totalLocalTaxWithheld;
-    const saltBaseCap = isMfs ? rules.salt.capMfs : rules.salt.cap;
-    const saltPhaseoutStart = isMfs ? rules.salt.phaseoutStartMfs : rules.salt.phaseoutStart;
-    const saltFloor = isMfs ? rules.salt.floorMfs : rules.salt.floor;
-    const saltPhaseDown = Math.max(0, obbbaMagi - saltPhaseoutStart) * rules.salt.phaseoutRate;
-    const saltCap = Math.round(Math.max(Math.min(saltFloor, saltBaseCap), saltBaseCap - saltPhaseDown) * 100) / 100;
-    const allowableSalt = Math.min(saltCap, totalSaltPaid);
-    // Schedule A line 8a: the typed amount plus Form 1098 boxes 1 and 6.
-    const mortgageInterest = (Number(state.itemizedDeductions?.mortgageInterest) || 0) + form1098.line8a;
-    const charity = Number(state.itemizedDeductions?.charity) || 0;
+    // Schedule A lines 5a-5c. Line 5a is state and local income taxes (W-2 boxes 17 and 19 plus the other income taxes
+    // paid in the year) or, when the box is checked, general sales taxes instead ("You can't deduct both"). Line 5b is
+    // the typed real estate tax plus real estate taxes paid from escrow (Form 1098 box 10); line 5c personal property tax.
+    const salesTaxElected = !!itm?.salesTaxElection;
+    const incomeTaxesForLine5a = r2(totalStateTaxWithheld + totalLocalTaxWithheld + Math.max(0, Number(itm?.stateLocalIncomeTaxPaid) || 0));
+    const scheduleALine5a = salesTaxElected ? Math.max(0, Number(itm?.generalSalesTax) || 0) : incomeTaxesForLine5a;
+    const realEstateTax = r2((Number(itm?.realEstateTax) || 0) + form1098.realEstateTaxes);
+    const scheduleALine5c = Math.max(0, Number(itm?.personalPropertyTax) || 0);
+    const totalSaltPaid = r2(scheduleALine5a + realEstateTax + scheduleALine5c);
+    // Line 5e: $10,000 for 2024; for 2025 and 2026 the State and Local Tax Deduction Worksheet ($40,000 / $40,400 less 30%
+    // of MAGI over $500,000 / $505,000, not below $10,000, halved for married filing separately) (src/itemized.ts).
+    const saltWorksheet = saltLimitWorksheet(rules.salt, isMfs, obbbaMagi, totalSaltPaid);
+    const saltCap = saltWorksheet.limit;
+    const allowableSalt = saltWorksheet.deduction;
+    // Schedule A lines 8a-8e (src/itemized.ts): Forms 1098 with the Pub. 936 Table 1 qualified loan limit, the typed
+    // amount, and the 2026 mortgage insurance premiums.
+    const homeMortgage = computeHomeMortgageInterest(year, isMfs, agi, itm?.form1098s, Number(itm?.mortgageInterest) || 0);
+    const mortgageInterest = homeMortgage.line8e;
+    // Schedule A lines 11-14: Pub. 526 Worksheet 2 by category, with carryovers from earlier years (src/itemized.ts).
+    const charityCurrent = charityContributions(itm);
+    const charityContributed = r2(charityCurrent.cash60 + charityCurrent.noncash50 + charityCurrent.capitalGain30 + charityCurrent.other30 + charityCurrent.capitalGain20);
+    const charityWorksheet = charityWorksheet2(agi, charityCurrent, itm?.charityCarryover);
+    const charity = charityWorksheet.deduction;
     // 2026+: itemized charitable contributions are deductible only above 0.5% of AGI (IRC §170(b)(1)(I))
     const charityAllowed = Math.round(Math.max(0, charity - rules.itemizedCharityAgiFloor * agi) * 100) / 100;
     const gamblingLossesRaw = Math.max(0, Number(state.itemizedDeductions?.gamblingLosses) || 0);
@@ -2218,7 +2232,7 @@ export function calculateTaxes(state) {
     // 2026+: non-itemizers may deduct up to $1,000 ($2,000 MFJ) of cash gifts to charity (IRC §170(p))
     const nonItemizerCharityPotential = rules.nonItemizerCharityMax
         // QSS still gets the joint amount here: the 2026 instructions are not published yet (see FED.cross_cutting.qss_mapping).
-        ? Math.min(rules.nonItemizerCharityMax[effectiveStatus] || 0, Math.max(0, charity))
+        ? Math.min(rules.nonItemizerCharityMax[effectiveStatus] || 0, charityCurrent.cash60)
         : 0;
     const method = state.deductionMethod || 'auto';
     let chosenMethod = 'standard';
@@ -2325,8 +2339,8 @@ export function calculateTaxes(state) {
         medicalDeductible: allowableMedical,
         allowableSalt,
         saltDeduction: allowableSalt,
-        mortgage: mortgageInterest,
-        charity,
+        mortgage: r2(homeMortgage.line8a + homeMortgage.line8b),
+        charity: charityContributed,
         standardDeductionAmount: standardDeductionBase,
         standardDeduction: standardDeductionBase,
         qbiDeduction,
@@ -2340,7 +2354,18 @@ export function calculateTaxes(state) {
         standardDeductionBoxes: age65OrBlindCount,
         standardDeductionRule,
         basicStandardDeduction,
-        dependentEarnedIncome
+        dependentEarnedIncome,
+        scheduleALines: {
+            '1': medicalRaw, '2': agi, '3': r2(medicalThreshold), '4': r2(allowableMedical),
+            '5a': scheduleALine5a, '5b': realEstateTax, '5c': scheduleALine5c, '5d': totalSaltPaid, '5e': allowableSalt, '6': 0, '7': allowableSalt,
+            '8a': homeMortgage.line8a, '8b': homeMortgage.line8b, '8d': homeMortgage.line8d, '8e': homeMortgage.line8e,
+            '9': allowableInvestmentInterest, '10': r2(homeMortgage.line8e + allowableInvestmentInterest),
+            '13': charityWorksheet.carryoverDeducted, '14': charityAllowed, '15': casualtyLoss, '16': allowableGamblingLosses,
+            '17': totalItemized,
+        },
+        saltWorksheet,
+        homeMortgage,
+        charityWorksheet
     };
     const deductionCalc = {
         result: chosenDeduction,
@@ -3914,14 +3939,17 @@ export function buildCalculationBlocks(state, summary) {
     const adjEarlyWithdr = Math.max(0, Number(state.adjustments?.earlyWithdrawalPenalty) || 0);
     const adjJury = Math.max(0, Number(state.adjustments?.juryDutyPay) || 0);
     const halfSeTax = summary.otherTaxesCalc.halfSelfEmploymentTaxDeduction;
-    const medRaw = Math.max(0, Number(state.itemizedDeductions?.medicalExpenses) || 0);
-    const realEstateRaw = Math.max(0, Number(state.itemizedDeductions?.realEstateTax) || 0);
-    const mortgageRaw = Math.max(0, Number(state.itemizedDeductions?.mortgageInterest) || 0);
-    const charityRaw = Math.max(0, Number(state.itemizedDeductions?.charity) || 0);
+    // Schedule A lines as the engine figured them (line 1 includes SSA-1099 Medicare premiums; line 5b Form 1098 box 10;
+    // lines 8a-8e the Forms 1098 after the Pub. 936 limit; the charity amount is Pub. 526 Worksheet 2 line 52).
+    const schedA = summary.itemizedCalc.scheduleALines || {};
+    const medRaw = schedA['1'] ?? Math.max(0, Number(state.itemizedDeductions?.medicalExpenses) || 0);
+    const realEstateRaw = schedA['5b'] !== undefined ? schedA['5b'] + (schedA['5c'] || 0) : Math.max(0, Number(state.itemizedDeductions?.realEstateTax) || 0);
+    const mortgageRaw = schedA['8e'] ?? Math.max(0, Number(state.itemizedDeductions?.mortgageInterest) || 0);
+    const charityRaw = summary.itemizedCalc.charityWorksheet?.deduction ?? Math.max(0, Number(state.itemizedDeductions?.charity) || 0);
     const gamblingLossesRaw = Math.max(0, Number(state.itemizedDeductions?.gamblingLosses) || 0);
     const agi = summary.agiCalc.result;
     const medFloor = Math.round(agi * 0.075 * 100) / 100;
-    const stateLocalTaxesForSalt = summary.stateTaxCalc.totalStateWithheld + summary.stateTaxCalc.totalLocalWithheld;
+    const stateLocalTaxesForSalt = schedA['5a'] ?? summary.stateTaxCalc.totalStateWithheld + summary.stateTaxCalc.totalLocalWithheld;
     const rawSalt = stateLocalTaxesForSalt + realEstateRaw;
     const hasAnyW2Activity = w2s.some(w => (Number(w.box1) || 0) !== 0 || (Number(w.box2) || 0) !== 0 || (Number(w.box4) || 0) !== 0 || (Number(w.box6) || 0) !== 0);
     const hasAnyCapGains = stGain !== 0 || ltGain !== 0 || collectiblesGain !== 0 || sec1250Gain !== 0;

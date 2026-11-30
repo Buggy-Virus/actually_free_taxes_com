@@ -34,7 +34,7 @@ import {
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -4715,9 +4715,23 @@ class TaxApp {
         ${renderDocList('business', 'Schedule C businesses', (this.state.otherIncome.scheduleCBusinesses || []) as unknown as Record<string, unknown>[], [...BUSINESS_FIELDS, ...BUSINESS_EXPENSE_FIELDS], '+ Add business')}
         <div class="w2-extra-hint">Link each 1099-NEC or 1099-K to its business in the form's panel. Net profit or loss goes to Schedule 1 line 3 and Schedule SE.</div>`;
     } else if (entry.key === 'itemized-mortgage') {
-      inputsHtml = `${numBox(entry.inputIds[0], 'Mortgage interest not on a Form 1098 below')}
-        ${renderDocList('form1098', 'Forms 1098', (this.state.itemizedDeductions?.form1098s || []) as unknown as Record<string, unknown>[], FORM_1098_FIELDS, '+ Add Form 1098')}
-        <div class="w2-extra-hint">Boxes 1 and 6 go on Schedule A line 8a and box 10 on line 5b. A box 4 refund of interest deducted last year is figured with last year's figures (Refunds of Last Year's Deductions panel). The $750,000 debt limit and box 5 premiums are not applied yet.</div>`;
+      const hm = calculateTaxes(this.state).itemizedCalc.homeMortgage;
+      const typed = Number(this.state.itemizedDeductions?.mortgageInterest) || 0;
+      inputsHtml = `${typed ? numBox(entry.inputIds[0], 'Mortgage interest as one amount (older entry; added in full to line 8b, with no debt limit; enter each loan below instead)') : ''}
+        ${renderDocList('form1098', 'Forms 1098 and other home loans', (this.state.itemizedDeductions?.form1098s || []) as unknown as Record<string, unknown>[], FORM_1098_FIELDS, '+ Add Form 1098')}
+        <div class="w2-extra-hint">Boxes 1 and 6 go on Schedule A line 8a (line 8b for a loan with no Form 1098) and box 10 on line 5b. The interest is limited to the share of the average balances within $750,000 ($375,000 married filing separately) of debt after December 15, 2017, or $1,000,000 ($500,000) before (Pub. 936 Table 1). Box 5 mortgage insurance premiums are deductible from 2026 only, phased out above $100,000 of AGI. A box 4 refund of interest deducted last year is figured with last year's figures (Refunds of Last Year's Deductions panel).${hm ? ` Lines 8a ${formatCurrency(hm.line8a)}, 8b ${formatCurrency(hm.line8b)}${hm.line8d ? `, 8d ${formatCurrency(hm.line8d)}` : ''}.${hm.notes.length ? ' ' + hm.notes.map(escapeHtml).join(' ') : ''}` : ''}</div>`;
+    } else if (entry.key === 'itemized-real-estate') {
+      const ic = calculateTaxes(this.state).itemizedCalc;
+      const L = ic.scheduleALines || {};
+      inputsHtml = `${numBox(entry.inputIds[0], 'Line 5b: real estate taxes you paid (not counting Form 1098 box 10)')}
+        ${renderDocList('saltdetail', 'Other state and local taxes', [this.state.itemizedDeductions || {}] as unknown as Record<string, unknown>[], SALT_DETAIL_FIELDS, '', undefined, true)}
+        <div class="w2-extra-hint">Line 5a is W-2 boxes 17 and 19 plus the other income taxes above, or general sales taxes if you check the box (you can't deduct both). Line 5e: ${formatCurrency(L['5a'] || 0)} + ${formatCurrency(L['5b'] || 0)} + ${formatCurrency(L['5c'] || 0)} = ${formatCurrency(L['5d'] || 0)}, limited to ${formatCurrency(ic.saltCap ?? 0)} = ${formatCurrency(L['5e'] || 0)}. The optional sales tax tables are not built in: use the IRS Sales Tax Deduction Calculator (IRS.gov/SalesTax).</div>`;
+    } else if (entry.key === 'itemized-charity') {
+      const ic = calculateTaxes(this.state).itemizedCalc;
+      const cw = ic.charityWorksheet;
+      inputsHtml = `${numBox(entry.inputIds[0], 'Cash to 50% limit organizations (churches, schools, hospitals, public charities)')}
+        ${renderDocList('charitydetail', 'Other gifts and carryovers (Pub. 526)', [this.state.itemizedDeductions || {}] as unknown as Record<string, unknown>[], CHARITY_FIELDS, '', undefined, true)}
+        <div class="w2-extra-hint">Limited to 60%, 50%, 30% or 20% of AGI by Pub. 526 Worksheet 2; enter carryovers from the last 5 years only.${cw ? ` Deductible ${formatCurrency(cw.deduction)}${cw.carryoverDeducted ? ` (${formatCurrency(cw.carryoverDeducted)} of it carryover)` : ''}${cw.carryoverOutTotal ? `; ${formatCurrency(cw.carryoverOutTotal)} carries over to next year` : ''}.` : ''}${(ic.charityAllowed ?? 0) < (cw?.deduction ?? 0) ? ` 2026: only the amount above 0.5% of AGI, ${formatCurrency(ic.charityAllowed ?? 0)}.` : ''}</div>`;
     } else if (entry.key === 'prior-year-deductions') {
       const prior = this.state.otherIncome.priorYearDeductions;
       inputsHtml = `${renderDocList('prioryear', 'Last year\'s Schedule A', (prior ? [prior] : []) as unknown as Record<string, unknown>[], PRIOR_YEAR_FIELDS, prior ? '' : '+ Enter last year\'s figures')}
@@ -4848,6 +4862,10 @@ class TaxApp {
       () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('form1098', () => (getItemized().form1098s ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, lender: '', mortgageInterest: 0 }),
+      () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('saltdetail', () => [getItemized()] as unknown as Record<string, unknown>[], () => ({}),
+      () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('charitydetail', () => [getItemized()] as unknown as Record<string, unknown>[], () => ({}),
       () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindNum('input-other-recoveries', v => this.state.otherIncome.otherItemizedRecoveries = v);
     bindDocList('prioryear', () => {
