@@ -1,0 +1,577 @@
+/**
+ * Missouri (WP-S2): resident Form MO-1040 for tax years 2024, 2025 and 2026, line by line, with Form MO-A (Parts 1-3),
+ * the federal income tax deduction, the tax chart, the Missouri Working Family Tax Credit (MO-WFTC) and the payments.
+ *
+ * Sources, read 2026-11-30 on dor.mo.gov:
+ * - MO-1040 Instructions 2024 and 2025 (dor.mo.gov/forms/MO-1040%20Instructions_<year>.pdf): filing requirements and
+ *   rounding (p. 3), filing status and line instructions (pp. 6-12), MO-A Parts 1-3 (pp. 12-17), tax chart (p. 21),
+ *   MO-WFTC (pp. 43-44).
+ * - Form MO-A 2024 and 2025, the 2024 and 2025 Tax Charts and the calculating MO-1040 for both years.
+ * - 2026: no MO-1040 is published. The 2026 Missouri Withholding Tax Formula (dor.mo.gov/forms/Withholding%20Formula_2026.pdf)
+ *   gives the 2026 brackets ($1,348 wide, 4.7% top); the chart's base amounts are figured by the rule the 2024 and 2025
+ *   charts follow (each base is the exact cumulative tax rounded to the dollar). Other 2026 amounts are carried from
+ *   2025; the standard deduction is the federal one, so it follows the federal return.
+ *
+ * Missouri starts from federal AGI split between spouses (line 1Y / 1S), applies MO-A modifications, subtracts the
+ * pension / Social Security exemptions, the federal tax deduction, the standard or itemized deduction and other
+ * deductions, then taxes each spouse's share of the result on the chart.
+ *
+ * Left to other packages: the resident credit (MO-CR, line 31) uses the generic pre-M2 formula; MO-NRI and part-year
+ * returns are WP-M1 / WP-M2; Kansas City and St. Louis earnings taxes are WP-L2 (W-2 box 19 copied, outside the
+ * refund); the property tax credit (MO-PTS) and the MO-TC credits are typed amounts; MO-2210 is not figured.
+ */
+import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
+import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { dollars, legacyOtherStateCredit, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+
+const DOR = 'https://dor.mo.gov/forms';
+
+/** One row of the tax chart: over `over`, the tax is `base` plus `rate` of the excess. */
+interface ChartRow { over: number; base: number; rate: number }
+
+export interface MoYearRules extends StateYearRulesBase {
+  /** Tax chart, Section A. */
+  chart: ChartRow[];
+  /** Line 12: federal tax percentage by Missouri AGI (line 6): [up to, percent]; above the last, 0. */
+  federalTaxPercent: [number, number][];
+  /** Line 13: the deduction is at most $5,000 ($10,000 married filing combined). */
+  federalTaxCap: { single: number; combined: number };
+  /** Line 15: additional exemption for head of household and qualifying widow(er). */
+  hohExemption: number;
+  /** MO-A Part 1 line 18: 100% capital gain subtraction (2025 on). */
+  capitalGainSubtraction: boolean;
+  /** MO-A lines 12 and 15: 529 and ABLE contributions, $8,000 ($16,000 combined) each. */
+  savingsMax: { single: number; combined: number };
+  /** MO-A Part 3 Section A line 2: maximum Social Security benefit. */
+  publicPensionMax: number;
+  /** MO-A Part 3 Section B: income thresholds and the $6,000 private pension limit. */
+  privatePension: { max: number; combined: number; single: number; separate: number };
+  /** MO-A Part 3 Section C: Social Security exemption from age 62. */
+  socialSecurityAge: number;
+  /** MO-A Part 2 lines 2-5: Social Security tax and railroad retirement tax caps. */
+  payrollTaxCaps: { socialSecurity: number; railroad: number };
+  /** MO-WFTC: 20% of the federal EIC, investment income limit. */
+  wftc: { rate: number; investmentIncomeLimit: number };
+  /** Figures of this year that no published MO-1040 for the year confirms yet (shown as a note on every return). */
+  provisional: string[];
+}
+
+/** Chart rows from the bracket width: base = cumulative tax rounded to the dollar (the rule the 2024 / 2025 charts use). */
+function chartFromWidth(width: number, rates: number[]): ChartRow[] {
+  const rows: ChartRow[] = [{ over: 0, base: 0, rate: 0 }];
+  let exact = 0;
+  rates.forEach((rate, i) => {
+    rows.push({ over: width * (i + 1), base: Math.round(exact + 1e-9), rate });
+    exact += width * rate;
+  });
+  return rows;
+}
+const RATES = [0.02, 0.025, 0.03, 0.035, 0.04, 0.045];
+// 2024 Tax Chart: "$0 to $1,273 ... $0; Over $1,273 ... 2.00% ...; Over $8,911 ... $248 plus 4.80%".
+const CHART_2024: ChartRow[] = [...chartFromWidth(1273, RATES), { over: 8911, base: 248, rate: 0.048 }];
+// 2025 Tax Chart: "$0 to $1,313 ... $0; ... Over $9,191 ... $256 plus 4.7% of the excess over $9,191".
+const CHART_2025: ChartRow[] = [...chartFromWidth(1313, RATES), { over: 9191, base: 256, rate: 0.047 }];
+// 2026 Withholding Tax Formula: "$0.00 to $1,348.00 ... 9,436.01 and over" at 0% ... 4.70%.
+const CHART_2026: ChartRow[] = [...chartFromWidth(1348, RATES), { over: 9436, base: Math.round(1348 * RATES.reduce((s, r) => s + r, 0)), rate: 0.047 }];
+
+const COMMON = {
+  // Line 12 chart (2024 and 2025): 35% to $25,000, 25% to $50,000, 15% to $100,000, 5% to $125,000, 0% above.
+  federalTaxPercent: [[25000, 0.35], [50000, 0.25], [100000, 0.15], [125000, 0.05]] as [number, number][],
+  federalTaxCap: { single: 5000, combined: 10000 },
+  hohExemption: 1400,
+  savingsMax: { single: 8000, combined: 16000 },
+  privatePension: { max: 6000, combined: 32000, single: 25000, separate: 16000 },
+  socialSecurityAge: 62,
+};
+
+export const MO_RULES: Partial<Record<TaxYear, MoYearRules>> = {
+  2024: {
+    sources: [`${DOR}/MO-1040%20Instructions_2024.pdf`, `${DOR}/MO-A_2024.pdf`, `${DOR}/2024%20Tax%20Chart_2024.pdf`],
+    chart: CHART_2024,
+    ...COMMON,
+    capitalGainSubtraction: false,
+    publicPensionMax: 46381, // MO-A 2024 Part 3 Section A line 2
+    payrollTaxCaps: { socialSecurity: 10453, railroad: 16583 }, // instructions 2024, MO-A Part 2 lines 2-5
+    wftc: { rate: 0.2, investmentIncomeLimit: 4300 }, // MO-WFTC 2024
+    provisional: [],
+  },
+  2025: {
+    sources: [`${DOR}/MO-1040%20Instructions_2025.pdf`, `${DOR}/MO-A_2025.pdf`, `${DOR}/2025%20Tax%20Chart_2025.pdf`],
+    chart: CHART_2025,
+    ...COMMON,
+    capitalGainSubtraction: true, // MO-A 2025 line 18 "Capital Gain"
+    publicPensionMax: 47633,
+    payrollTaxCaps: { socialSecurity: 10918, railroad: 17327 },
+    wftc: { rate: 0.2, investmentIncomeLimit: 4400 },
+    provisional: [],
+  },
+  2026: {
+    sources: [`${DOR}/Withholding%20Formula_2026.pdf`, `${DOR}/MO-1040%20Instructions_2025.pdf`],
+    chart: CHART_2026,
+    ...COMMON,
+    capitalGainSubtraction: true,
+    publicPensionMax: 47633,
+    payrollTaxCaps: { socialSecurity: 10918, railroad: 17327 },
+    wftc: { rate: 0.2, investmentIncomeLimit: 4400 },
+    provisional: [
+      'The 2026 MO-1040 is not published yet: the tax brackets are from the 2026 withholding formula (chart base amounts figured by the published charts\' rounding); the public pension maximum, payroll tax caps, WFTC investment income limit and other amounts are carried from 2025.',
+    ],
+  },
+};
+
+/** MO-1040 filing status. Someone who can be claimed as a dependent selects "Claimed as a dependent". */
+export function moFilingStatus(status: FilingStatus, dependent: boolean): { code: string; label: string } {
+  if (status === 'married_joint') return { code: 'MFC', label: 'Married filing combined' };
+  if (dependent) return { code: 'DEP', label: 'Claimed as a dependent' };
+  switch (status) {
+    case 'married_separate': return { code: 'MFS', label: 'Married filing separately' };
+    case 'head_of_household': return { code: 'HOH', label: 'Head of household' };
+    case 'qualifying_surviving_spouse': return { code: 'QW', label: 'Qualifying widow(er)' };
+    default: return { code: 'S', label: 'Single' };
+  }
+}
+
+/** Tax on one person's taxable income from the chart (Section B worksheet), rounded to the dollar. */
+export function moChartTax(taxable: number, chart: ChartRow[]): number {
+  if (taxable <= 0) return 0;
+  let row = chart[0];
+  for (const r of chart) if (taxable > r.over) row = r;
+  return dollars(row.base + (taxable - row.over) * row.rate);
+}
+
+/** Line 12: the federal tax percentage for Missouri AGI. */
+export function moFederalTaxPercent(moAgi: number, rules: MoYearRules): number {
+  const row = rules.federalTaxPercent.find(([upTo]) => moAgi <= upTo);
+  return row ? row[1] : 0;
+}
+
+/** Age by December 31, or null without a date of birth. */
+function ageBy(dob: string | undefined, year: number): number | null {
+  const m = /^(\d{4})-\d{2}-\d{2}$/.exec((dob || '').trim());
+  return m && Number(m[1]) <= year ? year - Number(m[1]) : null;
+}
+
+/** MO-A lines a user may enter directly. */
+const TYPED_LINES: [string, string][] = [
+  ['A2', 'MO-A line 2: partnership, fiduciary, S corporation, NOL or other addition'],
+  ['A3', 'MO-A line 3: nonqualified 529 distribution'],
+  ['A4', 'MO-A line 4: food pantry contributions on Schedule A'],
+  ['A6', 'MO-A line 6: nonqualified ABLE distribution'],
+  ['S11', 'MO-A line 11: partnership / fiduciary / S corporation, combat pay, other subtraction'],
+  ['S13', 'MO-A line 13: qualified health insurance premiums (Form 5695)'],
+  ['S14', 'MO-A line 14: depreciation adjustment'],
+  ['S16', 'MO-A line 16: agriculture disaster relief'],
+  ['S17', 'MO-A line 17: business income deduction (20% of Missouri-source business income)'],
+  ['D16', 'MO-1040 line 16: long-term care insurance deduction (worksheet)'],
+  ['D17', 'MO-1040 line 17: health care sharing ministry'],
+  ['D18', 'MO-1040 line 18: active duty military income'],
+  ['D19', 'MO-1040 line 19: inactive duty (National Guard / reserve) military income'],
+  ['D21', 'MO-1040 line 21: farmland to a beginning farmer'],
+  ['D24', 'MO-1040 line 24: foster parent deduction (Form 5870)'],
+];
+
+function computeMo(ctx: StateContext, rules: MoYearRules): StateComputation {
+  const fed = ctx.federal;
+  const year = ctx.year;
+  const fs = ctx.input.filingStatus;
+  const combined = fs === 'married_joint';
+  const status = moFilingStatus(fs, !!ctx.input.taxpayer?.canBeClaimedAsDependent);
+  const notes: string[] = [];
+  const lines: Record<string, number> = {};
+  const MA: Record<string, number> = {};
+  const sources = ctx.input.otherIncome?.sources || [];
+  const facts = panelRows(ctx, 'mo-facts')[0] || {};
+  const typed = panelRows(ctx, 'mo-other-lines');
+  const typedBy = (line: string, who: PersonRole) => dollars(typed.filter(r => String(r.line) === line && (combined && r.owner === 'spouse' ? 'spouse' : 'taxpayer') === who).reduce((s, r) => s + pos(r.amount), 0));
+  const people: PersonRole[] = combined ? ['taxpayer', 'spouse'] : ['taxpayer'];
+  const P = (who: PersonRole) => (who === 'spouse' ? 'S' : 'Y');
+  const ownerOf = (o: unknown): PersonRole => (combined && o === 'spouse' ? 'spouse' : 'taxpayer');
+  const dists = fed.retirementDistributions || [];
+  const marks = panelRows(ctx, 'mo-retirement');
+  const kindOf = (id: number) => String(marks.find(r => String(r.sourceId) === String(id))?.kind || '');
+  const ssBenefit = (who: PersonRole) => sources.filter(s => s.type === 'SSA-1099' && ownerOf(s.owner) === who).reduce((t, s) => t + pos(s.amount), 0);
+  const ssTotal = people.reduce((t, w) => t + ssBenefit(w), 0);
+  const taxableSs = pos(fed.socialSecurity?.taxable);
+  const ssShare = (who: PersonRole) => (ssTotal > 0 ? ssBenefit(who) / ssTotal : (who === 'taxpayer' ? 1 : 0));
+
+  // ---- Line 1: federal AGI, split between spouses on a combined return (Worksheet for Line 1). Negative AGI is $0.
+  const fagi = Math.max(0, dollars(num(fed.agiCalc.result)));
+  if (combined) {
+    const sales = ctx.input.otherIncome?.capitalSales || [];
+    const raw = (who: PersonRole) => Math.max(0,
+      pos(fed.personIncome?.[who]?.wages) + num(fed.personIncome?.[who]?.selfEmploymentProfit)
+      + sources.filter(s => ownerOf(s.owner) === who && ['1099-INT', '1099-DIV', '1099-G', '1099-MISC', 'W-2G', 'Other', 'Schedule K-1'].includes(s.type)).reduce((t, s) => t + num(s.amount), 0)
+      + dists.filter(d => ownerOf(d.owner) === who).reduce((t, d) => t + pos(d.taxable), 0)
+      + taxableSs * ssShare(who)
+      + sales.filter(s => ownerOf((s as { owner?: string }).owner) === who).reduce((t, s) => t + num((s as { proceeds?: number }).proceeds) - num((s as { costBasis?: number }).costBasis), 0));
+    const rY = raw('taxpayer');
+    const rS = raw('spouse');
+    const typedS = facts.spouseFagi !== undefined && facts.spouseFagi !== '' && facts.spouseFagi !== null ? Math.min(fagi, Math.max(0, dollars(num(facts.spouseFagi)))) : null;
+    lines['1S'] = typedS !== null ? typedS : (rY + rS > 0 ? dollars(fagi * rS / (rY + rS)) : 0);
+    lines['1Y'] = fagi - lines['1S'];
+    if (typedS === null && rS > 0) notes.push('Line 1Y / 1S: federal AGI is split by each spouse\'s own income items (adjustments and joint items in proportion); enter the spouse\'s share on the Missouri facts panel to use your own split.');
+  } else {
+    lines['1Y'] = fagi;
+    lines['1S'] = 0;
+  }
+
+  // ---- MO-A Part 1: additions (1-6) and subtractions (8-18), by person.
+  const treasuryBy = (who: PersonRole) => sources.filter(s => s.type === '1099-INT' && ownerOf(s.owner) === who).reduce((t, s) => t + pos(s.treasuryInterest), 0);
+  const exemptBy = (who: PersonRole) => sources.filter(s => ownerOf(s.owner) === who).reduce((t, s) => t + (s.type === '1099-INT' ? pos(s.taxExemptInterest) : 0) + (s.type === '1099-DIV' ? pos(s.exemptInterestDividends) : 0), 0);
+  const savings = panelRows(ctx, 'mo-529');
+  const savingsBy = (plan: string, who: PersonRole) => savings.filter(r => String(r.plan || '529') === plan && ownerOf(r.owner) === who).reduce((t, r) => t + pos(r.amount), 0);
+  const legacy529 = panelItems(ctx, 'state-529-general').reduce((s, p) => s + (p.rows && p.rows.length ? 0 : pos(p.amount)), 0);
+  const capCombined = (amounts: Record<PersonRole, number>, single: number, comb: number): Record<PersonRole, number> => {
+    // $8,000 per person ($16,000 for a combined return in total).
+    if (!combined) return { taxpayer: Math.min(amounts.taxpayer, single), spouse: 0 };
+    const tp = Math.min(amounts.taxpayer, comb);
+    return { taxpayer: tp, spouse: Math.min(amounts.spouse, comb - tp) };
+  };
+  const c529 = capCombined({ taxpayer: savingsBy('529', 'taxpayer') + legacy529, spouse: savingsBy('529', 'spouse') }, rules.savingsMax.single, rules.savingsMax.combined);
+  const cAble = capCombined({ taxpayer: savingsBy('able', 'taxpayer'), spouse: savingsBy('able', 'spouse') }, rules.savingsMax.single, rules.savingsMax.combined);
+  const salesAll = ctx.input.otherIncome?.capitalSales || [];
+  const line7a = num(fed.incomeLines?.['7']);
+  for (const who of people) {
+    const p = P(who);
+    MA[`1${p}`] = dollars(Math.max(0, exemptBy(who) - (who === 'taxpayer' ? pos(facts.moBondInterest) : pos(facts.spouseMoBondInterest))));
+    MA[`2${p}`] = typedBy('A2', who);
+    MA[`3${p}`] = typedBy('A3', who);
+    MA[`4${p}`] = typedBy('A4', who);
+    MA[`6${p}`] = typedBy('A6', who);
+    MA[`7${p}`] = MA[`1${p}`] + MA[`2${p}`] + MA[`3${p}`] + MA[`4${p}`] + MA[`6${p}`];
+    MA[`8${p}`] = dollars(treasuryBy(who) + (who === 'taxpayer' ? pos(facts.usObligationDividends) + pos(panelSum(ctx, 'state-treasury-subtraction')) : 0));
+    MA[`9${p}`] = who === 'taxpayer' ? dollars(pos(fed.recoveries?.scheduleLine1)) : 0;
+    MA[`10${p}`] = dollars(dists.filter(d => ownerOf(d.owner) === who && kindOf(d.id) === 'military').reduce((t, d) => t + pos(d.taxable), 0));
+    MA[`11${p}`] = dollars(dists.filter(d => ownerOf(d.owner) === who && kindOf(d.id) === 'railroad').reduce((t, d) => t + pos(d.taxable), 0)) + typedBy('S11', who);
+    MA[`12${p}`] = dollars(c529[who]);
+    MA[`13${p}`] = typedBy('S13', who);
+    MA[`14${p}`] = typedBy('S14', who);
+    MA[`15${p}`] = dollars(cAble[who]);
+    MA[`16${p}`] = typedBy('S16', who);
+    MA[`17${p}`] = typedBy('S17', who);
+    // Line 18 (2025 on): 100% of Form 1040 line 7a when positive, split by the owner of each sale on a combined return.
+    let gain = 0;
+    if (rules.capitalGainSubtraction && line7a > 0) {
+      if (!combined) gain = line7a;
+      else {
+        const by = (w: PersonRole) => salesAll.filter(s => ownerOf((s as { owner?: string }).owner) === w).reduce((t, s) => t + num((s as { proceeds?: number }).proceeds) - num((s as { costBasis?: number }).costBasis), 0);
+        const bY = Math.max(0, by('taxpayer'));
+        const bS = Math.max(0, by('spouse'));
+        const share = bY + bS > 0 ? (who === 'spouse' ? bS : bY) / (bY + bS) : (who === 'taxpayer' ? 1 : 0);
+        gain = line7a * share;
+      }
+    }
+    MA[`18${p}`] = dollars(gain);
+    MA[`19${p}`] = ['8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18'].reduce((s, k) => s + MA[`${k}${p}`], 0);
+  }
+  if (!combined) ['1', '2', '3', '4', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19'].forEach(k => { MA[`${k}S`] = 0; });
+  lines['2Y'] = MA['7Y'];
+  lines['2S'] = MA['7S'];
+  lines['3Y'] = lines['1Y'] + lines['2Y'];
+  lines['3S'] = lines['1S'] + lines['2S'];
+  lines['4Y'] = MA['19Y'];
+  lines['4S'] = MA['19S'];
+  lines['5Y'] = lines['3Y'] - lines['4Y'];
+  lines['5S'] = lines['3S'] - lines['4S'];
+  lines['6'] = lines['5Y'] + lines['5S'];
+  // Line 7: income percentages, whole percent; a negative share is 0%.
+  if (combined && lines['6'] > 0) {
+    const y = Math.max(0, lines['5Y']);
+    const s = Math.max(0, lines['5S']);
+    lines['7Y'] = y + s > 0 ? Math.round((y / (y + s)) * 100) : 100;
+    lines['7S'] = 100 - lines['7Y'];
+  } else {
+    lines['7Y'] = 100;
+    lines['7S'] = 0;
+  }
+
+  // ---- Line 8: MO-A Part 3. Section C (Social Security, age 62, or Social Security disability), A (public pension),
+  // B (private pension).
+  const P3: Record<string, number> = {};
+  for (const who of people) {
+    const p = P(who);
+    const info = who === 'spouse' ? ctx.input.spouse : ctx.input.taxpayer;
+    const age = ageBy(info?.dateOfBirth, year);
+    const ssdi = who === 'spouse' ? !!facts.spouseSsdi : !!facts.taxpayerSsdi;
+    const share = dollars(taxableSs * ssShare(who));
+    P3[`C1${p}`] = !ssdi && age !== null && age >= rules.socialSecurityAge ? share : 0;
+    P3[`C2${p}`] = ssdi ? share : 0;
+    P3[`C3${p}`] = P3[`C1${p}`] + P3[`C2${p}`];
+    if (share > 0 && P3[`C3${p}`] === 0) notes.push('Social Security exemption (MO-A Part 3 Section C) requires age 62 by December 31 (enter a date of birth) or Social Security disability (mark it on the Missouri facts panel).');
+    P3[`A1${p}`] = dollars(dists.filter(d => ownerOf(d.owner) === who && kindOf(d.id) === 'public').reduce((t, d) => t + pos(d.taxable), 0));
+    P3[`A2${p}`] = Math.min(P3[`A1${p}`], rules.publicPensionMax);
+    P3[`A3${p}`] = P3[`C3${p}`];
+    P3[`A4${p}`] = Math.max(0, P3[`A2${p}`] - P3[`A3${p}`]);
+    P3[`B6${p}`] = dollars(dists.filter(d => ownerOf(d.owner) === who && !['public', 'military', 'railroad'].includes(kindOf(d.id))).reduce((t, d) => t + pos(d.taxable), 0));
+    P3[`B7${p}`] = Math.min(P3[`B6${p}`], rules.privatePension.max);
+  }
+  P3['A5'] = P3['A4Y'] + (P3['A4S'] || 0);
+  P3['B1'] = lines['6'];
+  P3['B2'] = dollars(taxableSs);
+  P3['B3'] = P3['B1'] - P3['B2'];
+  P3['B4'] = combined ? rules.privatePension.combined : fs === 'married_separate' ? rules.privatePension.separate : rules.privatePension.single;
+  P3['B5'] = Math.max(0, P3['B3'] - P3['B4']);
+  P3['B8'] = P3['B7Y'] + (P3['B7S'] || 0);
+  P3['B9'] = Math.max(0, P3['B8'] - P3['B5']);
+  P3['C4'] = P3['C3Y'] + (P3['C3S'] || 0);
+  P3['D'] = P3['A5'] + P3['B9'] + P3['C4'];
+  lines['8'] = P3['D'];
+
+  // ---- Lines 9-13: federal income tax deduction.
+  const tl = fed.taxLines;
+  const eic = pos(fed.creditsCalc.eitc);
+  const aotc = pos(fed.creditsCalc.educationCreditRefundable);
+  const ptc = pos(ctx.input.dependents?.premiumTaxCredit);
+  const sch2Line3 = pos(tl?.line17);
+  lines['9'] = Math.max(0, dollars(pos(tl?.line22) - eic - aotc - sch2Line3 - ptc));
+  lines['10'] = dollars(sch2Line3 + pos(fed.otherTaxesCalc?.earlyDistributionPenaltyTax) + pos(fed.creditsCalc.foreignTaxCredit));
+  lines['11'] = lines['9'] + lines['10'];
+  const pct = moFederalTaxPercent(lines['6'], rules);
+  lines['12'] = Math.round(pct * 100);
+  lines['13'] = Math.min(dollars(lines['11'] * pct), combined ? rules.federalTaxCap.combined : rules.federalTaxCap.single);
+
+  // ---- Line 14: standard deduction (the federal one, with the 65 / blind amounts) or MO-A Part 2.
+  const standard = dollars(pos(fed.itemizedCalc.standardDeduction));
+  const fedItemized = fed.itemizedCalc.chosenMethod === 'itemized';
+  const P2: Record<string, number> = {};
+  if (fedItemized) {
+    const schA = fed.itemizedCalc.scheduleALines || {};
+    P2['1'] = dollars(pos(schA['17']));
+    const pi = fed.personIncome;
+    P2['2'] = Math.min(dollars(pos(pi?.taxpayer?.socialSecurityTaxWithheld)), rules.payrollTaxCaps.socialSecurity);
+    P2['3'] = combined ? Math.min(dollars(pos(pi?.spouse?.socialSecurityTaxWithheld)), rules.payrollTaxCaps.socialSecurity) : 0;
+    P2['4'] = 0;
+    P2['5'] = 0;
+    P2['6'] = dollars((ctx.input.w2s || []).reduce((t, w) => t + pos((w as { box6?: number }).box6), 0));
+    P2['7'] = dollars(pos(fed.otherTaxesCalc?.selfEmploymentTax) - pos(fed.otherTaxesCalc?.halfSelfEmploymentTaxDeduction));
+    P2['8'] = P2['1'] + P2['2'] + P2['3'] + P2['4'] + P2['5'] + P2['6'] + P2['7'];
+    const salesTax = !!ctx.input.itemizedDeductions?.salesTaxElection;
+    const earnings = salesTax ? 0 : dollars(localWithholding(ctx));
+    const s5a = salesTax ? 0 : pos(schA['5a']);
+    const s5d = pos(schA['5d']);
+    const s5e = pos(schA['5e']);
+    if (s5d > s5e && s5d > 0) {
+      // Part 2 Worksheet: income taxes' share of the limited state and local taxes.
+      P2['11'] = dollars(s5e * Math.max(0, s5a - earnings) / s5d);
+    } else {
+      P2['9'] = dollars(s5a);
+      P2['10'] = Math.min(earnings, P2['9']);
+      P2['11'] = P2['9'] - P2['10'];
+    }
+    P2['12'] = Math.max(0, P2['8'] - P2['11']);
+  }
+  const choice = String((panelRows(ctx, 'mo-deduction')[0] || {}).choice || 'auto');
+  const mustItemize = fed.itemizedCalc.standardDeductionRule === 'spouse_itemizes';
+  const itemize = fedItemized && (mustItemize || choice === 'itemized' || (choice !== 'standard' && (P2['12'] || 0) > standard));
+  lines['14'] = itemize ? P2['12'] : standard;
+  lines['14-itemized'] = itemize ? 1 : 0;
+  lines['15'] = fs === 'head_of_household' || fs === 'qualifying_surviving_spouse' ? rules.hohExemption : 0;
+  const both = (line: string) => typedBy(line, 'taxpayer') + (combined ? typedBy(line, 'spouse') : 0);
+  lines['16'] = both('D16');
+  lines['17'] = both('D17');
+  lines['18'] = both('D18');
+  lines['19'] = both('D19');
+  lines['21'] = both('D21');
+  lines['24'] = both('D24');
+  lines['25'] = lines['8'] + lines['13'] + lines['14'] + lines['15'] + lines['16'] + lines['17'] + lines['18'] + lines['19'] + lines['21'] + lines['24'];
+  lines['26'] = Math.max(0, lines['6'] - lines['25']);
+
+  // ---- Lines 27-36: each spouse's share and tax.
+  lines['27Y'] = combined ? dollars(lines['26'] * lines['7Y'] / 100) : lines['26'];
+  lines['27S'] = combined ? lines['26'] - lines['27Y'] : 0;
+  lines['28Y'] = 0;
+  lines['28S'] = 0;
+  lines['29Y'] = lines['27Y'] - lines['28Y'];
+  lines['29S'] = lines['27S'] - lines['28S'];
+  lines['30Y'] = moChartTax(lines['29Y'], rules.chart);
+  lines['30S'] = moChartTax(lines['29S'], rules.chart);
+  const osc = legacyOtherStateCredit(ctx, lines['30Y'] + lines['30S'], lines['6']);
+  const oscTotal = dollars(osc.total);
+  lines['31Y'] = Math.min(oscTotal, lines['30Y']);
+  lines['31S'] = Math.min(oscTotal - lines['31Y'], lines['30S']);
+  lines['32Y'] = 100;
+  lines['32S'] = 100;
+  lines['33Y'] = lines['30Y'] - lines['31Y'];
+  lines['33S'] = lines['30S'] - lines['31S'];
+  const ot = panelRows(ctx, 'mo-credits')[0] || {};
+  lines['34Y'] = dollars(pos(ot.lumpSumFederalTax) * 0.1 + pos(ot.housingRecapture));
+  lines['34S'] = 0;
+  lines['35Y'] = lines['33Y'] + lines['34Y'];
+  lines['35S'] = lines['33S'] + lines['34S'];
+  lines['36'] = lines['35Y'] + lines['35S'];
+
+  // ---- Payments and credits, lines 37-45.
+  const wh = stateWithholding(ctx);
+  lines['37'] = dollars(wh.amount);
+  const pays = paymentsFromPanel(ctx, { estimated: '38', priorYearOverpayment: '38', extension: '41' });
+  lines['38'] = dollars(pays.filter(p => p.id !== 'extension').reduce((s, p) => s + p.amount, 0));
+  lines['41'] = dollars(pays.filter(p => p.id === 'extension').reduce((s, p) => s + p.amount, 0));
+  lines['42'] = dollars(pos(ot.moTc) + pos(panelSum(ctx, 'state-credit-general')));
+  lines['43'] = dollars(pos(ot.propertyTaxCredit));
+  // Line 44: MO-WFTC, 20% of the federal EIC, limited to tax after lines 42 and 43; not for married filing separately.
+  const investment = pos(fed.incomeLines?.['2a']) + pos(fed.incomeLines?.['2b']) + pos(fed.incomeLines?.['3b']) + Math.max(0, line7a);
+  const W: Record<string, number> = {};
+  W['5'] = dollars(eic);
+  W['6'] = dollars(eic * rules.wftc.rate);
+  W['7'] = lines['36'];
+  W['8'] = Math.min(lines['42'], lines['36']) + lines['43'];
+  W['9'] = Math.max(0, W['7'] - W['8']);
+  const wftcOk = eic > 0 && fs !== 'married_separate' && investment <= rules.wftc.investmentIncomeLimit;
+  W['10'] = wftcOk ? Math.min(W['6'], W['9']) : 0;
+  if (eic > 0 && investment > rules.wftc.investmentIncomeLimit) notes.push(`Missouri Working Family Tax Credit: investment income over $${rules.wftc.investmentIncomeLimit} disqualifies the credit.`);
+  lines['44'] = W['10'];
+  lines['45'] = lines['37'] + lines['38'] + lines['41'] + lines['42'] + lines['43'] + lines['44'];
+  lines['49'] = Math.max(0, lines['45'] - lines['36']);
+  const pr = panelRows(ctx, 'mo-payments')[0] || {};
+  let left = lines['49'];
+  const take = (v: unknown) => { const x = Math.min(left, dollars(pos(v))); left -= x; return x; };
+  lines['50'] = take(pr.applyToNextYear);
+  lines['51'] = take(pr.trustFunds);
+  lines['52'] = take(pr.mostDeposit);
+  lines['53'] = left;
+  lines['56'] = Math.max(0, lines['36'] - lines['45']);
+  if (lines['50'] + lines['51'] + lines['52'] > 0) notes.push(`Of your $${lines['49']} overpayment, $${lines['50'] + lines['51'] + lines['52']} goes to next year's estimated tax, trust funds or a MOST 529 deposit (lines 50-52); $${lines['53']} is refunded.`);
+
+  // ---- Filing requirement (p. 3).
+  if (lines['6'] < 1200 || lines['6'] < standard) notes.push('Missouri AGI is under $1,200 or under your standard deduction: a Missouri return is not required, but you may file to get a refund of Missouri withholding.');
+  const local = localWithholding(ctx);
+  if (local > 0) notes.push('Kansas City / St. Louis earnings tax is not figured yet: W-2 box 19 is shown as the earnings tax, outside the state refund.');
+  if (oscTotal > 0) notes.push('The credit for tax paid to other states (Form MO-CR) uses a generic formula until WP-M2.');
+  rules.provisional.forEach(n => notes.push(n));
+
+  // The engine applies nonrefundable credits against the tax: the resident credit is already in lines 31; MO-TC and the
+  // WFTC are limited to the tax; the property tax credit is refundable.
+  const credits: StateCredit[] = [
+    { id: 'mo_tc', line: '42', label: 'Miscellaneous tax credits (Form MO-TC)', amount: lines['42'], refundable: false },
+    { id: 'wftc', line: '44', label: 'Missouri Working Family Tax Credit', amount: lines['44'], refundable: false },
+    { id: 'property_tax_credit', line: '43', label: 'Property tax credit (Form MO-PTS)', amount: lines['43'], refundable: true },
+  ].filter(c => c.amount > 0);
+  const payments: StatePayment[] = [];
+  if (lines['37'] > 0) payments.push({ id: 'withholding', line: '37', label: 'Missouri tax withheld', amount: lines['37'], sourceIds: wh.sourceIds });
+  pays.forEach(p => payments.push({ ...p, amount: dollars(p.amount), line: p.id === 'extension' ? '41' : '38' }));
+  const otherTaxes: StateLine[] = lines['34Y'] ? [{ line: '34', label: 'Lump sum distribution / low income housing recapture tax', amount: lines['34Y'] }] : [];
+
+  const st = (line: string, label: string): StateLine => ({ line, label, amount: lines[line] });
+  const steps: StateLine[] = [
+    st('6', 'Missouri adjusted gross income'), st('8', 'Pension and Social Security exemptions'), st('13', 'Federal income tax deduction'),
+    st('14', itemize ? 'Missouri itemized deductions' : 'Standard deduction'), st('25', 'Total deductions'), st('26', 'Missouri taxable income'),
+    st('30Y', 'Tax (yourself)'), st('30S', 'Tax (spouse)'), st('31Y', 'Resident credit'), st('36', 'Total tax'),
+    st('37', 'Missouri tax withheld'), st('44', 'Working Family Tax Credit'), st('49', 'Overpayment'), st('56', 'Amount due'),
+  ];
+  const pre = (p: string, m: Record<string, number>) => Object.fromEntries(Object.entries(m).map(([k, v]) => [`${p}-${k}`, v]));
+  return {
+    filingStatus: status.code,
+    filingStatusLabel: status.label,
+    startingPoint: { label: 'MO-1040 line 1: federal adjusted gross income', amount: fagi },
+    stateIncome: lines['6'],
+    deductions: lines['25'] - lines['15'],
+    exemptions: lines['15'],
+    taxableIncome: lines['26'],
+    taxBeforeCredits: lines['30Y'] + lines['30S'] - lines['31Y'] - lines['31S'],
+    credits,
+    otherTaxes,
+    payments,
+    lines: Object.assign(lines, pre('MOA', MA), pre('P3', P3), pre('P2', P2), pre('WFTC', W)),
+    steps,
+    notes,
+    creditedStates: osc.credited,
+    localTax: local > 0 ? { liability: local, withheld: local, label: 'Kansas City / St. Louis earnings tax (copied from W-2 box 19; WP-L2)' } : undefined,
+  };
+}
+
+const owner: [string, string][] = [['taxpayer', 'Yourself'], ['spouse', 'Spouse']];
+const PANELS: StatePanelDef[] = [
+  {
+    key: 'mo-retirement', section: 'adjustments', title: 'MO retirement income (public, military, railroad)',
+    officialTitle: 'Form MO-A Part 1 lines 10-11; Part 3 Sections A and B',
+    shortExplanation: 'Mark each 1099-R from a federal, state or local government pension (public pension exemption up to the maximum Social Security benefit), military retirement (fully subtracted) or the Railroad Retirement Board (fully subtracted). Other pensions, IRAs and 401(k)s are private (up to $6,000 each, income limited).',
+    ratingKey: 'income-1099-r', size: 'lg', repeatable: true, addLabel: '+ Add 1099-R',
+    fields: [
+      { key: 'sourceId', label: '1099-R (its number in the income list)', kind: 'number' },
+      { key: 'kind', label: 'Missouri treatment', kind: 'select', options: [['public', 'Public pension (government)'], ['military', 'Military retirement (MO-A line 10)'], ['railroad', 'Railroad retirement (MO-A line 11)']] },
+    ],
+  },
+  {
+    key: 'mo-facts', section: 'adjustments', title: 'MO income facts',
+    officialTitle: 'Form MO-1040 line 1; MO-A lines 1 and 8; Part 3 Section C',
+    shortExplanation: 'Facts the federal return does not hold: the spouse\'s share of federal AGI on a combined return (if you split it yourself), tax-exempt interest from Missouri bonds (not added), fund dividends from U.S. obligations (subtracted), and Social Security disability.',
+    ratingKey: 'adj-ira', size: 'lg',
+    fields: [
+      { key: 'spouseFagi', label: 'Line 1S: spouse\'s share of federal AGI (leave blank to split automatically)', kind: 'money' },
+      { key: 'moBondInterest', label: 'Your tax-exempt interest from Missouri bonds', kind: 'money' },
+      { key: 'spouseMoBondInterest', label: 'Spouse\'s tax-exempt interest from Missouri bonds', kind: 'money' },
+      { key: 'usObligationDividends', label: 'Fund dividends from direct U.S. obligations', kind: 'money' },
+      { key: 'taxpayerSsdi', label: 'My benefits are Social Security disability (no age 62 test)', kind: 'check' },
+      { key: 'spouseSsdi', label: 'My spouse\'s benefits are Social Security disability', kind: 'check' },
+    ],
+  },
+  {
+    key: 'mo-529', section: 'adjustments', title: 'MO 529 and ABLE contributions',
+    officialTitle: 'Form MO-A lines 12 and 15',
+    shortExplanation: 'Contributions to MOST or any qualified 529 plan, and to Missouri ABLE: up to $8,000 each per person ($16,000 combined).',
+    ratingKey: 'adj-ira', size: 'sm', repeatable: true, addLabel: '+ Add contribution',
+    fields: [
+      { key: 'plan', label: 'Plan', kind: 'select', options: [['529', 'Qualified 529 plan (line 12)'], ['able', 'Missouri ABLE (line 15)']] },
+      { key: 'owner', label: 'Contributor', kind: 'select', options: owner },
+      { key: 'amount', label: 'Amount contributed this year', kind: 'money' },
+    ],
+  },
+  {
+    key: 'mo-other-lines', section: 'adjustments', title: 'Other MO modifications and deductions',
+    officialTitle: 'Form MO-A Part 1; MO-1040 lines 16-24',
+    shortExplanation: 'Items the federal inputs do not hold (pass-through modifications, health insurance premiums, military income, long-term care, health care sharing ministry, foster parent), one row per item and person.',
+    ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add line',
+    fields: [
+      { key: 'line', label: 'Line', kind: 'select', options: TYPED_LINES },
+      { key: 'owner', label: 'Whose', kind: 'select', options: owner },
+      { key: 'amount', label: 'Amount', kind: 'money' },
+    ],
+  },
+  {
+    key: 'mo-deduction', section: 'itemized', title: 'MO standard or itemized deduction',
+    officialTitle: 'Form MO-1040 line 14; MO-A Part 2',
+    shortExplanation: 'Missouri itemized deductions are the federal ones plus Social Security, Medicare and self-employment taxes, less state and local income taxes; only if you itemized federally.',
+    ratingKey: 'itemized-mortgage', size: 'sm',
+    fields: [{ key: 'choice', label: 'Deduction', kind: 'select', options: [['auto', 'The larger one'], ['standard', 'Standard deduction'], ['itemized', 'Itemized deductions']] }],
+  },
+  {
+    key: 'mo-credits', section: 'credits', title: 'MO credits and other taxes',
+    officialTitle: 'Form MO-1040 lines 34, 42, 43',
+    shortExplanation: 'Credits from Form MO-TC, the property tax credit from Form MO-PTS (seniors, 100% disabled, certain surviving spouses), and the tax on a lump sum distribution (10% of the federal Form 4972 tax).',
+    ratingKey: 'credits-other-dependents', size: 'sm',
+    fields: [
+      { key: 'moTc', label: 'Line 42: credits from Form MO-TC', kind: 'money' },
+      { key: 'propertyTaxCredit', label: 'Line 43: property tax credit (Form MO-PTS)', kind: 'money' },
+      { key: 'lumpSumFederalTax', label: 'Line 34: federal Form 4972 tax', kind: 'money' },
+      { key: 'housingRecapture', label: 'Line 34: recapture of Missouri low income housing credit', kind: 'money' },
+    ],
+  },
+  {
+    ...paymentsPanel('MO'),
+    title: 'MO estimated payments and refund choices',
+    officialTitle: 'Form MO-1040 lines 38, 41, 50-52',
+    fields: [
+      ...(paymentsPanel('MO').fields || []),
+      { key: 'applyToNextYear', label: 'Line 50: part of the overpayment to apply to next year', kind: 'money' },
+      { key: 'trustFunds', label: 'Line 51: trust fund donations', kind: 'money' },
+      { key: 'mostDeposit', label: 'Line 52: deposit to a MOST 529 account', kind: 'money' },
+    ],
+  },
+];
+
+export const MO: StateModule<MoYearRules> = {
+  code: 'MO',
+  name: 'Missouri',
+  forms: { resident: 'Form MO-1040', nonresident: 'Form MO-1040 (Form MO-NRI)' },
+  years: MO_RULES,
+  computeResident: computeMo,
+  // Pre-M2: Missouri-source income less the year's federal-equivalent standard deduction carried by the old table (2024
+  // amounts), on the year's chart.
+  legacyNonresidentTax: (sourced, status, rules) => {
+    const deduction = status === 'married_joint' ? 29200 : status === 'head_of_household' ? 21900 : 14600;
+    const taxable = Math.max(0, sourced - deduction);
+    return { taxable, tax: moChartTax(taxable, rules.chart), deduction };
+  },
+  reciprocalWith: [],
+  panels: PANELS,
+};

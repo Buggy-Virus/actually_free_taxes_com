@@ -1,0 +1,1227 @@
+{
+  "jurisdiction": "MO",
+  "cases": [
+    {
+      "id": "MO.2024.capital_gain_taxed_2024",
+      "jurisdiction": "MO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf",
+      "sourceNote": "The 100% capital gain subtraction starts in 2025; the 2024 MO-A has no line 18 capital gain subtraction, so the gain stays in Missouri AGI.",
+      "covers": [
+        "MO.additions_subtractions.capital_gain",
+        "MO.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 25000,
+              "costBasis": 15000,
+              "term": "long",
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.MOA-18Y": 0,
+        "stateReturnsCalc.MO.lines.6": 60000
+      }
+    },
+    {
+      "id": "MO.2024.chart_example_12000",
+      "jurisdiction": "MO",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://dor.mo.gov/forms/2024%20Tax%20Chart_2024.pdf",
+      "sourceNote": "2024 Tax Chart, Section B Tax Calculation Worksheet, Example B: taxable income $12,000 -> $396. Head of household with two children: wages 35300; federal tax after the child tax credit is 0, so line 13 = 0; line 26 = 35300 - 21900 - 1,400 = 12000.",
+      "covers": [
+        "MO.rates_brackets",
+        "MO.personal_exemptions",
+        "MO.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2019-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2016-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 35300,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 35300,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.13": 0,
+        "stateReturnsCalc.MO.lines.26": 12000,
+        "stateReturnsCalc.MO.lines.30Y": 396
+      }
+    },
+    {
+      "id": "MO.2024.chart_example_3090",
+      "jurisdiction": "MO",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://dor.mo.gov/forms/2024%20Tax%20Chart_2024.pdf",
+      "sourceNote": "2024 Tax Chart, Section B Tax Calculation Worksheet, Example A: taxable income $3,090 -> $39. Head of household with two children: wages 26390; federal tax after the child tax credit is 0, so line 13 = 0; line 26 = 26390 - 21900 - 1,400 = 3090.",
+      "covers": [
+        "MO.rates_brackets",
+        "MO.personal_exemptions",
+        "MO.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2019-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2016-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 26390,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 26390,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.13": 0,
+        "stateReturnsCalc.MO.lines.26": 3090,
+        "stateReturnsCalc.MO.lines.30Y": 39
+      }
+    },
+    {
+      "id": "MO.2024.federal_tax_percent_35",
+      "jurisdiction": "MO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf",
+      "sourceNote": "Line 12 chart: Missouri AGI $25,000 or less -> 35% (\"Example 1: If Line 6 is $22,450, enter 35%\"). Married filing separately, wages 17,110 (FED.2024.tax_table_married_separate_2510: federal tax 251); line 13 = 251 x 35% = 87.85 -> 88; line 26 = 17,110 - 88 - 14,600 = 2,422; tax 2% x (2,422 - 1,273) = 22.98 -> 23.",
+      "covers": [
+        "MO.additions_subtractions.federal_tax_deduction",
+        "MO.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 17110,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 17110,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "taxBeforeCreditsCalc.result": 251,
+        "stateReturnsCalc.MO.lines.12": 35,
+        "stateReturnsCalc.MO.lines.13": 88,
+        "stateReturnsCalc.MO.lines.26": 2422,
+        "stateReturnsCalc.MO.lines.30Y": 23
+      }
+    },
+    {
+      "id": "MO.2024.military_retirement_subtraction",
+      "jurisdiction": "MO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf",
+      "sourceNote": "MO-A line 10: military retirement benefits from Form 1040 line 5b are subtracted in full: 24,000.",
+      "covers": [
+        "MO.retirement_income.pension"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 30000,
+                "stateTaxWithheld": 800
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 24000,
+              "grossDistribution": 24000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MO",
+            "section": "adjustments",
+            "itemKey": "mo-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.MOA-10Y": 24000,
+        "stateReturnsCalc.MO.lines.6": 30000
+      }
+    },
+    {
+      "id": "MO.2024.public_pension_maximum",
+      "jurisdiction": "MO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-A_2024.pdf",
+      "sourceNote": "MO-A Part 3 Section A (2024): public pension 50,000, no Social Security: line 2 = lesser of 50,000 or $46,381 (maximum Social Security benefit) = 46381; line 4 = 46381.",
+      "covers": [
+        "MO.retirement_income.pension"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1958-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "State of Missouri",
+              "amount": 50000,
+              "grossDistribution": 50000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MO",
+            "section": "adjustments",
+            "itemKey": "mo-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "public"
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.P3-A2Y": 46381,
+        "stateReturnsCalc.MO.lines.P3-A4Y": 46381
+      }
+    },
+    {
+      "id": "MO.2024.single_75k_federal_tax_deduction",
+      "jurisdiction": "MO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf",
+      "sourceNote": "Inputs of FED.2024.tax_table_single_60400 (federal tax 8347). Line 6 Missouri AGI 75,000 -> line 12 15% ($50,001 to $100,000); line 13 = 8347 x 15% = 1252; line 14 federal standard deduction 14600; line 26 = 75,000 - 1252 - 14600 = 59148; tax chart -> 2659.",
+      "covers": [
+        "MO.rates_brackets",
+        "MO.additions_subtractions.federal_tax_deduction",
+        "MO.standard_deduction",
+        "MO.starting_point",
+        "MO.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 75000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "taxBeforeCreditsCalc.result": 8347,
+        "stateReturnsCalc.MO.lines.11": 8347,
+        "stateReturnsCalc.MO.lines.12": 15,
+        "stateReturnsCalc.MO.lines.13": 1252,
+        "stateReturnsCalc.MO.lines.14": 14600,
+        "stateReturnsCalc.MO.lines.26": 59148,
+        "stateReturnsCalc.MO.lines.30Y": 2659,
+        "stateReturnsCalc.MO.refund": 341
+      }
+    },
+    {
+      "id": "MO.2024.social_security_private_pension",
+      "jurisdiction": "MO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-A_2024.pdf",
+      "sourceNote": "MO-A Part 3 (2024), single age 69, Social Security 24,000 and private pension 30,000: federal taxable Social Security 11,300 (Pub. 915: provisional 42,000; 85% x 8,000 + 4,500); federal AGI 41,300. Section C 11,300 (age 62); Section B: 41,300 - 11,300 - 25,000 = 5,000; lesser of 30,000 or $6,000 = 6,000; line 9 = 1,000. Line 8 = 12,300.",
+      "covers": [
+        "MO.retirement_income.social_security",
+        "MO.retirement_income.pension"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Company plan",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 24000
+            }
+          ]
+        },
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.P3-C3Y": 11300,
+        "stateReturnsCalc.MO.lines.P3-B9": 1000,
+        "stateReturnsCalc.MO.lines.8": 12300
+      }
+    },
+    {
+      "id": "MO.2024.wftc_not_mfs",
+      "jurisdiction": "MO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2024.pdf",
+      "sourceNote": "MO-WFTC line 2: filing status must be single, head of household, qualifying widow(er) or married filing combined; married filing separately gets no credit.",
+      "covers": [
+        "MO.eitc"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 12000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 12000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.44": 0
+      }
+    },
+    {
+      "id": "MO.2025.capital_gain_subtraction",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "MO-A line 18 (2025): \"subtraction ... for 100 percent of your federally reported capital gains\" (Form 1040 line 7a): long-term gain 10,000 -> 10,000.",
+      "covers": [
+        "MO.additions_subtractions.capital_gain",
+        "MO.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 25000,
+              "costBasis": 15000,
+              "term": "long",
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.MOA-18Y": 10000,
+        "stateReturnsCalc.MO.lines.4Y": 10000,
+        "stateReturnsCalc.MO.lines.6": 50000
+      }
+    },
+    {
+      "id": "MO.2025.chart_example_12000",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://dor.mo.gov/forms/2025%20Tax%20Chart_2025.pdf",
+      "sourceNote": "2025 Tax Chart, Section B Tax Calculation Worksheet, Example B: taxable income $12,000 -> $388. Head of household with two children: wages 37025; federal tax after the child tax credit is 0, so line 13 = 0; line 26 = 37025 - 23625 - 1,400 = 12000.",
+      "covers": [
+        "MO.rates_brackets",
+        "MO.personal_exemptions",
+        "MO.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2017-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 37025,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 37025,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.13": 0,
+        "stateReturnsCalc.MO.lines.26": 12000,
+        "stateReturnsCalc.MO.lines.30Y": 388
+      }
+    },
+    {
+      "id": "MO.2025.chart_example_3090",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://dor.mo.gov/forms/2025%20Tax%20Chart_2025.pdf",
+      "sourceNote": "2025 Tax Chart, Section B Tax Calculation Worksheet, Example A: taxable income $3,090 -> $38. Head of household with two children: wages 28115; federal tax after the child tax credit is 0, so line 13 = 0; line 26 = 28115 - 23625 - 1,400 = 3090.",
+      "covers": [
+        "MO.rates_brackets",
+        "MO.personal_exemptions",
+        "MO.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2017-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 28115,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 28115,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.13": 0,
+        "stateReturnsCalc.MO.lines.26": 3090,
+        "stateReturnsCalc.MO.lines.30Y": 38
+      }
+    },
+    {
+      "id": "MO.2025.combined_split_two_taxes",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "Married filing combined, wages 80,000 and 48,450 (federal AGI 128,450 as in FED.2025.tax_table_married_joint_96950): line 12 0% (over $125,000), line 13 0; line 14 $31,500; line 26 = 96,950. Line 7: 80,000 / 128,450 = 62.3% -> 62%, spouse 38%. Line 27Y = 96,950 x 62% = 60,109; 27S = 36,841. Tax: 256 + 4.7% x (60,109 - 9,191) = 2,649.15 -> 2,649; 256 + 4.7% x (36,841 - 9,191) = 1,555.55 -> 1,556; total 4,205.",
+      "covers": [
+        "MO.filing_status_requirements",
+        "MO.rates_brackets",
+        "MO.starting_point"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 48450,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 48450,
+                "stateTaxWithheld": 1500
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.1Y": 80000,
+        "stateReturnsCalc.MO.lines.1S": 48450,
+        "stateReturnsCalc.MO.lines.7Y": 62,
+        "stateReturnsCalc.MO.lines.7S": 38,
+        "stateReturnsCalc.MO.lines.13": 0,
+        "stateReturnsCalc.MO.lines.26": 96950,
+        "stateReturnsCalc.MO.lines.27Y": 60109,
+        "stateReturnsCalc.MO.lines.27S": 36841,
+        "stateReturnsCalc.MO.lines.30Y": 2649,
+        "stateReturnsCalc.MO.lines.30S": 1556,
+        "stateReturnsCalc.MO.lines.36": 4205,
+        "stateReturnsCalc.MO.stateFilingStatus": "MFC"
+      }
+    },
+    {
+      "id": "MO.2025.estimated_and_extension",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "Line 38 estimated payments 900 (including last year's overpayment applied 100); line 41 extension payment 300.",
+      "covers": [
+        "MO.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MO",
+            "section": "credits",
+            "itemKey": "mo-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 800,
+                "priorYearOverpayment": 100,
+                "extension": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.38": 900,
+        "stateReturnsCalc.MO.lines.41": 300,
+        "stateReturnsCalc.MO.lines.45": 1200
+      }
+    },
+    {
+      "id": "MO.2025.hoh_additional_exemption",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "Inputs of FED.2025.tax_table_head_of_household_64850 (federal tax 7,448). Line 13 = 7,448 x 15% = 1117; line 14 $23,625; line 15 head of household $1,400; line 26 = 88,475 - 1117 - 23,625 - 1,400 = 62333; tax 2754.",
+      "covers": [
+        "MO.personal_exemptions",
+        "MO.rates_brackets",
+        "MO.additions_subtractions.federal_tax_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 88475,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 88475,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "taxBeforeCreditsCalc.result": 7448,
+        "stateReturnsCalc.MO.lines.15": 1400,
+        "stateReturnsCalc.MO.lines.26": 62333,
+        "stateReturnsCalc.MO.lines.30Y": 2754
+      }
+    },
+    {
+      "id": "MO.2025.interest_additions_subtractions",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "MO-A line 1: interest on non-Missouri state and local bonds 500 (1099-INT box 8) is added; line 8: U.S. savings bond / Treasury interest 1,200 (box 3) is subtracted; line 6 = 51,200 + 500 - 1,200 = 50,500.",
+      "covers": [
+        "MO.additions_subtractions.other",
+        "MO.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 0,
+              "treasuryInterest": 1200,
+              "taxExemptInterest": 500
+            }
+          ]
+        },
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.MOA-1Y": 500,
+        "stateReturnsCalc.MO.lines.MOA-8Y": 1200,
+        "stateReturnsCalc.MO.lines.6": 50500
+      }
+    },
+    {
+      "id": "MO.2025.missouri_529_subtraction_cap",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "MO-A line 12: \"The maximum annual exempt contribution is $8,000 for single individuals\": 10,000 contributed -> 8,000.",
+      "covers": [
+        "MO.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 90000,
+                "stateTaxWithheld": 3500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MO",
+            "section": "adjustments",
+            "itemKey": "mo-529",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "plan": "529",
+                "owner": "taxpayer",
+                "amount": 10000
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.MOA-12Y": 8000
+      }
+    },
+    {
+      "id": "MO.2025.public_pension_maximum",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-A_2025.pdf",
+      "sourceNote": "MO-A Part 3 Section A (2025): public pension 50,000, no Social Security: line 2 = lesser of 50,000 or $47,633 (maximum Social Security benefit) = 47633; line 4 = 47633.",
+      "covers": [
+        "MO.retirement_income.pension"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1959-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "State of Missouri",
+              "amount": 50000,
+              "grossDistribution": 50000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MO",
+            "section": "adjustments",
+            "itemKey": "mo-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "public"
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.P3-A2Y": 47633,
+        "stateReturnsCalc.MO.lines.P3-A4Y": 47633
+      }
+    },
+    {
+      "id": "MO.2025.single_75k_federal_tax_deduction",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "Inputs of FED.2025.tax_table_single_59250 (federal tax 7955). Line 6 Missouri AGI 75,000 -> line 12 15% ($50,001 to $100,000); line 13 = 7955 x 15% = 1193; line 14 federal standard deduction 15750; line 26 = 75,000 - 1193 - 15750 = 58057; tax chart -> 2553.",
+      "covers": [
+        "MO.rates_brackets",
+        "MO.additions_subtractions.federal_tax_deduction",
+        "MO.standard_deduction",
+        "MO.starting_point",
+        "MO.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 75000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "taxBeforeCreditsCalc.result": 7955,
+        "stateReturnsCalc.MO.lines.11": 7955,
+        "stateReturnsCalc.MO.lines.12": 15,
+        "stateReturnsCalc.MO.lines.13": 1193,
+        "stateReturnsCalc.MO.lines.14": 15750,
+        "stateReturnsCalc.MO.lines.26": 58057,
+        "stateReturnsCalc.MO.lines.30Y": 2553,
+        "stateReturnsCalc.MO.refund": 447
+      }
+    },
+    {
+      "id": "MO.2025.social_security_private_pension",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-A_2025.pdf",
+      "sourceNote": "MO-A Part 3 (2025), single age 70, Social Security 24,000 and private pension 30,000. Federal taxable Social Security (Pub. 915): provisional 42,000; 85% x 8,000 + 4,500 = 11,300; federal AGI 41,300. Section C: 11,300 (age 62). Section B: line 3 = 41,300 - 11,300 = 30,000; line 4 $25,000; line 5 = 5,000; line 7 = lesser of 30,000 or $6,000; line 9 = 6,000 - 5,000 = 1,000. Line 8 = 12,300. Line 14 = federal standard deduction 15,750 + 2,000 (age 65) = 17,750.",
+      "covers": [
+        "MO.retirement_income.social_security",
+        "MO.retirement_income.pension",
+        "MO.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Company plan",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 24000
+            }
+          ]
+        },
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.P3-C3Y": 11300,
+        "stateReturnsCalc.MO.lines.P3-B5": 5000,
+        "stateReturnsCalc.MO.lines.P3-B9": 1000,
+        "stateReturnsCalc.MO.lines.8": 12300,
+        "stateReturnsCalc.MO.lines.14": 17750
+      }
+    },
+    {
+      "id": "MO.2025.working_family_tax_credit",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "Inputs of FED.2025.eic_table_hoh_2_40000 (federal EIC 3,640; federal tax after credits 0, so line 13 = 0). Line 26 = 40,000 - 23,625 - 1,400 = 14975; tax 528. MO-WFTC: line 6 = 3,640 x 20% = 728; line 9 = 528; line 10 = lesser = 528.",
+      "covers": [
+        "MO.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "creditsCalc.eitc": 3640,
+        "stateReturnsCalc.MO.lines.36": 528,
+        "stateReturnsCalc.MO.lines.WFTC-6": 728,
+        "stateReturnsCalc.MO.lines.44": 528,
+        "stateReturnsCalc.MO.refund": 500
+      }
+    },
+    {
+      "id": "MO.2025.zero_income",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+      "sourceNote": "No income: Missouri AGI 0, tax 0.",
+      "covers": [
+        "MO.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.36": 0,
+        "stateReturnsCalc.MO.refund": 0
+      }
+    },
+    {
+      "id": "MO.2026.chart_example_12000",
+      "jurisdiction": "MO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/Withholding%20Formula_2026.pdf",
+      "sourceNote": "2026 chart from the withholding formula ($1,348 brackets, base 263 over $9,436): 12000 -> 384. Head of household with two children: wages 37550; federal tax after the child tax credit is 0, so line 13 = 0; line 26 = 37550 - 24150 - 1,400 = 12000.",
+      "covers": [
+        "MO.rates_brackets",
+        "MO.personal_exemptions",
+        "MO.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 37550,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 37550,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.13": 0,
+        "stateReturnsCalc.MO.lines.26": 12000,
+        "stateReturnsCalc.MO.lines.30Y": 384
+      }
+    },
+    {
+      "id": "MO.2026.chart_example_3090",
+      "jurisdiction": "MO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/Withholding%20Formula_2026.pdf",
+      "sourceNote": "2026 chart from the withholding formula ($1,348 brackets, base 263 over $9,436): 3090 -> 37. Head of household with two children: wages 28640; federal tax after the child tax credit is 0, so line 13 = 0; line 26 = 28640 - 24150 - 1,400 = 3090.",
+      "covers": [
+        "MO.rates_brackets",
+        "MO.personal_exemptions",
+        "MO.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 28640,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 28640,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "stateReturnsCalc.MO.lines.13": 0,
+        "stateReturnsCalc.MO.lines.26": 3090,
+        "stateReturnsCalc.MO.lines.30Y": 37
+      }
+    },
+    {
+      "id": "MO.2026.single_75k_federal_tax_deduction",
+      "jurisdiction": "MO",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/Withholding%20Formula_2026.pdf",
+      "sourceNote": "Inputs of FED.2026.tax_table_single_58900 (federal tax 7676). Line 6 Missouri AGI 75,000 -> line 12 15% ($50,001 to $100,000); line 13 = 7676 x 15% = 1151; line 14 federal standard deduction 16100; line 26 = 75,000 - 1151 - 16100 = 57749; tax chart -> 2534 (2026 chart from the withholding formula).",
+      "covers": [
+        "MO.rates_brackets",
+        "MO.additions_subtractions.federal_tax_deduction",
+        "MO.standard_deduction",
+        "MO.starting_point",
+        "MO.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 75000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "MO"
+      },
+      "expect": {
+        "taxBeforeCreditsCalc.result": 7676,
+        "stateReturnsCalc.MO.lines.11": 7676,
+        "stateReturnsCalc.MO.lines.12": 15,
+        "stateReturnsCalc.MO.lines.13": 1151,
+        "stateReturnsCalc.MO.lines.14": 16100,
+        "stateReturnsCalc.MO.lines.26": 57749,
+        "stateReturnsCalc.MO.lines.30Y": 2534,
+        "stateReturnsCalc.MO.refund": 466
+      }
+    }
+  ]
+}
