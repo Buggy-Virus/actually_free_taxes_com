@@ -81,6 +81,7 @@ Update the status column: `todo`, `in progress`, `done`. Add the commit hash whe
 | F4 | Federal: income documents and inputs | A1 | done (5161c0e W-2, 96a205e 1099-INT, 4f1c51d 1099-DIV, 0bee39b 1099-R, 0333634 1099-B / 8949, 00b2e03 SSA-1099, 2980ceb 1099-NEC / Schedule C, 1613e16 1099-G refunds, 9bf04e1 1098, e05e0f4 K-1 and gap sweep, then this table; 92 cases: 39 worked_example, 53 hand_calculation; new panels and inputs not checked in a browser) |
 | F5 | Federal: adjustments and Schedule 1-A | F4 | done (8d6e5d6 IRA, c36f20a HSA / Form 8889, e2f362b student loan interest, afc18bb SEP / SIMPLE / qualified plans, fc5816f Schedule 1-A tips, e428329 overtime, 2e0fc89 car loan interest, 90c7eae senior deduction and line 38, then this table; 90 cases: 46 worked_example, 44 hand_calculation; FED.sch1.16, FED.sch1a.5, FED.sch1a.3 and FED.f1040.13b stay partial with owners named; new panels and inputs not checked in a browser) |
 | F6 | Federal: Schedule A, credits, other taxes | F2, F4 | done (ffb12d2 Schedule A, b3c07fd Schedule SE / 4137 / 8959 / 8960, 2f7b00c Form 6251, 6c65047 Form 2441 and 2026 QSS / lines 12f-13b, 857dcf1 Form 8863, 898c47d Form 8880, 1887ed7 credit order and Credit Limit Worksheet B, 695078c QBI / Forms 8995 and 8995-A, then this table; 82 cases: 22 worked_example, 6 tax_table_row, 54 hand_calculation; FED.schA.salt_taxes_paid, FED.schA.mortgage_interest (2026), FED.schA.charity_limits (2026), FED.sch2.4, FED.sch2.21, FED.sch3.2, FED.f1040.23 and FED.input_docs.ssa_1099 stay partial with owners named; the IRS test scenarios step is left until the federal return is complete; new panels and inputs not checked in a browser) |
+| F6b | Federal core cleanup: items F1 to F6 left open | F6 | todo |
 | S0 | State framework | A1, F1, F2 | todo |
 | S1 | States batch 1: CA NY PA IL OH GA NC MI NJ VA | S0 | todo |
 | S2 | States batch 2: AZ MA IN MD MO WI CO MN SC AL | S0 | todo |
@@ -209,6 +210,16 @@ Entries: core `FED.schA.*`, `FED.sch2.4`, `.21`, `FED.sch3.2`, `.3`, `.8`, `FED.
 - AMT: do not subtract itemized amounts for a standard-deduction filer; let nonrefundable credits offset AMT where the law allows.
 - Credits in the order the forms apply them, each limited by the tax left.
 
+### WP-F6b: Federal core cleanup
+
+Added 2026-11-29 from the F6 session's list of core entries that F1 to F6 could have closed and did not. Small; run it before or alongside F7.
+
+- `FED.cross_cutting.dependent_tests`: the tie-breaker rules when a child qualifies for more than one person, and multiple support agreements (Form 2120).
+- `FED.cross_cutting.filing_status_tests`: whatever its `gap` still lists.
+- The entries that depend on those two: `FED.f1040.filing_status`, `FED.f1040.dependents`, `FED.sch8812.eligibility`.
+- `FED.input_docs.ssa_1099`: benefit repayments over $3,000.
+- `FED.sch3.2`: Form 2441 line 9b, last year's expenses paid this year.
+
 ## WP-S0: State framework
 
 This package fixes the engine-wide state defects once, so each state package only supplies data and that state's special rules. It closes few entries by itself.
@@ -266,7 +277,7 @@ For each state, for each of 2024, 2025 and 2026:
 7. With the resident logic finished, do the two steps under "After a jurisdiction's logic is complete": add and run every public official test scenario and worked example, then fill in the state's row in the form approval document.
 8. Run `npm run coverage` and read the state's section of `docs/coverage_test_cases.md`. Any implemented entry with no case needs one before the state is done.
 
-The same two closing steps apply to the federal return (after F6, using the IRS's published test scenarios), to each local regime (L1 to L3), and again to each state after M2 for its nonresident and part-year examples.
+The same two closing steps apply to the federal return (after F8, when the return is complete enough to run the IRS's published test scenarios), to each local regime (L1 to L3), and again to each state after M2 for its nonresident and part-year examples.
 
 Size of the work, from the registry (open entries across all states):
 
