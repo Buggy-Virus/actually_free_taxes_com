@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 327 | 0 | 112 | 36 | 179 | 99 | 13 |
+| Federal | 336 | 0 | 114 | 36 | 186 | 100 | 13 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 327 | 0 | 112 | 36 | 179 | 149 | 63 |
+| All | 336 | 0 | 114 | 36 | 186 | 150 | 63 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 69 | 0 | 36 | 12 | 21 |
-| 2025 | 193 | 0 | 58 | 12 | 123 |
-| 2026 | 65 | 0 | 18 | 12 | 35 |
+| 2024 | 70 | 0 | 36 | 12 | 22 |
+| 2025 | 199 | 0 | 59 | 12 | 128 |
+| 2026 | 67 | 0 | 19 | 12 | 36 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 327 | 0 | 112 | 36 | 179 | 99 | 13 |
+| Federal | 336 | 0 | 114 | 36 | 186 | 100 | 13 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -182,7 +182,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (54)
+## 2. Implemented entries whose only cases are hand calculations (55)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -237,6 +237,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.schA.salt_cap` | SALT limitation: $10,000 (2024); $40,000/$40,400 with 30% MAGI phase-down to a $10,000 floor (2025/2026); half for MFS | `FED.2025.salt_worksheet_mfs_phase_down`, `FED.2026.salt_worksheet_mfs_phase_down`, `FED.2025.salt_worksheet_single_550k`, `FED.2024.salt_limit_mfs_5000` |
 | `FED.schA.itemize_election` | Choice between itemized and standard deduction; MFS spouses must both itemize if one does | `FED.2024.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2026.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_small_schedule_a` |
 | `FED.schD.loss_limit` | Capital loss deduction limited to $3,000 ($1,500 MFS) (line 21) | `FED.2026.b_mfs_loss_limit` |
+| `FED.schSE.threshold_400` | Schedule SE $400 filing threshold measured after the 92.35% factor (line 4c) | `FED.2025.schedule_se_under_400_after_9235`, `FED.2024.schedule_se_at_434` |
 | `FED.sch8812.credit_amount` | Child tax credit per child ($2,000 2024; $2,200 2025-2026) and $500 credit for other dependents | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2025.dependents_list_ctc_odc`, `FED.2024.actc_part_iia_two_children`, `FED.2025.actc_part_iia_two_children`, `FED.2026.actc_part_iia_two_children` |
 | `FED.schEIC.mfs_rule` | Married filing separately may claim EIC if a qualifying child lived with them and spouses lived apart the last 6 months | `FED.2025.eic_mfs_separated_spouse`, `FED.2025.eic_mfs_not_separated` |
 | `FED.schEIC.disqualifiers` | Disqualifiers: Form 2555 filers, no valid SSN, qualifying child of another person, prior disallowance (Form 8862) | `FED.2025.form2555_no_actc_no_eic`, `FED.2025.eic_qualifying_child_of_another`, `FED.2025.credits_banned_after_disallowance`, `FED.2025.eic_nonresident_spouse_no_election`, `FED.2025.eic_nonresident_spouse_election` |

@@ -1457,6 +1457,7 @@ export function calculateTaxes(state) {
     // Dependents section and the tests for each credit (src/household.ts), and the filing-status tests.
     const dependentsCalc = determineDependents(state, year, filingStatus);
     const filingStatusCheck = checkFilingStatus(state, year, filingStatus, dependentsCalc);
+    const r2 = (n) => Math.round(n * 100) / 100;
     const w2List = state.w2s && state.w2s.length > 0
         ? state.w2s
         : [{ id: 0, employer: '', ein: '', box1: 0, box2: 0, box3: 0, box4: 0, box5: 0, box6: 0, states: [] }];
@@ -1558,7 +1559,6 @@ export function calculateTaxes(state) {
     const feieLimit = rules.foreignEarnedIncomeExclusion;
     const foreignEarnedExclusion = Math.min(feieLimit, Math.max(0, Number(state.otherIncome?.foreignEarnedIncomeExclusion) || 0));
     const unreportedTips = Math.max(0, Number(state.otherIncome?.unreportedTips) || 0);
-    const unreportedTipsFicaTax = Math.round(unreportedTips * 0.0765 * 100) / 100;
     const extraSources = state.otherIncome?.sources || [];
     let nonSsaExtraSourcesTotal = 0;
     let qualifiedDividendsTotal = 0;
@@ -1734,26 +1734,58 @@ export function calculateTaxes(state) {
         taxpayer: ssWagesBy.taxpayer + w2Summary.socialSecurityTips.taxpayer,
         spouse: ssWagesBy.spouse + w2Summary.socialSecurityTips.spouse,
     };
-    // Schedule SE Self-Employment Tax (15.3% on 92.35% of Net Schedule C Profit when >= $400), per person
+    // Form 4137 (Schedule 2 line 5), lines 6-13. The one unreported-tips amount (Form 1040 line 1c, Form 4137 line 4) has no
+    // owner, so it is the taxpayer's; line 5 (tips under $20 in a month) has no input, so line 6 = line 4. Line 8 is the
+    // taxpayer's W-2 boxes 3 and 7; line 10 the smaller of line 6 or the wage base left (line 9).
+    const form4137 = {};
+    if (unreportedTips > 0) {
+        form4137['6'] = unreportedTips;
+        form4137['7'] = rules.ssWageLimit;
+        form4137['8'] = r2(seLine8aBy.taxpayer);
+        form4137['9'] = r2(Math.max(0, form4137['7'] - form4137['8']));
+        form4137['10'] = Math.min(form4137['6'], form4137['9']);
+        form4137['11'] = r2(form4137['10'] * 0.062);
+        form4137['12'] = r2(form4137['6'] * 0.0145);
+        form4137['13'] = r2(form4137['11'] + form4137['12']);
+    }
+    const unreportedTipsFicaTax = form4137['13'] || 0;
+    // Schedule SE, one for each person with self-employment income (2024, 2025 and 2026 forms; lines 1a and 2 are Schedule
+    // F, Schedule C and Schedule K-1 box 14 code A, combined on line 3 with losses). Line 4a is 92.35% of line 3 when it is
+    // more than zero; line 4c below $400 means no self-employment tax. Line 8d is W-2 boxes 3 and 7 plus Form 4137 line
+    // 10. Lines 1b (CRP payments), 4b (optional methods), 5a (church employee income) and 8c (Form 8919) have no inputs.
     let selfEmploymentTax = 0;
     let halfSelfEmploymentTaxDeduction = 0;
     let seTaxableEarnings = 0;
     let seSSPortion = 0;
     let seMedPortion = 0;
     const seTaxBy = { taxpayer: 0, spouse: 0 };
+    const scheduleSE = {};
     ['taxpayer', 'spouse'].forEach(who => {
-        const profit = seProfitBy[who];
-        if (profit >= 400) {
-            const earnings = profit * 0.9235;
-            const remainingSSCap = Math.max(0, rules.ssWageLimit - seLine8aBy[who]);
-            seTaxableEarnings += earnings;
-            const ssPart = Math.round(Math.min(earnings, remainingSSCap) * 0.124 * 100) / 100;
-            const medPart = Math.round(earnings * 0.029 * 100) / 100;
-            seSSPortion += ssPart;
-            seMedPortion += medPart;
-            seTaxBy[who] = ssPart + medPart;
-        }
+        const line3 = r2(seProfitBy[who]);
+        if (line3 === 0)
+            return;
+        const L = { '3': line3 };
+        L['4a'] = line3 > 0 ? r2(line3 * 0.9235) : line3;
+        L['4c'] = L['4a'];
+        scheduleSE[who] = L;
+        if (L['4c'] < 400)
+            return;
+        L['6'] = L['4c'];
+        L['7'] = rules.ssWageLimit;
+        L['8a'] = r2(seLine8aBy[who]);
+        L['8b'] = who === 'taxpayer' ? (form4137['10'] || 0) : 0;
+        L['8d'] = r2(L['8a'] + L['8b']);
+        L['9'] = r2(Math.max(0, L['7'] - L['8d']));
+        L['10'] = Math.round(Math.min(L['6'], L['9']) * 0.124 * 100) / 100;
+        L['11'] = Math.round(L['6'] * 0.029 * 100) / 100;
+        L['12'] = r2(L['10'] + L['11']);
+        L['13'] = r2(L['12'] * 0.5);
+        seTaxableEarnings += L['6'];
+        seSSPortion += L['10'];
+        seMedPortion += L['11'];
+        seTaxBy[who] = L['12'];
     });
+    seTaxableEarnings = r2(seTaxableEarnings);
     if (seTaxableEarnings > 0) {
         selfEmploymentTax = Math.round((seSSPortion + seMedPortion) * 100) / 100;
         halfSelfEmploymentTaxDeduction = Math.round(selfEmploymentTax * 0.50 * 100) / 100;
@@ -1924,7 +1956,6 @@ export function calculateTaxes(state) {
     };
     const otherIncomeTotal = interestIncome + extraSourcesTotal + allowableCapitalNet + allowableRentalNet + alimonyReceived + unreportedTips - foreignEarnedExclusion;
     // Form 1040 income lines and Schedule 1 Part I, as the forms add them. Line 9 is the total income below.
-    const r2 = (n) => Math.round(n * 100) / 100;
     const schedule1Lines = {
         '1': recoveries.scheduleLine1,
         '2a': alimonyReceived,
@@ -2554,9 +2585,13 @@ export function calculateTaxes(state) {
         const creditable = Array.from(byEmployer.values()).reduce((t, v) => t + Math.min(v, maxAnnualSSTax), 0);
         return sum + Math.max(0, creditable - maxAnnualSSTax);
     }, 0) * 100) / 100;
-    // Form 8959: 0.9% Additional Medicare Tax on combined Medicare wages (Box 5) + SE earnings above threshold ($200k Single / $250k MFJ)
+    // Form 8959: 0.9% Additional Medicare Tax. Part I line 4 is W-2 box 5 plus Form 4137 line 6 (line 3, Form 8919, has no
+    // input); Part II (2026: Part IV) is Schedule SE line 6 over the threshold less line 4. Added together they are 0.9% of
+    // the combined amount over the threshold. For 2026 the wage and RRTA part goes on Schedule 2 line 17b and the
+    // self-employment part on line 11 (2026 draft instructions, What's New); the total is unchanged.
     const addMedThreshold = rules.additionalMedicareThreshold[jointOnlyStatus] || 200000;
-    const combinedMedAndSeWages = totalMedWages + seTaxableEarnings;
+    const form8959Line4 = r2(totalMedWages + (form4137['6'] || 0));
+    const combinedMedAndSeWages = r2(form8959Line4 + seTaxableEarnings);
     const excessMedWages = Math.max(0, combinedMedAndSeWages - addMedThreshold);
     // Form 8959 Part III (lines 14-17): RRTA compensation from W-2 box 14 over the same threshold, figured on its own.
     const form8959Line17 = Math.round(Math.max(0, w2Summary.rrtaCompensation - addMedThreshold) * rules.additionalMedicareRate * 100) / 100;
@@ -2564,7 +2599,7 @@ export function calculateTaxes(state) {
     // Form 8959 parts that Schedule 8812 line 21 uses (Additional Medicare Tax and RRTA Tax Worksheet): line 7 (tax on
     // Medicare wages), line 13 (tax on self-employment income) and line 22 (Additional Medicare Tax withheld: box 6 less
     // 1.45% of box 5). Lines 7 and 13 add up to the combined figure above.
-    const form8959Line7 = Math.round(Math.max(0, totalMedWages - addMedThreshold) * rules.additionalMedicareRate * 100) / 100;
+    const form8959Line7 = Math.round(Math.max(0, form8959Line4 - addMedThreshold) * rules.additionalMedicareRate * 100) / 100;
     const form8959Line13 = Math.round((additionalMedicareTax - form8959Line17 - form8959Line7) * 100) / 100;
     const form8959Line22 = Math.round(Math.max(0, totalMedTax - totalMedWages * 0.0145) * 100) / 100;
     // Form 1040 line 25c: Form 8959 line 24 (line 22, Additional Medicare Tax withheld on Medicare wages: box 6 less 1.45%
@@ -2765,16 +2800,38 @@ export function calculateTaxes(state) {
             : `Credits = 0 qualifying children = $0`
     };
     // 8b. Other taxes (Schedule SE, Form 8959 and Form 6251 were figured above), Form 8960 NIIT, Form 5329.
-    // Form 8960: 3.8% Net Investment Income Tax (NIIT) on min(Net Investment Income, max(0, MAGI - threshold))
+    // Form 8960 (2024, 2025 and 2026 forms; Instructions for Form 8960 (2025)). Line 1 taxable interest, line 2 ordinary
+    // dividends, line 4a the Schedule E rental net after the passive loss limit plus Schedule K-1 amounts marked passive
+    // (non-passive K-1 trade or business income is excluded by line 4b), line 5a Form 1040 line 7 (a capital loss is
+    // included as limited there). Line 3 (nonqualified annuities), royalties and lines 5b-7 have no inputs. Line 9a is the
+    // Schedule A line 9 investment interest; line 9b the state and local taxes deducted on Schedule A (not sales taxes)
+    // times line 8 / AGI, rounded to a whole percent: a reasonable method the instructions name, worked in their example
+    // (38% of $10,000). Line 13 is AGI plus the Form 2555 exclusion (Line 13 MAGI Worksheet; the housing amounts and the
+    // disallowed deductions have no inputs). QSS uses the joint threshold ("Qualifying surviving spouse $250,000").
+    const itemizing = chosenMethod === 'itemized';
+    const form8960 = {};
+    form8960['1'] = r2(interestIncome + net1099InterestTotal);
+    form8960['2'] = r2(total1099Dividends);
+    form8960['4a'] = r2(allowableRentalNet + k1PassiveNet);
+    form8960['5a'] = r2(allowableCapitalNet);
+    form8960['8'] = r2(form8960['1'] + form8960['2'] + form8960['4a'] + form8960['5a']);
+    form8960['9a'] = itemizing ? r2(allowableInvestmentInterest) : 0;
+    const taxesFor9b = itemizing ? (salesTaxElected ? Math.min(allowableSalt, r2(realEstateTax + scheduleALine5c)) : allowableSalt) : 0;
+    const ratio9b = agi > 0 && form8960['8'] > 0 ? Math.min(1, Math.round((form8960['8'] / agi) * 100) / 100) : 0;
+    form8960['9b'] = r2(taxesFor9b * ratio9b);
+    form8960['9d'] = r2(form8960['9a'] + form8960['9b']);
+    form8960['11'] = form8960['9d'];
+    form8960['12'] = r2(Math.max(0, form8960['8'] - form8960['11']));
     const niitThreshold = rules.niitThreshold[effectiveStatus] || 200000;
-    const netInvestmentIncome = Math.max(0, interestIncome +
-        net1099InterestTotal +
-        total1099Dividends +
-        Math.max(0, allowableCapitalNet) +
-        Math.max(0, allowableRentalNet));
-    const magiExcessOverNiit = Math.max(0, agi - niitThreshold);
-    const niitBase = Math.min(netInvestmentIncome, magiExcessOverNiit);
+    form8960['13'] = r2(agi + foreignEarnedExclusion);
+    form8960['14'] = niitThreshold;
+    form8960['15'] = r2(Math.max(0, form8960['13'] - niitThreshold));
+    form8960['16'] = Math.min(form8960['12'], form8960['15']);
+    const netInvestmentIncome = form8960['12'];
+    const magiExcessOverNiit = form8960['15'];
+    const niitBase = form8960['16'];
     const niit = Math.round(niitBase * rules.niitRate * 100) / 100;
+    form8960['17'] = niit;
     // Form 5329: 10% Early Retirement Distribution Penalty + Schedule H Household + Form 4137 Unreported Tips FICA
     const earlyDistributionPenaltyTax = Math.round(earlyDist1099RTotal * 0.10 * 100) / 100;
     const householdEmploymentTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
@@ -2827,6 +2884,10 @@ export function calculateTaxes(state) {
         scheduleTwoPartTwoTotal,
         w2ScheduleTwoTaxes,
         form8959Line24,
+        scheduleSE,
+        form4137,
+        form8959: { '1': r2(totalMedWages), '2': form4137['6'] || 0, '4': form8959Line4, '5': addMedThreshold, '7': form8959Line7, '13': form8959Line13, '17': form8959Line17, '18': additionalMedicareTax, '22': form8959Line22, '24': form8959Line24 },
+        form8960,
         sourceFields: ['calc-agi', ...w2List.map((w, idx) => `w2-${w.id || idx}-box5`)],
         generalFormula: 'Schedule 2 Other Taxes = Schedule SE (15.3%) + Form 8959 Additional Medicare (0.9% over $200k) + Form 8960 NIIT (3.8%) + Form 6251 AMT',
         pluggedFormula: totalOtherTaxes > 0
@@ -4788,7 +4849,8 @@ export function buildCalculationBlocks(state, summary) {
     // BLOCK 9: Other Taxes (SE Tax, Form 8959 Add'l Medicare, Form 8960 NIIT, Form 6251 AMT, Form 5329, Form 4137, Sched H) via FormulaNode Graph
     {
         const ot = summary.otherTaxesCalc;
-        const unreportedTipsFica = Math.round(unreportedTips * 0.0765 * 100) / 100;
+        // Form 4137 line 13 (6.2% of line 10, up to the wage base left, plus 1.45% of line 6).
+        const unreportedTipsFica = ot.form4137?.['13'] ?? Math.round(unreportedTips * 0.0765 * 100) / 100;
         const householdTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
         const vars = {
             se_tax: makeVar('se_tax', 'Self-Employment Tax (Sched SE)', ot.selfEmploymentTax, [
@@ -4808,7 +4870,7 @@ export function buildCalculationBlocks(state, summary) {
                 { label: '10% Penalty on Early 1099-R Distributions', sign: '+', amount: ot.earlyDistributionPenaltyTax, amountFormatted: formatCurrencyExact(ot.earlyDistributionPenaltyTax), isSetUp: ot.earlyDistributionPenaltyTax > 0, targetElementId: 'section-federal-other-income', panelKey: '1099-r', panelSection: 'other-income' }
             ], true),
             unreported_tips_tax: makeVar('unreported_tips_tax', 'Unreported Tips FICA (Form 4137)', unreportedTipsFica, [
-                { label: '7.65% Employee FICA on Unreported Tips', sign: '+', amount: unreportedTipsFica, amountFormatted: formatCurrencyExact(unreportedTipsFica), isSetUp: unreportedTipsFica > 0, targetElementId: 'input-unreported-tips', panelKey: 'unreported-tips-4137', panelSection: 'other-income' }
+                { label: 'Form 4137: 6.2% (to the wage base) + 1.45% on Unreported Tips', sign: '+', amount: unreportedTipsFica, amountFormatted: formatCurrencyExact(unreportedTipsFica), isSetUp: unreportedTipsFica > 0, targetElementId: 'input-unreported-tips', panelKey: 'unreported-tips-4137', panelSection: 'other-income' }
             ], true),
             household_tax: makeVar('household_tax', 'Household Employment Tax (Sched H)', householdTax, [
                 { label: 'Schedule H Nanny / Household FICA & FUTA', sign: '+', amount: householdTax, amountFormatted: formatCurrencyExact(householdTax), isSetUp: householdTax > 0, targetElementId: 'input-household-tax', panelKey: 'sched-h-household', panelSection: 'credits' }

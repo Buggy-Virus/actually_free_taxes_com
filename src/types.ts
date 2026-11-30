@@ -841,6 +841,14 @@ export interface OtherTaxesCalculation extends CalculationResult {
   w2ScheduleTwoTaxes?: number;
   /** Form 8959 line 24: Additional Medicare Tax withheld, credited on Form 1040 line 25c. */
   form8959Line24?: number;
+  /** Schedule SE lines by number for each person who has one (WP-F6). */
+  scheduleSE?: Partial<Record<PersonRole, Record<string, number>>>;
+  /** Form 4137 lines 6-13 (the taxpayer's unreported tips). */
+  form4137?: Record<string, number>;
+  /** Form 8959 lines (2025 numbering: 7 wages, 13 self-employment, 17 RRTA, 18 total, 22-24 withholding). */
+  form8959?: Record<string, number>;
+  /** Form 8960 lines 1-17. */
+  form8960?: Record<string, number>;
 }
 
 /** Form 1040 lines 16 to 24. */

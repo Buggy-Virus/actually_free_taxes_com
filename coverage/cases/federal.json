@@ -12891,6 +12891,314 @@
       "expect": {
         "itemizedCalc.scheduleALines.1": 5220
       }
+    },
+    {
+      "id": "FED.2025.schedule_se_under_400_after_9235",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf",
+      "sourceNote": "2025 Schedule SE line 4a: line 3 x 92.35%; line 4c: \"If less than $400, stop; you don't owe self-employment tax.\" Form 1099-NEC box 1 $420 (no expenses): line 3 = 420, line 4a = 387.87, under $400: no SE tax and no line 15 deduction.",
+      "covers": [
+        "FED.schSE.threshold_400",
+        "FED.sch2.4"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 420
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.selfEmploymentTax": 0,
+        "otherTaxesCalc.scheduleSE.taxpayer.4a": 387.87,
+        "otherTaxesCalc.halfSelfEmploymentTaxDeduction": 0
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.schedule_se_at_434",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040sse--2024.pdf",
+      "sourceNote": "2024 Schedule SE: line 3 = 434; line 4a = 434 x 0.9235 = 400.80, not less than $400; line 6 = 400.80; line 10 = 400.80 x 12.4% = 49.70; line 11 = 400.80 x 2.9% = 11.62; line 12 = 61.32; line 13 = 30.66.",
+      "covers": [
+        "FED.schSE.threshold_400",
+        "FED.sch2.4",
+        "FED.schSE.tax_computation"
+      ],
+      "input": {
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 434
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.selfEmploymentTax": 61.32,
+        "otherTaxesCalc.halfSelfEmploymentTaxDeduction": 30.66
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.schedule_se_line_8b_form_4137",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f1040sse--2025.pdf",
+      "sourceNote": "2025 Form 4137 and Schedule SE. W-2 boxes 1, 3, 5 $170,000; unreported tips $5,000; Form 1099-NEC $20,000. Form 4137: line 6 5,000; line 7 176,100; line 8 170,000; line 9 6,100; line 10 5,000; line 11 310.00; line 12 72.50; line 13 382.50. Schedule SE: line 3 20,000; line 4a 18,470; line 6 18,470; line 7 176,100; line 8a 170,000; line 8b (Form 4137 line 10) 5,000; line 8d 175,000; line 9 1,100; line 10 = 1,100 x 12.4% = 136.40; line 11 = 18,470 x 2.9% = 535.63; line 12 672.03. Form 8959 line 4 = 175,000 (under $200,000); Part II line 11 = 25,000, line 12 = 0. Schedule 2 line 21 = 672.03 + 382.50 = 1,054.53.",
+      "covers": [
+        "FED.sch2.4",
+        "FED.schSE.tax_computation",
+        "FED.f4137.unreported_tips",
+        "FED.sch2.5",
+        "FED.sch2.21",
+        "FED.f1040.23"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 170000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "unreportedTips": 5000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form4137.13": 382.5,
+        "otherTaxesCalc.scheduleSE.taxpayer.9": 1100,
+        "otherTaxesCalc.selfEmploymentTax": 672.03,
+        "otherTaxesCalc.additionalMedicareTax": 0,
+        "otherTaxesCalc.scheduleTwoPartTwoTotal": 1054.53
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.form8959_line2_form4137_tips",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8959--2025.pdf",
+      "sourceNote": "2025 Form 8959 Part I: line 1 W-2 box 5 198,000; line 2 Form 4137 line 6 10,000; line 4 208,000; line 5 200,000 (single); line 6 8,000; line 7 72. Form 4137: line 8 = 176,100 (box 3), line 9 = 0, line 10 = 0, line 11 = 0, line 12 = 145, line 13 = 145.",
+      "covers": [
+        "FED.f8959.tax",
+        "FED.sch2.11",
+        "FED.f4137.unreported_tips",
+        "FED.sch2.5"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 198000,
+            "box3": 176100,
+            "box5": 198000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "unreportedTips": 10000
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form8959.4": 208000,
+        "otherTaxesCalc.additionalMedicareTax": 72,
+        "otherTaxesCalc.form4137.13": 145
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.form8959_line2_form4137_tips",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/f8959--dft.pdf",
+      "sourceNote": "2026 Form 8959 (draft, 5/27/26) Part I lines 1-7 are unchanged; line 12 (wages and RRTA) goes on Schedule 2 line 17b and line 18 (self-employment) on line 11. W-2 box 5 198,000 + Form 4137 line 6 10,000 = 208,000; over $200,000 by 8,000; x 0.9% = 72. Form 4137 (2026 draft) line 7 184,500 = box 3, so lines 10-11 are 0 and line 12 = 145.",
+      "covers": [
+        "FED.f8959.tax",
+        "FED.sch2.11",
+        "FED.f4137.unreported_tips"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 198000,
+            "box3": 184500,
+            "box5": 198000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "unreportedTips": 10000
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.additionalMedicareTax": 72,
+        "otherTaxesCalc.form4137.13": 145
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.i8960_line9b_allocation_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i8960--2025.pdf",
+      "sourceNote": "Instructions for Form 8960 (2025), Reasonable method allocations, Example: an unmarried taxpayer with $100,000 of wages and $60,000 of Schedule E net rental income reports $10,000 of state and local income taxes on Schedule A; 38% ($3,800) is allocated to NII; \"The taxpayer's NII is $56,200 ($60,000 - $3,800).\"",
+      "covers": [
+        "FED.f8960.net_investment_income"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "scheduleERental": {
+            "grossRents": 60000,
+            "expenses": 0,
+            "depreciation": 0
+          }
+        },
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 10000
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form8960.8": 60000,
+        "otherTaxesCalc.form8960.9b": 3800,
+        "otherTaxesCalc.netInvestmentIncome": 56200
+      }
+    },
+    {
+      "id": "FED.2026.i8960_line9b_allocation_example",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/i8960--dft.pdf",
+      "sourceNote": "Instructions for Form 8960 (2026 draft), Reasonable method allocations, Example: wages $100,000, Schedule E net rental income $60,000, $10,000 of state and local income taxes on Schedule A; 38% ($3,800) allocated; NII $56,200.",
+      "covers": [
+        "FED.f8960.net_investment_income"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 100000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "scheduleERental": {
+            "grossRents": 60000,
+            "expenses": 0,
+            "depreciation": 0
+          }
+        },
+        "deductionMethod": "itemized",
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 0,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 10000
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form8960.9b": 3800,
+        "otherTaxesCalc.netInvestmentIncome": 56200
+      }
+    },
+    {
+      "id": "FED.2025.form8960_capital_loss_reduces_nii",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8960--2025.pdf",
+      "sourceNote": "Instructions for Form 8960 (2025) line 5a: the net gain or loss from Form 1040 line 7a; line 8 combines lines 1-7. Married filing jointly, W-2 300,000, taxable interest 60,000, net capital loss 10,000 (line 7a -3,000), standard deduction. Line 1 60,000; line 5a -3,000; line 8 57,000; line 12 57,000; MAGI 357,000; line 15 = 357,000 - 250,000 = 107,000; line 16 57,000; line 17 = 2,166.",
+      "covers": [
+        "FED.f8960.net_investment_income",
+        "FED.sch2.12"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 300000,
+            "box3": 176100
+          }
+        ],
+        "otherIncome": {
+          "interest": 60000,
+          "capitalGains": {
+            "shortTerm": -10000,
+            "longTerm": 0
+          }
+        }
+      },
+      "expect": {
+        "otherTaxesCalc.form8960.5a": -3000,
+        "otherTaxesCalc.netInvestmentIncome": 57000,
+        "otherTaxesCalc.niit": 2166
+      }
+    },
+    {
+      "id": "FED.2025.form8960_magi_adds_foreign_exclusion",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8960--2025.pdf",
+      "sourceNote": "Instructions for Form 8960 (2025) line 13: with a section 911 exclusion, MAGI is AGI increased by the amount excluded (Line 13 MAGI Worksheet). Single, W-2 230,000 of which 100,000 excluded on Form 2555, taxable interest 50,000: AGI 180,000; MAGI 280,000; line 15 80,000; line 16 = smaller of 50,000 or 80,000; x 3.8% = 1,900.",
+      "covers": [
+        "FED.f8960.threshold_magi",
+        "FED.sch2.12"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 230000,
+            "box3": 176100
+          }
+        ],
+        "otherIncome": {
+          "interest": 50000,
+          "foreignEarnedIncomeExclusion": 100000
+        }
+      },
+      "expect": {
+        "agiCalc.result": 180000,
+        "otherTaxesCalc.form8960.13": 280000,
+        "otherTaxesCalc.niit": 1900
+      }
     }
   ]
 }

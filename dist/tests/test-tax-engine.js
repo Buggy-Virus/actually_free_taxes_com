@@ -706,9 +706,13 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
     assert.strictEqual(res.taxBeforeCreditsCalc.result, 45213.5, 'Tentative tax = 42,678.50 + 2,535 = 45,213.50');
     // Other Taxes (Form 8959 Additional Medicare + Form 8960 NIIT)
     assert.strictEqual(res.otherTaxesCalc.additionalMedicareTax, 90, 'Additional Medicare Tax (0.9% over $200k) = $90');
-    assert.strictEqual(res.otherTaxesCalc.niit, 1356.6, 'NIIT (3.8% on $35,700 NII) = $1,356.60');
-    assert.strictEqual(res.otherTaxesCalc.result, 1446.6, 'Total Other Taxes = $90 + $1,356.60 = $1,446.60');
-    assert.strictEqual(res.totalTaxCalc.result, 46660.1, 'Total Federal Tax Liability = 45,213.50 + 1,446.60 = 46,660.10');
+    // Form 8960 line 8 = 35,700. Line 9b: the $10,000 of state and local taxes deducted on Schedule A times line 8 / AGI
+    // (35,700 / 243,700 = 15%, the allocation method worked in the Instructions for Form 8960 (2025), line 9b) = 1,500;
+    // line 12 = 34,200; line 16 = smaller of 34,200 or 43,700; x 3.8% = 1,299.60.
+    assert.strictEqual(res.otherTaxesCalc.form8960?.['9b'], 1500, 'Form 8960 line 9b = 15% of $10,000 SALT');
+    assert.strictEqual(res.otherTaxesCalc.niit, 1299.6, 'NIIT (3.8% on $34,200 NII) = $1,299.60');
+    assert.strictEqual(res.otherTaxesCalc.result, 1389.6, 'Total Other Taxes = $90 + $1,299.60 = $1,389.60');
+    assert.strictEqual(res.totalTaxCalc.result, 46603.1, 'Total Federal Tax Liability = 45,213.50 + 1,389.60 = 46,603.10');
     // Excess Social Security Tax Credit (Schedule 3 Line 11)
     assert.strictEqual(res.ficaCalc.excessSSTaxCredit, 2566.8, 'Excess SS tax credit = 13,020 - 10,453.20 = 2,566.80');
     assert.strictEqual(res.withholdingCalc.result, 37316.8, 'Total Federal Payments = 34,750 W-2 WH + 2,566.80 Excess SS Credit = 37,316.80');
