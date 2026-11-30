@@ -4416,6 +4416,14 @@ class TaxApp {
       const entry = PANEL_CATALOG.find(p => p.sourceType === src.type);
       if (entry) open[entry.key] = true;
     });
+    // Lists added by WP-F4: open their panels when they hold anything.
+    ensure('capital-gains', (this.state.otherIncome?.capitalSales || []).length > 0
+      || (Number(this.state.otherIncome?.capitalGains?.shortTermCarryover) || 0) !== 0
+      || (Number(this.state.otherIncome?.capitalGains?.longTermCarryover) || 0) !== 0);
+    ensure('schedule-c-expenses', (this.state.otherIncome?.scheduleCBusinesses || []).length > 0);
+    ensure('ssa-lump-sum', (this.state.otherIncome?.socialSecurityLumpSums || []).length > 0);
+    ensure('prior-year-deductions', Boolean(this.state.otherIncome?.priorYearDeductions) || (Number(this.state.otherIncome?.otherItemizedRecoveries) || 0) !== 0);
+    ensure('itemized-mortgage', (this.state.itemizedDeductions?.form1098s || []).length > 0);
 
     ensure('adj-student-loan', (Number(this.state.adjustments?.studentLoan) || 0) !== 0);
     ensure('adj-ira', (Number(this.state.adjustments?.ira) || 0) !== 0);
@@ -4911,7 +4919,9 @@ class TaxApp {
   private resetPanelStateValues(panelKey: string): void {
     switch (panelKey) {
       case '1099-int': this.state.otherIncome.interest = 0; break;
-      case 'schedule-c-expenses': this.state.otherIncome.scheduleCExpenses = 0; break;
+      case 'schedule-c-expenses': this.state.otherIncome.scheduleCExpenses = 0; this.state.otherIncome.scheduleCBusinesses = []; break;
+      case 'ssa-lump-sum': this.state.otherIncome.socialSecurityLumpSums = []; break;
+      case 'prior-year-deductions': this.state.otherIncome.priorYearDeductions = undefined; this.state.otherIncome.otherItemizedRecoveries = 0; break;
       case 'capital-gains': this.state.otherIncome.capitalGains = { shortTerm: 0, longTerm: 0, collectiblesGain: 0, unrecaptured1250Gain: 0 }; this.state.otherIncome.capitalSales = []; break;
       case 'schedule-e-rental': this.state.otherIncome.scheduleERental = { grossRents: 0, expenses: 0, depreciation: 0, propertyState: '' }; break;
       case 'adj-student-loan': this.state.adjustments.studentLoan = 0; break;
@@ -4932,7 +4942,7 @@ class TaxApp {
       case 'cred-estimated-payments': this.state.dependents.estimatedTaxPayments = 0; break;
       case 'itemized-medical': if (this.state.itemizedDeductions) this.state.itemizedDeductions.medicalExpenses = 0; break;
       case 'itemized-real-estate': if (this.state.itemizedDeductions) this.state.itemizedDeductions.realEstateTax = 0; break;
-      case 'itemized-mortgage': if (this.state.itemizedDeductions) this.state.itemizedDeductions.mortgageInterest = 0; break;
+      case 'itemized-mortgage': if (this.state.itemizedDeductions) { this.state.itemizedDeductions.mortgageInterest = 0; this.state.itemizedDeductions.form1098s = []; } break;
       case 'itemized-charity': if (this.state.itemizedDeductions) this.state.itemizedDeductions.charity = 0; break;
       case 'itemized-gambling-losses': if (this.state.itemizedDeductions) this.state.itemizedDeductions.gamblingLosses = 0; break;
       case 'itemized-investment-interest': if (this.state.itemizedDeductions) this.state.itemizedDeductions.investmentInterest = 0; break;
