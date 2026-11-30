@@ -897,17 +897,17 @@
       "form": "f1040",
       "line": "19",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
       "engineAnchor": "const totalNonRefundableRaw = schedule8812.line14 +",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.credit_limit_worksheet_a_child_care",
-      "gap": "Line 19 is Schedule 8812 line 14, figured line by line (FED.sch8812.*) for 2024-2026. Open: Credit Limit Worksheet B, so the adoption credit and the Form 5695 Part I credit do not take the tax before the child tax credit (FED.sch8812.credit_limit, WP-F6); the Puerto Rico and Form 4563 exclusions are not added to modified AGI (FED.sch8812.phaseout, WP-F9).",
+      "testAnchor": "FED.2024.credit_limit_worksheet_b_adoption",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
         "finding": "Schedule 8812 and its instructions for 2024 (irs-prior), 2025 (Jan 23, 2026) and 2026 (draft form and draft instructions, irs-dft): line 14 (smaller of line 12 and Credit Limit Worksheet A) goes on Form 1040 line 19; $2,000 (2024) / $2,200 (2025, 2026) per child, $500 per other dependent."
-      }
+      },
+      "notes": "Line 19 is Schedule 8812 line 14 (FED.sch8812.*), after Credit Limit Worksheets A and B. The Puerto Rico and Form 4563 additions to modified AGI have no inputs (rare forms, WP-F9 / D3; FED.sch8812.phaseout)."
     },
     {
       "id": "FED.f1040.20",
@@ -916,15 +916,17 @@
       "form": "f1040",
       "line": "20",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;",
-      "gap": "See Schedule 3 Part I entries; most credits are typed-in amounts, limited as one pool to Form 1040 line 18 rather than each by its own limit.",
+      "engineAnchor": "const totalNonRefundableRaw = schedule8812.line14 + schedule3['8'];",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 20: \"Amount from Schedule 3, line 8\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2025.pdf",
+        "finding": "Form 1040 line 20: amount from Schedule 3 line 8 (2024, 2025, 2026 draft)."
+      },
+      "testAnchor": "FED.2024.credit_limit_worksheet_b_adoption",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "See FED.sch3.8."
     },
     {
       "id": "FED.f1040.21",
@@ -933,17 +935,17 @@
       "form": "f1040",
       "line": "21",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
       "engineAnchor": "const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;",
-      "testAnchor": "FED.2025.credits_offset_amt_line_18",
+      "testAnchor": "FED.2025.schedule3_credits_in_form_order",
       "testFile": "coverage/cases/federal.json",
-      "gap": "Line 21 = line 19 (Schedule 8812 line 14, which now subtracts the Schedule 3 credits on Credit Limit Worksheet A first) + line 20, limited to line 18, so credits can offset the AMT. Still open: each Schedule 3 credit is not limited by its own form or worksheet in form order (Forms 8863, 8880, 5695, 1116, 8839, Schedule R). Owned by WP-F6.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
         "finding": "2025 Form 1040 (form read) shows line 21: \"Add lines 19 and 20\"."
-      }
+      },
+      "notes": "Line 21 = line 19 + line 20; every credit is limited to the tax left in the order the worksheets take them (FED.sch3.8), so line 21 cannot pass line 18, and credits can offset the AMT."
     },
     {
       "id": "FED.f1040.22",
@@ -4160,7 +4162,7 @@
       "status": "passthrough",
       "tier": "situational",
       "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
-      "gap": "One typed \"clean energy & EV\" credit shared with lines 5b, 6f and 6m; no 30% computation, carryforward or limitation. OBBBA ends the credit for expenditures after December 31, 2025, but the 2026 input is still accepted.",
+      "gap": "Its own typed amount now (Form 5695 Part I, as figured on the form; for 2026 the whole Form 5695 amount), placed on Credit Limit Worksheet B and limited to the tax left. Form 5695 itself (30% of costs, carryforward, its credit limit worksheet) is not computed (WP-F8).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
@@ -4177,7 +4179,7 @@
       "status": "passthrough",
       "tier": "situational",
       "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
-      "gap": "Same shared typed credit as line 5a; no per-item caps ($1,200 / $2,000 annual limits). OBBBA ends the credit for property placed in service after December 31, 2025, but 2026 input is accepted.",
+      "gap": "The typed Form 5695 Part II / Form 8936 amount (lines 5b and 6f together) through 2025, limited to the tax left after lines 1-4 and 6d; no Form 5695 Part II computation or per-item caps ($1,200 / $2,000) (WP-F8). For 2026 the amount is treated as Form 5695 (line 5a), since 2026 Worksheet A no longer includes line 5b.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
@@ -4242,8 +4244,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "passthrough",
       "tier": "situational",
-      "engineAnchor": "const elderlyDisabledCreditRaw = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);",
-      "gap": "Typed credit; no Schedule R computation (initial amount, nontaxable pension and AGI reductions).",
+      "engineAnchor": "schedule3['6d'] = takeCredit(elderlyDisabledCreditRaw);",
+      "gap": "Typed credit, limited to Form 1040 line 18 less Schedule 3 lines 1 and 2 and taken before the education and saver's credits; no Schedule R computation (initial amount, nontaxable pension and AGI reductions) (WP-F8).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
@@ -4276,7 +4278,7 @@
       "status": "passthrough",
       "tier": "situational",
       "engineAnchor": "const cleanEnergyCreditRaw = Math.max(0, Number(state.dependents?.cleanEnergyCredit) || 0);",
-      "gap": "Shares the single typed clean energy amount; no MSRP, income or vehicle rules. OBBBA ends the credit for vehicles acquired after September 30, 2025, but 2026 input is accepted.",
+      "gap": "Shares the typed Form 5695 Part II / Form 8936 amount with line 5b (limited in form order); no MSRP, income or vehicle rules (WP-F8). OBBBA ends the credit for vehicles acquired after September 30, 2025.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
@@ -4436,15 +4438,17 @@
       "form": "sch3",
       "line": "8",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;",
-      "gap": "Credits are summed and limited to Form 1040 line 18 as one pool; no per-credit limitation ordering or carryforwards.",
+      "engineAnchor": "schedule3['8'] = r2(creditsBeforeCtc + creditLimitWorksheetB);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 8: \"Total nonrefundable credits (to Form 1040, line 20)\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+        "finding": "Credit limit worksheets 2024, 2025, 2026 (drafts): Form 2441 line 10 (line 18 less Schedule 3 lines 1 and 6l); Form 8863 (less lines 1, 2, 6d, 6l); Form 8880 (less lines 1-3, 6d, 6l); Schedule 8812 Worksheet A line 2 (lines 1, 2, 3, 4, 5b, 6d, 6f, 6l, 6m; 2026 without 5b) and line 4 from Worksheet B line 15 (lines 5a, 6c, 6g, 6h). Schedule 3 line 8 adds lines 1 through 7."
+      },
+      "testAnchor": "FED.2025.schedule3_credits_in_form_order",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "creditsCalc.schedule3 holds each line as allowed in that order. The amounts for lines 1 (Form 1116), 5a/5b/6f (Forms 5695, 8936), 6c (Form 8839) and 6d (Schedule R) are typed as figured on those forms (their own entries, WP-F8); carryforwards to next year are those forms' output."
     },
     {
       "id": "FED.sch3.9",

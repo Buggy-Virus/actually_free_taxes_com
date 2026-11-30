@@ -694,7 +694,9 @@ export interface Dependents {
   /** Form 8863 Part III, one row per student (WP-F6). When present it replaces the two amounts above. */
   educationStudents?: EducationStudent[];
   foreignTaxCredit?: number; // Form 1116 Foreign Tax Credit
-  cleanEnergyCredit?: number; // Form 5695 / Form 8936 Clean Energy & EV Credit
+  cleanEnergyCredit?: number; // Form 5695 Part II / Form 8936 credit (Schedule 3 lines 5b, 6f); for 2026, Form 5695
+  /** Form 5695 Part I residential clean energy credit (Schedule 3 line 5a; Credit Limit Worksheet B). WP-F6. */
+  residentialCleanEnergyCredit?: number;
   adoptionCredit?: number; // Form 8839 Adoption Credit
   premiumTaxCredit?: number; // Form 8962 Net Premium Tax Credit (Refundable)
   elderlyDisabledCredit?: number; // Schedule R Credit for the Elderly or Disabled
@@ -828,6 +830,8 @@ export interface CreditsCalculation extends CalculationResult {
   form2441?: Record<string, number>;
   /** Form 8863 lines, Credit Limit Worksheet and students (WP-F6). */
   form8863?: import('./credits.js').Form8863Result;
+  /** Schedule 3 Part I credits as allowed in form order (lines 1, 2, 3, 4, 5a, 5b with 6f, 6c, 6d, and 8). WP-F6. */
+  schedule3?: Record<string, number>;
   /** Form 8880 lines (columns as 1a / 1b ...) (WP-F6). */
   form8880?: import('./credits.js').Form8880Result;
   educationCreditNonRefundable: number; // Form 8863

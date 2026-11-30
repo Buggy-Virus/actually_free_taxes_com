@@ -4448,7 +4448,7 @@ class TaxApp {
     ensure('cred-aotc', (Number(this.state.dependents?.educationExpensesAotc) || 0) > 0 || (this.state.dependents?.educationStudents || []).length > 0);
     ensure('cred-llc', (Number(this.state.dependents?.educationExpensesLlc) || 0) > 0);
     ensure('cred-foreign-tax', (Number(this.state.dependents?.foreignTaxCredit) || 0) > 0);
-    ensure('cred-clean-energy', (Number(this.state.dependents?.cleanEnergyCredit) || 0) > 0);
+    ensure('cred-clean-energy', (Number(this.state.dependents?.cleanEnergyCredit) || 0) > 0 || (Number(this.state.dependents?.residentialCleanEnergyCredit) || 0) > 0);
     ensure('cred-estimated-payments', (Number(this.state.dependents?.estimatedTaxPayments) || 0) > 0);
 
     ensure('itemized-medical', (Number(this.state.itemizedDeductions?.medicalExpenses) || 0) > 0);
@@ -4663,6 +4663,7 @@ class TaxApp {
         case 'input-edu-llc': return Number(this.state.dependents?.educationExpensesLlc) || 0;
         case 'input-foreign-tax-credit': return Number(this.state.dependents?.foreignTaxCredit) || 0;
         case 'input-clean-energy-credit': return Number(this.state.dependents?.cleanEnergyCredit) || 0;
+        case 'input-residential-energy-credit': return Number(this.state.dependents?.residentialCleanEnergyCredit) || 0;
         case 'input-estimated-payments': return Number(this.state.dependents?.estimatedTaxPayments) || 0;
         case 'input-itemized-medical': return Number(this.state.itemizedDeductions?.medicalExpenses) || 0;
         case 'input-itemized-real-estate': return Number(this.state.itemizedDeductions?.realEstateTax) || 0;
@@ -4720,6 +4721,11 @@ class TaxApp {
       inputsHtml = `${typed ? numBox(entry.inputIds[0], 'Mortgage interest as one amount (older entry; added in full to line 8b, with no debt limit; enter each loan below instead)') : ''}
         ${renderDocList('form1098', 'Forms 1098 and other home loans', (this.state.itemizedDeductions?.form1098s || []) as unknown as Record<string, unknown>[], FORM_1098_FIELDS, '+ Add Form 1098')}
         <div class="w2-extra-hint">Boxes 1 and 6 go on Schedule A line 8a (line 8b for a loan with no Form 1098) and box 10 on line 5b. The interest is limited to the share of the average balances within $750,000 ($375,000 married filing separately) of debt after December 15, 2017, or $1,000,000 ($500,000) before (Pub. 936 Table 1). Box 5 mortgage insurance premiums are deductible from 2026 only, phased out above $100,000 of AGI. A box 4 refund of interest deducted last year is figured with last year's figures (Refunds of Last Year's Deductions panel).${hm ? ` Lines 8a ${formatCurrency(hm.line8a)}, 8b ${formatCurrency(hm.line8b)}${hm.line8d ? `, 8d ${formatCurrency(hm.line8d)}` : ''}.${hm.notes.length ? ' ' + hm.notes.map(escapeHtml).join(' ') : ''}` : ''}</div>`;
+    } else if (entry.key === 'cred-clean-energy') {
+      const s3 = calculateTaxes(this.state).creditsCalc.schedule3;
+      inputsHtml = `${numBox('input-residential-energy-credit', 'Form 5695 Part I residential clean energy credit (Schedule 3 line 5a)')}
+        ${numBox(entry.inputIds[0], this.state.year >= 2026 ? 'Other Form 5695 credit (for 2026 all of Form 5695 is line 5a)' : 'Form 5695 Part II and Form 8936 credits (Schedule 3 lines 5b and 6f)')}
+        <div class="w2-extra-hint">Each credit is limited to the tax left after the credits before it; the child tax credit comes after these.${s3 ? ` Allowed: line 5a ${formatCurrency(s3['5a'] || 0)}, line 5b ${formatCurrency(s3['5b'] || 0)}.` : ''}</div>`;
     } else if (entry.key === 'cred-aotc' || entry.key === 'cred-llc') {
       const rows = this.state.dependents.educationStudents;
       const f = calculateTaxes(this.state).creditsCalc.form8863;
@@ -4973,6 +4979,7 @@ class TaxApp {
     bindNum('input-edu-llc', v => this.state.dependents.educationExpensesLlc = v);
     bindNum('input-foreign-tax-credit', v => this.state.dependents.foreignTaxCredit = v);
     bindNum('input-clean-energy-credit', v => this.state.dependents.cleanEnergyCredit = v);
+    bindNum('input-residential-energy-credit', v => this.state.dependents.residentialCleanEnergyCredit = v);
     bindNum('input-adoption-credit', v => this.state.dependents.adoptionCredit = v);
     bindNum('input-ptc-credit', v => this.state.dependents.premiumTaxCredit = v);
     bindNum('input-elderly-credit', v => this.state.dependents.elderlyDisabledCredit = v);

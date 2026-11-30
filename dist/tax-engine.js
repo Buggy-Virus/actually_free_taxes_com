@@ -2829,7 +2829,9 @@ export function calculateTaxes(state) {
     // meets the conditions), and the Credit Limit Worksheet: Form 1040 line 18 less Schedule 3 lines 1, 2 and 6d (the
     // foreign tax, child care and elderly or disabled credits come first). Who cannot claim: married filing separately,
     // claimed as a dependent on another return, a nonresident alien without the election; 2026: a valid SSN.
-    const elderlyDisabledCreditRaw = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
+    // Schedule R (Schedule 3 line 6d) is a typed amount; it comes after the foreign tax and child care credits and before
+    // the education credit (Form 8863's worksheet subtracts lines 1, 2 and 6d), so it is limited to the tax left then.
+    const elderlyDisabledCreditRaw = r2(Math.min(Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0), Math.max(0, form1040Line18 - foreignTaxCreditRaw - childCareCreditRaw)));
     const claimedBy = (p) => (p.claimedAsDependent ?? p.canBeClaimedAsDependent) === true;
     const eduBlocked = effectiveStatus === 'married_separate' ? 'Married filing separately: no education credit.'
         : (claimedBy(tpInfo) || (isJointReturn && claimedBy(spInfo))) ? 'Claimed as a dependent on another person\'s return: no education credit.'
@@ -2900,10 +2902,28 @@ export function calculateTaxes(state) {
     // Schedule 8812 (src/family-credits.ts). Children who qualify for the CTC and dependents who qualify for the ODC come
     // from the dependents list after the age, residency, citizenship and SSN tests (or the legacy typed counts).
     const numChildren = dependentsCalc.ctcChildren;
-    // Credit Limit Worksheet A line 2: Schedule 3 lines 1 (foreign tax credit), 2 (child and dependent care), 3 (education),
-    // 4 (retirement savings), 5b and 6f (the typed Form 5695 / Form 8936 total) and 6d (elderly or disabled). Line 4
-    // (Credit Limit Worksheet B, for the adoption and Form 5695 Part I credits) is not modeled: FED.sch8812.credit_limit.
-    const creditsBeforeCtc = Math.round((foreignTaxCreditRaw + childCareCreditRaw + educationCreditNonRefundableRaw + saversCreditRaw + cleanEnergyCreditRaw + elderlyDisabledCreditRaw) * 100) / 100;
+    // Schedule 3 Part I in the order the credit limit worksheets take them, each limited to the tax left on Form 1040 line
+    // 18: line 1 (foreign tax), 2 (Form 2441), 6d (Schedule R), 3 (Form 8863), 4 (Form 8880), then 5b and 6f (the typed
+    // Form 5695 Part II / Form 8936 amount, through 2025), which Credit Limit Worksheet A line 2 also subtracts. Worksheet B
+    // line 15 (Worksheet A line 4) is Schedule 3 lines 5a (Form 5695 Part I), 6c (adoption, nonrefundable part), 6g and 6h
+    // (Forms 8396 and 8859, no inputs); for 2026 all of Form 5695 is on Worksheet B (2026 draft Schedule 8812
+    // instructions). The child tax credit and credit for other dependents (line 19) take what is left. Forms 5695, 8839,
+    // 1116 and Schedule R themselves are typed amounts (WP-F8).
+    let taxLeft = form1040Line18;
+    const takeCredit = (amount) => { const t = r2(Math.min(Math.max(0, amount), taxLeft)); taxLeft = r2(taxLeft - t); return t; };
+    const schedule3 = {};
+    schedule3['1'] = takeCredit(foreignTaxCreditRaw);
+    schedule3['2'] = takeCredit(childCareCreditRaw);
+    schedule3['6d'] = takeCredit(elderlyDisabledCreditRaw);
+    schedule3['3'] = takeCredit(educationCreditNonRefundableRaw);
+    schedule3['4'] = takeCredit(saversCreditRaw);
+    const residentialCleanEnergyRaw = Math.max(0, Number(state.dependents?.residentialCleanEnergyCredit) || 0) + (year >= 2026 ? cleanEnergyCreditRaw : 0);
+    schedule3['5b'] = takeCredit(year >= 2026 ? 0 : cleanEnergyCreditRaw);
+    schedule3['5a'] = takeCredit(residentialCleanEnergyRaw);
+    schedule3['6c'] = takeCredit(adoptionCreditRaw);
+    const creditLimitWorksheetB = r2(schedule3['5a'] + schedule3['6c']);
+    const creditsBeforeCtc = r2(schedule3['1'] + schedule3['2'] + schedule3['3'] + schedule3['4'] + schedule3['5b'] + schedule3['6d']);
+    schedule3['8'] = r2(creditsBeforeCtc + creditLimitWorksheetB);
     const schedule8812 = computeSchedule8812({
         ctcPerChild: rules.childTaxCreditPerChild,
         refundablePerChild: rules.childTaxCreditRefundableMax,
@@ -2914,7 +2934,7 @@ export function calculateTaxes(state) {
         odcDependents: dependentsCalc.odcDependents,
         form1040Line18,
         creditsBeforeCtc,
-        creditLimitWorksheetB: 0,
+        creditLimitWorksheetB,
         files2555,
         earnedIncome: Math.round((line1zWages + nontaxableCombatPay + netSelfEmployment) * 100) / 100,
         nontaxableCombatPay,
@@ -2930,9 +2950,9 @@ export function calculateTaxes(state) {
     const childCreditAllowed = schedule8812.childTaxCredit;
     const otherDependentsCredit = schedule8812.otherDependentsCredit;
     const additionalChildTaxCredit = schedule8812.additionalChildTaxCredit;
-    // Form 1040 line 19 (Schedule 8812 line 14) + line 20 (Schedule 3 line 8) = line 21, limited to line 18. Each Schedule 3
-    // credit's own limit is FED.f1040.21 / WP-F6.
-    const totalNonRefundableRaw = schedule8812.line14 + childCareCreditRaw + educationCreditNonRefundableRaw + saversCreditRaw + foreignTaxCreditRaw + cleanEnergyCreditRaw + adoptionCreditRaw + elderlyDisabledCreditRaw;
+    // Form 1040 line 19 (Schedule 8812 line 14) + line 20 (Schedule 3 line 8) = line 21. Each credit was limited in turn
+    // above, so the total cannot pass line 18.
+    const totalNonRefundableRaw = schedule8812.line14 + schedule3['8'];
     const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;
     const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable) * 100) / 100;
     const creditsCalc = {
@@ -2949,7 +2969,8 @@ export function calculateTaxes(state) {
         saversCredit: saversCreditRaw,
         form8880,
         foreignTaxCredit: foreignTaxCreditRaw,
-        cleanEnergyCredit: cleanEnergyCreditRaw,
+        cleanEnergyCredit: r2(schedule3['5a'] + schedule3['5b']),
+        schedule3,
         adoptionCreditRefundable,
         schedule8812,
         eic: eicCalc,

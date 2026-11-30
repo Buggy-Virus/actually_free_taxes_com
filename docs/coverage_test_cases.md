@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 370 | 0 | 124 | 41 | 205 | 111 | 13 |
+| Federal | 374 | 0 | 124 | 41 | 209 | 116 | 12 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 370 | 0 | 124 | 41 | 205 | 161 | 63 |
+| All | 374 | 0 | 124 | 41 | 209 | 166 | 62 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 74 | 0 | 38 | 13 | 23 |
-| 2025 | 221 | 0 | 66 | 15 | 140 |
-| 2026 | 75 | 0 | 20 | 13 | 42 |
+| 2024 | 75 | 0 | 38 | 13 | 24 |
+| 2025 | 223 | 0 | 66 | 15 | 142 |
+| 2026 | 76 | 0 | 20 | 13 | 43 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 370 | 0 | 124 | 41 | 205 | 111 | 13 |
+| Federal | 374 | 0 | 124 | 41 | 209 | 116 | 12 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (63)
+## 1. Implemented entries with no case (62)
 
 `--strict-cases` fails on this list.
 
@@ -128,7 +128,6 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.f1040.37` | Form 1040 line 37: Amount you owe |
 | `FED.sch1.8b` | Schedule 1 line 8b: Gambling |
 | `FED.sch1a.2b` | Schedule 1-A line 2b: Amount from Form 2555, line 45 (foreign earned income exclusion) |
-| `FED.sch3.4` | Schedule 3 line 4: Retirement savings contributions credit (Form 8880) |
 | `FED.schSE.half_se_deduction` | Deduction for one-half of SE tax (Schedule 1 line 15) |
 | `FED.f8995.minimum_2026` | 2026+ minimum $400 deduction with at least $1,000 of active QBI (IRC §199A(i)) |
 | `AK.filing_status_requirements` | Alaska has no individual income tax return for wages |
@@ -182,7 +181,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (58)
+## 2. Implemented entries whose only cases are hand calculations (64)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -199,6 +198,9 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.9` | Form 1040 line 9: Total income | `FED.2025.qss_social_security_worksheet` |
 | `FED.f1040.12b` | Form 1040 line 12b: Spouse itemizes on a separate return | `FED.2024.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2026.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_small_schedule_a` |
 | `FED.f1040.18` | Form 1040 line 18: Add lines 16 and 17 | `FED.2025.credits_offset_amt_line_18` |
+| `FED.f1040.19` | Form 1040 line 19: Child tax credit or credit for other dependents (Schedule 8812) | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2026.qss_230k_one_child_ctc_phaseout`, `FED.2025.dependents_list_ctc_odc`, `FED.2025.itin_filer_child_odc_not_ctc`, `FED.2024.actc_part_iia_two_children`, `FED.2025.actc_part_iia_two_children`, `FED.2026.actc_part_iia_two_children`, `FED.2025.credit_limit_worksheet_a_child_care`, `FED.2025.ctc_phaseout_magi_form2555`, `FED.2024.credit_limit_worksheet_b_adoption` |
+| `FED.f1040.20` | Form 1040 line 20: Amount from Schedule 3, line 8 | `FED.2024.credit_limit_worksheet_b_adoption`, `FED.2025.schedule3_credits_in_form_order` |
+| `FED.f1040.21` | Form 1040 line 21: Add lines 19 and 20 | `FED.2025.credits_offset_amt_line_18`, `FED.2025.credit_limit_worksheet_a_child_care`, `FED.2024.credit_limit_worksheet_b_adoption`, `FED.2025.schedule3_credits_in_form_order` |
 | `FED.f1040.22` | Form 1040 line 22: Subtract line 21 from line 18 | `FED.2025.credits_offset_amt_line_18` |
 | `FED.f1040.24` | Form 1040 line 24: Total tax | `FED.2025.credits_offset_amt_line_18` |
 | `FED.f1040.25b` | Form 1040 line 25b: Federal income tax withheld from Form(s) 1099 | `FED.2026.b_box4_withholding` |
@@ -234,12 +236,15 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch1a.34` | Schedule 1-A line 34: Multiply line 33 by 6% | `FED.2025.senior_joint_phaseout_both` |
 | `FED.sch1a.35` | Schedule 1-A line 35: Subtract line 34 from $6,000 | `FED.2025.senior_joint_phaseout_both`, `FED.2026.senior_born_january_1_1962` |
 | `FED.sch2.13` | Schedule 2 line 13: Uncollected social security and Medicare or RRTA tax on tips or group-term life insurance (W-2 box 12) | `FED.2025.w2_box12_uncollected_tax`, `FED.2025.w2_box12_legacy_single_field` |
+| `FED.sch3.4` | Schedule 3 line 4: Retirement savings contributions credit (Form 8880) | `FED.2025.schedule3_credits_in_form_order` |
+| `FED.sch3.8` | Schedule 3 line 8: Total nonrefundable credits (to Form 1040, line 20) | `FED.2024.credit_limit_worksheet_b_adoption`, `FED.2025.schedule3_credits_in_form_order` |
 | `FED.schA.medical_floor` | Medical and dental expenses deductible above 7.5% of AGI (line 1-4) | `FED.2025.ssa1099_medicare_premiums_medical` |
 | `FED.schA.salt_cap` | SALT limitation: $10,000 (2024); $40,000/$40,400 with 30% MAGI phase-down to a $10,000 floor (2025/2026); half for MFS | `FED.2025.salt_worksheet_mfs_phase_down`, `FED.2026.salt_worksheet_mfs_phase_down`, `FED.2025.salt_worksheet_single_550k`, `FED.2024.salt_limit_mfs_5000` |
 | `FED.schA.itemize_election` | Choice between itemized and standard deduction; MFS spouses must both itemize if one does | `FED.2024.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2026.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_small_schedule_a` |
 | `FED.schD.loss_limit` | Capital loss deduction limited to $3,000 ($1,500 MFS) (line 21) | `FED.2026.b_mfs_loss_limit` |
 | `FED.schSE.threshold_400` | Schedule SE $400 filing threshold measured after the 92.35% factor (line 4c) | `FED.2025.schedule_se_under_400_after_9235`, `FED.2024.schedule_se_at_434` |
 | `FED.sch8812.credit_amount` | Child tax credit per child ($2,000 2024; $2,200 2025-2026) and $500 credit for other dependents | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2025.dependents_list_ctc_odc`, `FED.2024.actc_part_iia_two_children`, `FED.2025.actc_part_iia_two_children`, `FED.2026.actc_part_iia_two_children` |
+| `FED.sch8812.credit_limit` | Credit Limit Worksheet A: CTC/ODC limited to tax after other nonrefundable credits | `FED.2025.credit_limit_worksheet_a_child_care`, `FED.2024.credit_limit_worksheet_b_adoption`, `FED.2026.form5695_on_credit_limit_worksheet_b`, `FED.2025.form5695_part1_on_worksheet_b_part2_on_worksheet_a` |
 | `FED.schEIC.mfs_rule` | Married filing separately may claim EIC if a qualifying child lived with them and spouses lived apart the last 6 months | `FED.2025.eic_mfs_separated_spouse`, `FED.2025.eic_mfs_not_separated` |
 | `FED.schEIC.disqualifiers` | Disqualifiers: Form 2555 filers, no valid SSN, qualifying child of another person, prior disallowance (Form 8862) | `FED.2025.form2555_no_actc_no_eic`, `FED.2025.eic_qualifying_child_of_another`, `FED.2025.credits_banned_after_disallowance`, `FED.2025.eic_nonresident_spouse_no_election`, `FED.2025.eic_nonresident_spouse_election` |
 | `FED.f2441.applicable_percentage` | Credit percentage: 35% down to 20% (2024-2025); OBBBA 50%/35%/20% two-step schedule (2026) | `FED.2026.form2441_qss_other_filing_status_column` |

@@ -14385,6 +14385,157 @@
         "creditsCalc.form8880.lines.11": 628,
         "creditsCalc.saversCredit": 600
       }
+    },
+    {
+      "id": "FED.2024.credit_limit_worksheet_b_adoption",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040s8--2024.pdf",
+      "sourceNote": "2024 Schedule 8812 instructions, Credit Limit Worksheet B line 15 (Schedule 3 lines 5a, 6c, 6g, 6h) to Credit Limit Worksheet A line 4. Joint return, W-2s 30,000 and 20,000, two children under 17, adoption credit 1,000 (all nonrefundable for 2024). Taxable income 50,000 - 29,200 = 20,800; Tax Table row 20,800-20,850 = 2,083 (line 18). Worksheet A: line 1 2,083, line 2 0, line 3 2,083, line 4 1,000, line 5 1,083 = line 13; line 12 4,000; line 14 1,083. Line 16a 2,917; line 16b 3,400; line 17 2,917; line 20 = 15% x 47,500 = 7,125; line 27 2,917. Form 1040 line 21 = 1,083 + 1,000 = 2,083.",
+      "covers": [
+        "FED.sch8812.credit_limit",
+        "FED.f1040.19",
+        "FED.f1040.20",
+        "FED.f1040.21",
+        "FED.sch3.8"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2,
+          "adoptionCredit": 1000
+        }
+      },
+      "expect": {
+        "taxLines.line18": 2083,
+        "creditsCalc.schedule3.6c": 1000,
+        "creditsCalc.schedule8812.lines.clwa4": 1000,
+        "creditsCalc.childTaxCredit": 1083,
+        "creditsCalc.additionalChildTaxCredit": 2917,
+        "taxLines.line21": 2083
+      }
+    },
+    {
+      "id": "FED.2025.schedule3_credits_in_form_order",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
+      "sourceNote": "Credit limit worksheets (2025): Form 2441 line 10 = Form 1040 line 18 less Schedule 3 line 1; Form 8880 line 11 = line 18 less Schedule 3 lines 1-3 and 6d; Schedule 8812 Credit Limit Worksheet A line 3 = line 18 less Schedule 3 lines 1, 2, 3, 4, 5b, 6d, 6f. Single, W-2 20,000, one child age 5 with child care 3,000, Roth IRA 1,000. Taxable income 4,250; Tax Table row 4,250-4,300 = 428 (line 18). Form 2441: line 9a = 3,000 x .32 = 960, line 10 428, credit 428. Form 8880: line 10 = 1,000 x 50% = 500, line 11 = 428 - 428 = 0, credit 0. Worksheet A line 5 = 0, so line 14 = 0. Form 1040 line 21 = 428.",
+      "covers": [
+        "FED.sch3.8",
+        "FED.f1040.20",
+        "FED.f1040.21",
+        "FED.sch3.2",
+        "FED.sch3.4"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "adjustments": {
+          "iraContributions": [
+            {
+              "id": 1,
+              "owner": "taxpayer",
+              "roth": 1000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "taxLines.line18": 428,
+        "creditsCalc.schedule3.2": 428,
+        "creditsCalc.form8880.lines.10": 500,
+        "creditsCalc.schedule3.4": 0,
+        "creditsCalc.schedule8812.lines.14": 0,
+        "taxLines.line21": 428
+      }
+    },
+    {
+      "id": "FED.2026.form5695_on_credit_limit_worksheet_b",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040s8--dft.pdf",
+      "sourceNote": "2026 Schedule 8812 instructions (draft): Credit Limit Worksheet A line 2 no longer includes Schedule 3 line 5b, and Credit Limit Worksheet B applies with Form 5695. Single, W-2 60,000, one child under 17, a typed Form 5695 credit of 1,000: Schedule 3 line 5a 1,000, line 5b 0; Worksheet A line 4 = 1,000.",
+      "covers": [
+        "FED.sch8812.credit_limit"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1,
+          "cleanEnergyCredit": 1000
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.5a": 1000,
+        "creditsCalc.schedule3.5b": 0,
+        "creditsCalc.schedule8812.lines.clwa4": 1000
+      }
+    },
+    {
+      "id": "FED.2025.form5695_part1_on_worksheet_b_part2_on_worksheet_a",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040s8--2025.pdf",
+      "sourceNote": "2025 Schedule 8812 instructions: Credit Limit Worksheet A line 2 includes Schedule 3 lines 5b and 6f; Worksheet B line 15 includes line 5a (Form 5695 Part I). Single, W-2 60,000, one child under 17, Form 5695 Part I credit 700 and the Part II / Form 8936 amount 300: line 5a 700, line 5b 300; Worksheet A line 2 = 300, line 4 = 700.",
+      "covers": [
+        "FED.sch8812.credit_limit"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1,
+          "cleanEnergyCredit": 300,
+          "residentialCleanEnergyCredit": 700
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule3.5a": 700,
+        "creditsCalc.schedule3.5b": 300,
+        "creditsCalc.schedule8812.lines.clwa2": 300,
+        "creditsCalc.schedule8812.lines.clwa4": 700
+      }
     }
   ]
 }

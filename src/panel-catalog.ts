@@ -328,10 +328,10 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     key: 'cred-clean-energy',
     section: 'credits',
     title: 'Clean Energy & EV Credit',
-    officialTitle: 'Form 5695 / Form 8936',
-    shortExplanation: 'Credits for residential solar/heat pumps or qualifying electric vehicles.',
+    officialTitle: 'Form 5695 / Form 8936 (Schedule 3 lines 5a, 5b, 6f)',
+    shortExplanation: 'Credits for residential solar/heat pumps or qualifying electric vehicles, entered as figured on their forms.',
     ratingKey: 'credits-clean-energy',
-    size: 'sm',
+    size: 'full',
     inputIds: ['input-clean-energy-credit']
   },
   {
