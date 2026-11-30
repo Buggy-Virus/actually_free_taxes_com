@@ -1,0 +1,461 @@
+import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { ageAtEndOfYear } from '../household.js';
+const MNDOR = 'https://www.revenue.state.mn.us/sites/default/files';
+const RATES = [0.0535, 0.068, 0.0785, 0.0985];
+const SS_2024_25 = { step20: { mfj: 88630, single: 69250, mfs: 44315 }, step23: { mfj: 5840, single: 4560, mfs: 2920 } };
+export const MN_RULES = {
+    2024: {
+        sources: [`${MNDOR}/2026-01/m1-inst-24.pdf`, `${MNDOR}/2026-01/m1-24.pdf`, `${MNDOR}/2025-11/m1m-24.pdf`, `${MNDOR}/2024-12/m1sa-24.pdf`,
+            `${MNDOR}/2025-01/m1cwfc-24.pdf`, `${MNDOR}/2024-12/m1cd-24.pdf`],
+        // 2024 Tax Rate Schedules (M1 instructions p. 39).
+        brackets: { single: [31690, 104090, 193240], mfj: [46330, 184040, 321450], mfs: [23165, 92020, 160725], hoh: [39010, 156760, 256880] },
+        tableBelow: 90000,
+        standard: { single: 14575, mfj: 29150, mfs: 14575, hoh: 21900 },
+        additional: { unmarried: 1950, married: 1550 },
+        dependent: { addition: 400, minimum: 1300 },
+        limitation: { first: 232500, second: 321350 },
+        exemption: 5050,
+        exemptionPhaseout: { mfj: 348850, single: 232550, hoh: 290700, mfs: 174425 },
+        socialSecurity: { full: { single: 82190, mfj: 105380, mfs: 52690 }, ...SS_2024_25 },
+        cwfc: { earnedCap: 9220, olderChild: [970, 2210, 2630], perChild: 1750, threshold: { mfj: 36880, other: 31090 } },
+        childCareThreshold: 62410,
+        m1mTotal: '35',
+        refTotal: '13',
+        provisional: [],
+    },
+    2025: {
+        sources: [`${MNDOR}/2026-10/m1-inst-25.pdf`, `${MNDOR}/2026-03/m1-25.pdf`, `${MNDOR}/2026-07/m1m-25.pdf`, `${MNDOR}/2025-12/m1sa-25_0.pdf`,
+            `${MNDOR}/2026-07/m1cwfc-25.pdf`, `${MNDOR}/2026-07/m1cd-25.pdf`],
+        brackets: { single: [32570, 106990, 198630], mfj: [47620, 189180, 330410], mfs: [23810, 94590, 165205], hoh: [40100, 161130, 264050] },
+        tableBelow: 86800,
+        standard: { single: 14950, mfj: 29900, mfs: 14950, hoh: 22500 },
+        additional: { unmarried: 2000, married: 1550 },
+        dependent: { addition: 350, minimum: 1250 },
+        limitation: { first: 238950, second: 330300 },
+        exemption: 5200,
+        exemptionPhaseout: { mfj: 358550, single: 239050, hoh: 298800, mfs: 179275 },
+        socialSecurity: { full: { single: 84490, mfj: 108320, mfs: 54160 }, ...SS_2024_25 },
+        cwfc: { earnedCap: 9480, olderChild: [1000, 2270, 2710], perChild: 1750, threshold: { mfj: 37910, other: 31950 } },
+        childCareThreshold: 64150,
+        m1mTotal: '40',
+        refTotal: '14',
+        provisional: [],
+    },
+    2026: {
+        sources: [`${MNDOR}/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf`],
+        // 2026 Desk Reference Chart: brackets, standard deduction ($15,300 / $30,600 / $23,000), additional $2,000 / $1,600,
+        // dependent exemption $5,300, phase-out thresholds $244,400 / $337,800 ($122,200 / $168,900 MFS), M1CD limit $89,610.
+        brackets: { single: [33310, 109430, 203150], mfj: [48700, 193480, 337930], mfs: [24350, 96740, 168965], hoh: [41010, 164800, 270060] },
+        tableBelow: 86800,
+        standard: { single: 15300, mfj: 30600, mfs: 15300, hoh: 23000 },
+        additional: { unmarried: 2000, married: 1600 },
+        dependent: { addition: 350, minimum: 1250 },
+        limitation: { first: 244400, second: 337800 },
+        exemption: 5300,
+        exemptionPhaseout: { mfj: 358550, single: 239050, hoh: 298800, mfs: 179275 },
+        socialSecurity: { full: { single: 84490, mfj: 108320, mfs: 54160 }, ...SS_2024_25 },
+        cwfc: { earnedCap: 9700, olderChild: [1000, 2270, 2710], perChild: 1750, threshold: { mfj: 37910, other: 31950 } },
+        childCareThreshold: 65610,
+        m1mTotal: '40',
+        refTotal: '14',
+        provisional: [
+            'Minnesota has not published the 2026 Form M1 or its instructions: brackets, standard deduction, dependent exemption and phase-out thresholds are from the 2026 Desk Reference Chart; the tax table rule, the dependent standard deduction worksheet, the exemption phase-out start, the social security subtraction thresholds and the Child Tax Credit / Working Family Credit amounts and thresholds (other than the $388 maximum working family credit) are carried from 2025.',
+        ],
+    },
+};
+/** Minnesota uses the federal filing status; a qualifying surviving spouse uses the married-joint schedule. */
+export function mnStatus(fs) {
+    return fs === 'married_joint' || fs === 'qualifying_surviving_spouse' ? 'mfj' : fs === 'married_separate' ? 'mfs' : fs === 'head_of_household' ? 'hoh' : 'single';
+}
+const cents = (n) => Math.round(n * 100 + 1e-6) / 100;
+/** The schedule as printed: each bracket's base amount is rounded to cents, then the rate applies to income over it. */
+export function mnScheduleTax(x, tops) {
+    if (x <= 0)
+        return 0;
+    const starts = [0, tops[0], tops[1], tops[2]];
+    const bases = [0];
+    for (let k = 1; k < 4; k++)
+        bases.push(cents(bases[k - 1] + (starts[k] - starts[k - 1]) * RATES[k - 1]));
+    const k = x > starts[3] ? 3 : x > starts[2] ? 2 : x > starts[1] ? 1 : 0;
+    return bases[k] + (x - starts[k]) * RATES[k];
+}
+/** Line 10: the Tax Table (midpoint of the $100 row; $0-20 is 0) below `tableBelow`, the schedules above. */
+export function mnTax(line9, status, rules) {
+    const x = Math.max(0, line9);
+    if (x < 20)
+        return 0;
+    if (x >= rules.tableBelow)
+        return dollars(mnScheduleTax(x, rules.brackets[status]));
+    const mid = x < 100 ? 60 : Math.floor(x / 100) * 100 + 50;
+    return dollars(mnScheduleTax(mid, rules.brackets[status]));
+}
+/** Worksheet A / B for line 4 (and M1SA line 26): the reduction for AGI over the first threshold, at most 80% of `base`. */
+export function mnLimitation(agi, mfs, base, lim) {
+    const first = mfs ? lim.first / 2 : lim.first;
+    const second = mfs ? lim.second / 2 : lim.second;
+    if (agi <= first)
+        return 0;
+    const s2 = agi > second ? second - first : agi - first;
+    const s6 = s2 * 0.03 + Math.max(0, agi - second) * 0.10;
+    return Math.min(s6, base * 0.80);
+}
+/** Worksheet for line 5: dependent exemptions after the phase-out (2% per $2,500 over the threshold, $1,250 MFS). */
+export function mnExemptions(count, agi, status, rules) {
+    const s3 = count * rules.exemption;
+    const over = agi - rules.exemptionPhaseout[status];
+    if (over <= 0)
+        return s3;
+    if (over > (status === 'mfs' ? 61250 : 122500))
+        return 0;
+    const steps = Math.ceil(over / (status === 'mfs' ? 1250 : 2500));
+    return s3 - s3 * steps * 0.02;
+}
+const M1M_TYPED = [
+    ['3', '3 Expenses attributable to income not taxed by Minnesota'], ['4', '4 Capital gain portion of a lump-sum distribution'],
+    ['5', '5 Schedule M1HOME addition'], ['6', '6 Education savings account distributions used for K-12 tuition'], ['9', '9 Schedule M1NC addition'],
+    ['13', '13 K-12 education expenses (subtraction)'], ['15', '15 Education savings plan contributions (Schedule M1529)'],
+    ['16', '16 Age 65 or older / disabled subtraction (Schedule M1R)'], ['18', '18 Michigan / North Dakota reciprocity wages'],
+    ['19', '19 Reservation income'], ['20', '20 Federal active-duty military pay'], ['21', '21 National Guard and reservists'],
+    ['23', '23 Organ donor'], ['24', '24 Volunteer mileage'], ['26', '26 AmeriCorps education awards'], ['27', '27 First-time homebuyer account interest'],
+    ['28', '28 Discharge of educational loans'], ['29', '29 Qualified public pension (Schedule M1QPEN)'], ['30', '30-37 Other subtractions'],
+    ['39', '39 Schedule M1NC subtraction (2024: line 34)'],
+];
+const ADD_LINES = ['1', '2', '3', '4', '5', '6', '9'];
+function computeMn(ctx, rules) {
+    const fed = ctx.federal;
+    const input = ctx.input;
+    const year = ctx.year;
+    const fs = input.filingStatus;
+    const st = mnStatus(fs);
+    const joint = fs === 'married_joint';
+    const mfs = st === 'mfs';
+    const notes = [];
+    const L = {};
+    const M = {};
+    const SA = {};
+    const W = {};
+    const C = {};
+    const CD = {};
+    const sources = input.otherIncome?.sources || [];
+    const inc = fed.incomeLines || {};
+    const facts = panelRows(ctx, 'mn-facts')[0] || {};
+    const ageOf = (who) => ageAtEndOfYear((who === 'spouse' ? input.spouse : input.taxpayer)?.dateOfBirth, year);
+    const people = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
+    // ---- Line 1: federal adjusted gross income.
+    L['1'] = dollars(num(fed.agiCalc.result));
+    const agi = L['1'];
+    // ---- Schedule M1M additions: line 1 other-state municipal bond interest, line 2 exempt-interest dividends from funds
+    // holding other states' bonds (less the Minnesota part of each, typed).
+    const intExempt = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0), 0);
+    const divExempt = sources.reduce((s, src) => s + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);
+    M['1'] = dollars(Math.max(0, intExempt - pos(facts.mnBondInterest)));
+    M['2'] = dollars(Math.max(0, divExempt - pos(facts.mnFundDividends)));
+    const typed = panelRows(ctx, 'mn-m1m');
+    const typedLine = (l) => dollars(typed.filter(r => String(r.line) === l).reduce((s, r) => s + pos(r.amount), 0));
+    ['3', '4', '5', '6', '9'].forEach(l => { M[l] = typedLine(l); });
+    M['10'] = ADD_LINES.reduce((s, l) => s + M[l], 0);
+    L['2'] = M['10'];
+    L['3'] = L['1'] + L['2'];
+    // ---- Line 4: standard deduction (table, dependent worksheet, Worksheet A/B) or Schedule M1SA, whichever is larger.
+    const tpDep = !!(input.taxpayer?.canBeClaimedAsDependent || input.taxpayer?.claimedAsDependent);
+    const spDep = joint && !!(input.spouse?.canBeClaimedAsDependent || input.spouse?.claimedAsDependent);
+    const boxPeople = joint || (mfs && input.household?.spouseNoIncomeNotFiling) ? ['taxpayer', 'spouse'] : ['taxpayer'];
+    const boxes = boxPeople.reduce((s, p) => {
+        const info = p === 'spouse' ? input.spouse : input.taxpayer;
+        return s + ((ageOf(p) ?? 0) >= 65 ? 1 : 0) + (info?.blind ? 1 : 0);
+    }, 0);
+    const perBox = joint || mfs || fs === 'qualifying_surviving_spouse' ? rules.additional.married : rules.additional.unmarried;
+    let standard = rules.standard[st] + boxes * perBox;
+    if (tpDep || spDep) {
+        const earned = people.reduce((s, p) => s + Math.max(0, num(fed.personIncome?.[p]?.earnedIncome)), 0);
+        const s1 = earned > 900 ? earned + rules.dependent.addition : rules.dependent.minimum;
+        standard = Math.min(s1, rules.standard.single + boxes * perBox);
+    }
+    const spouseItemizes = mfs && (fed.itemizedCalc.standardDeductionRule === 'spouse_itemizes' || !!facts.spouseItemizesMn);
+    if (spouseItemizes)
+        standard = 0;
+    W['4-table'] = dollars(standard);
+    W['4-limit'] = dollars(mnLimitation(agi, mfs, W['4-table'], rules.limitation));
+    const standardAllowed = W['4-table'] - W['4-limit'];
+    // Schedule M1SA from the federal Schedule A entries (as if itemized): medical over 10% of line 1, real estate and
+    // personal property taxes up to $10,000 ($5,000 MFS), no state income tax, interest, charity, casualty, other.
+    const schA = fed.itemizedCalc.scheduleALines || {};
+    const sa = panelRows(ctx, 'mn-m1sa')[0] || {};
+    SA['1'] = dollars(pos(schA['1']));
+    SA['2'] = Math.max(0, agi);
+    SA['3'] = dollars(SA['2'] * 0.10);
+    SA['4'] = Math.max(0, SA['1'] - SA['3']);
+    SA['5'] = dollars(pos(schA['5b']));
+    SA['6'] = dollars(pos(schA['5c']));
+    SA['7'] = SA['5'] + SA['6'];
+    SA['8'] = Math.min(SA['7'], mfs ? 5000 : 10000);
+    SA['9'] = dollars(pos(sa.otherTaxes));
+    SA['10'] = SA['8'] + SA['9'];
+    SA['11'] = dollars(pos(schA['8e']));
+    SA['13'] = dollars(pos(schA['9']));
+    SA['14'] = SA['11'] + SA['13'];
+    SA['18'] = dollars(year >= 2026 ? pos(fed.itemizedCalc.charityWorksheet?.deduction ?? schA['14']) : pos(schA['14']));
+    SA['19'] = dollars(pos(schA['15']));
+    SA['20'] = dollars(pos(sa.employeeExpenses));
+    SA['21'] = Math.max(0, agi);
+    SA['22'] = dollars(SA['21'] * 0.02);
+    SA['23'] = Math.max(0, SA['20'] - SA['22']);
+    SA['24'] = dollars(pos(schA['16']) + pos(sa.otherMiscellaneous));
+    SA['25'] = SA['4'] + SA['10'] + SA['14'] + SA['18'] + SA['19'] + SA['23'] + SA['24'];
+    SA['26'] = dollars(mnLimitation(agi, mfs, Math.max(0, SA['25'] - SA['4'] - SA['13'] - SA['19']), rules.limitation));
+    SA['27'] = SA['25'] - SA['26'];
+    const choice = String(sa.choice || 'auto');
+    const itemize = choice === 'itemized' || (choice !== 'standard' && SA['27'] > standardAllowed) || spouseItemizes;
+    L['4'] = itemize ? SA['27'] : standardAllowed;
+    L['4-itemized'] = itemize ? 1 : 0;
+    // ---- Line 5: dependent exemptions (Worksheet for line 5); none for a filer who can be claimed as a dependent.
+    const depCount = fed.dependentsCalc.fromList ? fed.dependentsCalc.people.filter(p => p.dependent).length
+        : pos(input.dependents?.childrenCount) + pos(input.dependents?.otherDependentsCount);
+    L['5-count'] = tpDep ? 0 : depCount;
+    L['5'] = dollars(mnExemptions(L['5-count'], agi, st, rules));
+    // ---- Line 6: state income tax refund (federal Schedule 1 line 1).
+    L['6'] = dollars(pos(fed.recoveries?.scheduleLine1));
+    // ---- Schedule M1M subtractions.
+    // Line 11: charitable contributions of a filer who does not file M1SA: 50% of contributions over $500.
+    M['11'] = itemize ? 0 : Math.max(0, dollars((SA['18'] - 500) * 0.5));
+    // Line 12: social security subtraction (Worksheet for line 12).
+    const ssKey = st === 'hoh' ? 'single' : st;
+    const ss6b = dollars(pos(inc['6b'] ?? fed.socialSecurity?.taxable));
+    const tier1 = dollars(pos(facts.tier1Railroad));
+    if (ss6b > 0 && agi < rules.socialSecurity.full[ssKey])
+        M['12'] = ss6b;
+    else if (ss6b > 0) {
+        const s3 = agi - rules.socialSecurity.full[ssKey];
+        const s4 = Math.min(10, Math.ceil(s3 / (mfs ? 2000 : 4000)));
+        const s8 = Math.max(0, ss6b - ss6b * s4 * 0.1);
+        const s15 = dollars(pos(inc['9'])) - ss6b + dollars(pos(inc['6a'])) * 0.5 + dollars(pos(inc['2a']));
+        const s18 = Math.max(0, dollars(num(fed.adjustmentsCalc.result)) - dollars(pos(fed.schedule1Adjustments?.studentLoanInterest)));
+        const s19 = Math.max(0, s15 - s18);
+        const s24 = Math.max(0, rules.socialSecurity.step23[ssKey] - Math.max(0, s19 - rules.socialSecurity.step20[ssKey]) * 0.2);
+        const s28 = Math.min(s24, Math.max(0, ss6b - tier1));
+        const s29 = Math.max(0, s8 - tier1);
+        M['12'] = dollars(Math.max(s28, s29));
+    }
+    else
+        M['12'] = 0;
+    // Line 14: interest on U.S. bonds (1099-INT box 3, and the part of fund dividends from U.S. bonds, typed).
+    M['14'] = dollars(sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.treasuryInterest) : 0), 0) + pos(facts.usObligationDividends));
+    // Lines 17 and 25: railroad retirement and military retirement pay (1099-Rs the user marks).
+    const retire = panelRows(ctx, 'mn-retirement');
+    const distributions = fed.retirementDistributions || [];
+    const marked = (kind) => retire.filter(r => String(r.kind) === kind)
+        .reduce((s, r) => s + pos(distributions.find(d => String(d.id) === String(r.sourceId))?.taxable), 0);
+    M['17'] = dollars(marked('railroad') + tier1);
+    M['25'] = dollars(marked('military'));
+    M1M_TYPED.forEach(([l]) => { if (!ADD_LINES.includes(l))
+        M[l] = (M[l] || 0) + typedLine(l); });
+    const subtractionLines = Object.keys(M).filter(k => Number(k) >= 11 && k !== rules.m1mTotal);
+    M[rules.m1mTotal] = subtractionLines.reduce((s, k) => s + M[k], 0);
+    L['7'] = M[rules.m1mTotal];
+    L['8'] = L['4'] + L['5'] + L['6'] + L['7'];
+    L['9'] = Math.max(0, L['3'] - L['8']);
+    L['10'] = mnTax(L['9'], st, rules);
+    L['11'] = dollars(pos(facts.amt));
+    L['12'] = L['10'] + L['11'];
+    L['13'] = L['12'];
+    L['14a'] = dollars(pos(facts.otherTaxes));
+    L['14b'] = 0;
+    L['15'] = L['13'] + L['14a'] + L['14b'];
+    // ---- Line 16: nonrefundable credits (Schedule M1C), the credit for tax paid to other states (M1CR) included.
+    const credits = panelRows(ctx, 'mn-credits')[0] || {};
+    const osc = legacyOtherStateCredit(ctx, L['10'], Math.max(0, L['9']));
+    const m1c = dollars(osc.total + pos(credits.marriageCredit) + pos(credits.otherNonrefundable));
+    L['16'] = Math.min(L['15'], m1c);
+    L['17'] = L['15'] - L['16'];
+    L['18'] = dollars(pos(credits.nongameWildlife));
+    L['19'] = L['17'] + L['18'];
+    // ---- Schedule M1REF line 1: child and dependent care credit (Schedule M1CD): the federal Form 2441 line 6 amount, the
+    // decimal from Table 3 by federal AGI, phased out at 5% above the threshold (not married filing separately).
+    const f2441 = fed.creditsCalc.form2441 || {};
+    const carePersons = pos(fed.dependentsCalc.careQualifyingPersons);
+    if ((!mfs || credits.mfsCareQualifies) && carePersons > 0) {
+        CD['4'] = dollars(pos(f2441['6']));
+        CD['5'] = agi;
+        CD['6'] = Math.round((agi <= 15000 ? 0.35 : Math.max(0.20, 0.35 - Math.ceil((agi - 15000) / 2000) * 0.01)) * 100) / 100;
+        CD['7'] = dollars(CD['4'] * CD['6']);
+        CD['8'] = agi > rules.childCareThreshold ? Math.max(0, dollars((carePersons >= 2 ? 1200 : 600) - (agi - rules.childCareThreshold) * 0.05)) : CD['7'];
+        CD['9'] = Math.min(CD['7'], CD['8']);
+    }
+    else
+        CD['9'] = 0;
+    // ---- M1REF line 2: Child Tax Credit and Working Family Credit (Schedule M1CWFC). Qualifying children (under 18) and
+    // qualifying older children are taken from the federal EIC qualifying-child test (Schedule M1DQC uses it).
+    const depPeople = fed.dependentsCalc.people || [];
+    const ctcKids = depPeople.filter(p => p.eicQualifyingChild && p.age !== null && p.age < 18).length;
+    const olderKids = depPeople.filter(p => p.eicQualifyingChild && p.age !== null && p.age >= 18).length;
+    const cwfcEligible = !tpDep && (!mfs || !!credits.mfsCwfcException) && (ctcKids + olderKids > 0 || people.some(p => { const a = ageOf(p); return a === null || (a >= 19 && a <= 64); }));
+    const earnedTotal = people.reduce((s, p) => s + Math.max(0, num(fed.personIncome?.[p]?.earnedIncome)), 0);
+    C['1'] = agi;
+    C['2'] = dollars(earnedTotal);
+    C['3'] = Math.min(C['2'], rules.cwfc.earnedCap);
+    C['4'] = dollars(C['3'] * 0.04);
+    C['5'] = olderKids > 0 ? rules.cwfc.olderChild[Math.min(3, olderKids) - 1] : 0;
+    C['6'] = C['4'] + C['5'];
+    C['7'] = ctcKids;
+    C['8'] = ctcKids * rules.cwfc.perChild;
+    C['9'] = C['6'] + C['8'];
+    C['10'] = Math.max(C['1'], C['2']);
+    C['11'] = joint ? rules.cwfc.threshold.mfj : rules.cwfc.threshold.other;
+    C['12'] = Math.max(0, C['10'] - C['11']);
+    C['13'] = C['5'] > 0 && C['8'] === 0 ? 9 : 12;
+    C['14'] = dollars(C['12'] * C['13'] / 100);
+    C['15'] = cwfcEligible ? Math.max(0, C['9'] - C['14']) : 0;
+    if (!fed.dependentsCalc.fromList && pos(input.dependents?.childrenCount) > 0)
+        notes.push('The Minnesota Child Tax Credit needs each child\'s date of birth (dependents list): children entered only as a count were not counted.');
+    const ref = {
+        '1': CD['9'], '2': C['15'], '3': dollars(pos(credits.k12Credit)), '4': dollars(pos(credits.rentersCredit)),
+        other: dollars(pos(credits.otherRefundable)),
+    };
+    ref.total = ref['1'] + ref['2'] + ref['3'] + ref['4'] + ref.other;
+    L['22'] = ref.total;
+    // ---- Payments, lines 20-30.
+    const wh = stateWithholding(ctx);
+    L['20'] = dollars(wh.amount);
+    const paid = paymentsFromPanel(ctx, { estimated: '21', priorYearOverpayment: '21', extension: '21' });
+    L['21'] = dollars(paid.reduce((s, p) => s + p.amount, 0));
+    L['23'] = L['20'] + L['21'] + L['22'];
+    L['24'] = Math.max(0, L['23'] - L['19']);
+    L['26'] = Math.max(0, L['19'] - L['23']);
+    L['30'] = Math.min(L['24'], dollars(pos(credits.applyToNextYear)));
+    L['29'] = L['24'] - L['30'];
+    // ---- Filing requirement (instructions p. 6): gross income at least the standard deduction for the status.
+    if (pos(fed.grossIncomeCalc.result) < rules.standard[st] && L['20'] + L['21'] === 0 && ref.total === 0) {
+        notes.push(`Gross income is under the Minnesota standard deduction ($${rules.standard[st]}): a Minnesota return is not required unless you claim a refund or credit.`);
+    }
+    if (people.some(p => ageOf(p) === null))
+        notes.push('A date of birth is missing: the additional standard deduction for 65 or older and the working family credit age test assume under 65.');
+    rules.provisional.forEach(n => notes.push(n));
+    const lines = { ...L };
+    Object.entries(M).forEach(([k, v]) => { lines[`M1M-${k}`] = v; });
+    Object.entries(SA).forEach(([k, v]) => { lines[`SA-${k}`] = v; });
+    Object.entries(W).forEach(([k, v]) => { lines[`W${k}`] = v; });
+    Object.entries(C).forEach(([k, v]) => { lines[`CWFC-${k}`] = v; });
+    Object.entries(CD).forEach(([k, v]) => { lines[`CD-${k}`] = k === '6' ? Math.round(v * 100) : v; });
+    lines[`REF-1`] = ref['1'];
+    lines[`REF-2`] = ref['2'];
+    lines[`REF-${rules.refTotal}`] = ref.total;
+    const cr = [
+        { id: 'other_states', line: '16', label: 'Credit for tax paid to other states (Schedule M1CR; generic formula until WP-M2)', amount: Math.min(dollars(osc.total), L['15']), refundable: false },
+        { id: 'm1c_other', line: '16', label: 'Marriage credit and other nonrefundable credits (Schedules M1MA, M1C)', amount: L['16'] - Math.min(dollars(osc.total), L['15']), refundable: false },
+        { id: 'child_care', line: '22', label: 'Child and dependent care credit (Schedule M1CD)', amount: ref['1'], refundable: true },
+        { id: 'cwfc', line: '22', label: 'Child Tax Credit and Working Family Credit (Schedule M1CWFC)', amount: ref['2'], refundable: true },
+        { id: 'm1ref_other', line: '22', label: 'K-12 education, renter\'s and other refundable credits (Schedule M1REF)', amount: ref['3'] + ref['4'] + ref.other, refundable: true },
+    ].filter(c => c.amount > 0);
+    const payments = [];
+    if (L['20'] > 0)
+        payments.push({ id: 'withholding', line: '20', label: 'Minnesota income tax withheld', amount: L['20'], sourceIds: wh.sourceIds });
+    paid.forEach(p => payments.push({ ...p, amount: dollars(p.amount), line: '21' }));
+    const otherTaxes = [];
+    if (L['11'])
+        otherTaxes.push({ line: '11', label: 'Alternative minimum tax (Schedule M1MT)', amount: L['11'] });
+    if (L['14a'])
+        otherTaxes.push({ line: '14a', label: 'Other taxes (recapture, lump-sum, net investment income)', amount: L['14a'] });
+    if (L['18'])
+        otherTaxes.push({ line: '18', label: 'Nongame Wildlife Fund contribution', amount: L['18'] });
+    const step = (l, label) => ({ line: l, label, amount: L[l] });
+    return {
+        filingStatus: { single: '1', mfj: fs === 'qualifying_surviving_spouse' ? '5' : '2', mfs: '3', hoh: '4' }[st],
+        filingStatusLabel: { single: 'Single', mfj: fs === 'qualifying_surviving_spouse' ? 'Qualifying surviving spouse' : 'Married filing jointly', mfs: 'Married filing separately', hoh: 'Head of household' }[st],
+        startingPoint: { label: 'Form M1 line 1: federal adjusted gross income', amount: L['1'] },
+        stateIncome: L['3'] - L['6'] - L['7'],
+        deductions: L['4'],
+        exemptions: L['5'],
+        taxableIncome: L['9'],
+        taxBeforeCredits: L['10'],
+        credits: cr,
+        otherTaxes,
+        payments,
+        lines,
+        steps: [step('1', 'Federal adjusted gross income'), step('2', 'Additions (Schedule M1M)'), step('4', itemize ? 'Itemized deductions (Schedule M1SA)' : 'Standard deduction'),
+            step('5', 'Dependent exemptions'), step('6', 'State income tax refund'), step('7', 'Subtractions (Schedule M1M)'), step('9', 'Minnesota taxable income'),
+            step('10', 'Tax'), step('16', 'Nonrefundable credits'), step('19', 'Total tax'), step('23', 'Payments and refundable credits'), step('24', 'Refund'), step('26', 'Amount you owe')],
+        notes,
+        creditedStates: osc.credited,
+    };
+}
+const PANELS = [
+    {
+        key: 'mn-facts', section: 'adjustments', title: 'Minnesota income facts',
+        officialTitle: 'Form M1 lines 11, 14a • Schedule M1M lines 1, 2, 12, 14, 17',
+        shortExplanation: 'Parts of your interest and dividends that Minnesota treats differently (Minnesota bonds are not added back; U.S. bond fund dividends are subtracted), Tier 1 railroad retirement benefits, the alternative minimum tax and other taxes figured on their own schedules.',
+        ratingKey: 'adj-ira', size: 'lg',
+        fields: [
+            { key: 'mnBondInterest', label: 'Part of tax-exempt interest from Minnesota bonds', kind: 'money' },
+            { key: 'mnFundDividends', label: 'Part of exempt-interest dividends from Minnesota bonds', kind: 'money' },
+            { key: 'usObligationDividends', label: 'Part of fund dividends from U.S. bonds', kind: 'money' },
+            { key: 'tier1Railroad', label: 'Tier 1 railroad retirement benefits included in taxable social security', kind: 'money' },
+            { key: 'amt', label: 'Line 11: alternative minimum tax (Schedule M1MT)', kind: 'money' },
+            { key: 'otherTaxes', label: 'Line 14a: other taxes (M1HOME, M1529, M1LS recapture; Schedule NIIT)', kind: 'money' },
+            { key: 'spouseItemizesMn', label: 'Married filing separately: my spouse itemizes on Schedule M1SA', kind: 'check' },
+        ],
+    },
+    {
+        key: 'mn-retirement', section: 'adjustments', title: 'Minnesota retirement subtractions (Schedule M1M lines 17, 25)',
+        officialTitle: 'Schedule M1M lines 17 and 25',
+        shortExplanation: 'Mark each 1099-R that is military retirement pay (subtracted in full) or railroad retirement (Railroad Retirement Board benefits are not taxed).',
+        ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add 1099-R',
+        fields: [
+            { key: 'sourceId', label: '1099-R (its number in the income list)', kind: 'number' },
+            { key: 'kind', label: 'Minnesota treatment', kind: 'select', options: [['military', 'Military retirement pay'], ['railroad', 'Railroad retirement']] },
+        ],
+    },
+    {
+        key: 'mn-m1m', section: 'adjustments', title: 'Other Minnesota additions and subtractions (Schedule M1M)',
+        officialTitle: 'Schedule M1M',
+        shortExplanation: 'Lines the federal inputs do not hold, each as its schedule figures it (K-12 education expenses, 529 contributions, Schedule M1R, active-duty military pay, reciprocity wages, public pension, other).',
+        ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add Schedule M1M line',
+        fields: [{ key: 'line', label: 'Schedule M1M line (2025 numbers)', kind: 'select', options: M1M_TYPED }, { key: 'amount', label: 'Amount', kind: 'money' }],
+    },
+    {
+        key: 'mn-m1sa', section: 'itemized', title: 'Minnesota itemized deductions (Schedule M1SA)',
+        officialTitle: 'Form M1 line 4 • Schedule M1SA',
+        shortExplanation: 'Minnesota itemized deductions are figured from your federal Schedule A entries (medical over 10% of AGI, real estate and personal property taxes up to $10,000, no state income tax). Enter what the federal inputs do not hold.',
+        ratingKey: 'itemized-mortgage', size: 'sm',
+        fields: [
+            { key: 'choice', label: 'Deduction', kind: 'select', options: [['auto', 'The larger one'], ['standard', 'Minnesota standard deduction'], ['itemized', 'Minnesota itemized deductions']] },
+            { key: 'otherTaxes', label: 'Line 9: other taxes', kind: 'money' },
+            { key: 'employeeExpenses', label: 'Line 20: unreimbursed employee expenses (Schedule M1UE)', kind: 'money' },
+            { key: 'otherMiscellaneous', label: 'Line 24: other miscellaneous deductions (not gambling losses)', kind: 'money' },
+        ],
+    },
+    {
+        key: 'mn-credits', section: 'credits', title: 'Minnesota credits',
+        officialTitle: 'Form M1 lines 16, 18, 22, 30 • Schedules M1C, M1MA, M1REF',
+        shortExplanation: 'Credits figured on schedules outside the app (marriage credit M1MA, other M1C credits, K-12 education credit M1ED, renter\'s credit M1RENT, other M1REF credits), the Nongame Wildlife Fund, and the part of a refund to apply to next year.',
+        ratingKey: 'credits-other-dependents', size: 'lg',
+        fields: [
+            { key: 'marriageCredit', label: 'Marriage credit (Schedule M1MA)', kind: 'money' },
+            { key: 'otherNonrefundable', label: 'Other nonrefundable credits (Schedule M1C)', kind: 'money' },
+            { key: 'k12Credit', label: 'K-12 education credit (Schedule M1ED)', kind: 'money' },
+            { key: 'rentersCredit', label: 'Renter\'s credit (Schedule M1RENT)', kind: 'money' },
+            { key: 'otherRefundable', label: 'Other refundable credits (Schedule M1REF)', kind: 'money' },
+            { key: 'mfsCareQualifies', label: 'Married filing separately: I meet the M1CD rules for married persons filing separately', kind: 'check' },
+            { key: 'mfsCwfcException', label: 'Married filing separately: I meet the M1CWFC exception', kind: 'check' },
+            { key: 'nongameWildlife', label: 'Line 18: Nongame Wildlife Fund contribution', kind: 'money' },
+            { key: 'applyToNextYear', label: 'Line 30: part of the refund to apply to next year\'s estimated tax', kind: 'money' },
+        ],
+    },
+    { ...paymentsPanel('MN'), title: 'MN estimated and other payments', officialTitle: 'Form M1 line 21' },
+];
+export const MN = {
+    code: 'MN',
+    name: 'Minnesota',
+    forms: { resident: 'Form M1', nonresident: 'Form M1 with Schedule M1NR' },
+    years: MN_RULES,
+    computeResident: computeMn,
+    // Pre-M2: Minnesota-source income less the year's standard deduction for the status, on the year's schedule (the old
+    // table did the same with 2024 single-derived brackets for every year).
+    legacyNonresidentTax: (sourced, status, rules) => {
+        const st = mnStatus(status);
+        const deduction = rules.standard[st];
+        const taxable = Math.max(0, sourced - deduction);
+        return { taxable, tax: Math.max(0, mnScheduleTax(taxable, rules.brackets[st])), deduction };
+    },
+    reciprocalWith: ['MI', 'ND'],
+    panels: PANELS,
+};
