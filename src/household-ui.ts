@@ -131,6 +131,11 @@ export function syncHouseholdInputs(state: TaxAppState): void {
   setc('check-resident-election', h.residentElection);
   setv('select-eic-disallowance', h.eicDisallowance || 'none');
   setv('select-ctc-disallowance', h.ctcDisallowance || 'none');
+  setv('select-aotc-disallowance', h.aotcDisallowance || 'none');
+  setc('check-taxpayer-claimed', t.claimedAsDependent);
+  setc('check-taxpayer-ft-student', t.fullTimeStudent);
+  setc('check-taxpayer-half-support', t.earnedLessThanHalfSupport);
+  setc('check-taxpayer-parent-alive', t.parentAliveAtYearEnd);
   renderDependentsList(state);
 }
 
@@ -178,6 +183,11 @@ export function bindHouseholdPanel(getState: () => TaxAppState, onChange: () => 
   on('check-resident-election', 'change', el => { household().residentElection = el.checked; });
   on('select-eic-disallowance', 'change', el => { household().eicDisallowance = el.value as CreditDisallowanceStatus; });
   on('select-ctc-disallowance', 'change', el => { household().ctcDisallowance = el.value as CreditDisallowanceStatus; });
+  on('select-aotc-disallowance', 'change', el => { household().aotcDisallowance = el.value as CreditDisallowanceStatus; });
+  on('check-taxpayer-claimed', 'change', el => { filer('taxpayer').claimedAsDependent = el.checked; });
+  on('check-taxpayer-ft-student', 'change', el => { filer('taxpayer').fullTimeStudent = el.checked; });
+  on('check-taxpayer-half-support', 'change', el => { filer('taxpayer').earnedLessThanHalfSupport = el.checked; });
+  on('check-taxpayer-parent-alive', 'change', el => { filer('taxpayer').parentAliveAtYearEnd = el.checked; });
 
   const addBtn = byId<HTMLButtonElement>('btn-add-dependent');
   if (addBtn) addBtn.addEventListener('click', () => {

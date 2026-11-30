@@ -346,6 +346,19 @@ export const FORM_1098_FIELDS = [
     { key: 'debtCategory', label: 'Debt for the $750,000 / $1,000,000 limit', kind: 'select', options: [['auto', 'From box 3 date'], ['after_dec_15_2017', 'Bought, built or improved the home: after Dec 15, 2017'], ['before_dec_16_2017', 'Bought, built or improved the home: Oct 14, 1987 to Dec 15, 2017 (or a binding contract before Dec 16, 2017)'], ['grandfathered', 'Taken out on or before Oct 13, 1987'], ['not_home_acquisition', 'Not used to buy, build or improve the home (not deductible here)']], title: 'Pub. 936 Table 1. A refinanced loan keeps the date of the debt it replaced up to that balance. For a loan used partly for other things, enter one row per part with its own interest.' },
     { key: 'notOnForm1098', label: 'No Form 1098 (interest paid to a person; Schedule A line 8b)', kind: 'check' },
 ];
+/** Form 8863 Part III, one row per student (WP-F6). */
+export const EDUCATION_STUDENT_FIELDS = [
+    { key: 'name', label: 'Student', kind: 'text' },
+    { key: 'who', label: 'Who', kind: 'select', options: [['dependent', 'A dependent'], ['taxpayer', 'You'], ['spouse', 'Your spouse']] },
+    { key: 'credit', label: 'Credit', kind: 'select', options: [['aotc', 'American opportunity'], ['llc', 'Lifetime learning']] },
+    { key: 'qualifiedExpenses', label: 'Qualified expenses paid (tuition, required fees; books and supplies for the AOTC)', kind: 'money' },
+    { key: 'taxFreeAssistance', label: 'Tax-free scholarships, grants and refunds (Form 1098-T box 5 and others)', kind: 'money' },
+    { key: 'aotcPriorYears', label: 'Years the AOTC was claimed before', kind: 'number' },
+    { key: 'atLeastHalfTime', label: 'Enrolled at least half-time in a degree program (uncheck if not)', kind: 'check' },
+    { key: 'completedFirstFourYears', label: 'Completed the first 4 years of college before this year', kind: 'check' },
+    { key: 'felonyDrugConviction', label: 'Felony drug conviction', kind: 'check' },
+    { key: 'validSsn', label: 'Has an SSN valid for employment (2026 rule for a dependent student)', kind: 'check' },
+];
 /** Schedule A lines 5a-5c beyond W-2 withholding and real estate tax (one record, the itemized deductions). */
 export const SALT_DETAIL_FIELDS = [
     { key: 'stateLocalIncomeTaxPaid', label: 'Other state and local income taxes paid this year: estimated payments, a balance paid for last year, withholding on Forms 1099 / W-2G', kind: 'money' },

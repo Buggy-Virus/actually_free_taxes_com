@@ -371,6 +371,20 @@ export const FORM_1098_FIELDS: DocListField[] = [
   { key: 'notOnForm1098', label: 'No Form 1098 (interest paid to a person; Schedule A line 8b)', kind: 'check' },
 ];
 
+/** Form 8863 Part III, one row per student (WP-F6). */
+export const EDUCATION_STUDENT_FIELDS: DocListField[] = [
+  { key: 'name', label: 'Student', kind: 'text' },
+  { key: 'who', label: 'Who', kind: 'select', options: [['dependent', 'A dependent'], ['taxpayer', 'You'], ['spouse', 'Your spouse']] },
+  { key: 'credit', label: 'Credit', kind: 'select', options: [['aotc', 'American opportunity'], ['llc', 'Lifetime learning']] },
+  { key: 'qualifiedExpenses', label: 'Qualified expenses paid (tuition, required fees; books and supplies for the AOTC)', kind: 'money' },
+  { key: 'taxFreeAssistance', label: 'Tax-free scholarships, grants and refunds (Form 1098-T box 5 and others)', kind: 'money' },
+  { key: 'aotcPriorYears', label: 'Years the AOTC was claimed before', kind: 'number' },
+  { key: 'atLeastHalfTime', label: 'Enrolled at least half-time in a degree program (uncheck if not)', kind: 'check' },
+  { key: 'completedFirstFourYears', label: 'Completed the first 4 years of college before this year', kind: 'check' },
+  { key: 'felonyDrugConviction', label: 'Felony drug conviction', kind: 'check' },
+  { key: 'validSsn', label: 'Has an SSN valid for employment (2026 rule for a dependent student)', kind: 'check' },
+];
+
 /** Schedule A lines 5a-5c beyond W-2 withholding and real estate tax (one record, the itemized deductions). */
 export const SALT_DETAIL_FIELDS: DocListField[] = [
   { key: 'stateLocalIncomeTaxPaid', label: 'Other state and local income taxes paid this year: estimated payments, a balance paid for last year, withholding on Forms 1099 / W-2G', kind: 'money' },

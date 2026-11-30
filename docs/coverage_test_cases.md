@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 352 | 0 | 120 | 36 | 196 | 104 | 13 |
+| Federal | 361 | 0 | 123 | 36 | 202 | 108 | 12 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 352 | 0 | 120 | 36 | 196 | 154 | 63 |
+| All | 361 | 0 | 123 | 36 | 202 | 158 | 62 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 72 | 0 | 37 | 12 | 23 |
-| 2025 | 209 | 0 | 63 | 12 | 134 |
-| 2026 | 71 | 0 | 20 | 12 | 39 |
+| 2024 | 73 | 0 | 38 | 12 | 23 |
+| 2025 | 215 | 0 | 65 | 12 | 138 |
+| 2026 | 73 | 0 | 20 | 12 | 41 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 352 | 0 | 120 | 36 | 196 | 104 | 13 |
+| Federal | 361 | 0 | 123 | 36 | 202 | 108 | 12 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (63)
+## 1. Implemented entries with no case (62)
 
 `--strict-cases` fails on this list.
 
@@ -129,7 +129,6 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.sch1.8b` | Schedule 1 line 8b: Gambling |
 | `FED.sch1a.2b` | Schedule 1-A line 2b: Amount from Form 2555, line 45 (foreign earned income exclusion) |
 | `FED.schSE.half_se_deduction` | Deduction for one-half of SE tax (Schedule 1 line 15) |
-| `FED.f8863.llc` | Lifetime learning credit: 20% of up to $10,000 per return, nonrefundable |
 | `FED.f8995.minimum_2026` | 2026+ minimum $400 deduction with at least $1,000 of active QBI (IRC §199A(i)) |
 | `AK.filing_status_requirements` | Alaska has no individual income tax return for wages |
 | `AZ.rates_brackets` | Flat 2.5% individual income tax rate |
@@ -182,7 +181,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (57)
+## 2. Implemented entries whose only cases are hand calculations (58)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -203,6 +202,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.24` | Form 1040 line 24: Total tax | `FED.2025.credits_offset_amt_line_18` |
 | `FED.f1040.25b` | Form 1040 line 25b: Federal income tax withheld from Form(s) 1099 | `FED.2026.b_box4_withholding` |
 | `FED.f1040.25d` | Form 1040 line 25d: Add lines 25a through 25c | `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2026.b_box4_withholding` |
+| `FED.f1040.29` | Form 1040 line 29: American opportunity credit from Form 8863, line 8 | `FED.2025.single_aotc_one_student` |
 | `FED.f1040.33` | Form 1040 line 33: Total payments | `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2026.b_box4_withholding` |
 | `FED.sch1.7` | Schedule 1 line 7: Unemployment compensation | `FED.2025.g_state_refund_partly_taxable`, `FED.2024.g_legacy_amount_is_box1` |
 | `FED.sch1.10` | Schedule 1 line 10: Additional income (combine lines 1 through 7 and 9) | `FED.2025.schc_loss_spouse_business` |

@@ -669,16 +669,17 @@
       "form": "f8863",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8863",
-      "status": "partial",
-      "engineAnchor": "(Math.min(2000, aotcTuition) + Math.max(0, Math.min(4000, aotcTuition) - 2000) * 0.25) * eduPhaseFactor",
-      "testAnchor": "FED.2025.single_aotc_one_student",
+      "status": "implemented",
+      "engineAnchor": "const l30 = l28 === 0 ? l27 : r2(2000 + l29);",
+      "testAnchor": "FED.2025.pub970_aotc_phaseout_example",
       "testFile": "coverage/cases/federal.json",
-      "gap": "AOTC is computed on one combined expense amount, so the $2,500 maximum is per return instead of per eligible student (two students with $8,000 get $2,500, not $5,000). No 4-year limit, half-time enrollment, first-four-years or drug-conviction tests; the under-24 refundability restriction is not applied; dependents claimed by someone else are not blocked. Expenses are not reduced by scholarships (1098-T box 5).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i8863",
-        "finding": "2025 Form 8863 instructions: AOTC up to $2,500 per eligible student, 40% refundable, 4-year limit, under-24 refundability restriction; LLC 20% of up to $10,000 per return; MAGI $80,000-$90,000 ($160,000-$180,000 MFJ); QSS uses single limits; MAGI adds back Form 2555/4563/Puerto Rico exclusions; MFS and dependents cannot claim."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/i8863--2025.pdf",
+        "finding": "Form 8863 (2024, 2025, 2026 draft) Part III lines 23-30 per student, Part I lines 1-8 (40% refundable), line 7 under-24 conditions (1a under 18; 1b age 18 with earned income under half of support; 1c 19-23, full-time student, earned income under half of support; 2 a parent alive; 3 not a joint return), Adjusted Qualified Education Expenses, Who cannot claim a credit (claimed as a dependent, MFS, nonresident alien, MAGI). 2026: valid SSN for the filer (one spouse on a joint return) and a dependent student. Pub. 970 (2024, 2025) chapter 2 phase-out example ($1,875)."
+      },
+      "engineFile": "src/credits.ts",
+      "notes": "One row per student (dependents.educationStudents); an AOTC student who fails a line 23-26 test, or after a Form 8862 ban, is figured for the lifetime learning credit. Expenses are reduced by the tax-free assistance entered; the Pub. 970 choice to include a scholarship in income to raise the credit is the user's (enter the reduced assistance). Recapture of an earlier year's credit after a refund is not modeled (WP-F7). For 2024-2025 the student TIN-by-due-date rule is the user's (FED.cross_cutting.ssn_itin)."
     },
     {
       "id": "FED.f8863.phaseout",
@@ -687,14 +688,17 @@
       "form": "f8863",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8863",
-      "status": "partial",
-      "engineAnchor": "const eduPhaseStart = jointOnlyStatus === 'married_joint' ? 160000 : 80000;",
-      "gap": "Range and MFS denial are right. Uses AGI, not MAGI (Form 2555/4563/Puerto Rico add-back).",
+      "status": "implemented",
+      "engineAnchor": "return l4 >= span ? 1 : Math.round((l4 / span) * 1000) / 1000;",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i8863",
-        "finding": "2025 Form 8863 instructions: AOTC up to $2,500 per eligible student, 40% refundable, 4-year limit, under-24 refundability restriction; LLC 20% of up to $10,000 per return; MAGI $80,000-$90,000 ($160,000-$180,000 MFJ); QSS uses single limits; MAGI adds back Form 2555/4563/Puerto Rico exclusions; MFS and dependents cannot claim."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/p970--2025.pdf",
+        "finding": "Form 8863 lines 2-6 and 13-17 (2024, 2025, 2026 draft): $180,000 / $20,000 if married filing jointly, $90,000 / $10,000 if single, HOH or QSS; decimal rounded to at least three places; MAGI is line 11b plus the Form 2555, 4563 and Puerto Rico exclusions (Pub. 970 worksheet). Pub. 970 (2025) phase-out examples for both credits."
+      },
+      "engineFile": "src/credits.ts",
+      "testAnchor": "FED.2025.pub970_llc_phaseout_example",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "MAGI = AGI + the Form 2555 exclusion; Form 4563 and Puerto Rico exclusions have no inputs (WP-F9 / D3)."
     },
     {
       "id": "FED.f8863.llc",
@@ -704,13 +708,16 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8863",
       "status": "implemented",
-      "engineAnchor": "const llcNonRefundable = Math.round(Math.min(10000, llcTuition) * 0.20 * eduPhaseFactor * 100) / 100;",
+      "engineAnchor": "L['12'] = r2(L['11'] * 0.20);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i8863",
-        "finding": "2025 Form 8863 instructions: AOTC up to $2,500 per eligible student, 40% refundable, 4-year limit, under-24 refundability restriction; LLC 20% of up to $10,000 per return; MAGI $80,000-$90,000 ($160,000-$180,000 MFJ); QSS uses single limits; MAGI adds back Form 2555/4563/Puerto Rico exclusions; MFS and dependents cannot claim."
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/p970--2025.pdf",
+        "finding": "Form 8863 lines 10-18 (20% of up to $10,000 per return) for 2024, 2025 and 2026 (draft); Pub. 970 (2025) chapter 3 phase-out example ($1,254)."
       },
-      "notes": "Formula right; shares the phase-out issues in FED.f8863.phaseout. Same student cannot get both credits; not checked."
+      "notes": "Each student row takes one credit, so the same student cannot get both. The lifetime learning credit has no half-time, four-year or drug-conviction test.",
+      "engineFile": "src/credits.ts",
+      "testAnchor": "FED.2025.pub970_llc_phaseout_example",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.f8880.contributions",
@@ -1436,13 +1443,13 @@
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8862",
       "status": "partial",
-      "gap": "For the EIC and the CTC/ACTC/ODC the user says whether a past disallowance means Form 8862 is needed this year or a 2- or 10-year ban applies; a ban sets the credit to 0 and a needed Form 8862 is shown as a note. Not done: the American opportunity credit (Form 8863, WP-F6), and the form itself is not produced (WP-O2).",
+      "gap": "For the EIC, the CTC/ACTC/ODC and the American opportunity credit the user says whether a past disallowance means Form 8862 is needed this year or a 2- or 10-year ban applies; a ban sets the credit to 0 (an AOTC student is then figured for the lifetime learning credit) and a needed Form 8862 is shown as a note. Not done: the form itself is not produced (WP-O2).",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
         "finding": "Schedule 8812 instructions (2025) Improper Claims and \"Form 8862 may be required\"; Form 1040 instructions (2025) line 27a \"Form 8862, who must file\"."
       },
-      "engineAnchor": "disallowance: hh.eicDisallowance || 'none',"
+      "engineAnchor": "aotcBanned: hh.aotcDisallowance === 'banned',"
     },
     {
       "id": "FED.f8915f.form",
@@ -1924,10 +1931,13 @@
       "form": "input_docs",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-1098-t",
-      "status": "passthrough",
-      "engineAnchor": "const aotcTuition = Math.max(0, Number(state.dependents?.educationExpensesAotc) || 0);",
-      "gap": "User types qualified expenses per credit. Box 1 payments, box 4 prior-year adjustments, box 5 scholarships (reduce expenses; excess is taxable income), box 8 half-time and box 9 graduate flags are not used; no institution EIN.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "const adjusted = r2(Math.max(0, pos(s.qualifiedExpenses) - pos(s.taxFreeAssistance)));",
+      "gap": "Each student row takes the qualified expenses paid (box 1 is the payer's figure; the user enters what was paid), tax-free assistance including box 5 (reduces expenses), and the half-time test (box 8). Open: box 4 adjustments to a prior year and box 6 reductions of prior-year scholarships (credit recapture, Pub. 970), scholarships larger than expenses as taxable income (Schedule 1 line 8r), and the institution EIN (WP-F7).",
+      "verified": null,
+      "engineFile": "src/credits.ts",
+      "testAnchor": "FED.2025.form8863_scholarship_and_fourth_year_llc",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.input_docs.1095_a",
@@ -2165,7 +2175,7 @@
       "engineAnchor": "export function filerMeetsCtcSsnRule(",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.itin_filer_child_odc_not_ctc",
-      "gap": "Identification type (SSN, SSN not valid for employment, ITIN, ATIN, none) for the taxpayer, spouse and each dependent. Applied: CTC/ACTC (child and filer rules by year), ODC, EIC (filer and spouse SSN valid for employment; only children with valid SSNs counted), Schedule 1-A tips and overtime (at least one filer with a valid SSN) and the senior deduction (per person). Remaining: tips and overtime should test the SSN of the spouse who received them, which is not an input; the AOTC TIN-by-due-date rule (Form 8863) is not checked; an SSN issued only for a federal benefit is approximated by the 'not valid for employment' type; a missing ID type counts as a valid SSN, as before.",
+      "gap": "Identification type (SSN, SSN not valid for employment, ITIN, ATIN, none) for the taxpayer, spouse and each dependent. Applied: CTC/ACTC (child and filer rules by year), ODC, EIC (filer and spouse SSN valid for employment; only children with valid SSNs counted), Schedule 1-A tips and overtime (at least one filer with a valid SSN), the senior deduction (per person), and the 2026 education credit rule (a valid SSN for the filer or one spouse, and for a dependent student). Remaining: tips and overtime should test the SSN of the spouse who received them, which is not an input; for 2024 and 2025 the education credits' rule that the student has a TIN by the due date is not checked (WP-F7); an SSN issued only for a federal benefit is approximated by the 'not valid for employment' type; a missing ID type counts as a valid SSN, as before.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

@@ -53,6 +53,17 @@ export interface FilerInfo {
    * $250 / $500 a month). Empty: 12 for a spouse marked unable to care for themselves, otherwise 0. WP-F6.
    */
   monthsStudentOrDisabled?: number;
+  /**
+   * Another person claims this person as a dependent on their return (Forms 8863 and 8880). Empty: taken from
+   * canBeClaimedAsDependent. WP-F6.
+   */
+  claimedAsDependent?: boolean;
+  /** Form 8863 line 7 conditions: a full-time student for some part of 5 months of the year. */
+  fullTimeStudent?: boolean;
+  /** Form 8863 line 7 conditions: earned income was less than half of the person's support. */
+  earnedLessThanHalfSupport?: boolean;
+  /** Form 8863 line 7 conditions: at least one parent was alive at the end of the year. */
+  parentAliveAtYearEnd?: boolean;
 }
 
 /** After a credit was denied for a reason other than a math or clerical error (Form 8862). */
@@ -103,6 +114,8 @@ export interface HouseholdInfo {
   eicDisallowance?: CreditDisallowanceStatus;
   /** The same for the child tax credit, additional child tax credit and credit for other dependents. */
   ctcDisallowance?: CreditDisallowanceStatus;
+  /** American opportunity credit disallowed in an earlier year (Form 8862). WP-F6. */
+  aotcDisallowance?: CreditDisallowanceStatus;
 }
 
 /** Relationship of a dependent to the taxpayer (or spouse on a joint return). */
@@ -638,6 +651,25 @@ export interface Adjustments {
   juryDutyPay?: number; // Schedule 1 Line 24a (Jury duty pay given to employer)
 }
 
+/** A student on Form 8863 Part III (WP-F6). */
+export interface EducationStudent {
+  id: number;
+  name?: string;
+  /** Who the student is; a dependent student needs a valid SSN from 2026. */
+  who?: 'taxpayer' | 'spouse' | 'dependent';
+  /** The credit asked for; an AOTC student who fails a line 23-26 test is figured for the lifetime learning credit. */
+  credit: 'aotc' | 'llc';
+  /** Qualified education expenses paid in the year (tuition and required fees; course materials count for the AOTC). */
+  qualifiedExpenses: number;
+  /** Tax-free educational assistance (scholarships, grants such as Form 1098-T box 5, employer assistance) and refunds. */
+  taxFreeAssistance?: number;
+  aotcPriorYears?: number; // line 23: years the AOTC was claimed before
+  atLeastHalfTime?: boolean; // line 24 (empty means yes)
+  completedFirstFourYears?: boolean; // line 25
+  felonyDrugConviction?: boolean; // line 26
+  validSsn?: boolean; // 2026 identification requirement for a dependent student (empty means yes)
+}
+
 export interface Dependents {
   /**
    * The people on the Dependents section. When present (even empty) it replaces childrenCount and
@@ -650,6 +682,8 @@ export interface Dependents {
   childCareExpenses?: number; // Form 2441 qualifying child/dependent care expenses
   educationExpensesAotc?: number; // Form 8863 American Opportunity Tax Credit qualified tuition
   educationExpensesLlc?: number; // Form 8863 Lifetime Learning Credit qualified tuition
+  /** Form 8863 Part III, one row per student (WP-F6). When present it replaces the two amounts above. */
+  educationStudents?: EducationStudent[];
   foreignTaxCredit?: number; // Form 1116 Foreign Tax Credit
   cleanEnergyCredit?: number; // Form 5695 / Form 8936 Clean Energy & EV Credit
   adoptionCredit?: number; // Form 8839 Adoption Credit
@@ -783,6 +817,8 @@ export interface CreditsCalculation extends CalculationResult {
   childCareCredit: number; // Form 2441
   /** Form 2441 Part II lines 3-11 by number (WP-F6). */
   form2441?: Record<string, number>;
+  /** Form 8863 lines, Credit Limit Worksheet and students (WP-F6). */
+  form8863?: import('./credits.js').Form8863Result;
   educationCreditNonRefundable: number; // Form 8863
   educationCreditRefundable: number; // Form 8863 40% AOTC refundable
   saversCredit: number; // Form 8880 Retirement Savings Contributions Credit

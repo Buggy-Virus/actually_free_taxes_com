@@ -57,6 +57,7 @@ import {
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
 import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult } from './adjustments.js';
+import { computeForm8863, Form8863Result } from './credits.js';
 import { saltLimitWorksheet, computeHomeMortgageInterest, charityContributions, charityWorksheet2 } from './itemized.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 
@@ -3038,22 +3039,38 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   form2441['11'] = Math.min(form2441['9c'], form2441['10']);
   const childCareCreditRaw = form2441['11'];
 
-  // Form 8863: Education Credits (AOTC up to $2,500 w/ 40% refundable + LLC 20% up to $2,000)
-  const aotcTuition = Math.max(0, Number(state.dependents?.educationExpensesAotc) || 0);
-  const llcTuition = Math.max(0, Number(state.dependents?.educationExpensesLlc) || 0);
-  const eduPhaseStart = jointOnlyStatus === 'married_joint' ? 160000 : 80000;
-  const eduPhaseSpan = jointOnlyStatus === 'married_joint' ? 20000 : 10000;
-  const eduPhaseFactor = effectiveStatus === 'married_separate'
-    ? 0
-    : Math.max(0, Math.min(1, 1 - Math.max(0, agi - eduPhaseStart) / eduPhaseSpan));
-
-  const rawAotc = aotcTuition > 0
-    ? (Math.min(2000, aotcTuition) + Math.max(0, Math.min(4000, aotcTuition) - 2000) * 0.25) * eduPhaseFactor
-    : 0;
-  const educationCreditRefundable = Math.round(rawAotc * 0.40 * 100) / 100;
-  const aotcNonRefundable = Math.round(rawAotc * 0.60 * 100) / 100;
-  const llcNonRefundable = Math.round(Math.min(10000, llcTuition) * 0.20 * eduPhaseFactor * 100) / 100;
-  const educationCreditNonRefundableRaw = aotcNonRefundable + llcNonRefundable;
+  // Form 8863 (src/credits.ts): each student's adjusted expenses on Part III (line 30 AOTC or line 31 LLC), Parts I-II
+  // with the MAGI phase-out (AGI plus the Form 2555 exclusion), line 7 (no refundable part for a filer under 24 who
+  // meets the conditions), and the Credit Limit Worksheet: Form 1040 line 18 less Schedule 3 lines 1, 2 and 6d (the
+  // foreign tax, child care and elderly or disabled credits come first). Who cannot claim: married filing separately,
+  // claimed as a dependent on another return, a nonresident alien without the election; 2026: a valid SSN.
+  const elderlyDisabledCreditRaw = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
+  const claimedBy = (p: FilerInfo) => (p.claimedAsDependent ?? p.canBeClaimedAsDependent) === true;
+  const eduBlocked = effectiveStatus === 'married_separate' ? 'Married filing separately: no education credit.'
+    : (claimedBy(tpInfo) || (isJointReturn && claimedBy(spInfo))) ? 'Claimed as a dependent on another person\'s return: no education credit.'
+      : ((!!tpInfo.nonresidentAlienPartOfYear || (isJointReturn && !!spInfo.nonresidentAlienPartOfYear)) && !(isJointReturn && hh.residentElection))
+        ? 'A nonresident alien for part of the year (without the election to be treated as a resident): no education credit.' : null;
+  const tpAgeEdu = ageAtEndOfYear(tpInfo.dateOfBirth, year);
+  const eduRefundRestricted = !isJointReturn && tpAgeEdu !== null && tpAgeEdu < 24 && !!tpInfo.parentAliveAtYearEnd
+    && (tpAgeEdu < 18 || (tpAgeEdu === 18 && !!tpInfo.earnedLessThanHalfSupport)
+      || (tpAgeEdu > 18 && !!tpInfo.fullTimeStudent && !!tpInfo.earnedLessThanHalfSupport));
+  const form8863: Form8863Result = computeForm8863({
+    year,
+    joint: jointOnlyStatus === 'married_joint',
+    magi: r2(agi + foreignEarnedExclusion),
+    students: state.dependents?.educationStudents,
+    legacyAotc: Math.max(0, Number(state.dependents?.educationExpensesAotc) || 0),
+    legacyLlc: Math.max(0, Number(state.dependents?.educationExpensesLlc) || 0),
+    blockedReason: eduBlocked,
+    filerSsnValid: (tpInfo.idType || 'ssn') === 'ssn' || (isJointReturn && (spInfo.idType || 'ssn') === 'ssn'),
+    refundRestricted: eduRefundRestricted,
+    aotcBanned: hh.aotcDisallowance === 'banned',
+    form1040Line18,
+    creditsBefore: r2(foreignTaxCreditRaw + childCareCreditRaw + elderlyDisabledCreditRaw),
+  });
+  if (hh.aotcDisallowance === 'form8862') form8863.notes.push('Form 8862 must be attached to claim the American opportunity credit after the earlier disallowance.');
+  const educationCreditRefundable = form8863.refundable;
+  const educationCreditNonRefundableRaw = form8863.nonrefundable;
 
   // Form 8880: Saver's Credit (10% / 20% / 50% of the contributions on line 7). Each person's column is line 1 (that
   // person's traditional and Roth IRA contributions for the year, from the IRA inputs) plus line 2 (W-2 box 12 elective
@@ -3083,7 +3100,6 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   // 2025+: up to $5,000 ($5,120 for 2026) of the adoption credit is refundable (IRC §23(a)(4))
   const adoptionCreditRefundable = Math.round(Math.min(adoptionCreditTotal, rules.adoptionCreditRefundableMax) * 100) / 100;
   const adoptionCreditRaw = Math.round((adoptionCreditTotal - adoptionCreditRefundable) * 100) / 100;
-  const elderlyDisabledCreditRaw = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
   const premiumTaxCreditRaw = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
 
 
@@ -3138,6 +3154,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     form2441,
     educationCreditNonRefundable: educationCreditNonRefundableRaw,
     educationCreditRefundable,
+    form8863,
     saversCredit: saversCreditRaw,
     foreignTaxCredit: foreignTaxCreditRaw,
     cleanEnergyCredit: cleanEnergyCreditRaw,

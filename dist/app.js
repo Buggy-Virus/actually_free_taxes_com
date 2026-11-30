@@ -4,7 +4,7 @@
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -4249,7 +4249,7 @@ class TaxApp {
         ensure('cred-other-dependents', (Number(this.state.dependents?.otherDependentsCount) || 0) > 0);
         ensure('cred-age-blind', (Number(this.state.dependents?.age65OrBlindCount) || 0) > 0);
         ensure('cred-child-care', (Number(this.state.dependents?.childCareExpenses) || 0) > 0);
-        ensure('cred-aotc', (Number(this.state.dependents?.educationExpensesAotc) || 0) > 0);
+        ensure('cred-aotc', (Number(this.state.dependents?.educationExpensesAotc) || 0) > 0 || (this.state.dependents?.educationStudents || []).length > 0);
         ensure('cred-llc', (Number(this.state.dependents?.educationExpensesLlc) || 0) > 0);
         ensure('cred-foreign-tax', (Number(this.state.dependents?.foreignTaxCredit) || 0) > 0);
         ensure('cred-clean-energy', (Number(this.state.dependents?.cleanEnergyCredit) || 0) > 0);
@@ -4516,6 +4516,20 @@ class TaxApp {
         ${renderDocList('form1098', 'Forms 1098 and other home loans', (this.state.itemizedDeductions?.form1098s || []), FORM_1098_FIELDS, '+ Add Form 1098')}
         <div class="w2-extra-hint">Boxes 1 and 6 go on Schedule A line 8a (line 8b for a loan with no Form 1098) and box 10 on line 5b. The interest is limited to the share of the average balances within $750,000 ($375,000 married filing separately) of debt after December 15, 2017, or $1,000,000 ($500,000) before (Pub. 936 Table 1). Box 5 mortgage insurance premiums are deductible from 2026 only, phased out above $100,000 of AGI. A box 4 refund of interest deducted last year is figured with last year's figures (Refunds of Last Year's Deductions panel).${hm ? ` Lines 8a ${formatCurrency(hm.line8a)}, 8b ${formatCurrency(hm.line8b)}${hm.line8d ? `, 8d ${formatCurrency(hm.line8d)}` : ''}.${hm.notes.length ? ' ' + hm.notes.map(escapeHtml).join(' ') : ''}` : ''}</div>`;
         }
+        else if (entry.key === 'cred-aotc' || entry.key === 'cred-llc') {
+            const rows = this.state.dependents.educationStudents;
+            const f = calculateTaxes(this.state).creditsCalc.form8863;
+            const typed = entry.key === 'cred-aotc' ? this.state.dependents.educationExpensesAotc : this.state.dependents.educationExpensesLlc;
+            const list = entry.key === 'cred-aotc'
+                ? renderDocList('edustudent', 'Students (Form 8863 Part III)', (rows || []), EDUCATION_STUDENT_FIELDS, '+ Add student', i => {
+                    const r = f?.students[i];
+                    return r ? `${r.credit === 'aotc' ? 'American opportunity' : 'Lifetime learning'}: ${formatCurrency(r.amount)}${r.note ? ` ${escapeHtml(r.note)}` : ''}` : '';
+                })
+                : '<div class="w2-extra-hint">Students are entered in the American Opportunity Credit panel; choose the lifetime learning credit for a student there.</div>';
+            inputsHtml = `${!rows && (Number(typed) || 0) > 0 ? numBox(entry.inputIds[0], 'Expenses as one amount (older entry; one student, used until a student is added)') : ''}
+        ${list}
+        ${f ? `<div class="w2-extra-hint">AOTC ${formatCurrency(f.lines['7'] || 0)} (${formatCurrency(f.refundable)} refundable on line 29), lifetime learning ${formatCurrency(f.lines['18'] || 0)}; nonrefundable after the tax limit ${formatCurrency(f.nonrefundable)}.${f.notes.length ? ' ' + f.notes.map(escapeHtml).join(' ') : ''}</div>` : ''}`;
+        }
         else if (entry.key === 'itemized-real-estate') {
             const ic = calculateTaxes(this.state).itemizedCalc;
             const L = ic.scheduleALines || {};
@@ -4667,6 +4681,7 @@ class TaxApp {
         bindNum('input-cap-lt-carryover', v => getCap().longTermCarryover = v);
         bindDocList('business', () => { var _a; return ((_a = this.state.otherIncome).scheduleCBusinesses ?? (_a.scheduleCBusinesses = [])); }, id => ({ id, name: `Business ${id}`, expenses: {} }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('form1098', () => { var _a; return ((_a = getItemized()).form1098s ?? (_a.form1098s = [])); }, id => ({ id, lender: '', mortgageInterest: 0 }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+        bindDocList('edustudent', () => { var _a; return ((_a = this.state.dependents).educationStudents ?? (_a.educationStudents = [])); }, id => ({ id, name: `Student ${id}`, who: 'dependent', credit: 'aotc', qualifiedExpenses: 0, atLeastHalfTime: true, validSsn: true }), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('saltdetail', () => [getItemized()], () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindDocList('charitydetail', () => [getItemized()], () => ({}), () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
         bindNum('input-other-recoveries', v => this.state.otherIncome.otherItemizedRecoveries = v);

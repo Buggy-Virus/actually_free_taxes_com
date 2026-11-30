@@ -281,7 +281,7 @@ export const PANEL_CATALOG = [
         section: 'credits',
         title: 'American Opportunity Credit',
         officialTitle: 'Form 8863 • AOTC (40% Refundable)',
-        shortExplanation: 'Up to $2,500/student for first 4 years of college tuition.',
+        shortExplanation: 'Up to $2,500 per eligible student (first 4 years of college), 40% refundable; enter each student here.',
         ratingKey: 'credits-aotc',
         size: 'sm',
         inputIds: ['input-edu-aotc']

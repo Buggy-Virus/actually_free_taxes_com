@@ -1164,15 +1164,18 @@
       "form": "f1040",
       "line": "29",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const educationCreditRefundable = Math.round(rawAotc * 0.40 * 100) / 100;",
-      "gap": "40% refundable share, $2,500 maximum and the $80,000-$90,000 ($160,000-$180,000 MFJ) phase-out are right, but expenses are one total capped at $4,000, so only one student can be claimed; no under-24 refundability restriction, no four-year or half-time tests.",
+      "engineAnchor": "L['8'] = i.refundRestricted ? 0 : r2(L['7'] * 0.40);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 29: \"American opportunity credit from Form 8863, line 8\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/f8863--2025.pdf",
+        "finding": "Form 8863 line 8 (40% of line 7, none when the line 7 box is checked) to Form 1040 line 29, 2024, 2025 and 2026 (draft)."
+      },
+      "engineFile": "src/credits.ts",
+      "testAnchor": "FED.2025.form8863_two_aotc_students",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Per student, with the under-24 restriction (FED.f8863.aotc)."
     },
     {
       "id": "FED.f1040.30",
@@ -4114,15 +4117,18 @@
       "form": "sch3",
       "line": "3",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const educationCreditNonRefundableRaw = aotcNonRefundable + llcNonRefundable;",
-      "gap": "AOTC (100% of first $2,000, 25% of next $2,000) and LLC (20% of $10,000) with the $80,000-$90,000 / $160,000-$180,000 phase-out are right. Gaps: only one AOTC student (one expense total), no eligibility tests (half-time, four years, felony drug), no 1098-T or scholarship netting.",
+      "engineAnchor": "C['7'] = Math.min(C['3'], C['6']);",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-        "finding": "2025 Schedule 3 (form read) shows line 3: \"Education credits (Form 8863)\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-prior/i8863--2025.pdf",
+        "finding": "Form 8863 line 19 and the Credit Limit Worksheet (2024, 2025, 2026 draft): the smaller of line 18 + line 9 or Form 1040 line 18 less Schedule 3 lines 1, 2, 6d and 6l, to Schedule 3 line 3."
+      },
+      "engineFile": "src/credits.ts",
+      "testAnchor": "FED.2025.form8863_two_aotc_students",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Form 8863 Parts I-III per student (src/credits.ts, creditsCalc.form8863). MAGI adds the Form 2555 exclusion; the Form 4563 and Puerto Rico exclusions have no inputs (rare forms, WP-F9 / D3), as for FED.sch8812.phaseout."
     },
     {
       "id": "FED.sch3.4",

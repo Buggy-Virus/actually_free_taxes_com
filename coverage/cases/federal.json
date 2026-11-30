@@ -13704,6 +13704,360 @@
         "deductionLines.13b": 0,
         "deductionLines.14": 38200
       }
+    },
+    {
+      "id": "FED.2025.pub970_aotc_phaseout_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p970--2025.pdf",
+      "sourceNote": "Pub. 970 (2025) chapter 2, Phaseout, Example: joint return, MAGI $165,000, $5,000 of qualified education expenses; tentative AOTC $2,500 x ($180,000 - $165,000) / $20,000 = $1,875 (Form 8863 line 7); 40% refundable = 750 (line 8), 1,125 nonrefundable (line 9).",
+      "covers": [
+        "FED.f8863.aotc",
+        "FED.f8863.phaseout",
+        "FED.sch3.3"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 165000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "educationStudents": [
+            {
+              "id": 1,
+              "name": "Student",
+              "credit": "aotc",
+              "qualifiedExpenses": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8863.lines.6": 0.75,
+        "creditsCalc.form8863.lines.7": 1875,
+        "creditsCalc.educationCreditRefundable": 750,
+        "creditsCalc.educationCreditNonRefundable": 1125
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.pub970_aotc_phaseout_example",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p970--2024.pdf",
+      "sourceNote": "Pub. 970 (2024) chapter 2, Phaseout, Example: joint return, MAGI $165,000, $5,000 of expenses; tentative AOTC $2,500 reduced to $1,875.",
+      "covers": [
+        "FED.f8863.aotc",
+        "FED.f8863.phaseout"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 165000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "educationStudents": [
+            {
+              "id": 1,
+              "name": "Student",
+              "credit": "aotc",
+              "qualifiedExpenses": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8863.lines.7": 1875
+      }
+    },
+    {
+      "id": "FED.2025.pub970_llc_phaseout_example",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p970--2025.pdf",
+      "sourceNote": "Pub. 970 (2025) chapter 3, Phaseout, Example: joint return, MAGI $161,000, $6,600 of expenses; tentative LLC 20% x $6,600 = $1,320; x ($180,000 - $161,000) / $20,000 = $1,254.",
+      "covers": [
+        "FED.f8863.llc",
+        "FED.f8863.phaseout",
+        "FED.sch3.3"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 161000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "educationStudents": [
+            {
+              "id": 1,
+              "name": "Student",
+              "credit": "llc",
+              "qualifiedExpenses": 6600
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8863.lines.12": 1320,
+        "creditsCalc.form8863.lines.18": 1254,
+        "creditsCalc.educationCreditNonRefundable": 1254
+      }
+    },
+    {
+      "id": "FED.2025.form8863_two_aotc_students",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/f8863--2025.pdf",
+      "sourceNote": "2025 Form 8863: Part III for each student, line 30 = $2,500 each ($4,000 of expenses); line 1 = 5,000; MAGI 50,000, line 6 = 1.000; line 7 5,000; line 8 2,000 (Form 1040 line 29); line 9 3,000. Credit Limit Worksheet: line 4 (Form 1040 line 18) = Tax Table on 34,250 (row 34,250-34,300, single) = 3,875; line 7 = 3,000.",
+      "covers": [
+        "FED.f8863.aotc",
+        "FED.sch3.3"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "educationStudents": [
+            {
+              "id": 1,
+              "name": "A",
+              "credit": "aotc",
+              "qualifiedExpenses": 4000
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "credit": "aotc",
+              "qualifiedExpenses": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8863.lines.1": 5000,
+        "creditsCalc.educationCreditRefundable": 2000,
+        "creditsCalc.form8863.clw.4": 3875,
+        "creditsCalc.educationCreditNonRefundable": 3000
+      }
+    },
+    {
+      "id": "FED.2025.form8863_scholarship_and_fourth_year_llc",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8863--2025.pdf",
+      "sourceNote": "Instructions for Form 8863 (2025): Adjusted Qualified Education Expenses (reduced by tax-free educational assistance) and line 23 (AOTC claimed for 4 prior years: \"Stop! Go to line 31\"). Student A: 6,000 of expenses less a 3,000 scholarship = 3,000; line 27 3,000, line 28 1,000, line 29 250, line 30 2,250. Student B: AOTC claimed 4 years, 5,000 of expenses: line 31 5,000; line 11 5,000; line 12 1,000. MAGI 60,000 (single), no phase-out: line 7 2,250 (line 8 900, line 9 1,350); line 18 1,000; nonrefundable 2,350 (line 18 tax is larger).",
+      "covers": [
+        "FED.f8863.aotc",
+        "FED.f8863.llc",
+        "FED.sch3.3"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "educationStudents": [
+            {
+              "id": 1,
+              "name": "A",
+              "credit": "aotc",
+              "qualifiedExpenses": 6000,
+              "taxFreeAssistance": 3000
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "credit": "aotc",
+              "qualifiedExpenses": 5000,
+              "aotcPriorYears": 4
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8863.lines.1": 2250,
+        "creditsCalc.form8863.lines.10": 5000,
+        "creditsCalc.educationCreditRefundable": 900,
+        "creditsCalc.educationCreditNonRefundable": 2350
+      }
+    },
+    {
+      "id": "FED.2025.form8863_claimed_as_dependent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8863--2025.pdf",
+      "sourceNote": "Instructions for Form 8863 (2025), Who cannot claim a credit: \"You're claimed as a dependent on another person's tax return, such as your parent's return.\" Student with 4,000 of expenses who is claimed by a parent: no credit (lines 7, 8 and 19 are 0).",
+      "covers": [
+        "FED.f8863.aotc",
+        "FED.cross_cutting.dependent_filer"
+      ],
+      "input": {
+        "taxpayer": {
+          "canBeClaimedAsDependent": true,
+          "claimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 12000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "educationStudents": [
+            {
+              "id": 1,
+              "name": "Me",
+              "who": "taxpayer",
+              "credit": "aotc",
+              "qualifiedExpenses": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.educationCreditRefundable": 0,
+        "creditsCalc.educationCreditNonRefundable": 0
+      }
+    },
+    {
+      "id": "FED.2025.form8863_under_24_not_refundable",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i8863--2025.pdf",
+      "sourceNote": "Instructions for Form 8863 (2025) line 7: over age 18 and under 24 at the end of 2025, a full-time student, earned income less than half of support, a parent alive, not filing jointly: no refundable AOTC; enter line 7 on line 9. Single, born 2005-03-01 (20), W-2 30,000, 4,000 of expenses: line 7 2,500, line 8 0, line 9 2,500. Credit Limit Worksheet line 4 = Tax Table on 14,250 (row 14,250-14,300) = 1,475; line 19 = 1,475.",
+      "covers": [
+        "FED.f8863.aotc"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "2005-03-01",
+          "fullTimeStudent": true,
+          "earnedLessThanHalfSupport": true,
+          "parentAliveAtYearEnd": true
+        },
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "educationStudents": [
+            {
+              "id": 1,
+              "name": "Me",
+              "who": "taxpayer",
+              "credit": "aotc",
+              "qualifiedExpenses": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8863.lines.8": 0,
+        "creditsCalc.form8863.lines.9": 2500,
+        "creditsCalc.educationCreditNonRefundable": 1475
+      }
+    },
+    {
+      "id": "FED.2026.form8863_identification_requirement",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i8863--dft.pdf",
+      "sourceNote": "Instructions for Form 8863 (2026 draft), What's New, Identification requirement: \"Beginning in tax year 2026, you must have a valid social security number (SSN) to claim the American opportunity credit or the lifetime learning credit.\" Single filer with an ITIN and 4,000 of expenses: no credit.",
+      "covers": [
+        "FED.f8863.aotc",
+        "FED.cross_cutting.ssn_itin"
+      ],
+      "input": {
+        "taxpayer": {
+          "idType": "itin"
+        },
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "educationStudents": [
+            {
+              "id": 1,
+              "name": "Me",
+              "who": "taxpayer",
+              "credit": "aotc",
+              "qualifiedExpenses": 4000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.educationCreditRefundable": 0,
+        "creditsCalc.educationCreditNonRefundable": 0
+      }
+    },
+    {
+      "id": "FED.2026.form8863_aotc_one_student",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/f8863--dft.pdf",
+      "sourceNote": "2026 Form 8863 (draft) lines 1-9 and 27-30, $180,000 / $90,000 and $20,000 / $10,000: single, MAGI 85,000, a dependent student with a valid SSN and 4,000 of expenses: line 30 2,500; line 4 = 5,000; line 6 = 0.500; line 7 1,250; line 8 500; line 9 750.",
+      "covers": [
+        "FED.f8863.aotc",
+        "FED.f8863.phaseout"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 85000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "educationStudents": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "who": "dependent",
+              "credit": "aotc",
+              "qualifiedExpenses": 4000,
+              "validSsn": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form8863.lines.6": 0.5,
+        "creditsCalc.form8863.lines.7": 1250,
+        "creditsCalc.educationCreditRefundable": 500,
+        "creditsCalc.educationCreditNonRefundable": 750
+      },
+      "rounding": "cent"
     }
   ]
 }
