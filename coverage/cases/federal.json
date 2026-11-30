@@ -9788,6 +9788,379 @@
         "schedule1Adjustments.hsa.deduction": 8550,
         "agiCalc.result": 61450
       }
+    },
+    {
+      "id": "FED.2024.student_loan_pub970_phaseout_800",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p970--2024.pdf",
+      "sourceNote": "Pub. 970 (2024) chapter 4, Phaseout, Example 1: you paid $800 of interest on a qualified student loan, your 2024 MAGI is $180,000 and you file a joint return; the reduction is $800 x ($180,000 - $165,000) / $30,000 = $400, so the deduction is $400.",
+      "covers": [
+        "FED.sch1.21",
+        "FED.input_docs.1098_e"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 180000,
+            "box3": 160000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 800
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.studentLoan.lines.8": 400,
+        "schedule1Adjustments.studentLoanInterest": 400,
+        "agiCalc.result": 179600
+      }
+    },
+    {
+      "id": "FED.2024.student_loan_pub970_phaseout_2750",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p970--2024.pdf",
+      "sourceNote": "Pub. 970 (2024) chapter 4, Phaseout, Example 2: the same facts except you paid $2,750 of interest; the maximum deduction is $2,500, reduced by $2,500 x ($180,000 - $165,000) / $30,000 = $1,250, so the deduction is $1,250.",
+      "covers": [
+        "FED.sch1.21",
+        "FED.input_docs.1098_e"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 180000,
+            "box3": 160000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2750
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.studentLoan.lines.1": 2500,
+        "schedule1Adjustments.studentLoanInterest": 1250
+      }
+    },
+    {
+      "id": "FED.2024.student_loan_pub970_single_600",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p970--2024.pdf",
+      "sourceNote": "Pub. 970 (2024) chapter 4, Example 1: 'During 2024, you paid $600 interest on your qualified student loan. Only you are legally obligated to make the payments. No one claimed you as a dependent ... you can deduct the $600.' Single, wages $40,000 (below the phase-out).",
+      "covers": [
+        "FED.sch1.21",
+        "FED.input_docs.1098_e"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 600
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.studentLoanInterest": 600,
+        "agiCalc.result": 39400
+      }
+    },
+    {
+      "id": "FED.2024.student_loan_pub970_claimed_dependent",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p970--2024.pdf",
+      "sourceNote": "Pub. 970 (2024) chapter 4, Example 2: you paid $1,100 of interest and your parents claimed you as a dependent; 'neither you nor your parents may deduct the student loan interest you paid in 2024.' Single, can be claimed as a dependent, wages $20,000: deduction 0.",
+      "covers": [
+        "FED.sch1.21",
+        "FED.input_docs.1098_e"
+      ],
+      "input": {
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 1100
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.studentLoan.barred": "claimed_as_dependent",
+        "schedule1Adjustments.studentLoanInterest": 0,
+        "agiCalc.result": 20000
+      }
+    },
+    {
+      "id": "FED.2025.student_loan_pub970_phaseout_800",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p970.pdf",
+      "sourceNote": "Pub. 970 (2025) chapter 4, Phaseout, Example 1: you paid $800 of interest on a qualified student loan, your 2025 MAGI is $185,000 and you file a joint return; the reduction is $800 x ($185,000 - $170,000) / $30,000 = $400, so the deduction is $400.",
+      "covers": [
+        "FED.sch1.21",
+        "FED.input_docs.1098_e"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 185000,
+            "box3": 160000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 800
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.studentLoan.lines.8": 400,
+        "schedule1Adjustments.studentLoanInterest": 400,
+        "agiCalc.result": 184600
+      }
+    },
+    {
+      "id": "FED.2025.student_loan_pub970_phaseout_2750",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p970.pdf",
+      "sourceNote": "Pub. 970 (2025) chapter 4, Phaseout, Example 2: the same facts except you paid $2,750 of interest; the maximum deduction is $2,500, reduced by $2,500 x ($185,000 - $170,000) / $30,000 = $1,250, so the deduction is $1,250.",
+      "covers": [
+        "FED.sch1.21",
+        "FED.input_docs.1098_e"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 185000,
+            "box3": 160000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2750
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.studentLoan.lines.1": 2500,
+        "schedule1Adjustments.studentLoanInterest": 1250
+      }
+    },
+    {
+      "id": "FED.2025.student_loan_pub970_single_600",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p970.pdf",
+      "sourceNote": "Pub. 970 (2025) chapter 4, Example 1: 'During 2025, you paid $600 interest on your qualified student loan. Only you are legally obligated to make the payments. No one claimed you as a dependent ... you can deduct the $600.' Single, wages $40,000 (below the phase-out).",
+      "covers": [
+        "FED.sch1.21",
+        "FED.input_docs.1098_e"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 600
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.studentLoanInterest": 600,
+        "agiCalc.result": 39400
+      }
+    },
+    {
+      "id": "FED.2025.student_loan_pub970_claimed_dependent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p970.pdf",
+      "sourceNote": "Pub. 970 (2025) chapter 4, Example 2: you paid $1,100 of interest and your parents claimed you as a dependent; 'neither you nor your parents may deduct the student loan interest you paid in 2025.' Single, can be claimed as a dependent, wages $20,000: deduction 0.",
+      "covers": [
+        "FED.sch1.21",
+        "FED.input_docs.1098_e"
+      ],
+      "input": {
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 1100
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.studentLoan.barred": "claimed_as_dependent",
+        "schedule1Adjustments.studentLoanInterest": 0,
+        "agiCalc.result": 20000
+      }
+    },
+    {
+      "id": "FED.2026.student_loan_single_phaseout",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions (draft, Nov 24, 2026), Student Loan Interest Deduction Worksheet: single, wages $92,500, interest paid $2,000. Line 1 2,000; line 4 92,500; line 5 $85,000; line 6 7,500; line 7 = 7,500 / 15,000 = 0.500; line 8 1,000; line 9 1,000.",
+      "covers": [
+        "FED.sch1.21",
+        "FED.input_docs.1098_e"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 92500
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.studentLoan.lines.5": 85000,
+        "schedule1Adjustments.studentLoanInterest": 1000,
+        "agiCalc.result": 91500
+      }
+    },
+    {
+      "id": "FED.2026.student_loan_joint_phaseout",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions (draft), Student Loan Interest Deduction Worksheet: married filing jointly, wages $190,000, interest paid $2,500. Line 5 $175,000; line 6 15,000; line 7 = 15,000 / 30,000 = 0.500; line 8 1,250; line 9 1,250.",
+      "covers": [
+        "FED.sch1.21",
+        "FED.input_docs.1098_e"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 190000,
+            "box3": 176100
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2500
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.studentLoan.lines.5": 175000,
+        "schedule1Adjustments.studentLoanInterest": 1250
+      }
+    },
+    {
+      "id": "FED.2025.student_loan_ratio_three_places",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Student Loan Interest Deduction Worksheet: single, wages $90,000, interest $1,000. Line 6 = 90,000 - 85,000 = 5,000; line 7 = 5,000 / 15,000 'rounded to at least three places' = 0.333; line 8 = 333; line 9 = 667.",
+      "covers": [
+        "FED.sch1.21",
+        "FED.input_docs.1098_e"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 90000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 1000
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.studentLoanInterest": 667
+      }
+    },
+    {
+      "id": "FED.2025.student_loan_separate_return_barred",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 1 line 21: 'You can take this deduction only if ... Your filing status is any status except married filing separately.' Married filing separately, wages $50,000, interest $1,500: deduction 0.",
+      "covers": [
+        "FED.sch1.21",
+        "FED.input_docs.1098_e"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 1500
+        }
+      },
+      "expect": {
+        "schedule1Adjustments.studentLoan.barred": "married_filing_separately",
+        "schedule1Adjustments.studentLoanInterest": 0,
+        "agiCalc.result": 50000
+      }
+    },
+    {
+      "id": "FED.2024.student_loan_hoh_ira_in_magi",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions, Student Loan Interest Deduction Worksheet line 3: Schedule 1 lines 11 through 20 (the IRA deduction on line 20 is subtracted before the phase-out). Head of household, wages $91,000, not covered by a plan, $7,000 traditional IRA contribution (line 20 = 7,000), interest $2,500. Line 4 = 91,000 - 7,000 = 84,000; line 5 $80,000; line 6 4,000; line 7 = 4,000 / 15,000 = 0.267 (0.2667 rounded); line 8 = 667.50; line 9 = 1,832.50.",
+      "covers": [
+        "FED.sch1.21",
+        "FED.input_docs.1098_e",
+        "FED.sch1.20"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1985-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 91000
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2500,
+          "iraContributions": [
+            {
+              "id": 1,
+              "traditional": 7000
+            }
+          ]
+        }
+      },
+      "rounding": "cent",
+      "expect": {
+        "schedule1Adjustments.studentLoan.lines.4": 84000,
+        "schedule1Adjustments.studentLoan.lines.7": 0.27,
+        "schedule1Adjustments.studentLoanInterest": 1832.5
+      }
     }
   ]
 }

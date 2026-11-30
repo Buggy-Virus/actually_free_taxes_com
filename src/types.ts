@@ -2,7 +2,7 @@
  * Actually Free Taxes - Type Definitions
  */
 import type { EicResult, Schedule8812Result } from './family-credits.js';
-import type { IraResult, Form8889PartI } from './adjustments.js';
+import type { IraResult, Form8889PartI, StudentLoanInterestResult } from './adjustments.js';
 
 export type FilingStatus =
   | 'single'
@@ -506,6 +506,7 @@ export interface HsaAccount {
 }
 
 export interface Adjustments {
+  /** Interest paid on qualified student loans (Form 1098-E box 1, plus qualifying interest not on a 1098-E). */
   studentLoan: number;
   /**
    * Traditional IRA contributions entered as one amount (returns saved before WP-F5). Used only when
@@ -1155,8 +1156,9 @@ export interface Schedule1Adjustments {
   beforeIraAndStudentLoan: number;
   /** Line 20 and Pub. 590-A Worksheet 1-2 for each person. */
   ira: IraResult;
-  /** Line 21. */
+  /** Line 21 and its worksheet. */
   studentLoanInterest: number;
+  studentLoan: StudentLoanInterestResult;
   /** Line 13 and Form 8889 Part I for each account holder (taxpayer, then spouse). */
   hsa: { deduction: number; forms: Form8889PartI[] };
 }

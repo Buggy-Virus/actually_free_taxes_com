@@ -249,7 +249,10 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
   assert.strictEqual(res.grossIncomeCalc.result, 80700, 'Gross income with extra income sources');
   assert.strictEqual(res.otherTaxesCalc.selfEmploymentTax, 1130.36, 'Schedule SE tax on $8,000 NEC is $1,130.36');
   assert.strictEqual(res.otherTaxesCalc.halfSelfEmploymentTaxDeduction, 565.18, 'Half SE tax deduction is $565.18');
-  assert.strictEqual(res.agiCalc.result, 79634.82, 'AGI with $500 student loan + $565.18 half SE tax adjustment');
+  // 2024 Student Loan Interest Deduction Worksheet (Form 1040 instructions): line 4 = 80,700 - 565.18 = 80,134.82;
+  // line 6 = 134.82 over $80,000; line 7 = 134.82 / 15,000 = 0.009 (three places); line 8 = 500 x 0.009 = 4.50;
+  // line 9 = 495.50. AGI = 80,700 - 565.18 - 495.50.
+  assert.strictEqual(res.agiCalc.result, 79639.32, 'AGI with $495.50 student loan (phase-out) + $565.18 half SE tax adjustment');
   assert(res.grossIncomeCalc.sourceFields.includes('input-income-source-1'), 'Sources include freelance input');
   assert(res.grossIncomeCalc.sourceFields.includes('input-income-source-2'), 'Sources include dividends input');
 

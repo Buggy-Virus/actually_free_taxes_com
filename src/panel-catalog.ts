@@ -187,7 +187,7 @@ export const PANEL_CATALOG: PanelCatalogEntry[] = [
     section: 'adjustments',
     title: 'Student Loan Interest',
     officialTitle: 'Schedule 1 • Line 21 (Form 1098-E)',
-    shortExplanation: 'Above-the-line deduction for qualified student loan interest paid (up to $2,500).',
+    shortExplanation: 'Interest paid on qualified student loans (Form 1098-E box 1). Up to $2,500 is deductible, phased out by modified AGI; none on a separate return or if you can be claimed as a dependent.',
     ratingKey: 'adj-student-loan',
     size: 'sm',
     inputIds: ['input-adj-student-loan']

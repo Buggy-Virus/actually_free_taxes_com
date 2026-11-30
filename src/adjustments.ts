@@ -1,6 +1,6 @@
 /**
- * Schedule 1 Part II adjustments with limits of their own (WP-F5): the traditional IRA deduction (line 20) and the HSA
- * deduction (line 13, Form 8889 Part I). The engine
+ * Schedule 1 Part II adjustments with limits of their own (WP-F5): the traditional IRA deduction (line 20), the HSA
+ * deduction (line 13, Form 8889 Part I) and the student loan interest deduction (line 21). The engine
  * (src/tax-engine.ts) gathers each person's facts and the modified AGI; this module does the worksheet arithmetic.
  *
  * Sources, read 2026-11-29:
@@ -18,6 +18,9 @@
  *   Contribution Worksheet. Rev. Proc. 2023-23, 2024-25 and 2025-19 (self-only and family limits). Pub. 969 for 2024,
  *   2025 and the 2026 draft (Nov 17, 2026): Limit on Contributions, last-month rule, rules for married people,
  *   Enrolled in Medicare.
+ * - Form 1040 instructions, Schedule 1 line 21 and the Student Loan Interest Deduction Worksheet, for 2024, 2025 and
+ *   2026 (draft of Nov 24, 2026); Pub. 970 (2024 and 2025) chapter 4, Worksheet 4-1 and the examples; Rev. Proc.
+ *   2023-34, 2024-40 and 2025-32 (phase-out amounts).
  */
 import { HsaAccount, PersonRole, TaxAppState, TaxYear, W2Data, W2Summary } from './types.js';
 import { ageAtEndOfYear } from './household.js';
@@ -321,4 +324,39 @@ export function computeForm8889PartI(year: TaxYear, inp: Form8889Input): Form888
     deduction,
     excessContributions: r2(Math.max(0, line2 - deduction)),
   };
+}
+
+/** Student loan interest deduction: the $2,500 cap and the modified AGI where the phase-out starts (IRC 221). */
+export const STUDENT_LOAN_INTEREST: Record<TaxYear, { max: number; startSingle: number; startJoint: number }> = {
+  // Worksheet line 5: "Single, head of household, or qualifying surviving spouse" / "Married filing jointly".
+  2024: { max: 2500, startSingle: 80000, startJoint: 165000 },
+  2025: { max: 2500, startSingle: 85000, startJoint: 170000 },
+  2026: { max: 2500, startSingle: 85000, startJoint: 175000 },
+};
+
+export interface StudentLoanInterestResult {
+  /** Worksheet lines 1 to 9 (line 7 is the ratio, rounded to three places). */
+  lines: Record<string, number>;
+  /** Why there is no deduction, when there is none despite interest paid. */
+  barred: '' | 'married_filing_separately' | 'claimed_as_dependent';
+  deduction: number;
+}
+
+/**
+ * The Student Loan Interest Deduction Worksheet (Pub. 970 Worksheet 4-1 when Form 2555 is filed, which adds the
+ * exclusion back to line 4). Line 1 is the interest paid, not more than $2,500; line 4 is the modified AGI; line 6 the
+ * excess over $80,000 / $165,000 (2024), $85,000 / $170,000 (2025) or $85,000 / $175,000 (2026); line 7 = line 6 /
+ * $15,000 ($30,000 joint) rounded to three places, at most 1.000; line 9 = line 1 - line 1 x line 7. No deduction on
+ * a separate return or when you (or your spouse on a joint return) can be claimed as a dependent.
+ */
+export function computeStudentLoanInterest(year: TaxYear, interestPaid: number, modifiedAgi: number, joint: boolean, separate: boolean, claimedAsDependent: boolean): StudentLoanInterestResult {
+  const P = STUDENT_LOAN_INTEREST[year];
+  const line1 = Math.min(P.max, pos(interestPaid));
+  const line5 = joint ? P.startJoint : P.startSingle;
+  const line6 = Math.max(0, r2(modifiedAgi - line5));
+  const line7 = line6 > 0 ? Math.min(1, Math.round(line6 / (joint ? 30000 : 15000) * 1000) / 1000) : 0;
+  const line8 = r2(line1 * line7);
+  const barred = line1 > 0 && separate ? 'married_filing_separately' : line1 > 0 && claimedAsDependent ? 'claimed_as_dependent' : '';
+  const deduction = barred ? 0 : r2(line1 - line8);
+  return { lines: { '1': line1, '4': r2(modifiedAgi), '5': line5, '6': line6, '7': line7, '8': line8, '9': deduction }, barred, deduction };
 }

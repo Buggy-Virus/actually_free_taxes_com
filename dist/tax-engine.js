@@ -5,7 +5,7 @@
 import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extractSourceIds } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
-import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths } from './adjustments.js';
+import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest } from './adjustments.js';
 import { form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 const SCHEDULE_1A_2025_2028 = {
     tipsMax: 25000,
@@ -1781,7 +1781,6 @@ export function calculateTaxes(state) {
     // instead of line 1a) plus Form 1040 line 1e.
     const wageIncome = Math.round((totalW2Wages + taxableDependentCareBenefits) * 100) / 100;
     // Above-the-Line Adjustments (Schedule 1 Part II)
-    const studentLoanInterest = Math.min(2500, Math.max(0, Number(state.adjustments?.studentLoan) || 0));
     // Schedule 1 line 13: Form 8889 Part I for each account holder (src/adjustments.ts). Returns saved before the
     // per-person accounts hold one contribution amount: the taxpayer's, with family coverage all year.
     const legacyHsa = Math.max(0, Number(state.adjustments?.hsa) || 0);
@@ -1874,6 +1873,11 @@ export function calculateTaxes(state) {
         lumpSums: state.otherIncome?.socialSecurityLumpSums || [],
     });
     const taxableSocialSecurity = socialSecurity.taxable;
+    // Schedule 1 line 21 (src/adjustments.ts): worksheet line 4 is Form 1040 line 9 less Schedule 1 lines 11-20, 23 and
+    // 25, plus the Form 2555 exclusion (Pub. 970 Worksheet 4-1 line 5).
+    const studentLoanMagi = Math.round((incomeBesidesBenefits + taxableSocialSecurity - adjustmentsBeforeIra - iraDeduction + foreignEarnedExclusion) * 100) / 100;
+    const studentLoanCalc = computeStudentLoanInterest(year, Number(state.adjustments?.studentLoan) || 0, studentLoanMagi, isJointReturn, filingStatus === 'married_separate', !!state.taxpayer?.canBeClaimedAsDependent || (isJointReturn && !!state.spouse?.canBeClaimedAsDependent));
+    const studentLoanInterest = studentLoanCalc.deduction;
     const totalAdjustments = Math.round((adjustmentsBeforeIra + iraDeduction + studentLoanInterest) * 100) / 100;
     const extraSourcesTotal = Math.round((nonSsaExtraSourcesTotal + taxableSocialSecurity) * 100) / 100;
     const scheduleECalc = {
@@ -2879,7 +2883,7 @@ export function calculateTaxes(state) {
         scheduleC,
         recoveries,
         socialSecurity,
-        schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, ira: iraCalc, studentLoanInterest, hsa: { deduction: hsaDeduction, forms: hsaForms } },
+        schedule1Adjustments: { beforeIraAndStudentLoan: adjustmentsBeforeIra, ira: iraCalc, studentLoanInterest, studentLoan: studentLoanCalc, hsa: { deduction: hsaDeduction, forms: hsaForms } },
         retirementDistributions,
         w2Summary,
         form2441PartIII
@@ -3813,7 +3817,9 @@ export function buildCalculationBlocks(state, summary) {
     const grossRents = Math.max(0, Number(state.otherIncome?.scheduleERental?.grossRents) || 0);
     const rentalExp = Math.max(0, Number(state.otherIncome?.scheduleERental?.expenses) || 0);
     const rentalDepr = Math.max(0, Number(state.otherIncome?.scheduleERental?.depreciation) || 0);
-    const adjStudentLoan = Math.max(0, Number(state.adjustments?.studentLoan) || 0);
+    // Line 21 as allowed by the worksheet; the panel counts as set up when interest is entered.
+    const adjStudentLoanEntered = (Number(state.adjustments?.studentLoan) || 0) !== 0;
+    const adjStudentLoan = summary.schedule1Adjustments?.studentLoanInterest ?? Math.max(0, Number(state.adjustments?.studentLoan) || 0);
     // Line 20 as allowed by the IRA worksheet; the panel counts as set up when contributions are entered.
     const adjIra = summary.schedule1Adjustments?.ira.deduction ?? Math.max(0, Number(state.adjustments?.ira) || 0);
     const adjIraEntered = (Number(state.adjustments?.ira) || 0) !== 0 || (state.adjustments?.iraContributions || []).some(r => (Number(r.traditional) || 0) !== 0);
@@ -4175,7 +4181,7 @@ export function buildCalculationBlocks(state, summary) {
         ];
         const otherIncomeCombined = totalDiv + netNec + totalOther1099 + alimonyRec + unreportedTips - foreignEarnedExcl;
         const adjContribs = [
-            { label: 'Student Loan Interest', sign: '+', amount: adjStudentLoan, amountFormatted: formatCurrency(adjStudentLoan), isSetUp: adjStudentLoan !== 0, targetElementId: 'input-adj-student-loan', panelKey: 'adj-student-loan', panelSection: 'adjustments' },
+            { label: 'Student Loan Interest', sign: '+', amount: adjStudentLoan, amountFormatted: formatCurrency(adjStudentLoan), isSetUp: adjStudentLoanEntered, targetElementId: 'input-adj-student-loan', panelKey: 'adj-student-loan', panelSection: 'adjustments' },
             { label: 'Traditional IRA', sign: '+', amount: adjIra, amountFormatted: formatCurrency(adjIra), isSetUp: adjIraEntered, targetElementId: 'input-adj-ira', panelKey: 'adj-ira', panelSection: 'adjustments' },
             { label: 'HSA Contributions', sign: '+', amount: adjHsa, amountFormatted: formatCurrency(adjHsa), isSetUp: adjHsaEntered, targetElementId: 'input-adj-hsa', panelKey: 'adj-hsa', panelSection: 'adjustments' },
             { label: 'Educator Expenses', sign: '+', amount: adjEducator, amountFormatted: formatCurrency(adjEducator), isSetUp: adjEducator !== 0, targetElementId: 'input-adj-educator', panelKey: 'adj-educator', panelSection: 'adjustments' },
