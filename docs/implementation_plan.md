@@ -79,7 +79,7 @@ Update the status column: `todo`, `in progress`, `done`. Add the commit hash whe
 | F2 | Federal: standard deduction and tax computation | F1 | done (6660275; 48 cases: 15 tax_table_row, 11 worked_example, 22 hand_calculation; new household checkboxes not checked in a browser) |
 | F3 | Federal: child tax credit and EITC | F1 | done (c80ffea; 52 cases: 21 tax_table_row, 6 worked_example, 25 hand_calculation; EIC Table generated and checked against every printed cell for 2024-2026; new household inputs not checked in a browser) |
 | F4 | Federal: income documents and inputs | A1 | done (5161c0e W-2, 96a205e 1099-INT, 4f1c51d 1099-DIV, 0bee39b 1099-R, 0333634 1099-B / 8949, 00b2e03 SSA-1099, 2980ceb 1099-NEC / Schedule C, 1613e16 1099-G refunds, 9bf04e1 1098, e05e0f4 K-1 and gap sweep, then this table; 92 cases: 39 worked_example, 53 hand_calculation; new panels and inputs not checked in a browser) |
-| F5 | Federal: adjustments and Schedule 1-A | F4 | todo |
+| F5 | Federal: adjustments and Schedule 1-A | F4 | done (8d6e5d6 IRA, c36f20a HSA / Form 8889, e2f362b student loan interest, afc18bb SEP / SIMPLE / qualified plans, fc5816f Schedule 1-A tips, e428329 overtime, 2e0fc89 car loan interest, 90c7eae senior deduction and line 38, then this table; 90 cases: 46 worked_example, 44 hand_calculation; FED.sch1.16, FED.sch1a.5, FED.sch1a.3 and FED.f1040.13b stay partial with owners named; new panels and inputs not checked in a browser) |
 | F6 | Federal: Schedule A, credits, other taxes | F2, F4 | todo |
 | S0 | State framework | A1, F1, F2 | todo |
 | S1 | States batch 1: CA NY PA IL OH GA NC MI NJ VA | S0 | todo |

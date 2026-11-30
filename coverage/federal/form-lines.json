@@ -2527,7 +2527,7 @@
       "status": "partial",
       "tier": "situational",
       "engineAnchor": "const obbbaMagi = Math.round((agi + foreignEarnedExclusion) * 100) / 100;",
-      "gap": "Only line 2b is added.",
+      "gap": "Only line 2b is added; lines 2a, 2c and 2d have no inputs (WP-F7).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
@@ -2544,7 +2544,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "const obbbaMagi = Math.round((agi + foreignEarnedExclusion) * 100) / 100;",
-      "gap": "MAGI = AGI + foreign earned income exclusion; Puerto Rico, housing and Form 4563 add-backs are missing.",
+      "gap": "MAGI = AGI + the Form 2555 exclusion (line 2b). Open (WP-F7): excluded Puerto Rico income (line 2a), the Form 2555 housing deduction (line 2c, Schedule 1 line 24j) and the Form 4563 exclusion (line 2d) have no inputs, so a filer with them gets too low a MAGI here.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",

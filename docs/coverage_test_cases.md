@@ -10,10 +10,10 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 302 | 0 | 102 | 36 | 164 | 99 | 23 |
+| Federal | 302 | 0 | 102 | 36 | 164 | 99 | 15 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 302 | 0 | 102 | 36 | 164 | 149 | 73 |
+| All | 302 | 0 | 102 | 36 | 164 | 149 | 65 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 302 | 0 | 102 | 36 | 164 | 99 | 23 |
+| Federal | 302 | 0 | 102 | 36 | 164 | 99 | 15 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (73)
+## 1. Implemented entries with no case (65)
 
 `--strict-cases` fails on this list.
 
@@ -127,15 +127,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.f1040.35a` | Form 1040 line 35a: Amount of line 34 you want refunded to you (Form 8888 checkbox) |
 | `FED.f1040.37` | Form 1040 line 37: Amount you owe |
 | `FED.sch1.8b` | Schedule 1 line 8b: Gambling |
-| `FED.sch1a.1` | Schedule 1-A line 1: Amount from Form 1040, line 11b |
 | `FED.sch1a.2b` | Schedule 1-A line 2b: Amount from Form 2555, line 45 (foreign earned income exclusion) |
-| `FED.sch1a.8` | Schedule 1-A line 8: Amount from line 3 (MAGI) |
-| `FED.sch1a.10` | Schedule 1-A line 10: Subtract line 9 from line 8 |
-| `FED.sch1a.16` | Schedule 1-A line 16: Amount from line 3 (MAGI) |
-| `FED.sch1a.18` | Schedule 1-A line 18: Subtract line 17 from line 16 |
-| `FED.sch1a.22b` | Schedule 1-A line 22b: Applicable passenger vehicle 2: VIN, interest deducted on Sch C/E/F, Schedule 1-A interest |
-| `FED.sch1a.25` | Schedule 1-A line 25: Amount from line 3 (MAGI) |
-| `FED.sch1a.31` | Schedule 1-A line 31: Amount from line 3 (MAGI) |
 | `FED.schA.medical_floor` | Medical and dental expenses deductible above 7.5% of AGI (line 1-4) |
 | `FED.schA.salt_cap` | SALT limitation: $10,000 (2024); $40,000/$40,400 with 30% MAGI phase-down to a $10,000 floor (2025/2026); half for MFS |
 | `FED.schSE.half_se_deduction` | Deduction for one-half of SE tax (Schedule 1 line 15) |
@@ -192,7 +184,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (44)
+## 2. Implemented entries whose only cases are hand calculations (52)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -217,20 +209,28 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch1.7` | Schedule 1 line 7: Unemployment compensation | `FED.2025.g_state_refund_partly_taxable`, `FED.2024.g_legacy_amount_is_box1` |
 | `FED.sch1.10` | Schedule 1 line 10: Additional income (combine lines 1 through 7 and 9) | `FED.2025.schc_loss_spouse_business` |
 | `FED.sch1.18` | Schedule 1 line 18: Penalty on early withdrawal of savings | `FED.2025.int_schedule_b_part1_adjustments` |
-| `FED.sch1a.9` | Schedule 1-A line 9: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
+| `FED.sch1a.1` | Schedule 1-A line 1: Amount from Form 1040, line 11b | `FED.2025.tips_phaseout_whole_thousands` |
+| `FED.sch1a.8` | Schedule 1-A line 8: Amount from line 3 (MAGI) | `FED.2025.tips_phaseout_whole_thousands` |
+| `FED.sch1a.9` | Schedule 1-A line 9: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds`, `FED.2025.tips_phaseout_whole_thousands` |
+| `FED.sch1a.10` | Schedule 1-A line 10: Subtract line 9 from line 8 | `FED.2025.tips_phaseout_whole_thousands` |
 | `FED.sch1a.14b` | Schedule 1-A line 14b: Qualified overtime compensation included in Form 1099-NEC or 1099-MISC | `FED.2026.overtime_w2_code_tt_and_1099` |
-| `FED.sch1a.17` | Schedule 1-A line 17: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
+| `FED.sch1a.16` | Schedule 1-A line 16: Amount from line 3 (MAGI) | `FED.2025.overtime_box14_and_phaseout` |
+| `FED.sch1a.17` | Schedule 1-A line 17: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds`, `FED.2025.overtime_box14_and_phaseout` |
+| `FED.sch1a.18` | Schedule 1-A line 18: Subtract line 17 from line 16 | `FED.2025.overtime_box14_and_phaseout` |
 | `FED.sch1a.19` | Schedule 1-A line 19: Divide line 18 by $1,000, rounded down to a whole number | `FED.2025.overtime_box14_and_phaseout` |
 | `FED.sch1a.20` | Schedule 1-A line 20: Multiply line 19 by $100 | `FED.2025.overtime_box14_and_phaseout` |
 | `FED.sch1a.22a` | Schedule 1-A line 22a: Applicable passenger vehicle 1: VIN, interest deducted on Sch C/E/F, Schedule 1-A interest | `FED.2025.car_loan_personal_use_85_percent`, `FED.2025.car_loan_phaseout_part_of_1000`, `FED.2026.car_loan_joint_cap_and_phaseout`, `FED.2025.car_loan_used_vehicle_and_schedule_c_part`, `FED.2025.car_loan_vin_required`, `FED.2025.car_loan_separate_return_allowed`, `FED.2025.car_loan_older_single_amount` |
+| `FED.sch1a.22b` | Schedule 1-A line 22b: Applicable passenger vehicle 2: VIN, interest deducted on Sch C/E/F, Schedule 1-A interest | `FED.2025.car_loan_used_vehicle_and_schedule_c_part` |
 | `FED.sch1a.23` | Schedule 1-A line 23: Add lines 22a and 22b, column (iii) | `FED.2025.car_loan_personal_use_85_percent`, `FED.2025.car_loan_phaseout_part_of_1000`, `FED.2026.car_loan_joint_cap_and_phaseout`, `FED.2025.car_loan_used_vehicle_and_schedule_c_part`, `FED.2025.car_loan_vin_required`, `FED.2025.car_loan_separate_return_allowed`, `FED.2025.car_loan_older_single_amount` |
 | `FED.sch1a.24` | Schedule 1-A line 24: Smaller of line 23 or $10,000 | `FED.2025.car_loan_personal_use_85_percent`, `FED.2025.car_loan_phaseout_part_of_1000`, `FED.2026.car_loan_joint_cap_and_phaseout`, `FED.2025.car_loan_used_vehicle_and_schedule_c_part`, `FED.2025.car_loan_vin_required`, `FED.2025.car_loan_separate_return_allowed`, `FED.2025.car_loan_older_single_amount` |
-| `FED.sch1a.26` | Schedule 1-A line 26: $100,000 ($200,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds`, `FED.2025.car_loan_separate_return_allowed` |
+| `FED.sch1a.25` | Schedule 1-A line 25: Amount from line 3 (MAGI) | `FED.2025.car_loan_phaseout_part_of_1000` |
+| `FED.sch1a.26` | Schedule 1-A line 26: $100,000 ($200,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds`, `FED.2025.car_loan_phaseout_part_of_1000`, `FED.2025.car_loan_separate_return_allowed` |
 | `FED.sch1a.27` | Schedule 1-A line 27: Subtract line 26 from line 25 | `FED.2025.car_loan_phaseout_part_of_1000` |
 | `FED.sch1a.28` | Schedule 1-A line 28: Divide line 27 by $1,000, rounded up to a whole number | `FED.2025.car_loan_phaseout_part_of_1000` |
 | `FED.sch1a.29` | Schedule 1-A line 29: Multiply line 28 by $200 | `FED.2025.car_loan_phaseout_part_of_1000` |
 | `FED.sch1a.30` | Schedule 1-A line 30: Qualified passenger vehicle loan interest deduction | `FED.2025.car_loan_personal_use_85_percent`, `FED.2025.car_loan_phaseout_part_of_1000`, `FED.2026.car_loan_joint_cap_and_phaseout`, `FED.2025.car_loan_used_vehicle_and_schedule_c_part`, `FED.2025.car_loan_vin_required`, `FED.2025.car_loan_separate_return_allowed`, `FED.2025.car_loan_older_single_amount`, `FED.2025.schedule_1a_all_parts_joint` |
-| `FED.sch1a.32` | Schedule 1-A line 32: $75,000 ($150,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
+| `FED.sch1a.31` | Schedule 1-A line 31: Amount from line 3 (MAGI) | `FED.2025.senior_joint_phaseout_both` |
+| `FED.sch1a.32` | Schedule 1-A line 32: $75,000 ($150,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds`, `FED.2025.senior_joint_phaseout_both` |
 | `FED.sch1a.33` | Schedule 1-A line 33: Subtract line 32 from line 31 | `FED.2025.senior_joint_phaseout_both` |
 | `FED.sch1a.34` | Schedule 1-A line 34: Multiply line 33 by 6% | `FED.2025.senior_joint_phaseout_both` |
 | `FED.sch1a.35` | Schedule 1-A line 35: Subtract line 34 from $6,000 | `FED.2025.senior_joint_phaseout_both`, `FED.2026.senior_born_january_1_1962` |

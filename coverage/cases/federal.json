@@ -10824,7 +10824,11 @@
         "FED.sch1a.38",
         "FED.f1040.13b",
         "FED.sch1a.11",
-        "FED.sch1a.12"
+        "FED.sch1a.12",
+        "FED.sch1a.1",
+        "FED.sch1a.8",
+        "FED.sch1a.9",
+        "FED.sch1a.10"
       ],
       "input": {
         "taxpayer": {
@@ -11243,7 +11247,10 @@
         "FED.f1040.13b",
         "FED.sch1a.19",
         "FED.sch1a.20",
-        "FED.input_docs.w2_boxes_14_20"
+        "FED.input_docs.w2_boxes_14_20",
+        "FED.sch1a.16",
+        "FED.sch1a.17",
+        "FED.sch1a.18"
       ],
       "input": {
         "taxpayer": {
@@ -11480,7 +11487,9 @@
         "FED.f1040.13b",
         "FED.sch1a.27",
         "FED.sch1a.28",
-        "FED.sch1a.29"
+        "FED.sch1a.29",
+        "FED.sch1a.25",
+        "FED.sch1a.26"
       ],
       "input": {
         "w2s": [
@@ -11568,7 +11577,8 @@
         "FED.sch1a.24",
         "FED.sch1a.30",
         "FED.sch1a.38",
-        "FED.f1040.13b"
+        "FED.f1040.13b",
+        "FED.sch1a.22b"
       ],
       "input": {
         "w2s": [
@@ -11807,7 +11817,9 @@
         "FED.sch1a.36b",
         "FED.sch1a.33",
         "FED.sch1a.34",
-        "FED.sch1a.35"
+        "FED.sch1a.35",
+        "FED.sch1a.31",
+        "FED.sch1a.32"
       ],
       "input": {
         "filingStatus": "married_joint",
