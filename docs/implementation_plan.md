@@ -84,8 +84,8 @@ Update the status column: `todo`, `in progress`, `done`. Add the commit hash whe
 | F6b | Federal core cleanup: items F1 to F6 left open | F6 | todo |
 | S0 | State framework | A1, F1, F2 | done (5302ec5 framework and Pennsylvania pilot, then this table with docs/state_module_guide.md and the PA form approval row; 62 PA cases: 2 worked_example, 20 tax_table_row, 40 hand_calculation; PA 2026 uses figures the 2026 forms do not yet confirm, marked partial; new PA panels and the 1099 state boxes not checked in a browser) |
 | S1 | States batch 1: CA NY PA IL OH GA NC MI NJ VA | S0 | in progress (resident modules for all ten merged: f58f7ed PA CA NY, 88e0d19 IL OH GA, 7da40a3 NC MI NJ, 1199bcf VA; rate schedules implemented except CA, NY and NJ for 2026; 8 to 21 rules per state still partial, listed in docs/coverage_open_gaps.md; legacy table blocks not yet deleted; no screen checked in a browser) |
-| S2 | States batch 2: AZ MA IN MD MO WI CO MN SC AL | S0 | in progress (AZ resident module merged in 1199bcf; MA not started because mass.gov refuses automated downloads; the rest todo) |
-| S3 | States batch 3: LA KY OR OK CT UT IA AR MS KS | S0 | todo |
+| S2 | States batch 2: AZ MA IN MD MO WI CO MN SC AL | S0 | in progress (resident modules merged: 1199bcf AZ, a52c6c1 IN MD MO, e06a0b5 WI CO MN, e83b058 SC AL; MA not started because mass.gov refuses automated downloads; Maryland county tax still the old flat 3.2% until WP-L1; most rules per state still partial, listed in docs/coverage_open_gaps.md) |
+| S3 | States batch 3: LA KY OR OK CT UT IA AR MS KS | S0 | in progress (resident modules merged: e83b058 LA, 3da3d09 KY OR OK; CT UT IA AR MS KS todo) |
 | S4 | States batch 4: NM NE ID WV HI ME MT RI DE ND VT DC WA | S0 | todo |
 | M1 | Residency inputs and part-year returns | S0 | todo |
 | M2 | Nonresident returns, other-state credit, reciprocity | M1 | todo |
