@@ -1,0 +1,2387 @@
+{
+  "jurisdiction": "ME",
+  "cases": [
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.single_50k_wages",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_tax_tables_2.pdf",
+      "sourceNote": "Line 14 = 50,000; no modifications; line 17 = standard deduction 14,600 (line 16 is under the phase-out start); line 18 = 1 x 5,000; line 19 = 30,400; line 20: 2024 tax table row 30,400-30,500, column single / MFS: 1,808. Total income 50,000 is above the sales tax fairness credit limit. Withholding 2,000; refund 192.",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions",
+        "ME.starting_point",
+        "ME.withholding_payments",
+        "ME.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.stateFilingStatus": "3",
+        "stateReturnsCalc.ME.lines.16": 50000,
+        "stateReturnsCalc.ME.lines.17": 14600,
+        "stateReturnsCalc.ME.lines.18": 5000,
+        "stateReturnsCalc.ME.lines.19": 30400,
+        "stateReturnsCalc.ME.lines.20": 1808,
+        "stateReturnsCalc.ME.lines.24": 1808,
+        "stateReturnsCalc.ME.lines.25e": 0,
+        "stateReturnsCalc.ME.refund": 192
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.mfj_90k_two_children_dependent_credit",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_tax_tables_2.pdf",
+      "sourceNote": "Joint, wages 90,000, children age 5 and 10. Line 13 = 2, line 13a = 2; line 17 = 29,200; line 18 = 2 x 5,000; line 19 = 50,800; line 20: 2024 tax table row 50,800-50,900, column married filing jointly: 2,949. Schedule A line 1, dependent exemption tax credit: 2 x 300 = 600 (2024 worksheet; Maine AGI under 400,000), refundable.",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions",
+        "ME.child_dependent_credits.dependent_exemption_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2019-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2014-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.stateFilingStatus": "4",
+        "stateReturnsCalc.ME.lines.13": 2,
+        "stateReturnsCalc.ME.lines.13a": 2,
+        "stateReturnsCalc.ME.lines.19": 50800,
+        "stateReturnsCalc.ME.lines.20": 2949,
+        "stateReturnsCalc.ME.lines.A-1": 600,
+        "stateReturnsCalc.ME.lines.25c": 600,
+        "stateReturnsCalc.ME.amountOwed": 2349
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.hoh_60k_one_child",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_tax_tables_2.pdf",
+      "sourceNote": "Head of household, wages 60,000, one child age 10. Line 17 = 21,900; line 18 = 5,000; line 19 = 33,100; line 20: 2024 tax table row 33,100-33,200, column head of household: 1,923. Dependent exemption credit 300.",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions",
+        "ME.child_dependent_credits.dependent_exemption_credit",
+        "ME.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2014-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.stateFilingStatus": "6",
+        "stateReturnsCalc.ME.lines.17": 21900,
+        "stateReturnsCalc.ME.lines.19": 33100,
+        "stateReturnsCalc.ME.lines.20": 1923,
+        "stateReturnsCalc.ME.lines.A-1": 300
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.mfs_70k",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_tax_tables_2.pdf",
+      "sourceNote": "Married filing separately, wages 70,000; line 17 = 14,600; line 18 = 5,000; line 19 = 50,400; line 20: 2024 tax table row 50,400-50,500, column single / MFS: 3,158 (the single / MFS column). No sales tax fairness credit for married filing separately.",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.stateFilingStatus": "5",
+        "stateReturnsCalc.ME.lines.19": 50400,
+        "stateReturnsCalc.ME.lines.20": 3158,
+        "stateReturnsCalc.ME.lines.25e": 0
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.single_130k_deduction_phaseout",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_book_gen_instr.pdf",
+      "sourceNote": "Single, wages 130,000. Worksheet for Standard / Itemized Deductions: (130,000 - 97,150) / 75,000 = 0.4380; 14,600 x 0.4380 = 6,395; line 17 = 8,205. Line 18 = 5,000 (below the exemption phase-out). Line 19 = 116,795; line 20: 2024 rate schedule (single / MFS) on 116,795 = 7857.44, rounded 7857.",
+      "covers": [
+        "ME.standard_deduction",
+        "ME.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 130000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 130000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.17-ratio": 4380,
+        "stateReturnsCalc.ME.lines.17": 8205,
+        "stateReturnsCalc.ME.lines.18": 5000,
+        "stateReturnsCalc.ME.lines.19": 116795,
+        "stateReturnsCalc.ME.lines.20": 7857
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.zero_income_sales_tax_fairness_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_book_gen_instr.pdf",
+      "sourceNote": "No income: line 19 = 0, tax 0. Schedule PTFC/STFC: total income 0, single, line 17 table: 150 (refundable, line 25e).",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions",
+        "ME.property_rent_credits.sales_tax_fairness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.19": 0,
+        "stateReturnsCalc.ME.lines.20": 0,
+        "stateReturnsCalc.ME.lines.PT-3": 0,
+        "stateReturnsCalc.ME.lines.25e": 150,
+        "stateReturnsCalc.ME.refund": 150
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.single_70_social_security_and_pension_deduction",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_book_gen_instr.pdf",
+      "sourceNote": "Single, 70: pension 30,000 (1099-R), Social Security 20,000. Federal taxable benefits = min(17,000, 0.85 x (40,000 - 34,000) + 4,500) = 9,600; federal AGI 39,600. Schedule 1S line 3 = 9,600. Pension Income Deduction Worksheet: P1 30,000; P2 45,864; P3 20,000 (benefits received); P4 25,864; P5 25,864; line 4 = 25,864. Line 15b = 35,464; line 16 = 4,136; line 17 = 14,600 + 1,950 (65 or over) = 16,550; line 19 = 0.",
+      "covers": [
+        "ME.retirement_income.social_security",
+        "ME.retirement_income.pension_deduction",
+        "ME.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1954-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "socialSecurity.taxable": 9600,
+        "agiCalc.result": 39600,
+        "stateReturnsCalc.ME.lines.1S-3": 9600,
+        "stateReturnsCalc.ME.lines.P-4A": 25864,
+        "stateReturnsCalc.ME.lines.P-5A": 25864,
+        "stateReturnsCalc.ME.lines.1S-4": 25864,
+        "stateReturnsCalc.ME.lines.16": 4136,
+        "stateReturnsCalc.ME.lines.17": 16550,
+        "stateReturnsCalc.ME.lines.19": 0,
+        "stateReturnsCalc.ME.lines.20": 0
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.military_retirement_subtracted",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_book_gen_instr.pdf",
+      "sourceNote": "Single, 50: wages 30,000 and U.S. military retirement 40,000 (1099-R marked military). Pension worksheet line P9 = 40,000, line P10 = 40,000 -> Schedule 1S line 4. Line 16 = 70,000 - 40,000 = 30,000; line 19 = 10,400; line 20: 2024 tax table row 10,400-10,500, column single / MFS: 606.",
+      "covers": [
+        "ME.retirement_income.pension_deduction",
+        "ME.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1974-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ME",
+            "section": "adjustments",
+            "itemKey": "me-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.P-9A": 40000,
+        "stateReturnsCalc.ME.lines.1S-4": 40000,
+        "stateReturnsCalc.ME.lines.16": 30000,
+        "stateReturnsCalc.ME.lines.19": 10400,
+        "stateReturnsCalc.ME.lines.20": 606
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.interest_us_obligations_and_other_state_bonds",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_tax_tables_2.pdf",
+      "sourceNote": "Single, wages 40,000; 1099-INT box 1 1,000, box 3 500, box 8 800 (other states). Federal AGI 41,500; Schedule 1A line 1 = 800; Schedule 1S line 1 = 500; line 16 = 41,800; line 19 = 22,200; line 20: 2024 tax table row 22,200-22,300, column single / MFS: 1,291.",
+      "covers": [
+        "ME.additions_subtractions",
+        "ME.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 800
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.14": 41500,
+        "stateReturnsCalc.ME.lines.1A-1": 800,
+        "stateReturnsCalc.ME.lines.1S-1": 500,
+        "stateReturnsCalc.ME.lines.16": 41800,
+        "stateReturnsCalc.ME.lines.19": 22200,
+        "stateReturnsCalc.ME.lines.20": 1291
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.mfj_child_care_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_book_gen_instr.pdf",
+      "sourceNote": "Joint, wages 30,000 each, one child age 5, care expenses 3,000 (no Star 5 provider). Federal Form 2441 credit 600 (20%). Child Care Credit Worksheet: line 3 = 25% x 600 = 150; line 5 refundable = min(150, 500) = 150; line 6 = 0. Dependent exemption credit 300. Line 19 = 20,800; line 20: 2024 tax table row 20,800-20,900, column married filing jointly: 1,209.",
+      "covers": [
+        "ME.child_dependent_credits.child_care",
+        "ME.child_dependent_credits.dependent_exemption_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2019-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "creditsCalc.childCareCredit": 600,
+        "stateReturnsCalc.ME.lines.A-2": 150,
+        "stateReturnsCalc.ME.lines.A-11": 0,
+        "stateReturnsCalc.ME.lines.A-1": 300,
+        "stateReturnsCalc.ME.lines.20": 1209
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.single_renter_ptfc_and_stfc",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_book_gen_instr.pdf",
+      "sourceNote": "Single, 40, wages 30,000, rent 12,000 (no utilities). Schedule PTFC/STFC: line 3 = 30,000 (under the 61,250 limit); 5e = 15% x 12,000 = 1,800; line 6 = 1,800; line 8 = 2,450; line 9 = 1,800; line 10 = 4% x 30,000 = 1,200; line 11 = 600; line 13 = min(600, 1,000); line 16 = 600. Line 17 (single table): 40. Line 19 = 10,400; line 20: 2024 tax table row 10,400-10,500, column single / MFS: 606; refund = 600 + 40 - 606 = 34.",
+      "covers": [
+        "ME.property_rent_credits.ptfc",
+        "ME.property_rent_credits.sales_tax_fairness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1984-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ME",
+            "section": "credits",
+            "itemKey": "me-ptfc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rent": 12000
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.PT-3": 30000,
+        "stateReturnsCalc.ME.lines.PT-6": 1800,
+        "stateReturnsCalc.ME.lines.PT-10": 1200,
+        "stateReturnsCalc.ME.lines.25d": 600,
+        "stateReturnsCalc.ME.lines.25e": 40,
+        "stateReturnsCalc.ME.lines.20": 606,
+        "stateReturnsCalc.ME.refund": 34
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.single_bracket_edge",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_tax_tables_2.pdf",
+      "sourceNote": "Single, wages 45,650: line 19 = 26,050, the start of the 6.75% bracket; line 20: 2024 tax table row 26,000-26,100, column single / MFS: 1,511.",
+      "covers": [
+        "ME.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 45650,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 45650,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.19": 26050,
+        "stateReturnsCalc.ME.lines.20": 1511
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.itemized_schedule_2",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_book_gen_instr.pdf",
+      "sourceNote": "Single, wages 120,000, Maine withholding 6,000, real estate tax 4,000, mortgage interest 20,000, gifts 5,000; the federal return itemizes (Schedule A line 5e 10,000, line 17 35,000). Schedule 2: line 4 = 35,000 - 10,000 (line 2a) + 4,000 (line 3b) = 29,000, under the cap; line 7 = 29,000. Phase-out: (120,000 - 97,150) / 75,000 = 0.3047; 29,000 x 0.3047 = 8,836; line 17 = 20,164. Line 19 = 94,836; line 20: 2024 tax table row 94,800-94,900, column single / MFS: 6,288.",
+      "covers": [
+        "ME.itemized_deductions",
+        "ME.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 120000,
+                "stateTaxWithheld": 6000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 4000,
+          "mortgageInterest": 20000,
+          "charity": 5000
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.17": 35000,
+        "stateReturnsCalc.ME.lines.2-1": 35000,
+        "stateReturnsCalc.ME.lines.2-2a": 10000,
+        "stateReturnsCalc.ME.lines.2-3b": 4000,
+        "stateReturnsCalc.ME.lines.2-7": 29000,
+        "stateReturnsCalc.ME.lines.17": 20164,
+        "stateReturnsCalc.ME.lines.19": 94836,
+        "stateReturnsCalc.ME.lines.20": 6288
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.use_tax_from_records",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_book_gen_instr.pdf",
+      "sourceNote": "Line 30: purchases of 1,000 without Maine sales tax x 5.5% = 55, added to the amount due.",
+      "covers": [
+        "ME.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ME",
+            "section": "credits",
+            "itemKey": "me-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "records",
+                "purchases": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.30": 55
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.single_50k_wages",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_tax_tables.pdf",
+      "sourceNote": "Line 14 = 50,000; no modifications; line 17 = standard deduction 15,000 (line 16 is under the phase-out start); line 18 = 1 x 5,150; line 19 = 29,850; line 20: 2025 tax table row 29,800-29,900, column single / MFS: 1,760. Total income 50,000 is above the sales tax fairness credit limit. Withholding 2,000; refund 240.",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions",
+        "ME.starting_point",
+        "ME.withholding_payments",
+        "ME.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.stateFilingStatus": "3",
+        "stateReturnsCalc.ME.lines.16": 50000,
+        "stateReturnsCalc.ME.lines.17": 15000,
+        "stateReturnsCalc.ME.lines.18": 5150,
+        "stateReturnsCalc.ME.lines.19": 29850,
+        "stateReturnsCalc.ME.lines.20": 1760,
+        "stateReturnsCalc.ME.lines.24": 1760,
+        "stateReturnsCalc.ME.lines.25e": 0,
+        "stateReturnsCalc.ME.refund": 240
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.mfj_90k_two_children_dependent_credit",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_tax_tables.pdf",
+      "sourceNote": "Joint, wages 90,000, children age 5 and 10. Line 13 = 2, line 13a = 2; line 17 = 30,000; line 18 = 2 x 5,150; line 19 = 49,700; line 20: 2025 tax table row 49,700-49,800, column married filing jointly: 2,886. Schedule A line 1, dependent exemption tax credit: 305 (child age 10) + 610 (child age 5, under 6) = 915 (2025 worksheet; Maine AGI under 150,000), refundable.",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions",
+        "ME.child_dependent_credits.dependent_exemption_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2015-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.stateFilingStatus": "4",
+        "stateReturnsCalc.ME.lines.13": 2,
+        "stateReturnsCalc.ME.lines.13a": 2,
+        "stateReturnsCalc.ME.lines.19": 49700,
+        "stateReturnsCalc.ME.lines.20": 2886,
+        "stateReturnsCalc.ME.lines.A-1": 915,
+        "stateReturnsCalc.ME.lines.25c": 915,
+        "stateReturnsCalc.ME.amountOwed": 1971
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.hoh_60k_one_child",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_tax_tables.pdf",
+      "sourceNote": "Head of household, wages 60,000, one child age 10. Line 17 = 22,500; line 18 = 5,150; line 19 = 32,350; line 20: 2025 tax table row 32,300-32,400, column head of household: 1,876. Dependent exemption credit 305.",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions",
+        "ME.child_dependent_credits.dependent_exemption_credit",
+        "ME.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2015-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.stateFilingStatus": "6",
+        "stateReturnsCalc.ME.lines.17": 22500,
+        "stateReturnsCalc.ME.lines.19": 32350,
+        "stateReturnsCalc.ME.lines.20": 1876,
+        "stateReturnsCalc.ME.lines.A-1": 305
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.mfs_70k",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_tax_tables.pdf",
+      "sourceNote": "Married filing separately, wages 70,000; line 17 = 15,000; line 18 = 5,150; line 19 = 49,850; line 20: 2025 tax table row 49,800-49,900, column single / MFS: 3,110 (the single / MFS column). No sales tax fairness credit for married filing separately.",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.stateFilingStatus": "5",
+        "stateReturnsCalc.ME.lines.19": 49850,
+        "stateReturnsCalc.ME.lines.20": 3110,
+        "stateReturnsCalc.ME.lines.25e": 0
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.single_130k_deduction_phaseout",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "sourceNote": "Single, wages 130,000. Worksheet for Standard / Itemized Deductions: (130,000 - 100,000) / 75,000 = 0.4000; 15,000 x 0.4000 = 6,000; line 17 = 9,000. Line 18 = 5,150 (below the exemption phase-out). Line 19 = 115,850; line 20: 2025 rate schedule (single / MFS) on 115,850 = 7774.60, rounded 7775.",
+      "covers": [
+        "ME.standard_deduction",
+        "ME.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 130000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 130000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.17-ratio": 4000,
+        "stateReturnsCalc.ME.lines.17": 9000,
+        "stateReturnsCalc.ME.lines.18": 5150,
+        "stateReturnsCalc.ME.lines.19": 115850,
+        "stateReturnsCalc.ME.lines.20": 7775
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.zero_income_sales_tax_fairness_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "sourceNote": "No income: line 19 = 0, tax 0. Schedule PTFC/STFC: total income 0, single, line 17 table: 155 (refundable, line 25e).",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions",
+        "ME.property_rent_credits.sales_tax_fairness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.19": 0,
+        "stateReturnsCalc.ME.lines.20": 0,
+        "stateReturnsCalc.ME.lines.PT-3": 0,
+        "stateReturnsCalc.ME.lines.25e": 155,
+        "stateReturnsCalc.ME.refund": 155
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.single_70_social_security_and_pension_deduction",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "sourceNote": "Single, 70: pension 30,000 (1099-R), Social Security 20,000. Federal taxable benefits = min(17,000, 0.85 x (40,000 - 34,000) + 4,500) = 9,600; federal AGI 39,600. Schedule 1S line 3 = 9,600. Pension Income Deduction Worksheet: P1 30,000; P2 48,216; P3 20,000 (benefits received); P4 28,216; P5 28,216; line 4 = 28,216. Line 15b = 37,816; line 16 = 1,784; line 17 = 15,000 + 2,000 (65 or over) = 17,000; line 19 = 0.",
+      "covers": [
+        "ME.retirement_income.social_security",
+        "ME.retirement_income.pension_deduction",
+        "ME.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "socialSecurity.taxable": 9600,
+        "agiCalc.result": 39600,
+        "stateReturnsCalc.ME.lines.1S-3": 9600,
+        "stateReturnsCalc.ME.lines.P-4A": 28216,
+        "stateReturnsCalc.ME.lines.P-5A": 28216,
+        "stateReturnsCalc.ME.lines.1S-4": 28216,
+        "stateReturnsCalc.ME.lines.16": 1784,
+        "stateReturnsCalc.ME.lines.17": 17000,
+        "stateReturnsCalc.ME.lines.19": 0,
+        "stateReturnsCalc.ME.lines.20": 0
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.military_retirement_subtracted",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "sourceNote": "Single, 50: wages 30,000 and U.S. military retirement 40,000 (1099-R marked military). Pension worksheet line P9 = 40,000, line P10 = 40,000 -> Schedule 1S line 4. Line 16 = 70,000 - 40,000 = 30,000; line 19 = 9,850; line 20: 2025 tax table row 9,800-9,900, column single / MFS: 571.",
+      "covers": [
+        "ME.retirement_income.pension_deduction",
+        "ME.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1975-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ME",
+            "section": "adjustments",
+            "itemKey": "me-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.P-9A": 40000,
+        "stateReturnsCalc.ME.lines.1S-4": 40000,
+        "stateReturnsCalc.ME.lines.16": 30000,
+        "stateReturnsCalc.ME.lines.19": 9850,
+        "stateReturnsCalc.ME.lines.20": 571
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.interest_us_obligations_and_other_state_bonds",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_tax_tables.pdf",
+      "sourceNote": "Single, wages 40,000; 1099-INT box 1 1,000, box 3 500, box 8 800 (other states). Federal AGI 41,500; Schedule 1A line 1 = 800; Schedule 1S line 1 = 500; line 16 = 41,800; line 19 = 21,650; line 20: 2025 tax table row 21,600-21,700, column single / MFS: 1,256.",
+      "covers": [
+        "ME.additions_subtractions",
+        "ME.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 800
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.14": 41500,
+        "stateReturnsCalc.ME.lines.1A-1": 800,
+        "stateReturnsCalc.ME.lines.1S-1": 500,
+        "stateReturnsCalc.ME.lines.16": 41800,
+        "stateReturnsCalc.ME.lines.19": 21650,
+        "stateReturnsCalc.ME.lines.20": 1256
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.mfj_child_care_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "sourceNote": "Joint, wages 30,000 each, one child age 5, care expenses 3,000 (no Star 5 provider). Federal Form 2441 credit 600 (20%). Child Care Credit Worksheet: line 3 = 25% x 600 = 150; line 5 refundable = min(150, 500) = 150; line 6 = 0. Dependent exemption credit 610. Line 19 = 19,700; line 20: 2025 tax table row 19,700-19,800, column married filing jointly: 1,146.",
+      "covers": [
+        "ME.child_dependent_credits.child_care",
+        "ME.child_dependent_credits.dependent_exemption_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "creditsCalc.childCareCredit": 600,
+        "stateReturnsCalc.ME.lines.A-2": 150,
+        "stateReturnsCalc.ME.lines.A-11": 0,
+        "stateReturnsCalc.ME.lines.A-1": 610,
+        "stateReturnsCalc.ME.lines.20": 1146
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.single_renter_ptfc_and_stfc",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "sourceNote": "Single, 40, wages 30,000, rent 12,000 (no utilities). Schedule PTFC/STFC: line 3 = 30,000 (under the 63,750 limit); 5e = 15% x 12,000 = 1,800; line 6 = 1,800; line 8 = 2,550; line 9 = 1,800; line 10 = 4% x 30,000 = 1,200; line 11 = 600; line 13 = min(600, 1,000); line 16 = 600. Line 17 (single table): 55. Line 19 = 9,850; line 20: 2025 tax table row 9,800-9,900, column single / MFS: 571; refund = 600 + 55 - 571 = 84.",
+      "covers": [
+        "ME.property_rent_credits.ptfc",
+        "ME.property_rent_credits.sales_tax_fairness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1985-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ME",
+            "section": "credits",
+            "itemKey": "me-ptfc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rent": 12000
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.PT-3": 30000,
+        "stateReturnsCalc.ME.lines.PT-6": 1800,
+        "stateReturnsCalc.ME.lines.PT-10": 1200,
+        "stateReturnsCalc.ME.lines.25d": 600,
+        "stateReturnsCalc.ME.lines.25e": 55,
+        "stateReturnsCalc.ME.lines.20": 571,
+        "stateReturnsCalc.ME.refund": 84
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.single_bracket_edge",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_tax_tables.pdf",
+      "sourceNote": "Single, wages 46,950: line 19 = 26,800, the start of the 6.75% bracket; line 20: 2025 tax table row 26,800-26,900, column single / MFS: 1,557.",
+      "covers": [
+        "ME.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 46950,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 46950,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.19": 26800,
+        "stateReturnsCalc.ME.lines.20": 1557
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.itemized_schedule_2",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "sourceNote": "Single, wages 120,000, Maine withholding 6,000, real estate tax 4,000, mortgage interest 20,000, gifts 5,000; the federal return itemizes (Schedule A line 5e 10,000, line 17 35,000). Schedule 2: line 4 = 35,000 - 10,000 (line 2a) + 4,000 (line 3b) = 29,000, under the cap; line 7 = 29,000. Phase-out: (120,000 - 100,000) / 75,000 = 0.2667; 29,000 x 0.2667 = 7,734; line 17 = 21,266. Line 19 = 93,584; line 20: 2025 tax table row 93,500-93,600, column single / MFS: 6,180.",
+      "covers": [
+        "ME.itemized_deductions",
+        "ME.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 120000,
+                "stateTaxWithheld": 6000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 4000,
+          "mortgageInterest": 20000,
+          "charity": 5000
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.17": 35000,
+        "stateReturnsCalc.ME.lines.2-1": 35000,
+        "stateReturnsCalc.ME.lines.2-2a": 10000,
+        "stateReturnsCalc.ME.lines.2-3b": 4000,
+        "stateReturnsCalc.ME.lines.2-7": 29000,
+        "stateReturnsCalc.ME.lines.17": 21266,
+        "stateReturnsCalc.ME.lines.19": 93584,
+        "stateReturnsCalc.ME.lines.20": 6180
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.use_tax_from_records",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "sourceNote": "Line 30: purchases of 1,000 without Maine sales tax x 5.5% = 55, added to the amount due.",
+      "covers": [
+        "ME.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ME",
+            "section": "credits",
+            "itemKey": "me-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "records",
+                "purchases": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.30": 55
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.single_50k_wages",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "Line 14 = 50,000; no modifications; line 17 = standard deduction 15,700 (line 16 is under the phase-out start); line 18 = 1 x 5,300; line 19 = 29,000; line 20: no 2026 table is published; row 29,000-29,100 built as in 2024 and 2025 (2026 rate schedule as printed at the midpoint 29,050) = 1700.38, rounded 1700. Total income 50,000 is above the sales tax fairness credit limit. Withholding 2,000; refund 300.",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions",
+        "ME.starting_point",
+        "ME.withholding_payments",
+        "ME.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.stateFilingStatus": "3",
+        "stateReturnsCalc.ME.lines.16": 50000,
+        "stateReturnsCalc.ME.lines.17": 15700,
+        "stateReturnsCalc.ME.lines.18": 5300,
+        "stateReturnsCalc.ME.lines.19": 29000,
+        "stateReturnsCalc.ME.lines.20": 1700,
+        "stateReturnsCalc.ME.lines.24": 1700,
+        "stateReturnsCalc.ME.lines.25e": 0,
+        "stateReturnsCalc.ME.refund": 300
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.mfj_90k_two_children_dependent_credit",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "Joint, wages 90,000, children age 5 and 10. Line 13 = 2, line 13a = 2; line 17 = 31,400; line 18 = 2 x 5,300; line 19 = 48,000; line 20: no 2026 table is published; row 48,000-48,100 built as in 2024 and 2025 (2026 rate schedule as printed at the midpoint 48,050) = 2786.90, rounded 2787. Schedule A line 1, dependent exemption tax credit: 305 (child age 10) + 610 (child age 5, under 6) = 915 (2025 worksheet; Maine AGI under 150,000); 2026 amounts carried from 2025, refundable.",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions",
+        "ME.child_dependent_credits.dependent_exemption_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2021-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.stateFilingStatus": "4",
+        "stateReturnsCalc.ME.lines.13": 2,
+        "stateReturnsCalc.ME.lines.13a": 2,
+        "stateReturnsCalc.ME.lines.19": 48000,
+        "stateReturnsCalc.ME.lines.20": 2787,
+        "stateReturnsCalc.ME.lines.A-1": 915,
+        "stateReturnsCalc.ME.lines.25c": 915,
+        "stateReturnsCalc.ME.amountOwed": 1872
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.hoh_60k_one_child",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "Head of household, wages 60,000, one child age 10. Line 17 = 23,550; line 18 = 5,300; line 19 = 31,150; line 20: no 2026 table is published; row 31,100-31,200 built as in 2024 and 2025 (2026 rate schedule as printed at the midpoint 31,150) = 1806.70, rounded 1807. Dependent exemption credit 305.",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions",
+        "ME.child_dependent_credits.dependent_exemption_credit",
+        "ME.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.stateFilingStatus": "6",
+        "stateReturnsCalc.ME.lines.17": 23550,
+        "stateReturnsCalc.ME.lines.19": 31150,
+        "stateReturnsCalc.ME.lines.20": 1807,
+        "stateReturnsCalc.ME.lines.A-1": 305
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.mfs_70k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "Married filing separately, wages 70,000; line 17 = 15,700; line 18 = 5,300; line 19 = 49,000; line 20: no 2026 table is published; row 49,000-49,100 built as in 2024 and 2025 (2026 rate schedule as printed at the midpoint 49,050) = 3050.38, rounded 3050 (the single / MFS column). No sales tax fairness credit for married filing separately.",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.stateFilingStatus": "5",
+        "stateReturnsCalc.ME.lines.19": 49000,
+        "stateReturnsCalc.ME.lines.20": 3050,
+        "stateReturnsCalc.ME.lines.25e": 0
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.single_130k_deduction_phaseout",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "Single, wages 130,000. Worksheet for Standard / Itemized Deductions: (130,000 - 102,250) / 75,000 = 0.3700; 15,700 x 0.3700 = 5,809; line 17 = 9,891. Line 18 = 5,300 (below the exemption phase-out). Line 19 = 114,809; line 20: 2026 rate schedule (single / MFS) on 114,809 = 7689.07, rounded 7689.",
+      "covers": [
+        "ME.standard_deduction",
+        "ME.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 130000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 130000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.17-ratio": 3700,
+        "stateReturnsCalc.ME.lines.17": 9891,
+        "stateReturnsCalc.ME.lines.18": 5300,
+        "stateReturnsCalc.ME.lines.19": 114809,
+        "stateReturnsCalc.ME.lines.20": 7689
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.zero_income_sales_tax_fairness_credit",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "No income: line 19 = 0, tax 0. Schedule PTFC/STFC: total income 0, single, line 17 table: 155 (refundable, line 25e).",
+      "covers": [
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions",
+        "ME.property_rent_credits.sales_tax_fairness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.19": 0,
+        "stateReturnsCalc.ME.lines.20": 0,
+        "stateReturnsCalc.ME.lines.PT-3": 0,
+        "stateReturnsCalc.ME.lines.25e": 155,
+        "stateReturnsCalc.ME.refund": 155
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.single_70_social_security_and_pension_deduction",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "Single, 70: pension 30,000 (1099-R), Social Security 20,000. Federal taxable benefits = min(17,000, 0.85 x (40,000 - 34,000) + 4,500) = 9,600; federal AGI 39,600. Schedule 1S line 3 = 9,600. Pension Income Deduction Worksheet: P1 30,000; P2 49,824; P3 20,000 (benefits received); P4 29,824; P5 29,824; line 4 = 29,824. Line 15b = 39,424; line 16 = 176; line 17 = 15,700 + 2,050 (65 or over) = 17,750; line 19 = 0.",
+      "covers": [
+        "ME.retirement_income.social_security",
+        "ME.retirement_income.pension_deduction",
+        "ME.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1956-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "socialSecurity.taxable": 9600,
+        "agiCalc.result": 39600,
+        "stateReturnsCalc.ME.lines.1S-3": 9600,
+        "stateReturnsCalc.ME.lines.P-4A": 29824,
+        "stateReturnsCalc.ME.lines.P-5A": 29824,
+        "stateReturnsCalc.ME.lines.1S-4": 29824,
+        "stateReturnsCalc.ME.lines.16": 176,
+        "stateReturnsCalc.ME.lines.17": 17750,
+        "stateReturnsCalc.ME.lines.19": 0,
+        "stateReturnsCalc.ME.lines.20": 0
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.military_retirement_subtracted",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "Single, 50: wages 30,000 and U.S. military retirement 40,000 (1099-R marked military). Pension worksheet line P9 = 40,000, line P10 = 40,000 -> Schedule 1S line 4. Line 16 = 70,000 - 40,000 = 30,000; line 19 = 9,000; line 20: no 2026 table is published; row 9,000-9,100 built as in 2024 and 2025 (2026 rate schedule as printed at the midpoint 9,050) = 524.90, rounded 525.",
+      "covers": [
+        "ME.retirement_income.pension_deduction",
+        "ME.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1976-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ME",
+            "section": "adjustments",
+            "itemKey": "me-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.P-9A": 40000,
+        "stateReturnsCalc.ME.lines.1S-4": 40000,
+        "stateReturnsCalc.ME.lines.16": 30000,
+        "stateReturnsCalc.ME.lines.19": 9000,
+        "stateReturnsCalc.ME.lines.20": 525
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.interest_us_obligations_and_other_state_bonds",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "Single, wages 40,000; 1099-INT box 1 1,000, box 3 500, box 8 800 (other states). Federal AGI 41,500; Schedule 1A line 1 = 800; Schedule 1S line 1 = 500; line 16 = 41,800; line 19 = 20,800; line 20: no 2026 table is published; row 20,800-20,900 built as in 2024 and 2025 (2026 rate schedule as printed at the midpoint 20,850) = 1209.30, rounded 1209.",
+      "covers": [
+        "ME.additions_subtractions",
+        "ME.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 800
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.14": 41500,
+        "stateReturnsCalc.ME.lines.1A-1": 800,
+        "stateReturnsCalc.ME.lines.1S-1": 500,
+        "stateReturnsCalc.ME.lines.16": 41800,
+        "stateReturnsCalc.ME.lines.19": 20800,
+        "stateReturnsCalc.ME.lines.20": 1209
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.mfj_child_care_credit",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "Joint, wages 30,000 each, one child age 5, care expenses 3,000 (no Star 5 provider). Federal Form 2441 credit 1,050 (2026: 35% at AGI 60,000). Child Care Credit Worksheet: line 3 = 25% x 1,050 = 263; line 5 refundable = min(263, 500) = 263; line 6 = 0. Dependent exemption credit 610. Line 19 = 18,000; line 20: no 2026 table is published; row 18,000-18,100 built as in 2024 and 2025 (2026 rate schedule as printed at the midpoint 18,050) = 1046.90, rounded 1047.",
+      "covers": [
+        "ME.child_dependent_credits.child_care",
+        "ME.child_dependent_credits.dependent_exemption_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2021-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "creditsCalc.childCareCredit": 1050,
+        "stateReturnsCalc.ME.lines.A-2": 263,
+        "stateReturnsCalc.ME.lines.A-11": 0,
+        "stateReturnsCalc.ME.lines.A-1": 610,
+        "stateReturnsCalc.ME.lines.20": 1047
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.single_renter_ptfc_and_stfc",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "Single, 40, wages 30,000, rent 12,000 (no utilities). Schedule PTFC/STFC: line 3 = 30,000 (under the 63,750 limit); 5e = 15% x 12,000 = 1,800; line 6 = 1,800; line 8 = 2,550; line 9 = 1,800; line 10 = 4% x 30,000 = 1,200; line 11 = 600; line 13 = min(600, 1,000); line 16 = 600. Line 17 (single table): 55. Line 19 = 9,000; line 20: no 2026 table is published; row 9,000-9,100 built as in 2024 and 2025 (2026 rate schedule as printed at the midpoint 9,050) = 524.90, rounded 525; refund = 600 + 55 - 525 = 130.",
+      "covers": [
+        "ME.property_rent_credits.ptfc",
+        "ME.property_rent_credits.sales_tax_fairness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1986-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ME",
+            "section": "credits",
+            "itemKey": "me-ptfc",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rent": 12000
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.PT-3": 30000,
+        "stateReturnsCalc.ME.lines.PT-6": 1800,
+        "stateReturnsCalc.ME.lines.PT-10": 1200,
+        "stateReturnsCalc.ME.lines.25d": 600,
+        "stateReturnsCalc.ME.lines.25e": 55,
+        "stateReturnsCalc.ME.lines.20": 525,
+        "stateReturnsCalc.ME.refund": 130
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.single_bracket_edge",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "Single, wages 48,400: line 19 = 27,400, the start of the 6.75% bracket; line 20: no 2026 table is published; row 27,400-27,500 built as in 2024 and 2025 (2026 rate schedule as printed at the midpoint 27,450) = 1592.38, rounded 1592.",
+      "covers": [
+        "ME.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 48400,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 48400,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.19": 27400,
+        "stateReturnsCalc.ME.lines.20": 1592
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.itemized_schedule_2",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "Single, wages 120,000, Maine withholding 6,000, real estate tax 4,000, mortgage interest 20,000, gifts 5,000; the federal return itemizes (Schedule A line 5e 10,000, line 17 34,400 after the 2026 0.5% charity floor). Schedule 2: line 4 = 34,400 - 10,000 (line 2a) + 4,000 (line 3b) = 28,400, under the cap; line 7 = 28,400. Phase-out: (120,000 - 102,250) / 75,000 = 0.2367; 28,400 x 0.2367 = 6,722; line 17 = 21,678. Line 19 = 93,022; line 20: no 2026 table is published; row 93,000-93,100 built as in 2024 and 2025 (2026 rate schedule as printed at the midpoint 93,050) = 6133.30, rounded 6133.",
+      "covers": [
+        "ME.itemized_deductions",
+        "ME.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 120000,
+                "stateTaxWithheld": 6000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 4000,
+          "mortgageInterest": 20000,
+          "charity": 5000
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "itemizedCalc.scheduleALines.17": 34400,
+        "stateReturnsCalc.ME.lines.2-1": 34400,
+        "stateReturnsCalc.ME.lines.2-2a": 10000,
+        "stateReturnsCalc.ME.lines.2-3b": 4000,
+        "stateReturnsCalc.ME.lines.2-7": 28400,
+        "stateReturnsCalc.ME.lines.17": 21678,
+        "stateReturnsCalc.ME.lines.19": 93022,
+        "stateReturnsCalc.ME.lines.20": 6133
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.use_tax_from_records",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "sourceNote": "Line 30: purchases of 1,000 without Maine sales tax x 5.5% = 55, added to the amount due.",
+      "covers": [
+        "ME.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ME",
+            "section": "credits",
+            "itemKey": "me-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "records",
+                "purchases": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.30": 55
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.capital_gain_distribution_ordinary_rates",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_tax_tables_2.pdf",
+      "sourceNote": "Single, wages 40,000 and a 1099-DIV with 500 ordinary dividends and 10,000 capital gain distributions: federal AGI 50,500. Maine has no capital gain rate: line 19 = 50,500 - 14,600 - 5,000 = 30,900; line 20: 2024 tax table row 30,900-31,000, column single / MFS: 1,842.",
+      "covers": [
+        "ME.capital_gains",
+        "ME.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 500,
+              "capitalGainDistributions": 10000
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "agiCalc.result": 50500,
+        "stateReturnsCalc.ME.lines.19": 30900,
+        "stateReturnsCalc.ME.lines.20": 1842
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.plan_529_contributions_per_beneficiary",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_1040me_book_gen_instr.pdf",
+      "sourceNote": "Joint, wages 80,000 (federal AGI under 200,000); 529 contributions 1,500 for one beneficiary and 600 for another. Schedule 1S line 8 = 1,000 (limit) + 600 = 1,600; line 16 = 78,400; line 19 = 39,200.",
+      "covers": [
+        "ME.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ME",
+            "section": "adjustments",
+            "itemKey": "me-529",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "beneficiary": "A",
+                "contributions": 1500
+              },
+              {
+                "id": 2,
+                "beneficiary": "B",
+                "contributions": 600
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.1S-8": 1600,
+        "stateReturnsCalc.ME.lines.16": 78400,
+        "stateReturnsCalc.ME.lines.19": 39200
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.capital_gain_distribution_ordinary_rates",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_tax_tables.pdf",
+      "sourceNote": "Single, wages 40,000 and a 1099-DIV with 500 ordinary dividends and 10,000 capital gain distributions: federal AGI 50,500. Maine has no capital gain rate: line 19 = 50,500 - 15,000 - 5,150 = 30,350; line 20: 2025 tax table row 30,300-30,400, column single / MFS: 1,794.",
+      "covers": [
+        "ME.capital_gains",
+        "ME.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 500,
+              "capitalGainDistributions": 10000
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "agiCalc.result": 50500,
+        "stateReturnsCalc.ME.lines.19": 30350,
+        "stateReturnsCalc.ME.lines.20": 1794
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.plan_529_contributions_per_beneficiary",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "sourceNote": "Joint, wages 80,000 (federal AGI under 200,000); 529 contributions 1,500 for one beneficiary and 600 for another. Schedule 1S line 8 = 1,000 (limit) + 600 = 1,600; line 16 = 78,400; line 19 = 38,100.",
+      "covers": [
+        "ME.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ME",
+            "section": "adjustments",
+            "itemKey": "me-529",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "beneficiary": "A",
+                "contributions": 1500
+              },
+              {
+                "id": 2,
+                "beneficiary": "B",
+                "contributions": 600
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.1S-8": 1600,
+        "stateReturnsCalc.ME.lines.16": 78400,
+        "stateReturnsCalc.ME.lines.19": 38100
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2024.eitc_no_children_50pct",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_earned_income_cred_ff_0.pdf",
+      "sourceNote": "Single, 30, wages 10,000, no qualifying child: federal EIC 632 (maximum credit for no children; earned income under the phase-out start). Maine EIC worksheet line 3 = 50% x 632 = 316 (refundable). Line 19 = 0. Sales tax fairness credit 150. Refund 466.",
+      "covers": [
+        "ME.eitc",
+        "ME.property_rent_credits.sales_tax_fairness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1994-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "creditsCalc.eitc": 632,
+        "stateReturnsCalc.ME.lines.A-EIC-1": 632,
+        "stateReturnsCalc.ME.lines.A-4": 316,
+        "stateReturnsCalc.ME.lines.19": 0,
+        "stateReturnsCalc.ME.refund": 466
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.eitc_no_children_50pct",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_earned_income_cred_fillable.pdf",
+      "sourceNote": "Single, 30, wages 10,000, no qualifying child: federal EIC 649 (maximum credit for no children; earned income under the phase-out start). Maine EIC worksheet line 3 = 50% x 649 = 325 (refundable). Line 19 = 0. Sales tax fairness credit 155. Refund 480.",
+      "covers": [
+        "ME.eitc",
+        "ME.property_rent_credits.sales_tax_fairness"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1995-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "creditsCalc.eitc": 649,
+        "stateReturnsCalc.ME.lines.A-EIC-1": 649,
+        "stateReturnsCalc.ME.lines.A-4": 325,
+        "stateReturnsCalc.ME.lines.19": 0,
+        "stateReturnsCalc.ME.refund": 480
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.dependent_credit_phaseout",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_dependent_exemption_tx_cr_fillable.pdf",
+      "sourceNote": "Joint, wages 160,000, children age 8 and 10. Dependent Exemption Tax Credit Worksheet: line 5 = 2 x 305 = 610; line 8 = 160,000 - 150,000 = 10,000 (already a multiple of 500); line 9 = 20; line 10 = 20 x 20 = 400; line 11 = 210.",
+      "covers": [
+        "ME.child_dependent_credits.dependent_exemption_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 160000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 160000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2015-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.A-DE-5": 610,
+        "stateReturnsCalc.ME.lines.A-DE-10": 400,
+        "stateReturnsCalc.ME.lines.A-1": 210
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.pension_deduction_phaseout",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "sourceNote": "Single, 66, IRA distribution 150,000, no Social Security. Pension worksheet: P5 = min(150,000, 48,216) = 48,216; phase-out (150,000 - 125,000) / 100,000 = 0.2500; P7 = 12,054; P8 = 36,162 -> Schedule 1S line 4. Line 16 = 113,838; standard deduction 15,000 + 2,000 = 17,000, phase-out 0.1845: 3,137 -> line 17 = 13,863; line 18 = 5,150; line 19 = 94,825; line 20: 2025 tax table row 94,800-94,900, column single / MFS: 6,273.",
+      "covers": [
+        "ME.retirement_income.pension_deduction",
+        "ME.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1959-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 150000,
+              "grossDistribution": 150000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.P-5A": 48216,
+        "stateReturnsCalc.ME.lines.P-7A": 12054,
+        "stateReturnsCalc.ME.lines.1S-4": 36162,
+        "stateReturnsCalc.ME.lines.16": 113838,
+        "stateReturnsCalc.ME.lines.17": 13863,
+        "stateReturnsCalc.ME.lines.19": 94825,
+        "stateReturnsCalc.ME.lines.20": 6273
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2025.single_400k_exemption_phaseout",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "sourceNote": "Single, wages 400,000. Deduction phase-out ratio 1.0000: line 17 = 0. Exemption worksheet: (400,000 - 333,450) / 125,000 = 0.5324; 5,150 x 0.5324 = 2,742; line 18 = 2,408. Line 19 = 397,592; line 20: 2025 rate schedule (single / MFS) on 397,592 = 27919.15, rounded 27919.",
+      "covers": [
+        "ME.personal_exemptions",
+        "ME.standard_deduction",
+        "ME.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 400000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 400000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.17": 0,
+        "stateReturnsCalc.ME.lines.18": 2408,
+        "stateReturnsCalc.ME.lines.19": 397592,
+        "stateReturnsCalc.ME.lines.20": 27919
+      }
+    },
+    {
+      "jurisdiction": "ME",
+      "id": "ME.2026.single_1_2m_surcharge",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+      "sourceNote": "Single, wages 1,200,000: deduction and exemption fully phased out, line 19 = 1,200,000. Rate schedule: 4,117 + 7.15% x (1,200,000 - 64,850) = 85280.22, rounded 85280; Note (1) surcharge 2% x (1,200,000 - 1,000,000) = 4,000; line 20 = 89,280.",
+      "covers": [
+        "ME.surtaxes_amt_recapture.surcharge_2pct",
+        "ME.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 1200000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 1200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ME"
+      },
+      "expect": {
+        "stateReturnsCalc.ME.lines.19": 1200000,
+        "stateReturnsCalc.ME.lines.20-schedule": 85280,
+        "stateReturnsCalc.ME.lines.20-surcharge": 4000,
+        "stateReturnsCalc.ME.lines.20": 89280
+      }
+    }
+  ]
+}

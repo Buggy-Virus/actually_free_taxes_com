@@ -13,6 +13,7 @@ export { IN } from './in.js';
 export { KY } from './ky.js';
 export { LA } from './la.js';
 export { MD } from './md.js';
+export { ME } from './me.js';
 export { MI } from './mi.js';
 export { MN } from './mn.js';
 export { MO } from './mo.js';

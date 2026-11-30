@@ -11,9 +11,16 @@
       "form": "Form 1040ME, filing status",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
       "status": "partial",
-      "engineAnchor": "if (status === 'qualifying_surviving_spouse') return 'married_joint';",
-      "gap": "Statuses follow federal (QSS uses the joint schedule, as in Maine). No Maine filing requirement test (required to file federally with Maine-source income, or Maine tax liability, or withholding to recover) and no rule for spouses with different residency.",
-      "verified": null
+      "engineAnchor": "export function meFilingStatus(status: FilingStatus)",
+      "gap": "Statuses follow the federal return (QSS on the joint schedule) and the module notes when no return is required (no addition modifications and income below the standard deduction plus exemptions). Not supported: a joint federal return with one spouse a part-year resident, nonresident or safe harbor resident (Schedule NR / NRH guidance), and the safe harbor residency tests.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Who must file (page 3) and lines 3-7: use the federal filing status; residents must file if required to file federally or if they have Maine tax liability; not required if no addition modifications and income is below the standard deduction plus exemptions."
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.single_50k_wages"
     },
     {
       "id": "ME.starting_point",
@@ -21,10 +28,16 @@
       "title": "Federal AGI starting point and fixed IRC conformity",
       "form": "Form 1040ME; Schedule 1A/1S",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/Income%20Tax%20Law%20Changes.pdf",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "ME starts from federal AGI with Schedule 1A/1S modifications and conforms to the Code as of a fixed date; Maine did not adopt the OBBBA standard deduction increase for 2025-2026. Engine uses max(W-2 state wages + 1099 amounts, federal AGI, federal wages) and computes no modifications.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "lines['14'] = dollars(num(fed.agiCalc.result));",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Line 14 federal AGI; line 16 = line 14 + line 15a (Schedule 1A) - line 15b (Schedule 1S). Same in 2024."
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.single_50k_wages"
     },
     {
       "id": "ME.additions_subtractions",
@@ -32,11 +45,17 @@
       "title": "Schedule 1A additions and 1S subtractions",
       "form": "Schedule 1A, Schedule 1S",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "No Schedule 1A/1S logic (add non-Maine muni interest and bonus depreciation; subtract US obligation interest, military pay, ABLE earnings, Maine-taxed pass-through items); user types amounts into the generic panels.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "A1['1'] = dollars(Math.max(0, muni",
+      "gap": "Computed: Schedule 1A line 1 (other-state bond interest from 1099-INT box 8 / 1099-DIV box 12 less Maine bonds), line 3 (MainePERS contributions entered), Schedule 1S line 1 (U.S. obligation interest), line 2 (state refunds), line 5 (military pay entered), line 7 (MainePERS pick-up entered), line 8 (529 contributions, $1,000 per beneficiary, federal AGI limit). The other lines (bonus depreciation add-back and recapture, fiduciary adjustments, NOL items, cannabis expenses, tribal members, timberlands, and the rest) are typed amounts with no logic.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Schedule 1A lines 1-11 and Schedule 1S lines 1-27 with instructions (pages 6-8). 2024: same lines."
+      },
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.interest_us_obligations_and_other_state_bonds"
     },
     {
       "id": "ME.retirement_income.social_security",
@@ -44,9 +63,16 @@
       "title": "Social Security and railroad retirement benefits subtracted",
       "form": "Schedule 1S",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
-      "status": "not_modeled",
-      "gap": "Maine subtracts taxable Social Security and railroad retirement benefits; engine taxes the federally taxable portion.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Schedule 1S line 3: taxable Social Security and railroad retirement benefits (tier 1 and tier 2) included in federal AGI are subtracted. Same in 2024; 2026 statute unchanged per the 2026 estimated tax instructions."
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "S1['3'] = dollars(pos(fed.socialSecurity?.taxable) + railroadTaxable);",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.single_70_social_security_and_pension_deduction"
     },
     {
       "id": "ME.retirement_income.pension_deduction",
@@ -54,9 +80,22 @@
       "title": "Pension income deduction (reduced by Social Security) and military retirement subtraction",
       "form": "Schedule 1S, Pension Income Deduction Worksheet",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
-      "status": "not_modeled",
-      "gap": "No pension income deduction (annual cap rising under 2022-2023 law, reduced by Social Security and railroad benefits received) and no full military retirement pay subtraction; all 1099-R income is taxed.",
-      "verified": null
+      "status": "partial",
+      "gap": "Each 1099-R is marked by kind (unmarked counts as eligible); the user must mark ineligible distributions (before 55 and not equal periodic payments, 457(f), excess contributions, lump sums). 2026: the $49,824 cap is published (2026 Form 1040ES) but the inflation-adjusted phase-out thresholds are not; the 2025 thresholds are used.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Pension Income Deduction Worksheet: P2 $48,216 (2024: $45,864, no phase-out), less Social Security and railroad benefits received; 2025 phase-out above $125,000 / $187,500 / $250,000 federal AGI over $100,000 ($50,000 MFS); military retirement in full on P9."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "P[`5${c}`] = Math.min(P[`1${c}`], P[`4${c}`]);",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.pension_deduction_phaseout"
     },
     {
       "id": "ME.standard_deduction",
@@ -66,17 +105,20 @@
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2025.pdf",
       "status": "partial",
       "byYear": {
-        "2024": "partial",
+        "2024": "implemented",
         "2025": "partial",
         "2026": "partial"
       },
-      "engineAnchor": "notes: 'Maine progressive rates (5.8%, 6.75%, 7.15%).'",
-      "gap": "2024: $14,600 / $29,200 / $14,600 / $21,900 match the base amounts, but the age 65/blind additions and the high-income phase-out are missing. 2025: should be $15,000 single/MFS, $30,000 MFJ/QSS, $22,500 HOH (engine keeps 2024 amounts). 2026: should be $15,700 / $31,400 / $23,550 (engine keeps 2024 amounts). Phase-out (2025: begins above $100,000 single and $200,050 joint) and the $2,000 unmarried / $1,600 married age-or-blind additions not modeled in any year.",
+      "engineAnchor": "let standard = rules.standardDeduction[st.key] + boxes * (married ? rules.additional.married : rules.additional.unmarried);",
+      "gap": "2025 and 2026: a filer who can be claimed as a dependent gets the federal dependent limit capped at the Maine amount (our reading; the booklet gives no Maine worksheet; in 2024 Maine uses the federal line 12 amount, which this equals). All other filers are right in every year, including the age 65 / blind additions and the phase-out.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2025.pdf",
-        "finding": "2025 standard deduction $15,000 single/MFS, $30,000 MFJ, $22,500 HOH; additional $1,600 married / $2,000 unmarried per age or blindness. 2026 update: $15,700 / $23,550 HOH / $31,400 joint."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+        "finding": "2026: $15,700 / $23,550 / $31,400, additional $2,050 unmarried / $1,650 married; phase-out from $102,250 / $153,400 / $204,550 over $75,000 / $112,500 / $150,000 (26_item_stand_ded_phaseout_wksht). 2025 chart: $15,000 / $22,500 / $30,000, +$2,000 / +$1,600; phase-out $100,000 / $150,000 / $200,050. 2024: base $14,600 / $21,900 / $29,200 (federal line 12), phase-out $97,150 / $145,750 / $194,300."
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.single_130k_deduction_phaseout"
     },
     {
       "id": "ME.itemized_deductions",
@@ -84,9 +126,17 @@
       "title": "Maine itemized deductions (federal Schedule A less income taxes, capped, phased out)",
       "form": "Form 1040ME; Worksheet for Itemized Deductions",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
-      "status": "not_modeled",
-      "gap": "Maine allows federal itemized deductions minus state and local income taxes, subject to a dollar cap (excluding medical and charitable) and phase-out; engine never uses Maine itemized deductions.",
-      "verified": null
+      "status": "partial",
+      "gap": "Schedule 2 from federal Schedule A (less line 5e, plus real estate and personal property taxes, capped at $35,250 / $36,300 / $37,100 except medical) and the phase-out are figured; lines 2b, 2c and 3a are typed. Itemizing is offered only when the federal return itemizes, as the instructions say; a married-filing-separately spouse who itemizes must be marked.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Schedule 2 lines 1-7 and instructions (pages 23-24); quick facts cap $36,300 (2024: $35,250; 2026: $37,100 on the 2026 phase-out worksheet)."
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "S2['4'] = S2['1'] - S2['2f'] + S2['3e'];",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.itemized_schedule_2"
     },
     {
       "id": "ME.personal_exemptions",
@@ -94,19 +144,22 @@
       "title": "Maine personal exemption (with high-income phase-out)",
       "form": "Form 1040ME (exemptions)",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2025.pdf",
-      "status": "partial",
+      "status": "implemented",
       "byYear": {
-        "2024": "partial",
-        "2025": "partial",
-        "2026": "partial"
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
       },
-      "engineAnchor": "MD: 3200, ME: 5000, MI: 5600, MS: 6000, NJ: 1000, OH: 2400,",
-      "gap": "2024: $5,000 per filer (x2 MFJ) matches but the high-income phase-out is missing. 2025: should be $5,150 (engine $5,000). 2026: indexed amount unpublished and unverified (engine $5,000). Dependents correctly get no exemption (Maine gives a dependent exemption tax credit instead; see child_dependent_credits).",
+      "engineAnchor": "lines['18'] = exBase - dollars(exBase * eRatio);",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2025.pdf",
-        "finding": "2025 personal exemption $5,150 for taxpayer and spouse if MFJ (COLA 1.25 applied to statutory amount)."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+        "finding": "2026 $5,300 (phase-out from $341,000 / $375,050 / $409,150 / $204,575 over $125,000, $62,500 MFS). 2025: $5,150, phase-out from $333,450 / $366,750 / $400,100 / $200,050. 2024: $5,000, from $323,900 / $356,300 / $388,650 / $194,325. Line 13: 1 per filer not claimable, 2 on a joint return."
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.single_400k_exemption_phaseout",
+      "notes": "Dependents get the refundable dependent exemption tax credit instead of an exemption (ME.child_dependent_credits.dependent_exemption_credit)."
     },
     {
       "id": "ME.rates_brackets",
@@ -116,17 +169,20 @@
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2025.pdf",
       "status": "partial",
       "byYear": {
-        "2024": "partial",
-        "2025": "partial",
+        "2024": "implemented",
+        "2025": "implemented",
         "2026": "partial"
       },
-      "engineAnchor": "{ rate: 0.0675, min: 26050, max: 61600 },",
-      "gap": "2024: single/MFS ($26,050 / $61,600) match; MFJ derived x2 gives $52,100 / $123,200 vs official $52,100 / $123,250; HOH derived x1.4 gives $36,470 / $86,240 vs official $39,050 / $92,450. 2025: official single/MFS $26,800 / $63,450, HOH $40,200 / $95,150, MFJ/QSS $53,600 / $126,900; engine keeps 2024 breaks. 2026: indexed breaks unpublished and unverified; engine keeps 2024 breaks.",
+      "engineAnchor": "export function meTax(taxable: number, sched:",
+      "gap": "2026: the rate schedules are published but the 2026 tax table is not; the module builds it the way the 2024 and 2025 tables are built (rows of $100 taxed at the midpoint from the printed schedule; $0-$50 and $50-$100 rows at their start). Check against the printed 2026 table.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/ind_tax_rate_sched_2025.pdf",
-        "finding": "2025 schedules: single/MFS 5.8% under $26,800, 6.75% to $63,450, 7.15% above; HOH $40,200 / $95,150; MFJ $53,600 / $126,900."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+        "finding": "2026 schedules: single / MFS $27,400 / $64,850 ($1,589 / $4,117), HOH $41,100 / $97,300 ($2,384 / $6,178), joint $54,850 / $129,750 ($3,181 / $8,237). 2024 (1,001 rows) and 2025 (999 rows) tax tables all match the printed-base midpoint rule; 2025 schedules $26,800 / $63,450, $40,200 / $95,150, $53,600 / $126,900; 2024 $26,050 / $61,600, $39,050 / $92,450, $52,100 / $123,250."
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.single_bracket_edge"
     },
     {
       "id": "ME.capital_gains",
@@ -135,9 +191,16 @@
       "form": "Form 1040ME",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
       "status": "implemented",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "verified": null,
-      "notes": "Maine taxes capital gains at ordinary rates through federal AGI."
+      "engineAnchor": "export function meTax(taxable: number, sched:",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "No capital gain rate or exclusion on Form 1040ME; Schedule 1S lines 22-23 and the 2025 change for gains on sales to cooperative housing corporations."
+      },
+      "notes": "Maine taxes capital gains as ordinary income through federal AGI; the narrow subtractions (eligible timberlands, affordable housing recapture, 2025 cooperative housing gain) are typed Schedule 1S lines.",
+      "engineFile": "src/state-rules/me.ts",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.capital_gain_distribution_ordinary_rates"
     },
     {
       "id": "ME.surtaxes_amt_recapture.surcharge_2pct",
@@ -145,18 +208,21 @@
       "title": "2% income tax surcharge on high incomes (from 2026)",
       "form": "Form 1040ME (2026)",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/Income%20Tax%20Law%20Changes.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "byYear": {
         "2024": "not_applicable",
         "2025": "not_applicable",
-        "2026": "not_modeled"
+        "2026": "implemented"
       },
-      "gap": "For 2026, a 2% surcharge applies to Maine taxable income above $1,000,000 (single), $750,000 (MFS) or $1,500,000 (HOH, MFJ, surviving spouse); not modeled.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/Income%20Tax%20Law%20Changes.pdf",
-        "finding": "Surcharge of 2% for tax years beginning on or after Jan 1, 2026 above $1M single, $750,000 MFS, $1.5M HOH/MFJ/surviving spouse; thresholds indexed from 2027."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/2026-05/ind_tax_rate_sched_2026_rev.pdf",
+        "finding": "Note (1): for tax years beginning on or after January 1, 2026, a 2% surcharge on Maine taxable income above $1,000,000 single, $750,000 MFS, $1,500,000 joint or head of household."
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "export function meSurcharge(",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2026.single_1_2m_surcharge"
     },
     {
       "id": "ME.business_income",
@@ -165,9 +231,14 @@
       "form": "Schedule 1A/1S; PTET",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/Income%20Tax%20Law%20Changes.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income enters only via federal AGI. No bonus depreciation add-back and later recapture, no credit for the new 2026 Maine pass-through entity tax, no BETR/BETE reimbursements.",
-      "verified": null
+      "engineAnchor": "['2', '4', '5', '6', '7', '8', '9', '10'].forEach(l => { A1[l] = typedSum(`1A-${l}`); });",
+      "gap": "Business income enters through federal AGI. The bonus depreciation add-back and recapture, the 2025 R&E expensing add-back, and pass-through financial institution items are typed amounts; Maine business credits (seed capital, research, Pine Tree, Dirigo) are typed Schedule A lines.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Schedule 1A lines 4, 7, 10 and Schedule 1S lines 10, 21, 24 instructions."
+      },
+      "engineFile": "src/state-rules/me.ts"
     },
     {
       "id": "ME.credit_other_states",
@@ -176,9 +247,14 @@
       "form": "Form 1040ME, Schedule A",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Engine limits the credit to ME tax x (other-state wages / ME income). Maine uses a worksheet limiting the credit to the Maine tax on income taxed by both, including local taxes of other states; not modeled.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['22'], Math.max(0, lines['16']));",
+      "gap": "Schedule A line 14 uses the old generic formula until WP-M2; Maine's worksheet for the credit for income tax paid to other jurisdictions is not implemented.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Schedule A line 14: amount from the Credit for Income Tax Paid to Other Jurisdictions worksheet."
+      },
+      "engineFile": "src/state-rules/me.ts"
     },
     {
       "id": "ME.reciprocity",
@@ -186,7 +262,11 @@
       "title": "Reciprocal agreements",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
       "status": "not_applicable",
-      "verified": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Maine has no reciprocal agreement; nonresidents and safe harbor residents file Schedule NR or NRH."
+      },
       "notes": "Maine has no reciprocal wage agreements; no STATE_TAX_RULES entry lists ME."
     },
     {
@@ -196,9 +276,14 @@
       "form": "Schedule NR, Schedule NRH",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
       "status": "partial",
-      "engineAnchor": "const taxable = Math.max(0, adjStateWages - stdDed);",
-      "gap": "Engine taxes Maine-source wages minus a full standard deduction. Maine computes tax on all income as if resident and allows a credit for the non-Maine share (Schedule NR), with the Schedule NRH joint-election option and the 12-day/$3,000 safe harbor; not modeled.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
+      "gap": "Until WP-M2 a nonresident return is approximated as tax on Maine-source income less the base standard deduction. Maine computes tax on all income as a resident and allows a nonresident credit (Schedule NR line 9 / NRH line 11).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Line 21: nonresident credit from Schedule NR or NRH, for part-year residents, nonresidents and safe harbor residents."
+      },
+      "engineFile": "src/state-rules/me.ts"
     },
     {
       "id": "ME.part_year",
@@ -217,9 +302,21 @@
       "form": "Form 1040ME, Schedule A",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
       "status": "partial",
-      "engineAnchor": "const stateEitcRate = STATE_EITC_MULTIPLIERS[residentState] || 0;",
-      "gap": "Engine applies 25% for everyone; filers with no qualifying children get 50%. The credit is refundable and The engine floors net state tax at zero (netStateOnlyLiability = max(0, ...)), so any refundable portion beyond tax liability is lost.",
-      "verified": null
+      "engineAnchor": "SA['4'] = dollars(fedEic * (eic && eic.childrenColumn > 0 ? rules.eitc.withChild : rules.eitc.noChild));",
+      "gap": "25% of the federal EIC (50% with no qualifying child), refundable. Not modeled: the Maine-only eligibility for filers who cannot claim the federal EIC (ITIN filers; childless filers aged 18-24 or 65+), which needs a pro forma federal EIC. 2026: The 2026 Form 1040ME and its worksheets are not published (checked 2026-11-30); the 2025 rule is carried for 2026.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_earned_income_cred_fillable.pdf",
+        "finding": "EITC worksheet lines 1-3: 25% with a qualifying child, 50% otherwise; refundable for residents. Same in the 2024 worksheet."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.eitc_no_children_50pct"
     },
     {
       "id": "ME.child_dependent_credits.dependent_exemption_credit",
@@ -227,13 +324,22 @@
       "title": "Maine dependent exemption tax credit (refundable, per dependent, phased out)",
       "form": "Form 1040ME (dependent exemption tax credit)",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/Income%20Tax%20Law%20Changes.pdf",
-      "status": "not_modeled",
-      "gap": "Refundable credit per qualifying child and dependent (2026 law ties eligibility to the federal child tax credit dependents) with a high-income phase-out is not modeled.",
+      "status": "partial",
+      "gap": "Counts the federal CTC / ODC dependents (age at year end for the under-6 amount). 2026: the inflation-adjusted amounts and thresholds are not published; the 2025 ones are used.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/Income%20Tax%20Law%20Changes.pdf",
-        "finding": "2026 update: dependent exemption tax credit now based on each qualifying child and dependent eligible for the federal child tax credit."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_dependent_exemption_tx_cr_fillable.pdf",
+        "finding": "2025: $305 per dependent, $610 under age 6; less $20 per $500 (rounded up) of Maine AGI over $100,000 / $125,000 / $150,000 / $75,000. 2024 (Schedule A worksheet): $300, less $7.50 per $1,000 over $200,000 ($400,000 joint)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "SA['1'] = Math.max(0, SA['DE-5'] - SA['DE-10']);",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.dependent_credit_phaseout"
     },
     {
       "id": "ME.child_dependent_credits.child_care",
@@ -241,9 +347,22 @@
       "title": "Maine child care credit (percentage of federal credit, partly refundable)",
       "form": "Schedule A (1040ME)",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
-      "status": "not_modeled",
-      "gap": "Child care credit (25% of the federal credit, 50% for quality child care, refundable up to a cap) not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "25% of the federal Form 2441 credit (50% for Star 5 expenses, by the share entered), refundable up to $500. The adult dependent care credit is typed. 2026: The 2026 Form 1040ME and its worksheets are not published (checked 2026-11-30); the 2025 rule is carried for 2026.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_child_care_tx_cr_fillable.pdf",
+        "finding": "Child Care Credit Worksheet lines 1-6: 25% / 50% of federal Schedule 3 line 2, refundable part up to $500."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "const careCredit = dollars(fedCare * (1 - star5Share) * rules.childCare.regular",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.mfj_child_care_credit"
     },
     {
       "id": "ME.property_rent_credits.ptfc",
@@ -251,15 +370,22 @@
       "title": "Property Tax Fairness Credit (Schedule PTFC/STFC)",
       "form": "Schedule PTFC/STFC",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/Income%20Tax%20Law%20Changes.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'me-property-fairness-credit'",
-      "gap": "User must compute the credit; no benefit base, income threshold, maximum ($2,000 at 65+; under-65 maximum raised to $1,500 from 2026) or refundability (The engine floors net state tax at zero (netStateOnlyLiability = max(0, ...)), so any refundable portion beyond tax liability is lost.).",
+      "status": "partial",
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "PT['16'] = Math.min(PT['15'], PT['6']);",
+      "gap": "Schedule PTFC/STFC lines 2a-16 are figured from the property tax and rent entered (the \"no federal return\" income path, lines 1a-1e, is not offered). 2026: the benefit bases, income limits and maximums are not published (an under-65 maximum change was reported for 2026 and is not verified); the 2025 amounts are used.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/Income%20Tax%20Law%20Changes.pdf",
-        "finding": "From 2026 the maximum PTFC is $1,500 under age 65; $2,000 for 65 and over unchanged."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_ptfc_fillable.pdf",
+        "finding": "2025: maximum benefit base $2,550 single, $3,300 / $4,050, $4,100 at 65; 4% of total income; cap $1,000 ($2,000 at 65), doubled for a 100% disabled veteran; income limits $63,750 / $82,500 / $101,250, $102,500 at 65. 2024: $2,450 / $3,200 / $3,900 / $4,000; limits $61,250 / $80,000 / $97,500 / $100,000."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.single_renter_ptfc_and_stfc"
     },
     {
       "id": "ME.property_rent_credits.sales_tax_fairness",
@@ -267,9 +393,22 @@
       "title": "Sales Tax Fairness Credit",
       "form": "Schedule PTFC/STFC",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
-      "status": "not_modeled",
-      "gap": "Refundable sales tax fairness credit (by household size and income) not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "2026: the line 17 tables are not published; the 2025 tables are used.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_ptfc_fillable.pdf",
+        "finding": "Line 17 tables: 2025 single 155 up to $25,450 then 10 less per $500; joint 215 / 250 / 280 up to $50,950, 20 less per $1,000; HOH 215 / 250 / 280 up to $38,200, 15 less per $750. 2024: 150 / $24,750; 210 / 240 / 270 / $49,500; $37,100. No credit for MFS or a filer claimed as a dependent."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "export function meStfc(",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.single_renter_ptfc_and_stfc"
     },
     {
       "id": "ME.education_529",
@@ -277,11 +416,17 @@
       "title": "NextGen 529 deduction ($1,000 per beneficiary, income limited) and student loan repayment credit",
       "form": "Schedule 1S; Opportunity Maine / Educational Opportunity credit",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-529-general'",
-      "gap": "Generic 529 panel subtracts any amount; no $1,000-per-beneficiary cap or federal AGI limit. Student loan repayment tax credit (Educational Opportunity) not modeled.",
-      "verified": null
+      "status": "implemented",
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "S1['8'] = agiOk529 ? dollars(plan529.reduce((s, r) => s + Math.min(rules.plan529.perBeneficiary, pos(r.contributions)), 0)) : 0;",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Schedule 1S line 8: up to $1,000 per beneficiary of contributions to any 529 plan when federal AGI is not over $100,000 ($200,000 joint, surviving spouse or head of household). Same in 2024."
+      },
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.plan_529_contributions_per_beneficiary",
+      "notes": "The student loan repayment tax credit is a typed Schedule A line 5 (ME.other_credits)."
     },
     {
       "id": "ME.other_credits",
@@ -290,10 +435,14 @@
       "form": "Schedule A (1040ME)",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "No logic; user types credits into the generic state credit panel. 2025 Affordability Payment ($300 one-time, filed via the 2025 return) not flagged.",
-      "verified": null
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "['5', '6', '7', '8'].forEach(l => { SA[l] = typedSum(`A-${l}`); });",
+      "gap": "Other Schedule A credits (student loan repayment, historic rehabilitation, Dirigo, adult dependent care, seed capital, research, Pine Tree, carryforwards, other) are typed amounts, refundable or not as the line is.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Schedule A lines 1-23 and instructions (page 9)."
+      }
     },
     {
       "id": "ME.payroll_contributions",
@@ -310,7 +459,11 @@
       "title": "Local income taxes",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
       "status": "not_applicable",
-      "verified": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Form 1040ME has no local income tax line; Maine municipalities do not tax income."
+      },
       "notes": "Maine municipalities do not levy income or wage taxes; coverage/local/universe.json lists no ME regime."
     },
     {
@@ -320,9 +473,16 @@
       "form": "Form 1040ME payments; Form 2210ME",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
       "status": "partial",
-      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
-      "gap": "Only W-2 box 17 is credited. No 1040ES-ME estimated payments, extension payments, 1099 or pass-through withholding, 2210ME underpayment penalty or interest.",
-      "verified": null
+      "engineAnchor": "lines['25a'] = dollars(stateWithholding(ctx).amount);",
+      "gap": "Withholding from every document, estimated, extension and prior-year payments (line 25b) and the line 34a credit forward are figured. The Form 2210ME underpayment penalty (line 32) and real estate withholding (REW) as its own document are not.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Lines 25a-25f, 32 and 34 instructions (page 5)."
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.single_50k_wages"
     },
     {
       "id": "ME.other_lines",
@@ -330,9 +490,17 @@
       "title": "Use tax, voluntary contributions, refund applied forward",
       "form": "Form 1040ME use tax and contribution lines",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
-      "status": "not_modeled",
-      "gap": "No Maine use tax line, no voluntary checkoffs (Schedule CP), no overpayment credited to next year.",
-      "verified": null
+      "status": "partial",
+      "gap": "Use tax (5.5% of purchases, or 0.04% of Maine AGI plus items of $1,000 or more), Schedule CP contributions (typed total) and the credit forward are figured; sales tax on casual rentals (line 30a) and the Clean Election Fund checkoff are not.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+        "finding": "Lines 30, 30a, 31, 33-35 instructions: 2025 use tax rate 5.5%, table method 0.04% of Maine AGI."
+      },
+      "engineFile": "src/state-rules/me.ts",
+      "engineAnchor": "lines['30'] = dollars(Math.max(0, pos(ut.purchases) * rules.useTax.rate - pos(ut.otherStateTax)));",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.use_tax_from_records"
     },
     {
       "id": "ME.return_output",
