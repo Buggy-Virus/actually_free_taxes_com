@@ -11,11 +11,21 @@
       "form": "SC1040 filing status; SC Code 12-6-4910",
       "authority": "https://dor.sc.gov/income-tax-individual-income-tax-reform",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "testAnchor": null,
-      "gap": "Filing status follows the federal return, which the engine does. No filing-requirement test: for 2024-2025 South Carolina requires a return when a federal return is required; for 2026 Act 110 sets gross income thresholds of $15,000 single/MFS, $22,500 HOH, $30,000 MFJ (higher for 65+).",
-      "verified": { "date": "2026-11-23", "source": "https://dor.sc.gov/income-tax-individual-income-tax-reform", "finding": "IL 26-20: 2026 returns required for single/MFS under 65 over $15,000, HOH over $22,500, MFJ both under 65 over $30,000." }
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "implemented"
+      },
+      "engineAnchor": "export function scFilingStatus(status: FilingStatus)",
+      "testAnchor": "SC.2024.mfs_40k",
+      "gap": "Filing status is the federal one (all five codes). 2026: the filing requirement chart (gross income over the SCIAD amount, plus $15,000 per filer 65 or older) is checked and noted. 2024-2025: no filing requirement test (a return is required when a federal return is required; the over-65 rule in the SCDOR FAQ is not modeled).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+        "finding": "Instructions 2024/2025 p. 1: \"Choose the same filing status that you used on your federal return.\" 2026 Instructions p. 2: file if gross income is over $15,000 single/MFS, $30,000 MFJ/QSS, $22,500 HOH under 65; $30,000 / $45,000 (one 65+) / $60,000 (both) / $37,500 at 65 or older (matches IL 26-20)."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.starting_point",
@@ -24,11 +34,21 @@
       "form": "SC1040 line 1",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "testAnchor": null,
-      "gap": "For 2024 and 2025 South Carolina starts from federal taxable income, so the federal standard or itemized deduction (and, for 2025, the federal tips, overtime, senior, car loan and QBI deductions) carries over; the engine instead starts from AGI and subtracts its own fixed 2024 federal standard deduction, ignoring itemizing, the additional 65+/blind standard deduction and the other below-AGI deductions. For 2026 Act 110 decouples from IRC 63(b)-(g) and starts from federal AGI, which the engine does, but it still subtracts the old deduction (see SC.standard_deduction). IRC conformity for 2025 is as of 2024-12-31.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.sc.gov/income-tax-individual-income-tax-reform", "finding": "For tax years after 2025, SC taxable income begins with federal AGI; decoupled from standard, itemized, senior, tip, overtime, car loan, QBI and non-itemizer charitable deductions." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "partial",
+        "2026": "implemented"
+      },
+      "engineAnchor": "const fedTi = dollars(num(fed.taxableIncomeCalc.result));",
+      "testAnchor": "SC.2025.single_70_pension_40k_obbba",
+      "gap": "2024: line 1 = federal taxable income, line r the negative amount, line e adds back the QBI deduction. 2025: as 2024, plus the OBBBA deductions South Carolina has not adopted (SC IL 26-4) added back on line e: the standard deduction increase ($750 / $1,125 / $1,500), senior, tip, overtime and car loan interest deductions, SALT above $10,000. Open for 2025: a filer who can be claimed as a dependent (the increase to the dependent standard deduction is not figured; a note asks for it); the OBBBA R&E and section 179 changes are typed as other additions. 2026: line 1 = federal AGI (Act 110), negative AGI on Schedule ADJ line a. Tips and overtime addbacks have no case.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/policies/IL26-4(revised).pdf",
+        "finding": "IL 26-4 (Rev., Jan. 30, 2026): SC conforms to the IRC as of Dec. 31, 2024; 2025 returns must adjust for the OBBBA standard deduction increase, senior, tips, overtime, car loan and SALT changes. SC1040 2024/2025 line 1 federal taxable income; 2026 SC1040 (Rev. 6/22/26) line 1 federal AGI (IL 26-20, Instructions 2026 p. 11)."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.additions_subtractions",
@@ -36,11 +56,17 @@
       "title": "Additions (state tax addback, out-of-state losses, other-state bond interest) and subtractions (state refund, US interest, out-of-state income, National Guard pay, etc.)",
       "form": "SC1040 lines a-e and f-w",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
-      "status": "passthrough",
-      "engineAnchor": "const resSpOther = resSpList.filter(p => p.section === 'other-income')",
-      "testAnchor": null,
-      "gap": "No South Carolina modification is computed except the 44% capital gain deduction. The state tax addback worksheet, out-of-state loss addback, other-state municipal interest, state refund subtraction, US obligation interest, out-of-state income subtraction and National Guard/Reserve pay subtraction must be entered in the generic panels.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf", "finding": "2025 additions lines a-e: state tax addback (lesser of excess itemized, income/sales tax, or $40,000 cap less property tax), out-of-state losses, Guard expenses, other-state interest, other." }
+      "status": "partial",
+      "engineAnchor": "L['f'] = stateRefund;",
+      "testAnchor": "SC.2024.interest_additions_subtractions",
+      "gap": "Figured from federal inputs: other-state municipal interest (line d / ADJ additions c), state tax refund (f / ADJ j), U.S. obligation interest (m / ADJ p), the state tax addback worksheet (a, 2024-2025), the volunteer and subsistence deductions from counts. Typed per item in the SC adjustments input: out-of-state losses and income (b, h), Guard expenses and pay (c, n), bonus depreciation and other additions (e), disability retirement not on a 1099-R (g), 529 contributions (k), ATBI deduction (l), consumer protection (u, limited), preceptor and poll worker pay (v / ADJ t, u), other subtractions (v). No case for the state refund subtraction.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+        "finding": "Instructions 2025 pp. 3-14 lines a-w (same in 2024); 2026 Schedule ADJ (Rev. 6/24/26) additions a-d, subtractions a-v, Instructions 2026 pp. 23-33; line u poll worker pay up to $2,500 in 2026."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.retirement_income.social_security",
@@ -48,11 +74,16 @@
       "title": "Social Security and railroad retirement subtraction",
       "form": "SC1040 subtractions",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
-      "status": "passthrough",
-      "engineAnchor": "const resSpAdj = resSpList.filter(p => p.section === 'adjustments')",
-      "testAnchor": null,
-      "gap": "Taxable Social Security is fully exempt in South Carolina but is not subtracted automatically; the user must use the generic subtraction panel.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "const socialSecurity = dollars(pos(fed.socialSecurity?.taxable) + railroad);",
+      "testAnchor": "SC.2024.single_67_social_security",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+        "finding": "Line o (2026 Schedule ADJ line d): \"Social Security ... or railroad retirement that was taxed on your federal return.\" Tier 2 railroad 1099-Rs are marked in the SC retirement input."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.retirement_income.retirement_and_age65",
@@ -60,9 +91,16 @@
       "title": "Retirement deduction ($3,000 under 65 / $10,000 at 65+), military retirement deduction (all), age 65 deduction ($15,000 less retirement deductions)",
       "form": "SC1040 lines p-1 to p-6, q-1 to q-2",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
-      "status": "not_modeled",
-      "gap": "None of the retirement, military retirement, surviving-spouse or age 65 and older deductions is computed, although the app collects 1099-R and age 65 data.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf", "finding": "Retirement deduction up to $3,000 under 65, $10,000 at 65+; all military retirement deductible; age 65 deduction $15,000 reduced by retirement and military deductions." }
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+        "finding": "Instructions 2025 pp. 8-11 (2026 Schedule ADJ g-i, pp. 27-29): retirement deduction up to $3,000 under 65 / $10,000 at 65, reduced by military retirement deducted; military retirement deductible in full; surviving spouse deductions separate; age 65 deduction $15,000 less p-1/p-4; premature-withdrawal-penalty income does not qualify. Booklet examples 2, 3 and 5 reproduced."
+      },
+      "engineAnchor": "retDed[p] = Math.min(Math.max(0, max - milDed[p]), dollars(own[p]));",
+      "testAnchor": "SC.2025.booklet_age65_example3",
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.standard_deduction",
@@ -71,11 +109,21 @@
       "form": "SC1040 line 1 (2024-2025); SCIAD (2026)",
       "authority": "https://dor.sc.gov/income-tax-individual-income-tax-reform",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 14600, married_joint: 29200, married_separate: 14600, head_of_household: 21900 }",
-      "testAnchor": null,
-      "gap": "Engine uses the 2024 federal amounts ($14,600 / $29,200 / $14,600 / $21,900) every year. 2024: right for non-itemizers under 65, but the federal additional 65+/blind amounts and federal itemizing are ignored. 2025: federal amounts are $15,750 / $31,500 / $15,750 / $23,625 (plus OBBBA senior deduction) and the engine is low. 2026: the SC Income Adjusted Deduction is $15,000 single/MFS, $22,500 HOH, $30,000 MFJ, phased out over AGI $40,000-$95,000, $60,000-$142,500 and $80,000-$190,000 respectively; the engine has no phase-out.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.sc.gov/income-tax-individual-income-tax-reform", "finding": "2026 SCIAD: $15,000 single/MFS (reduced by (AGI-40,000)/55,000), $22,500 HOH ((AGI-60,000)/82,500), $30,000 MFJ ((AGI-80,000)/110,000)." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "partial",
+        "2026": "implemented"
+      },
+      "engineAnchor": "export function scSciad(agi: number, group: ScGroup, rules: ScYearRules)",
+      "testAnchor": "SC.2026.single_60k_sciad_phaseout",
+      "gap": "2024: the federal standard deduction (with the 65/blind amounts) carries through federal taxable income. 2025: the same, with the OBBBA increase added back on line e (IL 26-4); not figured for a filer who can be claimed as a dependent (note). 2026: SCIAD by filing status with the phase-out, the reduction rounded down to $10 (Instructions 2026 p. 12).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+        "finding": "SCIAD Worksheet and table (Instructions 2026 pp. 12-13): single/MFS 15,000, 40,000, 55,000; HOH 22,500, 60,000, 82,500; MFJ/QSS 30,000, 80,000, 110,000; line 7 \"Round down to the nearest $10\" (matches IL 26-20)."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.itemized_deductions",
@@ -83,10 +131,22 @@
       "title": "Federal itemized deductions carried over through federal taxable income, less state tax addback (2024-2025); none in 2026",
       "form": "SC1040 line 1 and line a",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
-      "status": "not_modeled",
-      "byYear": { "2024": "not_modeled", "2025": "not_modeled", "2026": "not_applicable" },
-      "gap": "For 2024 and 2025 a federal itemizer's South Carolina taxable income uses federal itemized deductions minus the state tax addback; the engine always applies its fixed standard deduction to SC residents, so itemizers are overtaxed. For 2026 Act 110 decouples from itemized deductions, so there is no rule to model.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf", "finding": "Line a state tax addback applies when federal itemized deductions included state income or sales tax." }
+      "status": "partial",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "partial",
+        "2026": "not_applicable"
+      },
+      "gap": "Federal itemized deductions carry through federal taxable income, less the line a state tax addback worksheet. 2025: SALT deducted above $10,000 is added back on line e and the worksheet uses the $10,000 limit and the pre-OBBBA standard deduction, because IL 26-4 says South Carolina has not adopted the higher SALT limit; the 2025 instructions print the federal $40,000 limit, so this is this session's reading. 2026: South Carolina decoupled from itemized deductions (Act 110), nothing to model.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+        "finding": "Line a worksheet (2024 p. 4: $10,000/$5,000 limit; 2025 p. 4: \"$40,000 federal tax deduction limit\"); IL 26-4 item 6 (SALT increase not adopted); IL 26-20: Act 110 decouples from IRC 63(b)-(g) from 2026."
+      },
+      "engineAnchor": "L['SA-6'] = Math.min(L['SA-3'], L['SA-4'], L['SA-5']);",
+      "testAnchor": "SC.2024.itemizer_state_tax_addback",
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.personal_exemptions",
@@ -94,25 +154,43 @@
       "title": "Dependent exemption and deduction for dependents under age 6",
       "form": "SC1040 lines t and w",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "IN: 1500, MN: 5050, SC: 4610, VA: 930",
-      "testAnchor": null,
-      "gap": "Engine uses $4,610 per dependent (the 2023 amount) for every year; official amounts are $4,790 for 2024 and $4,930 for 2025. The additional deduction of the same amount for each dependent under age 6 (line t) is missing. South Carolina has no personal exemption for the taxpayer, which the engine correctly omits. The 2026 indexed amount is unpublished and unverified.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf", "finding": "Line w dependent exemption amount $4,930 for 2025; same amount per child under 6 on line t." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "const dependentExemption = dependents * rules.dependentExemption;",
+      "testAnchor": "SC.2026.mfj_60k_three_children_eitc_cap",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+        "finding": "Dependent exemption and under-6 deduction per dependent: 2024 $4,790, 2025 $4,930 (Instructions worksheets for lines t and w), 2026 $5,040 (Schedule ADJ lines b and c, Instructions 2026 p. 25). No exemption for the filers themselves."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.rates_brackets",
       "category": "rates_brackets",
       "title": "South Carolina tax rates (one schedule for all filing statuses)",
       "form": "SC1040 line 6; SC1040TT",
-      "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.062, min: 17330, max: Infinity }",
-      "testAnchor": null,
-      "gap": "Engine uses the 2024 schedule (0% to $3,460, 3% to $17,330, 6.2% above) for every year. 2024: right for single, MFJ and MFS, wrong for HOH because makeBrackets scales HOH thresholds by 1.4 although South Carolina uses one schedule for all statuses. 2025: top rate is 6% (6% times taxable income minus $642 at $100,000+; brackets 0% to $3,560, 3% to $17,830); engine overtaxes at 6.2%. 2026: Act 110 sets 1.99% below $30,000 and 5.21% minus $966 at $30,000 or more; engine is far off.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf", "finding": "2025 rate schedule (all statuses): taxable income x 6% minus $642. IL 26-20: 2026 is 1.99% for $0-$29,999 and 5.21% minus $966 at $30,000+." }
+      "authority": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040TT.pdf",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "export function scTax(taxable: number, rules: ScYearRules)",
+      "testAnchor": "SC.2026.single_rate_schedule_example",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf",
+        "finding": "SC1040TT 2024 (6.2% - $659; table 0% to 3,460, 3% to 17,330), 2025 (6% - $642; 3,560 / 17,830) and 2026 Revised 6/17/26 (1.99% below 30,000; 5.21% - $966). Tables below $100,000 in $50 rows to 7,000 then $100 rows, each the schedule at the row midpoint; every one of the 3,210 printed rows reproduced (2024 rows round half to even). IL 26-20 confirms the 2026 brackets."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.capital_gains",
@@ -121,10 +199,16 @@
       "form": "SC1040 subtraction line g",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
       "status": "implemented",
-      "engineAnchor": "if (residentState === 'SC') stateLtcgExclusion = Math.round(netLtcg * 0.44 * 100) / 100;",
-      "testAnchor": "SC 44% LTCG",
+      "engineAnchor": "const capGain44 = dollars(netCapitalGain * 0.44);",
+      "testAnchor": "SC.2025.booklet_capital_gain_example",
       "notes": "44% of net long-term capital gain after netting short-term losses, matching the SC1040 instructions example. Act 110 did not change it for 2026. Installment-sale and out-of-state gain refinements are not modeled.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf", "finding": "Net capital gains included in taxable income are reduced by 44% (assets held more than one year)." }
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+        "finding": "Line i (2026 Schedule ADJ line m): net capital gain (net LT gain over net ST loss) x 44%; booklet example 7,000 - 5,000 = 2,000 x 44% = 880."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.surtaxes_amt_recapture",
@@ -141,9 +225,15 @@
       "title": "Active trade or business income at 3% (I-335), bonus depreciation addback, PTET credit",
       "form": "I-335; SC1040 line 7; SC1040 line e",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/I335_2025.pdf",
-      "status": "not_modeled",
-      "gap": "The election to tax active trade or business income from pass-throughs at 3% (I-335), the bonus depreciation addback, and the credit for the SC pass-through entity tax are not modeled; all business income is taxed at ordinary rates.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "The I-335 active trade or business income election is typed (the deduction on line l / ADJ k and the 3% tax on line 8 / 8c); I-335 itself is not figured. Bonus depreciation and section 179 differences (and the 2025 OBBBA R&E and 179 changes) are typed as other additions or subtractions. Pass-through entity tax credits are typed with the SC1040TC credits.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+        "finding": "Line l: \"Enter the amount from the I-335, line 5\"; line 8: \"Enter the amount from the I-335, line 9\"; line e and v: bonus depreciation add-back and later deductions."
+      },
+      "engineAnchor": "const atbiTax = dollars(pos(cr.atbiTax));",
+      "engineFile": "src/state-rules/sc.ts"
     },
     {
       "id": "SC.credit_other_states",
@@ -152,10 +242,10 @@
       "form": "SC1040TC; I-319",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "testAnchor": null,
-      "gap": "Engine credits the lesser of its own nonresident tax and SC tax times wages over income. I-319 limits the credit to SC tax times (income taxed by the other state / SC adjusted gross income after the 44% deduction etc.) and uses the other state's actual tax; the engine's ratio uses the engine's income figure instead of SC AGI.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, totalTax, Math.max(0, agi));",
+      "gap": "SC1040TC line 1 uses the generic pre-M2 formula (lower of the other state's tax and the SC tax times the share of income); the SC worksheet (SC gross income, portion taxed by the other state, SC1040 line 10 tax) is for WP-M2.",
+      "verified": null,
+      "engineFile": "src/state-rules/sc.ts"
     },
     {
       "id": "SC.reciprocity",
@@ -173,10 +263,11 @@
       "form": "Schedule NR",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2025.pdf",
       "status": "partial",
-      "engineAnchor": "const adjStateWages = Math.max(0, stateWages + spOther - spAdj);",
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
       "testAnchor": null,
-      "gap": "Schedule NR taxes SC-source income after deductions and exemptions prorated by the SC share of total income (for 2026 the SCIAD is prorated by SC AGI over federal AGI). The engine subtracts the full fixed 2024 deduction from SC wages and uses the 2024 rates and the 1.4x HOH brackets.",
-      "verified": null
+      "gap": "Schedule NR is not built (WP-M2): the nonresident tax is SC-source income less the old fixed deduction (2026: the SCIAD on the sourced income) at the year's schedule.",
+      "verified": null,
+      "engineFile": "src/state-rules/sc.ts"
     },
     {
       "id": "SC.part_year",
@@ -194,12 +285,21 @@
       "title": "South Carolina EITC (125% of federal EITC, nonrefundable; capped at $200 from 2026)",
       "form": "SC1040TC (TC-60)",
       "authority": "https://dor.sc.gov/income-tax-individual-income-tax-reform",
-      "status": "partial",
-      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "partial" },
-      "engineAnchor": "LA: 0.05, SC: 1.25",
-      "testAnchor": null,
-      "gap": "125% of federal EITC, limited to tax, is right for 2024 and 2025. For 2026 Act 110 caps the credit at $200 a year; the engine applies no cap.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.sc.gov/income-tax-individual-income-tax-reform", "finding": "SC EITC is nonrefundable at 125% of federal EITC; Act 110 limits it to a maximum of $200 for tax years after 2025." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "const eitcRaw = dollars(pos(fed.creditsCalc.eitc) * rules.eitc.rate);",
+      "testAnchor": "SC.2026.mfj_60k_three_children_eitc_cap",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+        "finding": "TC-60 (Rev. 5/8/23): 125% of the federal EITC, full-year residents, nonrefundable on the SC1040TC (2024-2025). 2026: SC1040 line 10, 125% \"If the result is $200 or more, enter $200\" (Instructions 2026 p. 14; IL 26-20)."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.child_dependent_credits",
@@ -207,9 +307,16 @@
       "title": "Child and dependent care credit (7% of federal qualifying expenses, nonrefundable)",
       "form": "SC1040 line 11",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
-      "status": "not_modeled",
-      "gap": "Not derived from the federal child care inputs (7% of expenses used for the federal credit, max $210 one child / $420 two or more). South Carolina has no child tax credit beyond the dependent and under-6 deductions.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf", "finding": "Line 11: for a full-year resident the credit is 7% of the federal child and dependent care expense." }
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+        "finding": "Line 11: 7% of the federal child and dependent care expense, maximum $210 one / $420 two or more, not for MFS; Example A 2,000 x .07 = 140 (same in 2024 and 2026)."
+      },
+      "engineAnchor": "Math.min(careMax, dollars(pos(f2441['6']) * rules.childCare.rate));",
+      "testAnchor": "SC.2025.booklet_child_care_example_a",
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.property_rent_credits",
@@ -227,10 +334,14 @@
       "form": "SC1040 line k; line 21 (I-312)",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
       "status": "passthrough",
-      "engineAnchor": "const resSpAdj = resSpList.filter(p => p.section === 'adjustments')",
-      "testAnchor": null,
-      "gap": "The unlimited 529 contribution deduction is available only by typing the amount into the generic 529 panel. The refundable tuition tax credit (I-312) is not modeled and, entered in the generic credit panel, cannot be refunded because the engine floors tax at zero.",
-      "verified": null
+      "engineAnchor": "L['k'] = typedSum('college_529');",
+      "gap": "Future Scholar and Tuition Prepayment Program contributions (line k / ADJ o, 100% deductible) are typed; the I-319 tuition tax credit (line 21, refundable) is typed, not figured from I-319.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+        "finding": "Line k: 100% of contributions to Future Scholar (Jan. 1, 2025 - Apr. 15, 2026) and the Tuition Prepayment Program (calendar 2025); line 21 tuition tax credit from I-319."
+      },
+      "engineFile": "src/state-rules/sc.ts"
     },
     {
       "id": "SC.other_credits.two_wage_earner",
@@ -238,11 +349,17 @@
       "title": "Two wage earner credit (0.7% of lower-earning spouse's qualified earned income up to $50,000, max $350)",
       "form": "SC1040 line 12",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
-      "status": "passthrough",
-      "engineAnchor": "case 'sc-two-wage-earner-credit': return Math.min(350, amt);",
-      "testAnchor": null,
-      "gap": "The user types the credit; the engine only caps it at $350. It does not compute 0.7% of the lower spouse's qualified earned income, restrict it to MFJ, or derive earned income from the W-2s.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf", "finding": "Two wage earner credit available to MFJ couples, based on the lower spouse's SC qualified earned income." }
+      "status": "partial",
+      "engineAnchor": "twoWage = Math.min(rules.twoWageEarner.max, dollars(L['TWE-6'] * rules.twoWageEarner.rate));",
+      "testAnchor": "SC.2025.booklet_two_wage_earner_example",
+      "gap": "Figured for married filing jointly from each spouse's W-2 wages and self-employment profit less the person's IRA deduction (booklet example reproduced). The self-employment adjustments (half SE tax, SE retirement, SE health insurance) are shared between the spouses by their self-employment profit rather than by whose business they belong to, and repayment of sub-pay is not entered.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+        "finding": "Line 12 worksheet: qualified earned income = wages + SE income - SE tax deduction, SE plans, SE health, IRA deduction, sub-pay repayment; lesser spouse, at most $50,000, x .007, at most $350; example 16,000 x .007 = 112."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.other_credits.sc1040tc",
@@ -251,10 +368,10 @@
       "form": "SC1040 lines 13 and 22",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
       "status": "passthrough",
-      "engineAnchor": "const resSpCred = resSpList.filter(p => p.section === 'credits')",
-      "testAnchor": null,
-      "gap": "Credits are entered only through the generic credit panel; carryovers are not tracked and refundable credits (line 22) are lost because the engine floors tax at zero.",
-      "verified": null
+      "engineAnchor": "L['TC-other'] = dollars(pos(cr.otherNonrefundable));",
+      "gap": "SC1040TC credits other than the EITC and the other-state credit are typed as one amount (limited with the rest to the SC tax, carryovers not tracked); refundable credits I-333, I-334, I-360, I-361 (and 2026 IRC 1341) are typed and do produce a refund.",
+      "verified": null,
+      "engineFile": "src/state-rules/sc.ts"
     },
     {
       "id": "SC.payroll_contributions",
@@ -281,10 +398,16 @@
       "form": "SC1040 lines 16-19; SC2210",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "testAnchor": null,
-      "gap": "Only W-2 box 17 withholding is credited. 1099 and nonresident real estate withholding, SC1040ES estimated payments, SC4868 extension payments, SC2210 underpayment penalty, and late penalties and interest are not modeled.",
-      "verified": null
+      "engineAnchor": "L['16'] = dollars(ctx.documents.filter(d => d.kind === 'W-2').reduce((s, d) => s + d.stateTaxWithheld, 0));",
+      "testAnchor": "SC.2024.interest_additions_subtractions",
+      "gap": "Lines 16 (W-2), 17 (estimated, with last year's overpayment), 18 (extension), 19 (I-290), 20 (1099) are figured. The SC2210 underpayment penalty (line 33) and late filing and payment penalties and interest (line 32) are not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+        "finding": "Instructions 2025 pp. 17-18 lines 16-20: W-2 and SC41 withholding on line 16, 1099 withholding on line 20, estimated payments including the amount transferred from last year on line 17."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.other_lines",
@@ -292,9 +415,17 @@
       "title": "Use tax, voluntary contributions, tax on lump-sum and excess retirement distributions, refund applied to next year",
       "form": "SC1040 lines 7, 26, 28-31; I-330",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
-      "status": "not_modeled",
-      "gap": "SC use tax (line 26), I-330 contributions, tax on lump-sum distributions and excess retirement withdrawals (line 7), and applying an overpayment to next year's estimated tax are not available.",
-      "verified": null
+      "status": "partial",
+      "gap": "Use tax (line 26) from the worksheet with the county rate entered, the 2.5% tax on excess catastrophe savings withdrawals, lines 27-28 (credit to next year, check-offs) are figured. The SC4972 lump-sum tax is typed, not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+        "finding": "Line 26 use tax worksheet (p. 20); line 9 excess catastrophe savings withdrawals \"taxed an additional 2.5%\"; line 7 from the SC4972; lines 27-31."
+      },
+      "engineAnchor": "useTax = dollars(Math.max(0, (c - d) * rate - d));",
+      "testAnchor": "SC.2025.use_tax_worksheet",
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.return_output",

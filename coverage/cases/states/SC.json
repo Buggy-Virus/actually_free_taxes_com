@@ -1,0 +1,3188 @@
+{
+ "jurisdiction": "SC",
+ "cases": [
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.single_60k",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2024.pdf",
+   "sourceNote": "Federal taxable income = 60,000 wages - 14,600 federal standard deduction = 45,400 (SC1040 line 1). No subtractions; line 5 = 45,400; line 6 from the tax table: SC1040TT 2024 row \"45,400 - 45,500\": $2,159. Line 16 withholding 1,500.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements",
+    "SC.standard_deduction"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 45400,
+    "stateReturnsCalc.SC.lines.5": 45400,
+    "stateReturnsCalc.SC.lines.6": 2159,
+    "stateReturnsCalc.SC.lines.16": 1500,
+    "stateReturnsCalc.SC.stateFilingStatus": "1",
+    "stateReturnsCalc.SC.amountOwed": 659
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.mfs_40k",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2024.pdf",
+   "sourceNote": "Federal taxable income = 40,000 wages - 14,600 federal standard deduction = 25,400 (SC1040 line 1). No subtractions; line 5 = 25,400; line 6 from the tax table: SC1040TT 2024 row \"25,400 - 25,500\": $919. Line 16 withholding 1,500.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements",
+    "SC.standard_deduction"
+   ],
+   "input": {
+    "filingStatus": "married_separate",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 25400,
+    "stateReturnsCalc.SC.lines.5": 25400,
+    "stateReturnsCalc.SC.lines.6": 919,
+    "stateReturnsCalc.SC.lines.16": 1500,
+    "stateReturnsCalc.SC.stateFilingStatus": "3",
+    "stateReturnsCalc.SC.refund": 581
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.mfj_95k_no_dependents",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2024.pdf",
+   "sourceNote": "Federal taxable income = 95,000 wages - 29,200 federal standard deduction = 65,800 (SC1040 line 1). No subtractions; line 5 = 65,800; line 6 from the tax table: SC1040TT 2024 row \"65,800 - 65,900\": $3,424. Line 16 withholding 1,500.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements",
+    "SC.standard_deduction"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 95000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 95000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 65800,
+    "stateReturnsCalc.SC.lines.5": 65800,
+    "stateReturnsCalc.SC.lines.6": 3424,
+    "stateReturnsCalc.SC.lines.16": 1500,
+    "stateReturnsCalc.SC.stateFilingStatus": "2",
+    "stateReturnsCalc.SC.amountOwed": 1924
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.single_60k",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf",
+   "sourceNote": "Federal taxable income = 60,000 wages - 15,750 federal standard deduction = 44,250 (SC1040 line 1). 2025: line e adds back the OBBBA standard deduction increase of 750 (SC Information Letter #26-4, item 1); line 3 = 45,000. No subtractions; line 5 = 45,000; line 6 from the tax table: SC1040TT 2025 row \"45,000 - 45,100\": $2,061. Line 16 withholding 1,500.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements",
+    "SC.standard_deduction"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 44250,
+    "stateReturnsCalc.SC.lines.5": 45000,
+    "stateReturnsCalc.SC.lines.6": 2061,
+    "stateReturnsCalc.SC.lines.16": 1500,
+    "stateReturnsCalc.SC.stateFilingStatus": "1",
+    "stateReturnsCalc.SC.lines.e": 750,
+    "stateReturnsCalc.SC.amountOwed": 561
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.mfs_40k",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf",
+   "sourceNote": "Federal taxable income = 40,000 wages - 15,750 federal standard deduction = 24,250 (SC1040 line 1). 2025: line e adds back the OBBBA standard deduction increase of 750 (SC Information Letter #26-4, item 1); line 3 = 25,000. No subtractions; line 5 = 25,000; line 6 from the tax table: SC1040TT 2025 row \"25,000 - 25,100\": $861. Line 16 withholding 1,500.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements",
+    "SC.standard_deduction"
+   ],
+   "input": {
+    "filingStatus": "married_separate",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 24250,
+    "stateReturnsCalc.SC.lines.5": 25000,
+    "stateReturnsCalc.SC.lines.6": 861,
+    "stateReturnsCalc.SC.lines.16": 1500,
+    "stateReturnsCalc.SC.stateFilingStatus": "3",
+    "stateReturnsCalc.SC.lines.e": 750,
+    "stateReturnsCalc.SC.refund": 639
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.mfj_95k_no_dependents",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf",
+   "sourceNote": "Federal taxable income = 95,000 wages - 31,500 federal standard deduction = 63,500 (SC1040 line 1). 2025: line e adds back the OBBBA standard deduction increase of 1,500 (SC Information Letter #26-4, item 1); line 3 = 65,000. No subtractions; line 5 = 65,000; line 6 from the tax table: SC1040TT 2025 row \"65,000 - 65,100\": $3,261. Line 16 withholding 1,500.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements",
+    "SC.standard_deduction"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 95000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 95000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 63500,
+    "stateReturnsCalc.SC.lines.5": 65000,
+    "stateReturnsCalc.SC.lines.6": 3261,
+    "stateReturnsCalc.SC.lines.16": 1500,
+    "stateReturnsCalc.SC.stateFilingStatus": "2",
+    "stateReturnsCalc.SC.lines.e": 1500,
+    "stateReturnsCalc.SC.amountOwed": 1761
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.hoh_45k_one_child",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2024.pdf",
+   "sourceNote": "Federal TI = 45,000 - 21,900 = 23,100; line w dependent exemption 1 x 4,790 (worksheet for line w); the child (born 2014) is not under 6, line t = 0; line 5 = 18,310; line 6: SC1040TT 2024 row \"18,300 - 18,400\": $479. TC-60: 125% of the federal EITC is more than the tax, so SC1040TC line 18 = line 10 and line 15 = 0.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point",
+    "SC.personal_exemptions",
+    "SC.filing_status_requirements",
+    "SC.eitc"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 45000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 45000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2014-04-04",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 23100,
+    "stateReturnsCalc.SC.lines.w": 4790,
+    "stateReturnsCalc.SC.lines.t": 0,
+    "stateReturnsCalc.SC.lines.5": 18310,
+    "stateReturnsCalc.SC.lines.6": 479,
+    "stateReturnsCalc.SC.stateFilingStatus": "4",
+    "stateReturnsCalc.SC.lines.13": 479,
+    "stateReturnsCalc.SC.lines.15": 0
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.qss_50k_one_child",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2024.pdf",
+   "sourceNote": "Federal TI = 50,000 - 29,200 = 20,800; line w dependent exemption 1 x 4,790 (worksheet for line w); the child (born 2014) is not under 6, line t = 0; line 5 = 16,010; line 6: SC1040TT 2024 row \"16,000 - 16,100\": $378. ",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point",
+    "SC.personal_exemptions",
+    "SC.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "qualifying_surviving_spouse",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2014-04-04",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 20800,
+    "stateReturnsCalc.SC.lines.w": 4790,
+    "stateReturnsCalc.SC.lines.t": 0,
+    "stateReturnsCalc.SC.lines.5": 16010,
+    "stateReturnsCalc.SC.lines.6": 378,
+    "stateReturnsCalc.SC.stateFilingStatus": "5"
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.hoh_45k_one_child",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf",
+   "sourceNote": "Federal TI = 45,000 - 23,625 = 21,375; line e OBBBA standard deduction addback 1,125 (IL 26-4); line w dependent exemption 1 x 4,930 (worksheet for line w); the child (born 2015) is not under 6, line t = 0; line 5 = 17,570; line 6: SC1040TT 2025 row \"17,500 - 17,600\": $420. TC-60: 125% of the federal EITC is more than the tax, so SC1040TC line 18 = line 10 and line 15 = 0.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point",
+    "SC.personal_exemptions",
+    "SC.filing_status_requirements",
+    "SC.eitc"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 45000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 45000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2015-04-04",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 21375,
+    "stateReturnsCalc.SC.lines.w": 4930,
+    "stateReturnsCalc.SC.lines.t": 0,
+    "stateReturnsCalc.SC.lines.5": 17570,
+    "stateReturnsCalc.SC.lines.6": 420,
+    "stateReturnsCalc.SC.stateFilingStatus": "4",
+    "stateReturnsCalc.SC.lines.13": 420,
+    "stateReturnsCalc.SC.lines.15": 0
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.qss_50k_one_child",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf",
+   "sourceNote": "Federal TI = 50,000 - 31,500 = 18,500; line e OBBBA standard deduction addback 1,500 (IL 26-4); line w dependent exemption 1 x 4,930 (worksheet for line w); the child (born 2015) is not under 6, line t = 0; line 5 = 15,070; line 6: SC1040TT 2025 row \"15,000 - 15,100\": $345. ",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point",
+    "SC.personal_exemptions",
+    "SC.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "qualifying_surviving_spouse",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2015-04-04",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 18500,
+    "stateReturnsCalc.SC.lines.w": 4930,
+    "stateReturnsCalc.SC.lines.t": 0,
+    "stateReturnsCalc.SC.lines.5": 15070,
+    "stateReturnsCalc.SC.lines.6": 345,
+    "stateReturnsCalc.SC.stateFilingStatus": "5"
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.mfj_120k_two_children_two_earners",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2024.pdf",
+   "sourceNote": "Federal TI = 120,000 - 29,200 = 90,800; line w = 2 x 4,790 = 9,580; line t = 1 child under 6 x 4,790; line 5 = 76,430; line 6: SC1040TT 2024 row \"76,400 - 76,500\": $4,081. Line 12 two wage earner worksheet: lower qualified earned income 40,000 (spouse wages) x .007 = 280. Line 15 = 4081 - 280 = 3801.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point",
+    "SC.personal_exemptions",
+    "SC.other_credits.two_wage_earner"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 80000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     },
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2021-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Kid2",
+       "dateOfBirth": "2016-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.w": 9580,
+    "stateReturnsCalc.SC.lines.t": 4790,
+    "stateReturnsCalc.SC.lines.5": 76430,
+    "stateReturnsCalc.SC.lines.6": 4081,
+    "stateReturnsCalc.SC.lines.12": 280,
+    "stateReturnsCalc.SC.lines.15": 3801
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.mfj_120k_two_children_two_earners",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf",
+   "sourceNote": "Federal TI = 120,000 - 31,500 = 88,500; line e 1,500 OBBBA addback (IL 26-4); line w = 2 x 4,930 = 9,860; line t = 1 child under 6 x 4,930; line 5 = 75,210; line 6: SC1040TT 2025 row \"75,200 - 75,300\": $3,873. Line 12 two wage earner worksheet: lower qualified earned income 40,000 (spouse wages) x .007 = 280. Line 15 = 3873 - 280 = 3593.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point",
+    "SC.personal_exemptions",
+    "SC.other_credits.two_wage_earner"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 80000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     },
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2022-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Kid2",
+       "dateOfBirth": "2017-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.w": 9860,
+    "stateReturnsCalc.SC.lines.t": 4930,
+    "stateReturnsCalc.SC.lines.5": 75210,
+    "stateReturnsCalc.SC.lines.6": 3873,
+    "stateReturnsCalc.SC.lines.12": 280,
+    "stateReturnsCalc.SC.lines.15": 3593
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.single_line5_100000_rate_schedule",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf",
+   "sourceNote": "Wages 114,600 - federal standard deduction 14,600 = federal TI 100,000 = line 5 100,000; \"$100,000 or more\" uses the rate schedule: 100,000 x 6.2% - $659 (SC1040TT 2024 rate schedule) = 5,541.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 114600,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 114600,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.5": 100000,
+    "stateReturnsCalc.SC.lines.6": 5541
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.single_line5_99950_table",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2024.pdf",
+   "sourceNote": "Line 5 = 114,550 - 14,600 = 99,950, the last table row: SC1040TT 2024 row \"99,900 - 100,000\": $5,538.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 114550,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 114550,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.5": 99950,
+    "stateReturnsCalc.SC.lines.6": 5538
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.single_line5_100000_rate_schedule",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "Wages 115,000 - federal standard deduction 15,750 = federal TI 99,250 + line e 750 (IL 26-4) = line 5 100,000; \"$100,000 or more\" uses the rate schedule: 100,000 x 6% - $642 (SC1040TT 2025 rate schedule) = 5,358.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 115000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 115000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.5": 100000,
+    "stateReturnsCalc.SC.lines.6": 5358
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.single_line5_99950_table",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf",
+   "sourceNote": "Line 5 = 114,950 - 15,750 + 750 = 99,950, the last table row: SC1040TT 2025 row \"99,900 - 100,000\": $5,355.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 114950,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 114950,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.5": 99950,
+    "stateReturnsCalc.SC.lines.6": 5355
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.single_zero_income",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf",
+   "sourceNote": "No income: line 1 = 0, every line 0, no tax, no refund.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 0,
+    "stateReturnsCalc.SC.lines.5": 0,
+    "stateReturnsCalc.SC.lines.6": 0,
+    "stateReturnsCalc.SC.refund": 0,
+    "stateReturnsCalc.SC.amountOwed": 0
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.single_zero_income",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "No income: line 1 = 0, every line 0, no tax, no refund.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 0,
+    "stateReturnsCalc.SC.lines.5": 0,
+    "stateReturnsCalc.SC.lines.6": 0,
+    "stateReturnsCalc.SC.refund": 0,
+    "stateReturnsCalc.SC.amountOwed": 0
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.single_zero_income",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+   "sourceNote": "No income: line 1 = 0, every line 0, no tax, no refund.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.starting_point"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 0,
+    "stateReturnsCalc.SC.lines.7": 0,
+    "stateReturnsCalc.SC.lines.8a": 0,
+    "stateReturnsCalc.SC.refund": 0,
+    "stateReturnsCalc.SC.amountOwed": 0
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.single_10k_negative_taxable_income",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf",
+   "sourceNote": "Wages 10,000 - standard deduction 14,600: federal taxable income is -4,600. Line 1 = 0 and line r = 4,600 (\"enter the negative amount ... as a positive number\"); line 5 = 0; the 100 withheld is refunded.",
+   "covers": [
+    "SC.starting_point",
+    "SC.withholding_payments"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 10000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 10000,
+        "stateTaxWithheld": 100
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 0,
+    "stateReturnsCalc.SC.lines.r": 4600,
+    "stateReturnsCalc.SC.lines.5": 0,
+    "stateReturnsCalc.SC.lines.6": 0,
+    "stateReturnsCalc.SC.refund": 100
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.single_69_pension_40k",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf",
+   "sourceNote": "Born 1955 (age 69). Federal TI = 40,000 - (14,600 + 1,950 additional for 65 or older) = 23,450. Line p-1 = lesser of $10,000 (65 or older) and 40,000 qualified retirement income = 10,000; line q-1 = 15,000 - 10,000 = 5,000 (worksheets pp. 9-10); line 5 = 8,450; line 6: SC1040TT 2024 row \"8,400 - 8,500\": $150.",
+   "covers": [
+    "SC.retirement_income.retirement_and_age65",
+    "SC.rates_brackets"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1955-06-01"
+    },
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "Pension",
+       "amount": 40000,
+       "grossDistribution": 40000,
+       "distributionCode": "7"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "taxableIncomeCalc.result": 23450,
+    "stateReturnsCalc.SC.lines.p-1": 10000,
+    "stateReturnsCalc.SC.lines.q-1": 5000,
+    "stateReturnsCalc.SC.lines.5": 8450,
+    "stateReturnsCalc.SC.lines.6": 150
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.single_70_pension_40k_obbba",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "Born 1955 (age 70). Federal TI = 40,000 - (15,750 + 2,000 additional) - 6,000 senior deduction (MAGI under 75,000) = 16,250. Line e adds back the 750 standard deduction increase and the 6,000 senior deduction (IL 26-4 items 1-2): line 3 = 23,000. Line p-1 = 10,000; q-1 = 5,000; line 5 = 8,000; line 6: SC1040TT 2025 row \"8,000 - 8,100\": $135.",
+   "covers": [
+    "SC.retirement_income.retirement_and_age65",
+    "SC.starting_point",
+    "SC.standard_deduction"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1955-06-01"
+    },
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "Pension",
+       "amount": 40000,
+       "grossDistribution": 40000,
+       "distributionCode": "7"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "taxableIncomeCalc.result": 16250,
+    "stateReturnsCalc.SC.lines.e": 6750,
+    "stateReturnsCalc.SC.lines.p-1": 10000,
+    "stateReturnsCalc.SC.lines.q-1": 5000,
+    "stateReturnsCalc.SC.lines.5": 8000,
+    "stateReturnsCalc.SC.lines.6": 135
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.single_71_pension_40k",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+   "sourceNote": "Born 1955 (age 71). Line 1 = federal AGI 40,000; line 4 SCIAD single 15,000 (AGI not over 40,000); Schedule ADJ h-1 = 10,000, i-1 = 5,000; line 7 = 10,000; line 8a: SC1040TT 2026 row \"10,000 - 10,100\": $200.",
+   "covers": [
+    "SC.retirement_income.retirement_and_age65",
+    "SC.starting_point",
+    "SC.standard_deduction",
+    "SC.rates_brackets"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1955-06-01"
+    },
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "Pension",
+       "amount": 40000,
+       "grossDistribution": 40000,
+       "distributionCode": "7"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 40000,
+    "stateReturnsCalc.SC.lines.4": 15000,
+    "stateReturnsCalc.SC.lines.ADJ2-h-1": 10000,
+    "stateReturnsCalc.SC.lines.ADJ2-i-1": 5000,
+    "stateReturnsCalc.SC.lines.7": 10000,
+    "stateReturnsCalc.SC.lines.8a": 200
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.booklet_age65_example2",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "SC1040 Instructions 2025 p. 11, Example 2: age 65 or older, military retirement 0, other retirement 14,000: line p-4 0, line p-1 10,000, line q-1 5,000.",
+   "covers": [
+    "SC.retirement_income.retirement_and_age65"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1958-02-02"
+    },
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 20000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 2,
+       "type": "1099-R",
+       "payer": "IRA",
+       "amount": 14000,
+       "grossDistribution": 14000,
+       "distributionCode": "7"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.p-1": 10000,
+    "stateReturnsCalc.SC.lines.p-4": 0,
+    "stateReturnsCalc.SC.lines.q-1": 5000
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.booklet_age65_example3",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "SC1040 Instructions 2025 p. 11, Example 3: age 65 or older, military retirement 13,000, other retirement 0: line p-4 13,000, line p-1 0, line q-1 2,000.",
+   "covers": [
+    "SC.retirement_income.retirement_and_age65"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1958-02-02"
+    },
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 20000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "DFAS",
+       "amount": 13000,
+       "grossDistribution": 13000,
+       "distributionCode": "7"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "SC",
+      "section": "adjustments",
+      "itemKey": "sc-retirement",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "sourceId": 1,
+        "kind": "military"
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.p-1": 0,
+    "stateReturnsCalc.SC.lines.p-4": 13000,
+    "stateReturnsCalc.SC.lines.q-1": 2000
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.booklet_age65_example5",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "SC1040 Instructions 2025 p. 11, Example 5: age 65 or older, military retirement 16,000, other retirement 8,000: line p-4 16,000, line p-1 0, line q-1 0.",
+   "covers": [
+    "SC.retirement_income.retirement_and_age65"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1958-02-02"
+    },
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 20000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "DFAS",
+       "amount": 16000,
+       "grossDistribution": 16000,
+       "distributionCode": "7"
+      },
+      {
+       "id": 2,
+       "type": "1099-R",
+       "payer": "IRA",
+       "amount": 8000,
+       "grossDistribution": 8000,
+       "distributionCode": "7"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "SC",
+      "section": "adjustments",
+      "itemKey": "sc-retirement",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "sourceId": 1,
+        "kind": "military"
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.p-1": 0,
+    "stateReturnsCalc.SC.lines.p-4": 16000,
+    "stateReturnsCalc.SC.lines.q-1": 0
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.booklet_age65_example2",
+   "year": 2026,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+   "sourceNote": "SC1040 Instructions 2026 p. 29, Example 2: age 65 or older, military retirement 0, other retirement 14,000: line g-1 0, line h-1 10,000, line i-1 5,000.",
+   "covers": [
+    "SC.retirement_income.retirement_and_age65"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1958-02-02"
+    },
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 20000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 2,
+       "type": "1099-R",
+       "payer": "IRA",
+       "amount": 14000,
+       "grossDistribution": 14000,
+       "distributionCode": "7"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.ADJ2-h-1": 10000,
+    "stateReturnsCalc.SC.lines.ADJ2-g-1": 0,
+    "stateReturnsCalc.SC.lines.ADJ2-i-1": 5000
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.booklet_age65_example3",
+   "year": 2026,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+   "sourceNote": "SC1040 Instructions 2026 p. 29, Example 3: age 65 or older, military retirement 13,000, other retirement 0: line g-1 13,000, line h-1 0, line i-1 2,000.",
+   "covers": [
+    "SC.retirement_income.retirement_and_age65"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1958-02-02"
+    },
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 20000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "DFAS",
+       "amount": 13000,
+       "grossDistribution": 13000,
+       "distributionCode": "7"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "SC",
+      "section": "adjustments",
+      "itemKey": "sc-retirement",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "sourceId": 1,
+        "kind": "military"
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.ADJ2-h-1": 0,
+    "stateReturnsCalc.SC.lines.ADJ2-g-1": 13000,
+    "stateReturnsCalc.SC.lines.ADJ2-i-1": 2000
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.booklet_age65_example5",
+   "year": 2026,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+   "sourceNote": "SC1040 Instructions 2026 p. 29, Example 5: age 65 or older, military retirement 16,000, other retirement 8,000: line g-1 16,000, line h-1 0, line i-1 0.",
+   "covers": [
+    "SC.retirement_income.retirement_and_age65"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1958-02-02"
+    },
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 20000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "DFAS",
+       "amount": 16000,
+       "grossDistribution": 16000,
+       "distributionCode": "7"
+      },
+      {
+       "id": 2,
+       "type": "1099-R",
+       "payer": "IRA",
+       "amount": 8000,
+       "grossDistribution": 8000,
+       "distributionCode": "7"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "SC",
+      "section": "adjustments",
+      "itemKey": "sc-retirement",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "sourceId": 1,
+        "kind": "military"
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.ADJ2-h-1": 0,
+    "stateReturnsCalc.SC.lines.ADJ2-g-1": 16000,
+    "stateReturnsCalc.SC.lines.ADJ2-i-1": 0
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.mfj_military_and_ira_under65",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "Taxpayer (born 1970) wages 40,000 and military retirement 25,000 marked military; spouse (born 1968) IRA distribution 5,000. Federal TI = 70,000 - 31,500 = 38,500; line e 1,500 (IL 26-4); line 3 = 40,000. Line p-4 = 25,000 (all military retirement); line p-2 = lesser of 3,000 (under 65) and 5,000 = 3,000; no age 65 deduction; line 5 = 12,000; line 6: SC1040TT 2025 row \"12,000 - 12,100\": $255.",
+   "covers": [
+    "SC.retirement_income.retirement_and_age65",
+    "SC.rates_brackets"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "taxpayer": {
+     "dateOfBirth": "1970-01-01"
+    },
+    "spouse": {
+     "dateOfBirth": "1968-01-01"
+    },
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "DFAS",
+       "amount": 25000,
+       "grossDistribution": 25000,
+       "distributionCode": "7"
+      },
+      {
+       "id": 2,
+       "type": "1099-R",
+       "payer": "IRA",
+       "amount": 5000,
+       "grossDistribution": 5000,
+       "distributionCode": "7",
+       "owner": "spouse"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "SC",
+      "section": "adjustments",
+      "itemKey": "sc-retirement",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "sourceId": 1,
+        "kind": "military"
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.p-4": 25000,
+    "stateReturnsCalc.SC.lines.p-2": 3000,
+    "stateReturnsCalc.SC.lines.p-1": 0,
+    "stateReturnsCalc.SC.lines.q-1": 0,
+    "stateReturnsCalc.SC.lines.5": 12000,
+    "stateReturnsCalc.SC.lines.6": 255
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.early_distribution_not_qualified",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf",
+   "sourceNote": "IRA distribution 10,000 with code 1 and the federal 10% additional tax: \"Any portion of qualified retirement income ... that resulted in a federal premature withdrawal penalty does not qualify\" (Instructions p. 9); line p-1 = 0.",
+   "covers": [
+    "SC.retirement_income.retirement_and_age65"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1980-01-01"
+    },
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "IRA",
+       "amount": 10000,
+       "grossDistribution": 10000,
+       "distributionCode": "1"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.p-1": 0
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.single_67_social_security",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf",
+   "sourceNote": "Single, born 1957. Federal Social Security Benefits Worksheet: provisional income 20,000 + 15,000 = 35,000; 35,000 - 25,000 = 10,000; 10,000 - 9,000 = 1,000; 0.5 x 9,000 = 4,500; 0.85 x 1,000 = 850; taxable 5,350. SC1040 line o subtracts the 5,350 taxed federally; line p-1 = 10,000 (65 or older, pension 20,000); line q-1 = 5,000.",
+   "covers": [
+    "SC.retirement_income.social_security",
+    "SC.retirement_income.retirement_and_age65"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1957-03-03"
+    },
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "Pension",
+       "amount": 20000,
+       "grossDistribution": 20000,
+       "distributionCode": "7"
+      },
+      {
+       "id": 2,
+       "type": "SSA-1099",
+       "payer": "SSA",
+       "amount": 30000
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "socialSecurity.taxable": 5350,
+    "stateReturnsCalc.SC.lines.o": 5350,
+    "stateReturnsCalc.SC.lines.p-1": 10000,
+    "stateReturnsCalc.SC.lines.q-1": 5000
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.booklet_capital_gain_example",
+   "year": 2024,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf",
+   "sourceNote": "SC1040 Instructions 2024 net capital gain example: net long-term gain 7,000 (10,000 - 3,000), net short-term loss 5,000, net capital gain 2,000 x 44% = 880 (line i).",
+   "covers": [
+    "SC.capital_gains"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "capitalGains": {
+      "shortTerm": -5000,
+      "longTerm": 7000
+     }
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.i": 880
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.booklet_capital_gain_example",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "SC1040 Instructions 2025 net capital gain example: net long-term gain 7,000 (10,000 - 3,000), net short-term loss 5,000, net capital gain 2,000 x 44% = 880 (line i).",
+   "covers": [
+    "SC.capital_gains"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "capitalGains": {
+      "shortTerm": -5000,
+      "longTerm": 7000
+     }
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.i": 880
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.booklet_capital_gain_example",
+   "year": 2026,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+   "sourceNote": "SC1040 Instructions 2026 net capital gain example: net long-term gain 7,000 (10,000 - 3,000), net short-term loss 5,000, net capital gain 2,000 x 44% = 880 (Schedule ADJ line m).",
+   "covers": [
+    "SC.capital_gains"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "capitalGains": {
+      "shortTerm": -5000,
+      "longTerm": 7000
+     }
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.ADJ2-m": 880
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.booklet_child_care_example_a",
+   "year": 2024,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf",
+   "sourceNote": "SC1040 Instructions 2024 line 11, Example A: federal child care expense 2,000 x .07 = 140.",
+   "covers": [
+    "SC.child_dependent_credits"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "childCareExpenses": 2000,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2019-04-04",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.11": 140
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.booklet_child_care_example_a",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "SC1040 Instructions 2025 line 11, Example A: federal child care expense 2,000 x .07 = 140.",
+   "covers": [
+    "SC.child_dependent_credits"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "childCareExpenses": 2000,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2020-04-04",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.11": 140
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.booklet_child_care_example_a",
+   "year": 2026,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+   "sourceNote": "SC1040 Instructions 2026 line 11, Example A: federal child care expense 2,000 x .07 = 140.",
+   "covers": [
+    "SC.child_dependent_credits"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "childCareExpenses": 2000,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2021-04-04",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.11": 140
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.child_care_two_children_cap",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "Two children, expenses 8,000: Form 2441 line 6 = 6,000 (limit for two or more); 6,000 x .07 = 420, the maximum for two or more children (Instructions p. 15).",
+   "covers": [
+    "SC.child_dependent_credits"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     },
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "childCareExpenses": 8000,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2019-04-04",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Kid2",
+       "dateOfBirth": "2017-04-04",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.11": 420
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.child_care_mfs_not_allowed",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf",
+   "sourceNote": "\"You cannot claim this credit if your filing status is Married Filing Separately\" (Instructions p. 15): line 11 = 0.",
+   "covers": [
+    "SC.child_dependent_credits"
+   ],
+   "input": {
+    "filingStatus": "married_separate",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "childCareExpenses": 2000,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2019-04-04",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.11": 0
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.booklet_two_wage_earner_example",
+   "year": 2024,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf",
+   "sourceNote": "SC1040 Instructions 2024 line 12 example: taxpayer salary 40,000; spouse wages 17,000 less IRA deduction 1,000 = 16,000; credit 16,000 x .007 = 112.",
+   "covers": [
+    "SC.other_credits.two_wage_earner"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     },
+     {
+      "box1": 17000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 17000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "adjustments": {
+     "iraContributions": [
+      {
+       "id": 1,
+       "owner": "spouse",
+       "traditional": 1000
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.12": 112
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.booklet_two_wage_earner_example",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "SC1040 Instructions 2025 line 12 example: taxpayer salary 40,000; spouse wages 17,000 less IRA deduction 1,000 = 16,000; credit 16,000 x .007 = 112.",
+   "covers": [
+    "SC.other_credits.two_wage_earner"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     },
+     {
+      "box1": 17000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 17000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "adjustments": {
+     "iraContributions": [
+      {
+       "id": 1,
+       "owner": "spouse",
+       "traditional": 1000
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.12": 112
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.booklet_two_wage_earner_example",
+   "year": 2026,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+   "sourceNote": "SC1040 Instructions 2026 line 12 example: taxpayer salary 40,000; spouse wages 17,000 less IRA deduction 1,000 = 16,000; credit 16,000 x .007 = 112.",
+   "covers": [
+    "SC.other_credits.two_wage_earner"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     },
+     {
+      "box1": 17000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 17000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "adjustments": {
+     "iraContributions": [
+      {
+       "id": 1,
+       "owner": "spouse",
+       "traditional": 1000
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.12": 112
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.two_wage_earner_single_not_allowed",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "Line 12: \"This credit is not allowed on returns with a filing status of Single\": 0.",
+   "covers": [
+    "SC.other_credits.two_wage_earner"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.12": 0
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.itemizer_state_tax_addback",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf",
+   "sourceNote": "Wages 150,000, SC tax withheld 8,000 (Schedule A line 5a), real estate tax 4,000, mortgage interest 12,000. Schedule A: taxes 12,000 limited to 10,000; total 22,000 (itemized). Federal TI = 128,000. State tax addback worksheet (Instructions p. 4): 1) 22,000; 2) 14,600; 3) 7,400; 4) 8,000; 5) 10,000 - 4,000 = 6,000; 6) the lesser = 6,000 = line a. Line 3 = 134,000; line 6: 134,000 x 6.2% - $659 (SC1040TT 2024 rate schedule) = 7,649.",
+   "covers": [
+    "SC.itemized_deductions",
+    "SC.additions_subtractions",
+    "SC.rates_brackets"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 150000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 150000,
+        "stateTaxWithheld": 8000
+       }
+      ]
+     }
+    ],
+    "itemizedDeductions": {
+     "medicalExpenses": 0,
+     "realEstateTax": 4000,
+     "mortgageInterest": 12000,
+     "charity": 0
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "taxableIncomeCalc.result": 128000,
+    "stateReturnsCalc.SC.lines.a": 6000,
+    "stateReturnsCalc.SC.lines.3": 134000,
+    "stateReturnsCalc.SC.lines.6": 7649
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.itemizer_salt_over_10k_obbba",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "Wages 150,000, SC tax withheld 12,000, real estate tax 6,000, mortgage interest 15,000. Federal 2025 SALT limit 40,000: taxes 18,000 deducted, itemized 33,000, federal TI = 117,000. SC has not adopted the higher limit (IL 26-4 item 6): line e adds back 18,000 - 10,000 = 8,000. State tax addback worksheet with SC amounts: 1) 33,000 - 8,000 = 25,000; 2) 15,750 - 750 = 15,000; 3) 10,000; 4) 12,000; 5) 10,000 - 6,000 = 4,000; 6) 4,000 = line a. Line 3 = 129,000; line 6: 129,000 x 6% - $642 (SC1040TT 2025 rate schedule) = 7,098. (This session's reading of IL 26-4 together with the line a worksheet.)",
+   "covers": [
+    "SC.itemized_deductions",
+    "SC.additions_subtractions",
+    "SC.rates_brackets"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 150000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 150000,
+        "stateTaxWithheld": 12000
+       }
+      ]
+     }
+    ],
+    "itemizedDeductions": {
+     "medicalExpenses": 0,
+     "realEstateTax": 6000,
+     "mortgageInterest": 15000,
+     "charity": 0
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "taxableIncomeCalc.result": 117000,
+    "stateReturnsCalc.SC.lines.e-salt": 8000,
+    "stateReturnsCalc.SC.lines.a": 4000,
+    "stateReturnsCalc.SC.lines.3": 129000,
+    "stateReturnsCalc.SC.lines.6": 7098
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.interest_additions_subtractions",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2024.pdf",
+   "sourceNote": "Form 1099-INT: box 1 500, box 3 U.S. Treasury interest 1,000, box 8 tax-exempt interest 2,000 (other states' bonds), SC withholding 50. Line d = 2,000 (exempt interest from other states); line m = 1,000 (U.S. obligations); line 20 = 50 (1099 withholding).",
+   "covers": [
+    "SC.additions_subtractions",
+    "SC.withholding_payments"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-INT",
+       "payer": "Bank",
+       "amount": 500,
+       "treasuryInterest": 1000,
+       "taxExemptInterest": 2000,
+       "state": "SC",
+       "stateTaxWithheld": 50
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.d": 2000,
+    "stateReturnsCalc.SC.lines.m": 1000,
+    "stateReturnsCalc.SC.lines.20": 50
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.interest_additions_subtractions",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "Form 1099-INT: box 1 500, box 3 U.S. Treasury interest 1,000, box 8 tax-exempt interest 2,000 (other states' bonds), SC withholding 50. Line d = 2,000 (exempt interest from other states); line m = 1,000 (U.S. obligations); line 20 = 50 (1099 withholding).",
+   "covers": [
+    "SC.additions_subtractions",
+    "SC.withholding_payments"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-INT",
+       "payer": "Bank",
+       "amount": 500,
+       "treasuryInterest": 1000,
+       "taxExemptInterest": 2000,
+       "state": "SC",
+       "stateTaxWithheld": 50
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.d": 2000,
+    "stateReturnsCalc.SC.lines.m": 1000,
+    "stateReturnsCalc.SC.lines.20": 50
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.interest_additions_subtractions",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+   "sourceNote": "Same 1099-INT on the 2026 Schedule ADJ: additions line c = 2,000; subtractions line p = 1,000; SC1040 line 20 = 50.",
+   "covers": [
+    "SC.additions_subtractions",
+    "SC.withholding_payments"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-INT",
+       "payer": "Bank",
+       "amount": 500,
+       "treasuryInterest": 1000,
+       "taxExemptInterest": 2000,
+       "state": "SC",
+       "stateTaxWithheld": 50
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.ADJ1-c": 2000,
+    "stateReturnsCalc.SC.lines.ADJ2-p": 1000,
+    "stateReturnsCalc.SC.lines.20": 50
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.use_tax_worksheet",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+   "sourceNote": "Use tax worksheet (Instructions p. 20): column C 1,000, column D 0, column E 1,000 x 7% county rate = 70, less column D 0 = 70 on line 26.",
+   "covers": [
+    "SC.other_lines"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "SC",
+      "section": "credits",
+      "itemKey": "sc-use-tax",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "totalPrice": 1000,
+        "otherStateTax": 0,
+        "ratePercent": 7
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.26": 70
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.single_60k_sciad_phaseout",
+   "year": 2026,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040TT.pdf",
+   "sourceNote": "2026 SC1040 line 1 = federal AGI 60,000; line 4 SCIAD worksheet (Instructions 2026 p. 12): (60,000 - 40,000) / 55,000 = 0.363636; 15,000 x 0.363636 = 5,454.55, rounded down to the nearest $10 = 5,450; SCIAD = 15,000 - 5,450 = 9,550. Line 7 = 50,450; line 8a: SC1040TT 2026 row \"50,400 - 50,500\": $1,662. Withholding 2,000 on line 16.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.standard_deduction",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 60000,
+        "stateTaxWithheld": 2000
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 60000,
+    "stateReturnsCalc.SC.lines.4": 9550,
+    "stateReturnsCalc.SC.lines.7": 50450,
+    "stateReturnsCalc.SC.lines.8a": 1662,
+    "stateReturnsCalc.SC.lines.16": 2000,
+    "stateReturnsCalc.SC.stateFilingStatus": "1"
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.hoh_100k_sciad_phaseout",
+   "year": 2026,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040TT.pdf",
+   "sourceNote": "2026 SC1040 line 1 = federal AGI 100,000; line 4 SCIAD worksheet (Instructions 2026 p. 12): (100,000 - 60,000) / 82,500 = 0.484848; 22,500 x 0.484848 = 10,909.09, rounded down to the nearest $10 = 10,900; SCIAD = 22,500 - 10,900 = 11,600. Schedule ADJ line b dependent exemption 1 x 5,040 (the child, born 2012, is not under 6). Line 7 = 83,360; line 8a: SC1040TT 2026 row \"83,300 - 83,400\": $3,377. Withholding 2,000 on line 16.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.standard_deduction",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements",
+    "SC.personal_exemptions"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 100000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 100000,
+        "stateTaxWithheld": 2000
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2012-04-04",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 100000,
+    "stateReturnsCalc.SC.lines.4": 11600,
+    "stateReturnsCalc.SC.lines.7": 83360,
+    "stateReturnsCalc.SC.lines.8a": 3377,
+    "stateReturnsCalc.SC.lines.16": 2000,
+    "stateReturnsCalc.SC.stateFilingStatus": "4"
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.mfj_150k_sciad_phaseout",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+   "sourceNote": "2026 SC1040 line 1 = federal AGI 150,000; line 4 SCIAD worksheet (Instructions 2026 p. 12): (150,000 - 80,000) / 110,000 = 0.636364; 30,000 x 0.636364 = 19,090.91, rounded down to the nearest $10 = 19,090; SCIAD = 30,000 - 19,090 = 10,910. Line 7 = 139,090; line 8a: 139,090 x 5.21% (rounded) - $966 (SC1040TT 2026 rate schedule) = 6,281. Line 12 two wage earner: min(50,000, 75,000) x .007 = 350. Withholding 2,000 on line 16.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.standard_deduction",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements",
+    "SC.other_credits.two_wage_earner"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 75000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 75000,
+        "stateTaxWithheld": 1000
+       }
+      ]
+     },
+     {
+      "box1": 75000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 75000,
+        "stateTaxWithheld": 1000
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 150000,
+    "stateReturnsCalc.SC.lines.4": 10910,
+    "stateReturnsCalc.SC.lines.7": 139090,
+    "stateReturnsCalc.SC.lines.8a": 6281,
+    "stateReturnsCalc.SC.lines.16": 2000,
+    "stateReturnsCalc.SC.stateFilingStatus": "2",
+    "stateReturnsCalc.SC.lines.12": 350
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.mfj_190k_sciad_zero",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+   "sourceNote": "2026 SC1040 line 1 = federal AGI 190,000; line 4 SCIAD worksheet (Instructions 2026 p. 12): (190,000 - 80,000) / 110,000 = 1.0000, 1 or more: SCIAD 0. Line 7 = 190,000; line 8a: 190,000 x 5.21% (rounded) - $966 (SC1040TT 2026 rate schedule) = 8,933. Line 12 two wage earner: min(50,000, 95,000) x .007 = 350. Withholding 2,000 on line 16.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.standard_deduction",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements",
+    "SC.other_credits.two_wage_earner"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 95000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 95000,
+        "stateTaxWithheld": 1000
+       }
+      ]
+     },
+     {
+      "box1": 95000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 95000,
+        "stateTaxWithheld": 1000
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 190000,
+    "stateReturnsCalc.SC.lines.4": 0,
+    "stateReturnsCalc.SC.lines.7": 190000,
+    "stateReturnsCalc.SC.lines.8a": 8933,
+    "stateReturnsCalc.SC.lines.16": 2000,
+    "stateReturnsCalc.SC.stateFilingStatus": "2",
+    "stateReturnsCalc.SC.lines.12": 350
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.mfs_40k_full_sciad",
+   "year": 2026,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040TT.pdf",
+   "sourceNote": "2026 SC1040 line 1 = federal AGI 40,000; line 4 SCIAD worksheet (Instructions 2026 p. 12): AGI 40,000 not over 40,000: SCIAD 15,000. Line 7 = 25,000; line 8a: SC1040TT 2026 row \"25,000 - 25,100\": $498. Withholding 2,000 on line 16.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.standard_deduction",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "married_separate",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 2000
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 40000,
+    "stateReturnsCalc.SC.lines.4": 15000,
+    "stateReturnsCalc.SC.lines.7": 25000,
+    "stateReturnsCalc.SC.lines.8a": 498,
+    "stateReturnsCalc.SC.lines.16": 2000,
+    "stateReturnsCalc.SC.stateFilingStatus": "3"
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.qss_70k_full_sciad",
+   "year": 2026,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040TT.pdf",
+   "sourceNote": "2026 SC1040 line 1 = federal AGI 70,000; line 4 SCIAD worksheet (Instructions 2026 p. 12): AGI 70,000 not over 80,000: SCIAD 30,000. Schedule ADJ line b dependent exemption 1 x 5,040 (the child, born 2012, is not under 6). Line 7 = 34,960; line 8a: SC1040TT 2026 row \"34,900 - 35,000\": $855. Withholding 2,000 on line 16.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.standard_deduction",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements",
+    "SC.personal_exemptions"
+   ],
+   "input": {
+    "filingStatus": "qualifying_surviving_spouse",
+    "w2s": [
+     {
+      "box1": 70000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 70000,
+        "stateTaxWithheld": 2000
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2012-04-04",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 70000,
+    "stateReturnsCalc.SC.lines.4": 30000,
+    "stateReturnsCalc.SC.lines.7": 34960,
+    "stateReturnsCalc.SC.lines.8a": 855,
+    "stateReturnsCalc.SC.lines.16": 2000,
+    "stateReturnsCalc.SC.stateFilingStatus": "5"
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.single_30k_full_sciad",
+   "year": 2026,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040TT.pdf",
+   "sourceNote": "2026 SC1040 line 1 = federal AGI 30,000; line 4 SCIAD worksheet (Instructions 2026 p. 12): AGI 30,000 not over 40,000: SCIAD 15,000. Line 7 = 15,000; line 8a: SC1040TT 2026 row \"15,000 - 15,100\": $299. Withholding 2,000 on line 16.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.standard_deduction",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 30000,
+        "stateTaxWithheld": 2000
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 30000,
+    "stateReturnsCalc.SC.lines.4": 15000,
+    "stateReturnsCalc.SC.lines.7": 15000,
+    "stateReturnsCalc.SC.lines.8a": 299,
+    "stateReturnsCalc.SC.lines.16": 2000,
+    "stateReturnsCalc.SC.stateFilingStatus": "1"
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.single_45k_bracket_edge",
+   "year": 2026,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040TT.pdf",
+   "sourceNote": "2026 SC1040 line 1 = federal AGI 45,000; line 4 SCIAD worksheet (Instructions 2026 p. 12): (45,000 - 40,000) / 55,000 = 0.090909; 15,000 x 0.090909 = 1,363.64, rounded down to the nearest $10 = 1,360; SCIAD = 15,000 - 1,360 = 13,640. Line 7 = 31,360; line 8a: SC1040TT 2026 row \"31,300 - 31,400\": $667. Withholding 2,000 on line 16.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.standard_deduction",
+    "SC.starting_point",
+    "SC.withholding_payments",
+    "SC.filing_status_requirements"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 45000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 45000,
+        "stateTaxWithheld": 2000
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 45000,
+    "stateReturnsCalc.SC.lines.4": 13640,
+    "stateReturnsCalc.SC.lines.7": 31360,
+    "stateReturnsCalc.SC.lines.8a": 667,
+    "stateReturnsCalc.SC.lines.16": 2000,
+    "stateReturnsCalc.SC.stateFilingStatus": "1"
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.mfj_60k_three_children_eitc_cap",
+   "year": 2026,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040TT.pdf",
+   "sourceNote": "Line 1 = 60,000; SCIAD MFJ 30,000 (AGI not over 80,000); Schedule ADJ b = 3 x 5,040 = 15,120, c = 1 child under 6 x 5,040; line 7 = 9,840; line 8a: SC1040TT 2026 row \"9,800 - 9,900\": $196. Line 10: the federal EITC x 125% is more than 200, so 200 (\"If the result is $200 or more, enter $200\"). Line 15 = 196 - 200, not less than zero = 0.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.standard_deduction",
+    "SC.personal_exemptions",
+    "SC.eitc"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2022-05-05",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Kid2",
+       "dateOfBirth": "2016-05-05",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 3,
+       "name": "Kid3",
+       "dateOfBirth": "2013-05-05",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.4": 30000,
+    "stateReturnsCalc.SC.lines.ADJ2-b": 15120,
+    "stateReturnsCalc.SC.lines.ADJ2-c": 5040,
+    "stateReturnsCalc.SC.lines.7": 9840,
+    "stateReturnsCalc.SC.lines.8a": 196,
+    "stateReturnsCalc.SC.lines.10": 200,
+    "stateReturnsCalc.SC.lines.15": 0
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.mfj_50k_three_children_eitc",
+   "year": 2024,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2024.pdf",
+   "sourceNote": "Federal TI = 50,000 - 29,200 = 20,800; line w = 3 x 4,790; line t = 1 x 4,790; line 5 = 1,640; line 6: SC1040TT 2024 row \"1,600 - 1,650\": $0. TC-60: 125% of the federal EITC is more than the tax, so SC1040TC line 18 = line 10 = 0 and line 15 = 0.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.personal_exemptions",
+    "SC.eitc"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2020-05-05",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Kid2",
+       "dateOfBirth": "2014-05-05",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 3,
+       "name": "Kid3",
+       "dateOfBirth": "2011-05-05",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.t": 4790,
+    "stateReturnsCalc.SC.lines.5": 1640,
+    "stateReturnsCalc.SC.lines.6": 0,
+    "stateReturnsCalc.SC.lines.13": 0,
+    "stateReturnsCalc.SC.lines.15": 0
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.mfj_50k_three_children_eitc",
+   "year": 2025,
+   "kind": "tax_table_row",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf",
+   "sourceNote": "Federal TI = 50,000 - 31,500 = 18,500 + line e 1,500 (IL 26-4); line w = 3 x 4,930; line t = 1 x 4,930; line 5 = 280; line 6: SC1040TT 2025 row \"250 - 300\": $0. TC-60: 125% of the federal EITC is more than the tax, so SC1040TC line 18 = line 10 = 0 and line 15 = 0.",
+   "covers": [
+    "SC.rates_brackets",
+    "SC.personal_exemptions",
+    "SC.eitc"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2021-05-05",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Kid2",
+       "dateOfBirth": "2015-05-05",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 3,
+       "name": "Kid3",
+       "dateOfBirth": "2012-05-05",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.t": 4930,
+    "stateReturnsCalc.SC.lines.5": 280,
+    "stateReturnsCalc.SC.lines.6": 0,
+    "stateReturnsCalc.SC.lines.13": 0,
+    "stateReturnsCalc.SC.lines.15": 0
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.single_rate_schedule_example",
+   "year": 2026,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040TT.pdf",
+   "sourceNote": "SC1040TT 2026 p. 4 example: line 7 = 101,000 x .0521 = 5,262.10, rounded 5,262, - 966 = 4,296. AGI 101,000 is past the single SCIAD phase-out (SCIAD 0).",
+   "covers": [
+    "SC.rates_brackets"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 101000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 101000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.4": 0,
+    "stateReturnsCalc.SC.lines.7": 101000,
+    "stateReturnsCalc.SC.lines.8a": 4296
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2024.single_rate_schedule_example",
+   "year": 2024,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2024.pdf",
+   "sourceNote": "SC1040TT 2024 p. 4 example: line 5 = 101,000 gives tax 5,603. Wages 115,600 - standard deduction 14,600 = 101,000.",
+   "covers": [
+    "SC.rates_brackets"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 115600,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 115600,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.5": 101000,
+    "stateReturnsCalc.SC.lines.6": 5603
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2025.single_rate_schedule_example",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TT_2025.pdf",
+   "sourceNote": "SC1040TT 2025 p. 4 example: line 5 = 101,000 gives tax 5,418. Wages 116,000 - standard deduction 15,750 + line e 750 (IL 26-4) = 101,000.",
+   "covers": [
+    "SC.rates_brackets"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 116000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 116000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.5": 101000,
+    "stateReturnsCalc.SC.lines.6": 5418
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.scdor_test_case_2_hoh_ems_guard",
+   "year": 2026,
+   "kind": "vendor_scenario",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/2026_1040_Test_Cases.pdf",
+   "sourceNote": "SCDOR 2026 Software Developer Test Case #2 (Ethan, HOH, daughter born May 31, 2023, AGI 88,900). Expected lines worked by this session: line 2 = 300 Guard travel expenses (ADJ additions b); line 3 = 89,200; line 4 SCIAD HOH: (88,900 - 60,000) / 82,500 = 0.350303; 22,500 x 0.350303 = 7,881.82, rounded down to the nearest $10 = 7,880; SCIAD = 22,500 - 7,880 = 14,620; Schedule ADJ b 5,040, c 5,040 (under 6), n 6,000 (HAZMAT), q 7,500 (Guard pay), r 130 x $16 = 2,080; line 5 = 25,660; line 7 = 48,920; line 8a: SC1040TT 2026 row \"48,900 - 49,000\": $1,584; line 11 = 2,500 x .07 = 175; line 16 = 1,650; line 26 use tax 40 (entered as 500 at 8%); line 27 = 125. The scenario's federal EITC of $190 cannot occur at AGI 88,900, so line 10 (190 x 125% = 237.50, limited to 200) is not checked.",
+   "covers": [
+    "SC.standard_deduction",
+    "SC.personal_exemptions",
+    "SC.additions_subtractions",
+    "SC.child_dependent_credits",
+    "SC.rates_brackets",
+    "SC.other_lines",
+    "SC.withholding_payments"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 88900,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 88900,
+        "stateTaxWithheld": 1650
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "childCareExpenses": 2500,
+     "list": [
+      {
+       "id": 1,
+       "name": "Jasmine",
+       "dateOfBirth": "2023-05-31",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "SC",
+      "section": "adjustments",
+      "itemKey": "sc-adjustments",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "kind": "guard_expenses",
+        "amount": 300
+       },
+       {
+        "id": 2,
+        "kind": "guard_pay",
+        "amount": 7500
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "state": "SC",
+      "section": "adjustments",
+      "itemKey": "sc-facts",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "volunteerCount": 1,
+        "subsistenceDays": 130
+       }
+      ]
+     },
+     {
+      "id": 3,
+      "state": "SC",
+      "section": "credits",
+      "itemKey": "sc-use-tax",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "totalPrice": 500,
+        "otherStateTax": 0,
+        "ratePercent": 8
+       }
+      ]
+     },
+     {
+      "id": 4,
+      "state": "SC",
+      "section": "credits",
+      "itemKey": "sc-payments",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "applyToNextYear": 125
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 88900,
+    "stateReturnsCalc.SC.lines.2": 300,
+    "stateReturnsCalc.SC.lines.4": 14620,
+    "stateReturnsCalc.SC.lines.ADJ2-c": 5040,
+    "stateReturnsCalc.SC.lines.ADJ2-n": 6000,
+    "stateReturnsCalc.SC.lines.ADJ2-q": 7500,
+    "stateReturnsCalc.SC.lines.ADJ2-r": 2080,
+    "stateReturnsCalc.SC.lines.5": 25660,
+    "stateReturnsCalc.SC.lines.7": 48920,
+    "stateReturnsCalc.SC.lines.8a": 1584,
+    "stateReturnsCalc.SC.lines.11": 175,
+    "stateReturnsCalc.SC.lines.16": 1650,
+    "stateReturnsCalc.SC.lines.26": 40,
+    "stateReturnsCalc.SC.lines.27": 125
+   }
+  },
+  {
+   "jurisdiction": "SC",
+   "id": "SC.2026.scdor_test_case_4_mfs_disability_refundable",
+   "year": 2026,
+   "kind": "vendor_scenario",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/2026_1040_Test_Cases.pdf",
+   "sourceNote": "SCDOR 2026 Software Developer Test Case #4 (Brett, MFS, AGI 226,000 = 198,000 partnership income entered as wages + 28,000 disability retirement; daughters born 2007 (student) and 2017). Expected lines worked by this session: line 4 SCIAD MFS 0 ((226,000 - 40,000) / 55,000 over 1); Schedule ADJ b 2 x 5,040 = 10,080, c 0, e disability retirement 28,000; line 7 = 187,920; line 8a: 187,920 x 5.21% (rounded) - $966 (SC1040TT 2026 rate schedule) = 8,825; line 21 tuition credit 1,500; line 22 = 460 (22c) + 2,000 (22d) + 1,000 (22e, IRC 1341) = 3,460; line 23 = 4,960; line 25 balance due 3,865 (\"Brett has a balance due\").",
+   "covers": [
+    "SC.standard_deduction",
+    "SC.personal_exemptions",
+    "SC.additions_subtractions",
+    "SC.rates_brackets",
+    "SC.education_529",
+    "SC.other_credits.sc1040tc"
+   ],
+   "input": {
+    "filingStatus": "married_separate",
+    "taxpayer": {
+     "dateOfBirth": "1980-01-01"
+    },
+    "w2s": [
+     {
+      "box1": 198000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 198000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "Disability plan",
+       "amount": 28000,
+       "grossDistribution": 28000,
+       "distributionCode": "3"
+      }
+     ]
+    },
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Julia",
+       "dateOfBirth": "2007-08-29",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn",
+       "fullTimeStudent": true
+      },
+      {
+       "id": 2,
+       "name": "Ellie",
+       "dateOfBirth": "2017-03-09",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "SC",
+      "section": "adjustments",
+      "itemKey": "sc-retirement",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "sourceId": 1,
+        "kind": "disability"
+       }
+      ]
+     },
+     {
+      "id": 2,
+      "state": "SC",
+      "section": "credits",
+      "itemKey": "sc-credits",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "tuitionCredit": 1500,
+        "teacherCredit": 460,
+        "parentalCredit": 2000,
+        "claimOfRightCredit": 1000
+       }
+      ]
+     }
+    ],
+    "residentState": "SC"
+   },
+   "expect": {
+    "stateReturnsCalc.SC.lines.1": 226000,
+    "stateReturnsCalc.SC.lines.4": 0,
+    "stateReturnsCalc.SC.lines.ADJ2-b": 10080,
+    "stateReturnsCalc.SC.lines.ADJ2-c": 0,
+    "stateReturnsCalc.SC.lines.ADJ2-e": 28000,
+    "stateReturnsCalc.SC.lines.7": 187920,
+    "stateReturnsCalc.SC.lines.8a": 8825,
+    "stateReturnsCalc.SC.lines.21": 1500,
+    "stateReturnsCalc.SC.lines.22": 3460,
+    "stateReturnsCalc.SC.lines.23": 4960,
+    "stateReturnsCalc.SC.lines.25": 3865,
+    "stateReturnsCalc.SC.amountOwed": 3865,
+    "stateReturnsCalc.SC.stateFilingStatus": "3"
+   }
+  }
+ ]
+}

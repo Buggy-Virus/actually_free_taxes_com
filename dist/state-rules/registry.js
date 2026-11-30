@@ -13,4 +13,5 @@ export { NJ } from './nj.js';
 export { NY } from './ny.js';
 export { OH } from './oh.js';
 export { PA } from './pa.js';
+export { SC } from './sc.js';
 export { VA } from './va.js';
