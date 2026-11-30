@@ -11,13 +11,16 @@
       "form": "Form MO-1040, filing status; lines 1Y/1S",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "partial",
-      "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
-      "gap": "MO status must match federal, which the engine copies. Not modeled: the filing requirement (residents with less than $1,200 of MO AGI, or MO AGI below their standard deduction, need not file); married filing combined returns split income into yourself (Y) and spouse (S) columns, and each spouse's taxable income is computed by income percentage and taxed separately on the chart.",
+      "engineAnchor": "export function moFilingStatus(status: FilingStatus, dependent: boolean)",
+      "gap": "Married filing combined: federal AGI is split by each spouse's own income items, with adjustments and unassigned items in proportion (the user can enter the spouse's share); joint property income is not split by ownership share. The filing requirement is a note.",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "2025 instructions: no filing needed for residents with less than $1,200 of Missouri AGI or AGI under their standard deduction; tax computed from lines 29Y and 29S."
-      }
+        "finding": "Booklet 2025 pp. 3, 6-7: same status as federal; \"Claimed as a dependent\"; a combined return splits federal AGI (Worksheet for Line 1) and figures a tax for each spouse; no return needed under $1,200 of Missouri AGI or under the standard deduction."
+      },
+      "engineFile": "src/state-rules/mo.ts",
+      "testAnchor": "MO.2025.combined_split_two_taxes",
+      "testFile": "coverage/cases/states/MO.json"
     },
     {
       "id": "MO.starting_point",
@@ -26,9 +29,16 @@
       "form": "Form MO-1040, line 1",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Engine starts from federal AGI (or the larger of state wages or federal wages). MO starts from federal AGI split between spouses; MO-A additions and subtractions are not applied except the federal tax deduction, and the max() with W-2 box 16 can overstate income.",
-      "verified": null
+      "engineAnchor": "const fagi = Math.max(0, dollars(num(fed.agiCalc.result)));",
+      "gap": "Negative federal AGI is entered as $0 (12 CSR 10-2.710); for a combined return the per-spouse rule follows the approximate split (see MO.filing_status_requirements).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "finding": "Line 1: Form 1040 line 11a; negative FAGI is $0 for Missouri; combined filers split FAGI between spouses."
+      },
+      "engineFile": "src/state-rules/mo.ts",
+      "testAnchor": "MO.2025.interest_additions_subtractions",
+      "testFile": "coverage/cases/states/MO.json"
     },
     {
       "id": "MO.additions_subtractions.federal_tax_deduction",
@@ -37,13 +47,21 @@
       "form": "Form MO-1040, lines 11-13",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "partial",
-      "engineAnchor": "else if (residentState === 'MO') fedTaxSubtraction = Math.min(effectiveStatus === 'married_joint' ? 10000 : 5000, totalFederalLiability * 0.35);",
-      "gap": "Engine always takes 35% of total federal liability. MO uses a percentage based on MO AGI: 35% up to $25,000, 25% $25,001-$50,000, 15% $50,001-$100,000, 5% $100,001-$125,000, 0% above $125,000, so most filers above $25,000 get too large a deduction (above $125,000 they should get none). The base is federal tax after credits from specified lines (Form 1040 line 22 less certain items), not total liability including SE tax. The $5,000/$10,000 caps are right.",
+      "engineAnchor": "export function moFederalTaxPercent(moAgi: number, rules: MoYearRules): number {",
+      "gap": "Line 9 is Form 1040 line 22 less the EIC, refundable AOTC, Schedule 2 line 3 and net premium tax credit; line 10 adds Schedule 2 line 3, the 10% additional tax on retirement plans and the foreign tax credit (Schedule 2 lines 14-15 and recapture taxes are not separate in the federal engine). 2026: no MO-1040 is published; carried from 2025 (noted on every 2026 return).",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "2025 line 12 percentage: 35% / 25% / 15% / 5% / 0% for MO AGI up to $25k / $50k / $100k / $125k / above; deduction capped at $5,000 ($10,000 married filing combined)."
-      }
+        "finding": "Lines 9-13 (2024, 2025): percentage by Missouri AGI 35% / 25% / 15% / 5% / 0% at $25,000 / $50,000 / $100,000 / $125,000; capped at $5,000 ($10,000 combined)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/mo.ts",
+      "testAnchor": "MO.2025.single_75k_federal_tax_deduction",
+      "testFile": "coverage/cases/states/MO.json"
     },
     {
       "id": "MO.additions_subtractions.capital_gain",
@@ -51,13 +69,22 @@
       "title": "100% capital gain subtraction (from 2025)",
       "form": "Form MO-A, Part 1, line 18",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "not_modeled",
-      "gap": "Starting with tax year 2025 MO subtracts 100% of capital gains reported on Form 1040 line 7a (zero if negative). The engine taxes the gain in full for MO in 2025 and 2026.",
+      "status": "partial",
+      "gap": "2026: no MO-1040 is published; carried from 2025 (noted on every 2026 return). On a combined return the gain is split by the owner of each sale.",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "2025 MO-A line 18: subtraction for 100 percent of federally reported capital gains (Form 1040 line 7a)."
-      }
+        "finding": "MO-A line 18 (2025): 100 percent of federally reported capital gains (Form 1040 line 7a), $0 if negative; not on the 2024 MO-A."
+      },
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "MA[`18${p}`] = dollars(gain);",
+      "engineFile": "src/state-rules/mo.ts",
+      "testAnchor": "MO.2025.capital_gain_subtraction",
+      "testFile": "coverage/cases/states/MO.json"
     },
     {
       "id": "MO.additions_subtractions.other",
@@ -65,11 +92,17 @@
       "title": "Other MO-A modifications (other-state bonds, US obligations, military, state refund, etc.)",
       "form": "Form MO-A, Part 1",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction',",
-      "gap": "Additions (non-MO municipal interest, nonqualified 529 withdrawals, depreciation adjustments) and subtractions (US obligation interest, state income tax refund, active duty and National Guard military income, health care sharing ministry, long-term care insurance, business income deduction) must be typed into generic panels with no logic.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/mo.ts",
+      "engineAnchor": "MA[`1${p}`] = dollars(Math.max(0, exemptBy(who)",
+      "gap": "Figured: MO-A lines 1 (non-Missouri bond interest), 8 (U.S. obligations), 9 (state refund), 10 (military retirement), 11 (railroad retirement), 12 and 15 (529 / ABLE caps). Typed amounts with no logic: lines 2-4, 6, 11 (other), 13-14, 16-17 and MO-1040 lines 16-24.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "finding": "MO-A Part 1 instructions pp. 12-16 (2025; 2024 the same without line 18)."
+      },
+      "testAnchor": "MO.2025.interest_additions_subtractions",
+      "testFile": "coverage/cases/states/MO.json"
     },
     {
       "id": "MO.retirement_income.social_security",
@@ -77,9 +110,22 @@
       "title": "Social Security and Social Security disability fully exempt (from 2024)",
       "form": "Form MO-A, Part 3",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "not_modeled",
-      "gap": "Since 2024 taxable Social Security is fully exempt regardless of income. The engine keeps it in MO income via federal AGI.",
-      "verified": null
+      "status": "partial",
+      "gap": "Taxable Social Security is split between spouses by each one's SSA-1099 benefits. 2026: no MO-1040 is published; carried from 2025 (noted on every 2026 return).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-A_2025.pdf",
+        "finding": "MO-A Part 3 Section C (2024, 2025): taxable Social Security at age 62, or Social Security disability, is exempt in full; it also reduces the public pension exemption (Section A line 3)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "P3[`C1${p}`] = !ssdi && age !== null && age >= rules.socialSecurityAge ? share : 0;",
+      "engineFile": "src/state-rules/mo.ts",
+      "testAnchor": "MO.2025.social_security_private_pension",
+      "testFile": "coverage/cases/states/MO.json"
     },
     {
       "id": "MO.retirement_income.pension",
@@ -87,9 +133,22 @@
       "title": "Public and private pension exemptions",
       "form": "Form MO-A, Part 3",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "not_modeled",
-      "gap": "Public pension exemption (up to the maximum Social Security benefit, income-limited) and private pension exemption (up to $6,000, income-limited) plus the 100% military retirement deduction are not computed.",
-      "verified": null
+      "status": "partial",
+      "gap": "The user marks public, military and railroad 1099-Rs; everything else is private. 2026: no MO-1040 is published; carried from 2025 (noted on every 2026 return).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-A_2025.pdf",
+        "finding": "MO-A Part 3 Section A: public pension up to the maximum Social Security benefit ($46,381 for 2024, $47,633 for 2025) less the Social Security exemption; Section B: private pension up to $6,000 each, reduced by Missouri AGI less taxable Social Security over $32,000 / $25,000 / $16,000; MO-A line 10 military retirement in full."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "P3['B9'] = Math.max(0, P3['B8'] - P3['B5']);",
+      "engineFile": "src/state-rules/mo.ts",
+      "testAnchor": "MO.2025.social_security_private_pension",
+      "testFile": "coverage/cases/states/MO.json"
     },
     {
       "id": "MO.standard_deduction",
@@ -97,15 +156,22 @@
       "title": "MO standard deduction equal to the federal standard deduction",
       "form": "Form MO-1040, line 14",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 14600, married_joint: 29200, married_separate: 14600, head_of_household: 21900 },\n    isFlat: false,\n    brackets: makeBrackets([\n      { rate: 0.00, min: 0, max: 1273 },",
-      "gap": "Engine uses the 2024 federal amounts for every year: single/MFS $14,600, MFJ $29,200, HOH $21,900 (right for 2024). MO uses the federal standard deduction for the year: 2025 $15,750/$31,500/$23,625 and 2026 $16,100/$32,200/$24,150 (single and MFS/MFJ/HOH). Also missing in every year: the additional amount for age 65+/blind ($2,000 single/HOH, $1,600 married/QSS per condition) and the rule that federal itemizers may itemize on MO-A (or must, if required federally).",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "const standard = dollars(pos(fed.itemizedCalc.standardDeduction));",
+      "gap": null,
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "2025 line 14: enter the federal standard deduction for your filing status; additional $2,000 (single/HOH) or $1,600 (married/QW) per 65+/blind condition. 2026 withholding formula uses a $16,100 single standard deduction."
-      }
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/Withholding%20Formula_2026.pdf",
+        "finding": "Line 14 (2024, 2025): the federal standard deduction for the filing status, with the additional $2,000 (single / HOH) or $1,600 (married, QW) for 65 or blind; 2025 $15,750 / $31,500 / $23,625. 2026 withholding formula: $16,100 / $32,200 / $24,150, the 2026 federal amounts."
+      },
+      "engineFile": "src/state-rules/mo.ts",
+      "testAnchor": "MO.2026.single_75k_federal_tax_deduction",
+      "testFile": "coverage/cases/states/MO.json"
     },
     {
       "id": "MO.itemized_deductions",
@@ -113,9 +179,15 @@
       "title": "MO itemized deductions (Form MO-A Part 2)",
       "form": "Form MO-A, Part 2; Form MO-1040, line 14",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "not_modeled",
-      "gap": "Federal itemizers can (or must) itemize on MO: federal Schedule A less state and local income taxes, plus social security/Medicare tax paid and earnings taxes in some cases. The engine never computes MO itemized deductions and gives every filer the 2024 standard deduction.",
-      "verified": null
+      "status": "partial",
+      "gap": "MO-A Part 2 is figured from the federal Schedule A, W-2 Social Security (capped) and Medicare tax, and self-employment tax less the federal deduction for half of it, less state and local income taxes (W-2 box 19 earnings taxes excluded; the Part 2 worksheet when SALT is limited). Not modeled: railroad retirement tax (lines 4-5), additional Medicare tax adjustments, approved cultural contributions; no case yet.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "finding": "MO-A Part 2 instructions p. 16: only if itemized federally (required if required federally); lines 1-12 and the Net State Income Taxes worksheet."
+      },
+      "engineAnchor": "P2['12'] = Math.max(0, P2['8'] - P2['11']);",
+      "engineFile": "src/state-rules/mo.ts"
     },
     {
       "id": "MO.personal_exemptions",
@@ -124,14 +196,21 @@
       "form": "Form MO-1040, line 15",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "gap": "Correctly gives no personal or dependent exemption to single, MFJ and MFS filers in every year. Missing for every year: the $1,400 additional exemption for head of household and qualifying surviving spouse filers. 2026 amount unpublished; enacted law leaves it at $1,400.",
-      "verified": {
-        "date": "2026-11-23",
-        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "2025 line 15: head of household or qualifying widow(er) enter $1,400 additional exemption; other statuses do not qualify."
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
       },
-      "engineAnchor": "AL: 1500, CT: 15000, HI: 1144"
+      "gap": "2026: no MO-1040 is published; carried from 2025 (noted on every 2026 return).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "finding": "Line 15: head of household or qualifying widow(er) $1,400; no other personal or dependent exemption (2024 and 2025)."
+      },
+      "engineAnchor": "lines['15'] = fs === 'head_of_household' || fs === 'qualifying_surviving_spouse' ? rules.hohExemption : 0;",
+      "engineFile": "src/state-rules/mo.ts",
+      "testAnchor": "MO.2025.hoh_additional_exemption",
+      "testFile": "coverage/cases/states/MO.json"
     },
     {
       "id": "MO.rates_brackets",
@@ -140,14 +219,21 @@
       "form": "Form MO-1040, line 30; Tax Chart",
       "authority": "https://dor.mo.gov/forms/2025%20Tax%20Chart_2025.pdf",
       "status": "partial",
-      "byYear": { "2024": "implemented", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.048, min: 8911, max: Infinity }",
-      "gap": "Engine uses the 2024 chart for every year and every status (MO uses one chart for all statuses, so the x1 multiplier is right): $1,273 brackets, 0% to $1,273, top 4.8% over $8,911. 2025 chart: $1,313 brackets (0% to $1,313 ... 4.5% to $9,191) and top 4.7% over $9,191. 2026 (from the 2026 withholding formula; tax chart not yet published): $1,348 brackets, top 4.7% over $9,436. Married filing combined taxes each spouse's share separately on the chart; the engine taxes the combined amount once, which overstates tax by up to about $250 per couple.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function moChartTax(taxable: number, chart: ChartRow[]): number {",
+      "gap": "2026: the return chart is not published; brackets ($1,348 wide, 4.7% over $9,436) are from the 2026 withholding formula, base amounts figured by the rule the 2024 and 2025 charts follow (cumulative tax rounded to the dollar).",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "2025 Tax Chart: $0 to $1,313 at 0%; over $9,191 is $256 plus 4.7% of the excess. 2026 withholding formula (dor.mo.gov) shows 0% to $1,348 and 4.7% over $9,436."
-      }
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/Withholding%20Formula_2026.pdf",
+        "finding": "2024 chart: $1,273 brackets, $248 plus 4.80% over $8,911; 2025 chart: $1,313 brackets, $256 plus 4.7% over $9,191 (Section B examples 3,090 -> $39 / $38, 12,000 -> $396 / $388); a separate tax for each spouse. 2026 withholding formula: $1,348 brackets, 4.70% over $9,436."
+      },
+      "engineFile": "src/state-rules/mo.ts",
+      "testAnchor": "MO.2025.chart_example_12000",
+      "testFile": "coverage/cases/states/MO.json"
     },
     {
       "id": "MO.capital_gains",
@@ -155,9 +241,17 @@
       "title": "Capital gains exempt from 2025; low-income housing and ESOP exclusions",
       "form": "Form MO-A, lines 18 and other subtractions",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "not_modeled",
-      "gap": "2024: gains taxed as ordinary income (correct via AGI) but the 25% low-income housing and 50% ESOP capital gain exclusions are missing. 2025 and 2026: the 100% capital gain subtraction (see MO.additions_subtractions.capital_gain) is missing, so the engine overtaxes every MO filer with gains.",
-      "verified": null
+      "status": "partial",
+      "gap": "Gains reach Missouri through federal AGI; the 2025 100% subtraction is MO.additions_subtractions.capital_gain. The 25% low income housing and 50% ESOP exclusions (MO-A line 11) are typed amounts.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "finding": "MO-A line 11 (capital gain exclusions) and line 18 (2025 capital gain subtraction)."
+      },
+      "engineAnchor": "const line7a = num(fed.incomeLines?.['7']);",
+      "engineFile": "src/state-rules/mo.ts",
+      "testAnchor": "MO.2025.capital_gain_subtraction",
+      "testFile": "coverage/cases/states/MO.json"
     },
     {
       "id": "MO.surtaxes_amt_recapture",
@@ -165,9 +259,15 @@
       "title": "Lump-sum distribution tax and low-income housing credit recapture",
       "form": "Form MO-1040, line 34",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "not_modeled",
-      "gap": "MO has no AMT, but taxes federal Form 4972 lump-sum distributions at 10% of the federal amount and recaptures state low-income housing credits. Neither is modeled.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "Line 34: 10% of the federal Form 4972 tax and the low income housing credit recapture are typed amounts (the federal engine does not figure Form 4972).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "finding": "Line 34: lump sum distributions 10% of the federal Form 4972 tax; recapture of Missouri low income housing credits."
+      },
+      "engineAnchor": "lines['34Y'] = dollars(pos(ot.lumpSumFederalTax) * 0.1 + pos(ot.housingRecapture));",
+      "engineFile": "src/state-rules/mo.ts"
     },
     {
       "id": "MO.business_income",
@@ -175,9 +275,15 @@
       "title": "Business income deduction, depreciation adjustments, PTE tax credit",
       "form": "Form MO-A, Part 1; Form MO-1040",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "not_modeled",
-      "gap": "Business income enters through federal AGI only. Depreciation adjustments, the marijuana business deduction and the credit for the elective SALT parity (PTE) tax are not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Business income reaches Missouri through federal AGI; the business income deduction (MO-A line 17), depreciation adjustments, the marijuana business deduction and SALT parity credits are typed amounts.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "finding": "MO-A line 17 worksheet (20% of Missouri-source Schedule C, E part 2 and F profit); line 11 business items."
+      },
+      "engineAnchor": "['S17', 'MO-A line 17: business income deduction (20% of Missouri-source business income)'],",
+      "engineFile": "src/state-rules/mo.ts"
     },
     {
       "id": "MO.credit_other_states",
@@ -186,9 +292,10 @@
       "form": "Form MO-CR; Form MO-1040, line 31",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Follows the general shape (lesser of other-state tax or MO tax x other-state income / MO AGI), but MO-CR is computed per spouse, the other-state tax comes from the engine's rough nonresident calculation, and the MO AGI denominator is the engine's figure after its own federal tax deduction.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['30Y'] + lines['30S'], lines['6']);",
+      "gap": "Line 31 uses the generic pre-M2 formula and applies the credit to the taxpayer column first; Form MO-CR per spouse is WP-M2.",
+      "verified": null,
+      "engineFile": "src/state-rules/mo.ts"
     },
     {
       "id": "MO.reciprocity",
@@ -206,9 +313,10 @@
       "form": "Form MO-NRI; Form MO-1040, line 32",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "MO computes tax on all income as a resident and multiplies by the Missouri income percentage (MO-source / total AGI). The engine taxes MO-source income directly after a full standard deduction, which understates tax, and has no $600 MO-source filing threshold for nonresidents.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
+      "gap": "Form MO-NRI is WP-M2. Until then the module keeps the old approximation (Missouri-source income less the 2024 federal standard deduction), on the year's chart.",
+      "verified": null,
+      "engineFile": "src/state-rules/mo.ts"
     },
     {
       "id": "MO.part_year",
@@ -226,13 +334,22 @@
       "title": "Missouri Working Family Tax Credit (nonrefundable, % of federal EIC)",
       "form": "Form MO-1040, line 44",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "not_modeled",
-      "gap": "MO is missing from STATE_EITC_MULTIPLIERS. The WFTC is nonrefundable, 10% of the federal EIC for 2023-2024 and 20% for 2025 (computed under EIC law as of January 1, 2021), and is not available to married filing separate filers.",
+      "status": "partial",
+      "gap": "The credit uses the federal EIC as figured for the year, not as it would be under the law of January 1, 2021 (they differ for some filers without children). 2026: no MO-1040 is published; carried from 2025 (noted on every 2026 return).",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-        "finding": "2025 line 44: WFTC is 20 percent of the federal EIC under the law as of January 1, 2021; single, HOH, QW or married filing combined; needs tax liability."
-      }
+        "finding": "MO-WFTC (2024 and 2025): 20 percent of the federal EIC; single, HOH, QW or combined; investment income not over $4,300 (2024) / $4,400 (2025); limited to line 36 less lines 42 and 43."
+      },
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineAnchor": "W['10'] = wftcOk ? Math.min(W['6'], W['9']) : 0;",
+      "engineFile": "src/state-rules/mo.ts",
+      "testAnchor": "MO.2025.working_family_tax_credit",
+      "testFile": "coverage/cases/states/MO.json"
     },
     {
       "id": "MO.child_dependent_credits",
@@ -250,10 +367,14 @@
       "form": "Form MO-1040, line 43; Form MO-PTS",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'mo-ptc-credit'",
-      "gap": "User types the credit amount into the MO-PTC panel. The eligibility tests (age 65+, disabled or certain surviving spouses), household income limits and the MO-PTC credit chart are not applied, and the refundable amount is lost to the max(0, ...) floor.",
-      "verified": null
+      "engineFile": "src/state-rules/mo.ts",
+      "engineAnchor": "lines['43'] = dollars(pos(ot.propertyTaxCredit));",
+      "gap": "The property tax credit (Form MO-PTS) is a typed amount, refundable on line 43; eligibility, household income and the credit chart are not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "finding": "Line 43 and Form MO-PTS instructions pp. 17-20."
+      }
     },
     {
       "id": "MO.education_529",
@@ -262,9 +383,17 @@
       "form": "Form MO-A, Part 1",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "implemented",
-      "engineAnchor": "case 'mo-529-deduction': return Math.min(isMfj ? 16000 : 8000, amt);",
+      "engineAnchor": "const c529 = capCombined(",
       "notes": "Cap of $8,000 per taxpayer ($16,000 married filing combined) matches. Contributions to any state's 529 qualify; nonqualified withdrawals are an addition (not modeled).",
-      "verified": null
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "finding": "MO-A lines 12 and 15: 529 and ABLE contributions up to $8,000 ($16,000 combined) each (2024 and 2025)."
+      },
+      "engineFile": "src/state-rules/mo.ts",
+      "testAnchor": "MO.2025.missouri_529_subtraction_cap",
+      "testFile": "coverage/cases/states/MO.json",
+      "gap": null
     },
     {
       "id": "MO.other_credits",
@@ -273,10 +402,14 @@
       "form": "Form MO-TC; Form MO-1040, line 40",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general',",
-      "gap": "Food pantry, pregnancy resource center, developmental disability care, champion for children, Show-Me Child Care and the other MO-TC credits can only be typed into the generic credit panel.",
-      "verified": null
+      "engineFile": "src/state-rules/mo.ts",
+      "engineAnchor": "lines['42'] = dollars(pos(ot.moTc) + pos(panelSum(ctx, 'state-credit-general')));",
+      "gap": "Form MO-TC credits are one typed amount (nonrefundable).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "finding": "Line 42: Form MO-TC line 13."
+      }
     },
     {
       "id": "MO.payroll_contributions",
@@ -294,9 +427,10 @@
       "form": "Filed with the cities (RD-109/E-1), not on MO-1040",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "passthrough",
-      "engineAnchor": "['PA', 'OH', 'IN', 'KY', 'MI', 'MO', 'DE', 'AL', 'OR'].includes(residentState)",
-      "gap": "The engine just copies W-2 box 19 local withholding as the local liability for MO residents; it does not compute the 1% earnings tax, handle nonresidents of the city who work there, or self-employment earnings. See coverage/local/MO.json for the regime detail.",
-      "verified": null
+      "engineAnchor": "label: 'Kansas City / St. Louis earnings tax (copied from W-2 box 19; WP-L2)'",
+      "gap": "The engine just copies W-2 box 19 local withholding as the local liability for MO residents; it does not compute the 1% earnings tax, handle nonresidents of the city who work there, or self-employment earnings. See coverage/local/MO.json for the regime detail. Kept outside the state refund (WP-L2).",
+      "verified": null,
+      "engineFile": "src/state-rules/mo.ts"
     },
     {
       "id": "MO.withholding_payments",
@@ -305,9 +439,16 @@
       "form": "Form MO-1040, lines 37-39; Form MO-2210",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "gap": "W-2 box 17 MO withholding is summed. 1099 withholding, MO-1040ES estimated payments, MO-60 extension payments, the 5%-per-month addition to tax and the MO-2210 underpayment penalty are not modeled.",
-      "verified": null
+      "engineAnchor": "const pays = paymentsFromPanel(ctx, { estimated: '38', priorYearOverpayment: '38', extension: '41' });",
+      "gap": "Missouri withholding on W-2s and 1099s, estimated payments and MO-60 extension payments are figured. Not figured: MO-2NR / MO-2ENT payments (lines 39-40), the MO-2210 penalty, additions to tax and interest.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "finding": "Lines 37-41 (2025): Missouri withholding (W-2, 1099), estimated payments with last year's overpayment, extension payment with Form MO-60."
+      },
+      "engineFile": "src/state-rules/mo.ts",
+      "testAnchor": "MO.2025.estimated_and_extension",
+      "testFile": "coverage/cases/states/MO.json"
     },
     {
       "id": "MO.other_lines",
@@ -315,9 +456,15 @@
       "title": "Trust fund contributions, refund applied to next year",
       "form": "Form MO-1040, lines 47-51",
       "authority": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
-      "status": "not_modeled",
-      "gap": "No inputs for the trust fund donations (Children's Trust Fund, Veterans Trust Fund and others) or for applying the overpayment to next year's estimated tax. MO has no individual health mandate; consumer use tax is filed separately.",
-      "verified": null
+      "status": "partial",
+      "gap": "The overpayment applied to next year (line 50), trust fund donations (line 51, one total) and a MOST deposit (line 52) are taken from the overpayment; trust fund minimums are not checked. The engine's refund is line 49 before them.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.mo.gov/forms/MO-1040%20Instructions_2025.pdf",
+        "finding": "Lines 49-53 (2025)."
+      },
+      "engineAnchor": "lines['52'] = take(pr.mostDeposit);",
+      "engineFile": "src/state-rules/mo.ts"
     },
     {
       "id": "MO.return_output",

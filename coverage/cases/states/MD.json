@@ -1,0 +1,2624 @@
+{
+  "jurisdiction": "MD",
+  "cases": [
+    {
+      "id": "MD.2024.booklet_pat_chris_jones_exemption_adjustment",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "Booklet 2024, 502SU code hh: Pat and Chris Jones, FAGI $180,000 with $40,000 of U.S. Savings Bond interest and a dependent son: exemptions on $180,000 = $2,400 ($800 for three exemptions); on $140,000 = $9,600; \"entitled to claim a subtraction of $7,200 ($9,600 - $2,400) on Line hh\". Code ab also subtracts the 40,000.",
+      "covers": [
+        "MD.personal_exemptions",
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Dependent 1",
+              "dateOfBirth": "2014-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Treasury",
+              "amount": 0,
+              "treasuryInterest": 40000
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.1": 180000,
+        "stateReturnsCalc.MD.lines.EX-D": 2400,
+        "stateReturnsCalc.MD.lines.SU-hh": 7200,
+        "stateReturnsCalc.MD.lines.SU-ab": 40000
+      }
+    },
+    {
+      "id": "MD.2024.capital_gain_no_tax_2024",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "The 2% tax on net capital gain applies from tax year 2025 (Chapter 604 of 2025); for 2024 the gain is taxed only through line 1: line 20a and 21b are 0.",
+      "covers": [
+        "MD.surtaxes_amt_recapture.capital_gains_2pct",
+        "MD.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 400000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 400000,
+                "stateTaxWithheld": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 80000,
+              "costBasis": 30000,
+              "term": "long",
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.1c": 50000,
+        "stateReturnsCalc.MD.lines.20a": 0,
+        "stateReturnsCalc.MD.lines.21b": 0
+      }
+    },
+    {
+      "id": "MD.2024.child_tax_credit_over_15000_2024",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "Worksheet 21C (2024): \"Is Line 1 greater than $15,000? If yes, then STOP\" -> FAGI 20,500, no credit.",
+      "covers": [
+        "MD.child_dependent_credits.child_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Dependent 1",
+              "dateOfBirth": "2021-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20500,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 20500,
+                "stateTaxWithheld": 400
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.CR-CC-8": 0
+      }
+    },
+    {
+      "id": "MD.2024.dependent_care_credit_and_subtraction",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2024/502CR.pdf",
+      "sourceNote": "Inputs of FED.2025.care_credit_qualifying_person_under_13 (federal credit 600, one qualifying person). Line 9: Form 2441 line 6 3,000, limit $3,000 -> 3,000. 502CR Part B: FAGI 50,000, individual chart \"$48,001 - $50,001: 0.2880\" -> 600 x 0.2880 = 172.80 -> 173. Line 20 = 47,000 - 5450 - 3 x 3,200 = 31950; tax 1466; line 27 = 1293. Worksheet 21B: 173 - 1466 < 0, nothing refundable.",
+      "covers": [
+        "MD.child_dependent_credits.dependent_care",
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 5000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Older child",
+              "dateOfBirth": "2010-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            },
+            {
+              "id": 2,
+              "name": "Younger child",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "creditsCalc.childCareCredit": 600,
+        "stateReturnsCalc.MD.lines.9": 3000,
+        "stateReturnsCalc.MD.lines.CR-B-4": 173,
+        "stateReturnsCalc.MD.lines.24": 173,
+        "stateReturnsCalc.MD.lines.21": 1466,
+        "stateReturnsCalc.MD.lines.CR-CC-7": 0
+      }
+    },
+    {
+      "id": "MD.2024.eic_child_tax_credit_hoh",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "Inputs of FED.2024.eic_table_hoh_1_12350 (federal EIC table row 4213). Head of household, child born 2020: standard deduction 3650, exemptions 2 x 3,200; line 20 = 2300, tax 63. Line 22 = 50% x 4213 = 2107 (limited to the tax). Worksheet 21A: 45% x 4213 = 1896 - 63 = 1833 refundable. Worksheet 21C: FAGI 12350 is $15,000 or less, child under 6 -> $500. Refund = 1833 + 500.",
+      "covers": [
+        "MD.eitc",
+        "MD.child_dependent_credits.child_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Dependent 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12350,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 12350,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4213,
+        "stateReturnsCalc.MD.lines.21": 63,
+        "stateReturnsCalc.MD.lines.22": 2107,
+        "stateReturnsCalc.MD.lines.27": 0,
+        "stateReturnsCalc.MD.lines.42": 1833,
+        "stateReturnsCalc.MD.credits.child_tax_credit.amount": 500,
+        "stateReturnsCalc.MD.refund": 2333
+      }
+    },
+    {
+      "id": "MD.2024.exemption_chart_joint_160000",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "Exemption Amount Chart (10A) 2024, joint: FAGI over $150,000 but not over $175,000 -> $1,600 each; two exemptions = 3,200.",
+      "covers": [
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 100000,
+                "stateTaxWithheld": 4000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.19": 3200
+      }
+    },
+    {
+      "id": "MD.2024.pension_exclusion_age_67",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "Worksheet 13A (2024): age 67; line 1 qualifying pension 50,000 (1099-R from an employer plan); line 2 $39,500; line 3 Social Security received 20,000; line 4 = 19500; line 5 = smaller of 50,000 and 19500 = 19500 -> line 10a. Line 11 = taxable Social Security.",
+      "covers": [
+        "MD.retirement_income.pension_exclusion",
+        "MD.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1957-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 50000,
+              "grossDistribution": 50000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.13A-Y5": 19500,
+        "stateReturnsCalc.MD.lines.10a": 19500,
+        "stateReturnsCalc.MD.lines.11": 17000
+      }
+    },
+    {
+      "id": "MD.2024.poverty_level_credit",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "Worksheet 18B (2024): joint with two dependent parents (age 70): persons 4 -> $31,200; earned income and line 7 = 30000 < 31200 -> credit 5% x 30000 = 1500, limited to the tax. Standard deduction 4500; exemptions 19,200; line 20 = 6300; tax 248; line 27 = 0.",
+      "covers": [
+        "MD.other_credits.poverty_level"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 30000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Dependent 1",
+              "dateOfBirth": "1954-03-01",
+              "relationship": "parent",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn",
+              "youProvidedOverHalfSupport": true,
+              "grossIncome": 0
+            },
+            {
+              "id": 2,
+              "name": "Dependent 2",
+              "dateOfBirth": "1955-03-01",
+              "relationship": "parent",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn",
+              "youProvidedOverHalfSupport": true,
+              "grossIncome": 0
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "creditsCalc.eitc": 0,
+        "stateReturnsCalc.MD.lines.20": 6300,
+        "stateReturnsCalc.MD.lines.21": 248,
+        "stateReturnsCalc.MD.lines.23": 1500,
+        "stateReturnsCalc.MD.lines.27": 0,
+        "stateReturnsCalc.MD.refund": 300
+      }
+    },
+    {
+      "id": "MD.2024.senior_credit_single",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2024/502CR.pdf",
+      "sourceNote": "502CR Part M (2024): resident at least 65 with FAGI not over $100,000 -> $1,000.",
+      "covers": [
+        "MD.other_credits.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1954-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 50000
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.CR-M-1": 1000,
+        "stateReturnsCalc.MD.credits.senior.amount": 1000
+      }
+    },
+    {
+      "id": "MD.2024.standard_deduction_joint_30000",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "Worksheet 16A (2024), joint: line 16 = 30,000 (between $24,334 and $36,332) x 15% = 4,500.",
+      "covers": [
+        "MD.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.17": 4500
+      }
+    },
+    {
+      "id": "MD.2024.standard_deduction_single_10000",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "Worksheet 16A (2024), single: line 16 = 10000; 15% = 1500, minimum $1,800, maximum $2,700 -> 1800.",
+      "covers": [
+        "MD.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.17": 1800
+      }
+    },
+    {
+      "id": "MD.2024.standard_deduction_single_15000",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "Worksheet 16A (2024), single: line 16 = 15000; 15% = 2250, minimum $1,800, maximum $2,700 -> 2250.",
+      "covers": [
+        "MD.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 15000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.17": 2250
+      }
+    },
+    {
+      "id": "MD.2024.standard_deduction_single_30000",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "Worksheet 16A (2024), single: line 16 = 30000; 15% = 4500, minimum $1,800, maximum $2,700 -> 2700.",
+      "covers": [
+        "MD.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.17": 2700
+      }
+    },
+    {
+      "id": "MD.2024.tax_table_joint_99950",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "2024 Maryland Tax Table (one table for all statuses under $100,000), row containing 99990 (\"At least 99950 but less than 100000\") -> 4696. joint (one earner): wages 111840 - standard deduction 5450 - exemptions 6400 = line 20 99990.",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.standard_deduction",
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 111840,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 111840,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.20": 99990,
+        "stateReturnsCalc.MD.lines.21": 4696,
+        "stateReturnsCalc.MD.stateFilingStatus": "2"
+      }
+    },
+    {
+      "id": "MD.2024.tax_table_single_25000",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "2024 Maryland Tax Table (one table for all statuses under $100,000), row containing 25010 (\"At least 25000 but less than 25050\") -> 1136. single: wages 30910 - standard deduction 2700 - exemptions 3200 = line 20 25010.",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.standard_deduction",
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30910,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 30910,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.20": 25010,
+        "stateReturnsCalc.MD.lines.21": 1136,
+        "stateReturnsCalc.MD.stateFilingStatus": "1"
+      }
+    },
+    {
+      "id": "MD.2024.tax_table_single_2950",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "2024 Maryland Tax Table (one table for all statuses under $100,000), row containing 2975 (\"At least 2950 but less than 3000\") -> 89. single: wages 7975 - standard deduction 1800 - exemptions 3200 = line 20 2975.",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.standard_deduction",
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 7975,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 7975,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.20": 2975,
+        "stateReturnsCalc.MD.lines.21": 89,
+        "stateReturnsCalc.MD.stateFilingStatus": "1"
+      }
+    },
+    {
+      "id": "MD.2024.tax_table_single_53450",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "2024 Maryland Tax Table (one table for all statuses under $100,000), row containing 53460 (\"At least 53450 but less than 53500\") -> 2488. single: wages 59360 - standard deduction 2700 - exemptions 3200 = line 20 53460.",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.standard_deduction",
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 59360,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 59360,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.20": 53460,
+        "stateReturnsCalc.MD.lines.21": 2488,
+        "stateReturnsCalc.MD.stateFilingStatus": "1"
+      }
+    },
+    {
+      "id": "MD.2024.two_income_subtraction_small_spouse",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "Worksheet 13D: joint, spouses' incomes 50,000 and 800; line 6 = 800; line 7 = lesser of $1,200 and 800 = 800.",
+      "covers": [
+        "MD.additions_subtractions.two_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 800,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 800,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.14": 800
+      }
+    },
+    {
+      "id": "MD.2024.worksheet_joint_650k",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "Schedule II (2024): FAGI 656650 (no exemptions above $200,000 joint); two-income subtraction $1,200 (both spouses earn); line 20 = 656650 - 1,200 - 5450 = 650,000; tax = $15,072.50 + 5.75% x 350,000 = 35197.50 -> 35198.",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 456650,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 456650,
+                "stateTaxWithheld": 20000
+              }
+            ]
+          },
+          {
+            "box1": 200000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 200000,
+                "stateTaxWithheld": 8000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.14": 1200,
+        "stateReturnsCalc.MD.lines.20": 650000,
+        "stateReturnsCalc.MD.lines.21": 35198,
+        "stateReturnsCalc.MD.stateFilingStatus": "2"
+      }
+    },
+    {
+      "id": "MD.2024.worksheet_single_150k",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "Schedule I: FAGI 152700 (over $150,000: each exemption $0, chart 10A); line 20 = 152700 - 2700 = 150,000; tax = $5,947.50 + 5.25% x 25,000 = 7,260 (the schedule's \"$150,001 ... $7,260.00\" row).",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 152700,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 152700,
+                "stateTaxWithheld": 7000
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.19": 0,
+        "stateReturnsCalc.MD.lines.20": 150000,
+        "stateReturnsCalc.MD.lines.21": 7260
+      }
+    },
+    {
+      "id": "MD.2025.additions_subtractions_interest",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Line 2: non-Maryland tax-exempt bond interest 400 (1099-INT box 8) is added; 502SU code ab: U.S. obligation interest 1,000 (1099-INT box 3) is subtracted. Line 1 = 50,000 + 1,000 = 51,000; line 16 = 51,000 + 400 - 1,000 = 50,400.",
+      "covers": [
+        "MD.additions_subtractions.general",
+        "MD.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 0,
+              "treasuryInterest": 1000,
+              "taxExemptInterest": 400
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.1": 51000,
+        "stateReturnsCalc.MD.lines.2": 400,
+        "stateReturnsCalc.MD.lines.SU-ab": 1000,
+        "stateReturnsCalc.MD.lines.16": 50400
+      }
+    },
+    {
+      "id": "MD.2025.alert_itemized_phaseout_example_1",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/legal-publications/alerts/tax-alert-changes-to-standard-and-itemized-deductions-and-to-state-and-local-income-tax-rates-from-the-2025-legislative-session.pdf",
+      "sourceNote": "Tax Alert (Dec. 22, 2025), Example 1: single, FAGI $250,000; phase-out 7.5% x 50,000 = 3,750; \"allowable Maryland itemized deductions totaling $10,000 ... would be reduced to $6,250\". Federal Schedule A here: state income tax 20,000 (line 17b) + mortgage interest 10,000 = 30,000 (line 17a).",
+      "covers": [
+        "MD.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 250000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 250000,
+                "stateTaxWithheld": 12000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "charity": 0,
+          "stateLocalIncomeTaxPaid": 8000,
+          "mortgageInterest": 10000
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.17c": 3750,
+        "stateReturnsCalc.MD.lines.17": 6250
+      }
+    },
+    {
+      "id": "MD.2025.booklet_pat_chris_jones_exemption_adjustment",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Booklet 2025, 502SU code hh: Pat and Chris Jones, FAGI $180,000 with $40,000 of U.S. Savings Bond interest and a dependent son: exemptions on $180,000 = $2,400 ($800 for three exemptions); on $140,000 = $9,600; \"entitled to claim a subtraction of $7,200 ($9,600 - $2,400) on Line hh\". Code ab also subtracts the 40,000.",
+      "covers": [
+        "MD.personal_exemptions",
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Dependent 1",
+              "dateOfBirth": "2015-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Treasury",
+              "amount": 0,
+              "treasuryInterest": 40000
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.1": 180000,
+        "stateReturnsCalc.MD.lines.EX-D": 2400,
+        "stateReturnsCalc.MD.lines.SU-hh": 7200,
+        "stateReturnsCalc.MD.lines.SU-ab": 40000
+      }
+    },
+    {
+      "id": "MD.2025.capital_gain_tax_502cg",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cg.pdf",
+      "sourceNote": "Form 502CG (2025): FAGI 450,000 is more than $350,000; line 1 net capital gain 50,000 (Form 1040 line 7), nothing excluded; line 9 = 50,000 -> Form 502 line 20a; line 21b = 50,000 x .02 = 1,000.",
+      "covers": [
+        "MD.surtaxes_amt_recapture.capital_gains_2pct",
+        "MD.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 400000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 400000,
+                "stateTaxWithheld": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 80000,
+              "costBasis": 30000,
+              "term": "long",
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.1c": 50000,
+        "stateReturnsCalc.MD.lines.20a": 50000,
+        "stateReturnsCalc.MD.lines.21b": 1000
+      }
+    },
+    {
+      "id": "MD.2025.child_tax_credit_phase_down",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Worksheet 21C (2025): FAGI 20,500: line 3 = 5,500; line 4 = 6 (rounded up); line 5 = 300; line 6 = 500 - 300 = 200; one child under 6 -> 200.",
+      "covers": [
+        "MD.child_dependent_credits.child_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Dependent 1",
+              "dateOfBirth": "2022-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20500,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 20500,
+                "stateTaxWithheld": 400
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.credits.child_tax_credit.amount": 200
+      }
+    },
+    {
+      "id": "MD.2025.college_investment_plan_subtraction",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "502SU code xb: \"Up to $2,500 per contributor per beneficiary\": contributions of 4,000 for child A and 1,000 for child B -> 2,500 + 1,000 = 3,500.",
+      "covers": [
+        "MD.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MD",
+            "section": "adjustments",
+            "itemKey": "md-529",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "plan": "xb",
+                "beneficiary": "A",
+                "amount": 4000
+              },
+              {
+                "id": 2,
+                "plan": "xb",
+                "beneficiary": "B",
+                "amount": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.SU-xb": 3500
+      }
+    },
+    {
+      "id": "MD.2025.dependent_care_credit_and_subtraction",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf",
+      "sourceNote": "Inputs of FED.2025.care_credit_qualifying_person_under_13 (federal credit 600, one qualifying person). Line 9: Form 2441 line 6 3,000, limit $3,000 -> 3,000. 502CR Part B: FAGI 50,000, individual chart \"$48,001 - $50,001: 0.2880\" -> 600 x 0.2880 = 172.80 -> 173. Line 20 = 47,000 - 6700 - 3 x 3,200 = 30700; tax 1407; line 27 = 1234. Worksheet 21B: 173 - 1407 < 0, nothing refundable.",
+      "covers": [
+        "MD.child_dependent_credits.dependent_care",
+        "MD.additions_subtractions.general"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 5000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Older child",
+              "dateOfBirth": "2011-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            },
+            {
+              "id": 2,
+              "name": "Younger child",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "creditsCalc.childCareCredit": 600,
+        "stateReturnsCalc.MD.lines.9": 3000,
+        "stateReturnsCalc.MD.lines.CR-B-4": 173,
+        "stateReturnsCalc.MD.lines.24": 173,
+        "stateReturnsCalc.MD.lines.21": 1407,
+        "stateReturnsCalc.MD.lines.CR-CC-7": 0
+      }
+    },
+    {
+      "id": "MD.2025.dependent_taxpayer_no_exemption",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Instruction 7 (2025): a person who can be claimed as a dependent uses filing status 6 and \"You do not get an exemption for yourself. Put a zero in Exemption Box A\"; dependent taxpayer standard deduction $3,350. Line 20 = 20,000 - 3,350 = 16,650; tax table -> 740.",
+      "covers": [
+        "MD.filing_status_requirements",
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2005-01-10",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 20000,
+                "stateTaxWithheld": 800
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.stateFilingStatus": "6",
+        "stateReturnsCalc.MD.lines.19": 0,
+        "stateReturnsCalc.MD.lines.20": 16650,
+        "stateReturnsCalc.MD.lines.21": 740
+      }
+    },
+    {
+      "id": "MD.2025.eic_child_tax_credit_hoh",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Inputs of FED.2025.eic_table_hoh_1_12700 (federal EIC table row 4328). Head of household, child born 2021: standard deduction 6700, exemptions 2 x 3,200; line 20 = -390, tax 0. Line 22 = 50% x 4328 = 2164 (limited to the tax). Worksheet 21A: 45% x 4328 = 1948 - 0 = 1948 refundable. Worksheet 21C: FAGI 12710 is $15,000 or less, child under 6 -> $500. Refund = 1948 + 500.",
+      "covers": [
+        "MD.eitc",
+        "MD.child_dependent_credits.child_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Dependent 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12710,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 12710,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4328,
+        "stateReturnsCalc.MD.lines.21": 0,
+        "stateReturnsCalc.MD.lines.22": 2164,
+        "stateReturnsCalc.MD.lines.27": 0,
+        "stateReturnsCalc.MD.lines.44": 1948,
+        "stateReturnsCalc.MD.credits.child_tax_credit.amount": 500,
+        "stateReturnsCalc.MD.refund": 2448
+      }
+    },
+    {
+      "id": "MD.2025.eic_single_no_child_full",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Inputs of FED.2025.eic_table_single_0_5000 (federal EIC 384). Worksheet 18A.1: single without a qualifying child claims 100% of the federal credit = 384 on line 22; Maryland tax 0 (5,010 - 3,350 - 3,200 < 0), so line 4 = 384 is refundable on line 44.",
+      "covers": [
+        "MD.eitc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "w2s": [
+          {
+            "box1": 5010,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 5010,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "creditsCalc.eitc": 384,
+        "stateReturnsCalc.MD.lines.22": 384,
+        "stateReturnsCalc.MD.lines.44": 384,
+        "stateReturnsCalc.MD.refund": 384
+      }
+    },
+    {
+      "id": "MD.2025.exemption_chart_single_110000",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Exemption Amount Chart (10A) 2025, single: FAGI 110000 -> each exemption $1600.",
+      "covers": [
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 110000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 110000,
+                "stateTaxWithheld": 5000
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.19": 1600
+      }
+    },
+    {
+      "id": "MD.2025.exemption_chart_single_130000",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Exemption Amount Chart (10A) 2025, single: FAGI 130000 -> each exemption $800.",
+      "covers": [
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 130000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 130000,
+                "stateTaxWithheld": 5000
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.19": 800
+      }
+    },
+    {
+      "id": "MD.2025.exemption_chart_single_160000",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Exemption Amount Chart (10A) 2025, single: FAGI 160000 -> each exemption $0.",
+      "covers": [
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 160000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 160000,
+                "stateTaxWithheld": 5000
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.19": 0
+      }
+    },
+    {
+      "id": "MD.2025.exemptions_65_blind_dependent_65",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Instruction 10 (2025): joint, both 70, taxpayer blind: box A 2 x 3,200; box B 3 x $1,000; a dependent mother age 80: Form 502B regular + 65 or over = 2 x 3,200. Total 6,400 + 3,000 + 6,400 = 15,800.",
+      "covers": [
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1955-01-10",
+          "blind": true
+        },
+        "spouse": {
+          "dateOfBirth": "1955-02-10"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Dependent 1",
+              "dateOfBirth": "1945-03-01",
+              "relationship": "parent",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn",
+              "youProvidedOverHalfSupport": true,
+              "grossIncome": 0
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.EX-A": 6400,
+        "stateReturnsCalc.MD.lines.EX-B": 3000,
+        "stateReturnsCalc.MD.lines.EX-C": 6400,
+        "stateReturnsCalc.MD.lines.19": 15800
+      }
+    },
+    {
+      "id": "MD.2025.military_retirement_age_50",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "502SU code u (2025): \"Individuals at least 55 ... up to $20,000 ... under the age of 55 ... up to $12,500 of military retirement income\". Age 50, military retirement 30,000 -> 12500.",
+      "covers": [
+        "MD.retirement_income.pension_exclusion"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1975-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MD",
+            "section": "adjustments",
+            "itemKey": "md-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.SU-u": 12500
+      }
+    },
+    {
+      "id": "MD.2025.military_retirement_age_60",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "502SU code u (2025): \"Individuals at least 55 ... up to $20,000 ... under the age of 55 ... up to $12,500 of military retirement income\". Age 60, military retirement 30,000 -> 20000.",
+      "covers": [
+        "MD.retirement_income.pension_exclusion"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1965-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MD",
+            "section": "adjustments",
+            "itemKey": "md-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.SU-u": 20000
+      }
+    },
+    {
+      "id": "MD.2025.pension_exclusion_age_67",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Worksheet 13A (2025): age 67; line 1 qualifying pension 50,000 (1099-R from an employer plan); line 2 $41,200; line 3 Social Security received 20,000; line 4 = 21200; line 5 = smaller of 50,000 and 21200 = 21200 -> line 10a. Line 11 = taxable Social Security.",
+      "covers": [
+        "MD.retirement_income.pension_exclusion",
+        "MD.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1958-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 50000,
+              "grossDistribution": 50000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.13A-Y5": 21200,
+        "stateReturnsCalc.MD.lines.10a": 21200,
+        "stateReturnsCalc.MD.lines.11": 17000
+      }
+    },
+    {
+      "id": "MD.2025.pension_exclusion_ira_not_qualifying",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Instruction 13 line 10a: \"A traditional IRA ... does not qualify\". IRA distribution 30,000 at age 70 -> line 10a = 0.",
+      "covers": [
+        "MD.retirement_income.pension_exclusion"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.10a": 0
+      }
+    },
+    {
+      "id": "MD.2025.poverty_level_credit",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Worksheet 18B (2025): joint with two dependent parents (age 70): persons 4 -> $32,150; line 1 = 31,000, line 2 = 31,000 earned; 31,000 < 32,150 -> credit 5% x 31,000 = 1,550, limited to the tax. Exemptions: 2 x 3,200 + parents 2 x (3,200 + 3,200 for 65 or over) = 19,200; line 20 = 31,000 - 6,700 - 19,200 = 5,100; tax 191; line 27 = 0. No federal EIC at 31,000 without children.",
+      "covers": [
+        "MD.other_credits.poverty_level"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 31000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 31000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Dependent 1",
+              "dateOfBirth": "1955-03-01",
+              "relationship": "parent",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn",
+              "youProvidedOverHalfSupport": true,
+              "grossIncome": 0
+            },
+            {
+              "id": 2,
+              "name": "Dependent 2",
+              "dateOfBirth": "1956-03-01",
+              "relationship": "parent",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn",
+              "youProvidedOverHalfSupport": true,
+              "grossIncome": 0
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "creditsCalc.eitc": 0,
+        "stateReturnsCalc.MD.lines.19": 19200,
+        "stateReturnsCalc.MD.lines.20": 5100,
+        "stateReturnsCalc.MD.lines.21": 191,
+        "stateReturnsCalc.MD.lines.23": 1550,
+        "stateReturnsCalc.MD.lines.27": 0,
+        "stateReturnsCalc.MD.refund": 300
+      }
+    },
+    {
+      "id": "MD.2025.senior_credit_joint_both",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf",
+      "sourceNote": "502CR Part M (2025): joint, both 65 or over, FAGI 120,000 (not over $150,000) -> $1,750.",
+      "covers": [
+        "MD.other_credits.general"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1955-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1958-02-10"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 120000
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.CR-M-1": 1750
+      }
+    },
+    {
+      "id": "MD.2025.senior_credit_joint_one",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf",
+      "sourceNote": "502CR Part M (2025): joint, only one spouse 65 or over -> \"reduced to $1,000\".",
+      "covers": [
+        "MD.other_credits.general"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1955-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1970-02-10"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 90000
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.CR-M-1": 1000
+      }
+    },
+    {
+      "id": "MD.2025.senior_credit_over_limit",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf",
+      "sourceNote": "502CR Part M (2025): single age 70 with FAGI 100,001 (over $100,000) -> no credit.",
+      "covers": [
+        "MD.other_credits.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 100001
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.CR-M-1": 0
+      }
+    },
+    {
+      "id": "MD.2025.senior_credit_single",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf",
+      "sourceNote": "502CR Part M (2025): resident at least 65 with FAGI not over $100,000 -> $1,000.",
+      "covers": [
+        "MD.other_credits.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 50000
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.CR-M-1": 1000,
+        "stateReturnsCalc.MD.credits.senior.amount": 1000
+      }
+    },
+    {
+      "id": "MD.2025.standard_deduction_hoh_flat",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Instruction 16 (2025): head of household standard deduction $6,700.",
+      "covers": [
+        "MD.standard_deduction",
+        "MD.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Dependent 1",
+              "dateOfBirth": "2012-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.17": 6700,
+        "stateReturnsCalc.MD.stateFilingStatus": "4"
+      }
+    },
+    {
+      "id": "MD.2025.tax_table_joint_99950",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "2025 Maryland Tax Table (one table for all statuses under $100,000), row containing 99990 (\"At least 99950 but less than 100000\") -> 4696. joint (one earner): wages 113090 - standard deduction 6700 - exemptions 6400 = line 20 99990.",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.standard_deduction",
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 113090,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 113090,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.20": 99990,
+        "stateReturnsCalc.MD.lines.21": 4696,
+        "stateReturnsCalc.MD.stateFilingStatus": "2"
+      }
+    },
+    {
+      "id": "MD.2025.tax_table_single_25000",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "2025 Maryland Tax Table (one table for all statuses under $100,000), row containing 25010 (\"At least 25000 but less than 25050\") -> 1136. single: wages 31560 - standard deduction 3350 - exemptions 3200 = line 20 25010.",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.standard_deduction",
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 31560,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 31560,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.20": 25010,
+        "stateReturnsCalc.MD.lines.21": 1136,
+        "stateReturnsCalc.MD.stateFilingStatus": "1"
+      }
+    },
+    {
+      "id": "MD.2025.tax_table_single_2950",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "2025 Maryland Tax Table (one table for all statuses under $100,000), row containing 2975 (\"At least 2950 but less than 3000\") -> 89. single: wages 9525 - standard deduction 3350 - exemptions 3200 = line 20 2975.",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.standard_deduction",
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 9525,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 9525,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.20": 2975,
+        "stateReturnsCalc.MD.lines.21": 89,
+        "stateReturnsCalc.MD.stateFilingStatus": "1"
+      }
+    },
+    {
+      "id": "MD.2025.tax_table_single_53450",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "2025 Maryland Tax Table (one table for all statuses under $100,000), row containing 53460 (\"At least 53450 but less than 53500\") -> 2488. single: wages 60010 - standard deduction 3350 - exemptions 3200 = line 20 53460.",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.standard_deduction",
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60010,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60010,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.20": 53460,
+        "stateReturnsCalc.MD.lines.21": 2488,
+        "stateReturnsCalc.MD.stateFilingStatus": "1"
+      }
+    },
+    {
+      "id": "MD.2025.two_income_subtraction",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Worksheet 13D: joint, spouses' incomes 50,000 and 30,000; smaller = 30,000; line 7 = lesser of $1,200 and 30,000 = 1,200.",
+      "covers": [
+        "MD.additions_subtractions.two_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1200
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.14": 1200
+      }
+    },
+    {
+      "id": "MD.2025.withholding_estimated_refund",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Single, wages 60,000: line 20 = 60,000 - 3,350 - 3,200 = 53,450; tax table -> 2,488. Line 41 withholding 2,000; line 43 estimated payments 600; line 48 overpayment = 112; line 39 Veterans Trust Fund 12 -> refund line 50 = 2,600 - 2,500 = 100.",
+      "covers": [
+        "MD.withholding_payments",
+        "MD.other_lines",
+        "MD.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MD",
+            "section": "credits",
+            "itemKey": "md-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 600,
+                "veterans": 12
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.21": 2488,
+        "stateReturnsCalc.MD.lines.41": 2000,
+        "stateReturnsCalc.MD.lines.43": 600,
+        "stateReturnsCalc.MD.lines.39": 12,
+        "stateReturnsCalc.MD.lines.40": 2500,
+        "stateReturnsCalc.MD.lines.48": 100,
+        "stateReturnsCalc.MD.lines.50": 100
+      }
+    },
+    {
+      "id": "MD.2025.worksheet_joint_650k",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Schedule II (2025): FAGI 657900 (no exemptions above $200,000 joint); two-income subtraction $1,200 (both spouses earn); line 20 = 657900 - 1,200 - 6700 = 650,000; tax = $32,322.50 + 6.25% x 50,000 = 35447.50 -> 35448.",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 457900,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 457900,
+                "stateTaxWithheld": 20000
+              }
+            ]
+          },
+          {
+            "box1": 200000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 200000,
+                "stateTaxWithheld": 8000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.14": 1200,
+        "stateReturnsCalc.MD.lines.20": 650000,
+        "stateReturnsCalc.MD.lines.21": 35448,
+        "stateReturnsCalc.MD.stateFilingStatus": "2"
+      }
+    },
+    {
+      "id": "MD.2025.worksheet_single_150k",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "Schedule I: FAGI 153350 (over $150,000: each exemption $0, chart 10A); line 20 = 153350 - 3350 = 150,000; tax = $5,947.50 + 5.25% x 25,000 = 7,260 (the schedule's \"$150,001 ... $7,260.00\" row).",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 153350,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 153350,
+                "stateTaxWithheld": 7000
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.19": 0,
+        "stateReturnsCalc.MD.lines.20": 150000,
+        "stateReturnsCalc.MD.lines.21": 7260
+      }
+    },
+    {
+      "id": "MD.2025.zero_income",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "No income: line 20 negative, tax 0, nothing due.",
+      "covers": [
+        "MD.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.21": 0,
+        "stateReturnsCalc.MD.refund": 0,
+        "stateReturnsCalc.MD.amountOwed": 0
+      }
+    },
+    {
+      "id": "MD.2026.child_tax_credit_phase_down",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/legal-publications/alerts/tax-alert-changes-to-standard-and-itemized-deductions-and-to-state-and-local-income-tax-rates-from-the-2025-legislative-session.pdf",
+      "sourceNote": "Worksheet 21C carried from 2025: FAGI 20,500 -> 500 - 50 x 6 = 200 for one child under 6.",
+      "covers": [
+        "MD.child_dependent_credits.child_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Dependent 1",
+              "dateOfBirth": "2023-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20500,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 20500,
+                "stateTaxWithheld": 400
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.credits.child_tax_credit.amount": 200
+      }
+    },
+    {
+      "id": "MD.2026.exemption_chart_joint_180000",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/legal-publications/alerts/tax-alert-changes-to-standard-and-itemized-deductions-and-to-state-and-local-income-tax-rates-from-the-2025-legislative-session.pdf",
+      "sourceNote": "Exemption Amount Chart (10A) carried from 2025 (the 2026 Withholding Guide uses $3,200 per exemption): joint FAGI 180,000 (over $175,000, not over $200,000) -> $800 each; two exemptions = 1,600.",
+      "covers": [
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 120000,
+                "stateTaxWithheld": 4000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.19": 1600
+      }
+    },
+    {
+      "id": "MD.2026.poverty_level_credit",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/legal-publications/alerts/tax-alert-changes-to-standard-and-itemized-deductions-and-to-state-and-local-income-tax-rates-from-the-2025-legislative-session.pdf",
+      "sourceNote": "Worksheet 18B (2026, carried from 2025): joint with two dependent parents (age 70): persons 4 -> $32,150; earned income and line 7 = 31000 < 32150 -> credit 5% x 31000 = 1550, limited to the tax. Standard deduction 6700; exemptions 19,200; line 20 = 5100; tax 191; line 27 = 0.",
+      "covers": [
+        "MD.other_credits.poverty_level"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 31000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 31000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Dependent 1",
+              "dateOfBirth": "1956-03-01",
+              "relationship": "parent",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn",
+              "youProvidedOverHalfSupport": true,
+              "grossIncome": 0
+            },
+            {
+              "id": 2,
+              "name": "Dependent 2",
+              "dateOfBirth": "1957-03-01",
+              "relationship": "parent",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn",
+              "youProvidedOverHalfSupport": true,
+              "grossIncome": 0
+            }
+          ]
+        },
+        "residentState": "MD"
+      },
+      "expect": {
+        "creditsCalc.eitc": 0,
+        "stateReturnsCalc.MD.lines.20": 5100,
+        "stateReturnsCalc.MD.lines.21": 191,
+        "stateReturnsCalc.MD.lines.23": 1550,
+        "stateReturnsCalc.MD.lines.27": 0,
+        "stateReturnsCalc.MD.refund": 300
+      }
+    },
+    {
+      "id": "MD.2026.standard_deduction_single_2026_carried",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/legal-publications/alerts/tax-alert-changes-to-standard-and-itemized-deductions-and-to-state-and-local-income-tax-rates-from-the-2025-legislative-session.pdf",
+      "sourceNote": "Tax Alert (Dec. 2025): $3,350 single for tax years after 2024, indexed later; the 2026 amount for returns is not published, so 3,350 is carried. Line 20 = 40,000 - 3,350 - 3,200 = 33,450; tax table rule -> 1538.",
+      "covers": [
+        "MD.standard_deduction",
+        "MD.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1600
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.17": 3350,
+        "stateReturnsCalc.MD.lines.20": 33450,
+        "stateReturnsCalc.MD.lines.21": 1538
+      }
+    },
+    {
+      "id": "MD.2026.worksheet_joint_650k",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/legal-publications/alerts/tax-alert-changes-to-standard-and-itemized-deductions-and-to-state-and-local-income-tax-rates-from-the-2025-legislative-session.pdf",
+      "sourceNote": "Schedule II (2026): FAGI 657900 (no exemptions above $200,000 joint); two-income subtraction $1,200 (both spouses earn); line 20 = 657900 - 1,200 - 6700 = 650,000; tax = $32,322.50 + 6.25% x 50,000 = 35447.50 -> 35448.",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 457900,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 457900,
+                "stateTaxWithheld": 20000
+              }
+            ]
+          },
+          {
+            "box1": 200000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 200000,
+                "stateTaxWithheld": 8000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.14": 1200,
+        "stateReturnsCalc.MD.lines.20": 650000,
+        "stateReturnsCalc.MD.lines.21": 35448,
+        "stateReturnsCalc.MD.stateFilingStatus": "2"
+      }
+    },
+    {
+      "id": "MD.2026.worksheet_single_150k",
+      "jurisdiction": "MD",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/legal-publications/alerts/tax-alert-changes-to-standard-and-itemized-deductions-and-to-state-and-local-income-tax-rates-from-the-2025-legislative-session.pdf",
+      "sourceNote": "Schedule I: FAGI 153350 (over $150,000: each exemption $0, chart 10A); line 20 = 153350 - 3350 = 150,000; tax = $5,947.50 + 5.25% x 25,000 = 7,260 (the schedule's \"$150,001 ... $7,260.00\" row).",
+      "covers": [
+        "MD.rates_brackets",
+        "MD.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 153350,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 153350,
+                "stateTaxWithheld": 7000
+              }
+            ]
+          }
+        ],
+        "residentState": "MD"
+      },
+      "expect": {
+        "stateReturnsCalc.MD.lines.19": 0,
+        "stateReturnsCalc.MD.lines.20": 150000,
+        "stateReturnsCalc.MD.lines.21": 7260
+      }
+    }
+  ]
+}

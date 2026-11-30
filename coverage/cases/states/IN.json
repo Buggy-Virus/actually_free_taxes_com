@@ -1,0 +1,3574 @@
+{
+  "jurisdiction": "IN",
+  "cases": [
+    {
+      "id": "IN.2024.adopted_child",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Schedules 3 and IN-DEP-A (2024): adopted son age 8, adoption final: line 2 $1,000, line 3 $1,500 (dependent child), line 6 one adopted child x $3,000; line 7 = 1,000 + 1,000 + 1,500 + 3,000 = 6,500 (single parent filing HOH).",
+      "covers": [
+        "IN.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 55000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 55000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "credits",
+            "itemKey": "in-dependents",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "dependentId": 1,
+                "adopted": true
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S3-3": 1500,
+        "stateReturnsCalc.IN.lines.S3-6": 3000,
+        "stateReturnsCalc.IN.lines.S3-7": 6500
+      }
+    },
+    {
+      "id": "IN.2024.age65_over_40k",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Schedule 3 (2024): single, age 66 by Dec. 31: line 4 one box x $1,000; line 5 not allowed because line 1 = 45,000 is not under $40,000; line 7 = 1,000 + 1,000 = 2,000; IT-40 line 7 = 43,000; line 8 = 43,000 x 3.05% = 1,311.50 -> 1,312.",
+      "covers": [
+        "IN.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1958-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 45000
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S3-4": 1000,
+        "stateReturnsCalc.IN.lines.S3-5": 0,
+        "stateReturnsCalc.IN.lines.S3-7": 2000,
+        "stateReturnsCalc.IN.lines.8": 1312
+      }
+    },
+    {
+      "id": "IN.2024.booklet_civil_service_age_67",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Booklet 2024, code 601: \"The taxable amount of your civil service annuity is $6,000. You received $1,200 in Social Security income. You are age 67.\" -> 6,000 - 1,200 = 4,800 \"Allowable deduction\".",
+      "covers": [
+        "IN.retirement_income.military_civil_service"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1957-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 6000,
+              "grossDistribution": 6000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 1200
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "civil_service"
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-11-601": 4800
+      }
+    },
+    {
+      "id": "IN.2024.booklet_civil_service_marie",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Booklet 2024, Civil Service Annuity Deduction 601: \"Marie is a surviving spouse. The taxable amount of her civil service annuity is $14,500, and she received $1,200 in Social Security income\" -> lesser of 14,500 or $16,000 = 14,500, less 1,200 = 13,300.",
+      "covers": [
+        "IN.retirement_income.military_civil_service"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 14500,
+              "grossDistribution": 14500,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 1200
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "civil_service",
+                "survivor": true
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-11-601": 13300
+      }
+    },
+    {
+      "id": "IN.2024.booklet_civil_service_matthew_claire",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Booklet 2024, code 601: Matthew and Claire, both 68, file jointly. Matthew: annuity 13,700, Social Security 17,500 -> \"not eligible for a deduction\". Claire: annuity 21,900, Social Security 6,300 -> 16,000 - 6,300 = 9,700 \"Allowable deduction\".",
+      "covers": [
+        "IN.retirement_income.military_civil_service"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1956-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1956-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 13700,
+              "grossDistribution": 13700,
+              "distributionCode": "7",
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 21900,
+              "grossDistribution": 21900,
+              "distributionCode": "7",
+              "owner": "spouse"
+            },
+            {
+              "id": 3,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 17500,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 4,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 6300,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "civil_service"
+              },
+              {
+                "id": 2,
+                "sourceId": 2,
+                "kind": "civil_service"
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-11-601": 9700
+      }
+    },
+    {
+      "id": "IN.2024.booklet_homeowner_jean",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Booklet 2024, Schedule 2 line 2: \"Jean paid $1,200 in Indiana property tax on her home ... deducted $200 Indiana property tax as an expense on her federal Schedule C. Jean is allowed a deduction of $1,000\".",
+      "covers": [
+        "IN.property_rent_credits.homeowner"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 45000,
+                "stateTaxWithheld": 1300
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-homeowner",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxPaid": 1200,
+                "deductedOnBusiness": 200
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-2": 1000
+      }
+    },
+    {
+      "id": "IN.2024.booklet_military_louis_brooklynn",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Booklet 2024, Schedule 2 line 7, Example 1: \"Louis earned $25,000 from active service in the Army. Brooklynn, his wife, earned $2,640 from the Indiana National Guard. Louis is eligible for a $25,000 deduction ... Brooklynn can claim a $2,640 deduction using Code 621 on Line 11.\"",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1995-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1996-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 25000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 2640,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 2640,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "activeMilitaryPay": 25000,
+                "guardReservePay": 2640
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-7": 25000,
+        "stateReturnsCalc.IN.lines.S2-11-621": 2640
+      }
+    },
+    {
+      "id": "IN.2024.booklet_private_school_greg_constance",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Booklet 2024, Schedule 2 line 8: Greg and Constance have three children; the two oldest attend a private school; \"They will be eligible for a $2,000 deduction\".",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1984-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1985-02-10"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2015-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 3,
+              "name": "Child 3",
+              "dateOfBirth": "2013-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 90000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "privateSchoolChildren": 2
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-8": 2000
+      }
+    },
+    {
+      "id": "IN.2024.booklet_renter_bill_two_places",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Booklet 2024, Schedule 2 line 1: Bill paid $400 for his first apartment and $2,800 for the rest of the year; \"His deduction will be limited to $3,000, even though he paid $3,200 altogether.\"",
+      "covers": [
+        "IN.property_rent_credits.renters"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 30000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-renters-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentPaid": 400,
+                "months": 2
+              },
+              {
+                "id": 2,
+                "rentPaid": 2800,
+                "months": 10
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-1": 3000
+      }
+    },
+    {
+      "id": "IN.2024.booklet_renter_emily",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Booklet 2024, Schedule 2 line 1: \"Emily paid $4,800 in rent on her principal place of residence. She will claim a $3,000 renter's deduction.\"",
+      "covers": [
+        "IN.property_rent_credits.renters"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-renters-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentPaid": 4800,
+                "months": 12
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-1": 3000
+      }
+    },
+    {
+      "id": "IN.2024.booklet_sam_molly_exemptions",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Booklet 2024, Schedule CT-40 example: Sam and Molly file jointly and claim their three-year-old son Sebastian; \"Their total exemptions are $4,500 ($1,000 each for Sam, Molly and Sebastian, plus the $1,500 additional dependent exemption for Sebastian)\"; wages $49,000 and $45,000; \"They claimed a $2,500 homeowner's property tax deduction\" (property tax paid 3,100 here). Line 7 = 94,000 - 2,500 - 4,500 = 87,000; line 8 = 2654 (hand).",
+      "covers": [
+        "IN.personal_exemptions",
+        "IN.property_rent_credits.homeowner"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1990-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1991-02-10"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 49000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 49000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 45000,
+                "stateTaxWithheld": 1300
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-homeowner",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxPaid": 3100
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S3-7": 4500,
+        "stateReturnsCalc.IN.lines.6": 4500,
+        "stateReturnsCalc.IN.lines.S2-2": 2500,
+        "stateReturnsCalc.IN.lines.7": 87000,
+        "stateReturnsCalc.IN.lines.8": 2654
+      }
+    },
+    {
+      "id": "IN.2024.donation_and_apply_to_next_year",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "IT-40 lines 16-21 (2024): overpayment 1,600 - 1,495 = 105; line 17 IN-DONATE Nongame Wildlife Fund 20; line 18 = 85; line 19d applied to 2025 estimated tax 50; line 21 refund = 35.",
+      "covers": [
+        "IN.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1600
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "credits",
+            "itemKey": "in-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "wildlife": 20,
+                "applyToNextYear": 50
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.16": 105,
+        "stateReturnsCalc.IN.lines.17": 20,
+        "stateReturnsCalc.IN.lines.19d": 50,
+        "stateReturnsCalc.IN.lines.21": 35
+      }
+    },
+    {
+      "id": "IN.2024.eic_hoh_one_child",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16341",
+      "sourceNote": "Inputs of FED.2024.eic_table_hoh_1_12350 (federal EIC Table row: 4213). Schedule IN-EIC A-3 = 4213 x 10% = 421; line 1 12360 under the IN-EIC limit. Schedule 3: 1,000 + 1,000 + 1,500 = 3,500; line 7 = 8860; line 8 = 8860 x 3.05% (IT-40 2024 line 8) -> 270; EIC is refundable (Schedule 5 line 6): refund = 421 - 270 = 151.",
+      "covers": [
+        "IN.eitc",
+        "IN.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12360,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 12360,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4213,
+        "stateReturnsCalc.IN.lines.S5-6": 421,
+        "stateReturnsCalc.IN.lines.8": 270,
+        "stateReturnsCalc.IN.refund": 151
+      }
+    },
+    {
+      "id": "IN.2024.elderly_table_a_joint_500",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Booklet 2024, Schedule 5 line 5, unified tax credit for the elderly: IT-40 line 1 = 500, both spouses 65 or older -> Table A \"less than $1,000 ... $140\".",
+      "covers": [
+        "IN.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1954-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 500
+            }
+          ]
+        },
+        "spouse": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S5-5": 140,
+        "stateReturnsCalc.IN.credits.elderly.amount": 140
+      }
+    },
+    {
+      "id": "IN.2024.elderly_table_a_joint_5000",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Booklet 2024, Schedule 5 line 5, unified tax credit for the elderly: IT-40 line 1 = 5000, both spouses 65 or older -> Table A \"between $3,000 and $9,999 ... $80\".",
+      "covers": [
+        "IN.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1954-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 5000
+            }
+          ]
+        },
+        "spouse": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S5-5": 80,
+        "stateReturnsCalc.IN.credits.elderly.amount": 80
+      }
+    },
+    {
+      "id": "IN.2024.elderly_table_b_single_2000",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Booklet 2024, Schedule 5 line 5, unified tax credit for the elderly: IT-40 line 1 = 2000, filer 65 or older -> Table B \"between $1,000 and $2,999 ... $50\".",
+      "covers": [
+        "IN.other_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1954-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2000
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S5-5": 50,
+        "stateReturnsCalc.IN.credits.elderly.amount": 50
+      }
+    },
+    {
+      "id": "IN.2024.elderly_table_b_single_9999",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Booklet 2024, Schedule 5 line 5, unified tax credit for the elderly: IT-40 line 1 = 9999, filer 65 or older -> Table B \"between $3,000 and $9,999 ... $40\".",
+      "covers": [
+        "IN.other_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1954-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 9999
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S5-5": 40,
+        "stateReturnsCalc.IN.credits.elderly.amount": 40
+      }
+    },
+    {
+      "id": "IN.2024.in529_credit_cap",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16340",
+      "sourceNote": "Schedule IN-529 (2024): contributions 10,000 x .20 = 2,000; line 14 lesser of 2,000 or 1,500 = 1,500; IT-40 line 8 = 79,000 x 3.05% = 2,409.50 -> 2,410; credit 1,500.",
+      "covers": [
+        "IN.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 80000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "credits",
+            "itemKey": "in-529-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "indiana529": 10000
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S6-6-837": 1500,
+        "stateReturnsCalc.IN.lines.8": 2410
+      }
+    },
+    {
+      "id": "IN.2024.lake_county_credit_phaseout",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Lake County credit (booklet 2024), Worksheet B: wages 19,100, property tax 400: modified AGI = 19,100 - 1,000 = 18,100 (between $18,000 and $18,599); B3 = 18,600 - 18,100 = 500; B4 = 500 x 0.5 = 250; B6 = lesser of 250 or 400 = 250.",
+      "covers": [
+        "IN.property_rent_credits.homeowner"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 19100,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 19100,
+                "stateTaxWithheld": 550
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-homeowner",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxPaid": 400,
+                "lakeCounty": true
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S5-7": 250
+      }
+    },
+    {
+      "id": "IN.2024.mfj_100k_two_children",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Schedule 3: line 1 $2,000 (MFJ), line 2 two dependents x $1,000, line 3 two dependent children under 19 x $1,500 = 3,000, line 7 = 7000; IT-40 line 7 = 100,000 - 7000 = 93000; line 8 = 93000 x 3.05% (IT-40 2024 line 8) = 2836.50 -> 2837.",
+      "covers": [
+        "IN.rates_brackets",
+        "IN.personal_exemptions",
+        "IN.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1985-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1986-02-10"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2016-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2012-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S3-1": 2000,
+        "stateReturnsCalc.IN.lines.S3-2": 2000,
+        "stateReturnsCalc.IN.lines.S3-3": 3000,
+        "stateReturnsCalc.IN.lines.6": 7000,
+        "stateReturnsCalc.IN.lines.7": 93000,
+        "stateReturnsCalc.IN.lines.8": 2837,
+        "stateReturnsCalc.IN.stateFilingStatus": "MFJ",
+        "stateReturnsCalc.IN.stateStandardDeduction": 0
+      }
+    },
+    {
+      "id": "IN.2024.military_retirement",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Schedule 2 line 11 code 632 (2024): \"For 2022 and later, the deduction is equal to the entire amount of military retirement income\". Military retirement 30,000 plus wages 20,000: line 7 = 50,000 - 30,000 - 1,000 = 19,000; line 8 = 19,000 x 3.05% = 579.50 -> 580.",
+      "covers": [
+        "IN.retirement_income.military_civil_service"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 20000,
+                "stateTaxWithheld": 600
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-11-632": 30000,
+        "stateReturnsCalc.IN.lines.7": 19000,
+        "stateReturnsCalc.IN.lines.8": 580
+      }
+    },
+    {
+      "id": "IN.2024.single_50k_wages",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "IT-40: line 1 federal AGI 50,000; Schedule 3 line 1 $1,000 (single); line 7 = 49,000; line 8 = 49,000 x 3.05% (IT-40 2024 line 8) = 1494.50, rounded to whole dollars (booklet p. 5) = 1495; Schedule 5 line 1 withholding 1,600; line 16 overpayment = 1,600 - 1495 = 105.",
+      "covers": [
+        "IN.rates_brackets",
+        "IN.personal_exemptions",
+        "IN.starting_point",
+        "IN.withholding_payments",
+        "IN.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1600
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.1": 50000,
+        "stateReturnsCalc.IN.lines.6": 1000,
+        "stateReturnsCalc.IN.lines.7": 49000,
+        "stateReturnsCalc.IN.lines.8": 1495,
+        "stateReturnsCalc.IN.stateFilingStatus": "S",
+        "stateReturnsCalc.IN.lines.S5-1": 1600,
+        "stateReturnsCalc.IN.refund": 105
+      }
+    },
+    {
+      "id": "IN.2024.student_child_age_21",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Schedule 3 line 3 (2024): a son who is \"a full-time student who was under the age of 24 by Dec. 31\" qualifies for the additional $1,500; line 7 = 2,000 + 1,000 + 1,500 = 4,500.",
+      "covers": [
+        "IN.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1970-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1971-02-10"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2003-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn",
+              "fullTimeStudent": true
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 120000,
+                "stateTaxWithheld": 3500
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S3-2": 1000,
+        "stateReturnsCalc.IN.lines.S3-3": 1500,
+        "stateReturnsCalc.IN.lines.S3-7": 4500
+      }
+    },
+    {
+      "id": "IN.2024.unemployment_worksheet_joint",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Unemployment Compensation Worksheet (booklet 2024): UC 5,000; AGI 25,000; line 3 $18,000 (joint); line 4 = 7,000; line 5 = 3,500; line 6 = 3,500; line 7 = 1,500 -> Schedule 2 line 10.",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1985-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1986-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 20000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "DWD",
+              "amount": 5000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-10": 1500
+      }
+    },
+    {
+      "id": "IN.2024.zero_income",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "No income: line 1 = 0; Schedule 3 line 1 $1,000; line 7 = -1,000; line 8 left blank (0); nothing due or refunded.",
+      "covers": [
+        "IN.rates_brackets",
+        "IN.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.1": 0,
+        "stateReturnsCalc.IN.lines.7": -1000,
+        "stateReturnsCalc.IN.lines.8": 0,
+        "stateReturnsCalc.IN.refund": 0,
+        "stateReturnsCalc.IN.amountOwed": 0
+      }
+    },
+    {
+      "id": "IN.2025.able_and_college_credits",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16956",
+      "sourceNote": "Schedule IN-ABLE (2025): 3,000 x .20 = 600, line 12 lesser of 600 or 500 = 500 (code 872). Schedule CC-40 (2025, id 16899) joint: 300 x 50% = 150, limitation $200 -> 150 (Schedule 6 line 4). IT-40 line 8 = (90,000 - 2,000) x 3% = 2,640.",
+      "covers": [
+        "IN.education_529",
+        "IN.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 90000,
+                "stateTaxWithheld": 2700
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "credits",
+            "itemKey": "in-529-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "able": 3000,
+                "college": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S6-6-872": 500,
+        "stateReturnsCalc.IN.lines.S6-4": 150,
+        "stateReturnsCalc.IN.lines.8": 2640
+      }
+    },
+    {
+      "id": "IN.2025.adoption_credit",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Schedule 5 line 11 (2025): \"20% of the federal credit allowed per child, or $2,500 per child, whichever is less\". Child 1: federal 10,000 x 20% = 2,000. Child 2: federal 15,000 x 20% = 3,000, limited to 2,500 - 1,000 claimed earlier = 1,500. Credit 3,500 (refundable).",
+      "covers": [
+        "IN.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1981-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 90000,
+                "stateTaxWithheld": 2700
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "credits",
+            "itemKey": "in-adoption",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "federalCredit": 10000
+              },
+              {
+                "id": 2,
+                "federalCredit": 15000,
+                "priorIndianaCredit": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S5-11": 3500,
+        "stateReturnsCalc.IN.credits.adoption.amount": 3500
+      }
+    },
+    {
+      "id": "IN.2025.age65_blind_low_income",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Schedule 3 (2025): MFJ $2,000; line 4 boxes: you 65 or older, you blind, spouse 65 or older = 3 x $1,000 = 3,000; line 5: line 1 = 30,000 is under $40,000, two 65+ boxes x $500 = 1,000; line 7 = 6,000; IT-40 line 7 = 30,000 - 6,000 = 24,000; line 8 = 720.",
+      "covers": [
+        "IN.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01",
+          "blind": true
+        },
+        "spouse": {
+          "dateOfBirth": "1956-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 30000
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S3-4": 3000,
+        "stateReturnsCalc.IN.lines.S3-5": 1000,
+        "stateReturnsCalc.IN.lines.S3-7": 6000,
+        "stateReturnsCalc.IN.lines.7": 24000,
+        "stateReturnsCalc.IN.lines.8": 720
+      }
+    },
+    {
+      "id": "IN.2025.age65_mfs_under_20k",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Schedule 3 line 5 (2025): married filing separately and line 1 = 19,000 is less than $20,000 -> $500 for \"You were age 65 or older\"; line 4 $1,000; line 7 = 1,000 + 1,000 + 500 = 2,500.",
+      "covers": [
+        "IN.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "1958-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 19000
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S3-4": 1000,
+        "stateReturnsCalc.IN.lines.S3-5": 500,
+        "stateReturnsCalc.IN.lines.S3-7": 2500
+      }
+    },
+    {
+      "id": "IN.2025.booklet_civil_service_age_67",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025, code 601: \"The taxable amount of your civil service annuity is $6,000. You received $1,200 in Social Security income. You are age 67.\" -> 6,000 - 1,200 = 4,800 \"Allowable deduction\".",
+      "covers": [
+        "IN.retirement_income.military_civil_service"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1958-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 6000,
+              "grossDistribution": 6000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 1200
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "civil_service"
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-11-601": 4800
+      }
+    },
+    {
+      "id": "IN.2025.booklet_civil_service_marie",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025, Civil Service Annuity Deduction 601: \"Marie is a surviving spouse. The taxable amount of her civil service annuity is $14,500, and she received $1,200 in Social Security income\" -> lesser of 14,500 or $16,000 = 14,500, less 1,200 = 13,300.",
+      "covers": [
+        "IN.retirement_income.military_civil_service"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 14500,
+              "grossDistribution": 14500,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 1200
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "civil_service",
+                "survivor": true
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-11-601": 13300
+      }
+    },
+    {
+      "id": "IN.2025.booklet_civil_service_matthew_claire",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025, code 601: Matthew and Claire, both 68, file jointly. Matthew: annuity 13,700, Social Security 17,500 -> \"not eligible for a deduction\". Claire: annuity 21,900, Social Security 6,300 -> 16,000 - 6,300 = 9,700 \"Allowable deduction\".",
+      "covers": [
+        "IN.retirement_income.military_civil_service"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1957-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1957-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 13700,
+              "grossDistribution": 13700,
+              "distributionCode": "7",
+              "owner": "taxpayer"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 21900,
+              "grossDistribution": 21900,
+              "distributionCode": "7",
+              "owner": "spouse"
+            },
+            {
+              "id": 3,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 17500,
+              "owner": "taxpayer"
+            },
+            {
+              "id": 4,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 6300,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "civil_service"
+              },
+              {
+                "id": 2,
+                "sourceId": 2,
+                "kind": "civil_service"
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-11-601": 9700
+      }
+    },
+    {
+      "id": "IN.2025.booklet_homeowner_jean",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025, Schedule 2 line 2: \"Jean paid $1,200 in Indiana property tax on her home ... deducted $200 Indiana property tax as an expense on her federal Schedule C. Jean is allowed a deduction of $1,000\".",
+      "covers": [
+        "IN.property_rent_credits.homeowner"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 45000,
+                "stateTaxWithheld": 1300
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-homeowner",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxPaid": 1200,
+                "deductedOnBusiness": 200
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-2": 1000
+      }
+    },
+    {
+      "id": "IN.2025.booklet_military_louis_brooklynn",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025, Schedule 2 line 7, Example 1: \"Louis earned $25,000 from active service in the Army. Brooklynn, his wife, earned $2,640 from the Indiana National Guard. Louis is eligible for a $25,000 deduction ... Brooklynn can claim a $2,640 deduction using Code 621 on Line 11.\"",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1995-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1996-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 25000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 2640,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 2640,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "activeMilitaryPay": 25000,
+                "guardReservePay": 2640
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-7": 25000,
+        "stateReturnsCalc.IN.lines.S2-11-621": 2640
+      }
+    },
+    {
+      "id": "IN.2025.booklet_private_school_greg_constance",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025, Schedule 2 line 8: Greg and Constance have three children; the two oldest attend a private school; \"They will be eligible for a $2,000 deduction\".",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1984-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1985-02-10"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2018-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 3,
+              "name": "Child 3",
+              "dateOfBirth": "2014-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 90000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "privateSchoolChildren": 2
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-8": 2000
+      }
+    },
+    {
+      "id": "IN.2025.booklet_renter_bill_two_places",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025, Schedule 2 line 1: Bill paid $400 for his first apartment and $2,800 for the rest of the year; \"His deduction will be limited to $3,000, even though he paid $3,200 altogether.\"",
+      "covers": [
+        "IN.property_rent_credits.renters"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 30000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-renters-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentPaid": 400,
+                "months": 2
+              },
+              {
+                "id": 2,
+                "rentPaid": 2800,
+                "months": 10
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-1": 3000
+      }
+    },
+    {
+      "id": "IN.2025.booklet_renter_emily",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025, Schedule 2 line 1: \"Emily paid $4,800 in rent on her principal place of residence. She will claim a $3,000 renter's deduction.\"",
+      "covers": [
+        "IN.property_rent_credits.renters"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-renters-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentPaid": 4800,
+                "months": 12
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-1": 3000
+      }
+    },
+    {
+      "id": "IN.2025.booklet_sam_molly_exemptions",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025, Schedule CT-40 example: Sam and Molly file jointly and claim their three-year-old son Sebastian; \"Their total exemptions are $4,500 ($1,000 each for Sam, Molly and Sebastian, plus the $1,500 additional dependent exemption for Sebastian)\"; wages $49,000 and $45,000; \"They claimed a $2,500 homeowner's property tax deduction\" (property tax paid 3,100 here). Line 7 = 94,000 - 2,500 - 4,500 = 87,000; line 8 = 2610 (hand).",
+      "covers": [
+        "IN.personal_exemptions",
+        "IN.property_rent_credits.homeowner"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1990-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1991-02-10"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 49000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 49000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 45000,
+                "stateTaxWithheld": 1300
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-homeowner",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxPaid": 3100
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S3-7": 4500,
+        "stateReturnsCalc.IN.lines.6": 4500,
+        "stateReturnsCalc.IN.lines.S2-2": 2500,
+        "stateReturnsCalc.IN.lines.7": 87000,
+        "stateReturnsCalc.IN.lines.8": 2610
+      }
+    },
+    {
+      "id": "IN.2025.civil_service_under_62",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Code 601 requires the annuitant to be \"at least 62 years of age by the end of the tax year and/or a surviving spouse\"; a 55-year-old who is not a survivor gets no deduction.",
+      "covers": [
+        "IN.retirement_income.military_civil_service"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1970-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "civil_service"
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-11": 0
+      }
+    },
+    {
+      "id": "IN.2025.county_withholding_kept_out",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "County tax (IT-40 line 9, Schedule CT-40) is not figured yet (WP-L2): W-2 box 19 county withholding 700 is carried as the county liability and kept out of the state refund. State: line 8 = 1,470, withholding 1,600, refund 130.",
+      "covers": [
+        "IN.local_income_taxes",
+        "IN.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1600,
+                "localWages": 50000,
+                "localTaxWithheld": 700,
+                "localityName": "MARION"
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.9": 0,
+        "stateReturnsCalc.IN.refund": 130,
+        "stateReturnsCalc.IN.localTaxLiability": 700,
+        "stateReturnsCalc.IN.localTaxWithheld": 700
+      }
+    },
+    {
+      "id": "IN.2025.disability_retirement_cap",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Code 602: \"This deduction is limited to a maximum of $5,200 per qualifying individual\"; 6,000 entered from Schedule IT-2440 -> 5,200.",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 30000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "disabilityRetirement": 6000
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-11-602": 5200
+      }
+    },
+    {
+      "id": "IN.2025.eic_hoh_one_child",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16909",
+      "sourceNote": "Inputs of FED.2025.eic_table_hoh_1_12700 (federal EIC Table row: 4328). Schedule IN-EIC A-3 = 4328 x 10% = 433; line 1 12710 under the IN-EIC limit. Schedule 3: 1,000 + 1,000 + 1,500 = 3,500; line 7 = 9210; line 8 = 9210 x 3% (IT-40 2025 line 8) -> 276; EIC is refundable (Schedule 5 line 6): refund = 433 - 276 = 157.",
+      "covers": [
+        "IN.eitc",
+        "IN.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12710,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 12710,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4328,
+        "stateReturnsCalc.IN.lines.S5-6": 433,
+        "stateReturnsCalc.IN.lines.8": 276,
+        "stateReturnsCalc.IN.refund": 157
+      }
+    },
+    {
+      "id": "IN.2025.elderly_line1_10000_none",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025 p. 30: the unified tax credit for the elderly requires IT-40 line 1 \"less than $10,000\"; line 1 = 10,000 -> no credit.",
+      "covers": [
+        "IN.other_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1950-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 10000
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S5-5": 0
+      }
+    },
+    {
+      "id": "IN.2025.elderly_table_a_joint_500",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025, Schedule 5 line 5, unified tax credit for the elderly: IT-40 line 1 = 500, both spouses 65 or older -> Table A \"less than $1,000 ... $140\".",
+      "covers": [
+        "IN.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 500
+            }
+          ]
+        },
+        "spouse": {
+          "dateOfBirth": "1956-03-01"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S5-5": 140,
+        "stateReturnsCalc.IN.credits.elderly.amount": 140
+      }
+    },
+    {
+      "id": "IN.2025.elderly_table_a_joint_5000",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025, Schedule 5 line 5, unified tax credit for the elderly: IT-40 line 1 = 5000, both spouses 65 or older -> Table A \"between $3,000 and $9,999 ... $80\".",
+      "covers": [
+        "IN.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 5000
+            }
+          ]
+        },
+        "spouse": {
+          "dateOfBirth": "1956-03-01"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S5-5": 80,
+        "stateReturnsCalc.IN.credits.elderly.amount": 80
+      }
+    },
+    {
+      "id": "IN.2025.elderly_table_b_single_2000",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025, Schedule 5 line 5, unified tax credit for the elderly: IT-40 line 1 = 2000, filer 65 or older -> Table B \"between $1,000 and $2,999 ... $50\".",
+      "covers": [
+        "IN.other_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2000
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S5-5": 50,
+        "stateReturnsCalc.IN.credits.elderly.amount": 50
+      }
+    },
+    {
+      "id": "IN.2025.elderly_table_b_single_9999",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025, Schedule 5 line 5, unified tax credit for the elderly: IT-40 line 1 = 9999, filer 65 or older -> Table B \"between $3,000 and $9,999 ... $40\".",
+      "covers": [
+        "IN.other_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 9999
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S5-5": 40,
+        "stateReturnsCalc.IN.credits.elderly.amount": 40
+      }
+    },
+    {
+      "id": "IN.2025.estimated_and_extension_payments",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Schedule 5 line 4 (2025): \"Estimated tax paid for 2025: include any extension payment made with Form IT-9\": 1,000 + 200 = 1,200. Line 8 = 49,000 x 3% = 1,470; line 23 amount due = 1,470 - 1,200 = 270.",
+      "covers": [
+        "IN.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "credits",
+            "itemKey": "in-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1000,
+                "extension": 200
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S5-4": 1200,
+        "stateReturnsCalc.IN.lines.23": 270,
+        "stateReturnsCalc.IN.amountOwed": 270
+      }
+    },
+    {
+      "id": "IN.2025.first_year_child_born",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Schedule IN-DEP (booklet 2025 p. 25): a child claimed \"for the first taxable year in which the additional dependent exemption is allowable\" gets $3,000 instead of $1,500 (box 1E and box 1F). Child born in 2025: Schedule 3 line 2 = 1,000, line 3 = 2 boxes x $1,500 = 3,000; line 7 = 2,000 + 1,000 + 3,000 = 6,000.",
+      "covers": [
+        "IN.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1992-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1993-02-10"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2025-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 70000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S3-2": 1000,
+        "stateReturnsCalc.IN.lines.S3-3": 3000,
+        "stateReturnsCalc.IN.lines.S3-7": 6000
+      }
+    },
+    {
+      "id": "IN.2025.foster_child_part_year",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Booklet 2025 p. 25: \"The foster child must have lived with you the entire year\" for the additional dependent exemption. A foster child who lived with the filer 10 months is a dependent (line 2 $1,000) but gets no line 3 exemption; line 7 = 1,000 + 1,000 = 2,000.",
+      "covers": [
+        "IN.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1980-01-10"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2014-03-01",
+              "relationship": "foster_child",
+              "monthsLivedWithYou": 10,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 55000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 55000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S3-2": 1000,
+        "stateReturnsCalc.IN.lines.S3-3": 0,
+        "stateReturnsCalc.IN.lines.S3-7": 2000
+      }
+    },
+    {
+      "id": "IN.2025.in529_credit",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16907",
+      "sourceNote": "Schedule IN-529 (2025): line 12 contributions 5,000; line 13 x .20 = 1,000; line 14 lesser of 1,000 or $1,500 = 1,000; line 16 lesser of line 14 or IT-40 line 8 (59,000 x 3% = 1,770) = 1,000 (Schedule 6 line 6, code 837).",
+      "covers": [
+        "IN.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "credits",
+            "itemKey": "in-529-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "indiana529": 5000
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S6-6-837": 1000,
+        "stateReturnsCalc.IN.credits.in529.allowed": 1000,
+        "stateReturnsCalc.IN.refund": 1030
+      }
+    },
+    {
+      "id": "IN.2025.in529_credit_mfs_and_tax_limit",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16907",
+      "sourceNote": "Schedule IN-529 (2025), married filing separately: 10,000 x .20 = 2,000, line 14 limited to $750; line 15 IT-40 line 8 = (20,000 - 1,000) x 3% = 570; line 16 = lesser of 750 and 570 = 570.",
+      "covers": [
+        "IN.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 20000,
+                "stateTaxWithheld": 600
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "credits",
+            "itemKey": "in-529-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "indiana529": 10000
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S6-6-837": 570,
+        "stateReturnsCalc.IN.lines.8": 570
+      }
+    },
+    {
+      "id": "IN.2025.interest_us_and_oos",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Schedule 1 line 3: tax-exempt interest from another state's bonds (1099-INT box 8) 300 is added back; Schedule 2 line 4: U.S. Treasury interest (1099-INT box 3) 1,000 is deducted. Line 1 = 50,000 + 500 + 1,000 = 51,500; line 7 = 51,500 + 300 - 1,000 - 1,000 = 49,800; line 8 = 1,494.",
+      "covers": [
+        "IN.additions_subtractions",
+        "IN.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 500,
+              "treasuryInterest": 1000,
+              "taxExemptInterest": 300
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.1": 51500,
+        "stateReturnsCalc.IN.lines.S1-3": 300,
+        "stateReturnsCalc.IN.lines.S2-4": 1000,
+        "stateReturnsCalc.IN.lines.7": 49800,
+        "stateReturnsCalc.IN.lines.8": 1494
+      }
+    },
+    {
+      "id": "IN.2025.lake_county_credit_full",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Lake County credit (booklet 2025 p. 31): property tax paid 400 to Lake County. Step 2: line 7 with the homeowner deduction = 15,000 - 400 - 1,000 = 13,600, plus the 400 deduction = modified AGI 14,000, less than $18,000 -> Worksheet A: lesser of 400 or $300 = 300. Final Step: the homeowner deduction is removed, so line 7 = 14,000 and line 8 = 420.",
+      "covers": [
+        "IN.property_rent_credits.homeowner"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 15000,
+                "stateTaxWithheld": 450
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-homeowner",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxPaid": 400,
+                "lakeCounty": true
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S5-7": 300,
+        "stateReturnsCalc.IN.lines.S2-2": 0,
+        "stateReturnsCalc.IN.lines.7": 14000,
+        "stateReturnsCalc.IN.lines.8": 420
+      }
+    },
+    {
+      "id": "IN.2025.long_term_gain_in_agi",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Indiana has no capital gain line or rate: a long-term gain reaches IT-40 line 1 through federal AGI and is taxed at 3%. Wages 40,000 and gain 10,000 (proceeds 25,000, basis 15,000): line 1 = 50,000; line 7 = 49,000; line 8 = 1,470.",
+      "covers": [
+        "IN.capital_gains",
+        "IN.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 25000,
+              "costBasis": 15000,
+              "term": "long",
+              "owner": "taxpayer"
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.1": 50000,
+        "stateReturnsCalc.IN.lines.7": 49000,
+        "stateReturnsCalc.IN.lines.8": 1470
+      }
+    },
+    {
+      "id": "IN.2025.mfj_100k_two_children",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Schedule 3: line 1 $2,000 (MFJ), line 2 two dependents x $1,000, line 3 two dependent children under 19 x $1,500 = 3,000, line 7 = 7000; IT-40 line 7 = 100,000 - 7000 = 93000; line 8 = 93000 x 3% (IT-40 2025 line 8) = 2790.00 -> 2790.",
+      "covers": [
+        "IN.rates_brackets",
+        "IN.personal_exemptions",
+        "IN.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1985-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1986-02-10"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2017-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2013-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S3-1": 2000,
+        "stateReturnsCalc.IN.lines.S3-2": 2000,
+        "stateReturnsCalc.IN.lines.S3-3": 3000,
+        "stateReturnsCalc.IN.lines.6": 7000,
+        "stateReturnsCalc.IN.lines.7": 93000,
+        "stateReturnsCalc.IN.lines.8": 2790,
+        "stateReturnsCalc.IN.stateFilingStatus": "MFJ",
+        "stateReturnsCalc.IN.stateStandardDeduction": 0
+      }
+    },
+    {
+      "id": "IN.2025.mfs_40k_renter_cap",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Married filing separately: Schedule 2 line 1 lesser of rent paid 6,000 or $1,500 (MFS) = 1,500 (booklet p. 16); Schedule 3 line 1 $1,000; line 7 = 40,000 - 1,500 - 1,000 = 37,500; line 8 = 37,500 x 3% = 1,125.",
+      "covers": [
+        "IN.property_rent_credits.renters",
+        "IN.rates_brackets",
+        "IN.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-renters-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentPaid": 6000,
+                "months": 12
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-1": 1500,
+        "stateReturnsCalc.IN.lines.7": 37500,
+        "stateReturnsCalc.IN.lines.8": 1125,
+        "stateReturnsCalc.IN.stateFilingStatus": "MFS",
+        "stateReturnsCalc.IN.refund": 75
+      }
+    },
+    {
+      "id": "IN.2025.railroad_tier2",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Schedule 2 line 6: railroad retirement benefits issued by the Railroad Retirement Board on Form 1040 line 5b are deducted. Tier 2 annuity 8,000 (RRB-1099-R) plus wages 30,000: line 7 = 38,000 - 8,000 - 1,000 = 29,000; line 8 = 870.",
+      "covers": [
+        "IN.retirement_income.social_security",
+        "IN.retirement_income.military_civil_service"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 30000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "RRB",
+              "amount": 8000,
+              "grossDistribution": 8000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "adjustments",
+            "itemKey": "in-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "railroad"
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-6": 8000,
+        "stateReturnsCalc.IN.lines.7": 29000,
+        "stateReturnsCalc.IN.lines.8": 870
+      }
+    },
+    {
+      "id": "IN.2025.single_50k_wages",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "IT-40: line 1 federal AGI 50,000; Schedule 3 line 1 $1,000 (single); line 7 = 49,000; line 8 = 49,000 x 3% (IT-40 2025 line 8) = 1470.00, rounded to whole dollars (booklet p. 5) = 1470; Schedule 5 line 1 withholding 1,600; line 16 overpayment = 1,600 - 1470 = 130.",
+      "covers": [
+        "IN.rates_brackets",
+        "IN.personal_exemptions",
+        "IN.starting_point",
+        "IN.withholding_payments",
+        "IN.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1600
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.1": 50000,
+        "stateReturnsCalc.IN.lines.6": 1000,
+        "stateReturnsCalc.IN.lines.7": 49000,
+        "stateReturnsCalc.IN.lines.8": 1470,
+        "stateReturnsCalc.IN.stateFilingStatus": "S",
+        "stateReturnsCalc.IN.lines.S5-1": 1600,
+        "stateReturnsCalc.IN.refund": 130
+      }
+    },
+    {
+      "id": "IN.2025.social_security_deduction",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Schedule 2 line 5 = Form 1040 line 6b. Pension 40,000 and Social Security 20,000, single: Pub. 915 worksheet provisional income 40,000 + 10,000 = 50,000; 85% x (50,000 - 34,000) = 13,600 + 4,500 = 18,100, limited to 85% x 20,000 = 17,000. Line 1 = 57,000; line 7 = 57,000 - 17,000 - 1,000 = 39,000; line 8 = 1,170.",
+      "covers": [
+        "IN.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-5": 17000,
+        "stateReturnsCalc.IN.lines.7": 39000,
+        "stateReturnsCalc.IN.lines.8": 1170
+      }
+    },
+    {
+      "id": "IN.2025.tips_no_deduction_2025",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "The Indiana tips deduction is \"for 2026 only\" (DOR Tax Chapter); the 2025 Schedule 2 has no such line, so the federal Schedule 1-A tips deduction (below AGI) does not reduce Indiana AGI: line 7 = 62,000 - 1,000 = 61,000; line 8 = 1,830.",
+      "covers": [
+        "IN.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 52000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 52000,
+                "stateTaxWithheld": 1500
+              }
+            ],
+            "box3": 40000,
+            "box5": 52000,
+            "box7": 12000,
+            "box12aCode": "TP",
+            "box12aAmount": 12000,
+            "tippedOccupationCodes": "102"
+          },
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 10000,
+                "stateTaxWithheld": 300
+              }
+            ],
+            "box7": 3000,
+            "box3": 7000,
+            "box5": 10000,
+            "box12aCode": "TP",
+            "box12aAmount": 3000
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-11": 0,
+        "stateReturnsCalc.IN.lines.7": 61000,
+        "stateReturnsCalc.IN.lines.8": 1830
+      }
+    },
+    {
+      "id": "IN.2025.unemployment_worksheet_single",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Unemployment Compensation Worksheet (booklet 2025 p. 19): line 1 UC 6,000; line 2 AGI 16,000; line 3 $12,000 (single); line 4 = 4,000; line 5 = 2,000; line 6 = lesser of 6,000 or 2,000 = 2,000; line 7 = 4,000 -> Schedule 2 line 10. IT-40 line 7 = 16,000 - 4,000 - 1,000 = 11,000; line 8 = 330.",
+      "covers": [
+        "IN.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 10000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "DWD",
+              "amount": 6000
+            }
+          ]
+        },
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.UC-5": 2000,
+        "stateReturnsCalc.IN.lines.S2-10": 4000,
+        "stateReturnsCalc.IN.lines.7": 11000,
+        "stateReturnsCalc.IN.lines.8": 330
+      }
+    },
+    {
+      "id": "IN.2025.use_tax",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Schedule 4 line 1 (booklet 2025 p. 29): out-of-state purchases 1,000 x 7% = 70, less 20 sales tax paid to the other state = 50; IT-40 line 10 = 50; line 11 = 1,470 + 50 = 1,520.",
+      "covers": [
+        "IN.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1600
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "credits",
+            "itemKey": "in-other-taxes",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useTaxPurchases": 1000,
+                "otherStateSalesTax": 20
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S4-1": 50,
+        "stateReturnsCalc.IN.lines.10": 50,
+        "stateReturnsCalc.IN.lines.11": 1520,
+        "stateReturnsCalc.IN.refund": 80
+      }
+    },
+    {
+      "id": "IN.2025.zero_income",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "No income: line 1 = 0; Schedule 3 line 1 $1,000; line 7 = -1,000; line 8 \"if answer is less than zero, leave blank\" = 0; nothing due or refunded.",
+      "covers": [
+        "IN.rates_brackets",
+        "IN.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.1": 0,
+        "stateReturnsCalc.IN.lines.7": -1000,
+        "stateReturnsCalc.IN.lines.8": 0,
+        "stateReturnsCalc.IN.refund": 0,
+        "stateReturnsCalc.IN.amountOwed": 0
+      }
+    },
+    {
+      "id": "IN.2026.hoh_60k_one_child",
+      "jurisdiction": "IN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/",
+      "sourceNote": "Head of household files with the federal status (booklet 2025 p. 5) on the one rate. Schedule 3: $1,000 + 1 dependent $1,000 + dependent child $1,500 = 3,500; line 7 = 60,000 - 3,500 = 56,500; line 8 = 56,500 x 2.95% = 1666.75 -> 1667. Exemption amounts carried from 2025.",
+      "covers": [
+        "IN.rates_brackets",
+        "IN.personal_exemptions",
+        "IN.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1988-01-10"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.6": 3500,
+        "stateReturnsCalc.IN.lines.7": 56500,
+        "stateReturnsCalc.IN.lines.8": 1667,
+        "stateReturnsCalc.IN.stateFilingStatus": "HOH"
+      }
+    },
+    {
+      "id": "IN.2026.mfj_100k_two_children",
+      "jurisdiction": "IN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/",
+      "sourceNote": "Schedule 3: line 1 $2,000 (MFJ), line 2 two dependents x $1,000, line 3 two dependent children under 19 x $1,500 = 3,000, line 7 = 7000; IT-40 line 7 = 100,000 - 7000 = 93000; line 8 = 93000 x 2.95% (DOR rates page, 2026) = 2743.50 -> 2744.",
+      "covers": [
+        "IN.rates_brackets",
+        "IN.personal_exemptions",
+        "IN.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "taxpayer": {
+          "dateOfBirth": "1985-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1986-02-10"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2018-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2014-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1000
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S3-1": 2000,
+        "stateReturnsCalc.IN.lines.S3-2": 2000,
+        "stateReturnsCalc.IN.lines.S3-3": 3000,
+        "stateReturnsCalc.IN.lines.6": 7000,
+        "stateReturnsCalc.IN.lines.7": 93000,
+        "stateReturnsCalc.IN.lines.8": 2744,
+        "stateReturnsCalc.IN.stateFilingStatus": "MFJ",
+        "stateReturnsCalc.IN.stateStandardDeduction": 0
+      }
+    },
+    {
+      "id": "IN.2026.mfs_40k_renter_cap",
+      "jurisdiction": "IN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/",
+      "sourceNote": "Married filing separately, 2026 (renter cap carried from 2025): Schedule 2 line 1 lesser of rent 6,000 or $1,500 = 1,500; line 7 = 40,000 - 1,500 - 1,000 = 37,500; line 8 = 37,500 x 2.95% = 1106.25 -> 1106.",
+      "covers": [
+        "IN.property_rent_credits.renters",
+        "IN.rates_brackets",
+        "IN.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-renters-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentPaid": 6000,
+                "months": 12
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-1": 1500,
+        "stateReturnsCalc.IN.lines.7": 37500,
+        "stateReturnsCalc.IN.lines.8": 1106,
+        "stateReturnsCalc.IN.stateFilingStatus": "MFS"
+      }
+    },
+    {
+      "id": "IN.2026.single_50k_wages",
+      "jurisdiction": "IN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/",
+      "sourceNote": "IT-40: line 1 federal AGI 50,000; Schedule 3 line 1 $1,000 (single); line 7 = 49,000; line 8 = 49,000 x 2.95% (DOR rates page, 2026) = 1445.50, rounded to whole dollars (booklet p. 5) = 1446; Schedule 5 line 1 withholding 1,600; line 16 overpayment = 1,600 - 1446 = 154.",
+      "covers": [
+        "IN.rates_brackets",
+        "IN.personal_exemptions",
+        "IN.starting_point",
+        "IN.withholding_payments",
+        "IN.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1600
+              }
+            ]
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.1": 50000,
+        "stateReturnsCalc.IN.lines.6": 1000,
+        "stateReturnsCalc.IN.lines.7": 49000,
+        "stateReturnsCalc.IN.lines.8": 1446,
+        "stateReturnsCalc.IN.stateFilingStatus": "S",
+        "stateReturnsCalc.IN.lines.S5-1": 1600,
+        "stateReturnsCalc.IN.refund": 154
+      }
+    },
+    {
+      "id": "IN.2026.tips_deduction_code_649",
+      "jurisdiction": "IN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.in.gov/dor/files/tax-chapter.pdf",
+      "sourceNote": "DOR Tax Chapter (Oct. 2026): \"For 2026 only, Indiana allows a deduction ... for qualified tips. The Indiana deduction cannot exceed the deduction allowable in determining a taxpayer's federal taxable income.\" Federal Schedule 1-A tips deduction 12,000 (inputs of FED.2026.tips_w2_code_tp). Line 1 = 62,000; line 7 = 62,000 - 12,000 - 1,000 = 49,000; line 8 = 49,000 x 2.95% = 1,445.50 -> 1,446.",
+      "covers": [
+        "IN.starting_point",
+        "IN.additions_subtractions",
+        "IN.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 52000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 52000,
+                "stateTaxWithheld": 1500
+              }
+            ],
+            "box3": 40000,
+            "box5": 52000,
+            "box7": 12000,
+            "box12aCode": "TP",
+            "box12aAmount": 12000,
+            "tippedOccupationCodes": "102"
+          },
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 10000,
+                "stateTaxWithheld": 300
+              }
+            ],
+            "box7": 3000,
+            "box3": 7000,
+            "box5": 10000,
+            "box12aCode": "TP",
+            "box12aAmount": 3000
+          }
+        ],
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.S2-11-649": 12000,
+        "stateReturnsCalc.IN.lines.7": 49000,
+        "stateReturnsCalc.IN.lines.8": 1446
+      }
+    },
+    {
+      "id": "IN.2026.zero_income",
+      "jurisdiction": "IN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.in.gov/dor/resources/tax-rates-and-reports/rates-fees-and-penalties/",
+      "sourceNote": "No income: line 1 = 0; Schedule 3 line 1 $1,000; line 7 = -1,000; line 8 left blank (0); nothing due or refunded.",
+      "covers": [
+        "IN.rates_brackets",
+        "IN.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IN"
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.1": 0,
+        "stateReturnsCalc.IN.lines.7": -1000,
+        "stateReturnsCalc.IN.lines.8": 0,
+        "stateReturnsCalc.IN.refund": 0,
+        "stateReturnsCalc.IN.amountOwed": 0
+      }
+    }
+  ]
+}
