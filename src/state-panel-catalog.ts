@@ -247,16 +247,6 @@ export const STATE_PANEL_CATALOG: StatePanelCatalogEntry[] = [
     size: 'sm'
   },
   {
-    key: 'oh-bid',
-    states: ['OH'],
-    section: 'adjustments',
-    title: 'OH Business Income Deduction',
-    officialTitle: 'Form IT BUS • Up to $250k Exempt',
-    shortExplanation: 'Ohio deducts up to $250,000 of Schedule C / E / K-1 business income.',
-    ratingKey: 'income-1099-nec',
-    size: 'sm'
-  },
-  {
     key: 'co-529-deduction',
     states: ['CO'],
     section: 'adjustments',

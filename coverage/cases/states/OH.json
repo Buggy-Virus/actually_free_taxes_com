@@ -1,0 +1,2966 @@
+{
+  "jurisdiction": "OH",
+  "cases": [
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.single_60k",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 IT 1040 booklet: line 1 = 60,000; line 3 = 60,000; MAGI 60,000 is in the $40,001 - $80,000 row: 1 exemption x 2,150 (line 4); line 5 = line 7 = 57,850; line 8a = 360.69 + 2.75% x (57,850 - 26,050) = 1,235.190 -> 1,235; line 14 withheld 1,500.",
+      "covers": [
+        "OH.starting_point",
+        "OH.personal_exemptions",
+        "OH.rates_brackets",
+        "OH.withholding_payments",
+        "OH.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1500,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 60000,
+        "stateReturnsCalc.OH.lines.3": 60000,
+        "stateReturnsCalc.OH.lines.4": 2150,
+        "stateReturnsCalc.OH.lines.5": 57850,
+        "stateReturnsCalc.OH.lines.7": 57850,
+        "stateReturnsCalc.OH.lines.8a": 1235,
+        "stateReturnsCalc.OH.lines.8c": 1235,
+        "stateReturnsCalc.OH.lines.14": 1500,
+        "stateReturnsCalc.OH.stateFilingStatus": "single",
+        "stateReturnsCalc.OH.stateStandardDeduction": 0,
+        "stateReturnsCalc.OH.refund": 265,
+        "stateReturnsCalc.OH.amountOwed": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.mfj_150k_two_children_joint_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 IT 1040 booklet: wages 90,000 and 60,000; MAGI 150,000 -> 1,900 per exemption x 4 = 7,600; line 5 = 142,400; line 8a = 2,394.32 + 3.5% x (142,400 - 100,000) = 3,878.320 -> 3,878. Joint filing credit: each spouse has at least $500 of wages; MAGI less exemptions 142,400 is in the over-$75,000 row: 5% x 3,878 = 193.90 -> 194 (Schedule of Credits line 12).",
+      "covers": [
+        "OH.personal_exemptions",
+        "OH.rates_brackets",
+        "OH.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2018-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "dateOfBirth": "2014-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.4": 7600,
+        "stateReturnsCalc.OH.lines.5": 142400,
+        "stateReturnsCalc.OH.lines.8a": 3878,
+        "stateReturnsCalc.OH.lines.C-12": 194,
+        "stateReturnsCalc.OH.lines.10": 3684,
+        "stateReturnsCalc.OH.stateFilingStatus": "married_joint"
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.hoh_35k_eic_nonrefundable",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 IT 1040 booklet: head of household files in the single box; wages 35,000, one child: MAGI 35,000 -> 2 x 2,400; line 5 = 30,200; line 8a = 360.69 + 2.75% x (30,200 - 26,050) = 474.815 -> 475. Federal EIC Table, one child, row 35,000-35,050: 4,213 - 15.98% x (35,025 - 22,720) -> 2,247. Schedule of Credits line 13 = 30% = 674.10 -> 674, nonrefundable: line 10 = 0. MAGI less exemptions 30,200 is not under $30,000: no exemption credit.",
+      "covers": [
+        "OH.eitc",
+        "OH.personal_exemptions",
+        "OH.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1988-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 35000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 35000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2017-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "creditsCalc.eitc": 2247,
+        "stateReturnsCalc.OH.lines.C-13": 674,
+        "stateReturnsCalc.OH.lines.8c": 475,
+        "stateReturnsCalc.OH.lines.C-9": 0,
+        "stateReturnsCalc.OH.lines.10": 0,
+        "stateReturnsCalc.OH.stateFilingStatus": "single"
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.mfs_50k",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 IT 1040 booklet: married filing separately, wages 50,000: 1 exemption x 2,150; line 5 = 47,850; line 8a = 360.69 + 2.75% x (47,850 - 26,050) = 960.190 -> 960.",
+      "covers": [
+        "OH.personal_exemptions",
+        "OH.rates_brackets",
+        "OH.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.4": 2150,
+        "stateReturnsCalc.OH.lines.8a": 960,
+        "stateReturnsCalc.OH.stateFilingStatus": "married_separate"
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.zero_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 IT 1040 booklet: no income: line 3 = 0, line 5 = 0, tax 0.",
+      "covers": [
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.3": 0,
+        "stateReturnsCalc.OH.lines.5": 0,
+        "stateReturnsCalc.OH.lines.8c": 0,
+        "stateReturnsCalc.OH.refund": 0,
+        "stateReturnsCalc.OH.amountOwed": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.bracket_edge_26050",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
+      "sourceNote": "ORC 5747.02(A)(3): \"If the balance thus obtained is equal to or less than twenty-six thousand fifty dollars, no tax shall be imposed.\" Wages 28,450: MAGI 28,450 -> 2,400; line 5 = 26,050; line 8a = 0.",
+      "covers": [
+        "OH.rates_brackets",
+        "OH.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 28450,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 28450,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.5": 26050,
+        "stateReturnsCalc.OH.lines.8a": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.bracket_edge_26051",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 IT 1040 booklet: wages 28,451: line 5 = 26,051; line 8a = 360.69 + 2.75% x (26,051 - 26,050) = 360.717 -> 361.",
+      "covers": [
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 28451,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 28451,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.5": 26051,
+        "stateReturnsCalc.OH.lines.8a": 361
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.retiree_ss_pension_credits",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 IT 1040 booklet: single, age 70; pension 1099-R 30,000 (code 7) and Social Security 20,000, of which 9,600 is federally taxable (Social Security Benefits Worksheet: half 10,000 + 30,000 = 40,000; 0.85 x 6,000 + 4,500 = 9,600). Line 1 = 39,600; Schedule of Adjustments line 16 = 9,600; line 3 = 30,000; 2,400 exemption; line 5 = 27,600; line 8a = 360.69 + 2.75% x (27,600 - 26,050) = 403.315 -> 403. Schedule of Credits: line 2 retirement income credit, Table 2, 30,000 of retirement income -> $200; line 4 senior citizen $50; line 9 exemption credit (MAGI less exemptions 27,600 under $30,000) 1 x $20; line 10 = 270; line 11 = 133.",
+      "covers": [
+        "OH.retirement_income.social_security",
+        "OH.retirement_income.credits",
+        "OH.other_credits",
+        "OH.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1954-06-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "incomeLines.6b": 9600,
+        "stateReturnsCalc.OH.lines.1": 39600,
+        "stateReturnsCalc.OH.lines.SA-16": 9600,
+        "stateReturnsCalc.OH.lines.3": 30000,
+        "stateReturnsCalc.OH.lines.8a": 403,
+        "stateReturnsCalc.OH.lines.C-2": 200,
+        "stateReturnsCalc.OH.lines.C-4": 50,
+        "stateReturnsCalc.OH.lines.C-9": 20,
+        "stateReturnsCalc.OH.lines.C-10": 270,
+        "stateReturnsCalc.OH.lines.10": 133
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.business_income_deduction_and_3pct",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 IT 1040 booklet Schedule of Business Income: wages 50,000 and a federal K-1 with 300,000 of ordinary business income (pass-through income is business income, booklet p. 11). Line 10 = 300,000; line 11 = lesser of 300,000 and AGI 350,000; line 12 = 250,000; line 13 = 250,000 (Schedule of Adjustments line 13). Ohio AGI = 100,000; MAGI = 350,000 -> 1,900 exemption; line 5 = 98,100; line 14 = 50,000; line 15 = 50,000 (IT 1040 line 6); line 16 = 3% = 1,500 (line 8b); line 7 = 48,100; line 8a = 360.69 + 2.75% x (48,100 - 26,050) = 967.065 -> 967; line 8c = 2,467.",
+      "covers": [
+        "OH.business_income",
+        "OH.personal_exemptions",
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "S corp",
+              "amount": 300000
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.SBI-10": 300000,
+        "stateReturnsCalc.OH.lines.SBI-13": 250000,
+        "stateReturnsCalc.OH.lines.SA-13": 250000,
+        "stateReturnsCalc.OH.lines.3": 100000,
+        "stateReturnsCalc.OH.lines.MAGI": 350000,
+        "stateReturnsCalc.OH.lines.4": 1900,
+        "stateReturnsCalc.OH.lines.6": 50000,
+        "stateReturnsCalc.OH.lines.8b": 1500,
+        "stateReturnsCalc.OH.lines.8a": 967,
+        "stateReturnsCalc.OH.lines.8c": 2467
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.interest_adjustments",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 IT 1040 booklet Schedule of Adjustments: wages 39,000; 1099-INT box 1 800, box 3 (U.S. Treasury) 500, box 8 (tax-exempt) 400 of which 100 is from Ohio obligations. AGI = 40,300. Line 1 = 400 - 100 = 300; line 26 (2024: line 25) = 500. Ohio AGI = 40,300 + 300 - 500 = 40,100.",
+      "covers": [
+        "OH.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 39000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 39000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 800,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 400
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "other-income",
+            "itemKey": "oh-exempt-interest",
+            "amount": 0,
+            "rows": [
+              {
+                "ohioPortion": 100,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 40300,
+        "stateReturnsCalc.OH.lines.SA-1": 300,
+        "stateReturnsCalc.OH.lines.SA-25": 500,
+        "stateReturnsCalc.OH.lines.3": 40100
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.single_60k",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 IT 1040 booklet: line 1 = 60,000; line 3 = 60,000; MAGI 60,000 is in the $40,001 - $80,000 row: 1 exemption x 2,150 (line 4); line 5 = line 7 = 57,850; line 8a = 342.00 + 2.75% x (57,850 - 26,050) = 1,216.500 -> 1,217; line 14 withheld 1,500.",
+      "covers": [
+        "OH.starting_point",
+        "OH.personal_exemptions",
+        "OH.rates_brackets",
+        "OH.withholding_payments",
+        "OH.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1500,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 60000,
+        "stateReturnsCalc.OH.lines.3": 60000,
+        "stateReturnsCalc.OH.lines.4": 2150,
+        "stateReturnsCalc.OH.lines.5": 57850,
+        "stateReturnsCalc.OH.lines.7": 57850,
+        "stateReturnsCalc.OH.lines.8a": 1217,
+        "stateReturnsCalc.OH.lines.8c": 1217,
+        "stateReturnsCalc.OH.lines.14": 1500,
+        "stateReturnsCalc.OH.stateFilingStatus": "single",
+        "stateReturnsCalc.OH.stateStandardDeduction": 0,
+        "stateReturnsCalc.OH.refund": 283,
+        "stateReturnsCalc.OH.amountOwed": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.mfj_150k_two_children_joint_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 IT 1040 booklet: wages 90,000 and 60,000; MAGI 150,000 -> 1,900 per exemption x 4 = 7,600; line 5 = 142,400; line 8a = 2,394.32 + 3.125% x (142,400 - 100,000) = 3,719.320 -> 3,719. Joint filing credit: each spouse has at least $500 of wages; MAGI less exemptions 142,400 is in the over-$75,000 row: 5% x 3,719 = 185.95 -> 186 (Schedule of Credits line 12).",
+      "covers": [
+        "OH.personal_exemptions",
+        "OH.rates_brackets",
+        "OH.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2019-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.4": 7600,
+        "stateReturnsCalc.OH.lines.5": 142400,
+        "stateReturnsCalc.OH.lines.8a": 3719,
+        "stateReturnsCalc.OH.lines.C-12": 186,
+        "stateReturnsCalc.OH.lines.10": 3533,
+        "stateReturnsCalc.OH.stateFilingStatus": "married_joint"
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.hoh_35k_eic_nonrefundable",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 IT 1040 booklet: head of household files in the single box; wages 35,000, one child: MAGI 35,000 -> 2 x 2,400; line 5 = 30,200; line 8a = 342.00 + 2.75% x (30,200 - 26,050) = 456.125 -> 456. Federal EIC Table, one child, row 35,000-35,050: 4,328 - 15.98% x (35,025 - 23,350) -> 2,462. Schedule of Credits line 13 = 30% = 738.60 -> 739, nonrefundable: line 10 = 0. MAGI less exemptions 30,200 is not under $30,000: no exemption credit.",
+      "covers": [
+        "OH.eitc",
+        "OH.personal_exemptions",
+        "OH.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1988-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 35000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 35000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2018-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "creditsCalc.eitc": 2462,
+        "stateReturnsCalc.OH.lines.C-13": 739,
+        "stateReturnsCalc.OH.lines.8c": 456,
+        "stateReturnsCalc.OH.lines.C-9": 0,
+        "stateReturnsCalc.OH.lines.10": 0,
+        "stateReturnsCalc.OH.stateFilingStatus": "single"
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.mfs_50k",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 IT 1040 booklet: married filing separately, wages 50,000: 1 exemption x 2,150; line 5 = 47,850; line 8a = 342.00 + 2.75% x (47,850 - 26,050) = 941.500 -> 942.",
+      "covers": [
+        "OH.personal_exemptions",
+        "OH.rates_brackets",
+        "OH.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.4": 2150,
+        "stateReturnsCalc.OH.lines.8a": 942,
+        "stateReturnsCalc.OH.stateFilingStatus": "married_separate"
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.zero_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 IT 1040 booklet: no income: line 3 = 0, line 5 = 0, tax 0.",
+      "covers": [
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.3": 0,
+        "stateReturnsCalc.OH.lines.5": 0,
+        "stateReturnsCalc.OH.lines.8c": 0,
+        "stateReturnsCalc.OH.refund": 0,
+        "stateReturnsCalc.OH.amountOwed": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.bracket_edge_26050",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
+      "sourceNote": "ORC 5747.02(A)(3): \"If the balance thus obtained is equal to or less than twenty-six thousand fifty dollars, no tax shall be imposed.\" Wages 28,450: MAGI 28,450 -> 2,400; line 5 = 26,050; line 8a = 0.",
+      "covers": [
+        "OH.rates_brackets",
+        "OH.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 28450,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 28450,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.5": 26050,
+        "stateReturnsCalc.OH.lines.8a": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.bracket_edge_26051",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 IT 1040 booklet: wages 28,451: line 5 = 26,051; line 8a = 342.00 + 2.75% x (26,051 - 26,050) = 342.027 -> 342.",
+      "covers": [
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 28451,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 28451,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.5": 26051,
+        "stateReturnsCalc.OH.lines.8a": 342
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.retiree_ss_pension_credits",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 IT 1040 booklet: single, age 70; pension 1099-R 30,000 (code 7) and Social Security 20,000, of which 9,600 is federally taxable (Social Security Benefits Worksheet: half 10,000 + 30,000 = 40,000; 0.85 x 6,000 + 4,500 = 9,600). Line 1 = 39,600; Schedule of Adjustments line 16 = 9,600; line 3 = 30,000; 2,400 exemption; line 5 = 27,600; line 8a = 342.00 + 2.75% x (27,600 - 26,050) = 384.625 -> 385. Schedule of Credits: line 2 retirement income credit, Table 2, 30,000 of retirement income -> $200; line 4 senior citizen $50; line 9 exemption credit (MAGI less exemptions 27,600 under $30,000) 1 x $20; line 10 = 270; line 11 = 115.",
+      "covers": [
+        "OH.retirement_income.social_security",
+        "OH.retirement_income.credits",
+        "OH.other_credits",
+        "OH.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "incomeLines.6b": 9600,
+        "stateReturnsCalc.OH.lines.1": 39600,
+        "stateReturnsCalc.OH.lines.SA-16": 9600,
+        "stateReturnsCalc.OH.lines.3": 30000,
+        "stateReturnsCalc.OH.lines.8a": 385,
+        "stateReturnsCalc.OH.lines.C-2": 200,
+        "stateReturnsCalc.OH.lines.C-4": 50,
+        "stateReturnsCalc.OH.lines.C-9": 20,
+        "stateReturnsCalc.OH.lines.C-10": 270,
+        "stateReturnsCalc.OH.lines.10": 115
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.business_income_deduction_and_3pct",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 IT 1040 booklet Schedule of Business Income: wages 50,000 and a federal K-1 with 300,000 of ordinary business income (pass-through income is business income, booklet p. 11). Line 10 = 300,000; line 11 = lesser of 300,000 and AGI 350,000; line 12 = 250,000; line 13 = 250,000 (Schedule of Adjustments line 13). Ohio AGI = 100,000; MAGI = 350,000 -> 1,900 exemption; line 5 = 98,100; line 14 = 50,000; line 15 = 50,000 (IT 1040 line 6); line 16 = 3% = 1,500 (line 8b); line 7 = 48,100; line 8a = 342.00 + 2.75% x (48,100 - 26,050) = 948.375 -> 948; line 8c = 2,448.",
+      "covers": [
+        "OH.business_income",
+        "OH.personal_exemptions",
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "S corp",
+              "amount": 300000
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.SBI-10": 300000,
+        "stateReturnsCalc.OH.lines.SBI-13": 250000,
+        "stateReturnsCalc.OH.lines.SA-13": 250000,
+        "stateReturnsCalc.OH.lines.3": 100000,
+        "stateReturnsCalc.OH.lines.MAGI": 350000,
+        "stateReturnsCalc.OH.lines.4": 1900,
+        "stateReturnsCalc.OH.lines.6": 50000,
+        "stateReturnsCalc.OH.lines.8b": 1500,
+        "stateReturnsCalc.OH.lines.8a": 948,
+        "stateReturnsCalc.OH.lines.8c": 2448
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.interest_adjustments",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 IT 1040 booklet Schedule of Adjustments: wages 39,000; 1099-INT box 1 800, box 3 (U.S. Treasury) 500, box 8 (tax-exempt) 400 of which 100 is from Ohio obligations. AGI = 40,300. Line 1 = 400 - 100 = 300; line 26 (2024: line 25) = 500. Ohio AGI = 40,300 + 300 - 500 = 40,100.",
+      "covers": [
+        "OH.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 39000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 39000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 800,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 400
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "other-income",
+            "itemKey": "oh-exempt-interest",
+            "amount": 0,
+            "rows": [
+              {
+                "ohioPortion": 100,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 40300,
+        "stateReturnsCalc.OH.lines.SA-1": 300,
+        "stateReturnsCalc.OH.lines.SA-26": 500,
+        "stateReturnsCalc.OH.lines.3": 40100
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2026.single_60k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
+      "sourceNote": "2026 (no IT 1040 yet; ORC 5747.02(A)(3)(c) rate, 2025 exemption amounts carried): line 1 = 60,000; line 3 = 60,000; MAGI 60,000 is in the $40,001 - $80,000 row: 1 exemption x 2,150 (line 4); line 5 = line 7 = 57,850; line 8a = 332.00 + 2.75% x (57,850 - 26,050) = 1,206.500 -> 1,207; line 14 withheld 1,500.",
+      "covers": [
+        "OH.starting_point",
+        "OH.personal_exemptions",
+        "OH.rates_brackets",
+        "OH.withholding_payments",
+        "OH.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1500,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 60000,
+        "stateReturnsCalc.OH.lines.3": 60000,
+        "stateReturnsCalc.OH.lines.4": 2150,
+        "stateReturnsCalc.OH.lines.5": 57850,
+        "stateReturnsCalc.OH.lines.7": 57850,
+        "stateReturnsCalc.OH.lines.8a": 1207,
+        "stateReturnsCalc.OH.lines.8c": 1207,
+        "stateReturnsCalc.OH.lines.14": 1500,
+        "stateReturnsCalc.OH.stateFilingStatus": "single",
+        "stateReturnsCalc.OH.stateStandardDeduction": 0,
+        "stateReturnsCalc.OH.refund": 293,
+        "stateReturnsCalc.OH.amountOwed": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2026.mfj_150k_two_children_joint_credit",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
+      "sourceNote": "2026 (no IT 1040 yet; ORC 5747.02(A)(3)(c) rate, 2025 exemption amounts carried): wages 90,000 and 60,000; MAGI 150,000 -> 1,900 per exemption x 4 = 7,600; line 5 = 142,400; line 8a = 332.00 + 2.75% x (142,400 - 26,050) = 3,531.625 -> 3,532. Joint filing credit: each spouse has at least $500 of wages; MAGI less exemptions 142,400 is in the over-$75,000 row: 5% x 3,532 = 176.60 -> 177 (Schedule of Credits line 12).",
+      "covers": [
+        "OH.personal_exemptions",
+        "OH.rates_brackets",
+        "OH.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2020-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "dateOfBirth": "2016-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.4": 7600,
+        "stateReturnsCalc.OH.lines.5": 142400,
+        "stateReturnsCalc.OH.lines.8a": 3532,
+        "stateReturnsCalc.OH.lines.C-12": 177,
+        "stateReturnsCalc.OH.lines.10": 3355,
+        "stateReturnsCalc.OH.stateFilingStatus": "married_joint"
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2026.hoh_35k_eic_nonrefundable",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
+      "sourceNote": "2026 (no IT 1040 yet; ORC 5747.02(A)(3)(c) rate, 2025 exemption amounts carried): head of household files in the single box; wages 35,000, one child: MAGI 35,000 -> 2 x 2,400; line 5 = 30,200; line 8a = 332.00 + 2.75% x (30,200 - 26,050) = 446.125 -> 446. Federal EIC Table, one child, row 35,000-35,050: 4,427 - 15.98% x (35,025 - 23,890) -> 2,648. Schedule of Credits line 13 = 30% = 794.40 -> 794, nonrefundable: line 10 = 0. MAGI less exemptions 30,200 is not under $30,000: no exemption credit.",
+      "covers": [
+        "OH.eitc",
+        "OH.personal_exemptions",
+        "OH.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1988-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 35000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 35000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2019-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "creditsCalc.eitc": 2648,
+        "stateReturnsCalc.OH.lines.C-13": 794,
+        "stateReturnsCalc.OH.lines.8c": 446,
+        "stateReturnsCalc.OH.lines.C-9": 0,
+        "stateReturnsCalc.OH.lines.10": 0,
+        "stateReturnsCalc.OH.stateFilingStatus": "single"
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2026.mfs_50k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
+      "sourceNote": "2026 (no IT 1040 yet; ORC 5747.02(A)(3)(c) rate, 2025 exemption amounts carried): married filing separately, wages 50,000: 1 exemption x 2,150; line 5 = 47,850; line 8a = 332.00 + 2.75% x (47,850 - 26,050) = 931.500 -> 932.",
+      "covers": [
+        "OH.personal_exemptions",
+        "OH.rates_brackets",
+        "OH.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.4": 2150,
+        "stateReturnsCalc.OH.lines.8a": 932,
+        "stateReturnsCalc.OH.stateFilingStatus": "married_separate"
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2026.zero_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
+      "sourceNote": "2026 (no IT 1040 yet; ORC 5747.02(A)(3)(c) rate, 2025 exemption amounts carried): no income: line 3 = 0, line 5 = 0, tax 0.",
+      "covers": [
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.3": 0,
+        "stateReturnsCalc.OH.lines.5": 0,
+        "stateReturnsCalc.OH.lines.8c": 0,
+        "stateReturnsCalc.OH.refund": 0,
+        "stateReturnsCalc.OH.amountOwed": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2026.bracket_edge_26050",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
+      "sourceNote": "ORC 5747.02(A)(3): \"If the balance thus obtained is equal to or less than twenty-six thousand fifty dollars, no tax shall be imposed.\" Wages 28,450: MAGI 28,450 -> 2,400; line 5 = 26,050; line 8a = 0.",
+      "covers": [
+        "OH.rates_brackets",
+        "OH.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 28450,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 28450,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.5": 26050,
+        "stateReturnsCalc.OH.lines.8a": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2026.bracket_edge_26051",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
+      "sourceNote": "2026 (no IT 1040 yet; ORC 5747.02(A)(3)(c) rate, 2025 exemption amounts carried): wages 28,451: line 5 = 26,051; line 8a = 332.00 + 2.75% x (26,051 - 26,050) = 332.027 -> 332.",
+      "covers": [
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 28451,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 28451,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.5": 26051,
+        "stateReturnsCalc.OH.lines.8a": 332
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2026.retiree_ss_pension_credits",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
+      "sourceNote": "2026 (no IT 1040 yet; ORC 5747.02(A)(3)(c) rate, 2025 exemption amounts carried): single, age 70; pension 1099-R 30,000 (code 7) and Social Security 20,000, of which 9,600 is federally taxable (Social Security Benefits Worksheet: half 10,000 + 30,000 = 40,000; 0.85 x 6,000 + 4,500 = 9,600). Line 1 = 39,600; Schedule of Adjustments line 16 = 9,600; line 3 = 30,000; 2,400 exemption; line 5 = 27,600; line 8a = 332.00 + 2.75% x (27,600 - 26,050) = 374.625 -> 375. Schedule of Credits: line 2 retirement income credit, Table 2, 30,000 of retirement income -> $200; line 4 senior citizen $50; line 9 exemption credit (MAGI less exemptions 27,600 under $30,000) 1 x $20; line 10 = 270; line 11 = 105.",
+      "covers": [
+        "OH.retirement_income.social_security",
+        "OH.retirement_income.credits",
+        "OH.other_credits",
+        "OH.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1956-06-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "incomeLines.6b": 9600,
+        "stateReturnsCalc.OH.lines.1": 39600,
+        "stateReturnsCalc.OH.lines.SA-16": 9600,
+        "stateReturnsCalc.OH.lines.3": 30000,
+        "stateReturnsCalc.OH.lines.8a": 375,
+        "stateReturnsCalc.OH.lines.C-2": 200,
+        "stateReturnsCalc.OH.lines.C-4": 50,
+        "stateReturnsCalc.OH.lines.C-9": 20,
+        "stateReturnsCalc.OH.lines.C-10": 270,
+        "stateReturnsCalc.OH.lines.10": 105
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2026.business_income_deduction_and_3pct",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
+      "sourceNote": "2026 (no IT 1040 yet; ORC 5747.02(A)(3)(c) rate, 2025 exemption amounts carried) Schedule of Business Income: wages 50,000 and a federal K-1 with 300,000 of ordinary business income (pass-through income is business income, booklet p. 11). Line 10 = 300,000; line 11 = lesser of 300,000 and AGI 350,000; line 12 = 250,000; line 13 = 250,000 (Schedule of Adjustments line 13). Ohio AGI = 100,000; MAGI = 350,000 -> 1,900 exemption; line 5 = 98,100; line 14 = 50,000; line 15 = 50,000 (IT 1040 line 6); line 16 = 3% = 1,500 (line 8b); line 7 = 48,100; line 8a = 332.00 + 2.75% x (48,100 - 26,050) = 938.375 -> 938; line 8c = 2,438.",
+      "covers": [
+        "OH.business_income",
+        "OH.personal_exemptions",
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "S corp",
+              "amount": 300000
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.SBI-10": 300000,
+        "stateReturnsCalc.OH.lines.SBI-13": 250000,
+        "stateReturnsCalc.OH.lines.SA-13": 250000,
+        "stateReturnsCalc.OH.lines.3": 100000,
+        "stateReturnsCalc.OH.lines.MAGI": 350000,
+        "stateReturnsCalc.OH.lines.4": 1900,
+        "stateReturnsCalc.OH.lines.6": 50000,
+        "stateReturnsCalc.OH.lines.8b": 1500,
+        "stateReturnsCalc.OH.lines.8a": 938,
+        "stateReturnsCalc.OH.lines.8c": 2438
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2026.interest_adjustments",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
+      "sourceNote": "2026 (no IT 1040 yet; ORC 5747.02(A)(3)(c) rate, 2025 exemption amounts carried) Schedule of Adjustments: wages 39,000; 1099-INT box 1 800, box 3 (U.S. Treasury) 500, box 8 (tax-exempt) 400 of which 100 is from Ohio obligations. AGI = 40,300. Line 1 = 400 - 100 = 300; line 26 (2024: line 25) = 500. Ohio AGI = 40,300 + 300 - 500 = 40,100.",
+      "covers": [
+        "OH.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 39000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 39000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 800,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 400
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "other-income",
+            "itemKey": "oh-exempt-interest",
+            "amount": 0,
+            "rows": [
+              {
+                "ohioPortion": 100,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 40300,
+        "stateReturnsCalc.OH.lines.SA-1": 300,
+        "stateReturnsCalc.OH.lines.SA-26": 500,
+        "stateReturnsCalc.OH.lines.3": 40100
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.booklet_john_mary_exemptions",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 booklet p. 17, line 4 example: \"John and Mary claim their son Patrick ... Their modified adjusted gross income is $75,000. Thus, they claim three exemptions totaling $6,450.\" Wages 75,000 married filing jointly with one dependent.",
+      "covers": [
+        "OH.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 75000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 75000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Patrick",
+              "dateOfBirth": "2007-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.MAGI": 75000,
+        "stateReturnsCalc.OH.lines.4-count": 3,
+        "stateReturnsCalc.OH.lines.4": 6450
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.booklet_joe_uniformed_services",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 booklet, Schedule of Adjustments uniformed services retirement income example: Joe served 10 of 30 years of federal service in the Army; $90,000 of his pension is in federal AGI: \"90,000 X 10/30 ... Joe can deduct $30,000\". The remaining 60,000 is retirement income for the Table 2 credit ($200).",
+      "covers": [
+        "OH.retirement_income.credits",
+        "OH.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1960-01-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 90000,
+              "grossDistribution": 100000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "sourceId": 1,
+                "treatment": "uniformed",
+                "militaryYears": 10,
+                "totalServiceYears": 30,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.SA-33": 30000,
+        "stateReturnsCalc.OH.lines.3": 60000
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.booklet_sam_suzy_schedule_c",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 booklet, Schedule of Business Income line 2 example: Sam's business loses 15,000 and Suzy's earns 10,000: \"they must report -$5,000 on this line\"; line 11 (the lesser of line 10 and AGI, not below zero) is 0, so no business income deduction.",
+      "covers": [
+        "OH.business_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Sam",
+              "owner": "taxpayer",
+              "otherReceipts": 0,
+              "expenses": {
+                "otherExpenses": 15000
+              }
+            },
+            {
+              "id": 2,
+              "name": "Suzy",
+              "owner": "spouse",
+              "otherReceipts": 10000,
+              "expenses": {}
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.SBI-2": -5000,
+        "stateReturnsCalc.OH.lines.SBI-10": -5000,
+        "stateReturnsCalc.OH.lines.SBI-11": 0,
+        "stateReturnsCalc.OH.lines.SA-13": 0,
+        "stateReturnsCalc.OH.lines.6": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.booklet_kevin_krysten_no_joint_credit",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 booklet, joint filing credit example: Kevin has $50,000 of wages and $5,000 of interest; Krysten has $40,000 of business income and taxable Social Security benefits; \"Krysten has no qualifying income because her business income and taxable Social Security benefits were both deducted\", so no joint filing credit.",
+      "covers": [
+        "OH.other_credits",
+        "OH.business_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 5000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership",
+              "amount": 40000,
+              "owner": "spouse"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.JF-taxpayer": 50000,
+        "stateReturnsCalc.OH.lines.JF-spouse": 0,
+        "stateReturnsCalc.OH.lines.C-12": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.booklet_dan_medical_worksheet",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 booklet, Unreimbursed Medical Care Expenses Worksheet examples 1 and 2: Dan paid $600 of ACA premiums before Medicare (line 1) and $1,000 of Medicare Part B and supplemental premiums after (line 3). With federal AGI 40,000: line 7 = 3,000; line 8 = 0; line 9 = 600 (Schedule of Adjustments line 44, 2024: line 43).",
+      "covers": [
+        "OH.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-medical",
+            "amount": 0,
+            "rows": [
+              {
+                "premiumsNotEligible": 600,
+                "premiumsEligible": 1000,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.MED-1": 600,
+        "stateReturnsCalc.OH.lines.MED-3": 1000,
+        "stateReturnsCalc.OH.lines.MED-7": 3000,
+        "stateReturnsCalc.OH.lines.MED-8": 0,
+        "stateReturnsCalc.OH.lines.MED-9": 600,
+        "stateReturnsCalc.OH.lines.SA-43": 600
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.booklet_john_mary_exemptions",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 booklet p. 17, line 4 example: \"John and Mary claim their son Patrick ... Their modified adjusted gross income is $75,000. Thus, they claim three exemptions totaling $6,450.\" Wages 75,000 married filing jointly with one dependent.",
+      "covers": [
+        "OH.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 75000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 75000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Patrick",
+              "dateOfBirth": "2008-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.MAGI": 75000,
+        "stateReturnsCalc.OH.lines.4-count": 3,
+        "stateReturnsCalc.OH.lines.4": 6450
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.booklet_joe_uniformed_services",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 booklet, Schedule of Adjustments uniformed services retirement income example: Joe served 10 of 30 years of federal service in the Army; $90,000 of his pension is in federal AGI: \"90,000 X 10/30 ... Joe can deduct $30,000\". The remaining 60,000 is retirement income for the Table 2 credit ($200).",
+      "covers": [
+        "OH.retirement_income.credits",
+        "OH.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1960-01-01"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 90000,
+              "grossDistribution": 100000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "sourceId": 1,
+                "treatment": "uniformed",
+                "militaryYears": 10,
+                "totalServiceYears": 30,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.SA-34": 30000,
+        "stateReturnsCalc.OH.lines.3": 60000
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.booklet_sam_suzy_schedule_c",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 booklet, Schedule of Business Income line 2 example: Sam's business loses 15,000 and Suzy's earns 10,000: \"they must report -$5,000 on this line\"; line 11 (the lesser of line 10 and AGI, not below zero) is 0, so no business income deduction.",
+      "covers": [
+        "OH.business_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Sam",
+              "owner": "taxpayer",
+              "otherReceipts": 0,
+              "expenses": {
+                "otherExpenses": 15000
+              }
+            },
+            {
+              "id": 2,
+              "name": "Suzy",
+              "owner": "spouse",
+              "otherReceipts": 10000,
+              "expenses": {}
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.SBI-2": -5000,
+        "stateReturnsCalc.OH.lines.SBI-10": -5000,
+        "stateReturnsCalc.OH.lines.SBI-11": 0,
+        "stateReturnsCalc.OH.lines.SA-13": 0,
+        "stateReturnsCalc.OH.lines.6": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.booklet_kevin_krysten_no_joint_credit",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 booklet, joint filing credit example: Kevin has $50,000 of wages and $5,000 of interest; Krysten has $40,000 of business income and taxable Social Security benefits; \"Krysten has no qualifying income because her business income and taxable Social Security benefits were both deducted\", so no joint filing credit.",
+      "covers": [
+        "OH.other_credits",
+        "OH.business_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 5000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "Schedule K-1",
+              "payer": "Partnership",
+              "amount": 40000,
+              "owner": "spouse"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000,
+              "owner": "spouse"
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.JF-taxpayer": 50000,
+        "stateReturnsCalc.OH.lines.JF-spouse": 0,
+        "stateReturnsCalc.OH.lines.C-12": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.booklet_dan_medical_worksheet",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 booklet, Unreimbursed Medical Care Expenses Worksheet examples 1 and 2: Dan paid $600 of ACA premiums before Medicare (line 1) and $1,000 of Medicare Part B and supplemental premiums after (line 3). With federal AGI 40,000: line 7 = 3,000; line 8 = 0; line 9 = 600 (Schedule of Adjustments line 44, 2024: line 43).",
+      "covers": [
+        "OH.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-medical",
+            "amount": 0,
+            "rows": [
+              {
+                "premiumsNotEligible": 600,
+                "premiumsEligible": 1000,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.MED-1": 600,
+        "stateReturnsCalc.OH.lines.MED-3": 1000,
+        "stateReturnsCalc.OH.lines.MED-7": 3000,
+        "stateReturnsCalc.OH.lines.MED-8": 0,
+        "stateReturnsCalc.OH.lines.MED-9": 600,
+        "stateReturnsCalc.OH.lines.SA-44": 600
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.booklet_mitchell_tax",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 booklet p. 18, Nonbusiness Income Tax Liability Calculation Example: taxable nonbusiness income $68,050: \"$42,000 x 0.0275 = $1,155 ... $1,155 + $342 = $1,497\". Wages 70,200: MAGI 70,200 -> 2,150 exemption; line 7 = 68,050.",
+      "covers": [
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70200,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 70200,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.7": 68050,
+        "stateReturnsCalc.OH.lines.8a": 1497
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.bracket_edge_100000",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 IT 1040 brackets: wages 101,900 -> MAGI over $80,000 -> 1,900 exemption; line 7 = 100,000; line 8a = 360.69 + 2.75% x (100,000 - 26,050) = 2,394.315 -> 2,394.",
+      "covers": [
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 101900,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 101900,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.7": 100000,
+        "stateReturnsCalc.OH.lines.8a": 2394
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.bracket_edge_100001",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 IT 1040 brackets: wages 101,901; line 7 = 100,001; line 8a = 2,394.32 + 3.5% x (100,001 - 100,000) = 2,394.355 -> 2,394.",
+      "covers": [
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 101901,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 101901,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.7": 100001,
+        "stateReturnsCalc.OH.lines.8a": 2394
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.bracket_edge_100000",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 IT 1040 brackets: wages 101,900 -> MAGI over $80,000 -> 1,900 exemption; line 7 = 100,000; line 8a = 342.00 + 2.75% x (100,000 - 26,050) = 2,375.625 -> 2,376.",
+      "covers": [
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 101900,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 101900,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.7": 100000,
+        "stateReturnsCalc.OH.lines.8a": 2376
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.bracket_edge_100001",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 IT 1040 brackets: wages 101,901; line 7 = 100,001; line 8a = 2,394.32 + 3.125% x (100,001 - 100,000) = 2,394.351 -> 2,394.",
+      "covers": [
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 101901,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 101901,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.7": 100001,
+        "stateReturnsCalc.OH.lines.8a": 2394
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.mfj_529_stable_carryforward",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 Schedule of Adjustments line 36: 529 contributions of 6,000 for one beneficiary (4,000 deducted, 2,000 carried forward) and 3,000 for another; line 20: STABLE 5,000 with 1,000 carried from earlier years -> 4,000. Wages 100,000 married filing jointly: line 2b = 11,000.",
+      "covers": [
+        "OH.education_529",
+        "OH.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-529",
+            "amount": 0,
+            "rows": [
+              {
+                "beneficiary": "A",
+                "contributed": 6000,
+                "id": 1
+              },
+              {
+                "beneficiary": "B",
+                "contributed": 3000,
+                "id": 2
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-stable",
+            "amount": 0,
+            "rows": [
+              {
+                "beneficiary": "C",
+                "contributed": 5000,
+                "carryforward": 1000,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.SA-36": 7000,
+        "stateReturnsCalc.OH.lines.SA-20": 4000,
+        "stateReturnsCalc.OH.lines.2b": 11000,
+        "stateReturnsCalc.OH.lines.3": 89000
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.mfj_529_stable_carryforward",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 Schedule of Adjustments line 37: 529 contributions of 6,000 for one beneficiary (4,000 deducted, 2,000 carried forward) and 3,000 for another; line 20: STABLE 5,000 with 1,000 carried from earlier years -> 4,000. Wages 100,000 married filing jointly: line 2b = 11,000.",
+      "covers": [
+        "OH.education_529",
+        "OH.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-529",
+            "amount": 0,
+            "rows": [
+              {
+                "beneficiary": "A",
+                "contributed": 6000,
+                "id": 1
+              },
+              {
+                "beneficiary": "B",
+                "contributed": 3000,
+                "id": 2
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-stable",
+            "amount": 0,
+            "rows": [
+              {
+                "beneficiary": "C",
+                "contributed": 5000,
+                "carryforward": 1000,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.SA-37": 7000,
+        "stateReturnsCalc.OH.lines.SA-20": 4000,
+        "stateReturnsCalc.OH.lines.2b": 11000,
+        "stateReturnsCalc.OH.lines.3": 89000
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.home_school_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 Schedule of Credits line 14: two home-schooled students with 200 and 300 of expenses. 2024: \"the lesser of $250 or the amount you paid ... Only one credit can be claimed per return\" -> 250. Wages 90,000 married filing jointly.",
+      "covers": [
+        "OH.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "credits",
+            "itemKey": "oh-home-school",
+            "amount": 0,
+            "rows": [
+              {
+                "student": "A",
+                "expenses": 200,
+                "id": 1
+              },
+              {
+                "student": "B",
+                "expenses": 300,
+                "id": 2
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.C-14": 250
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.home_school_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 Schedule of Credits line 14: two home-schooled students with 200 and 300 of expenses. 2025: \"the lesser of $250 per qualifying student or the amount you paid\" -> 200 + 250 = 450. Wages 90,000 married filing jointly.",
+      "covers": [
+        "OH.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "credits",
+            "itemKey": "oh-home-school",
+            "amount": 0,
+            "rows": [
+              {
+                "student": "A",
+                "expenses": 200,
+                "id": 1
+              },
+              {
+                "student": "B",
+                "expenses": 300,
+                "id": 2
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.C-14": 450
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.scholarship_tuition_displaced_campaign",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 Schedule of Credits: line 7 displaced worker training 1,500 paid x 50% = 750 -> 500; line 8 campaign contributions 150 on a joint return -> 100; line 15 scholarship donations 1,000 (taxpayer) -> 750 and 200 (spouse) -> 200; line 16 nonpublic school tuition 3,000 with federal AGI 120,000 (50,000 or more) -> 1,500.",
+      "covers": [
+        "OH.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "credits",
+            "itemKey": "oh-displaced-worker",
+            "amount": 0,
+            "rows": [
+              {
+                "owner": "taxpayer",
+                "paid": 1500,
+                "id": 1
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "OH",
+            "section": "credits",
+            "itemKey": "oh-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "campaignContributions": 150,
+                "scholarshipTaxpayer": 1000,
+                "scholarshipSpouse": 200,
+                "nonpublicTuition": 3000,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.C-7": 500,
+        "stateReturnsCalc.OH.lines.C-8": 100,
+        "stateReturnsCalc.OH.lines.C-15": 950,
+        "stateReturnsCalc.OH.lines.C-16": 1500
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2026.campaign_credit_ended",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 booklet, Schedule of Credits line 8: \"This credit will no longer be available after tax year 2025.\" A 2026 return with 150 of contributions gets none.",
+      "covers": [
+        "OH.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "credits",
+            "itemKey": "oh-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "campaignContributions": 150,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.C-8": 0
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.lump_sum_distribution_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 Lump Sum Distribution Credit Worksheet: single, age 70 (Table 1 multiple 16.0) -> 16.0 x $50 = 800 (Schedule of Credits line 5); taking it ends the $50 senior citizen credit (line 4 = 0). Pension 1099-R 40,000 (code 7); retirement income credit Table 2 -> 200.",
+      "covers": [
+        "OH.retirement_income.credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-03"
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "credits",
+            "itemKey": "oh-lump-sum",
+            "amount": 0,
+            "rows": [
+              {
+                "taxpayerDistributionCredit": true,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.C-5": 800,
+        "stateReturnsCalc.OH.lines.C-4": 0,
+        "stateReturnsCalc.OH.lines.C-2": 200
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.child_care_credit_magi_under_20000",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 Child and Dependent Care Credit Worksheet: head of household, wages 18,000, one child aged 5, care expenses 3,000. Federal Form 2441: 3,000 x 33% (35% less 1% for each $2,000 or part over $15,000) = 990 (line 9c). MAGI 18,000 is under $20,000, so the Ohio credit is line 9c: 990 (Schedule of Credits line 6).",
+      "covers": [
+        "OH.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 18000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 18000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2020-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "creditsCalc.form2441.9c": 990,
+        "stateReturnsCalc.OH.lines.C-6": 990
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.child_care_credit_magi_under_20000",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 Child and Dependent Care Credit Worksheet: head of household, wages 18,000, one child aged 5, care expenses 3,000. Federal Form 2441: 3,000 x 33% (35% less 1% for each $2,000 or part over $15,000) = 990 (line 9c). MAGI 18,000 is under $20,000, so the Ohio credit is line 9c: 990 (Schedule of Credits line 6).",
+      "covers": [
+        "OH.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 18000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 18000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2020-04-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "OH"
+      },
+      "expect": {
+        "creditsCalc.form2441.9c": 990,
+        "stateReturnsCalc.OH.lines.C-6": 990
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.use_tax_franklin",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 Use Tax Worksheet: purchases 1,000 in Franklin County at the booklet's rate .0750 = 75 -> line 12 = 75.",
+      "covers": [
+        "OH.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "credits",
+            "itemKey": "oh-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "purchases": 1000,
+                "county": "Franklin",
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.12": 75
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.use_tax_franklin",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 Use Tax Worksheet: purchases 1,000 in Franklin County at the booklet's rate .0800 = 80 -> line 12 = 80.",
+      "covers": [
+        "OH.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "credits",
+            "itemKey": "oh-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "purchases": 1000,
+                "county": "Franklin",
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.12": 80
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.payments_pte_local_tax",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "sourceNote": "2025 IT 1040: wages 60,000, tax 1,217 (see OH.2025.single_60k); withheld 1,000 (line 14); estimated payments 300 (line 15); pass-through entity credit 200 (Schedule of Credits line 43, refundable; line 16). Line 17 = 1,500; line 23 overpayment 283; 50 carried forward (line 24). Municipal tax withheld 900 in W-2 box 19 stays out of the Ohio refund (local returns are WP-L2).",
+      "covers": [
+        "OH.withholding_payments",
+        "OH.local_income_taxes",
+        "OH.business_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1000,
+                "localWages": 60000,
+                "localTaxWithheld": 900,
+                "localityName": "COLUMBUS"
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "credits",
+            "itemKey": "oh-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "estimated": 300,
+                "creditForward": 50,
+                "id": 1
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "OH",
+            "section": "credits",
+            "itemKey": "oh-refundable-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "line": "43",
+                "amount": 200,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.14": 1000,
+        "stateReturnsCalc.OH.lines.15": 300,
+        "stateReturnsCalc.OH.lines.C-43": 200,
+        "stateReturnsCalc.OH.lines.16": 200,
+        "stateReturnsCalc.OH.lines.17": 1500,
+        "stateReturnsCalc.OH.lines.23": 283,
+        "stateReturnsCalc.OH.lines.24": 50,
+        "stateReturnsCalc.OH.lines.26": 233,
+        "stateReturnsCalc.OH.localTaxLiability": 900
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.payments_line_numbers_2024",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+      "sourceNote": "2024 IT 1040 numbering: wages 60,000, tax 1,235; withheld 1,500 (line 14); line 18 total payments 1,500 (2024 line 17 is the amended-return amount previously paid); line 24 overpayment 265; line 27 refund 265.",
+      "covers": [
+        "OH.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1500,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.18": 1500,
+        "stateReturnsCalc.OH.lines.24": 265,
+        "stateReturnsCalc.OH.lines.27": 265
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2026.qualifying_capital_gains_magi_2026",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.ohio.gov/wps/portal/gov/tax/individual/who-must-file/whats-new",
+      "sourceNote": "tax.ohio.gov \"What is New for tax year 2026\" page: MAGI is Ohio AGI plus the qualifying capital gains deduction (new Schedule of Adjustments line 14) and the business income deduction. Wages 50,000 and a 50,000 long-term gain on the sale of an Ohio business interest that qualifies: AGI 100,000; deduction 50,000; Ohio AGI 50,000; MAGI 100,000 -> 1,900 exemption (not 2,150); line 5 = 48,100; line 8a = 332 + 2.75% x 22,050 = 938.375 -> 938.",
+      "covers": [
+        "OH.capital_gains",
+        "OH.personal_exemptions",
+        "OH.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0,
+                "localWages": 0,
+                "localTaxWithheld": 0,
+                "localityName": ""
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Ohio company interest",
+              "proceeds": 80000,
+              "costBasis": 30000,
+              "term": "long"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OH",
+            "section": "adjustments",
+            "itemKey": "oh-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "line": "QCG",
+                "amount": 50000,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "OH"
+      },
+      "expect": {
+        "stateReturnsCalc.OH.lines.1": 100000,
+        "stateReturnsCalc.OH.lines.SA-QCG": 50000,
+        "stateReturnsCalc.OH.lines.3": 50000,
+        "stateReturnsCalc.OH.lines.MAGI": 100000,
+        "stateReturnsCalc.OH.lines.4": 1900,
+        "stateReturnsCalc.OH.lines.8a": 938
+      }
+    }
+  ]
+}

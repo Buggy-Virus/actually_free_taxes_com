@@ -986,19 +986,7 @@ export const STATE_TAX_RULES = {
         reciprocalWith: ['MN', 'MT'],
         notes: 'North Dakota exempts the first $44,725 of single taxable income and caps rates at 2.5%.'
     },
-    OH: {
-        code: 'OH', name: 'Ohio', hasIncomeTax: true,
-        formResident: 'Form IT 1040', formNonResident: 'Form IT 1040 (Schedule IT NRC)',
-        standardDeduction: { single: 2400, married_joint: 4800, married_separate: 2400, head_of_household: 2400 },
-        isFlat: false,
-        brackets: makeBrackets([
-            { rate: 0.00, min: 0, max: 26050 },
-            { rate: 0.0275, min: 26050, max: 100000 },
-            { rate: 0.035, min: 100000, max: Infinity }
-        ], 1),
-        reciprocalWith: ['IN', 'KY', 'MI', 'PA', 'WV'],
-        notes: 'Ohio exempts the first $26,050 of income and has two brackets (2.75% and 3.5%).'
-    },
+    // OH: figured by src/state-rules/oh.ts (WP-S1). Not in this legacy table.
     OK: {
         code: 'OK', name: 'Oklahoma', hasIncomeTax: true,
         formResident: 'Form 511', formNonResident: 'Form 511NR',

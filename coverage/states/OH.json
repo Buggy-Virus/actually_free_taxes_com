@@ -9,74 +9,128 @@
       "category": "filing_status_requirements",
       "title": "Ohio filing requirement and filing status",
       "form": "IT 1040, filing status",
-      "authority": "https://tax.ohio.gov/individual",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "Ohio uses the federal filing status and one rate schedule for every status. The engine gives HOH filers brackets scaled by 1.4 (makeBrackets), so an Ohio HOH filer's zero bracket runs to $36,470 instead of $26,050. The Ohio filing requirement (Ohio AGI above the exemption amount, or any Ohio-source income for nonresidents) is not tested.",
-      "verified": null
+      "gap": "A joint return where one spouse is not a full-year resident needs the residency boxes per spouse and the IT NRC (WP-M1). The filing requirement is a note; school district tax liability, which makes the IT 1040 required, is WP-L2.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "IT 1040 (2024, 2025): three filing status boxes, \"Single, head of household or qualifying surviving spouse\", married filing jointly, married filing separately; one tax schedule for all. Booklet \"Who Must File\": no return needed when Ohio AGI is $0 or less, the exemptions equal or exceed it, or the senior, lump sum distribution and joint filing credits cover the tax, unless school district tax is owed."
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "return { code: 'single', label: 'Single, head of household or qualifying surviving spouse' };",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.hoh_35k_eic_nonrefundable"
     },
     {
       "id": "OH.starting_point",
       "category": "starting_point",
       "title": "Federal AGI as the Ohio starting point",
       "form": "IT 1040, line 1",
-      "authority": "https://tax.ohio.gov/individual",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Ohio starts from federal AGI, but the engine uses the larger of W-2 state wages, 1099 totals, AGI or federal wages, so Box 16 differences or above-the-line adjustments can be lost. Ohio's fixed IRC conformity date is not tracked.",
-      "verified": null
+      "gap": "A federal net loss reaches line 1 as zero because the federal engine floors AGI at zero (src/tax-engine.ts, const agi = Math.round(Math.max(0, ...))). Federal fix: WP-F6b. Ohio conformity changes are typed on Schedule of Adjustments lines 11 and 31.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "IT 1040 line 1: federal AGI (1040 line 11 for 2024, 11a for 2025); \"Place a - in the box if negative\"."
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "L['1'] = dollars(agi);",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.single_60k"
     },
     {
       "id": "OH.additions_subtractions",
       "category": "additions_subtractions",
       "title": "Ohio Schedule of Adjustments (additions and deductions)",
       "form": "IT 1040 Schedule of Adjustments, lines 1-41",
-      "authority": "https://tax.ohio.gov/individual",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "No automatic Ohio adjustments. Non-Ohio muni interest addition, US obligation interest, state refund, unreimbursed medical and health-insurance premiums, disability and survivorship benefits, military pay and the rest must be computed by the user and typed into generic panels.",
-      "verified": null
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "status": "partial",
+      "gap": "Figured: lines 1, 13, 15, 16, 17/34/42/43 from 1099-R facts, 20, 25, 26, 28, 37, 39, 44, 45. Typed by line with no logic: pass-through entity tax add-backs, the 168(k) / 179 add-back (5/6, 2/3, 6/6) and its later deduction, military pay, reciprocity wages, Ohio obligations, the 2026 venture capital lines and the rest. 2026 keeps the 2025 line numbers although the 2026 schedule adds lines (new items under SA-VCA, SA-QCG, SA-VCG); 2026: the IT 1040 and booklet are not published (checked 2026-11-30); the figures are the 2025 ones, carried, and every 2026 return says so in a note.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Schedule of Adjustments 2024 (lines 1-46) and 2025 (lines 1-47, with new line 25 pregnancy resource center): line 1 non-Ohio municipal interest, line 15 Schedule 1 line 1 refunds, line 16 taxable Social Security, line 26 (2024: 25) U.S. obligation interest, line 28 (27) Schedule 1 line 8z recoveries, lines 20 and 37 (36) STABLE and 529 at $4,000 per beneficiary with carryforward, line 39 (38) educator $250 (2024) / $300 (2025), line 44 (43) medical worksheet, line 45 (44) MSA $5,846 / $6,003. 2026 adds lines (What's New page)."
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "A['26'] = (sources.filter(s => s.type === '1099-INT')",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.interest_adjustments"
     },
     {
       "id": "OH.retirement_income.social_security",
       "category": "retirement_income",
       "title": "Deduction of Social Security and railroad retirement benefits",
       "form": "IT 1040 Schedule of Adjustments, line 12",
-      "authority": "https://tax.ohio.gov/individual",
-      "status": "not_modeled",
-      "gap": "Ohio fully deducts Social Security included in federal AGI; the engine does not subtract it, so retirees are overtaxed.",
-      "verified": null
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "status": "implemented",
+      "gap": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Schedule of Adjustments line 16: \"Deduct the amount on your federal 1040 or 1040-SR, line 6b.\""
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "A['16'] = dollars(pos(fedLines['6b']));",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.retiree_ss_pension_credits"
     },
     {
       "id": "OH.retirement_income.credits",
       "category": "retirement_income",
       "title": "Retirement income credit, senior citizen credit, lump-sum credits",
       "form": "IT 1040 Schedule of Credits",
-      "authority": "https://tax.ohio.gov/individual",
-      "status": "not_modeled",
-      "gap": "The retirement income credit (up to $200, income under $100,000), the $50 senior citizen credit (65+, income under $100,000) and lump-sum retirement/senior credits are not computed. Military retirement deduction not modeled.",
-      "verified": null
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "status": "partial",
+      "gap": "Retirement income \"on account of retirement\" is taken from the 1099-R code (7 or 2) unless the user marks the form otherwise. 2026: the IT 1040 and booklet are not published (checked 2026-11-30); the figures are the 2025 ones, carried, and every 2026 return says so in a note.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Schedule of Credits (2024, 2025): line 2 retirement income credit by Table 2 ($0 to $200) on retirement income received on account of retirement and included in Ohio AGI; line 3 lump sum retirement credit (Table 1 multiple x Table 2 credit); line 4 senior citizen $50 per return (65 or older); line 5 lump sum distribution credit (multiple x $50); all only with MAGI less exemptions under $100,000. Line 34 (2024: 33) uniformed services retirement deduction, with the military share of a civil service pension (Joe example)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "C['2'] = underCreditLimit && !lumpRetirePeople.length",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.retiree_ss_pension_credits"
     },
     {
       "id": "OH.standard_deduction",
       "category": "standard_deduction",
       "title": "Standard deduction (Ohio has none)",
-      "authority": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 2400, married_joint: 4800, married_separate: 2400, head_of_household: 2400 },",
-      "gap": "Ohio has no standard deduction in any year; tax is computed on Ohio AGI minus exemptions. The engine subtracts a $2,400 single/MFS/HOH, $4,800 MFJ 'standard deduction' and then also the $2,400 exemption, so every Ohio resident's exemption is counted twice (official $0 vs engine $2,400/$4,800).",
-      "verified": null
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "status": "not_applicable",
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
+      },
+      "gap": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "The IT 1040 has no standard deduction: line 5 is Ohio AGI less exemptions."
+      },
+      "notes": "Ohio has no standard deduction; the module subtracts none (the legacy $2,400 / $4,800 \"standard deduction\" is gone)."
     },
     {
       "id": "OH.itemized_deductions",
       "category": "itemized_deductions",
       "title": "Itemized deductions",
-      "authority": "https://tax.ohio.gov/individual",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "not_applicable",
-      "verified": null,
-      "notes": "Ohio has no itemized deductions. Medical expenses and health-insurance premiums are Schedule of Adjustments deductions (covered by OH.additions_subtractions)."
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "No itemized deductions on the IT 1040; medical expenses and premiums are Schedule of Adjustments line 44 (2024: 43)."
+      },
+      "notes": "Ohio has no itemized deductions. Medical expenses and health-insurance premiums are Schedule of Adjustments deductions (covered by OH.additions_subtractions).",
+      "gap": null
     },
     {
       "id": "OH.personal_exemptions",
@@ -85,10 +139,21 @@
       "form": "IT 1040, line 4",
       "authority": "https://codes.ohio.gov/ohio-revised-code/section-5747.025",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "MD: 3200, ME: 5000, MI: 5600, MS: 6000, NJ: 1000, OH: 2400,",
-      "gap": "Engine allows a flat $2,400 per taxpayer, spouse and dependent at every income. Law: amount falls with MAGI (2024 published $2,400 / $2,150 / $1,900 at MAGI up to $40,000 / $80,000 / above; ORC 5747.025 lists $2,350 / $2,100 / $1,850 base amounts for 2025 and 2026, subject to GDP-deflator indexing; the 2025 and 2026 indexed figures were not confirmed), and no exemption is allowed at MAGI of $750,000 or more for 2025 or $500,000 or more for 2026 onward. Combined with the spurious standard deduction, the exemption is overstated for everyone.",
-      "verified": { "date": "2026-11-23", "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.025", "finding": "Exemption per person $2,350 (MAGI <= $40k), $2,100 ($40k-$80k), $1,850 (> $80k) for 2025 and 2026+, inflation adjusted; none if MAGI >= $750,000 (2025) or >= $500,000 (2026+)." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "gap": "2026: the exemption amounts are the 2025 ones, carried (the indexed 2026 amounts are not published); the $500,000 cutoff is from ORC 5747.025(A).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Booklet p. 17: per exemption $2,400 (MAGI $40,000 or less), $2,150 ($40,001-$80,000), $1,900 (more than $80,000; 2025: $80,001-$749,999), $0 at $750,000 or more (2025); none for a filer someone can claim. ORC 5747.025(A): no exemption at MAGI of $500,000 or more from 2026; amounts indexed each August."
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "L['4'] = exemptions * perExemption;",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.booklet_john_mary_exemptions"
     },
     {
       "id": "OH.rates_brackets",
@@ -96,75 +161,120 @@
       "title": "Ohio nonbusiness income tax schedule",
       "form": "IT 1040, line 8a",
       "authority": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.0275, min: 26050, max: 100000 },",
-      "gap": "Engine: 0% to $26,050, 2.75% to $100,000, 3.5% above, with no base amount, for every year; HOH thresholds are scaled by 1.4 ($36,470 / $140,000). Official, same for all statuses: 2024 $360.69 + 2.75% over $26,050, $2,394.32 + 3.5% over $100,000; 2025 $342.00 + 2.75% over $26,050, $2,394.32 + 3.125% over $100,000; 2026 $332.00 + 2.75% over $26,050 (single flat bracket). The engine omits the base amount (understating tax by $332-$361 for everyone above $26,050), keeps 3.5% for 2025 and 2026, and mis-sets HOH.",
-      "verified": { "date": "2026-11-23", "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02", "finding": "2024: $360.69 + 2.75% over $26,050; $2,394.32 + 3.5% over $100,000. 2025: $342.00 + 2.75%; $2,394.32 + 3.125% over $100,000. 2026+: $332.00 + 2.75% over $26,050. Business income taxed at 3%." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "gap": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ohio.gov/wps/portal/gov/tax/individual/who-must-file/whats-new",
+        "finding": "2024 booklet p. 18: $360.69 + 2.75% over $26,050; $2,394.32 + 3.50% over $100,000. 2025: $342.00 + 2.75%; $2,394.32 + 3.125%. 2026: ORC 5747.02(A)(3)(c) and the tax.ohio.gov What's New page: $332.00 + 2.75% over $26,050. Same for every filing status. Mitchell example (68,050 -> 1,497) matches."
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "brackets: [{ over: 0, base: 0, rate: 0 }, { over: 26050, base: 332, rate: 0.0275 }],",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.booklet_mitchell_tax"
     },
     {
       "id": "OH.capital_gains",
       "category": "capital_gains",
       "title": "Capital gains and business-interest sale gains",
       "form": "IT 1040; Schedule IT BUS",
-      "authority": "https://tax.ohio.gov/individual",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "partial",
-      "engineAnchor": "let stateLtcgExclusion = 0;",
-      "gap": "Ordinary capital gains are correctly taxed as nonbusiness income with no exclusion. Gain on the sale of an ownership interest in a business, which Ohio treats as business income eligible for the business income deduction and 3% rate, is not handled.",
-      "verified": null
+      "gap": "Gains are nonbusiness income unless entered as business income (Schedule of Business Income line 3). The 2026 qualifying capital gains deduction is a typed amount; its payroll limit and the order against the business income deduction are not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ohio.gov/wps/portal/gov/tax/individual/who-must-file/whats-new",
+        "finding": "Capital gains are in federal AGI; business gains go on the Schedule of Business Income line 3; 2026 adds the qualifying capital gains deduction (sale of an Ohio business, limited to the payroll associated with it), which is added back for MAGI."
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "const magi = L['3'] + B['13'] + A['QCG'];",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2026.qualifying_capital_gains_magi_2026"
     },
     {
       "id": "OH.surtaxes_amt_recapture",
       "category": "surtaxes_amt_recapture",
       "title": "Surtaxes, AMT and recapture",
-      "authority": "https://tax.ohio.gov/individual",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "not_applicable",
-      "verified": null,
-      "notes": "Ohio has no personal income surtax, AMT or benefit recapture."
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "No surtax, AMT or recapture line on the 2024 or 2025 IT 1040."
+      },
+      "notes": "Ohio has no personal income surtax, AMT or benefit recapture.",
+      "gap": null
     },
     {
       "id": "OH.business_income",
       "category": "business_income",
       "title": "Business income deduction and 3% business income rate (IT BUS)",
       "form": "Schedule IT BUS; IT 1040 line 8b",
-      "authority": "https://codes.ohio.gov/ohio-revised-code/section-5747.02",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "partial",
-      "engineAnchor": "case 'oh-bid': return Math.min(250000, amt);",
-      "gap": "The user types business income and the engine deducts up to $250,000 (law: $125,000 MFS). Business income above the deduction must be taxed at a flat 3% separately from nonbusiness income; the engine leaves it in the graduated schedule. Exemptions are not applied first to nonbusiness income. Ohio PTE credit (IT 1140 / IT 4708) not modeled.",
-      "verified": { "date": "2026-11-23", "source": "https://codes.ohio.gov/ohio-revised-code/section-5747.02", "finding": "Tax on taxable business income is 3%, separate from the nonbusiness schedule." }
+      "gap": "Schedule C and F net and federal K-1 income are business income automatically; other business items, and corrections for nonbusiness parts of a K-1 (portfolio interest, for example), are entered by line. The pass-through entity credit (Schedule of Credits line 43) is a typed amount from the Ohio IT K-1.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Schedule of Business Income: line 11 the lesser of business income and federal AGI; line 12 $250,000 ($125,000 married filing separately); line 13 the deduction; line 15 the lesser of the rest and IT 1040 line 5 (exemptions in excess of nonbusiness income reduce business income); line 16 3%. Sam and Suzy example: spouses' Schedule C amounts are netted."
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "B['16'] = dollars(B['15'] * rules.businessRate);",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.business_income_deduction_and_3pct"
     },
     {
       "id": "OH.credit_other_states",
       "category": "credit_other_states",
       "title": "Resident credit for tax paid to other states",
       "form": "IT 1040 Schedule of Credits, resident credit (IT RC)",
-      "authority": "https://tax.ohio.gov/individual",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "partial",
-      "engineAnchor": "const homeAttributable = Math.round(resTentativeTax * ratio * 100) / 100;",
-      "gap": "Generic formula min(other-state tax, Ohio tax x other-state wages / income). Ohio limits by the portion of Ohio AGI subjected to tax elsewhere and uses Ohio tax after other credits; the other-state tax is the engine's simplified nonresident figure. Not applied to business income taxed at 3%.",
-      "verified": null
+      "gap": "Line 39 uses the pre-M2 generic formula, not the IT RC. WP-M2.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "IT RC: Ohio AGI taxed by another state (Column A) and tax paid there (Column B); Schedule of Credits line 39 (2024: 38)."
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, C['37'], L['3']);"
     },
     {
       "id": "OH.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements with IN, KY, MI, PA, WV",
       "form": "Form IT 4NR (employee certificate)",
-      "authority": "https://tax.ohio.gov/individual",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "partial",
-      "engineAnchor": "reciprocalWith: ['IN', 'KY', 'MI', 'PA', 'WV'],",
-      "gap": "State list matches. The engine exempts all income tagged to the nonresident state (not only wages) and drops reciprocity when there is rental income in that state. The IT 4NR certificate and the IT 10 / refund-of-withholding path are not flagged.",
-      "verified": null
+      "gap": "State list matches. The engine exempts all income tagged to the nonresident state (not only wages) and drops reciprocity when there is rental income in that state. The IT 4NR certificate and the IT 10 / refund-of-withholding path are not flagged. Owner: WP-M2.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Booklet \"Who Must File\": a full-year nonresident living in Indiana, Kentucky, Michigan, Pennsylvania or West Virginia does not file if the only Ohio income is wages; Schedule of Adjustments line 14 for part-year residents."
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "reciprocalWith: ['IN', 'KY', 'MI', 'PA', 'WV'],"
     },
     {
       "id": "OH.nonresident_sourcing",
       "category": "nonresident_sourcing",
       "title": "Nonresident: tax on all income less nonresident credit (IT NRC)",
       "form": "IT 1040 Schedule IT NRC",
-      "authority": "https://tax.ohio.gov/individual",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "Ohio computes tax on all federal AGI, then grants a nonresident credit for non-Ohio income. The engine taxes Ohio-source wages minus the spurious $2,400 standard deduction on the 2024 brackets, which applies lower rates and no base amount. The 212-day / 20-day work rules are not modeled.",
-      "verified": null
+      "gap": "Until WP-M2 the nonresident tax is the old table's approximation kept in the module: Ohio-source income less $2,400 ($4,800 joint) on 0% / 2.75% / 3.5% brackets with no base amount, not the IT NRC.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Ohio taxes a nonresident's whole federal AGI and allows the IT NRC credit for non-Ohio income."
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, _rules) => {"
     },
     {
       "id": "OH.part_year",
@@ -181,51 +291,101 @@
       "category": "eitc",
       "title": "Ohio earned income credit (30% of federal, nonrefundable)",
       "form": "IT 1040 Schedule of Credits",
-      "authority": "https://tax.ohio.gov/individual",
-      "status": "not_modeled",
-      "gap": "Ohio allows a nonrefundable credit of 30% of the federal EITC (limited to 50% of Ohio tax when Ohio income exceeds $20,000). OH is not in STATE_EITC_MULTIPLIERS.",
-      "verified": null
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "status": "partial",
+      "gap": "2026: the 30% rate is the 2025 figure, carried.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Schedule of Credits line 13 (2024, 2025): \"Your nonrefundable Ohio earned income credit (EIC) equals 30% of your federal EIC\"; no other limit is printed."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "C['13'] = dollars(pos(fed.creditsCalc.eitc) * rules.eicRate);",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.hoh_35k_eic_nonrefundable"
     },
     {
       "id": "OH.child_dependent_credits",
       "category": "child_dependent_credits",
       "title": "Ohio child and dependent care credit, adoption credit",
       "form": "IT 1040 Schedule of Credits",
-      "authority": "https://tax.ohio.gov/individual",
-      "status": "not_modeled",
-      "gap": "Child care credit (100% of the federal credit at Ohio AGI under $20,000, 25% at $20,000-$40,000) and adoption credit are not computed.",
-      "verified": null
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "status": "partial",
+      "gap": "2026: the worksheet is the 2025 one, carried; it reads federal Form 2441 lines 9c and 11, whose 2026 numbering is not confirmed. Adoption credit carryforwards are typed (line 18).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Child and Dependent Care Credit Worksheet (2024, 2025): MAGI under $20,000: federal Form 2441 line 9c; $20,000 to under $40,000: 25% of Form 2441 line 11; $40,000 or more: none. The Ohio adoption credit was repealed (only carryforwards, line 18)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "C['6'] = magi < rules.childCare.full ?",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.child_care_credit_magi_under_20000"
     },
     {
       "id": "OH.property_rent_credits",
       "category": "property_rent_credits",
       "title": "Property tax and renter credits",
-      "authority": "https://tax.ohio.gov/individual",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "not_applicable",
-      "verified": null,
-      "notes": "Ohio's homestead exemption and rollbacks reduce property tax bills directly; there is no property-tax or renter credit on the IT 1040."
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "No property tax or renter credit on the 2024 or 2025 Schedule of Credits."
+      },
+      "notes": "Ohio's homestead exemption and rollbacks reduce property tax bills directly; there is no property-tax or renter credit on the IT 1040.",
+      "gap": null
     },
     {
       "id": "OH.education_529",
       "category": "education_529",
       "title": "Ohio 529 (CollegeAdvantage) contribution deduction",
       "form": "IT 1040 Schedule of Adjustments",
-      "authority": "https://tax.ohio.gov/individual",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-529-general'",
-      "gap": "Ohio deducts up to $4,000 per beneficiary per year with unlimited carryforward; only the generic 529 panel exists, with no cap or carryforward.",
-      "verified": null
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "status": "partial",
+      "gap": "The carryforward from earlier years is entered by the user. 2026: the IT 1040 and booklet are not published (checked 2026-11-30); the figures are the 2025 ones, carried, and every 2026 return says so in a note.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Schedule of Adjustments line 37 (2024: 36): 529 contributions up to $4,000 per beneficiary per year, excess deductible in later years; 529 income included in AGI; the addition (line 4) for non-qualified withdrawals."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "const c529 = perBeneficiary('oh-529', rules.limit529);",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.mfj_529_stable_carryforward"
     },
     {
       "id": "OH.other_credits",
       "category": "other_credits",
       "title": "Joint filing credit, $20 exemption credit, nonrefundable credit limits",
       "form": "IT 1040 Schedule of Credits",
-      "authority": "https://tax.ohio.gov/individual",
-      "status": "not_modeled",
-      "gap": "Joint filing credit (5%-20% of tax, max $650, when each spouse has $500+ qualifying income), the $20 per-exemption credit (income under $30,000) and other Schedule of Credits items are not computed; only the generic state credit panel exists.",
-      "verified": null
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "status": "partial",
+      "gap": "Certificate and carryforward credits (lines 17-35 and the refundable lines 41-46) are typed from the certificate. Each spouse's qualifying income for the joint filing credit is figured from wages, retirement income and unemployment by owner unless entered. 2026: the IT 1040 and booklet are not published (checked 2026-11-30); the figures are the 2025 ones, carried, and every 2026 return says so in a note.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Schedule of Credits (2024, 2025): joint filing credit 20% / 15% / 10% / 5% of line 11 by MAGI less exemptions, max $650, each spouse with $500 of qualifying income (2025: MAGI under $750,000); exemption credit $20 per exemption under $30,000; displaced worker 50% up to $500; campaign $50 / $100 (ended after 2025); home school $250 per return (2024) / per student (2025); scholarship $750 per person; nonpublic tuition $1,000 / $1,500; certificate credits; Kevin and Krysten example."
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "C['12'] = Math.min(rules.jointFiling.max, dollars(C['11'] * ohJointFilingPct(magiLessExemptions, rules.jointFiling.tiers)));",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.mfj_150k_two_children_joint_credit"
     },
     {
       "id": "OH.payroll_contributions",
@@ -241,33 +401,60 @@
       "category": "local_income_taxes",
       "title": "Municipal income tax and school district income tax",
       "form": "Municipal returns; SD 100",
-      "authority": "https://tax.ohio.gov/individual",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "passthrough",
-      "engineAnchor": "localTaxLiability = resRaw.localWithheld;",
-      "gap": "W-2 Box 19 is copied as the local liability. No municipal rate or resident-credit computation, no SD 100 school district income tax (traditional or earned-income base).",
-      "verified": null,
-      "notes": "Regime detail is in coverage/local/OH.json."
+      "gap": "W-2 box 19 is copied as the local liability and kept out of the Ohio refund, as before WP-S1. Municipal and SD 100 school district tax: WP-L2.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Municipal and school district income taxes are separate returns (SD 100 in the same booklet, municipal returns with RITA, CCA or the city)."
+      },
+      "notes": "Regime detail is in coverage/local/OH.json.",
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "localTax: local > 0 ? { liability: local, withheld: local, label: 'OH local / school district tax",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.payments_pte_local_tax"
     },
     {
       "id": "OH.withholding_payments",
       "category": "withholding_payments",
       "title": "Ohio withholding, estimated payments and IT/SD 2210 penalty",
       "form": "IT 1040 lines 14-17; IT/SD 2210",
-      "authority": "https://tax.ohio.gov/individual",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "partial",
-      "engineAnchor": "const totalResWithholding = localTaxLiability > 0 ? (resWithholding + resLocalTax) : resWithholding;",
-      "gap": "W-2 Box 17 withholding is credited; Ohio estimated payments (IT 1040ES), extension payments, prior-year overpayment and the IT/SD 2210 interest penalty are not modeled. Municipal withholding is mixed into the state refund line.",
-      "verified": null
+      "gap": "The IT/SD 2210 interest penalty (line 11) and interest on late payment (line 21) are not figured; a note says when one may apply.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "IT 1040 line 14 Ohio withholding from W-2, W-2G and 1099 (Schedule of Ohio Withholding), line 15 estimated and extension payments and last year's carryforward, line 16 refundable credits; line 11 interest penalty from IT/SD 2210 \"if you have non-wage income or no Ohio withholding\"."
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "L['15'] = dollars(pay.reduce((s, p) => s + p.amount, 0));",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.payments_pte_local_tax"
     },
     {
       "id": "OH.other_lines",
       "category": "other_lines",
       "title": "Unpaid use tax, donations, refund applied forward",
       "form": "IT 1040 lines 12, 24-26",
-      "authority": "https://tax.ohio.gov/individual",
-      "status": "not_modeled",
-      "gap": "Unpaid sales and use tax, refund donations and overpayment credited to next year are not modeled.",
-      "verified": null
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "status": "partial",
+      "gap": "2026: the county rates are the October 1, 2025 table, carried. Rates that changed during the year are not tracked (the booklet table is one date).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Use Tax Worksheet: purchases times the county rate from the booklet table (rates on October 1, 2024 and 2025; 93 county and transit entries); line 24 (2024: 25) carryforward and line 25g (26g) donations come out of the overpayment."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "if (rate !== undefined) L['12'] = dollars(pos(ut.purchases) * rate / 100);",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.use_tax_franklin"
     },
     {
       "id": "OH.return_output",

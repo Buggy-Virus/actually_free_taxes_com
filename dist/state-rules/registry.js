@@ -4,4 +4,5 @@
  * through the legacy table (STATE_TAX_RULES in src/tax-engine.ts). See docs/state_module_guide.md.
  */
 export { IL } from './il.js';
+export { OH } from './oh.js';
 export { PA } from './pa.js';
