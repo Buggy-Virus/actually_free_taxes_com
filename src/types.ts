@@ -366,7 +366,12 @@ export interface IncomeSource {
   k1Ubia?: number;
   sstb?: boolean;
   owner?: PersonRole; // whose document on a joint return (default taxpayer)
+  /** State of the form's state boxes (empty: the resident state). */
   state?: string;
+  /** State income tax withheld, from the state boxes at the bottom of the form (WP-S0). */
+  stateTaxWithheld?: number;
+  /** The state income (or state distribution, state winnings) box of the form's state boxes, when it has one. */
+  stateIncome?: number;
 }
 
 /**
@@ -765,7 +770,10 @@ export interface StatePanelItem {
   state: string;
   section: PanelSectionCategory;
   itemKey: string;
+  /** One-amount panels (the shared catalog, and module panels without fields). */
   amount: number;
+  /** Panels with fields (a state module's StatePanelDef.fields): one record per row. WP-S0. */
+  rows?: Record<string, unknown>[];
 }
 
 export interface TaxAppState {
@@ -1017,6 +1025,34 @@ export interface StateReturnCalculation extends CalculationResult {
   stateExemptionCredit?: number;
   stateEitcAmount?: number;
   stateEitcRate?: number;
+  /**
+   * WP-S0. 'module' when the return was figured by the state's module in src/state-rules/, 'legacy' when by the old
+   * table in src/tax-engine.ts (states not yet migrated).
+   */
+  engine?: 'module' | 'legacy';
+  /** WP-S0, module returns: false when the state's module has no rules for the tax year (nothing is figured). */
+  supported?: boolean;
+  unsupportedReason?: string;
+  /** WP-S0, module returns: the state's own filing status code and label. */
+  stateFilingStatus?: string;
+  stateFilingStatusLabel?: string;
+  /** WP-S0, module returns: the federal figure the return starts from. */
+  startingPoint?: { label: string; amount: number };
+  /** WP-S0, module returns: every line of the state form by line number as printed. */
+  lines?: Record<string, number>;
+  /** WP-S0, module returns: the lines in form order, for display. */
+  steps?: { line: string; label: string; amount: number; sourceIds?: string[] }[];
+  /** WP-S0, module returns: credits as claimed and as allowed after the tax limit. */
+  credits?: { id: string; line?: string; label: string; amount: number; allowed: number; refundable: boolean }[];
+  nonrefundableCredits?: number;
+  refundableCredits?: number;
+  /** WP-S0, module returns: tax after nonrefundable credits plus other taxes (use tax and similar). */
+  totalTax?: number;
+  payments?: { id: string; line?: string; label: string; amount: number; sourceIds?: string[] }[];
+  /** WP-S0, module returns: payments plus refundable credits. */
+  totalPayments?: number;
+  refund?: number;
+  amountOwed?: number;
   d30Details?: {
     grossReceipts: number;
     netRental: number;

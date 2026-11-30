@@ -2,6 +2,7 @@
  * Actually Free Taxes - State & Locality Panel Catalog
  * Provides state-specific and general state/local items across Other Income, Adjustments, Credits, and Itemized Deductions.
  */
+import { getStateModule, findModulePanel } from './state-rules/index.js';
 export const STATE_PANEL_CATALOG = [
     // ===================== NY / NYC SPECIFIC =====================
     {
@@ -147,27 +148,7 @@ export const STATE_PANEL_CATALOG = [
         ratingKey: 'credits-children',
         size: 'sm'
     },
-    // ===================== PA SPECIFIC =====================
-    {
-        key: 'pa-529-deduction',
-        states: ['PA'],
-        section: 'adjustments',
-        title: 'PA 529 College Savings Deduction',
-        officialTitle: 'PA-40 Schedule O • Up to $18,000/beneficiary',
-        shortExplanation: 'Deduct contributions to any state 529 plan from PA taxable income.',
-        ratingKey: 'adj-ira',
-        size: 'sm'
-    },
-    {
-        key: 'pa-ue-expenses',
-        states: ['PA'],
-        section: 'itemized',
-        title: 'PA Unreimbursed Employee Expenses',
-        officialTitle: 'PA-40 Schedule UE • Line 1a',
-        shortExplanation: 'PA allows deducting unreimbursed job expenses (union dues, tools, travel) against W-2 wages.',
-        ratingKey: 'sched-c-expenses',
-        size: 'sm'
-    },
+    // PA: its panels are in src/state-rules/pa.ts (WP-S0).
     // ===================== DC SPECIFIC =====================
     {
         key: 'dc-529-deduction',
@@ -391,10 +372,20 @@ export const STATE_PANEL_CATALOG = [
     { key: 'ri-property-relief-credit', states: ['RI'], section: 'credits', title: 'RI Property Tax Relief Credit', officialTitle: 'Form RI-1040H', shortExplanation: 'Refundable Rhode Island property tax relief credit.', ratingKey: 'itemized-salt', size: 'sm' },
     { key: 'vt-renter-rebate', states: ['VT'], section: 'credits', title: 'VT Renter Credit', officialTitle: 'Form RCC-146', shortExplanation: 'Refundable Vermont renter credit based on income and rent.', ratingKey: 'itemized-mortgage', size: 'sm' }
 ];
+/**
+ * The panels offered for a state and section. A state with a module (src/state-rules/) offers only its module's panels;
+ * the shared catalog below, including its '*' entries, is for the states not yet migrated (WP-S0).
+ */
 export function getStateCatalogForSection(stateCode, section) {
     const code = stateCode.toUpperCase();
+    const mod = getStateModule(code);
+    if (mod)
+        return mod.panels.filter(p => p.section === section).map(p => ({ ...p, states: [mod.code] }));
     return STATE_PANEL_CATALOG.filter(entry => entry.section === section && (entry.states === '*' || entry.states.includes(code)));
 }
 export function getStateCatalogEntry(key) {
+    const found = findModulePanel(key);
+    if (found)
+        return { ...found.panel, states: [found.code] };
     return STATE_PANEL_CATALOG.find(e => e.key === key);
 }

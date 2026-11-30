@@ -4417,6 +4417,21 @@ class TaxApp {
         ${extraInputs}
         ${renderSourceBoxFields(src, this.state.otherIncome.scheduleCBusinesses || [])}
         ${ownerInput}
+        ${src.type === 'SSA-1099' || src.type === 'Schedule K-1' ? '' : `
+        <div>
+          <label class="panel-input-label">State (of the form's state boxes)</label>
+          <select class="w2-input" data-src-id="${src.id}" data-src-field="state" title="Empty: your resident state">
+            <option value="">Resident state</option>
+            ${US_STATES.map(s => `<option value="${s.code}" ${src.state === s.code ? 'selected' : ''}>${s.code}</option>`).join('')}
+          </select>
+        </div>
+        <div>
+          <label class="panel-input-label">State income tax withheld</label>
+          <div class="w2-input-wrapper">
+            <span class="currency-symbol">$</span>
+            <input type="number" step="any" class="w2-input" id="input-source-${src.id}-state-withheld" data-src-id="${src.id}" data-src-field="stateTaxWithheld" value="${src.stateTaxWithheld || 0}" placeholder="0">
+          </div>
+        </div>`}
         <div>
           <label class="panel-input-label">Federal Tax Withheld</label>
           <div class="w2-input-wrapper">
@@ -5050,6 +5065,18 @@ class TaxApp {
         const container = document.getElementById('state-sections-container');
         if (!container)
             return;
+        // Keep the focused input focused across the re-render (state panels re-render on every keystroke).
+        const active = document.activeElement;
+        const focusKey = active && container.contains(active)
+            ? (active.id ? `#${active.id}` : (active.dataset.doclist ? `${active.dataset.doclist}|${active.dataset.docIndex}|${active.dataset.docField}` : ''))
+            : '';
+        let caret = null;
+        try {
+            caret = active ? active.selectionStart : null;
+        }
+        catch {
+            caret = null;
+        }
         container.innerHTML = '';
         this.currentStateCalcBlocks = [];
         const activeStates = this.getActiveStateCodes();
@@ -5078,6 +5105,25 @@ class TaxApp {
                     const entry = getStateCatalogEntry(item.itemKey);
                     if (!entry)
                         return '';
+                    if (entry.fields && entry.fields.length) {
+                        // WP-S0 module panel: rows of fields (one row unless the panel is repeatable).
+                        if (!item.rows || !item.rows.length)
+                            item.rows = [{ id: 1, ...(item.amount ? { amount: item.amount } : {}) }];
+                        return `
+            <div class="tax-panel panel-size-${entry.size} input-panel" id="state-panel-${item.id}">
+              <div class="panel-top-row">
+                <h3 class="panel-title">${entry.title}</h3>
+                <div class="panel-top-actions">
+                  ${renderRatingPill(entry.ratingKey, true)}
+                  <button type="button" class="btn-close-panel" data-remove-state-panel="${item.id}" title="Remove panel" aria-label="Remove ${entry.title}">✕</button>
+                </div>
+              </div>
+              <div class="panel-official-title">${entry.officialTitle}</div>
+              ${renderDocList(`statepanel-${item.id}`, entry.title, item.rows, entry.fields, entry.repeatable ? (entry.addLabel || '+ Add row') : '', undefined, !entry.repeatable)}
+              <div class="panel-short-desc">${entry.shortExplanation}</div>
+            </div>
+          `;
+                    }
                     return `
             <div class="tax-panel panel-size-${entry.size} input-panel" id="state-panel-${item.id}">
               <div class="panel-top-row">
@@ -5189,7 +5235,8 @@ class TaxApp {
                                 state: stCode,
                                 section: sec,
                                 itemKey: entry.key,
-                                amount: 0
+                                amount: 0,
+                                ...(entry.fields && entry.fields.length ? { rows: [{ id: 1 }] } : {})
                             });
                             this.recalculateAndRender();
                         });
@@ -5198,6 +5245,24 @@ class TaxApp {
                 }
             });
         });
+        statePanels.forEach(item => {
+            if (!item.rows || !getStateCatalogEntry(item.itemKey)?.fields)
+                return;
+            bindDocList(`statepanel-${item.id}`, () => (item.rows ?? (item.rows = [])), id => ({ id }), () => this.recalculateAndRender(), () => this.recalculateAndRender());
+        });
+        if (focusKey) {
+            const el = focusKey.startsWith('#')
+                ? document.getElementById(focusKey.slice(1))
+                : container.querySelector(`[data-doclist="${focusKey.split('|')[0]}"][data-doc-index="${focusKey.split('|')[1]}"][data-doc-field="${focusKey.split('|')[2]}"]`);
+            if (el) {
+                el.focus();
+                try {
+                    if (caret !== null)
+                        el.setSelectionRange(caret, caret);
+                }
+                catch { /* number inputs have no selection */ }
+            }
+        }
         // Bind state panel inputs, close buttons, More Info buttons, and click-to-select
         container.querySelectorAll('.state-panel-amount-input').forEach(inp => {
             inp.addEventListener('input', () => {

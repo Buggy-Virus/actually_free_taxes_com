@@ -55,6 +55,10 @@ import {
   BracketSliceNode
 } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
+import { getStateModule } from './state-rules/index.js';
+import { runModuleReturn, legacyModuleNonresidentReturn, rulesForYear, buildModuleStateCalcBlocks } from './state-rules/engine.js';
+import { collectStateDocuments, stateWithholding } from './state-rules/common.js';
+import type { FederalResult, StateContext } from './state-rules/types.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
 import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult, computeSeniorDeduction, SeniorDeductionResult } from './adjustments.js';
 import { computeForm8863, Form8863Result, computeForm8880 } from './credits.js';
@@ -599,6 +603,13 @@ function makeBrackets(singleBrackets: BracketDef[], jointMultiplier = 2): Record
   };
 }
 
+/**
+ * LEGACY STATE TABLE (pre-WP-S0). States not yet migrated to a module in src/state-rules/ are figured from this table
+ * by the legacy branches of calculateStateReturnsAndUnifiedSummary. Its values are mostly 2024 figures applied to every
+ * year, and joint / head-of-household brackets made by makeBrackets multipliers: known wrong (see the registry). A state
+ * listed in src/state-rules/registry.ts is figured by its module, and its entry here (if any) is never read.
+ * State sessions: do not edit this table; add the state's module instead (docs/state_module_guide.md).
+ */
 export const STATE_TAX_RULES: Record<string, StateTaxRuleDefinition> = {
   AL: {
     code: 'AL', name: 'Alabama', hasIncomeTax: true,
@@ -1186,18 +1197,7 @@ export const STATE_TAX_RULES: Record<string, StateTaxRuleDefinition> = {
     ], 2),
     notes: 'Oregon progressive brackets (4.75% to 9.9%).'
   },
-  PA: {
-    code: 'PA',
-    name: 'Pennsylvania',
-    hasIncomeTax: true,
-    formResident: 'Form PA-40',
-    formNonResident: 'Form PA-40 Non-Resident',
-    standardDeduction: { single: 0, married_joint: 0, married_separate: 0, head_of_household: 0 },
-    isFlat: true,
-    flatRate: 0.0307,
-    reciprocalWith: ['NJ', 'MD', 'OH', 'VA', 'WV', 'IN'],
-    notes: 'Pennsylvania imposes a flat 3.07% tax rate with no standard deduction. Reciprocal with NJ, MD, OH, VA, WV, IN.'
-  },
+  // PA: figured by src/state-rules/pa.ts (WP-S0). Not in this legacy table.
   RI: {
     code: 'RI', name: 'Rhode Island', hasIncomeTax: true,
     formResident: 'Form RI-1040', formNonResident: 'Form RI-1040NR',
@@ -1324,6 +1324,13 @@ export const STATE_TAX_RULES: Record<string, StateTaxRuleDefinition> = {
 
 export function getStateTaxRule(code: string): StateTaxRuleDefinition {
   const upper = (code || '').toUpperCase().trim();
+  const mod = getStateModule(upper);
+  if (mod) {
+    // A migrated state: the legacy table has no rules for it. This descriptor is only for labels; nothing is figured
+    // from it (the module path runs first everywhere).
+    return { code: mod.code, name: mod.name, hasIncomeTax: true, formResident: mod.forms.resident, formNonResident: mod.forms.nonresident,
+      standardDeduction: { single: 0, married_joint: 0, married_separate: 0, head_of_household: 0 }, isFlat: true, flatRate: 0, reciprocalWith: mod.reciprocalWith };
+  }
   if (STATE_TAX_RULES[upper]) return STATE_TAX_RULES[upper];
   return {
     code: upper || 'OTHER',
@@ -1336,6 +1343,17 @@ export function getStateTaxRule(code: string): StateTaxRuleDefinition {
     flatRate: 0.045,
     notes: `Individual income tax return for ${upper}.`
   };
+}
+
+/** The states whose residents' wages `code` does not tax: from the state's module, or the legacy table. */
+export function reciprocalListOf(code: string): string[] {
+  const mod = getStateModule(code);
+  return mod ? mod.reciprocalWith : (getStateTaxRule(code).reciprocalWith || []);
+}
+
+/** A state's name, from its module or the legacy table. */
+export function stateNameOf(code: string): string {
+  return getStateModule(code)?.name || getStateTaxRule(code).name;
 }
 
 export function computeStateTaxFromBrackets(taxable: number, brackets: BracketDef[]): number {
@@ -3460,25 +3478,8 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     pluggedFormula: `Effective Rate = ${formatCurrencyExact(totalTaxLiability)} ÷ ${formatCurrency(grossIncome)} = ${formatPercent(effectiveRate)}`
   };
 
-  // 14. Multi-State Tax Return Engine & Unified Summary (Handles OSTC, Reciprocity, NYC Local Tax, DC Form D-30, WA 7% LTCG, NH 3% I&D, & State Itemized Deductions)
-  const { stateReturnsCalc, unifiedSummaryCalc } = calculateStateReturnsAndUnifiedSummary(
-    state,
-    w2List,
-    totalW2Wages,
-    grossIncome,
-    agi,
-    filingStatus,
-    totalTaxLiability,
-    totalWithheld,
-    netDifference,
-    isRefund,
-    scheduleECalc,
-    itemizedCalc,
-    creditsCalc.eitc,
-    { ira: iraDeduction, hsa: hsaDeduction, studentLoan: studentLoanInterest }
-  );
-
-  return {
+  // The federal return as figured; every state module reads its starting point and credits from it (WP-S0).
+  const federalResult: FederalResult = {
     year,
     filingStatus,
     w2Count: w2List.length,
@@ -3504,8 +3505,6 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     finalResultCalc,
     ficaCalc,
     stateTaxCalc,
-    stateReturnsCalc,
-    unifiedSummaryCalc,
     effectiveRateCalc,
     dependentsCalc,
     filingStatusCheck,
@@ -3533,6 +3532,27 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     w2Summary,
     form2441PartIII
   };
+
+  // 14. Multi-State Tax Return Engine & Unified Summary (Handles OSTC, Reciprocity, NYC Local Tax, DC Form D-30, WA 7% LTCG, NH 3% I&D, & State Itemized Deductions)
+  const { stateReturnsCalc, unifiedSummaryCalc } = calculateStateReturnsAndUnifiedSummary(
+    state,
+    w2List,
+    totalW2Wages,
+    grossIncome,
+    agi,
+    filingStatus,
+    totalTaxLiability,
+    totalWithheld,
+    netDifference,
+    isRefund,
+    scheduleECalc,
+    itemizedCalc,
+    creditsCalc.eitc,
+    { ira: iraDeduction, hsa: hsaDeduction, studentLoan: studentLoanInterest },
+    federalResult
+  );
+
+  return { ...federalResult, stateReturnsCalc, unifiedSummaryCalc };
 }
 
 /**
@@ -3558,7 +3578,9 @@ export function calculateStateReturnsAndUnifiedSummary(
   itemizedCalc?: ItemizedDeductionCalculation,
   federalEitc: number = 0,
   /** The federal Schedule 1 lines 20, 13 and 21 as allowed (states that add them back). Default: the typed amounts. */
-  federalAdjustments?: { ira: number; hsa: number; studentLoan: number }
+  federalAdjustments?: { ira: number; hsa: number; studentLoan: number },
+  /** The federal return as figured (WP-S0): state modules read their starting point and credits from it. */
+  federal?: FederalResult
 ): { stateReturnsCalc: StateReturnCalculation[]; unifiedSummaryCalc: UnifiedTaxSummary } {
   const effectiveStatus = normalizeFilingStatus(filingStatus);
   const year = state.year || 2024;
@@ -3591,7 +3613,22 @@ export function calculateStateReturnsAndUnifiedSummary(
   }
 
   const stateCodes = Array.from(stateCodesSet);
+  // A state with a module in src/state-rules/ is figured by it, and never by the legacy table below (WP-S0).
+  const residentModule = getStateModule(residentState);
   const residentRule = getStateTaxRule(residentState);
+  const moduleContext = (code: string, residency: 'resident' | 'nonresident', others: StateReturnCalculation[]): StateContext => {
+    if (!federal) throw new Error(`calculateStateReturnsAndUnifiedSummary: the federal result is needed for ${code}`);
+    return {
+      code,
+      year: (state.year || year) as TaxYear,
+      residency,
+      input: state,
+      federal,
+      documents: collectStateDocuments(state, code, residentState),
+      panels: (state.statePanels || []).filter(p => (p.state || '').toUpperCase() === code),
+      otherStateReturns: others,
+    };
+  };
 
   interface StateRawData {
     code: string;
@@ -3695,6 +3732,29 @@ export function calculateStateReturnsAndUnifiedSummary(
     const withholding = raw.w2Withheld;
     const localTax = raw.localWithheld;
 
+    const nrModule = getStateModule(code);
+    if (nrModule) {
+      const ctx = moduleContext(code, 'nonresident', []);
+      const docWithholding = stateWithholding(ctx).amount;
+      if ((reciprocalListOf(code).includes(residentState) || reciprocalListOf(residentState).includes(code)) && raw.rentalNet <= 0 && rulesForYear(nrModule, ctx.year)) {
+        nonResidentReturns.push({
+          result: 0, state: code, stateName: nrModule.name, residentStatus: 'non_resident', formName: nrModule.forms.nonresident,
+          hasIncomeTax: true, stateWages, stateStandardDeduction: 0, stateTaxableIncome: 0, stateTaxBeforeCredit: 0,
+          creditForOtherStates: 0, creditedStates: [], reciprocityExemption: true,
+          reciprocityNote: `Reciprocal agreement active between ${stateNameOf(residentState)} (${residentState}) and ${nrModule.name} (${code}). Your compensation is legally exempt from ${code} state tax and taxable only in your home state of ${residentState}.`,
+          stateTaxLiability: 0, localTaxLiability: 0, stateWithholding: docWithholding, localTaxWithheld: localTax,
+          netOutcome: docWithholding, isRefund: true, engine: 'module', supported: true, sourceFields: raw.sourceFieldIds,
+          generalFormula: `Tax = $0 (Reciprocal Agreement: ${residentState} & ${code})`,
+          pluggedFormula: `State Wages: ${formatCurrency(stateWages)} ➔ State Tax Liability = $0 (Exempt via ${residentState}/${code} Reciprocity)`
+        });
+      } else if (nrModule.computeNonresident) {
+        nonResidentReturns.push(runModuleReturn(nrModule, ctx));
+      } else {
+        nonResidentReturns.push(legacyModuleNonresidentReturn(nrModule, ctx, filingStatus, stateWages, docWithholding, localTax, raw.sourceFieldIds));
+      }
+      continue;
+    }
+
     // Special Case: Washington, D.C. Nonresident Rental Property (Form D-30 Unincorporated Business Franchise Tax)
     if (code === 'DC' && raw.w2Wages === 0 && (raw.rentalGross > 0 || raw.other1099 > 0)) {
       const dcGrossReceipts = raw.rentalGross > 0 ? raw.rentalGross : raw.other1099;
@@ -3746,8 +3806,7 @@ export function calculateStateReturnsAndUnifiedSummary(
     }
 
     // Check Reciprocity (applies to W-2 wage compensation)
-    const isReciprocal = ((rule.reciprocalWith && rule.reciprocalWith.includes(residentState)) ||
-                         (residentRule.reciprocalWith && residentRule.reciprocalWith.includes(code))) &&
+    const isReciprocal = (reciprocalListOf(code).includes(residentState) || reciprocalListOf(residentState).includes(code)) &&
                          raw.rentalNet <= 0;
 
     if (isReciprocal) {
@@ -3766,7 +3825,7 @@ export function calculateStateReturnsAndUnifiedSummary(
         creditForOtherStates: 0,
         creditedStates: [],
         reciprocityExemption: true,
-        reciprocityNote: `Reciprocal agreement active between ${residentRule.name} (${residentState}) and ${rule.name} (${code}). Your compensation is legally exempt from ${code} state tax and taxable only in your home state of ${residentState}.`,
+        reciprocityNote: `Reciprocal agreement active between ${stateNameOf(residentState)} (${residentState}) and ${rule.name} (${code}). Your compensation is legally exempt from ${code} state tax and taxable only in your home state of ${residentState}.`,
         stateTaxLiability: 0,
         localTaxLiability: 0,
         stateWithholding: withholding,
@@ -3888,7 +3947,9 @@ export function calculateStateReturnsAndUnifiedSummary(
   // Special Case 1: Washington State (0% Wage Tax, but 7% Excise Tax on Long-Term Capital Gains exceeding $270,000 in 2024 / $278,000 in 2025)
   // WA DOR inflation-adjusted standard deduction; 2026 not yet published, so the 2025 figure is carried forward
   const waLtcgThreshold = year === 2024 ? 270000 : 278000;
-  if (residentState === 'WA' && netLtcg > waLtcgThreshold) {
+  if (residentModule) {
+    residentReturn = runModuleReturn(residentModule, moduleContext(residentState, 'resident', nonResidentReturns));
+  } else if (residentState === 'WA' && netLtcg > waLtcgThreshold) {
     const waTaxableLtcg = netLtcg - waLtcgThreshold;
     const waExciseTax = Math.round(waTaxableLtcg * 0.07 * 100) / 100;
     const waNetDiff = resWithholding - waExciseTax;
@@ -3986,10 +4047,7 @@ export function calculateStateReturnsAndUnifiedSummary(
     // 1. CA & NJ do not conform to the federal HSA deduction (add back HSA to state income):
     const fedAdj = federalAdjustments || { ira: Number(state.adjustments?.ira) || 0, hsa: Number(state.adjustments?.hsa) || 0, studentLoan: Number(state.adjustments?.studentLoan) || 0 };
     const hsaAddBack = (residentState === 'CA' || residentState === 'NJ') ? fedAdj.hsa : 0;
-    // 2. PA (Form PA-40) taxes gross income classes without federal IRA/HSA/Student Loan adjustments or net capital loss offsets:
-    const paAddBack = residentState === 'PA'
-      ? (fedAdj.ira + fedAdj.hsa + fedAdj.studentLoan + (stGain + ltGain < 0 ? Math.abs(Math.max(-3000, stGain + ltGain)) : 0))
-      : 0;
+    // 2. (Pennsylvania's add-backs were here; PA is figured by src/state-rules/pa.ts since WP-S0.)
     // 3. State Long-Term Capital Gain Exclusions (SC 44%, NM 40%, ND 40%, WI 30%, AR 50%, VT up to $5,000):
     let stateLtcgExclusion = 0;
     if (netLtcg > 0) {
@@ -4016,14 +4074,13 @@ export function calculateStateReturnsAndUnifiedSummary(
 
     const modifications: StateModificationItem[] = [];
     if (hsaAddBack > 0) modifications.push({ label: `${residentState} HSA Add-Back`, amount: hsaAddBack, sourceId: `auto-state-${residentState.toLowerCase()}-hsa-addback` });
-    if (paAddBack > 0) modifications.push({ label: 'PA Non-Conformity Add-Back (IRA/HSA/Student Loan/Cap Loss)', amount: paAddBack, sourceId: `auto-state-${residentState.toLowerCase()}-pa-addback` });
     if (coSaltAddBack > 0) modifications.push({ label: 'CO State SALT Add-Back (Form DR 0104)', amount: coSaltAddBack, sourceId: 'auto-state-co-salt-addback' });
     if (stateLtcgExclusion > 0) modifications.push({ label: `${residentState} LTCG Exclusion`, amount: -stateLtcgExclusion, sourceId: `auto-state-${residentState.toLowerCase()}-ltcg-excl` });
     if (fedTaxSubtraction > 0) modifications.push({ label: `${residentState} Federal Tax Paid Deduction`, amount: -fedTaxSubtraction, sourceId: `auto-state-${residentState.toLowerCase()}-fed-tax-ded` });
     if (njPropertyTaxDed > 0) modifications.push({ label: 'NJ Property Tax Deduction (Cap $15,000)', amount: -njPropertyTaxDed, sourceId: `auto-state-${residentState.toLowerCase()}-prop-tax-ded` });
 
     const preModResidentWages = residentTotalWages;
-    residentTotalWages = Math.max(0, residentTotalWages + hsaAddBack + paAddBack + coSaltAddBack - stateLtcgExclusion - fedTaxSubtraction - njPropertyTaxDed);
+    residentTotalWages = Math.max(0, residentTotalWages + hsaAddBack + coSaltAddBack - stateLtcgExclusion - fedTaxSubtraction - njPropertyTaxDed);
 
     let baseStdDed = residentRule.standardDeduction[effectiveStatus] || 0;
     if (residentState === 'MD') {
@@ -4059,7 +4116,6 @@ export function calculateStateReturnsAndUnifiedSummary(
         case 'ny-tuition-credit': return Math.min(400, Math.round(amt * 0.04 * 100) / 100);
         case 'nj-property-tax-deduction': return Math.min(15000, amt);
         case 'dc-529-deduction': return Math.min(isMfj ? 8000 : 4000, amt);
-        case 'pa-529-deduction': return Math.min(18000, amt);
         case 'oh-bid': return Math.min(250000, amt);
         case 'in-renters-deduction': return Math.min(3000, amt);
         case 'in-529-credit': return Math.min(1500, Math.round(amt * 0.20 * 100) / 100);
@@ -4275,8 +4331,6 @@ export function calculateStateReturnsAndUnifiedSummary(
       stateExemptionCredit = numChildrenDep * 600;
     } else if (residentState === 'VT' && numChildrenDep > 0 && resAdjustedIncome <= 125000) {
       stateExemptionCredit = numChildrenDep * 1000;
-    } else if (residentState === 'PA' && resAdjustedIncome > 0 && resAdjustedIncome <= (isMfj ? 13000 : 6500) + totalDependents * 9500) {
-      stateExemptionCredit = resTentativeTax; // PA Schedule SP 100% Tax Forgiveness
     } else if (residentState === 'KY' && resAdjustedIncome > 0 && resAdjustedIncome <= 15060 + totalDependents * 5380) {
       stateExemptionCredit = resTentativeTax; // KY Family Size Tax Credit 100%
     }
@@ -4385,7 +4439,9 @@ export function calculateStateReturnsAndUnifiedSummary(
     totalStateNet += signedNet;
 
     let badge: string | undefined = undefined;
-    if (sr.creditForOtherStates > 0) {
+    if (sr.supported === false) {
+      badge = `Not supported for ${year}`;
+    } else if (sr.creditForOtherStates > 0) {
       badge = `🛡️ OSTC Credit (-${formatCurrency(sr.creditForOtherStates)})`;
     } else if (sr.reciprocityExemption) {
       badge = `🤝 Reciprocity Active (100% Refund)`;
@@ -4402,6 +4458,20 @@ export function calculateStateReturnsAndUnifiedSummary(
       isRefund: sr.isRefund,
       badge
     });
+    // Module returns keep local tax out of the state refund; it is shown on its own line (copied from W-2 box 19
+    // until the local packages figure it, so it nets to zero).
+    if (sr.engine === 'module' && sr.localTaxLiability > 0) {
+      totalStateLiability += sr.localTaxLiability;
+      totalStateWithholding += sr.localTaxWithheld;
+      lines.push({
+        jurisdiction: `${sr.stateName} local (W-2 box 19, not figured)`,
+        formName: sr.localRuleLabel || 'Local tax',
+        taxLiability: sr.localTaxLiability,
+        withholding: sr.localTaxWithheld,
+        netOutcome: Math.round((sr.localTaxWithheld - sr.localTaxLiability) * 100) / 100,
+        isRefund: sr.localTaxWithheld >= sr.localTaxLiability
+      });
+    }
   }
 
   totalStateNet = Math.round(totalStateNet * 100) / 100;
@@ -5678,6 +5748,7 @@ export function buildCalculationBlocks(state: TaxAppState, summary: TaxCalculati
 }
 
 export function buildStateCalcBlocks(sr: StateReturnCalculation, allStateReturns: StateReturnCalculation[]): CalcBlockDefinition[] {
+  if (sr.engine === 'module' && (sr.steps || sr.supported === false)) return buildModuleStateCalcBlocks(sr);
   const makeVar = (
     varId: string,
     label: string,

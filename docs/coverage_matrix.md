@@ -13,17 +13,17 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 442 | 0 | 116 | 109 | 46 | 163 | 8 | 101 | 384 |
-| States + DC | 1211 | 0 | 47 | 464 | 154 | 352 | 194 | 888 | 0 |
+| States + DC | 1211 | 0 | 47 | 469 | 153 | 348 | 194 | 876 | 62 |
 | Local | 56 | 0 | 3 | 4 | 12 | 37 | 0 | 33 | 0 |
-| All | 1709 | 0 | 166 | 577 | 212 | 552 | 202 | 1022 | 384 |
+| All | 1709 | 0 | 166 | 582 | 211 | 548 | 202 | 1010 | 446 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 47 | 268 | 0 of 43 | 0 of 43 | 0 of 27 | 76 |
-| 2025 | 47 | 268 | 0 of 43 | 0 of 43 | 0 of 27 | 229 |
-| 2026 | 49 | 269 | 0 of 43 | 0 of 43 | 0 of 27 | 79 |
+| 2024 | 47 | 268 | 0 of 43 | 0 of 43 | 0 of 27 | 102 |
+| 2025 | 47 | 268 | 0 of 43 | 0 of 43 | 0 of 27 | 256 |
+| 2026 | 49 | 269 | 0 of 43 | 0 of 43 | 0 of 27 | 88 |
 
 ## Federal forms
 
@@ -170,7 +170,7 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | OH | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ➖ | ✍️ | ❌ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 13 | 9 | 0 |
 | OK | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ✍️ | 🟡 | 🟡 | ❌ | ➖ | 🟡 | 🟡 | ➖ | 🟡 | ❌ | ❌ | 🟡 | ❌ | ✅ | ❌ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 9 | 0 |
 | OR | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ✍️ | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | ❌ | ➖ | 🟡 | ✍️ | ❌ | ✍️ | 🟡 | ❌ | ❌ | 16 | 12 | 0 |
-| PA | 🟡 | 🟡 | ✍️ | ❌ | ➖ | ✍️ | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | ❌ | ❌ | ❌ | 🟡 | ✍️ | ➖ | ✍️ | 🟡 | ❌ | ❌ | 11 | 11 | 0 |
+| PA | 🟡 | 🟡 | 🟡 | 🟡 | ➖ | ✍️ | ➖ | ✅ | 🟡 | ➖ | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | 🟡 | ❌ | 🟡 | ✍️ | ➖ | ✍️ | 🟡 | 🟡 | ❌ | 11 | 11 | 62 |
 | RI | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ➖ | 🟡 | 🟡 | ✅ | ➖ | ❌ | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ✍️ | ✍️ | ✍️ | ❌ | ➖ | 🟡 | ❌ | ❌ | 12 | 10 | 0 |
 | SC | 🟡 | 🟡 | ✍️ | ❌ | 🟡 | ❌ | 🟡 | 🟡 | ✅ | ➖ | ❌ | 🟡 | ➖ | 🟡 | ❌ | 🟡 | ❌ | ➖ | ✍️ | ✍️ | ➖ | ➖ | 🟡 | ❌ | ❌ | 13 | 8 | 0 |
 | SD | ✅ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | 0 | 0 | 0 |
@@ -222,7 +222,7 @@ Columns: **1** Filing requirement and filing status (core) · **2** Starting poi
 | OH | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
 | OK | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
 | OR | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
-| PA | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | 0 | 0 | 0 |
+| PA | ➖ | ➖ | ➖ | ➖ | ➖ | ➖ | ✅ | ✅ | ✅ | 11 | 11 | 3 |
 | RI | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
 | SC | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |
 | UT | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | 0 | 0 | 0 |

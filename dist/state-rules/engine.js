@@ -1,0 +1,219 @@
+import { inputNode, opNode, compileFormulaToLines } from '../formula-graph.js';
+import { r2 } from './common.js';
+const money = (n) => {
+    const v = Math.round(n * 100) / 100;
+    const s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
+    return `${v < 0 ? '-' : ''}$${s}`;
+};
+/** The rules for the context's year, or null when the module has none for that year. */
+export function rulesForYear(module, year) {
+    return module.years[year] || null;
+}
+/** The return for a year the module has no rules for. Nothing is figured, and the reason says so. */
+export function unsupportedYearReturn(module, ctx) {
+    const years = Object.keys(module.years).join(', ');
+    const reason = `${module.name} rules for tax year ${ctx.year} are not in the app (supported: ${years || 'none'}). Nothing was figured for this state.`;
+    return {
+        result: 0,
+        state: module.code,
+        stateName: module.name,
+        residentStatus: ctx.residency === 'resident' ? 'resident' : 'non_resident',
+        formName: ctx.residency === 'resident' ? module.forms.resident : module.forms.nonresident,
+        hasIncomeTax: true,
+        stateWages: 0,
+        stateStandardDeduction: 0,
+        stateTaxableIncome: 0,
+        stateTaxBeforeCredit: 0,
+        creditForOtherStates: 0,
+        creditedStates: [],
+        reciprocityExemption: false,
+        stateTaxLiability: 0,
+        localTaxLiability: 0,
+        stateWithholding: 0,
+        localTaxWithheld: 0,
+        netOutcome: 0,
+        isRefund: true,
+        engine: 'module',
+        supported: false,
+        unsupportedReason: reason,
+        notes: [reason],
+        sourceFields: [],
+        generalFormula: `${module.forms.resident}: not supported for ${ctx.year}`,
+        pluggedFormula: reason,
+    };
+}
+/** Turn a module's computation into the return: credit limits, totals, refund or amount owed. */
+export function finalizeModuleReturn(module, ctx, comp) {
+    let remaining = r2(Math.max(0, comp.taxBeforeCredits));
+    const credits = comp.credits.map(c => {
+        const amount = r2(Math.max(0, c.amount));
+        if (c.refundable)
+            return { ...c, amount, allowed: amount };
+        const allowed = r2(Math.min(amount, remaining));
+        remaining = r2(remaining - allowed);
+        return { ...c, amount, allowed };
+    });
+    const nonrefundable = r2(credits.filter(c => !c.refundable).reduce((s, c) => s + c.allowed, 0));
+    const refundable = r2(credits.filter(c => c.refundable).reduce((s, c) => s + c.allowed, 0));
+    const otherTaxes = r2(comp.otherTaxes.reduce((s, l) => s + l.amount, 0));
+    const totalTax = r2(Math.max(0, comp.taxBeforeCredits) - nonrefundable + otherTaxes);
+    const paid = r2(comp.payments.reduce((s, p) => s + Math.max(0, p.amount), 0));
+    const totalPayments = r2(paid + refundable);
+    const net = r2(totalPayments - totalTax);
+    const otherStateCredit = credits.filter(c => c.id === 'other_states').reduce((s, c) => s + c.allowed, 0);
+    const withheld = comp.payments.filter(p => p.id === 'withholding').reduce((s, p) => s + p.amount, 0);
+    const local = comp.localTax || { liability: 0, withheld: 0, label: '' };
+    const form = ctx.residency === 'resident' ? module.forms.resident : module.forms.nonresident;
+    const sourceIds = Array.from(new Set(comp.steps.reduce((acc, s) => acc.concat(s.sourceIds || []), [])
+        .concat(comp.payments.reduce((acc, p) => acc.concat(p.sourceIds || []), []))));
+    return {
+        result: totalTax,
+        state: module.code,
+        stateName: module.name,
+        residentStatus: ctx.residency === 'resident' ? 'resident' : 'non_resident',
+        formName: form,
+        hasIncomeTax: true,
+        stateWages: comp.stateIncome,
+        stateStandardDeduction: comp.deductions,
+        stateTaxableIncome: comp.taxableIncome,
+        stateTaxBeforeCredit: r2(comp.taxBeforeCredits),
+        creditForOtherStates: r2(otherStateCredit),
+        creditedStates: comp.creditedStates || [],
+        reciprocityExemption: false,
+        stateTaxLiability: totalTax,
+        localTaxLiability: local.liability,
+        localRuleLabel: local.label || undefined,
+        // Every payment and refundable credit, so that withholding minus liability is the refund or amount owed.
+        stateWithholding: totalPayments,
+        localTaxWithheld: local.withheld,
+        netOutcome: Math.abs(net),
+        isRefund: net >= 0,
+        notes: comp.notes,
+        isFlat: undefined,
+        stateExemptionAmount: comp.exemptions,
+        engine: 'module',
+        supported: true,
+        stateFilingStatus: comp.filingStatus,
+        stateFilingStatusLabel: comp.filingStatusLabel,
+        startingPoint: comp.startingPoint,
+        lines: comp.lines,
+        steps: comp.steps,
+        credits,
+        nonrefundableCredits: nonrefundable,
+        refundableCredits: refundable,
+        totalTax,
+        payments: comp.payments,
+        totalPayments,
+        refund: net > 0 ? net : 0,
+        amountOwed: net < 0 ? -net : 0,
+        sourceFields: sourceIds,
+        generalFormula: `${form}: tax − nonrefundable credits (limited to the tax) + other taxes; payments + refundable credits − total tax = refund or amount owed`,
+        pluggedFormula: `Tax ${money(comp.taxBeforeCredits)} − credits ${money(nonrefundable)}${otherTaxes ? ` + ${money(otherTaxes)}` : ''} = ${money(totalTax)}; payments ${money(paid)}${refundable ? ` + refundable credits ${money(refundable)}` : ''} − ${money(totalTax)} = ${net >= 0 ? 'refund' : 'owed'} ${money(Math.abs(net))}` +
+            (withheld ? ` (withholding ${money(withheld)})` : ''),
+    };
+}
+/** Run a module's resident (or nonresident) return for the context's year. */
+export function runModuleReturn(module, ctx) {
+    const rules = rulesForYear(module, ctx.year);
+    if (!rules)
+        return unsupportedYearReturn(module, ctx);
+    if (ctx.residency === 'nonresident') {
+        if (!module.computeNonresident)
+            throw new Error(`${module.code}: no nonresident computation`);
+        return finalizeModuleReturn(module, ctx, module.computeNonresident(ctx, rules));
+    }
+    return finalizeModuleReturn(module, ctx, module.computeResident(ctx, rules));
+}
+/**
+ * Pre-M2 nonresident return for a migrated state that has no computeNonresident: the module's legacyNonresidentTax on
+ * the income sourced to the state, minus withholding. Same result as the old table for the state.
+ */
+export function legacyModuleNonresidentReturn(module, ctx, federalStatus, sourcedIncome, withholding, localWithheld, sourceFieldIds) {
+    const rules = rulesForYear(module, ctx.year);
+    if (!rules)
+        return unsupportedYearReturn(module, ctx);
+    if (!module.legacyNonresidentTax)
+        throw new Error(`${module.code}: no nonresident computation`);
+    const { taxable, tax, deduction } = module.legacyNonresidentTax(sourcedIncome, federalStatus, rules);
+    const liability = Math.max(0, r2(tax));
+    const net = r2(withholding - liability);
+    return {
+        result: liability,
+        state: module.code,
+        stateName: module.name,
+        residentStatus: 'non_resident',
+        formName: module.forms.nonresident,
+        hasIncomeTax: true,
+        stateWages: sourcedIncome,
+        stateStandardDeduction: deduction,
+        stateTaxableIncome: taxable,
+        stateTaxBeforeCredit: liability,
+        creditForOtherStates: 0,
+        creditedStates: [],
+        reciprocityExemption: false,
+        stateTaxLiability: liability,
+        localTaxLiability: 0,
+        stateWithholding: withholding,
+        localTaxWithheld: localWithheld,
+        netOutcome: Math.abs(net),
+        isRefund: net >= 0,
+        engine: 'module',
+        supported: true,
+        notes: [`Nonresident ${module.name} tax is approximated on the income tagged to ${module.code} until nonresident returns are implemented (WP-M2).`],
+        sourceFields: sourceFieldIds,
+        generalFormula: `${module.forms.nonresident} (approximation until WP-M2): tax on income sourced to ${module.code}`,
+        pluggedFormula: `Taxable ${money(taxable)} ➔ ${module.code} tax ${money(liability)}`,
+    };
+}
+/** Calculation blocks for a module return: one for income to taxable income, one for tax to refund. */
+export function buildModuleStateCalcBlocks(sr) {
+    const key = sr.state.toLowerCase();
+    const cardId = `calc-state-${key}-card`;
+    const taxableId = `calc-state-${key}-taxable`;
+    const vars = {};
+    const lineLabel = (line) => (line ? `${sr.formName} line ${line}` : null);
+    if (sr.supported === false) {
+        const node = opNode(`line-state-${key}-unsupported`, 'Not supported for this tax year', 'add', [
+            inputNode(`st-unsup-${key}`, `state-group-${key}`, sr.unsupportedReason || 'Not supported', 0),
+        ], { value: 0, formLineLabel: sr.formName });
+        return [{
+                id: cardId, stepLabel: `${sr.stateName} • Not supported`, title: sr.unsupportedReason || sr.formName,
+                hasImpact: false, isOutput: true, lines: compileFormulaToLines(node, vars), variables: vars, sourceIds: [],
+            }];
+    }
+    const steps = sr.steps || [];
+    const cut = steps.findIndex(s => s.label.toLowerCase().includes('taxable income'));
+    const incomeSteps = cut >= 0 ? steps.slice(0, cut + 1) : steps;
+    const restSteps = cut >= 0 ? steps.slice(cut + 1) : [];
+    const toLines = (list, prefix) => list.reduce((acc, s, i) => {
+        const node = opNode(`line-state-${key}-${prefix}-${i}`, s.line ? `Line ${s.line}: ${s.label}` : s.label, 'add', [
+            inputNode(`st-${key}-${prefix}-${i}`, (s.sourceIds && s.sourceIds[0]) || `state-group-${key}`, s.label, s.amount),
+        ], { value: s.amount, formLineLabel: lineLabel(s.line) });
+        return acc.concat(compileFormulaToLines(node, vars));
+    }, []);
+    const outcome = opNode(`line-state-${key}-outcome`, sr.isRefund ? 'Refund' : 'Amount owed', 'sub', [
+        inputNode(`st-pay-${key}`, `state-group-${key}`, 'Payments and refundable credits', sr.totalPayments ?? sr.stateWithholding),
+        inputNode(`st-tax-${key}`, taxableId, `Total ${sr.state} tax`, sr.totalTax ?? sr.stateTaxLiability),
+    ], { value: (sr.totalPayments ?? sr.stateWithholding) - (sr.totalTax ?? sr.stateTaxLiability), formLineLabel: sr.formName });
+    return [
+        {
+            id: taxableId,
+            stepLabel: `${sr.stateName} • Step 1: Income to taxable income`,
+            title: `${sr.formName}${sr.stateFilingStatusLabel ? ` (${sr.stateFilingStatusLabel})` : ''}`,
+            hasImpact: true,
+            lines: toLines(incomeSteps, 'inc'),
+            variables: vars,
+            sourceIds: Array.from(new Set(incomeSteps.reduce((acc, s) => acc.concat(s.sourceIds || []), []).concat([`state-group-${key}`]))),
+        },
+        {
+            id: cardId,
+            stepLabel: `${sr.stateName} • Step 2: Tax, credits, payments`,
+            title: `${sr.formName} • Bottom Line`,
+            hasImpact: true,
+            isOutput: true,
+            lines: toLines(restSteps, 'tax').concat(compileFormulaToLines(outcome, vars)),
+            variables: vars,
+            sourceIds: [taxableId],
+        },
+    ];
+}

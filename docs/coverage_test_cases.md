@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 384 | 0 | 124 | 42 | 218 | 116 | 9 |
-| States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
+| States + DC | 62 | 0 | 2 | 20 | 40 | 47 | 46 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 384 | 0 | 124 | 42 | 218 | 166 | 59 |
+| All | 446 | 0 | 126 | 62 | 258 | 166 | 58 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 76 | 0 | 38 | 14 | 24 |
-| 2025 | 229 | 0 | 66 | 15 | 148 |
-| 2026 | 79 | 0 | 20 | 13 | 46 |
+| 2024 | 102 | 0 | 39 | 24 | 39 |
+| 2025 | 256 | 0 | 67 | 25 | 164 |
+| 2026 | 88 | 0 | 20 | 13 | 55 |
 
 ## By jurisdiction
 
@@ -66,7 +66,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Ohio (OH) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Oklahoma (OK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Oregon (OR) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
-| Pennsylvania (PA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
+| Pennsylvania (PA) | 62 | 0 | 2 | 20 | 40 | 1 | 0 |
 | Rhode Island (RI) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | South Carolina (SC) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (59)
+## 1. Implemented entries with no case (58)
 
 `--strict-cases` fails on this list.
 
@@ -166,7 +166,6 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.education_529.deduction` | NY 529 contribution subtraction ($5,000 / $10,000 MFJ) |
 | `NC.capital_gains` | Capital gains taxed as ordinary income |
 | `OK.education_529` | Oklahoma 529 contribution deduction ($10,000 / $20,000 MFJ) |
-| `PA.rates_brackets` | Flat 3.07% rate |
 | `RI.capital_gains` | Capital gains taxed as ordinary income |
 | `SC.capital_gains` | 44% net capital gain deduction |
 | `SD.filing_status_requirements` | South Dakota has no individual income tax return for wages |
@@ -251,7 +250,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f8995.minimum_2026` | 2026+ minimum $400 deduction with at least $1,000 of active QBI (IRC §199A(i)) | `FED.2026.form8995a_wage_limit_above_range`, `FED.2026.form8995_minimum_deduction` |
 | `FED.input_docs.w2_boxes_1_6` | Form W-2 boxes 1-6: wages, withholding, SS and Medicare wages and tax | `FED.2025.mfj_excess_social_security_per_person`, `FED.2025.w2_box6_additional_medicare_withheld`, `FED.2025.w2_box7_schedule_se_line8a` |
 
-## 3. Year-sensitive entries with no case for a year they mark implemented (29)
+## 3. Year-sensitive entries with no case for a year they mark implemented (28)
 
 `--strict-cases` fails on this list.
 
@@ -278,7 +277,6 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NY.personal_exemptions` | NY dependent exemption ($1,000 per dependent; no personal exemption) | 2024, 2025, 2026 | 2024, 2025, 2026 |
 | `NY.rates_brackets` | NY State tax rate schedule (4% to 10.9%) | 2024, 2025 | 2024, 2025 |
 | `NC.rates_brackets` | NC flat income tax rate | 2024, 2025 | 2024, 2025 |
-| `PA.rates_brackets` | Flat 3.07% rate | 2024, 2025, 2026 | 2024, 2025, 2026 |
 | `SC.eitc` | South Carolina EITC (125% of federal EITC, nonrefundable; capped at $200 from 2026) | 2024, 2025 | 2024, 2025 |
 | `VT.personal_exemptions` | Personal exemptions for taxpayer, spouse and dependents | 2024 | 2024 |
 | `VA.standard_deduction` | Virginia standard deduction | 2024 | 2024 |

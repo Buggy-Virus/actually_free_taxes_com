@@ -1,0 +1,145 @@
+/** Round to cents. */
+export const r2 = (n) => Math.round(n * 100) / 100;
+/** Round half up to whole dollars (the usual rule on state forms: 50 cents or more rounds up). */
+export const dollars = (n) => Math.sign(n) * Math.round(Math.abs(n) + 1e-9);
+/** A non-negative number from an input. */
+export const pos = (v) => Math.max(0, Number(v) || 0);
+/** A signed number from an input. */
+export const num = (v) => Number(v) || 0;
+/** Tax on taxable income from a rate schedule (each bracket's rate applies to the part of income inside it). */
+export function bracketTax(taxable, brackets) {
+    if (taxable <= 0)
+        return 0;
+    let tax = 0;
+    for (const b of brackets) {
+        if (taxable > b.min)
+            tax += (Math.min(taxable, b.max) - b.min) * b.rate;
+    }
+    return tax;
+}
+/** The state code a 1099 belongs to: its own state, or the resident state when it has none. */
+export function sourceStateOf(src, residentState) {
+    return ((src.state || '').trim() || residentState).toUpperCase();
+}
+/**
+ * Every document that carries state information for `code`: each W-2 state line for the state (boxes 15 to 20) and
+ * each 1099 / W-2G whose state is `code` (a form with no state belongs to the resident state).
+ */
+export function collectStateDocuments(input, code, residentState) {
+    const out = [];
+    (input.w2s || []).forEach((w, wIdx) => {
+        (w.states || []).forEach((s, sIdx) => {
+            if (((s.state || residentState).toUpperCase().trim()) !== code)
+                return;
+            out.push({
+                kind: 'W-2',
+                sourceId: `w2-${w.id ?? wIdx}-state-${s.id ?? sIdx}-box17`,
+                owner: w.owner === 'spouse' ? 'spouse' : 'taxpayer',
+                stateIncome: num(s.stateWages),
+                stateTaxWithheld: pos(s.stateTaxWithheld),
+                localWages: pos(s.localWages),
+                localTaxWithheld: pos(s.localTaxWithheld),
+                localityName: s.localityName || '',
+                ref: wIdx,
+            });
+        });
+    });
+    (input.otherIncome?.sources || []).forEach((src, i) => {
+        if (sourceStateOf(src, residentState) !== code)
+            return;
+        out.push({
+            kind: src.type,
+            sourceId: `input-source-${src.id ?? i}-state-withheld`,
+            owner: src.owner === 'spouse' ? 'spouse' : 'taxpayer',
+            stateIncome: num(src.stateIncome),
+            stateTaxWithheld: pos(src.stateTaxWithheld),
+            localWages: 0,
+            localTaxWithheld: 0,
+            localityName: '',
+            ref: src.id ?? i,
+        });
+    });
+    return out;
+}
+/** State income tax withheld on every document for the state (W-2 box 17, 1099 and W-2G state withholding). */
+export function stateWithholding(ctx) {
+    const docs = ctx.documents.filter(d => d.stateTaxWithheld > 0);
+    return { amount: r2(docs.reduce((s, d) => s + d.stateTaxWithheld, 0)), sourceIds: docs.map(d => d.sourceId) };
+}
+/** Local tax withheld (W-2 box 19) on the state's documents. */
+export function localWithholding(ctx) {
+    return r2(ctx.documents.reduce((s, d) => s + d.localTaxWithheld, 0));
+}
+/** The items of one panel (state.statePanels for this state with this key). */
+export function panelItems(ctx, key) {
+    return ctx.panels.filter(p => p.itemKey === key);
+}
+/** All rows of every item of a panel with fields. */
+export function panelRows(ctx, key) {
+    return panelItems(ctx, key).reduce((acc, p) => acc.concat(p.rows || []), []);
+}
+/** Sum of one field over every row of a panel (for a one-amount panel, field 'amount' sums the amounts). */
+export function panelSum(ctx, key, field = 'amount') {
+    const items = panelItems(ctx, key);
+    return r2(items.reduce((s, p) => {
+        if (p.rows && p.rows.length)
+            return s + p.rows.reduce((t, r) => t + num(r[field]), 0);
+        return s + (field === 'amount' ? num(p.amount) : 0);
+    }, 0));
+}
+/**
+ * The payments panel every state offers: estimated payments, the part of last year's overpayment credited to this
+ * year, and a payment made with an extension. A module includes it in its panels with `paymentsPanel(code)` and
+ * reads it with `paymentsFromPanel`.
+ */
+export function paymentsPanel(code) {
+    return {
+        key: `${code.toLowerCase()}-payments`,
+        section: 'credits',
+        title: `${code} estimated and other payments`,
+        officialTitle: `${code} estimated payments, prior-year overpayment, extension payment`,
+        shortExplanation: `Payments made to ${code} for this tax year other than withholding.`,
+        ratingKey: 'credits-other-dependents',
+        size: 'sm',
+        fields: [
+            { key: 'estimated', label: 'Estimated payments made for this tax year', kind: 'money' },
+            { key: 'priorYearOverpayment', label: 'Last year\'s overpayment credited to this year', kind: 'money' },
+            { key: 'extension', label: 'Payment made with an extension request', kind: 'money' },
+        ],
+    };
+}
+/** The three payments of `paymentsPanel`, with the line numbers of the state's form. */
+export function paymentsFromPanel(ctx, lines) {
+    const key = `${ctx.code.toLowerCase()}-payments`;
+    const out = [];
+    const add = (id, field, label, line) => {
+        const amount = Math.max(0, panelSum(ctx, key, field));
+        if (amount > 0)
+            out.push({ id, line, label, amount, sourceIds: [`state-${ctx.code.toLowerCase()}-credits`] });
+    };
+    add('prior_year_overpayment', 'priorYearOverpayment', 'Credit from last year\'s overpayment', lines.priorYearOverpayment);
+    add('estimated', 'estimated', 'Estimated payments', lines.estimated);
+    add('extension', 'extension', 'Extension payment', lines.extension);
+    return out;
+}
+/**
+ * Pre-M2 credit for tax paid to other states: for each nonresident return with tax, the lower of that tax and the
+ * resident tax times the share of income taxed there. This is the old engine's generic formula, kept so multi-state
+ * returns do not change before WP-M2 implements each state's own schedule. Not right for any state as written.
+ */
+export function legacyOtherStateCredit(ctx, residentTax, residentIncome) {
+    const credited = [];
+    let total = 0;
+    for (const nr of ctx.otherStateReturns) {
+        if (nr.stateTaxLiability > 0 && !nr.reciprocityExemption && nr.hasIncomeTax) {
+            const ratio = residentIncome > 0 ? Math.min(1.0, nr.stateWages / residentIncome) : 0;
+            const homeAttributable = r2(residentTax * ratio);
+            const creditAllowed = Math.min(nr.stateTaxLiability, homeAttributable);
+            if (creditAllowed > 0) {
+                credited.push({ fromState: nr.state, sourceTaxPaid: nr.stateTaxLiability, homeAttributableTax: homeAttributable, creditAllowed });
+                total += creditAllowed;
+            }
+        }
+    }
+    return { total: r2(total), credited };
+}

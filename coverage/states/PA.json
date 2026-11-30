@@ -9,45 +9,72 @@
       "category": "filing_status_requirements",
       "title": "PA filing requirement and filing status",
       "form": "PA-40, filing status",
-      "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
+      "authority": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "PA has only single, married joint, married separate and deceased statuses (HOH files as single); the flat rate makes status matter only for tax forgiveness, where the engine treats every non-MFJ filer as single (correct for HOH, but MFS filers must use combined spouse income for Schedule SP). The PA filing requirement (PA gross taxable income over $33, or a loss) is not tested.",
-      "verified": null
+      "engineAnchor": "export function paFilingStatus",
+      "gap": "Statuses S, J and M, per-spouse classes on a joint return and the $33 filing requirement note are figured. Left (WP-S1): the Deceased (D) and Final Return (F) statuses and annualization of a decedent's income; the conditions that force M (support or court-ordered liabilities, different year ends) are not checked; head of household and qualifying surviving spouse filing S is inferred from the booklet's definition of Single, which names neither.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "Booklet pp. 6-8: statuses S, J, M, F, D; \"The income and losses of a taxpayer and spouse must be determined separately\"; p. 4: file if \"total PA gross taxable income in excess of $33\" or any loss. Same in the 2024 booklet."
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.hoh_files_single"
     },
     {
       "id": "PA.starting_point",
       "category": "starting_point",
-      "title": "PA eight income classes instead of federal AGI",
+      "title": "PA eight income classes (PA-40 lines 1a-9), not federal AGI",
       "form": "PA-40, lines 1a-9",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
       "status": "partial",
-      "engineAnchor": "const paAddBack = residentState === 'PA'",
-      "gap": "PA does not start from federal AGI: it taxes eight separate classes, losses in one class cannot offset another, and there are no carryovers. The engine starts from federal AGI (or the larger of W-2 state wages), adds back IRA, HSA, student-loan interest and up to $3,000 of net capital loss, and otherwise lets Schedule C/E losses offset wages and keeps federal-only adjustments (half SE tax, SEP, self-employed health insurance, alimony) that PA does not allow.",
-      "verified": { "date": "2026-11-22", "source": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax", "finding": "PA taxes eight classes of income; losses in one class cannot offset income in another and cannot be carried to other years." }
+      "engineAnchor": "lines['9'] = ['1c', '2', '3', '4', '5', '6', '7', '8'].reduce",
+      "gap": "Lines 1a-9 are built per person from the documents (W-2 box 16, 1099-INT/DIV/R/NEC/K, W-2G, Schedule C, Form 8949, Schedule E, typed PA income by class), losses stay in their class and spouses do not offset. Left (WP-S1): a W-2 with no PA line uses box 1 plus elective deferrals instead of the W-2 RW reconciliation; nontaxable amounts inside box 16 (dependent care benefits in box 10, military pay outside PA, sick pay) are not removed; 1099-MISC and \"Other\" income is not classified (the user must enter it by class); PA Schedule C, E and F adjustments to federal figures (depreciation, sales tax expensing) are not made; the federal Schedule E is all the taxpayer's and a jointly owned property is not split; a federal K-1 goes to line 4 unless PA RK-1 rows replace it.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "Booklet pp. 8-20 (classes, \"Add only the positive income amounts from Lines 1c through 8\"), p. 15 (spouses may not offset; Mary and Ben example). Same text in the 2024 booklet."
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.booklet_mary_ben_lines_4_to_6"
     },
     {
       "id": "PA.additions_subtractions.hsa",
       "category": "additions_subtractions",
-      "title": "HSA, IRA and other PA-specific adjustments",
-      "form": "PA-40 line 10, Schedule O",
-      "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
+      "title": "Schedule O: HSA, MSA and student loan interest (PA-40 line 10)",
+      "form": "PA-40 line 10, Schedule O lines 5-10",
+      "authority": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40o.pdf",
       "status": "partial",
-      "engineAnchor": "PA Non-Conformity Add-Back (IRA/HSA/Student Loan/Cap Loss)",
-      "gap": "The engine adds back the federal HSA deduction, but PA allows HSA (and Archer MSA) contributions as a Schedule O deduction, so PA HSA contributors are overtaxed at 3.07%. IRA and student-loan add-backs are correct. Employee 401(k)/403(b) deferrals are PA-taxable compensation; the engine only captures them when W-2 Box 16 exceeds federal AGI.",
-      "verified": null
+      "engineAnchor": "MSA and HSA contributions allowed federally (Schedule O lines 5 and 6), per account holder",
+      "gap": "HSA contributions come from each person's federal Form 8889 line 13; student loan interest (2025 on) is the federal allowed amount up to $2,500; each person's Schedule O total is limited to that person's line 9. Left (WP-S1): Archer MSA contributions are typed (federal Form 8853 is not figured); the federal student loan interest is one figure for the return and is put in the taxpayer's column; 2026 caps are the 2025 ones until the 2026 Schedule O is published.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40o.pdf",
+        "finding": "Schedule O 2025 lines 5-11 (MSA/HSA \"allowed for federal purposes\", line 7 student loan interest \"may not exceed $2,500\", line 10 lesser of line 8 or 9 per person). 2024 Schedule O has no student loan line; booklet 2024 p. 20 \"PA law allows four deductions\"."
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.schedule_o_hsa_student_loan"
     },
     {
       "id": "PA.additions_subtractions.general",
       "category": "additions_subtractions",
-      "title": "Other PA exclusions (unemployment compensation, US obligation interest, other-state muni interest)",
+      "title": "PA exclusions: unemployment compensation, Social Security, U.S. obligation interest, other-state municipal interest",
       "form": "PA-40 Schedules A, B",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "PA does not tax unemployment compensation, but it stays in the engine's starting income; US obligation interest exclusion and the addition for non-PA municipal interest must be typed into generic panels.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/pa.ts",
+      "engineAnchor": "case '1099-G': case 'SSA-1099':",
+      "gap": "Unemployment compensation and Social Security are left out; U.S. obligation interest (1099-INT box 3) is left out and counted as Schedule SP eligibility income; tax-exempt interest (box 8) and exempt-interest dividends (1099-DIV box 12) are taxed as other states' obligations. Left (WP-S1): the part of box 8 / box 12 from Pennsylvania obligations, and fund dividends from U.S. obligations, are not excluded automatically (they can only be entered as a negative interest or dividend row under PA income by class).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "Booklet p. 8 \"Income not taxable for PA PIT purposes\" (Social Security, unemployment compensation); p. 14 interest from obligations of other states taxable, U.S. and PA obligations exempt; p. 15 capital gain distributions are dividends."
+      },
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.nontaxable_social_security_unemployment"
     },
     {
       "id": "PA.retirement_income",
@@ -55,9 +82,17 @@
       "title": "Exclusion of Social Security and retirement distributions",
       "form": "PA-40, line 1a instructions; Schedule W-2S",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
-      "status": "not_modeled",
-      "gap": "PA does not tax Social Security or distributions from eligible employer plans and IRAs after retirement age, but the engine starts from federal AGI, which includes taxable Social Security and pension/IRA distributions, and never subtracts them. Early distributions are taxable only above previously taxed contributions; not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Each 1099-R is treated by its box 7 code (booklet 1099-R Filing Tips): codes 3, 4, 6, 7, G, H, Q and full rollovers not taxable; D annuities as interest to the extent federally taxable; 1, 2, J and others taxable above the PA basis (box 5, or the basis entered); code 2 from an eligible plan after retirement and SERS / PSERS / PMRS when the user says so; Social Security not taxable. Left (WP-S1): an IRA distribution with code 7 is assumed to be after age 59 1/2 (not checked against the date of birth); codes 8 and P (earnings on excess contributions), ESOP and KSOP distributions, nonqualified deferred compensation and charitable gift annuities have no rule of their own; whether an employer plan is PA-eligible is the user's answer.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "Booklet pp. 11-14: eligible employer plans, IRA withdrawals taxable above contributions unless on or after age 59 1/2, 1099-R codes 1, 2, 3, 4, 7, D, G, H, tips 1-11. Same in the 2024 booklet."
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "engineAnchor": "export function pa1099R",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.retirement_1099r_classes"
     },
     {
       "id": "PA.standard_deduction",
@@ -65,9 +100,19 @@
       "title": "Standard deduction",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
       "status": "not_applicable",
-      "byYear": { "2024": "not_applicable", "2025": "not_applicable", "2026": "not_applicable" },
-      "verified": { "date": "2026-11-22", "source": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax", "finding": "The PA personal income tax does not provide for a standard deduction or personal exemption." },
-      "notes": "PA has no standard deduction in any year; the engine's $0 for every status is correct."
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
+      },
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "PA-40 2025 and 2024: lines 9-11 go from total PA taxable income to adjusted PA taxable income with only line 10 Schedule O deductions; no standard deduction."
+      },
+      "notes": "PA has no standard deduction in any year; src/state-rules/pa.ts has none (StateComputation.deductions is Schedule O line 10 only).",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.single_60000_refund"
     },
     {
       "id": "PA.itemized_deductions",
@@ -76,10 +121,16 @@
       "form": "PA-40 Schedule UE",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
+      "engineFile": "src/state-rules/pa.ts",
       "engineAnchor": "key: 'pa-ue-expenses'",
-      "gap": "PA has no itemized deductions, but allows unreimbursed employee expenses against compensation on Schedule UE. The user types a total; no rules on allowable expenses, and the engine applies it against all income rather than only the compensation class.",
-      "verified": null
+      "gap": "PA has no itemized deductions. Schedule UE expenses are typed per person and reduce only that person's compensation (line 1b, floored at line 1a). Left (WP-S1): Schedule UE itself (allowable expense categories, reimbursements in excess of expenses added to compensation, the Dave example on booklet p. 27) is not figured.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "Booklet p. 14 line 1b and pp. 27-30 Schedule UE; p. 15 spouses may not use each other's expenses."
+      },
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.schedule_ue_per_person"
     },
     {
       "id": "PA.personal_exemptions",
@@ -87,22 +138,42 @@
       "title": "Personal and dependent exemptions",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
       "status": "not_applicable",
-      "byYear": { "2024": "not_applicable", "2025": "not_applicable", "2026": "not_applicable" },
-      "verified": { "date": "2026-11-22", "source": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax", "finding": "PA does not provide for a standard deduction or personal exemption." },
-      "notes": "PA has no exemptions; PA is absent from STATE_PERSONAL_EXEMPTION and STATE_DEPENDENT_EXEMPTION, which is correct. Dependents matter only for tax forgiveness."
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
+      },
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "PA-40 2025 and 2024 have no exemption line; dependents appear only on line 19b (Schedule SP)."
+      },
+      "notes": "PA has no personal or dependent exemptions; dependents matter only for Schedule SP. src/state-rules/pa.ts returns exemptions 0.",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.single_60000_refund"
     },
     {
       "id": "PA.rates_brackets",
       "category": "rates_brackets",
       "title": "Flat 3.07% rate",
       "form": "PA-40, line 12",
-      "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
+      "authority": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
       "status": "implemented",
-      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "implemented" },
-      "engineAnchor": "flatRate: 0.0307,",
-      "gap": null,
-      "verified": { "date": "2026-11-22", "source": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax", "finding": "Tax is levied at 3.07 percent on taxable income of residents and nonresidents." },
-      "notes": "3.07% applies to every filing status; it has been unchanged since 2004 and no change is enacted for 2026."
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "rate: 0.0307,",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "2025 booklet p. 1 \"The state income tax rate for 2025 is 3.07 percent (0.0307)\"; 2024 booklet p. 1 the same for 2024; 2026 REV-413 (I) worksheet \"Multiply Line 1 by 3.07 percent (0.0307)\"."
+      },
+      "notes": "3.07% for every status; line 12 rounded to whole dollars (booklet p. 4). 2026 rate from the 2026 REV-413 (I) estimated-tax worksheet.",
+      "engineFile": "src/state-rules/pa.ts",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2026.single_60000_refund"
     },
     {
       "id": "PA.capital_gains",
@@ -111,9 +182,16 @@
       "form": "PA-40 Schedule D, line 5",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
       "status": "partial",
-      "engineAnchor": "(stGain + ltGain < 0 ? Math.abs(Math.max(-3000, stGain + ltGain)) : 0)",
-      "gap": "Engine adds back up to $3,000 of net capital loss, matching the PA rule that a net loss does not reduce other income. Federal capital loss carryovers included in AGI are not added back (PA allows no carryover), and gains on a principal residence or PA-specific basis differences are not handled.",
-      "verified": null
+      "engineAnchor": "PA has no short/long distinction, no $3,000 limit, no carryover",
+      "gap": "Line 5 nets each person's gains and losses with no short/long distinction, no $3,000 limit and no carryover; capital gain distributions go to line 3; an early withdrawal penalty above the account's interest is a line 5 loss. Left (WP-S1): federal Form 8949 adjustments (including wash sales) are used as they are; PA basis differences, the PA principal residence exclusion (PA Schedule 19), exempt obligations issued before Feb. 1, 1994, and the ban on installment reporting of intangibles are not handled.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "Booklet pp. 17-18 line 5: \"PA law does not distinguish between long-term and short term gains\", principal residence, exempt obligations; p. 15 forfeited interest penalty."
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.loss_does_not_offset_other_class"
     },
     {
       "id": "PA.surtaxes_amt_recapture",
@@ -131,9 +209,16 @@
       "form": "PA-40 Schedules C, E, RK-1",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
       "status": "partial",
-      "engineAnchor": "const paAddBack = residentState === 'PA'",
-      "gap": "Business and rental income flows through federal AGI, so a Schedule C or rental loss wrongly offsets wages (PA floors each class at zero). PA depreciation differences (no bonus depreciation, Section 179 limits), PA Schedule RK-1 amounts and the resident credit for PTET paid to other states are not modeled.",
-      "verified": null
+      "engineAnchor": "Schedule C businesses (federal net profit or loss, per owner).",
+      "gap": "Line 4 is each person's federal Schedule C net profit or loss, unlinked 1099-NEC / 1099-K / Schedule F after the pooled expenses, federal K-1 amounts, and typed PA RK-1 business amounts; a loss stays on line 4. Left (WP-S1): PA Schedule C / F adjustments (PA depreciation, no bonus depreciation, section 179 limits), short-term rentals from Schedule E, and the resident credit for PTET paid by entities.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "Booklet p. 17 line 4: \"You must use PA Schedule C ... Generally, you must adjust your federal amounts for PA tax purposes\"; p. 15 Mary and Ben example."
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.booklet_mary_ben_lines_4_to_6"
     },
     {
       "id": "PA.credit_other_states",
@@ -142,9 +227,10 @@
       "form": "PA-40 Schedule G-L, line 22",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
       "status": "partial",
-      "engineAnchor": "const homeAttributable = Math.round(resTentativeTax * ratio * 100) / 100;",
-      "gap": "Generic credit = min(other-state tax, PA tax x other-state wages / resident income). PA limits the credit per income class to PA tax on that income (3.07% of the income taxed by the other state), and the other-state tax used is the engine's simplified nonresident figure. Credit for taxes paid to foreign countries and other-state local taxes is not handled.",
-      "verified": null
+      "engineAnchor": "legacyOtherStateCredit(ctx, lines['12'], lines['11'])",
+      "gap": "Line 22 still uses the old generic formula (lower of the other state's tax and PA tax times the share of income taxed there), now from src/state-rules/common.ts. PA Schedule G-L (credit per income class, limited to PA tax on that income; foreign and local taxes) is WP-M2.",
+      "verified": null,
+      "engineFile": "src/state-rules/pa.ts"
     },
     {
       "id": "PA.reciprocity",
@@ -153,9 +239,14 @@
       "form": "Form REV-419 (employee certificate)",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
       "status": "partial",
-      "engineAnchor": "reciprocalWith: ['NJ', 'MD', 'OH', 'VA', 'WV', 'IN'],",
-      "gap": "The state list is right, but the engine zeroes the whole nonresident state return (including 1099 income tagged to that state) instead of only compensation, and drops reciprocity entirely when the filer has any rental income in that state.",
-      "verified": null
+      "engineAnchor": "reciprocalWith: ['IN', 'MD', 'NJ', 'OH', 'VA', 'WV'],",
+      "gap": "The state list is right. As before, the engine zeroes the whole nonresident PA return (including 1099 income tagged to PA) instead of only compensation, and drops reciprocity when the filer has rental income in PA (WP-M2).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "Booklet p. 11: \"Pennsylvania has agreements with Indiana, Maryland, New Jersey, Ohio, Virginia, and West Virginia.\" It does not apply to miscellaneous and non-employee compensation."
+      },
+      "engineFile": "src/state-rules/pa.ts"
     },
     {
       "id": "PA.nonresident_sourcing",
@@ -164,9 +255,10 @@
       "form": "PA-40 Schedule NRH",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "With PA's flat rate and no deduction, taxing PA-source wages, rents and other amounts at 3.07% is close. Gaps: interest, dividends and gains on intangibles are never PA-source for a nonresident but the engine taxes any 1099 tagged PA; Schedule NRH allocation of work days is not modeled; nonresidents can claim tax forgiveness, which the engine only applies to residents.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, _status, rules) =>",
+      "gap": "Until WP-M2 the PA module keeps the old nonresident approximation: income tagged to PA times 3.07%, now with withholding from every PA document. Gaps as before: intangibles income of nonresidents is never PA-source, Schedule NRH work-day allocation, nonresident tax forgiveness, line 17 NRK-1 withholding (WP-M2).",
+      "verified": null,
+      "engineFile": "src/state-rules/pa.ts"
     },
     {
       "id": "PA.part_year",
@@ -175,29 +267,49 @@
       "form": "PA-40 (part-year resident)",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
       "status": "not_modeled",
-      "gap": "No move dates in inputs; part-year residents (all income while resident plus PA-source income while nonresident) cannot be modeled.",
+      "gap": "No move dates in inputs; part-year residents (all income while resident plus PA-source income while nonresident) cannot be figured (WP-M1).",
       "verified": null
     },
     {
       "id": "PA.eitc",
       "category": "eitc",
       "title": "Working Pennsylvanians Tax Credit (10% of federal EITC, refundable)",
-      "form": "Computed by the Department from the federal return (tax year 2025); PA-40 line in later years",
+      "form": "No PA-40 line: the Department figures the WPTC from the federal return",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/working-pennsylvanians-tax-credit",
-      "status": "not_modeled",
-      "byYear": { "2024": "not_applicable", "2025": "not_modeled", "2026": "not_modeled" },
-      "gap": "Created by the 2025-26 budget (signed November 12, 2025) starting with tax year 2025: refundable credit of 10% of the federal EITC, maximum $805. PA is not in STATE_EITC_MULTIPLIERS, so 2025 and 2026 PA returns omit it. No PA EITC existed for 2024.",
-      "verified": { "date": "2026-11-22", "source": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/working-pennsylvanians-tax-credit", "finding": "WPTC = 10% of federal EITC, max $805, refundable, computed automatically by the Department beginning with the 2026 filing season." }
+      "status": "partial",
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "gap": "The Working Pennsylvanians Tax Credit (10% of the federal EITC, refundable, $805 maximum for 2025) is figured and added to the expected refund, outside the PA-40 lines (the Department computes it; there is no line). 2026: 10% with no published maximum and no 2026 form yet. Not known: how married-filing-separately and nonresident filers are treated (WP-M2 for nonresidents).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/working-pennsylvanians-tax-credit",
+        "finding": "\"The state credit equals 10 percent of your federal credit.\" \"The maximum state credit is $805.\" Refundable; \"The Department of Revenue will automatically calculate your WPTC.\" No WPTC line on the 2025 PA-40 or in the 2025 e-file handbook. None for 2024."
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "engineAnchor": "wptc: { rate: 0.10, max: 805 }",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.wptc_two_children"
     },
     {
       "id": "PA.child_dependent_credits",
       "category": "child_dependent_credits",
-      "title": "PA Child and Dependent Care Enhancement Program credit",
-      "form": "PA-40 Schedule DC",
-      "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
-      "status": "not_modeled",
-      "gap": "PA's refundable child and dependent care credit (100% of the federal credit from 2023 on, computed on Schedule DC) is not derived from dependents.childCareExpenses; the user can only type it into the generic state credit panel.",
-      "verified": null
+      "title": "PA Child and Dependent Care Enhancement Tax Credit (Schedule DC, refundable)",
+      "form": "PA-40 line 23, Schedule DC",
+      "authority": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40dc.pdf",
+      "status": "partial",
+      "gap": "The credit is federal Form 2441 line 9a, capped by the Schedule DC chart ($1,050 / $2,100 at $43,000 and under, $600 / $1,200 above), refundable on line 23. Left (WP-S1): the chart is headed \"Household Income\" while the text says \"PA taxable income\"; the engine uses PA-40 line 9, which needs confirming with the Department. 2026 uses the 2025 chart until the 2026 Schedule DC is published.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40dc.pdf",
+        "finding": "Schedule DC 2025 and 2024: \"Enter the amount as shown on Line 9a of your federal Form 2441. Enter on your PA-40, Line 23\"; \"This credit is refundable\"; cap chart."
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "engineAnchor": "const fed9a = pos(ctx.federal.creditsCalc.form2441?.['9a']);",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.schedule_dc_refundable_low_income"
     },
     {
       "id": "PA.property_rent_credits",
@@ -212,24 +324,48 @@
     {
       "id": "PA.education_529",
       "category": "education_529",
-      "title": "529 and ABLE contribution deduction (Schedule O)",
+      "title": "IRC 529 and PA ABLE contribution deductions (Schedule O Sections I and II)",
       "form": "PA-40 Schedule O",
-      "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
+      "authority": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40o.pdf",
       "status": "partial",
-      "engineAnchor": "case 'pa-529-deduction': return Math.min(18000, amt);",
-      "gap": "Engine caps the total at $18,000. PA allows up to the federal gift-tax exclusion per beneficiary per taxpayer: $18,000 for 2024, $19,000 for 2025 and 2026, so married couples ($38,000 per beneficiary for 2025) and multiple beneficiaries are under-deducted, and the 2025/2026 cap is stale. ABLE contributions are not separate.",
-      "verified": null
+      "engineAnchor": "const lim529 = rules.limit529PerBeneficiary;",
+      "gap": "529 contributions per beneficiary, limited for the taxpayer and for the spouse separately ($18,000 in 2024, $19,000 in 2025), and ABLE contributions limited per contributor and per account to the gift tax exclusion, each person's total limited to that person's line 9. 2026: the 2026 gift tax exclusion is $19,000 (Rev. Proc. 2025-32), but no 2026 Schedule O confirms the 529 limit yet.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40o.pdf",
+        "finding": "Schedule O 2025: \"Limit $19,000 per beneficiary, per taxpayer-spouse\"; ABLE \"annual federal gift tax exclusion amount ... $19,000\". 2024 booklet p. 20: $18,000. Rev. Proc. 2025-32 section 4.42(1): 2026 exclusion $19,000."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.schedule_o_529_per_beneficiary_per_spouse"
     },
     {
       "id": "PA.other_credits.tax_forgiveness",
       "category": "other_credits",
       "title": "Tax forgiveness (Schedule SP)",
       "form": "PA-40 Schedule SP, line 21",
-      "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/tax-forgiveness",
+      "authority": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40sp.pdf",
       "status": "partial",
-      "engineAnchor": "stateExemptionCredit = resTentativeTax; // PA Schedule SP 100% Tax Forgiveness",
-      "gap": "Only the 100% tier is applied ($6,500 single / $13,000 married + $9,500 per dependent). The partial tiers (90% down to 10%, each $250 above the 100% limit) are missing, so a filer just above the limit gets nothing. Eligibility is tested on the engine's federal-based income instead of Schedule SP eligibility income (PA taxable income plus nontaxable items such as tax-exempt interest, alimony and support, minus PA-excluded items).",
-      "verified": { "date": "2026-11-22", "source": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax/tax-forgiveness", "finding": "100% forgiveness at eligibility income $6,500 single / $13,000 married plus $9,500 per dependent child; forgiveness falls 10 points per $250 step down to 10%." }
+      "engineAnchor": "export function paForgivenessDecimal",
+      "gap": "Schedule SP is figured: Tables 1 and 2 with every 10% step, dependent children from the dependents list (child, stepchild, foster child, grandchild), line 16 = (line 12 - line 22) x the decimal; eligibility income = line 9 + U.S. obligation interest + 1099-R code 4 amounts + alimony + the nontaxable amounts typed on the SP panel. Left (WP-S1): the Deceased status and annualization; on a married-filing-separately return the spouse's eligibility income is typed; the nontaxable income on lines 2-10 other than those above is typed, not derived; more than nine dependents extends the tables at $9,500 per child (the PIT Guide was not read). 2026: the 2025 tables until the 2026 Schedule SP is published.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40sp.pdf",
+        "finding": "Schedule SP 2025 (identical to 2024): Eligibility Income Tables 1 ($6,500 ... $8,750; +$9,500 per child) and 2 ($13,000 ... $15,250); lines 1-16; married filing separately uses joint eligibility income and Table 2."
+      },
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.sp_table_single_8750_10pct"
     },
     {
       "id": "PA.other_credits.general",
@@ -238,9 +374,9 @@
       "form": "PA-40 Schedule OC",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "Schedule OC credits are typed in as one amount with no limits.",
+      "engineFile": "src/state-rules/pa.ts",
+      "engineAnchor": "key: 'pa-schedule-oc'",
+      "gap": "Schedule OC restricted credits are one typed total, limited to the tax left after the resident credit and forgiveness. The 2025 Schedule OC (credit-type codes) is not modeled credit by credit (WP-S1).",
       "verified": null
     },
     {
@@ -259,10 +395,11 @@
       "form": "Local returns (Act 32 EIT, Philadelphia)",
       "authority": "https://dced.pa.gov/local-government/local-income-tax-information",
       "status": "passthrough",
-      "engineAnchor": "localTaxLiability = resRaw.localWithheld;",
-      "gap": "The engine copies W-2 Box 19 local withholding as the local liability. No resident/workplace EIT rate lookup, no Philadelphia wage/net profits/school income tax computation, no LST.",
+      "engineAnchor": "label: 'PA local tax (copied from W-2 box 19; local returns are WP-L2)'",
+      "gap": "W-2 box 19 local withholding is copied as the local liability, now kept out of the PA refund and shown on its own summary line. No Act 32 EIT rate lookup, no Philadelphia wage, net profits or school income tax, no LST (WP-L2).",
       "verified": null,
-      "notes": "Regime detail is in coverage/local/PA.json."
+      "notes": "Regime detail is in coverage/local/PA.json.",
+      "engineFile": "src/state-rules/pa.ts"
     },
     {
       "id": "PA.withholding_payments",
@@ -271,19 +408,34 @@
       "form": "PA-40 lines 13-18; REV-1630",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
       "status": "partial",
-      "engineAnchor": "const totalResWithholding = localTaxLiability > 0 ? (resWithholding + resLocalTax) : resWithholding;",
-      "gap": "W-2 Box 17 withholding is credited. PA estimated payments, extension payments, nonresident withholding (REV-1667) and the REV-1630 underpayment penalty are not modeled. Local Box 19 withholding is added to the state refund line, which mixes PA and local refunds.",
-      "verified": null
+      "engineAnchor": "lines['13'] = dollars(wh.amount);",
+      "gap": "Line 13 takes PA withholding from every document (W-2 box 17, 1099-R, 1099-MISC, 1099-NEC, W-2G and other 1099s with PA in their state boxes); lines 14-16 (prior-year overpayment, estimated and extension payments) are entered on the payments panel; local withholding is no longer added to the PA refund. Left: line 17 NRK-1 nonresident withholding (WP-M2) and the REV-1630 underpayment penalty on line 27 (WP-S1).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "Booklet p. 21 lines 13-18: \"Enter your total PA tax withheld from Box 17 of your federal Form(s) W-2 ... Box 15 of your federal Form(s) W-2G ... Box 14 of your federal Form(s) 1099-R, Box 15 of your federal Form(s) 1099-MISC, and/or Box 5 of your federal Form(s) 1099-NEC.\""
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.withholding_from_1099r_and_w2g"
     },
     {
       "id": "PA.other_lines",
       "category": "other_lines",
-      "title": "Use tax, donations, refund credited forward",
+      "title": "Use tax, penalties, credit forward and donations (PA-40 lines 25-36)",
       "form": "PA-40 lines 25, 30-36",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
-      "status": "not_modeled",
-      "gap": "PA use tax (line 25), refund donations and credit of overpayment to next year are not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Line 25 use tax (Use Tax Worksheet with the 6/7/8% rates and Table 1) and line 31 credit forward are figured. Left (WP-S1): line 27 penalties and interest, and the refund donation lines 32-36.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "Booklet pp. 22-23: Use Tax Worksheet, Table 1 (same in 2024), lines 25-31."
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "engineAnchor": "lines['25'] = useTax;",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.use_tax_table1_and_purchases"
     },
     {
       "id": "PA.return_output",
@@ -292,7 +444,7 @@
       "form": "PA-40",
       "authority": "https://mypath.pa.gov",
       "status": "not_modeled",
-      "gap": "The app prints a summary worksheet, not the official PA-40 and schedules, and cannot e-file. PA residents can file free directly with the Department through myPATH (mypath.pa.gov), or via commercial software or paper.",
+      "gap": "The app prints a summary worksheet, not the official PA-40 and schedules (WP-O3; substitute forms need Department approval, see docs/form_approval_requirements.md). PA residents can file free through myPATH (mypath.pa.gov).",
       "verified": null
     }
   ]

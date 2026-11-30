@@ -4,6 +4,8 @@
  */
 
 import { PanelSectionCategory, PanelSize } from './types.js';
+import { getStateModule, findModulePanel } from './state-rules/index.js';
+import type { StatePanelField } from './state-rules/types.js';
 
 export interface StatePanelCatalogEntry {
   key: string;
@@ -14,6 +16,10 @@ export interface StatePanelCatalogEntry {
   shortExplanation: string;
   ratingKey: string;
   size: PanelSize;
+  /** WP-S0 module panels: the fields of each row (no fields: the one-amount panel). */
+  fields?: StatePanelField[];
+  repeatable?: boolean;
+  addLabel?: string;
 }
 
 export const STATE_PANEL_CATALOG: StatePanelCatalogEntry[] = [
@@ -165,27 +171,7 @@ export const STATE_PANEL_CATALOG: StatePanelCatalogEntry[] = [
     size: 'sm'
   },
 
-  // ===================== PA SPECIFIC =====================
-  {
-    key: 'pa-529-deduction',
-    states: ['PA'],
-    section: 'adjustments',
-    title: 'PA 529 College Savings Deduction',
-    officialTitle: 'PA-40 Schedule O • Up to $18,000/beneficiary',
-    shortExplanation: 'Deduct contributions to any state 529 plan from PA taxable income.',
-    ratingKey: 'adj-ira',
-    size: 'sm'
-  },
-  {
-    key: 'pa-ue-expenses',
-    states: ['PA'],
-    section: 'itemized',
-    title: 'PA Unreimbursed Employee Expenses',
-    officialTitle: 'PA-40 Schedule UE • Line 1a',
-    shortExplanation: 'PA allows deducting unreimbursed job expenses (union dues, tools, travel) against W-2 wages.',
-    ratingKey: 'sched-c-expenses',
-    size: 'sm'
-  },
+  // PA: its panels are in src/state-rules/pa.ts (WP-S0).
 
   // ===================== DC SPECIFIC =====================
   {
@@ -412,13 +398,21 @@ export const STATE_PANEL_CATALOG: StatePanelCatalogEntry[] = [
   { key: 'vt-renter-rebate', states: ['VT'], section: 'credits', title: 'VT Renter Credit', officialTitle: 'Form RCC-146', shortExplanation: 'Refundable Vermont renter credit based on income and rent.', ratingKey: 'itemized-mortgage', size: 'sm' }
 ];
 
+/**
+ * The panels offered for a state and section. A state with a module (src/state-rules/) offers only its module's panels;
+ * the shared catalog below, including its '*' entries, is for the states not yet migrated (WP-S0).
+ */
 export function getStateCatalogForSection(stateCode: string, section: PanelSectionCategory): StatePanelCatalogEntry[] {
   const code = stateCode.toUpperCase();
+  const mod = getStateModule(code);
+  if (mod) return mod.panels.filter(p => p.section === section).map(p => ({ ...p, states: [mod.code] }));
   return STATE_PANEL_CATALOG.filter(
     entry => entry.section === section && (entry.states === '*' || entry.states.includes(code))
   );
 }
 
 export function getStateCatalogEntry(key: string): StatePanelCatalogEntry | undefined {
+  const found = findModulePanel(key);
+  if (found) return { ...found.panel, states: [found.code] };
   return STATE_PANEL_CATALOG.find(e => e.key === key);
 }
