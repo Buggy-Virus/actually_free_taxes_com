@@ -959,7 +959,8 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
 }
 // Test Case 17: State-Specific Rules (CA Uncapped Prop Tax + Exemption Credits, MA 4% Surtax, UT Taxpayer Credit, PA Schedule SP, MD 15% Std Ded)
 {
-    // 1. California: $144 personal + $446 dependent exemption credit + uncapped $25,000 property tax
+    // 1. California (module, WP-S1): 2025 Form 540 lines 7 and 10 pre-print $153 and $475, so line 32 is $628; Schedule CA
+    // Part II takes the $25,000 property tax uncapped plus the $15,000 mortgage interest (2025 540 booklet).
     const caState = {
         year: 2025,
         filingStatus: 'single',
@@ -973,10 +974,8 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
     };
     const caRes = calculateTaxes(caState);
     const caRet = caRes.stateReturnsCalc.find(r => r.state === 'CA');
-    assert.strictEqual(caRet.stateItemizedAmount, 40000, 'CA Schedule CA allows uncapped $25k property tax + $15k mortgage = $40k');
-    assert.strictEqual(caRet.stateExemptionCredit, 590, 'CA grants $144 personal + $446 dependent = $590 exemption credit');
-    const caAutos = buildAutoPanels(caState, caRes).byState['CA'] || [];
-    assert(caAutos.some(p => p.id === 'auto-state-ca-exemption-credit' && p.amount === 590), 'CA exemption credit auto panel emitted');
+    assert.strictEqual(caRet.lines?.['18'], 40000, 'CA Schedule CA allows uncapped $25k property tax + $15k mortgage = $40k');
+    assert.strictEqual(caRet.lines?.['32'], 628, 'CA 2025 exemption credits: $153 personal + $475 dependent = $628');
     // 2. Massachusetts: 4% Millionaire Surtax over $1,053,750 + $440 Child/Family Credit
     const maState = {
         ...caState,

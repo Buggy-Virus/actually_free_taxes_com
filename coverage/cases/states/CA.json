@@ -1,0 +1,3103 @@
+{
+  "jurisdiction": "CA",
+  "cases": [
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.rate_schedule_example_mfj_125000",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-tax-rate-schedules.pdf",
+      "sourceNote": "\"How to Figure Tax Using the 2024 California Tax Rate Schedules\": Chris and Pat Smith, joint, taxable income $125,000, Schedule Y: 3,859.04 + 8% of the excess; \"After rounding the result, they will enter $4,920 on Form 540, line 31.\" Wages are taxable income plus the 2024 joint standard deduction $11,080.",
+      "covers": [
+        "CA.rates_brackets",
+        "CA.standard_deduction"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 136080,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 136080,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.stateFilingStatus": "2",
+        "stateReturnsCalc.CA.lines.18": 11080,
+        "stateReturnsCalc.CA.lines.19": 125000,
+        "stateReturnsCalc.CA.lines.31": 4920
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.rate_schedule_example_mfj_125000",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-tax-rate-schedules.pdf",
+      "sourceNote": "\"How to Figure Tax Using the 2025 California Tax Rate Schedules\": Chris and Pat Smith, joint, taxable income $125,000, Schedule Y: 3,974.82 + 8% of the excess; \"After rounding the result, they will enter $4,768 on Form 540, line 31.\" Wages are taxable income plus the 2025 joint standard deduction $11,412.",
+      "covers": [
+        "CA.rates_brackets",
+        "CA.standard_deduction"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 136412,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 136412,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.stateFilingStatus": "2",
+        "stateReturnsCalc.CA.lines.18": 11412,
+        "stateReturnsCalc.CA.lines.19": 125000,
+        "stateReturnsCalc.CA.lines.31": 4768
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2026.rate_schedule_example_mfj_125000",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.ftb.ca.gov/forms/2026/2026-540-tax-rate-schedules.pdf",
+      "sourceNote": "\"How to Figure Tax Using the 2026 California Tax Rate Schedules\": Chris and Pat Smith, joint, taxable income $125,000, Schedule Y: 4,109.92 + 8% of the excess; \"After rounding the result, they will enter $4,590 on Form 540, line 31.\" Wages are taxable income plus the 2026 joint standard deduction $11,800.",
+      "covers": [
+        "CA.rates_brackets",
+        "CA.standard_deduction"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 136800,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 136800,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.stateFilingStatus": "2",
+        "stateReturnsCalc.CA.lines.18": 11800,
+        "stateReturnsCalc.CA.lines.19": 125000,
+        "stateReturnsCalc.CA.lines.31": 4590
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.tax_table_single_81900",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "2024 California Tax Table, row $81,851 - $81,950: filing status 1 tax $4,159. Taxable income 81,900 = wages 87,440 less the standard deduction 5,540.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 87440,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 87440,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 81900,
+        "stateReturnsCalc.CA.lines.31": 4159
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.tax_table_married_joint_81900",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "2024 California Tax Table, row $81,851 - $81,950: filing status 2 tax $2,069. Taxable income 81,900 = wages 92,980 less the standard deduction 11,080.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 92980,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 92980,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 81900,
+        "stateReturnsCalc.CA.lines.31": 2069
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.tax_table_head_of_household_81900",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "2024 California Tax Table, row $81,851 - $81,950: filing status 4 tax $2,375. Taxable income 81,900 = wages 92,980 less the standard deduction 11,080.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 92980,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 92980,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 81900,
+        "stateReturnsCalc.CA.lines.31": 2375
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.tax_table_single_100000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "2024 California Tax Table, row $99,951 - $100,000: filing status 1 tax $5,840. Taxable income 100,000 = wages 105,540 less the standard deduction 5,540.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 105540,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 105540,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 100000,
+        "stateReturnsCalc.CA.lines.31": 5840
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.tax_table_married_joint_100000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "2024 California Tax Table, row $99,951 - $100,000: filing status 2 tax $3,154. Taxable income 100,000 = wages 111,080 less the standard deduction 11,080.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 111080,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 111080,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 100000,
+        "stateReturnsCalc.CA.lines.31": 3154
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.tax_table_head_of_household_100000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "2024 California Tax Table, row $99,951 - $100,000: filing status 4 tax $3,871. Taxable income 100,000 = wages 111,080 less the standard deduction 11,080.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 111080,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 111080,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 100000,
+        "stateReturnsCalc.CA.lines.31": 3871
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.tax_table_single_10800",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "2024 California Tax Table, row $10,751 - $10,850: filing status 1 tax $108. Taxable income 10,800 = wages 16,340 less the standard deduction 5,540.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 16340,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 16340,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 10800,
+        "stateReturnsCalc.CA.lines.31": 108
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.tax_table_married_joint_10800",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "2024 California Tax Table, row $10,751 - $10,850: filing status 2 tax $108. Taxable income 10,800 = wages 21,880 less the standard deduction 11,080.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 21880,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 21880,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 10800,
+        "stateReturnsCalc.CA.lines.31": 108
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.tax_table_head_of_household_10800",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "2024 California Tax Table, row $10,751 - $10,850: filing status 4 tax $108. Taxable income 10,800 = wages 21,880 less the standard deduction 11,080.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 21880,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 21880,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 10800,
+        "stateReturnsCalc.CA.lines.31": 108
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.tax_table_single_81900",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "2025 California Tax Table, row $81,851 - $81,950: filing status 1 tax $4,055. Taxable income 81,900 = wages 87,606 less the standard deduction 5,706.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 87606,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 87606,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 81900,
+        "stateReturnsCalc.CA.lines.31": 4055
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.tax_table_married_joint_81900",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "2025 California Tax Table, row $81,851 - $81,950: filing status 2 tax $2,004. Taxable income 81,900 = wages 93,312 less the standard deduction 11,412.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 93312,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 93312,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 81900,
+        "stateReturnsCalc.CA.lines.31": 2004
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.tax_table_head_of_household_81900",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "2025 California Tax Table, row $81,851 - $81,950: filing status 4 tax $2,287. Taxable income 81,900 = wages 93,312 less the standard deduction 11,412.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 93312,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 93312,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 81900,
+        "stateReturnsCalc.CA.lines.31": 2287
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.tax_table_single_100000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "2025 California Tax Table, row $99,951 - $100,000: filing status 1 tax $5,736. Taxable income 100,000 = wages 105,706 less the standard deduction 5,706.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 105706,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 105706,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 100000,
+        "stateReturnsCalc.CA.lines.31": 5736
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.tax_table_married_joint_100000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "2025 California Tax Table, row $99,951 - $100,000: filing status 2 tax $3,068. Taxable income 100,000 = wages 111,412 less the standard deduction 11,412.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 111412,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 111412,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 100000,
+        "stateReturnsCalc.CA.lines.31": 3068
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.tax_table_head_of_household_100000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "2025 California Tax Table, row $99,951 - $100,000: filing status 4 tax $3,708. Taxable income 100,000 = wages 111,412 less the standard deduction 11,412.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 111412,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 111412,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 100000,
+        "stateReturnsCalc.CA.lines.31": 3708
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.tax_table_single_10800",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "2025 California Tax Table, row $10,751 - $10,850: filing status 1 tax $108. Taxable income 10,800 = wages 16,506 less the standard deduction 5,706.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 16506,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 16506,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 10800,
+        "stateReturnsCalc.CA.lines.31": 108
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.tax_table_married_joint_10800",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "2025 California Tax Table, row $10,751 - $10,850: filing status 2 tax $108. Taxable income 10,800 = wages 22,212 less the standard deduction 11,412.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 22212,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 22212,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 10800,
+        "stateReturnsCalc.CA.lines.31": 108
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.tax_table_head_of_household_10800",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "2025 California Tax Table, row $10,751 - $10,850: filing status 4 tax $108. Taxable income 10,800 = wages 22,212 less the standard deduction 11,412.",
+      "covers": [
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 22212,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 22212,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 10800,
+        "stateReturnsCalc.CA.lines.31": 108
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.no_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "No income: line 13 = 0, line 19 = 0, line 31 = 0 (tax table row $1-$50 is $0), no tax, no refund.",
+      "covers": [
+        "CA.rates_brackets",
+        "CA.starting_point"
+      ],
+      "input": {
+        "residentState": "CA"
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.13": 0,
+        "stateReturnsCalc.CA.lines.19": 0,
+        "stateReturnsCalc.CA.lines.31": 0,
+        "stateReturnsCalc.CA.totalTax": 0,
+        "stateReturnsCalc.CA.refund": 0
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.no_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "No income: line 13 = 0, line 19 = 0, line 31 = 0 (tax table row $1-$50 is $0), no tax, no refund.",
+      "covers": [
+        "CA.rates_brackets",
+        "CA.starting_point"
+      ],
+      "input": {
+        "residentState": "CA"
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.13": 0,
+        "stateReturnsCalc.CA.lines.19": 0,
+        "stateReturnsCalc.CA.lines.31": 0,
+        "stateReturnsCalc.CA.totalTax": 0,
+        "stateReturnsCalc.CA.refund": 0
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2026.no_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2026/2026-540-booklet.pdf",
+      "sourceNote": "No income: line 13 = 0, line 19 = 0, line 31 = 0 (tax table row $1-$50 is $0), no tax, no refund.",
+      "covers": [
+        "CA.rates_brackets",
+        "CA.starting_point"
+      ],
+      "input": {
+        "residentState": "CA"
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.13": 0,
+        "stateReturnsCalc.CA.lines.19": 0,
+        "stateReturnsCalc.CA.lines.31": 0,
+        "stateReturnsCalc.CA.totalTax": 0,
+        "stateReturnsCalc.CA.refund": 0
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.single_60000_refund",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "Single, W-2 60,000 (box 16 60,000, box 17 3,000). Line 18 standard deduction 5,540; line 19 = 54,460; line 31 from the 2024 tax table (Schedule X at the row midpoint, rounded) = 1,848; line 32 personal exemption credit 149; line 35 = 1,699; refund = 3,000 - 1,699 = 1,301.",
+      "covers": [
+        "CA.rates_brackets",
+        "CA.standard_deduction",
+        "CA.personal_exemptions",
+        "CA.withholding_payments"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 60000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.18": 5540,
+        "stateReturnsCalc.CA.lines.19": 54460,
+        "stateReturnsCalc.CA.lines.31": 1848,
+        "stateReturnsCalc.CA.lines.32": 149,
+        "stateReturnsCalc.CA.lines.35": 1699,
+        "stateReturnsCalc.CA.refund": 1301
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.single_60000_refund",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Single, W-2 60,000 (box 16 60,000, box 17 3,000). Line 18 standard deduction 5,706; line 19 = 54,294; line 31 from the 2025 tax table (Schedule X at the row midpoint, rounded) = 1,793; line 32 personal exemption credit 153; line 35 = 1,640; refund = 3,000 - 1,640 = 1,360.",
+      "covers": [
+        "CA.rates_brackets",
+        "CA.standard_deduction",
+        "CA.personal_exemptions",
+        "CA.withholding_payments"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 60000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.18": 5706,
+        "stateReturnsCalc.CA.lines.19": 54294,
+        "stateReturnsCalc.CA.lines.31": 1793,
+        "stateReturnsCalc.CA.lines.32": 153,
+        "stateReturnsCalc.CA.lines.35": 1640,
+        "stateReturnsCalc.CA.refund": 1360
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2026.single_60000_refund",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2026/2026-540-tax-rate-schedules.pdf",
+      "sourceNote": "Single, W-2 60,000 (box 16 60,000, box 17 3,000). Line 18 standard deduction 5,900; line 19 = 54,100; line 31 from the 2026 tax table (Schedule X at the row midpoint, rounded) = 1,731; line 32 personal exemption credit 158; line 35 = 1,573; refund = 3,000 - 1,573 = 1,427. 2026: schedule and exemption credit from the 2026 rate schedules and Tax News Oct. 2026; the 2026 tax table is not published and is built the same way.",
+      "covers": [
+        "CA.rates_brackets",
+        "CA.standard_deduction",
+        "CA.personal_exemptions",
+        "CA.withholding_payments"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 60000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.18": 5900,
+        "stateReturnsCalc.CA.lines.19": 54100,
+        "stateReturnsCalc.CA.lines.31": 1731,
+        "stateReturnsCalc.CA.lines.32": 158,
+        "stateReturnsCalc.CA.lines.35": 1573,
+        "stateReturnsCalc.CA.refund": 1427
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.exemptions_senior_blind_dependents",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540.pdf",
+      "sourceNote": "Form 540 lines 7-11 (2024 pre-printed amounts $149 and $461): line 7 joint = 2 x 149; line 8 spouse blind = 149; line 9 taxpayer born 1955 (65 or older) = 149; line 10 two dependents = 2 x 461; line 11 = 1518. AGI 90,000 is under the line 32 threshold, so line 32 = line 11.",
+      "covers": [
+        "CA.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1970-05-01",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 90000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.7": 298,
+        "stateReturnsCalc.CA.lines.8": 149,
+        "stateReturnsCalc.CA.lines.9": 149,
+        "stateReturnsCalc.CA.lines.10": 922,
+        "stateReturnsCalc.CA.lines.11": 1518,
+        "stateReturnsCalc.CA.lines.32": 1518
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.exemptions_senior_blind_dependents",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540.pdf",
+      "sourceNote": "Form 540 lines 7-11 (2025 pre-printed amounts $153 and $475): line 7 joint = 2 x 153; line 8 spouse blind = 153; line 9 taxpayer born 1955 (65 or older) = 153; line 10 two dependents = 2 x 475; line 11 = 1562. AGI 90,000 is under the line 32 threshold, so line 32 = line 11.",
+      "covers": [
+        "CA.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1970-05-01",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 90000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.7": 306,
+        "stateReturnsCalc.CA.lines.8": 153,
+        "stateReturnsCalc.CA.lines.9": 153,
+        "stateReturnsCalc.CA.lines.10": 950,
+        "stateReturnsCalc.CA.lines.11": 1562,
+        "stateReturnsCalc.CA.lines.32": 1562
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2026.exemptions_senior_blind_dependents",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540.pdf",
+      "sourceNote": "Form 540 lines 7-11 (2026 pre-printed amounts $158 and $491): line 7 joint = 2 x 158; line 8 spouse blind = 158; line 9 taxpayer born 1955 (65 or older) = 158; line 10 two dependents = 2 x 491; line 11 = 1614. AGI 90,000 is under the line 32 threshold, so line 32 = line 11.",
+      "covers": [
+        "CA.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1970-05-01",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 90000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.7": 316,
+        "stateReturnsCalc.CA.lines.8": 158,
+        "stateReturnsCalc.CA.lines.9": 158,
+        "stateReturnsCalc.CA.lines.10": 982,
+        "stateReturnsCalc.CA.lines.11": 1614,
+        "stateReturnsCalc.CA.lines.32": 1614
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.exemption_credit_phaseout_single_300000",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "Line 32 AGI Limitation Worksheet: a = 300,000; b = 244,857; c = 55,143; d = c / 2,500 rounded up = 23; e = 23 x $6 = 138; f = 1; g = 138; h = 149; i = 11. Line 31: Schedule X on 294,460 = 23,927.",
+      "covers": [
+        "CA.personal_exemptions",
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 300000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 300000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.32": 11,
+        "stateReturnsCalc.CA.lines.31": 23927
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.exemption_credit_phaseout_single_300000",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Line 32 AGI Limitation Worksheet: a = 300,000; b = 252,203; c = 47,797; d = c / 2,500 rounded up = 20; e = 20 x $6 = 120; f = 1; g = 120; h = 153; i = 33. Line 31: Schedule X on 294,294 = 23,808.",
+      "covers": [
+        "CA.personal_exemptions",
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 300000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 300000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.32": 33,
+        "stateReturnsCalc.CA.lines.31": 23808
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.schedule_ca_interest_unemployment_hsa",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "Schedule CA (540) Part I: line 2 column B U.S. Treasury interest (1099-INT box 3) 1,000 and column C non-California bond interest (box 8) 2,000; Section B line 7 column B unemployment 5,000; line 1h column C employer HSA contribution (W-2 box 12 code W) 1,500. Line 13 federal AGI = 50,000 + 1,000 + 5,000 = 56,000; line 14 = 6,000; line 16 = 3,500; line 17 = 53,500; line 19 = 53,500 - 5,540 = 47,960; line 31 tax table = 1,458.",
+      "covers": [
+        "CA.starting_point",
+        "CA.additions_subtractions.other",
+        "CA.additions_subtractions.hsa"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "box12aCode": "W",
+            "box12aAmount": 1500
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Treasury",
+              "amount": 0,
+              "treasuryInterest": 1000,
+              "taxExemptInterest": 2000
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "EDD",
+              "amount": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.13": 56000,
+        "stateReturnsCalc.CA.lines.14": 6000,
+        "stateReturnsCalc.CA.lines.16": 3500,
+        "stateReturnsCalc.CA.lines.17": 53500,
+        "stateReturnsCalc.CA.lines.19": 47960,
+        "stateReturnsCalc.CA.lines.31": 1458
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.schedule_ca_interest_unemployment_hsa",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Schedule CA (540) Part I: line 2 column B U.S. Treasury interest (1099-INT box 3) 1,000 and column C non-California bond interest (box 8) 2,000; Section B line 7 column B unemployment 5,000; line 1h column C employer HSA contribution (W-2 box 12 code W) 1,500. Line 13 federal AGI = 50,000 + 1,000 + 5,000 = 56,000; line 14 = 6,000; line 16 = 3,500; line 17 = 53,500; line 19 = 53,500 - 5,706 = 47,794; line 31 tax table = 1,403.",
+      "covers": [
+        "CA.starting_point",
+        "CA.additions_subtractions.other",
+        "CA.additions_subtractions.hsa"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "box12aCode": "W",
+            "box12aAmount": 1500
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Treasury",
+              "amount": 0,
+              "treasuryInterest": 1000,
+              "taxExemptInterest": 2000
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "EDD",
+              "amount": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.13": 56000,
+        "stateReturnsCalc.CA.lines.14": 6000,
+        "stateReturnsCalc.CA.lines.16": 3500,
+        "stateReturnsCalc.CA.lines.17": 53500,
+        "stateReturnsCalc.CA.lines.19": 47794,
+        "stateReturnsCalc.CA.lines.31": 1403
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.itemized_limitation_single_400000",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "Schedule CA Part II: real estate tax 20,000 (no cap), mortgage interest 30,000, cash charity 10,000 (under 50% of AGI): line 28 = 60,000. Line 29 Itemized Deductions Worksheet: line 3 = 60,000; line 4 = 48,000; line 7 = 400,000 - 244,857 = 155,143; line 8 = 6% = 9,309; line 10 = 60,000 - 9,309 = 50,691. Line 19 = 349,309; line 31 Schedule X = 29,028; line 32 = 0 (phased out: d = 63, e > $153).",
+      "covers": [
+        "CA.itemized_deductions",
+        "CA.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 400000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 400000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 20000,
+          "mortgageInterest": 30000,
+          "charity": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-II-28": 60000,
+        "stateReturnsCalc.CA.lines.18": 50691,
+        "stateReturnsCalc.CA.lines.19": 349309,
+        "stateReturnsCalc.CA.lines.31": 29028,
+        "stateReturnsCalc.CA.lines.32": 0
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.itemized_limitation_single_400000",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Schedule CA Part II: real estate tax 20,000 (no cap), mortgage interest 30,000, cash charity 10,000 (under 50% of AGI): line 28 = 60,000. Line 29 Itemized Deductions Worksheet: line 3 = 60,000; line 4 = 48,000; line 7 = 400,000 - 252,203 = 147,797; line 8 = 6% = 8,868; line 10 = 60,000 - 8,868 = 51,132. Line 19 = 348,868; line 31 Schedule X = 28,883; line 32 = 0 (phased out: d = 60, e > $153).",
+      "covers": [
+        "CA.itemized_deductions",
+        "CA.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 400000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 400000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 20000,
+          "mortgageInterest": 30000,
+          "charity": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-II-28": 60000,
+        "stateReturnsCalc.CA.lines.18": 51132,
+        "stateReturnsCalc.CA.lines.19": 348868,
+        "stateReturnsCalc.CA.lines.31": 28883,
+        "stateReturnsCalc.CA.lines.32": 0
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.renters_credit_single",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "Renter's Credit Qualification Record: CA AGI 40,000 is under the 2024 limit; single: $60 on line 46. Line 19 = 34,460; line 31 = 762; line 32 = 149; line 35 = 613; line 48 = 553.",
+      "covers": [
+        "CA.property_rent_credits"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-renters-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "paidRent": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.46": 60,
+        "stateReturnsCalc.CA.lines.48": 553
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.renters_credit_single",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Renter's Credit Qualification Record: CA AGI 40,000 is under the 2025 limit; single: $60 on line 46. Line 19 = 34,294; line 31 = 736; line 32 = 153; line 35 = 583; line 48 = 523.",
+      "covers": [
+        "CA.property_rent_credits"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-renters-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "paidRent": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.46": 60,
+        "stateReturnsCalc.CA.lines.48": 523
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2026.renters_credit_single",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Renter's Credit Qualification Record: CA AGI 40,000 is under the 2026 limit; single: $60 on line 46. Line 19 = 34,100; line 31 = 706; line 32 = 158; line 35 = 548; line 48 = 488.",
+      "covers": [
+        "CA.property_rent_credits"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-renters-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "paidRent": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.46": 60,
+        "stateReturnsCalc.CA.lines.48": 488
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.renters_credit_over_agi_limit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Renter's credit: single CA AGI must be $53,994 or less; AGI 53,995: no credit. Joint/HOH limit is twice that; a head of household at 60,000 gets $120.",
+      "covers": [
+        "CA.property_rent_credits"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 53995,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 53995,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-renters-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "paidRent": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.46": 0
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.renters_credit_hoh_120",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Renter's Credit Qualification Record question 11: head of household enters $120.",
+      "covers": [
+        "CA.property_rent_credits"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 60000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-renters-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "paidRent": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.46": 120
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2026.renters_credit_over_agi_limit",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+      "sourceNote": "Renter's credit: single CA AGI must be $55,830 or less; AGI 55,831: no credit. Joint/HOH limit is twice that; a head of household at 60,000 gets $120.",
+      "covers": [
+        "CA.property_rent_credits"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 55831,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 55831,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-renters-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "paidRent": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.46": 0
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2026.renters_credit_hoh_120",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/about-ftb/newsroom/tax-news/2026/10.html",
+      "sourceNote": "Renter's Credit Qualification Record question 11: head of household enters $120.",
+      "covers": [
+        "CA.property_rent_credits"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2016-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 60000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-renters-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "paidRent": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.46": 120
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.behavioral_health_tax_1100000",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "Line 62 worksheet: taxable income 1,100,000 - 1,000,000 = 100,000 x 1% = 1,000. Line 31 Schedule X = 116,695. Wages 1,100,000 + standard deduction 5,540 (itemized none); exemption credit fully phased out.",
+      "covers": [
+        "CA.surtaxes_amt_recapture.mhst",
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 1105540,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 1105540,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 1100000,
+        "stateReturnsCalc.CA.lines.31": 116695,
+        "stateReturnsCalc.CA.lines.32": 0,
+        "stateReturnsCalc.CA.lines.62": 1000
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.behavioral_health_tax_1100000",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Line 62 worksheet: taxable income 1,100,000 - 1,000,000 = 100,000 x 1% = 1,000. Line 31 Schedule X = 116,137. Wages 1,100,000 + standard deduction 5,706 (itemized none); exemption credit fully phased out.",
+      "covers": [
+        "CA.surtaxes_amt_recapture.mhst",
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 1105706,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 1105706,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 1100000,
+        "stateReturnsCalc.CA.lines.31": 116137,
+        "stateReturnsCalc.CA.lines.32": 0,
+        "stateReturnsCalc.CA.lines.62": 1000
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2026.behavioral_health_tax_1100000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Line 62 worksheet: taxable income 1,100,000 - 1,000,000 = 100,000 x 1% = 1,000. Line 31 Schedule X = 115,485. Wages 1,100,000 + standard deduction 5,900 (itemized none); exemption credit fully phased out.",
+      "covers": [
+        "CA.surtaxes_amt_recapture.mhst",
+        "CA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 1105900,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 1105900,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 1100000,
+        "stateReturnsCalc.CA.lines.31": 115485,
+        "stateReturnsCalc.CA.lines.32": 0,
+        "stateReturnsCalc.CA.lines.62": 1000
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.child_care_ftb3506",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-3506-instructions.html",
+      "sourceNote": "FTB 3506: one child under 13, expenses 4,000, both spouses earn: line 3 = 3,000 (one qualifying person); line 6 = 3,000; line 7 (federal AGI 60,000 is over 43,000) = .20; line 8 = 600; line 9 (over 40,000, not over 70,000) = .43; line 10 = 258 on Form 540 line 40.",
+      "covers": [
+        "CA.child_dependent_credits.child_care"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "box1": 20000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 4000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2019-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.3506-8": 600,
+        "stateReturnsCalc.CA.lines.40": 258
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.child_care_ftb3506",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-3506-instructions.html",
+      "sourceNote": "FTB 3506: one child under 13, expenses 4,000, both spouses earn: line 3 = 3,000 (one qualifying person); line 6 = 3,000; line 7 (federal AGI 60,000 is over 43,000) = .20; line 8 = 600; line 9 (over 40,000, not over 70,000) = .43; line 10 = 258 on Form 540 line 40.",
+      "covers": [
+        "CA.child_dependent_credits.child_care"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "id": 1,
+            "box1": 20000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 4000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.3506-8": 600,
+        "stateReturnsCalc.CA.lines.40": 258
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.joint_custody_hoh_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "Credit for Joint Custody Head of Household (code 170) worksheet: line 1 = Form 540 line 35 = 382 - 149 = 233; x 30% = 69.90; credit 70 (cap $592).",
+      "covers": [
+        "CA.other_credits.senior_hoh_dependent_parent"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-credit-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "jointCustodyHoh": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.35": 233,
+        "stateReturnsCalc.CA.lines.code-170": 70
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.joint_custody_hoh_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Credit for Joint Custody Head of Household (code 170) worksheet: line 1 = Form 540 line 35 = 375 - 153 = 222; x 30% = 66.60; credit 67 (cap $610).",
+      "covers": [
+        "CA.other_credits.senior_hoh_dependent_parent"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-credit-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "jointCustodyHoh": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.35": 222,
+        "stateReturnsCalc.CA.lines.code-170": 67
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.senior_hoh_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "Credit for Senior Head of Household (code 163): 65 or older (born 1958), qualifying person died in a prior year, AGI 50,000 not over 95,779: line 19 44,460 x 2% = 889 (cap $1,806). Line 9 senior exemption 149.",
+      "covers": [
+        "CA.other_credits.senior_hoh_dependent_parent",
+        "CA.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "CA",
+        "taxpayer": {
+          "dateOfBirth": "1958-03-01"
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-credit-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "seniorHohQualifyingDied": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.9": 149,
+        "stateReturnsCalc.CA.lines.code-163": 889
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.senior_hoh_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Credit for Senior Head of Household (code 163): 65 or older (born 1958), qualifying person died in a prior year, AGI 50,000 not over 98,652: line 19 44,294 x 2% = 886 (cap $1,860). Line 9 senior exemption 153.",
+      "covers": [
+        "CA.other_credits.senior_hoh_dependent_parent",
+        "CA.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "CA",
+        "taxpayer": {
+          "dateOfBirth": "1958-03-01"
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 50000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-credit-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "seniorHohQualifyingDied": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.9": 153,
+        "stateReturnsCalc.CA.lines.code-163": 886
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.military_retirement_exclusion",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Schedule CA line 5 column B: uniformed services retirement pay 30,000, federal AGI 70,000 (not over 125,000): exclusion limited to 20,000. Line 14 = 20,000; line 17 = 50,000.",
+      "covers": [
+        "CA.retirement_income.pensions"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "other-income",
+            "itemKey": "ca-retirement-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "militaryRetirement": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.13": 70000,
+        "stateReturnsCalc.CA.lines.14": 20000,
+        "stateReturnsCalc.CA.lines.17": 50000
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.military_retirement_no_exclusion",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "2025 booklet: the military retirement exclusion applies \"For taxable years beginning on or after January 1, 2025\"; in 2024 the pay stays taxed: line 14 = 0, line 17 = 70,000.",
+      "covers": [
+        "CA.retirement_income.pensions"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "other-income",
+            "itemKey": "ca-retirement-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "militaryRetirement": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.14": 0,
+        "stateReturnsCalc.CA.lines.17": 70000
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.dependent_standard_deduction",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "California Standard Deduction Worksheet for Dependents: line 1 = earned income 4,000 plus 450 (federal worksheet) = 4,450; line 2 minimum 1,300; line 3 = 4,450; line 4 = 5,540; line 5 = 4,450. Line 7 = 0 (can be claimed as a dependent).",
+      "covers": [
+        "CA.standard_deduction",
+        "CA.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "CA",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 4000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 4000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.6": 1,
+        "stateReturnsCalc.CA.lines.7": 0,
+        "stateReturnsCalc.CA.lines.18": 4450,
+        "stateReturnsCalc.CA.lines.19": 0
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.dependent_standard_deduction",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "California Standard Deduction Worksheet for Dependents: line 1 = earned income 4,000 plus 450 (federal worksheet) = 4,450; line 2 minimum 1,350; line 3 = 4,450; line 4 = 5,706; line 5 = 4,450. Line 7 = 0 (can be claimed as a dependent).",
+      "covers": [
+        "CA.standard_deduction",
+        "CA.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "CA",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 4000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 4000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.6": 1,
+        "stateReturnsCalc.CA.lines.7": 0,
+        "stateReturnsCalc.CA.lines.18": 4450,
+        "stateReturnsCalc.CA.lines.19": 0
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.caleitc_yctc_one_child_10000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-3514-booklet.pdf",
+      "sourceNote": "FTB 3514 EITC Table, one qualifying child, row containing 10,000: 1,044 (earned income = federal AGI, so no AGI lookup). Child born 2021 is under 6. YCTC: earned income 10,000 is not over 26,626: 1,154.",
+      "covers": [
+        "CA.eitc",
+        "CA.child_dependent_credits.yctc"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 10000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.3514-19": 10000,
+        "stateReturnsCalc.CA.lines.75": 1044,
+        "stateReturnsCalc.CA.lines.76": 1154
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.caleitc_yctc_one_child_30000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-3514-booklet.pdf",
+      "sourceNote": "FTB 3514 EITC Table, one qualifying child, row containing 30,000: 59 (earned income = federal AGI, so no AGI lookup). Child born 2021 is under 6. YCTC: line 25 = 3,374; line 26 = 33.74; line 27 = 33.74 x 21.67 = 731.14; line 28 = 1,154 - 731.14 rounded = 423.",
+      "covers": [
+        "CA.eitc",
+        "CA.child_dependent_credits.yctc"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.3514-19": 30000,
+        "stateReturnsCalc.CA.lines.75": 59,
+        "stateReturnsCalc.CA.lines.76": 423
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.caleitc_fytc_no_child_5000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-3514-booklet.pdf",
+      "sourceNote": "FTB 3514 EITC Table, no qualifying children, row containing 5,000: 265. Foster Youth Tax Credit: age 22 (18-25), in California foster care at 13 or older, allowed the EITC, earned income under 26,626: 1,154.",
+      "covers": [
+        "CA.eitc",
+        "CA.other_credits.general"
+      ],
+      "input": {
+        "residentState": "CA",
+        "taxpayer": {
+          "dateOfBirth": "2002-06-01"
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 5000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-eitc-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "fosterYouthTaxpayer": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.75": 265,
+        "stateReturnsCalc.CA.lines.77": 1154
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.caleitc_yctc_one_child_10000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.pdf",
+      "sourceNote": "FTB 3514 EITC Table, one qualifying child, row containing 10,000: 1,162 (earned income = federal AGI, so no AGI lookup). Child born 2022 is under 6. YCTC: earned income 10,000 is not over 27,425: 1,189.",
+      "covers": [
+        "CA.eitc",
+        "CA.child_dependent_credits.yctc"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 10000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.3514-19": 10000,
+        "stateReturnsCalc.CA.lines.75": 1162,
+        "stateReturnsCalc.CA.lines.76": 1189
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.caleitc_yctc_one_child_30000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.pdf",
+      "sourceNote": "FTB 3514 EITC Table, one qualifying child, row containing 30,000: 88 (earned income = federal AGI, so no AGI lookup). Child born 2022 is under 6. YCTC: line 25 = 2,575; line 26 = 25.75; line 27 = 25.75 x 21.71 = 559.03; line 28 = 1,189 - 559.03 rounded = 630.",
+      "covers": [
+        "CA.eitc",
+        "CA.child_dependent_credits.yctc"
+      ],
+      "input": {
+        "residentState": "CA",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.3514-19": 30000,
+        "stateReturnsCalc.CA.lines.75": 88,
+        "stateReturnsCalc.CA.lines.76": 630
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.caleitc_fytc_no_child_5000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-3514-booklet.pdf",
+      "sourceNote": "FTB 3514 EITC Table, no qualifying children, row containing 5,000: 283. Foster Youth Tax Credit: age 23 (18-25), in California foster care at 13 or older, allowed the EITC, earned income under 27,425: 1,189.",
+      "covers": [
+        "CA.eitc",
+        "CA.other_credits.general"
+      ],
+      "input": {
+        "residentState": "CA",
+        "taxpayer": {
+          "dateOfBirth": "2002-06-01"
+        },
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 5000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-eitc-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "fosterYouthTaxpayer": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.75": 283,
+        "stateReturnsCalc.CA.lines.77": 1189
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.payments_592b_contribution",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "Line 71 withholding 3,000; line 72 estimated payments 500; line 73 Form 592-B withholding 100; line 78 = 3,600. Line 64 = 1,699; line 97 = 1,901; line 110 contribution 10; line 115 refund = 1,891.",
+      "covers": [
+        "CA.withholding_payments",
+        "CA.other_lines"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 60000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 500,
+                "form592b593": 100
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-contributions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "code": "405",
+                "amount": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.71": 3000,
+        "stateReturnsCalc.CA.lines.72": 500,
+        "stateReturnsCalc.CA.lines.73": 100,
+        "stateReturnsCalc.CA.lines.78": 3600,
+        "stateReturnsCalc.CA.lines.97": 1901,
+        "stateReturnsCalc.CA.lines.110": 10,
+        "stateReturnsCalc.CA.lines.115": 1891
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.payments_592b_contribution",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Line 71 withholding 3,000; line 72 estimated payments 500; line 73 Form 592-B withholding 100; line 78 = 3,600. Line 64 = 1,640; line 97 = 1,960; line 110 contribution 10; line 115 refund = 1,950.",
+      "covers": [
+        "CA.withholding_payments",
+        "CA.other_lines"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 60000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 500,
+                "form592b593": 100
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-contributions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "code": "405",
+                "amount": 10
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.71": 3000,
+        "stateReturnsCalc.CA.lines.72": 500,
+        "stateReturnsCalc.CA.lines.73": 100,
+        "stateReturnsCalc.CA.lines.78": 3600,
+        "stateReturnsCalc.CA.lines.97": 1960,
+        "stateReturnsCalc.CA.lines.110": 10,
+        "stateReturnsCalc.CA.lines.115": 1950
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.social_security_educator_expenses",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "Schedule CA line 6 column B: the federal taxable Social Security (Pub. 915: provisional income 40,000 + 10,000 = 50,000; 4,500 + 85% x 16,000 = 18,100, limited to 85% of 20,000 = 17,000). Section C line 11 column B: educator expenses 300 (California does not conform). Line 13 = 40,000 + 17,000 - 300 = 56,700; line 14 = 17,000 - 300 = 16,700; line 17 = 40,000.",
+      "covers": [
+        "CA.retirement_income.social_security",
+        "CA.additions_subtractions.other",
+        "CA.starting_point"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "educatorExpenses": 300
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-6B": 17000,
+        "stateReturnsCalc.CA.lines.CA-26B": 300,
+        "stateReturnsCalc.CA.lines.13": 56700,
+        "stateReturnsCalc.CA.lines.14": 16700,
+        "stateReturnsCalc.CA.lines.17": 40000,
+        "incomeLines.6b": 17000
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.social_security_educator_expenses",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Schedule CA line 6 column B: the federal taxable Social Security (Pub. 915: provisional income 40,000 + 10,000 = 50,000; 4,500 + 85% x 16,000 = 18,100, limited to 85% of 20,000 = 17,000). Section C line 11 column B: educator expenses 300 (California does not conform). Line 13 = 40,000 + 17,000 - 300 = 56,700; line 14 = 17,000 - 300 = 16,700; line 17 = 40,000.",
+      "covers": [
+        "CA.retirement_income.social_security",
+        "CA.additions_subtractions.other",
+        "CA.starting_point"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "educatorExpenses": 300
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-6B": 17000,
+        "stateReturnsCalc.CA.lines.CA-26B": 300,
+        "stateReturnsCalc.CA.lines.13": 56700,
+        "stateReturnsCalc.CA.lines.14": 16700,
+        "stateReturnsCalc.CA.lines.17": 40000,
+        "incomeLines.6b": 17000
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2026.social_security_educator_expenses",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Schedule CA line 6 column B: the federal taxable Social Security (Pub. 915: provisional income 40,000 + 10,000 = 50,000; 4,500 + 85% x 16,000 = 18,100, limited to 85% of 20,000 = 17,000). Section C line 11 column B: educator expenses 300 (California does not conform). Line 13 = 40,000 + 17,000 - 300 = 56,700; line 14 = 17,000 - 300 = 16,700; line 17 = 40,000.",
+      "covers": [
+        "CA.retirement_income.social_security",
+        "CA.additions_subtractions.other",
+        "CA.starting_point"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 40000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 0,
+          "ira": 0,
+          "hsa": 0,
+          "educatorExpenses": 300
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.CA-6B": 17000,
+        "stateReturnsCalc.CA.lines.CA-26B": 300,
+        "stateReturnsCalc.CA.lines.13": 56700,
+        "stateReturnsCalc.CA.lines.14": 16700,
+        "stateReturnsCalc.CA.lines.17": 40000,
+        "incomeLines.6b": 17000
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2024.use_tax_purchases",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540-booklet.pdf",
+      "sourceNote": "Line 91 Use Tax Worksheet: purchases 1,000 subject to use tax x 8.25% = 82.50, whole dollars 83, less tax paid to another state 0.",
+      "covers": [
+        "CA.other_lines"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "purchases": 1000,
+                "ratePercent": 8.25
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.91": 83
+      }
+    },
+    {
+      "jurisdiction": "CA",
+      "id": "CA.2025.use_tax_purchases",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-booklet.pdf",
+      "sourceNote": "Line 91 Use Tax Worksheet: purchases 1,000 subject to use tax x 8.25% = 82.50, whole dollars 83, less tax paid to another state 0.",
+      "covers": [
+        "CA.other_lines"
+      ],
+      "input": {
+        "residentState": "CA",
+        "w2s": [
+          {
+            "id": 0,
+            "box1": 30000,
+            "states": [
+              {
+                "id": 0,
+                "state": "CA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "CA",
+            "section": "credits",
+            "itemKey": "ca-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "purchases": 1000,
+                "ratePercent": 8.25
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.91": 83
+      }
+    }
+  ]
+}

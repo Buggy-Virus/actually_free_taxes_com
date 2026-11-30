@@ -29,7 +29,7 @@ It is filled in by hand, one row at a time, by the session that finishes that ju
 | AL | Alabama | not checked | | | | | |
 | AZ | Arizona | not checked | | | | | |
 | AR | Arkansas | not checked | | | | | |
-| CA | California | not checked | | | | | |
+| CA | California | FTB Pub. 1345 (2025), section 6.5: "Authorized FTB e-file Providers must use only the official form or an approved substitute form that duplicates the official form in format, language, content, and size" and "Software Developers who use substitute tax forms must get written approval from us." | yes | Apply to the FTB Substitute Forms Program (substituteforms@ftb.ca.gov; ATTN: Substitute Forms Program, Tax Forms Dev & Dist Section, Franchise Tax Board, PO Box 1468 M/S F284). E-file (separate): IRS e-file acceptance (EFIN/ETIN), the CA Tax Software Developer Participation Form and a Letter of Intent, then PATS testing every year (FTB Pub. 1436X). | registration required (the Letter of Intent gives access to the technical and testing specifications; under PATS developers send their own test submissions, and no current Pub. 1436X or scenario set is published; the only public 1436X is the 2018 edition) | https://www.ftb.ca.gov/forms/2025/2025-1345.pdf ; https://www.ftb.ca.gov/tax-pros/efile/efile-for-developers.html ; https://www.ftb.ca.gov/forms/2018/18_1436x.pdf | 2026-11-30 |
 | CO | Colorado | not checked | | | | | |
 | CT | Connecticut | not checked | | | | | |
 | DE | Delaware | not checked | | | | | |
