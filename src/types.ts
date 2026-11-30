@@ -29,6 +29,8 @@ export interface FilerInfo {
   canBeClaimedAsDependent?: boolean;
   /** Physically or mentally unable to care for themselves (Form 2441 qualifying person for a spouse). */
   incapableOfSelfCare?: boolean;
+  /** Blind on the last day of the year (Form 1040 line 12d). */
+  blind?: boolean;
 }
 
 /** Facts for the filing-status tests (Form 1040 instructions, Filing Status). */
@@ -45,6 +47,13 @@ export interface HouseholdInfo {
   spouseDeathYear?: number;
   /** Remarried before the end of the tax year (ends QSS). */
   remarried?: boolean;
+  /** Married filing separately and the spouse itemizes deductions on their own return (Form 1040 line 12b). */
+  spouseItemizes?: boolean;
+  /**
+   * Married filing separately: the spouse had no income, isn't filing a return and can't be claimed as a dependent,
+   * so the spouse's age 65 and blind boxes can be checked on line 12d.
+   */
+  spouseNoIncomeNotFiling?: boolean;
 }
 
 /** Relationship of a dependent to the taxpayer (or spouse on a joint return). */
@@ -328,6 +337,17 @@ export interface TaxBeforeCreditsResult extends CalculationResult {
   ordinaryTax: number;
   collectiblesTax?: number;
   unrecaptured1250Tax?: number;
+  /**
+   * How line 16 was figured: the Tax Table (taxable income under $100,000), the Tax Computation Worksheet, the
+   * Qualified Dividends and Capital Gain Tax Worksheet, or the Schedule D Tax Worksheet.
+   */
+  method?: 'tax_table' | 'tax_computation_worksheet' | 'qdcg_worksheet' | 'schedule_d_worksheet';
+  /** Worksheet lines by line number, when a capital gain worksheet was used. */
+  worksheetLines?: Record<string, number>;
+  /** Tax Table row that holds the ordinary income, when the table was used for it. */
+  taxTableRow?: { atLeast: number; lessThan: number };
+  /** Tax at the 0/15/20/25/28% rates only (worksheet lines 18 + 21, or 31 + 34 + 40 + 43). */
+  capitalGainRateTax?: number;
 }
 
 export interface CreditsCalculation extends CalculationResult {
@@ -393,6 +413,19 @@ export interface OtherTaxesCalculation extends CalculationResult {
   amtExemption?: number;
   tentativeMinimumTax?: number;
   earlyDist1099RTotal?: number;
+  /** Schedule 2 Part II total (Form 1040 line 23): everything above except the AMT, which is on line 17. */
+  scheduleTwoPartTwoTotal?: number;
+}
+
+/** Form 1040 lines 16 to 24. */
+export interface Form1040TaxLines {
+  line16: number; // Tax
+  line17: number; // Schedule 2, line 3 (AMT; excess APTC repayment is not modeled)
+  line18: number; // Lines 16 + 17
+  line21: number; // Nonrefundable credits (lines 19 + 20), limited to line 18
+  line22: number; // Line 18 - line 21, not less than zero
+  line23: number; // Schedule 2, line 21 (other taxes)
+  line24: number; // Total tax: lines 22 + 23
 }
 
 export interface EffectiveRateCalculation {
@@ -528,6 +561,17 @@ export interface ItemizedDeductionCalculation extends CalculationResult {
   saltPaid?: number; // Real estate + state + local taxes before the cap
   charityAllowed?: number; // Charity after the 2026+ 0.5% AGI floor
   itemizedLimitationReduction?: number; // 2026+ IRC §68 "2/37" reduction
+  /** Line 12d boxes checked (born before January 2 of year - 64, or blind), after the per-status limits. */
+  standardDeductionBoxes?: number;
+  /**
+   * Which standard deduction rule applied: the regular amount, the Standard Deduction Worksheet for Dependents
+   * (line 12a), or zero because the spouse itemizes on a separate return (line 12b).
+   */
+  standardDeductionRule?: 'regular' | 'dependent' | 'spouse_itemizes';
+  /** Standard deduction before the line 12d additional amounts (worksheet line 4a for a dependent). */
+  basicStandardDeduction?: number;
+  /** Earned income used by the Standard Deduction Worksheet for Dependents. */
+  dependentEarnedIncome?: number;
 }
 
 /** Schedule 1-A Additional Deductions plus the 2026+ non-itemizer charitable deduction (Form 1040 Line 13b). */
@@ -618,6 +662,8 @@ export interface TaxCalculationSummary {
   creditsCalc: CreditsCalculation;
   otherTaxesCalc: OtherTaxesCalculation;
   totalTaxCalc: CalculationResult;
+  /** Form 1040 lines 16 to 24 as the form adds them. */
+  taxLines?: Form1040TaxLines;
   withholdingCalc: CalculationResult;
   finalResultCalc: FinalResultCalculation;
   ficaCalc: FicaCalculation;

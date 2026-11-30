@@ -124,6 +124,8 @@ export const TAX_CONSTANTS = {
         },
         // Rev. Proc. 2023-34
         additionalStdDeduction: { unmarried: 1950, married: 1550 },
+        // Rev. Proc. 2023-34 sec. 3.15(2); 2024 Form 1040 instructions, Standard Deduction Worksheet for Dependents
+        dependentStandardDeduction: { minimum: 1300, earnedIncomeAddOn: 450 },
         salt: { cap: 10000, capMfs: 5000, phaseoutStart: Infinity, phaseoutStartMfs: Infinity, phaseoutRate: 0, floor: 10000, floorMfs: 5000 },
         amt: {
             exemption: { single: 85700, married_joint: 133300, married_separate: 66650, head_of_household: 85700 },
@@ -247,6 +249,8 @@ export const TAX_CONSTANTS = {
             ]
         },
         additionalStdDeduction: { unmarried: 2000, married: 1600 },
+        // Rev. Proc. 2024-40 sec. 2.15(2); 2025 Form 1040 instructions, Standard Deduction Worksheet for Dependents
+        dependentStandardDeduction: { minimum: 1350, earnedIncomeAddOn: 450 },
         salt: { cap: 40000, capMfs: 20000, phaseoutStart: 500000, phaseoutStartMfs: 250000, phaseoutRate: 0.30, floor: 10000, floorMfs: 5000 },
         amt: {
             exemption: { single: 88100, married_joint: 137000, married_separate: 68500, head_of_household: 88100 },
@@ -370,6 +374,9 @@ export const TAX_CONSTANTS = {
             ]
         },
         additionalStdDeduction: { unmarried: 2050, married: 1650 },
+        // Rev. Proc. 2025-32 sec. 4.14(2); 2026 Form 1040 instructions (draft of Nov 24, 2026), Standard Deduction
+        // Worksheet for Dependents
+        dependentStandardDeduction: { minimum: 1350, earnedIncomeAddOn: 450 },
         salt: { cap: 40400, capMfs: 20200, phaseoutStart: 505000, phaseoutStartMfs: 252500, phaseoutRate: 0.30, floor: 10000, floorMfs: 5000 },
         amt: {
             exemption: { single: 90100, married_joint: 140200, married_separate: 70100, head_of_household: 90100 },
@@ -1270,6 +1277,178 @@ export function normalizeFilingStatus(status) {
         return 'married_joint';
     return status || 'single';
 }
+// ---------------------------------------------------------------------------------------------------------------------
+// Form 1040 line 16 (WP-F2): the Tax Table, the Tax Computation Worksheet, the Qualified Dividends and Capital Gain Tax
+// Worksheet and the Schedule D Tax Worksheet. Read in the 2024 and 2025 Form 1040 instructions, the 2026 Form 1040
+// instructions (draft of Nov 24, 2026) and the 2024 and 2025 Instructions for Schedule D.
+// ---------------------------------------------------------------------------------------------------------------------
+/** "If your taxable income is less than $100,000, you must use the Tax Table" (Form 1040 instructions, line 16). */
+export const TAX_TABLE_LIMIT = 100000;
+/**
+ * The Tax Table row that holds an amount under $100,000. The printed table has rows $0-$5, $5-$15 and $15-$25, then
+ * $25 rows up to $3,000 and $50 rows from $3,000 to $100,000 (2024, 2025 and 2026 tables).
+ */
+export function taxTableRow(amount) {
+    if (amount < 5)
+        return { atLeast: 0, lessThan: 5 };
+    if (amount < 15)
+        return { atLeast: 5, lessThan: 15 };
+    if (amount < 25)
+        return { atLeast: 15, lessThan: 25 };
+    const width = amount < 3000 ? 25 : 50;
+    const atLeast = Math.floor(amount / width) * width;
+    return { atLeast, lessThan: atLeast + width };
+}
+/** Tax on an amount by the rate schedule (the Tax Computation Worksheet is the same schedule as multiply-and-subtract). */
+function rateScheduleTax(amount, brackets) {
+    return brackets.reduce((t, b) => t + (amount > b.min ? (Math.min(amount, b.max) - b.min) * b.rate : 0), 0);
+}
+/**
+ * Tax on an amount the way every worksheet line that says "Figure the tax on the amount on line N" does it: under
+ * $100,000 the Tax Table, at $100,000 or more the Tax Computation Worksheet. The Tax Table is generated, not stored: each
+ * entry is the tax on the row's midpoint, rounded to whole dollars. When this was written the generated table matched
+ * every printed row (2,062 rows, four columns each) of the 2024, 2025 and 2026 (draft) Tax Tables.
+ */
+export function taxFromTableOrWorksheet(amount, brackets) {
+    if (!(amount > 0))
+        return 0;
+    if (amount < TAX_TABLE_LIMIT) {
+        const row = taxTableRow(amount);
+        return Math.round(rateScheduleTax((row.atLeast + row.lessThan) / 2, brackets));
+    }
+    return Math.round(rateScheduleTax(amount, brackets) * 100) / 100;
+}
+/**
+ * Form 1040 line 16, regular tax. Picks the method the line 16 instructions require and works it line by line.
+ * Form 4952 line 4g (investment income election) and the Foreign Earned Income Tax Worksheet are not modeled: the
+ * worksheets run as if line 4g is zero and line 1 is Form 1040 line 15.
+ */
+export function computeLine16Tax(i) {
+    const ti = Math.max(0, i.taxableIncome);
+    const tax = (x) => taxFromTableOrWorksheet(x, i.brackets);
+    const min = Math.min;
+    const pos = (x) => Math.max(0, x);
+    const rateStart = (rate) => i.ltcgBrackets.find(b => b.rate === rate).min;
+    const zeroRateTop = rateStart(0.15); // QDCG line 6 / Schedule D Tax Worksheet line 15
+    const fifteenRateTop = rateStart(0.20); // QDCG line 13 / Schedule D Tax Worksheet line 26
+    const schDGains = i.scheduleDLine15 > 0 && i.scheduleDLine16 > 0;
+    const qd = pos(i.qualifiedDividends);
+    const plain = () => ({
+        tax: tax(ti),
+        method: ti < TAX_TABLE_LIMIT ? 'tax_table' : 'tax_computation_worksheet',
+        lines: {}, ordinaryIncome: ti, ordinaryTax: tax(ti), capitalGainRateTax: 0, collectiblesTax: 0, unrecaptured1250Tax: 0
+    });
+    // Schedule D Tax Worksheet exception: use neither worksheet when Form 1040 line 15 is zero or less, or when Schedule D
+    // line 15 or 16 is zero or less and there are no qualified dividends.
+    if (ti <= 0 || (!schDGains && qd <= 0))
+        return plain();
+    if (schDGains && (i.scheduleDLine18 > 0 || i.scheduleDLine19 > 0)) {
+        // Schedule D Tax Worksheet ("line 18 or line 19 of Schedule D is more than zero and lines 15 and 16 of Schedule D
+        // are gains"). Lines 3, 4, 5 and 8 come from Form 4952 and are zero here.
+        const L = {};
+        L[1] = ti;
+        L[2] = qd;
+        L[3] = 0;
+        L[4] = 0;
+        L[5] = pos(L[3] - L[4]);
+        L[6] = pos(L[2] - L[5]);
+        L[7] = min(i.scheduleDLine15, i.scheduleDLine16);
+        L[8] = min(L[3], L[4]);
+        L[9] = pos(L[7] - L[8]);
+        L[10] = L[6] + L[9];
+        L[11] = pos(i.scheduleDLine18) + pos(i.scheduleDLine19);
+        L[12] = min(L[9], L[11]);
+        L[13] = L[10] - L[12];
+        L[14] = pos(L[1] - L[13]);
+        L[15] = zeroRateTop;
+        L[16] = min(L[1], L[15]);
+        L[17] = min(L[14], L[16]);
+        L[18] = pos(L[1] - L[10]);
+        // Line 19: the start of the 32% bracket, i.e. the taxable income taxed at a rate below 25%. Printed figures:
+        // 2024 $191,950 single, MFS and HOH / $383,900 MFJ and QSS; 2025 $197,300 / $394,600.
+        L[19] = min(L[1], i.brackets.find(b => b.rate > 0.25).min);
+        L[20] = min(L[14], L[19]);
+        L[21] = Math.max(L[18], L[20]);
+        L[22] = L[16] - L[17]; // taxed at 0%
+        let l31 = 0, l34 = 0, l40 = 0, l43 = 0;
+        // "If lines 1 and 16 are the same, skip lines 23 through 43 and go to line 44."
+        if (L[1] !== L[16]) {
+            L[23] = min(L[1], L[13]);
+            L[24] = L[22];
+            L[25] = pos(L[23] - L[24]);
+            L[26] = fifteenRateTop;
+            L[27] = min(L[1], L[26]);
+            L[28] = L[21] + L[22];
+            L[29] = pos(L[27] - L[28]);
+            L[30] = min(L[25], L[29]);
+            L[31] = l31 = L[30] * 0.15;
+            L[32] = L[24] + L[30];
+            // "If lines 1 and 32 are the same, skip lines 33 through 43 and go to line 44."
+            if (L[1] !== L[32]) {
+                L[33] = L[23] - L[32];
+                L[34] = l34 = L[33] * 0.20;
+                let l39 = 0;
+                // "If Schedule D, line 19, is zero or blank, skip lines 35 through 40 and go to line 41."
+                if (i.scheduleDLine19 > 0) {
+                    L[35] = min(L[9], i.scheduleDLine19);
+                    L[36] = L[10] + L[21];
+                    L[37] = L[1];
+                    L[38] = pos(L[36] - L[37]);
+                    L[39] = l39 = pos(L[35] - L[38]);
+                    L[40] = l40 = L[39] * 0.25;
+                }
+                // "If Schedule D, line 18, is zero or blank, skip lines 41 through 43 and go to line 44."
+                if (i.scheduleDLine18 > 0) {
+                    L[41] = L[21] + L[22] + L[30] + L[33] + l39;
+                    L[42] = L[1] - L[41];
+                    L[43] = l43 = L[42] * 0.28;
+                }
+            }
+        }
+        L[44] = tax(L[21]);
+        L[45] = l31 + l34 + l40 + l43 + L[44];
+        L[46] = tax(L[1]);
+        L[47] = min(L[45], L[46]);
+        return {
+            tax: Math.round(L[47] * 100) / 100, method: 'schedule_d_worksheet', lines: L,
+            ordinaryIncome: L[21], ordinaryTax: L[44], capitalGainRateTax: l31 + l34 + l40 + l43,
+            collectiblesTax: l43, unrecaptured1250Tax: l40
+        };
+    }
+    // Qualified Dividends and Capital Gain Tax Worksheet.
+    const L = {};
+    L[1] = ti;
+    L[2] = qd;
+    // Line 3: "Enter the smaller of line 15 or line 16 of Schedule D. If either line 15 or line 16 is blank or a loss,
+    // enter -0-." (Capital gain distributions without Schedule D, line 7a, have no separate input.)
+    L[3] = schDGains ? min(i.scheduleDLine15, i.scheduleDLine16) : 0;
+    L[4] = L[2] + L[3];
+    L[5] = pos(L[1] - L[4]);
+    L[6] = zeroRateTop;
+    L[7] = min(L[1], L[6]);
+    L[8] = min(L[5], L[7]);
+    L[9] = L[7] - L[8]; // taxed at 0%
+    L[10] = min(L[1], L[4]);
+    L[11] = L[9];
+    L[12] = L[10] - L[11];
+    L[13] = fifteenRateTop;
+    L[14] = min(L[1], L[13]);
+    L[15] = L[5] + L[9];
+    L[16] = pos(L[14] - L[15]);
+    L[17] = min(L[12], L[16]);
+    L[18] = L[17] * 0.15;
+    L[19] = L[9] + L[17];
+    L[20] = L[10] - L[19];
+    L[21] = L[20] * 0.20;
+    L[22] = tax(L[5]);
+    L[23] = L[18] + L[21] + L[22];
+    L[24] = tax(L[1]);
+    L[25] = min(L[23], L[24]);
+    return {
+        tax: Math.round(L[25] * 100) / 100, method: 'qdcg_worksheet', lines: L,
+        ordinaryIncome: L[5], ordinaryTax: L[22], capitalGainRateTax: L[18] + L[21], collectiblesTax: 0, unrecaptured1250Tax: 0
+    };
+}
 /**
  * Perform complete tax calculation with fully annotated general & plugged-in equations.
  */
@@ -1620,12 +1799,46 @@ export function calculateTaxes(state) {
         pluggedFormula: `AGI = ${formatCurrency(grossIncome)} − ${formatCurrencyExact(totalAdjustments)} = ${formatCurrencyExact(agi)}`
     };
     // 5. Standard vs Itemized Deductions (Schedule A) + Age 65+/Blind Additional Standard Deduction + 20% QBI Deduction
-    const age65OrBlindCount = Math.max(0, Math.min(4, parseInt(String(state.dependents?.age65OrBlindCount), 10) || 0));
+    // Line 12d: a box each for "born before January 2, [year - 64]" and "blind", for you and for your spouse on a joint
+    // return. On a separate return the spouse's boxes can be checked only if the spouse "had no income, isn't filing a
+    // return, and can't be claimed as a dependent"; head of household (and QSS, whose spouse died before the year) has
+    // none. With the taxpayer's date of birth the boxes come from the birth dates and the blind checkboxes; returns
+    // without one keep the typed count, capped at 2 boxes, or 4 where the spouse's boxes are allowed.
+    const tpInfo = state.taxpayer || {};
+    const spInfo = state.spouse || {};
+    const spouseBoxesAllowed = isJointReturn
+        || (effectiveStatus === 'married_separate' && !!state.household?.spouseNoIncomeNotFiling && !spInfo.canBeClaimedAsDependent);
+    const boxesFor = (p) => ((ageAtEndOfYear(p.dateOfBirth, year) ?? 0) >= 65 ? 1 : 0) + (p.blind ? 1 : 0);
+    const age65OrBlindCount = tpInfo.dateOfBirth
+        ? boxesFor(tpInfo) + (spouseBoxesAllowed ? boxesFor(spInfo) : 0)
+        : Math.max(0, Math.min(spouseBoxesAllowed ? 4 : 2, parseInt(String(state.dependents?.age65OrBlindCount), 10) || 0));
     const perBoxAddStdDed = (effectiveStatus === 'single' || effectiveStatus === 'head_of_household')
         ? rules.additionalStdDeduction.unmarried
         : rules.additionalStdDeduction.married;
     const additionalStandardDeduction = age65OrBlindCount * perBoxAddStdDed;
-    const standardDeductionBase = (rules.standardDeduction[effectiveStatus] || 14600) + additionalStandardDeduction;
+    const regularBasicStandardDeduction = rules.standardDeduction[effectiveStatus];
+    // Line 12a: someone can claim you, or your spouse if filing jointly, as a dependent. The Standard Deduction Worksheet
+    // for Dependents: line 2 is the greater of $1,300 (2024) / $1,350 (2025, 2026) or earned income + $450; line 4a the
+    // smaller of line 2 and the regular amount; line 4b adds the line 12d boxes. Earned income is "Form 1040 line 1z, and
+    // Schedule 1, lines 3, 6, 8r, 8t, and 8u minus the amount, if any, on Schedule 1, line 15": here W-2 box 1, Form 4137
+    // tips, Schedule C and F profit, less half the self-employment tax. (Lines 8r, 8t and 8u have no inputs.)
+    const claimableFiler = !!tpInfo.canBeClaimedAsDependent || (isJointReturn && !!spInfo.canBeClaimedAsDependent);
+    const dependentEarnedIncome = Math.round((totalW2Wages + unreportedTips + netScheduleCProfit - halfSelfEmploymentTaxDeduction) * 100) / 100;
+    // Line 12b: married filing separately and the spouse itemizes. "Your standard deduction is zero, even if you were
+    // born before January 2, 1961, or were blind" (2025 instructions, Exception 2).
+    const spouseItemizesSeparately = effectiveStatus === 'married_separate' && !!state.household?.spouseItemizes;
+    let standardDeductionRule = 'regular';
+    let basicStandardDeduction = regularBasicStandardDeduction;
+    if (spouseItemizesSeparately) {
+        standardDeductionRule = 'spouse_itemizes';
+        basicStandardDeduction = 0;
+    }
+    else if (claimableFiler) {
+        standardDeductionRule = 'dependent';
+        const dependentLine2 = Math.max(rules.dependentStandardDeduction.minimum, dependentEarnedIncome + rules.dependentStandardDeduction.earnedIncomeAddOn);
+        basicStandardDeduction = Math.min(dependentLine2, regularBasicStandardDeduction);
+    }
+    const standardDeductionBase = spouseItemizesSeparately ? 0 : Math.round((basicStandardDeduction + additionalStandardDeduction) * 100) / 100;
     const medicalRaw = Number(state.itemizedDeductions?.medicalExpenses) || 0;
     const medicalThreshold = 0.075 * agi;
     const allowableMedical = Math.max(0, medicalRaw - medicalThreshold);
@@ -1811,7 +2024,11 @@ export function calculateTaxes(state) {
         saltCap,
         saltPaid: totalSaltPaid,
         charityAllowed,
-        itemizedLimitationReduction
+        itemizedLimitationReduction,
+        standardDeductionBoxes: age65OrBlindCount,
+        standardDeductionRule,
+        basicStandardDeduction,
+        dependentEarnedIncome
     };
     const deductionCalc = {
         result: chosenDeduction,
@@ -1832,26 +2049,47 @@ export function calculateTaxes(state) {
             : 'Taxable Income = max(0, AGI − Deductions)',
         pluggedFormula: `Taxable Income = max(0, ${formatCurrencyExact(agi)} − ${formatCurrency(chosenDeduction)}${taxableIncomeExtras}) = ${formatCurrencyExact(taxableIncome)}`
     };
-    // 7. Federal Income Tax (Marginal Tax Brackets + Qualified Dividends & Schedule D Tax Worksheet incl. 25%/28% gains)
+    // 7. Federal Income Tax (Form 1040 line 16): Tax Table under $100,000, Tax Computation Worksheet, or the Qualified
+    // Dividends and Capital Gain Tax Worksheet / Schedule D Tax Worksheet (25% and 28% gains), worked line by line.
     const brackets = rules.brackets[effectiveStatus] || rules.brackets.single;
     const ltcgBrackets = rules.ltcgBrackets[effectiveStatus] || rules.ltcgBrackets.single;
-    const specialCapGains = Math.min(netLtcgEligible, collectiblesGain + unrecaptured1250Gain);
-    const standardLtcgEligible = Math.max(0, netLtcgEligible - specialCapGains);
-    const preferentialIncome = Math.min(taxableIncome, qualifiedDividendsTotal + standardLtcgEligible + specialCapGains);
-    const ordinaryTaxableIncome = Math.max(0, taxableIncome - preferentialIncome);
+    // Schedule D lines 15 and 16. The one carryover input is subtracted as a short-term carryover (line 6), so line 15 is the
+    // long-term total (see FED.schD.netting).
+    const scheduleDLine15 = ltGain;
+    const scheduleDLine16 = netGainLoss;
+    const line16 = computeLine16Tax({
+        taxableIncome,
+        qualifiedDividends: qualifiedDividendsTotal,
+        scheduleDLine15,
+        scheduleDLine16,
+        scheduleDLine18: collectiblesGain,
+        scheduleDLine19: unrecaptured1250Gain,
+        brackets,
+        ltcgBrackets
+    });
+    const ordinaryTaxableIncome = line16.ordinaryIncome;
+    const preferentialIncome = Math.max(0, taxableIncome - ordinaryTaxableIncome);
+    const ordinaryTax = line16.ordinaryTax;
+    const collectiblesTax = line16.collectiblesTax;
+    const unrecaptured1250Tax = line16.unrecaptured1250Tax;
+    const tentativeTax = Math.round(line16.tax * 100) / 100;
+    // Shown as the part of line 16 above the tax on ordinary income (also when the worksheet's last line takes the regular
+    // tax on all taxable income because it is smaller).
+    const preferentialTax = Math.round(Math.max(0, tentativeTax - ordinaryTax) * 100) / 100;
+    const ordinaryTableRow = ordinaryTaxableIncome > 0 && ordinaryTaxableIncome < TAX_TABLE_LIMIT ? taxTableRow(ordinaryTaxableIncome) : undefined;
+    // The bracket breakdown is figured on the amount the tax is taken from: the Tax Table row midpoint under $100,000.
+    const bracketBasis = ordinaryTableRow ? (ordinaryTableRow.atLeast + ordinaryTableRow.lessThan) / 2 : ordinaryTaxableIncome;
     const bracketDetails = [];
-    let ordinaryTax = 0;
     const bracketFormulaParts = [];
-    let remainingOrdinary = ordinaryTaxableIncome;
+    let remainingOrdinary = bracketBasis;
     for (let i = 0; i < brackets.length; i++) {
         const b = brackets[i];
         const bracketWidth = b.max === Infinity ? Infinity : b.max - b.min;
-        if (ordinaryTaxableIncome > b.min) {
-            const taxableInBracket = Math.min(ordinaryTaxableIncome, b.max) - b.min;
+        if (bracketBasis > b.min) {
+            const taxableInBracket = Math.min(bracketBasis, b.max) - b.min;
             const taxFromBracket = taxableInBracket * b.rate;
             const remBefore = remainingOrdinary;
             remainingOrdinary = Math.max(0, remainingOrdinary - taxableInBracket);
-            ordinaryTax += taxFromBracket;
             const maxLabel = b.max === Infinity ? '+' : ` to ${formatCurrency(b.max)}`;
             bracketDetails.push({
                 bracketIndex: i + 1,
@@ -1882,53 +2120,44 @@ export function calculateTaxes(state) {
             });
         }
     }
-    // Stack standard preferential income (Qualified Dividends + 0/15/20% LTCG) and 25%/28% Schedule D gains
-    let preferentialTax = 0;
-    let collectiblesTax = 0;
-    let unrecaptured1250Tax = 0;
     const prefFormulaParts = [];
-    const stdPrefIncome = Math.min(preferentialIncome, qualifiedDividendsTotal + standardLtcgEligible);
-    const stdPrefTop = ordinaryTaxableIncome + stdPrefIncome;
-    if (stdPrefIncome > 0) {
-        for (const lb of ltcgBrackets) {
-            const sliceBottom = Math.max(ordinaryTaxableIncome, lb.min);
-            const sliceTop = Math.min(stdPrefTop, lb.max);
-            if (sliceTop > sliceBottom) {
-                const chunk = sliceTop - sliceBottom;
-                const chunkTax = chunk * lb.rate;
-                preferentialTax += chunkTax;
-                prefFormulaParts.push(`(${formatCurrency(chunk)} LTCG/QDiv × ${formatPercent(lb.rate)})`);
-            }
-        }
+    const W = line16.lines;
+    if (line16.method === 'qdcg_worksheet') {
+        if (W[17] > 0)
+            prefFormulaParts.push(`(${formatCurrency(W[17])} × 15%)`);
+        if (W[20] > 0)
+            prefFormulaParts.push(`(${formatCurrency(W[20])} × 20%)`);
     }
-    const remainingSpecialPref = Math.max(0, preferentialIncome - stdPrefIncome);
-    if (remainingSpecialPref > 0) {
-        const applied1250 = Math.min(remainingSpecialPref, unrecaptured1250Gain);
-        const appliedCollectibles = Math.max(0, remainingSpecialPref - applied1250);
-        if (applied1250 > 0) {
-            unrecaptured1250Tax = applied1250 * 0.25;
-            preferentialTax += unrecaptured1250Tax;
-            prefFormulaParts.push(`(${formatCurrency(applied1250)} Sec. 1250 × 25%)`);
-        }
-        if (appliedCollectibles > 0) {
-            collectiblesTax = appliedCollectibles * 0.28;
-            preferentialTax += collectiblesTax;
-            prefFormulaParts.push(`(${formatCurrency(appliedCollectibles)} Collectibles × 28%)`);
-        }
+    else if (line16.method === 'schedule_d_worksheet') {
+        if (W[30] > 0)
+            prefFormulaParts.push(`(${formatCurrency(W[30])} × 15%)`);
+        if (W[33] > 0)
+            prefFormulaParts.push(`(${formatCurrency(W[33])} × 20%)`);
+        if (W[39] > 0)
+            prefFormulaParts.push(`(${formatCurrency(W[39])} Sec. 1250 × 25%)`);
+        if (W[42] > 0)
+            prefFormulaParts.push(`(${formatCurrency(W[42])} Collectibles × 28%)`);
     }
-    const tentativeTax = Math.round((ordinaryTax + preferentialTax) * 100) / 100;
+    const regularTaxWins = (line16.method === 'qdcg_worksheet' && W[24] < W[23]) || (line16.method === 'schedule_d_worksheet' && W[46] < W[45]);
+    const ordinaryLabel = ordinaryTableRow
+        ? `Tax Table row ${formatCurrency(ordinaryTableRow.atLeast)}–${formatCurrency(ordinaryTableRow.lessThan)}`
+        : 'Tax Computation Worksheet';
     const taxBeforeCredits = tentativeTax;
     const taxBeforeCreditsCalc = {
         result: taxBeforeCredits,
         sourceFields: ['calc-taxable-income', 'select-filing-status'],
         generalFormula: preferentialIncome > 0
-            ? 'Tentative Tax = Ordinary Bracket Tax on (Taxable Income − Preferential Income) + Qualified Dividends & LTCG Tax (0% / 15% / 20%)'
-            : 'Tentative Tax = ∑(Taxable Income in Bracket i × Bracket Rate i)',
+            ? `Line 16 = smaller of (${ordinaryTaxableIncome < TAX_TABLE_LIMIT ? 'Tax Table' : 'Tax Computation Worksheet'} tax on ordinary income + 0% / 15% / 20%${line16.method === 'schedule_d_worksheet' ? ' / 25% / 28%' : ''} capital gain tax) or regular tax on all taxable income (${line16.method === 'schedule_d_worksheet' ? 'Schedule D Tax Worksheet' : 'Qualified Dividends and Capital Gain Tax Worksheet'})`
+            : (taxableIncome < TAX_TABLE_LIMIT
+                ? 'Line 16 = Tax Table amount for the $50 row (smaller rows under $3,000) that holds taxable income'
+                : 'Line 16 = Tax Computation Worksheet (∑ Taxable Income in Bracket i × Bracket Rate i)'),
         pluggedFormula: preferentialIncome > 0
-            ? `Ordinary Tax (${formatCurrencyExact(ordinaryTax)} on ${formatCurrency(ordinaryTaxableIncome)}) + Preferential LTCG/QDiv Tax (${prefFormulaParts.join(' + ')} = ${formatCurrencyExact(preferentialTax)}) = ${formatCurrencyExact(taxBeforeCredits)}`
-            : (bracketFormulaParts.length > 0
-                ? `Tentative Tax = ${bracketFormulaParts.join(' + ')} = ${formatCurrencyExact(taxBeforeCredits)}`
-                : `Tentative Tax = $0 × 10% = $0`),
+            ? `${ordinaryLabel}: ${formatCurrencyExact(ordinaryTax)} on ${formatCurrency(ordinaryTaxableIncome)} + Capital Gain Rates (${prefFormulaParts.length > 0 ? prefFormulaParts.join(' + ') : '0%'})${regularTaxWins ? ` → regular tax on all taxable income is smaller: ${formatCurrencyExact(taxBeforeCredits)}` : ` = ${formatCurrencyExact(taxBeforeCredits)}`}`
+            : (ordinaryTableRow
+                ? `${ordinaryLabel} (tax on the ${formatCurrency(bracketBasis)} midpoint: ${bracketFormulaParts.join(' + ') || '$0'}, rounded) = ${formatCurrencyExact(taxBeforeCredits)}`
+                : (bracketFormulaParts.length > 0
+                    ? `Tentative Tax = ${bracketFormulaParts.join(' + ')} = ${formatCurrencyExact(taxBeforeCredits)}`
+                    : `Tentative Tax = $0 × 10% = $0`)),
         brackets: bracketDetails,
         qualifiedDividendsTotal,
         preferentialIncome,
@@ -1936,8 +2165,34 @@ export function calculateTaxes(state) {
         ordinaryTaxableIncome,
         ordinaryTax,
         collectiblesTax,
-        unrecaptured1250Tax
+        unrecaptured1250Tax,
+        method: line16.method,
+        worksheetLines: line16.lines,
+        taxTableRow: ordinaryTableRow,
+        capitalGainRateTax: line16.capitalGainRateTax
     };
+    // Form 6251: Alternative Minimum Tax (AMT). Figured before the credits: it goes on Schedule 2 line 2 and through line 3
+    // to Form 1040 line 17, so line 18 (lines 16 + 17) is the tax the nonrefundable credits are limited to.
+    // AMTI = AGI - AMT-allowed itemized deductions (Medical + Mortgage + Charity, i.e., SALT and Standard Deduction added back)
+    const amtAllowedDeductions = allowableMedical + mortgageInterest + charity + allowableGamblingLosses;
+    const amti = Math.max(0, agi - amtAllowedDeductions - qbiDeduction);
+    const amtExemptionBase = rules.amt.exemption[effectiveStatus];
+    const amtPhaseoutThreshold = rules.amt.phaseoutStart[effectiveStatus];
+    // Exemption phases out at 25% of AMTI over the threshold (50% from 2026 under OBBBA)
+    const amtExemptionReduction = Math.max(0, (amti - amtPhaseoutThreshold) * rules.amt.phaseoutRate);
+    const amtExemption = Math.max(0, amtExemptionBase - amtExemptionReduction);
+    const amtTaxableExcess = Math.max(0, amti - amtExemption);
+    const amtOrdinaryExcess = Math.max(0, amtTaxableExcess - preferentialIncome);
+    const amt28Breakpoint = effectiveStatus === 'married_separate' ? rules.amt.rate28BreakpointMfs : rules.amt.rate28Breakpoint;
+    const tmtOrdinary = amtOrdinaryExcess <= amt28Breakpoint
+        ? amtOrdinaryExcess * 0.26
+        : (amt28Breakpoint * 0.26 + (amtOrdinaryExcess - amt28Breakpoint) * 0.28);
+    const tentativeMinimumTax = Math.round((tmtOrdinary + line16.capitalGainRateTax) * 100) / 100;
+    const amt = amti > amtExemptionBase ? Math.max(0, Math.round((tentativeMinimumTax - taxBeforeCredits) * 100) / 100) : 0;
+    // Form 1040 lines 17 and 18. Line 17 is Schedule 2 line 3 (line 1z additions + line 2 AMT); the line 1 additions,
+    // such as excess advance premium tax credit repayment, are not modeled (FED.sch2.1z).
+    const form1040Line17 = amt;
+    const form1040Line18 = Math.round((taxBeforeCredits + form1040Line17) * 100) / 100;
     // 8. Tax Credits (Child Tax Credit, Other Dependents Credit, Child Care Form 2441, Education Form 8863, Saver's Form 8880, Foreign Tax Form 1116, Clean Energy Form 5695, Refundable ACTC & EITC)
     // Children who qualify for the CTC and dependents who qualify for the ODC, after the age, residency, citizenship
     // and SSN tests (or the legacy typed counts for returns saved before the dependents list existed).
@@ -2020,9 +2275,10 @@ export function calculateTaxes(state) {
     const elderlyDisabledCreditRaw = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
     const premiumTaxCreditRaw = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
     const totalNonRefundableRaw = ctcAfterPhaseout + odcAfterPhaseout + childCareCreditRaw + educationCreditNonRefundableRaw + saversCreditRaw + foreignTaxCreditRaw + cleanEnergyCreditRaw + adoptionCreditRaw + elderlyDisabledCreditRaw;
-    const totalNonRefundableCredits = Math.round(Math.min(taxBeforeCredits, totalNonRefundableRaw) * 100) / 100;
-    const childCreditAllowed = Math.min(taxBeforeCredits, ctcAfterPhaseout);
-    const otherDependentsCredit = Math.min(Math.max(0, taxBeforeCredits - childCreditAllowed), odcAfterPhaseout);
+    // Line 21 (lines 19 + 20) is limited to line 18. Credit Limit Worksheet A line 1 for the child tax credit is also line 18.
+    const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;
+    const childCreditAllowed = Math.min(form1040Line18, ctcAfterPhaseout);
+    const otherDependentsCredit = Math.min(Math.max(0, form1040Line18 - childCreditAllowed), odcAfterPhaseout);
     // Schedule 8812: Refundable Additional Child Tax Credit (ACTC - up to $1,700/child at 15% of earned income over $2,500)
     const earnedIncomeTotal = totalW2Wages + Math.max(0, netScheduleCProfit);
     const unusedCtc = Math.max(0, ctcAfterPhaseout - childCreditAllowed);
@@ -2101,27 +2357,12 @@ export function calculateTaxes(state) {
     const magiExcessOverNiit = Math.max(0, agi - niitThreshold);
     const niitBase = Math.min(netInvestmentIncome, magiExcessOverNiit);
     const niit = Math.round(niitBase * rules.niitRate * 100) / 100;
-    // Form 6251: Alternative Minimum Tax (AMT)
-    // AMTI = AGI - AMT-allowed itemized deductions (Medical + Mortgage + Charity, i.e., SALT and Standard Deduction added back)
-    const amtAllowedDeductions = allowableMedical + mortgageInterest + charity + allowableGamblingLosses;
-    const amti = Math.max(0, agi - amtAllowedDeductions - qbiDeduction);
-    const amtExemptionBase = rules.amt.exemption[effectiveStatus];
-    const amtPhaseoutThreshold = rules.amt.phaseoutStart[effectiveStatus];
-    // Exemption phases out at 25% of AMTI over the threshold (50% from 2026 under OBBBA)
-    const amtExemptionReduction = Math.max(0, (amti - amtPhaseoutThreshold) * rules.amt.phaseoutRate);
-    const amtExemption = Math.max(0, amtExemptionBase - amtExemptionReduction);
-    const amtTaxableExcess = Math.max(0, amti - amtExemption);
-    const amtOrdinaryExcess = Math.max(0, amtTaxableExcess - preferentialIncome);
-    const amt28Breakpoint = effectiveStatus === 'married_separate' ? rules.amt.rate28BreakpointMfs : rules.amt.rate28Breakpoint;
-    const tmtOrdinary = amtOrdinaryExcess <= amt28Breakpoint
-        ? amtOrdinaryExcess * 0.26
-        : (amt28Breakpoint * 0.26 + (amtOrdinaryExcess - amt28Breakpoint) * 0.28);
-    const tentativeMinimumTax = Math.round((tmtOrdinary + preferentialTax) * 100) / 100;
-    const amt = amti > amtExemptionBase ? Math.max(0, Math.round((tentativeMinimumTax - taxBeforeCredits) * 100) / 100) : 0;
     // Form 5329: 10% Early Retirement Distribution Penalty + Schedule H Household + Form 4137 Unreported Tips FICA
     const earlyDistributionPenaltyTax = Math.round(earlyDist1099RTotal * 0.10 * 100) / 100;
     const householdEmploymentTax = Math.max(0, Number(state.dependents?.householdEmploymentTax) || 0);
     const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + householdEmploymentTax) * 100) / 100;
+    // Form 1040 line 23: Schedule 2 line 21, the Part II taxes (the AMT is in Part I, on line 17).
+    const scheduleTwoPartTwoTotal = Math.round((totalOtherTaxes - amt) * 100) / 100;
     const otherTaxParts = [];
     if (selfEmploymentTax > 0) {
         otherTaxParts.push(`Schedule SE (${formatCurrencyExact(selfEmploymentTax)})`);
@@ -2158,14 +2399,25 @@ export function calculateTaxes(state) {
         amtExemption,
         tentativeMinimumTax,
         earlyDist1099RTotal,
+        scheduleTwoPartTwoTotal,
         sourceFields: ['calc-agi', ...w2List.map((w, idx) => `w2-${w.id || idx}-box5`)],
         generalFormula: 'Schedule 2 Other Taxes = Schedule SE (15.3%) + Form 8959 Additional Medicare (0.9% over $200k) + Form 8960 NIIT (3.8%) + Form 6251 AMT',
         pluggedFormula: totalOtherTaxes > 0
             ? `${otherTaxParts.join(' + ')} = ${formatCurrencyExact(totalOtherTaxes)}`
             : 'Schedule 2 Other Taxes (Schedule SE / Form 8959 / Form 8960 / AMT) = $0'
     };
-    // 9. Total Federal Tax Liability (Form 1040 Line 24 = max(0, Tentative Tax − Nonrefundable Credits) + Schedule 2 Other Taxes)
-    const totalTaxLiability = Math.round((Math.max(0, taxBeforeCredits - totalNonRefundableCredits) + totalOtherTaxes) * 100) / 100;
+    // 9. Total Federal Tax Liability: Form 1040 line 22 = line 18 − line 21 (not below zero); line 24 = line 22 + line 23.
+    const form1040Line22 = Math.round(Math.max(0, form1040Line18 - totalNonRefundableCredits) * 100) / 100;
+    const totalTaxLiability = Math.round((form1040Line22 + scheduleTwoPartTwoTotal) * 100) / 100;
+    const taxLines = {
+        line16: taxBeforeCredits,
+        line17: form1040Line17,
+        line18: form1040Line18,
+        line21: totalNonRefundableCredits,
+        line22: form1040Line22,
+        line23: scheduleTwoPartTwoTotal,
+        line24: totalTaxLiability
+    };
     const totalTaxCalc = {
         result: totalTaxLiability,
         sourceFields: [
@@ -2174,11 +2426,11 @@ export function calculateTaxes(state) {
             ...(totalOtherTaxes > 0 ? ['calc-other-taxes'] : [])
         ],
         generalFormula: totalOtherTaxes > 0
-            ? 'Total Tax Liability = max(0, Tentative Tax − Total Credits) + Schedule 2 Other Taxes (Form 8959 & Form 8960)'
-            : 'Total Tax Liability = max(0, Tentative Tax − Total Credits)',
+            ? 'Line 24 Total Tax = max(0, Line 16 Tax + Line 17 AMT − Line 21 Credits) + Line 23 Schedule 2 Other Taxes'
+            : 'Line 24 Total Tax = max(0, Line 16 Tax − Line 21 Credits)',
         pluggedFormula: totalOtherTaxes > 0
-            ? `Total Tax Liability = max(0, ${formatCurrencyExact(taxBeforeCredits)} − ${formatCurrencyExact(totalNonRefundableCredits)}) + ${formatCurrencyExact(totalOtherTaxes)} = ${formatCurrencyExact(totalTaxLiability)}`
-            : `Total Tax Liability = max(0, ${formatCurrencyExact(taxBeforeCredits)} − ${formatCurrencyExact(totalNonRefundableCredits)}) = ${formatCurrencyExact(totalTaxLiability)}`
+            ? `Total Tax = max(0, ${formatCurrencyExact(taxBeforeCredits)}${form1040Line17 > 0 ? ` + ${formatCurrencyExact(form1040Line17)} AMT` : ''} − ${formatCurrencyExact(totalNonRefundableCredits)}) + ${formatCurrencyExact(scheduleTwoPartTwoTotal)} = ${formatCurrencyExact(totalTaxLiability)}`
+            : `Total Tax = max(0, ${formatCurrencyExact(taxBeforeCredits)} − ${formatCurrencyExact(totalNonRefundableCredits)}) = ${formatCurrencyExact(totalTaxLiability)}`
     };
     // 10. Total Federal Income Tax Withheld & Payments (W-2 Box 2 + 1099 Box 4 Withholding + Estimated Tax Payments + Refundable Credits + Schedule 3 Line 11 Excess SS Tax Credit)
     const box2Values = w2List.map(w => Number(w.box2) || 0);
@@ -2276,6 +2528,7 @@ export function calculateTaxes(state) {
         creditsCalc,
         otherTaxesCalc,
         totalTaxCalc,
+        taxLines,
         withholdingCalc,
         finalResultCalc,
         ficaCalc,
@@ -3826,13 +4079,21 @@ export function buildCalculationBlocks(state, summary) {
     }
     // BLOCK 6: Standard vs Itemized Deduction & Taxable Income (Clustered)
     {
+        const stdRule = summary.itemizedCalc.standardDeductionRule || 'regular';
+        const stdBasic = summary.itemizedCalc.basicStandardDeduction ?? rules.standardDeduction[effectiveStatus];
         const vars = {
             agi_val: makeVar('agi_val', 'Adjusted Gross Income (AGI)', agi, [
                 { label: 'Form 1040 Line 11 AGI', sign: '+', amount: agi, amountFormatted: formatCurrencyExact(agi), isSetUp: agi !== 0, targetElementId: 'calc-agi' }
             ], true),
             std_ded: makeVar('std_ded', 'Standard Deduction', summary.itemizedCalc.standardDeduction, [
-                { label: `Filing Status (${filingStatusLabel(state.filingStatus)})`, sign: '+', amount: rules.standardDeduction[effectiveStatus], amountFormatted: formatCurrency(rules.standardDeduction[effectiveStatus]), isSetUp: true, targetElementId: 'select-filing-status' },
-                { label: 'Age 65+ / Blind Extra', sign: '+', amount: summary.itemizedCalc.standardDeduction - rules.standardDeduction[effectiveStatus], amountFormatted: formatCurrency(summary.itemizedCalc.standardDeduction - rules.standardDeduction[effectiveStatus]), isSetUp: (Number(state.dependents?.age65OrBlindCount) || 0) > 0, targetElementId: 'input-age65-blind', panelKey: 'cred-age-blind', panelSection: 'credits' }
+                {
+                    label: stdRule === 'dependent'
+                        ? `Dependent Limit (greater of ${formatCurrency(rules.dependentStandardDeduction.minimum)} or earned income + ${formatCurrency(rules.dependentStandardDeduction.earnedIncomeAddOn)})`
+                        : (stdRule === 'spouse_itemizes' ? 'Spouse Itemizes on a Separate Return ($0)' : `Filing Status (${filingStatusLabel(state.filingStatus)})`),
+                    sign: '+', amount: stdBasic, amountFormatted: formatCurrency(stdBasic), isSetUp: true,
+                    targetElementId: stdRule === 'regular' ? 'select-filing-status' : (stdRule === 'dependent' ? 'check-taxpayer-claimable' : 'check-spouse-itemizes')
+                },
+                { label: 'Age 65+ / Blind Extra', sign: '+', amount: summary.itemizedCalc.standardDeduction - stdBasic, amountFormatted: formatCurrency(summary.itemizedCalc.standardDeduction - stdBasic), isSetUp: (summary.itemizedCalc.standardDeductionBoxes || 0) > 0, targetElementId: 'input-age65-blind', panelKey: 'cred-age-blind', panelSection: 'credits' }
             ].map((c) => ({ ...c, targetElementId: summary.itemizedCalc.chosenMethod === 'standard' ? 'auto-fed-std-deduction' : c.targetElementId }))),
             item_ded: makeVar('item_ded', 'Itemized Deductions', summary.itemizedCalc.totalItemized, [
                 { label: 'Medical (Over 7.5% AGI)', sign: '+', amount: summary.itemizedCalc.allowableMedical, amountFormatted: formatCurrencyExact(summary.itemizedCalc.allowableMedical), isSetUp: medRaw > 0, targetElementId: 'input-itemized-medical', panelKey: 'itemized-medical', panelSection: 'itemized' },
@@ -4200,8 +4461,8 @@ export function buildCalculationBlocks(state, summary) {
             nonref_cred: makeVar('nonref_cred', 'Nonrefundable Credits', summary.creditsCalc.totalNonRefundableCredits, [
                 { label: 'Form 1040 Line 19–20 Credits', sign: '-', amount: summary.creditsCalc.totalNonRefundableCredits, amountFormatted: formatCurrencyExact(summary.creditsCalc.totalNonRefundableCredits), isSetUp: summary.creditsCalc.totalNonRefundableCredits > 0, targetElementId: 'calc-total-credits' }
             ], true),
-            other_taxes: makeVar('other_taxes', 'Other Taxes', summary.otherTaxesCalc.totalOtherTaxes, [
-                { label: 'Form 1040 Line 23 Other Taxes', sign: '+', amount: summary.otherTaxesCalc.totalOtherTaxes, amountFormatted: formatCurrencyExact(summary.otherTaxesCalc.totalOtherTaxes), isSetUp: summary.otherTaxesCalc.totalOtherTaxes > 0, targetElementId: 'calc-other-taxes' }
+            other_taxes: makeVar('other_taxes', 'Other Taxes', summary.taxLines ? summary.taxLines.line23 : summary.otherTaxesCalc.totalOtherTaxes, [
+                { label: 'Form 1040 Line 23 Other Taxes', sign: '+', amount: summary.taxLines ? summary.taxLines.line23 : summary.otherTaxesCalc.totalOtherTaxes, amountFormatted: formatCurrencyExact(summary.taxLines ? summary.taxLines.line23 : summary.otherTaxesCalc.totalOtherTaxes), isSetUp: (summary.taxLines ? summary.taxLines.line23 : summary.otherTaxesCalc.totalOtherTaxes) > 0, targetElementId: 'calc-other-taxes' }
             ], true),
             payments_total: makeVar('payments_total', 'Total Payments & Refundable Credits', summary.withholdingCalc.result, [
                 ...w2s.map((w, idx) => ({
@@ -4217,13 +4478,23 @@ export function buildCalculationBlocks(state, summary) {
                 { label: 'Refundable Credits (ACTC/EITC/AOTC)', sign: '+', amount: summary.creditsCalc.totalRefundableCredits, amountFormatted: formatCurrencyExact(summary.creditsCalc.totalRefundableCredits), isSetUp: summary.creditsCalc.totalRefundableCredits > 0, targetElementId: 'calc-total-credits' }
             ], true)
         };
-        const taxBeforeCredNode = inputNode('tax_before_cred', 'calc-tax-before-credits', 'Line 16 Tax', summary.taxBeforeCreditsCalc.result, { exact: true, varId: 'tax_before_cred' });
+        const tl = summary.taxLines;
+        const line17 = tl ? tl.line17 : 0;
+        const line23 = tl ? tl.line23 : summary.otherTaxesCalc.totalOtherTaxes;
+        const line16Node = inputNode('tax_before_cred', 'calc-tax-before-credits', 'Line 16 Tax', summary.taxBeforeCreditsCalc.result, { exact: true, varId: 'tax_before_cred' });
+        // Line 18 = line 16 + line 17 (the AMT, from Schedule 2 line 3). Nonrefundable credits are limited to line 18.
+        const taxBeforeCredNode = line17 > 0
+            ? opNode('line-18-tax', 'Line 16 Tax + Line 17 AMT', 'add', [
+                line16Node,
+                inputNode('line17_amt', 'calc-other-taxes', 'Line 17 AMT', line17, { exact: true })
+            ], { value: tl ? tl.line18 : summary.taxBeforeCreditsCalc.result, formLineLabel: 'Form 1040 Line 18', exact: true })
+            : line16Node;
         const nonrefCredNode = inputNode('nonref_cred', 'calc-total-credits', 'Nonref Credits', summary.creditsCalc.totalNonRefundableCredits, { exact: true, varId: 'nonref_cred' });
-        const otherTaxesNode = inputNode('other_taxes', 'calc-other-taxes', 'Other Taxes', summary.otherTaxesCalc.totalOtherTaxes, { exact: true, varId: 'other_taxes' });
+        const otherTaxesNode = inputNode('other_taxes', 'calc-other-taxes', 'Other Taxes (Line 23)', line23, { exact: true, varId: 'other_taxes' });
         const netTaxAfterCredNode = opNode('net-tax-after-cred', 'Tax After Nonref Credits', 'max', [
             constNode('zero', '$0.00', 0),
             opNode('tax-minus-cred', 'Tax − Nonref Credits', 'sub', [taxBeforeCredNode, nonrefCredNode], { exact: true })
-        ], { value: Math.max(0, summary.taxBeforeCreditsCalc.result - summary.creditsCalc.totalNonRefundableCredits), formLineLabel: null, exact: true });
+        ], { value: tl ? tl.line22 : Math.max(0, summary.taxBeforeCreditsCalc.result - summary.creditsCalc.totalNonRefundableCredits), formLineLabel: 'Form 1040 Line 22', exact: true });
         const totalTaxNode = opNode('line-total-tax', 'Total Federal Tax Liability', 'add', [netTaxAfterCredNode, otherTaxesNode], {
             value: summary.totalTaxCalc.result,
             formLineLabel: 'Form 1040 Line 24',
@@ -4633,14 +4904,17 @@ export function buildAutoPanels(state, summary) {
     const status = normalizeFilingStatus(state.filingStatus || 'single');
     // 1. Federal Standard Deduction (always present & applied when Standard > Itemized or method === 'standard')
     const stdAmt = summary.itemizedCalc.standardDeductionAmount;
-    const age65Count = Math.max(0, Math.min(4, parseInt(String(state.dependents?.age65OrBlindCount), 10) || 0));
+    const age65Count = summary.itemizedCalc.standardDeductionBoxes || 0;
+    const stdRuleForPanel = summary.itemizedCalc.standardDeductionRule || 'regular';
     federal.push({
         id: 'auto-fed-std-deduction',
         section: 'itemized',
         title: 'Federal Standard Deduction',
         officialTitle: `Form 1040 Line 12 (${year} ${status.replace('_', ' ').toUpperCase()})`,
         amount: stdAmt,
-        formulaSummary: age65Count > 0 ? `Base Standard + ${age65Count} × Age 65+/Blind Add-on` : 'Statutory Filing Status Standard Deduction',
+        formulaSummary: stdRuleForPanel === 'spouse_itemizes'
+            ? 'Zero: your spouse itemizes on a separate return (line 12b)'
+            : `${stdRuleForPanel === 'dependent' ? 'Standard Deduction Worksheet for Dependents' : 'Base Standard'}${age65Count > 0 ? ` + ${age65Count} × Age 65+/Blind Add-on` : ''}`,
         shortExplanation: 'Automatically granted based on your filing status and tax year unless your Schedule A itemized deductions exceed it.',
         sourceIds: ['select-filing-status', 'select-tax-year'],
         badgeLabel: summary.itemizedCalc.chosenMethod === 'standard' ? 'Applied (Optimal)' : 'Compared'

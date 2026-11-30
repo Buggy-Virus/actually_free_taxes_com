@@ -151,12 +151,18 @@
       "category": "schA",
       "title": "Choice between itemized and standard deduction; MFS spouses must both itemize if one does",
       "form": "schA",
-      "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-a-form-1040",
-      "status": "partial",
+      "status": "implemented",
+      "tier": "core",
       "engineAnchor": "if (totalItemized > standardDeductionBase + nonItemizerCharityPotential) {",
-      "gap": "Auto mode picks the larger deduction correctly, but there is no input for \"spouse itemizes on a separate return\" (MFS standard deduction must then be $0), no dual-status alien rule, and the choice ignores the effect on AMT and on state returns that require matching the federal election.",
-      "verified": null
+      "testAnchor": "FED.2025.mfs_spouse_itemizes_small_schedule_a",
+      "testFile": "coverage/cases/federal.json",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+        "finding": "Pub. 501 (2025), Standard Deduction: \"Your standard deduction is zero and you should itemize any deductions you have if: 1. Your filing status is married filing separately, and your spouse itemizes\"; Who Should Itemize: itemize if itemized deductions are more than the standard deduction; you can elect to itemize anyway (Schedule A line 18). Same in Pub. 501 (2024)."
+      },
+      "notes": "Auto mode takes the larger of the standard deduction (including the 2026 non-itemizer charitable deduction) and Schedule A; the user can force either. When an MFS spouse itemizes, the standard deduction is $0, so auto mode itemizes any Schedule A amount (FED.f1040.12b). Dual-status aliens are FED.f1040.12c; states that require the federal election to match track that in their own entries."
     },
     {
       "id": "FED.schB.interest_dividends",
@@ -231,27 +237,35 @@
       "category": "schD",
       "title": "Netting of short-term and long-term gain; net capital gain for preferential rates (lines 7, 15, 16)",
       "form": "schD",
-      "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-d-form-1040",
       "status": "partial",
-      "engineAnchor": "const netLtcgEligible = (allowableCapitalNet > 0 && ltGain > 0)",
-      "gap": "User types net ST and LT totals; net capital gain = min(net gain, LT gain) ignoring carryover character. Capital gain distributions (1099-DIV box 2a, line 13), K-1 capital gains, Form 4797 §1231 gain (line 11) and Form 6781 60/40 gains have no separate input.",
-      "verified": null
+      "tier": "core",
+      "engineAnchor": "const scheduleDLine16 = netGainLoss;",
+      "testAnchor": "FED.2025.qdcg_single_dividends_and_gain",
+      "testFile": "coverage/cases/federal.json",
+      "gap": "Lines 15 and 16 feed the worksheets correctly (QDCG line 3 and Schedule D Tax Worksheet line 7 take the smaller of the two, zero if either is a loss). Still open: the one carryover input is subtracted as a short-term carryover (line 6); there is no long-term carryover (line 14), so line 15 is too high when the carryover is long-term. Capital gain distributions (1099-DIV box 2a, line 13), K-1 capital gains, Form 4797 section 1231 gain (line 11) and Form 6781 gains have no inputs. Carryover character and the 1099 inputs are owned by WP-F4, Forms 4797 and 6781 by WP-F8 and WP-F9.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
+        "finding": "2025 Instructions for Schedule D: line 6 short-term and line 14 long-term carryover from the Capital Loss Carryover Worksheet; line 16 combines lines 7 and 15; the Schedule D Tax Worksheet and QDCG worksheet use the smaller of lines 15 and 16 when both are gains."
+      }
     },
     {
       "id": "FED.schD.sch_d_tax_worksheet",
       "category": "schD",
       "title": "Schedule D Tax Worksheet: 25% unrecaptured §1250 gain and 28% collectibles gain",
       "form": "schD",
-      "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-d-form-1040",
       "status": "partial",
-      "engineAnchor": "unrecaptured1250Tax = applied1250 * 0.25;",
-      "gap": "Arithmetic differs from the worksheet in two ways. (1) 25%/28% gain is taxed at a flat 25%/28% even when the filer's ordinary rate is lower; the worksheet (line 47) takes the smaller of the alternative tax and regular tax on all taxable income, so low-income filers are overtaxed. (2) 0%/15% gains are stacked directly on top of ordinary income, but the worksheet (lines 14-17) measures the 0%/15% room after the 25%/28% gains, so the engine gives too much 0%/15% room when both kinds exist.",
+      "tier": "situational",
+      "engineAnchor": "L[47] = min(L[45], L[46]);",
+      "testAnchor": "FED.2025.sdtw_single_32_percent_bracket",
+      "testFile": "coverage/cases/federal.json",
+      "gap": "Implemented line by line for 2024 and 2025, with the 25% and 28% layers taxed only where the ordinary rate is higher (line 47). Still open: Form 4952 lines 4e and 4g (worksheet lines 3, 4, 5 and 8 are zero), owned by WP-F8; the 2026 Instructions for Schedule D are not published (the only draft is the 2025 worksheet), so for 2026 the line 19 amount is taken from the start of the 32% bracket in Rev. Proc. 2025-32 ($201,775 single and MFS, $403,550 MFJ, $201,750 HOH) and no case reaches it; recheck when the 2026 instructions appear.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040sd",
-        "finding": "2025 Schedule D instructions: loss limit $3,000 ($1,500 MFS); Capital Loss Carryover Worksheet carries short-term and long-term separately; 1099-DIV box 2a goes on line 13; Schedule D Tax Worksheet line 47 takes the smaller of the alternative tax (25%/28% layers) and regular tax on all taxable income, and 0%/15% room (lines 14-17) is measured after the 25%/28% gains."
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
+        "finding": "Schedule D Tax Worksheet read in the 2024 and 2025 Instructions for Schedule D: line 15 0% breakpoint, line 19 $191,950/$383,900/$191,950 (2024) and $197,300/$394,600/$197,300 (2025) for single and MFS / MFJ and QSS / HOH (the start of the 32% bracket), line 26 15% breakpoint, skips after lines 22, 32, 34 and 40, line 47 the smaller of lines 45 and 46. The draft at irs-dft/i1040sd--dft.pdf (checked 2026-11-29) is still the 2025 worksheet."
       }
     },
     {
@@ -385,11 +399,11 @@
       "category": "sch8812",
       "title": "Credit Limit Worksheet A: CTC/ODC limited to tax after other nonrefundable credits",
       "form": "sch8812",
-      "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
       "status": "partial",
-      "engineAnchor": "const childCreditAllowed = Math.min(taxBeforeCredits, ctcAfterPhaseout);",
-      "gap": "CTC is applied first against regular tax. The worksheet starts at Form 1040 line 18 (which includes AMT) and first subtracts the foreign tax credit, child care, education, saver's and other Schedule 3 credits. Filers with those credits get too much nonrefundable CTC and too little refundable ACTC; filers owing AMT get too little.",
+      "tier": "core",
+      "engineAnchor": "const childCreditAllowed = Math.min(form1040Line18, ctcAfterPhaseout);",
+      "gap": "The worksheet now starts at Form 1040 line 18 (which includes the AMT). It still does not subtract the foreign tax credit, child care, education, saver's and other Schedule 3 credits first (worksheet line 2), so filers with those credits get too much nonrefundable CTC and too little refundable ACTC. Owned by WP-F3.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/instructions/i1040s8",
@@ -760,11 +774,11 @@
       "category": "f6251",
       "title": "Tentative minimum tax: 26%/28% rates and Part III capital gain computation; AMT = TMT − regular tax",
       "form": "f6251",
-      "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-6251",
       "status": "partial",
-      "engineAnchor": "const tentativeMinimumTax = Math.round((tmtOrdinary + preferentialTax) * 100) / 100;",
-      "gap": "26%/28% breakpoint is right ($232,600/$239,100/$244,500). Part III is not recomputed: the regular-tax preferential income and tax are reused, so when AMT taxable excess is below preferential income the full regular capital gain tax is still added. Line 10 regular tax is not reduced by the foreign tax credit and there is no AMT foreign tax credit. Nonrefundable credits are capped at regular tax, so they never offset AMT.",
+      "tier": "situational",
+      "engineAnchor": "const tentativeMinimumTax = Math.round((tmtOrdinary + line16.capitalGainRateTax) * 100) / 100;",
+      "gap": "26%/28% breakpoint is right ($232,600/$239,100/$244,500). Part III is not recomputed: the regular-tax preferential income and tax are reused, so when AMT taxable excess is below preferential income the full regular capital gain tax is still added. Line 10 regular tax is not reduced by the foreign tax credit and there is no AMT foreign tax credit. (Nonrefundable credits now offset the AMT through Form 1040 line 18.)",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/instructions/i6251",
@@ -1842,11 +1856,18 @@
       "category": "cross_cutting",
       "title": "Filer who can be claimed as a dependent: limited standard deduction and credit restrictions",
       "form": "cross_cutting",
-      "tier": "core",
       "authority": "https://www.irs.gov/instructions/i1040gi",
-      "status": "not_modeled",
-      "gap": "No \"someone can claim you\" checkbox: the standard deduction is not limited to the greater of $1,300/$1,350 or earned income + $450 (2024/2025), and education credits, EIC and the saver's credit are not blocked.",
-      "verified": null
+      "status": "partial",
+      "tier": "core",
+      "engineAnchor": "const dependentLine2 = Math.max(rules.dependentStandardDeduction.minimum, dependentEarnedIncome + rules.dependentStandardDeduction.earnedIncomeAddOn);",
+      "testAnchor": "FED.2025.pub501_dependent_example_3",
+      "testFile": "coverage/cases/federal.json",
+      "gap": "The limited standard deduction is implemented for 2024-2026 (greater of $1,300 / $1,350 / $1,350 or earned income + $450, not more than the regular amount, plus the line 12d boxes), and a filer who can be claimed cannot claim dependents (WP-F1). Still open: the credit restrictions that turn on being claimed (Form 8863 education credits and Form 8880 saver's credit are not blocked; there is no \"someone claims me\" input, only \"can claim\"), owned by WP-F6; the EIC rule for a filer who is the qualifying child of another person, owned by WP-F3; Form 8615 tax on a child's unearned income, owned by WP-F8.",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Standard Deduction Worksheet for Dependents read in the 2024, 2025 and 2026 (draft) Form 1040 instructions: line 2 \"Is your earned income more than $850 [$900]? Yes. Add $450 ... No. Enter $1,300 [$1,350]\"; line 3 the regular amount; line 4a the smaller; line 4b $1,550/$1,950, $1,600/$2,000, $1,650/$2,050 per box. Matches Rev. Proc. 2023-34 sec. 3.15(2), 2024-40 sec. 2.15(2) and 2025-32 sec. 4.14(2). Pub. 501 (2024 and 2025) Examples 1-3 under Standard Deduction for Dependents run as cases; Example 4 (business loss) needs a Schedule C loss (WP-F4)."
+      }
     },
     {
       "id": "FED.cross_cutting.filing_threshold",
@@ -1864,32 +1885,35 @@
       "category": "cross_cutting",
       "title": "Tax Table rule: taxable income under $100,000 must use the Tax Table ($50 rows, tax on midpoint)",
       "form": "cross_cutting",
-      "tier": "core",
       "authority": "https://www.irs.gov/instructions/i1040gi",
-      "status": "partial",
-      "engineAnchor": "const tentativeTax = Math.round((ordinaryTax + preferentialTax) * 100) / 100;",
-      "testAnchor": "2025 tax: 1,192.50 + 4,386 + 2,370.50",
-      "gap": "Tax is always computed by exact bracket formula in cents. Under $100,000 the IRS Tax Table taxes the midpoint of each $50 row ($25 rows under $3,000, $5 under $25), so the engine differs from the official line 16 by up to about $6, e.g. $59,250 taxable 2025 single: engine $7,949.00, Tax Table row $59,250-$59,300 gives $7,955. The same applies to the ordinary-income part of the qualified dividends worksheet.",
+      "status": "implemented",
+      "tier": "core",
+      "engineAnchor": "export function taxFromTableOrWorksheet(amount: number, brackets: BracketDef[]): number {",
+      "testAnchor": "FED.2025.tax_table_single_59250",
+      "testFile": "coverage/cases/federal.json",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040gi",
-        "finding": "2025 Form 1040 instructions line 16: \"If your taxable income is less than $100,000, you must use the Tax Table.\""
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Every row of the printed 2024, 2025 and 2026 (draft of Nov 24, 2026) Tax Tables (2,062 rows: $0-5, $5-15, $15-25, $25 rows to $3,000, $50 rows to $100,000; four columns) was parsed from the PDFs and matched the generated table with no differences. The example above each table (MFJ, $25,300: $2,575 / $2,562 / $2,543) runs as a case."
+      },
+      "notes": "The table is generated from the rate schedule (tax on the row midpoint, rounded to whole dollars), not stored. It is also used for the ordinary-income lines of the capital gain worksheets (QDCG lines 22 and 24, Schedule D Tax Worksheet lines 44 and 46)."
     },
     {
       "id": "FED.cross_cutting.capital_gain_worksheets",
       "category": "cross_cutting",
       "title": "Qualified Dividends and Capital Gain Tax Worksheet / Schedule D Tax Worksheet",
       "form": "cross_cutting",
-      "tier": "core",
       "authority": "https://www.irs.gov/instructions/i1040gi",
       "status": "partial",
-      "engineAnchor": "const stdPrefTop = ordinaryTaxableIncome + stdPrefIncome;",
-      "gap": "0/15/20% stacking above ordinary income matches the QDCG worksheet, and the 0%/15% breakpoints are right for all three years. Gaps: ordinary portion is not taken from the Tax Table under $100,000; the worksheet's final \"smaller of this or regular tax\" step is skipped; the Schedule D Tax Worksheet differences are in FED.schD.sch_d_tax_worksheet; Form 4952 elected gains are not removed.",
+      "tier": "core",
+      "engineAnchor": "L[25] = min(L[23], L[24]);",
+      "testAnchor": "FED.2025.qdcg_regular_tax_smaller",
+      "testFile": "coverage/cases/federal.json",
+      "gap": "Both worksheets are implemented line by line, including the Tax Table for the ordinary-income lines and the final \"smaller of\" step, and the method is chosen as the line 16 instructions say. Still open: the Form 4952 line 4g election (worksheet lines 3-5 and 8 are taken as zero), owned by WP-F8; the Foreign Earned Income Tax Worksheet modifications for Form 2555 filers, owned by WP-F8; capital gain distributions reported without Schedule D (QDCG line 3 \"No\" branch) have no input, owned by WP-F4.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040sd",
-        "finding": "2025 Schedule D instructions: loss limit $3,000 ($1,500 MFS); Capital Loss Carryover Worksheet carries short-term and long-term separately; 1099-DIV box 2a goes on line 13; Schedule D Tax Worksheet line 47 takes the smaller of the alternative tax (25%/28% layers) and regular tax on all taxable income, and 0%/15% room (lines 14-17) is measured after the 25%/28% gains."
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Qualified Dividends and Capital Gain Tax Worksheet read in the 2024, 2025 and 2026 (draft) Form 1040 instructions: line 6 $47,025/$94,050/$63,000 (2024), $48,350/$96,700/$64,750 (2025), $49,450/$98,900/$66,200 (2026); line 13 $518,900/$291,850/$583,750/$551,350, $533,400/$300,000/$600,050/$566,700, $545,500/$306,850/$613,700/$579,600 (single/MFS/MFJ and QSS/HOH); lines 22 and 24 use the Tax Table under $100,000; line 25 is the smaller of lines 23 and 24. Engine figures match."
       }
     },
     {

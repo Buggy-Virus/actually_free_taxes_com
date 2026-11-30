@@ -356,9 +356,10 @@
                 <option value="none">None</option>
               </select></label>
               <label class="household-check"><input type="checkbox" id="check-taxpayer-claimable"> Someone else can claim me as a dependent</label>
+              <label class="household-check"><input type="checkbox" id="check-taxpayer-blind"> I was blind at the end of the year</label>
             </fieldset>
             <fieldset class="household-group" id="household-spouse-group">
-              <legend>Spouse (joint return)</legend>
+              <legend>Spouse</legend>
               <label>Date of birth <input type="date" id="input-spouse-dob" class="w2-input"></label>
               <label>ID number <select id="select-spouse-idtype" class="w2-input">
                 <option value="ssn">SSN valid for employment</option>
@@ -367,6 +368,8 @@
                 <option value="none">None</option>
               </select></label>
               <label class="household-check"><input type="checkbox" id="check-spouse-selfcare"> Spouse can't care for themselves (Form 2441)</label>
+              <label class="household-check"><input type="checkbox" id="check-spouse-claimable"> Someone else can claim my spouse as a dependent</label>
+              <label class="household-check"><input type="checkbox" id="check-spouse-blind"> Spouse was blind at the end of the year</label>
             </fieldset>
             <fieldset class="household-group">
               <legend>Household</legend>
@@ -380,6 +383,8 @@
               <label class="household-check"><input type="checkbox" id="check-lived-apart"> Lived apart from my spouse for the last 6 months</label>
               <label>Year spouse died <input type="number" id="input-spouse-death-year" class="w2-input" min="1990" max="2030" placeholder="—"></label>
               <label class="household-check"><input type="checkbox" id="check-remarried"> Remarried before year end</label>
+              <label class="household-check" title="Form 1040 line 12b: your standard deduction is then zero."><input type="checkbox" id="check-spouse-itemizes"> Filing separately: my spouse itemizes deductions</label>
+              <label class="household-check" title="Form 1040 line 12d: only then can you check your spouse's age 65 and blind boxes on a separate return."><input type="checkbox" id="check-spouse-no-income"> Filing separately: my spouse had no income and isn't filing a return</label>
             </fieldset>
           </div>
           <div class="household-dependents-header">

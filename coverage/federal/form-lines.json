@@ -637,14 +637,17 @@
       "form": "f1040",
       "line": "12a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "core",
-      "gap": "No input. A dependent filer's standard deduction must be limited to the greater of $1,350 or earned income + $450 (2025 and 2026; $1,300 for 2024), and a dependent cannot claim EIC, CTC or other dependent-based credits. The engine gives every filer the full standard deduction.",
+      "engineAnchor": "const claimableFiler = !!tpInfo.canBeClaimedAsDependent || (isJointReturn && !!spInfo.canBeClaimedAsDependent);",
+      "testAnchor": "FED.2025.pub501_dependent_example_1",
+      "testFile": "coverage/cases/federal.json",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf",
-        "finding": "Rev. Proc. 2024-40 sec. 4.15(2): dependent standard deduction is the greater of $1,350 or $450 plus earned income (2025)."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, line 12a: check the box if you or your spouse (if filing jointly) can be claimed as a dependent, including a joint return filed only for a refund; Line 12e Exception 1 sends the filer to the Standard Deduction Worksheet for Dependents. Same wording in the 2024 instructions (line 12) and the 2026 draft of Nov 24, 2026."
+      },
+      "notes": "The box is the \"Someone else can claim me\" / \"...my spouse\" checkboxes in the household panel; on a joint return either spouse counts. Its effect on the standard deduction is the Standard Deduction Worksheet for Dependents (FED.cross_cutting.dependent_filer). The worksheet's earned income uses W-2 box 1, Form 4137 tips, Schedule C and F profit and Schedule 1 line 15; Schedule 1 lines 8r, 8t and 8u and Schedule C losses have no inputs yet (FED.schC.net_profit, WP-F4). The credit restrictions for a dependent filer are tracked in FED.cross_cutting.dependent_filer."
     },
     {
       "id": "FED.f1040.12b",
@@ -653,14 +656,17 @@
       "form": "f1040",
       "line": "12b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "not_modeled",
+      "status": "implemented",
       "tier": "situational",
-      "gap": "No input; an MFS filer whose spouse itemizes must have a $0 standard deduction.",
+      "engineAnchor": "const spouseItemizesSeparately = effectiveStatus === 'married_separate' && !!state.household?.spouseItemizes;",
+      "testAnchor": "FED.2025.mfs_spouse_itemizes_zero_standard_deduction",
+      "testFile": "coverage/cases/federal.json",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 12b: \"Spouse itemizes on a separate return\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, line 12b and line 12e Exception 2: if your spouse itemizes on a separate return \"your standard deduction is zero, even if you were born before January 2, 1961, or were blind\". Same rule in the 2024 instructions (Exception 3, \"Spouse itemizes on a separate return or you were a dual-status alien\" box) and the 2026 draft."
+      },
+      "notes": "Input: \"Filing separately: my spouse itemizes deductions\" in the household panel."
     },
     {
       "id": "FED.f1040.12c",
@@ -688,12 +694,13 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "const additionalStandardDeduction = age65OrBlindCount * perBoxAddStdDed;",
-      "testAnchor": "2026 single 65+: 16,100 + 2,050",
-      "gap": "Per-box amounts are right ($1,950/$1,550 for 2024, $2,000/$1,600 for 2025, $2,050/$1,650 for 2026) but the box count is clamped to 0-4 for every status (single/HOH can have at most 2), and it is a separate input from the Schedule 1-A senior count, with no consistency check.",
+      "testAnchor": "FED.2025.pub501_std_ded_example_3_both_over_65",
+      "testFile": "coverage/cases/federal.json",
+      "gap": "Boxes now follow the form: with the taxpayer's birth date they come from the birth dates (born before January 2 of year - 64) and the new blind checkboxes, spouse boxes only on a joint return or on a separate return when the spouse had no income, is not filing and cannot be claimed; without a birth date the typed count is capped at 2 (4 where spouse boxes are allowed). Still open: a taxpayer or spouse who died during the year before turning 65 gets no age box (\"Death of spouse\" / \"Death of taxpayer\" in the line 12d instructions), and there is no date-of-death input. Owned by WP-F7.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
-        "finding": "Rev. Proc. 2025-32 sec. 4.14(3): 2026 additional amount $1,650, or $2,050 if unmarried and not a surviving spouse; engine matches. 2024 and 2025 also match Rev. Procs. 2023-34 and 2024-40."
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, line 12d: boxes for born before January 2, 1961 and blind; no spouse boxes for head of household; on a separate return the spouse boxes only if the spouse had no income, is not filing and cannot be claimed as a dependent; a spouse who died before reaching 65 gets no box. 2024 (January 2, 1960) and 2026 draft (January 2, 1962) say the same. Per-box amounts as in Rev. Procs. 2023-34, 2024-40 and 2025-32."
       }
     },
     {
@@ -705,13 +712,14 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const standardDeductionBase = (rules.standardDeduction[effectiveStatus] || 14600) + additionalStandardDeduction;",
-      "testAnchor": "2025 single standard deduction is $15,750 (OBBBA)",
-      "gap": "Standard deduction amounts are correct for 2024, 2025 (OBBBA) and 2026 and the larger of standard or itemized is chosen. Missing: the dependent-filer limit (line 12a), the $0 standard deduction for MFS when the spouse itemizes (12b) and for dual-status aliens (12c). Schedule A itself is tracked in forms-universe.",
+      "engineAnchor": "const standardDeductionBase = spouseItemizesSeparately ? 0 : Math.round((basicStandardDeduction + additionalStandardDeduction) * 100) / 100;",
+      "testAnchor": "FED.2025.tax_table_single_59250",
+      "testFile": "coverage/cases/federal.json",
+      "gap": "Standard deduction amounts for 2024, 2025 and 2026, the dependent limit (12a), the $0 amount when the spouse itemizes on a separate return (12b) and the larger-of choice are implemented. Still open: Exception 3, a dual-status alien gets no standard deduction (FED.f1040.12c, no input), and Exception 5, the standard deduction increased by a net qualified disaster loss (Form 4684). Both owned by WP-F7. The line 12d decedent rule is in FED.f1040.12d.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
-        "finding": "2026 standard deduction $16,100 / $32,200 / $24,150 (sec. 4.14) and 2025 OBBBA amounts $15,750 / $31,500 / $23,625 (sec. 3) match the engine; 2024 $14,600 / $29,200 / $21,900 match Rev. Proc. 2023-34."
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, Line 12e Standard Deduction: Exceptions 1 (dependent worksheet), 2 (spouse itemizes: zero), 3 (dual-status alien: zero), 4 (age/blind chart), 5 (net qualified disaster loss). 2024 instructions and the 2026 draft (Nov 24, 2026; amounts $16,100 / $32,200 / $24,150) have the same exceptions. Pub. 501 (2025) Standard Deduction Examples 2 and 3 ($33,100, $34,700) run as cases."
       }
     },
     {
@@ -789,13 +797,14 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const tentativeTax = Math.round((ordinaryTax + preferentialTax) * 100) / 100;",
-      "testAnchor": "2025 tax: 1,192.50 + 4,386 + 2,370.50",
-      "gap": "Brackets and the 0/15/20% capital gain breakpoints are correct for all three years, but: tax is computed by formula even under $100,000 where the Tax Table (which taxes the midpoint of a $50 band) is required, so results can differ by a few dollars; unrecaptured section 1250 gain and 28% gain are taxed at a flat 25%/28% even when the ordinary rate is lower; no Foreign Earned Income Tax Worksheet (excluded income does not push other income into higher brackets); Form 8814, Form 4972 and Form 8615 (kiddie tax) are not modeled.",
+      "engineAnchor": "const tentativeTax = Math.round(line16.tax * 100) / 100;",
+      "testAnchor": "FED.2025.qdcg_single_dividends_and_gain",
+      "testFile": "coverage/cases/federal.json",
+      "gap": "The Tax Table (under $100,000), the Tax Computation Worksheet, the Qualified Dividends and Capital Gain Tax Worksheet and the Schedule D Tax Worksheet are implemented line by line for 2024-2026. Still open: Form 8615 (tax on a child's unearned income over $2,600 / $2,700), Form 8814 and Form 4972 additions, Schedule J income averaging and the Foreign Earned Income Tax Worksheet (Form 2555 filers are taxed as if the excluded income were not there), owned by WP-F8; capital gain distributions without Schedule D (line 7a) have no input, owned by WP-F4.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-drop/rp-24-40.pdf",
-        "finding": "2025 brackets (Rev. Proc. 2024-40 sec. 4.01) and capital gain breakpoints (sec. 4.03) match; 2024 (Rev. Proc. 2023-34) and 2026 (Rev. Proc. 2025-32) tables also match. Instructions: Tax Table required when taxable income is under $100,000."
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, line 16: Tax Table if taxable income is less than $100,000, Tax Computation Worksheet otherwise, except when Form 8615, the Schedule D Tax Worksheet, the Qualified Dividends and Capital Gain Tax Worksheet, Schedule J or the Foreign Earned Income Tax Worksheet applies. Same in the 2024 instructions and the 2026 draft of Nov 24, 2026."
       }
     },
     {
@@ -807,8 +816,10 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const amt = amti > amtExemptionBase ? Math.max(0, Math.round((tentativeMinimumTax - taxBeforeCredits) * 100) / 100) : 0;",
-      "gap": "AMT is computed but added with the Schedule 2 Part II taxes after credits, not on line 17 before credits, so nonrefundable credits can never offset AMT. Excess APTC repayment (Schedule 2 line 1a) is not modeled.",
+      "engineAnchor": "const form1040Line17 = amt;",
+      "testAnchor": "FED.2025.credits_offset_amt_line_18",
+      "testFile": "coverage/cases/federal.json",
+      "gap": "The AMT is now on line 17, before the credits. Still open: the Schedule 2 line 1 additions (excess advance premium tax credit repayment and the rest, FED.sch2.1z) are not modeled, owned by WP-F8 (Form 8962); the AMT itself has the gaps in FED.sch2.2.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -822,15 +833,17 @@
       "form": "f1040",
       "line": "18",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const totalNonRefundableCredits = Math.round(Math.min(taxBeforeCredits, totalNonRefundableRaw) * 100) / 100;",
-      "gap": "No line 18 figure; nonrefundable credits are limited to line 16 regular tax rather than line 18 (regular tax plus AMT and APTC repayment).",
+      "engineAnchor": "const form1040Line18 = Math.round((taxBeforeCredits + form1040Line17) * 100) / 100;",
+      "testAnchor": "FED.2025.credits_offset_amt_line_18",
+      "testFile": "coverage/cases/federal.json",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 18: \"Add lines 16 and 17\"."
-      }
+        "finding": "2025 Form 1040 line 18: \"Add lines 16 and 17\". The 2025 Schedule 8812 Credit Limit Worksheet A and the Form 5695 limit worksheets start at Form 1040 line 18."
+      },
+      "notes": "Line 18 = line 16 + line 17 (summary.taxLines.line18). What line 17 holds is tracked in FED.f1040.17."
     },
     {
       "id": "FED.f1040.19",
@@ -860,8 +873,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const totalNonRefundableCredits = Math.round(Math.min(taxBeforeCredits, totalNonRefundableRaw) * 100) / 100;",
-      "gap": "See Schedule 3 Part I entries; most credits are typed-in amounts and the total is capped at regular tax only.",
+      "engineAnchor": "const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;",
+      "gap": "See Schedule 3 Part I entries; most credits are typed-in amounts, limited as one pool to Form 1040 line 18 rather than each by its own limit.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -877,8 +890,10 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const totalNonRefundableCredits = Math.round(Math.min(taxBeforeCredits, totalNonRefundableRaw) * 100) / 100;",
-      "gap": "Credits are capped at line 16 regular tax, not line 18; no per-credit limitation ordering.",
+      "engineAnchor": "const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;",
+      "testAnchor": "FED.2025.credits_offset_amt_line_18",
+      "testFile": "coverage/cases/federal.json",
+      "gap": "The total is now limited to line 18, so credits can offset the AMT. Still open: each credit is not limited by its own credit limit worksheet in form order (Credit Limit Worksheet A for the child tax credit subtracts the Schedule 3 credits first; Forms 8863, 8880, 5695 and 1116 have their own limits). Owned by WP-F3 (Schedule 8812) and WP-F6 (Schedule 3 credits).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -892,15 +907,17 @@
       "form": "f1040",
       "line": "22",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const totalTaxLiability = Math.round((Math.max(0, taxBeforeCredits - totalNonRefundableCredits) + totalOtherTaxes) * 100) / 100;",
-      "gap": "Computed as max(0, regular tax - credits); AMT is added afterwards with other taxes, so credits cannot offset AMT.",
+      "engineAnchor": "const form1040Line22 = Math.round(Math.max(0, form1040Line18 - totalNonRefundableCredits) * 100) / 100;",
+      "testAnchor": "FED.2025.credits_offset_amt_line_18",
+      "testFile": "coverage/cases/federal.json",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 22: \"Subtract line 21 from line 18\"."
-      }
+        "finding": "2025 Form 1040 line 22: \"Subtract line 21 from line 18. If zero or less, enter -0-\"."
+      },
+      "notes": "Line 22 = line 18 - line 21, not less than zero (summary.taxLines.line22)."
     },
     {
       "id": "FED.f1040.23",
@@ -911,8 +928,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const totalOtherTaxes = Math.round((selfEmploymentTax + additionalMedicareTax + niit + amt + earlyDistributionPenaltyTax + unreportedTipsFicaTax + householdEmploymentTax) * 100) / 100;",
-      "gap": "Includes AMT, which belongs on Schedule 2 Part I (line 17). See Schedule 2 entries for the missing taxes.",
+      "engineAnchor": "const scheduleTwoPartTwoTotal = Math.round((totalOtherTaxes - amt) * 100) / 100;",
+      "gap": "The AMT is no longer included (it is on line 17). See the Schedule 2 Part II entries for the taxes that are missing.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -926,15 +943,17 @@
       "form": "f1040",
       "line": "24",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-      "status": "partial",
+      "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const totalTaxLiability = Math.round((Math.max(0, taxBeforeCredits - totalNonRefundableCredits) + totalOtherTaxes) * 100) / 100;",
-      "gap": "Arithmetic is right, but the result is wrong whenever nonrefundable credits exceed regular tax and AMT is owed (credits cannot offset AMT here), and it inherits the gaps of lines 16-23.",
+      "engineAnchor": "const totalTaxLiability = Math.round((form1040Line22 + scheduleTwoPartTwoTotal) * 100) / 100;",
+      "testAnchor": "FED.2025.credits_offset_amt_line_18",
+      "testFile": "coverage/cases/federal.json",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
-        "finding": "2025 Form 1040 (form read) shows line 24: \"Total tax\"."
-      }
+        "finding": "2025 Form 1040 line 24: \"Add lines 22 and 23. This is your total tax\". 2026 draft instructions (Nov 24, 2026), What's New: \"line 24 ... is now line 24a\" with the section 1062 election."
+      },
+      "notes": "Line 24 = line 22 + line 23 (summary.taxLines.line24 and totalTaxCalc). The amounts on lines 16 to 23 are tracked in their own entries. The 2026 draft form renames line 24 to 24a and adds the section 1062 installment election (not modeled; FED.f1040 2026 lines belong to WP-F7)."
     },
     {
       "id": "FED.f1040.25a",
@@ -3296,7 +3315,7 @@
       "tier": "situational",
       "engineAnchor": "const amt = amti > amtExemptionBase ? Math.max(0, Math.round((tentativeMinimumTax - taxBeforeCredits) * 100) / 100) : 0;",
       "testAnchor": "2026 AMT exemption: 90,100",
-      "gap": "Exemptions, phase-out thresholds and rates (25% to 2025, 50% from 2026) and the 28% breakpoint are right. Gaps: AMTI subtracts the itemized medical, mortgage, charity and gambling amounts even when the standard deduction is taken (understating AMT); charity is not floored and mortgage interest is not limited to acquisition debt; no ISO, private-activity-bond or depreciation adjustments; the capital gain part reuses the regular-tax stacking; no AMT foreign tax credit or kiddie-tax exemption cap; AMT is added after credits instead of on Form 1040 line 17.",
+      "gap": "Exemptions, phase-out thresholds and rates (25% to 2025, 50% from 2026) and the 28% breakpoint are right. Gaps: AMTI subtracts the itemized medical, mortgage, charity and gambling amounts even when the standard deduction is taken (understating AMT); charity is not floored and mortgage interest is not limited to acquisition debt; no ISO, private-activity-bond or depreciation adjustments; the capital gain part reuses the regular-tax stacking; no AMT foreign tax credit or kiddie-tax exemption cap;",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-drop/rp-25-32.pdf",
@@ -3312,8 +3331,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const amt = amti > amtExemptionBase ? Math.max(0, Math.round((tentativeMinimumTax - taxBeforeCredits) * 100) / 100) : 0;",
-      "gap": "No line 3 figure; AMT goes into the Part II total instead of Form 1040 line 17.",
+      "engineAnchor": "const form1040Line17 = amt;",
+      "gap": "Line 3 (summary.taxLines.line17) holds only line 2, the AMT: none of the line 1 additions are modeled (FED.sch2.1z).",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s2.pdf",
@@ -4228,7 +4247,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const totalNonRefundableCredits = Math.round(Math.min(taxBeforeCredits, totalNonRefundableRaw) * 100) / 100;",
+      "engineAnchor": "const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;",
       "gap": "No subtotal; only 6c, 6d and the shared clean-vehicle amount exist.",
       "verified": {
         "date": "2026-11-22",
@@ -4245,8 +4264,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const totalNonRefundableCredits = Math.round(Math.min(taxBeforeCredits, totalNonRefundableRaw) * 100) / 100;",
-      "gap": "Credits are summed and capped at regular tax (line 16, not line 18) as one pool; no per-credit limitation ordering or carryforwards.",
+      "engineAnchor": "const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;",
+      "gap": "Credits are summed and limited to Form 1040 line 18 as one pool; no per-credit limitation ordering or carryforwards.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",

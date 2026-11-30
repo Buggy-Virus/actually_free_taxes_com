@@ -137,7 +137,8 @@ function normalizeFiler(raw: any): FilerInfo | undefined {
     dateOfBirth: dateOrUndef(raw.dateOfBirth),
     idType: ID_TYPE_VALUES.includes(raw.idType) ? raw.idType : undefined,
     canBeClaimedAsDependent: boolOrUndef(raw.canBeClaimedAsDependent),
-    incapableOfSelfCare: boolOrUndef(raw.incapableOfSelfCare)
+    incapableOfSelfCare: boolOrUndef(raw.incapableOfSelfCare),
+    blind: boolOrUndef(raw.blind)
   };
 }
 function normalizeHousehold(raw: any): HouseholdInfo | undefined {
@@ -149,7 +150,9 @@ function normalizeHousehold(raw: any): HouseholdInfo | undefined {
     marriedAtYearEnd: boolOrUndef(raw.marriedAtYearEnd),
     livedApartFromSpouseLast6Months: boolOrUndef(raw.livedApartFromSpouseLast6Months),
     spouseDeathYear: isNaN(year) ? undefined : year,
-    remarried: boolOrUndef(raw.remarried)
+    remarried: boolOrUndef(raw.remarried),
+    spouseItemizes: boolOrUndef(raw.spouseItemizes),
+    spouseNoIncomeNotFiling: boolOrUndef(raw.spouseNoIncomeNotFiling)
   };
 }
 function normalizeDependentList(raw: any[]): DependentPerson[] {
@@ -1964,7 +1967,7 @@ class TaxApp {
             <tr><td>Line 11</td><td><strong>Adjusted Gross Income (AGI)</strong></td><td class="td-num">${formatCurrency(taxData.agiCalc.result)}</td></tr>
             <tr><td>Line 12</td><td>Standard or Itemized Deduction</td><td class="td-num">${formatCurrency(taxData.deductionCalc.result)}</td></tr>
             <tr><td>Line 15</td><td><strong>Taxable Income</strong></td><td class="td-num">${formatCurrency(taxData.taxableIncomeCalc.result)}</td></tr>
-            <tr><td>Line 16</td><td>Tax (From Rate Schedules)</td><td class="td-num">${formatCurrencyExact(taxData.taxBeforeCreditsCalc.result)}</td></tr>
+            <tr><td>Line 16</td><td>Tax (Tax Table, Tax Computation Worksheet or capital gain worksheet)</td><td class="td-num">${formatCurrencyExact(taxData.taxBeforeCreditsCalc.result)}</td></tr>
             <tr><td>Line 19</td><td>Child Tax Credit / Dependent Credits</td><td class="td-num">${formatCurrency(taxData.creditsCalc.result)}</td></tr>
             <tr><td>Line 24</td><td><strong>Total Tax Liability</strong></td><td class="td-num">${formatCurrencyExact(taxData.totalTaxCalc.result)}</td></tr>
             <tr><td>Line 25d</td><td>Federal Income Tax Withheld</td><td class="td-num">${formatCurrencyExact(taxData.withholdingCalc.result)}</td></tr>

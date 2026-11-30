@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 20 | 0 | 0 | 0 | 20 | 55 | 45 |
+| Federal | 68 | 0 | 11 | 15 | 42 | 62 | 45 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 20 | 0 | 0 | 0 | 20 | 105 | 95 |
+| All | 68 | 0 | 11 | 15 | 42 | 112 | 95 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 1 | 0 | 0 | 0 | 1 |
-| 2025 | 16 | 0 | 0 | 0 | 16 |
-| 2026 | 3 | 0 | 0 | 0 | 3 |
+| 2024 | 16 | 0 | 4 | 5 | 7 |
+| 2025 | 36 | 0 | 6 | 5 | 25 |
+| 2026 | 16 | 0 | 1 | 5 | 10 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 20 | 0 | 0 | 0 | 20 | 55 | 45 |
+| Federal | 68 | 0 | 11 | 15 | 42 | 62 | 45 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -214,7 +214,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (10)
+## 2. Implemented entries whose only cases are hand calculations (14)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -223,12 +223,16 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.f1040.1a` | Form 1040 line 1a: Total amount from Form(s) W-2, box 1 | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children` |
 | `FED.f1040.9` | Form 1040 line 9: Total income | `FED.2025.qss_social_security_worksheet` |
 | `FED.f1040.11a` | Form 1040 line 11a: Adjusted gross income | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children` |
-| `FED.f1040.15` | Form 1040 line 15: Taxable income | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2026.qss_230k_one_child_ctc_phaseout` |
+| `FED.f1040.12b` | Form 1040 line 12b: Spouse itemizes on a separate return | `FED.2024.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2026.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_small_schedule_a` |
+| `FED.f1040.18` | Form 1040 line 18: Add lines 16 and 17 | `FED.2025.credits_offset_amt_line_18` |
+| `FED.f1040.22` | Form 1040 line 22: Subtract line 21 from line 18 | `FED.2025.credits_offset_amt_line_18` |
+| `FED.f1040.24` | Form 1040 line 24: Total tax | `FED.2025.credits_offset_amt_line_18` |
 | `FED.sch1a.9` | Schedule 1-A line 9: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.15` | Schedule 1-A line 15: Smaller of line 14c or $12,500 ($25,000 if MFJ) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.17` | Schedule 1-A line 17: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.26` | Schedule 1-A line 26: $100,000 ($200,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.32` | Schedule 1-A line 32: $75,000 ($150,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
+| `FED.schA.itemize_election` | Choice between itemized and standard deduction; MFS spouses must both itemize if one does | `FED.2024.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2026.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_small_schedule_a` |
 | `FED.sch8812.credit_amount` | Child tax credit per child ($2,000 2024; $2,200 2025-2026) and $500 credit for other dependents | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2025.dependents_list_ctc_odc` |
 
 ## 3. Year-sensitive entries with no case for a year they mark implemented (31)

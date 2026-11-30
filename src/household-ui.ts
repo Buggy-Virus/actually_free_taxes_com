@@ -101,6 +101,11 @@ export function syncHouseholdInputs(state: TaxAppState): void {
   setv('input-taxpayer-dob', t.dateOfBirth || '');
   setv('select-taxpayer-idtype', t.idType || 'ssn');
   setc('check-taxpayer-claimable', t.canBeClaimedAsDependent);
+  setc('check-taxpayer-blind', t.blind);
+  setc('check-spouse-claimable', sp.canBeClaimedAsDependent);
+  setc('check-spouse-blind', sp.blind);
+  setc('check-spouse-itemizes', h.spouseItemizes);
+  setc('check-spouse-no-income', h.spouseNoIncomeNotFiling);
   setv('input-spouse-dob', sp.dateOfBirth || '');
   setv('select-spouse-idtype', sp.idType || 'ssn');
   setc('check-spouse-selfcare', sp.incapableOfSelfCare);
@@ -128,6 +133,11 @@ export function bindHouseholdPanel(getState: () => TaxAppState, onChange: () => 
   on('input-taxpayer-dob', 'change', el => { filer('taxpayer').dateOfBirth = el.value || undefined; });
   on('select-taxpayer-idtype', 'change', el => { filer('taxpayer').idType = el.value as IdType; });
   on('check-taxpayer-claimable', 'change', el => { filer('taxpayer').canBeClaimedAsDependent = el.checked; });
+  on('check-taxpayer-blind', 'change', el => { filer('taxpayer').blind = el.checked; });
+  on('check-spouse-claimable', 'change', el => { filer('spouse').canBeClaimedAsDependent = el.checked; });
+  on('check-spouse-blind', 'change', el => { filer('spouse').blind = el.checked; });
+  on('check-spouse-itemizes', 'change', el => { household().spouseItemizes = el.checked; });
+  on('check-spouse-no-income', 'change', el => { household().spouseNoIncomeNotFiling = el.checked; });
   on('input-spouse-dob', 'change', el => { filer('spouse').dateOfBirth = el.value || undefined; });
   on('select-spouse-idtype', 'change', el => { filer('spouse').idType = el.value as IdType; });
   on('check-spouse-selfcare', 'change', el => { filer('spouse').incapableOfSelfCare = el.checked; });
@@ -190,7 +200,7 @@ export function bindHouseholdPanel(getState: () => TaxAppState, onChange: () => 
 /** Show what the tests found: a badge per benefit for each dependent, and the filing-status check. */
 export function renderHouseholdResults(state: TaxAppState, summary: TaxCalculationSummary): void {
   const spouseGroup = byId<HTMLElement>('household-spouse-group');
-  if (spouseGroup) spouseGroup.style.opacity = state.filingStatus === 'married_joint' ? '1' : '0.55';
+  if (spouseGroup) spouseGroup.style.opacity = (state.filingStatus === 'married_joint' || state.filingStatus === 'married_separate') ? '1' : '0.55';
   for (const p of summary.dependentsCalc.people) {
     const badges = document.querySelector<HTMLElement>(`[data-dep-badges="${p.id}"]`);
     if (badges) {

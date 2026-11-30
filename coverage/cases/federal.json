@@ -794,6 +794,1581 @@
         "otherTaxesCalc.selfEmploymentTax": 7065,
         "personIncome.spouse.selfEmploymentProfit": 50000
       }
+    },
+    {
+      "id": "FED.2024.tax_table_single_60400",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Tax Table, row $60,400-$60,450, Single column: $8,347 (middle of the 22% bracket). Taxable income = wages $75,000 - standard deduction $14,600.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75000
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 60400,
+        "taxBeforeCreditsCalc.result": 8347,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2024.tax_table_married_joint_94300",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Tax Table, row $94,300-$94,350, Married filing jointly column: $10,858 (first row of the 22% bracket (12% ends at $94,300)). Taxable income = wages $123,500 - standard deduction $29,200.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 123500
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 94300,
+        "taxBeforeCreditsCalc.result": 10858,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2024.tax_table_married_separate_2510",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Tax Table, row $2,500-$2,525, Married filing separately column: $251 (a $25 row under $3,000). Taxable income = wages $17,110 - standard deduction $14,600.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 17110
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 2510,
+        "taxBeforeCreditsCalc.result": 251,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2024.tax_table_head_of_household_99975",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Tax Table, row $99,950-$100,000, Head of household column: $15,354 (last row of the table). Taxable income = wages $121,875 - standard deduction $21,900.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 121875
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 99975,
+        "taxBeforeCreditsCalc.result": 15354,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2024.tax_table_single_0",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Tax Table, row $0-$5, Single column: $0 (zero taxable income). Taxable income = wages $9,000 - standard deduction $14,600 (not below zero).",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 9000
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 0,
+        "taxBeforeCreditsCalc.result": 0,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2025.tax_table_single_59250",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Tax Table, row $59,250-$59,300, Single column: $7,955 (middle of the 22% bracket). Taxable income = wages $75,000 - standard deduction $15,750.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75000
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 59250,
+        "taxBeforeCreditsCalc.result": 7955,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2025.tax_table_married_joint_96950",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Tax Table, row $96,950-$97,000, Married filing jointly column: $11,163 (first row of the 22% bracket (12% ends at $96,950)). Taxable income = wages $128,450 - standard deduction $31,500.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 128450
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 96950,
+        "taxBeforeCreditsCalc.result": 11163,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2025.tax_table_married_separate_10",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Tax Table, row $5-$15, Married filing separately column: $1 (the $5-$15 row). Taxable income = wages $15,760 - standard deduction $15,750.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 15760
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 10,
+        "taxBeforeCreditsCalc.result": 1,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2025.tax_table_head_of_household_64850",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Tax Table, row $64,850-$64,900, Head of household column: $7,448 (first row of the 22% bracket (12% ends at $64,850)). Taxable income = wages $88,475 - standard deduction $23,625.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 88475
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 64850,
+        "taxBeforeCreditsCalc.result": 7448,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2025.tax_table_qualifying_surviving_spouse_50000",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Tax Table, row $50,000-$50,050, Married filing jointly column: $5,526 (QSS uses the married filing jointly column). Taxable income = wages $81,500 - standard deduction $31,500.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "w2s": [
+          {
+            "box1": 81500
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 50000,
+        "taxBeforeCreditsCalc.result": 5526,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2026.tax_table_single_58900",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Tax Table (draft instructions of Nov 24, 2026), row $58,900-$58,950, Single column: $7,676 (middle of the 22% bracket). Taxable income = wages $75,000 - standard deduction $16,100.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75000
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 58900,
+        "taxBeforeCreditsCalc.result": 7676,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2026.tax_table_married_joint_99990",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Tax Table (draft instructions of Nov 24, 2026), row $99,950-$100,000, Married filing jointly column: $11,501 (last row of the table). Taxable income = wages $132,190 - standard deduction $32,200.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 132190
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 99990,
+        "taxBeforeCreditsCalc.result": 11501,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2026.tax_table_married_separate_3000",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Tax Table (draft instructions of Nov 24, 2026), row $3,000-$3,050, Married filing separately column: $303 (first $50 row). Taxable income = wages $19,100 - standard deduction $16,100.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 19100
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 3000,
+        "taxBeforeCreditsCalc.result": 303,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2026.tax_table_head_of_household_17700",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Tax Table (draft instructions of Nov 24, 2026), row $17,700-$17,750, Head of household column: $1,773 (first row of the 12% bracket (10% ends at $17,700)). Taxable income = wages $41,850 - standard deduction $24,150.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 41850
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 17700,
+        "taxBeforeCreditsCalc.result": 1773,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2026.tax_table_single_0",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Tax Table (draft instructions of Nov 24, 2026), row $0-$5, Single column: $0 (zero taxable income). Taxable income = wages $9,000 - standard deduction $16,100 (not below zero).",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16",
+        "FED.f1040.12e",
+        "FED.f1040.15"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 9000
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 0,
+        "taxBeforeCreditsCalc.result": 0,
+        "taxBeforeCreditsCalc.method": "tax_table"
+      }
+    },
+    {
+      "id": "FED.2024.tax_table_example_mfj_25300",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Tax Table, the Example above the table: a married couple filing jointly with taxable income of $25,300 uses the $25,300-25,350 row; the tax is $2,575.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 54500
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 25300,
+        "taxBeforeCreditsCalc.result": 2575
+      }
+    },
+    {
+      "id": "FED.2025.tax_table_example_mfj_25300",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Tax Table, the Example above the table: a married couple filing jointly with taxable income of $25,300 uses the $25,300-25,350 row; the tax is $2,562.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 56800
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 25300,
+        "taxBeforeCreditsCalc.result": 2562
+      }
+    },
+    {
+      "id": "FED.2026.tax_table_example_mfj_25300",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Tax Table (draft instructions of Nov 24, 2026), the Example above the table: a married couple filing jointly with taxable income of $25,300 uses the $25,300-25,350 row; the tax is $2,543.",
+      "covers": [
+        "FED.cross_cutting.tax_table",
+        "FED.f1040.16"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 57500
+          }
+        ]
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 25300,
+        "taxBeforeCreditsCalc.result": 2543
+      }
+    },
+    {
+      "id": "FED.2024.pub501_dependent_example_1",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p501--2024.pdf",
+      "sourceNote": "Pub. 501 (2024), Standard Deduction for Dependents, Example 1: single, 16, can be claimed by parents, interest $780, wages $150. Standard deduction $1,300 (the larger of $600 and $1,300).",
+      "covers": [
+        "FED.f1040.12a",
+        "FED.cross_cutting.dependent_filer",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2008-06-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 150
+          }
+        ],
+        "otherIncome": {
+          "interest": 780
+        }
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 1300,
+        "deductionCalc.result": 1300,
+        "taxableIncomeCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2024.pub501_dependent_example_2",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p501--2024.pdf",
+      "sourceNote": "Pub. 501 (2024), Standard Deduction for Dependents, Example 2: 22-year-old student, married filing separately (spouse does not itemize), can be claimed by parents, interest $1,500, wages $3,800. Standard deduction $4,250 ($3,800 + $450).",
+      "covers": [
+        "FED.f1040.12a",
+        "FED.cross_cutting.dependent_filer",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "2002-06-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 3800
+          }
+        ],
+        "otherIncome": {
+          "interest": 1500
+        }
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 4250,
+        "taxableIncomeCalc.result": 1050
+      }
+    },
+    {
+      "id": "FED.2024.pub501_dependent_example_3",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p501--2024.pdf",
+      "sourceNote": "Pub. 501 (2024), Standard Deduction for Dependents, Example 3: single, 18, blind, can be claimed by parents, interest $1,300, wages $2,900. Line 7a $3,350, line 7b $1,950 for one box, standard deduction $5,300.",
+      "covers": [
+        "FED.f1040.12a",
+        "FED.cross_cutting.dependent_filer",
+        "FED.f1040.12d",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2006-06-01",
+          "canBeClaimedAsDependent": true,
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 2900
+          }
+        ],
+        "otherIncome": {
+          "interest": 1300
+        }
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 5300,
+        "itemizedCalc.standardDeductionBoxes": 1,
+        "taxableIncomeCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub501_dependent_example_1",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Standard Deduction for Dependents, Example 1: single, 16, can be claimed by parents, interest $780, wages $150. Standard deduction $1,350 (the larger of $600 and $1,350).",
+      "covers": [
+        "FED.f1040.12a",
+        "FED.cross_cutting.dependent_filer",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2009-06-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 150
+          }
+        ],
+        "otherIncome": {
+          "interest": 780
+        }
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 1350,
+        "deductionCalc.result": 1350,
+        "taxableIncomeCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub501_dependent_example_2",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Standard Deduction for Dependents, Example 2: 22-year-old student, married filing separately (spouse does not itemize), can be claimed by parents, interest $1,500, wages $3,800. Standard deduction $4,250 ($3,800 + $450).",
+      "covers": [
+        "FED.f1040.12a",
+        "FED.cross_cutting.dependent_filer",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "2003-06-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 3800
+          }
+        ],
+        "otherIncome": {
+          "interest": 1500
+        }
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 4250,
+        "taxableIncomeCalc.result": 1050
+      }
+    },
+    {
+      "id": "FED.2025.pub501_dependent_example_3",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Standard Deduction for Dependents, Example 3: single, 18, blind, can be claimed by parents, interest $1,300, wages $2,900. Line 7a $3,350, line 7b $2,000 for one box, standard deduction $5,350.",
+      "covers": [
+        "FED.f1040.12a",
+        "FED.cross_cutting.dependent_filer",
+        "FED.f1040.12d",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2007-06-01",
+          "canBeClaimedAsDependent": true,
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 2900
+          }
+        ],
+        "otherIncome": {
+          "interest": 1300
+        }
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 5350,
+        "itemizedCalc.standardDeductionBoxes": 1,
+        "taxableIncomeCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub501_std_ded_example_2_spouse_blind",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Standard Deduction, Examples, Example 2: married filing jointly, both under 65, one spouse blind at the end of 2025, neither can be claimed as a dependent. Standard deduction $33,100 (Table 7).",
+      "covers": [
+        "FED.f1040.12d",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1980-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1982-03-01",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ]
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 33100,
+        "itemizedCalc.standardDeductionBoxes": 1
+      }
+    },
+    {
+      "id": "FED.2025.pub501_std_ded_example_3_both_over_65",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Standard Deduction, Examples, Example 3: married filing jointly, both over 65, neither blind nor a dependent. Standard deduction $34,700 (Table 7).",
+      "covers": [
+        "FED.f1040.12d",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1957-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ]
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 34700,
+        "itemizedCalc.standardDeductionBoxes": 2
+      }
+    },
+    {
+      "id": "FED.2026.dependent_worksheet_65_earned_2000",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions (draft of Nov 24, 2026), Standard Deduction Worksheet for Dependents. Single, born 1960 (before January 2, 1962), can be claimed as a dependent, wages $2,000. Line 1: 1 box. Line 2: earned income $2,000 is more than $900, so $2,000 + $450 = $2,450. Line 3: $16,100. Line 4a: $2,450. Line 4b: 1 x $2,050. Line 4c: $4,500. Taxable income: $2,000 - $4,500 = $0.",
+      "covers": [
+        "FED.f1040.12a",
+        "FED.cross_cutting.dependent_filer",
+        "FED.f1040.12d",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1960-05-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 2000
+          }
+        ]
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 4500,
+        "itemizedCalc.standardDeductionBoxes": 1,
+        "taxableIncomeCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2026.dependent_worksheet_mfj_one_spouse_claimable",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions (draft), line 12a (\"you or your spouse (if you are married and filing a joint return) can be claimed\") and the Standard Deduction Worksheet for Dependents. Joint return filed only for a refund; the spouse can be claimed. Wages $6,000 + $4,000 = $10,000 earned income. Line 2: $10,450. Line 3: $32,200. Line 4a: $10,450 (no boxes). Taxable income $0.",
+      "covers": [
+        "FED.f1040.12a",
+        "FED.cross_cutting.dependent_filer",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "spouse": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 6000
+          },
+          {
+            "box1": 4000,
+            "owner": "spouse"
+          }
+        ]
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 10450,
+        "taxableIncomeCalc.result": 0
+      }
+    },
+    {
+      "id": "FED.2024.dependent_worksheet_self_employed",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions, Standard Deduction Worksheet for Dependents, footnote: earned income is line 1z plus Schedule 1 lines 3, 6, 8r, 8t, 8u minus Schedule 1 line 15. Single dependent, wages $1,000 and 1099-NEC $5,000 (Schedule C profit $5,000). Schedule SE: $5,000 x 92.35% = $4,617.50 x 15.3% = $706.48 (SS $572.57 + Medicare $133.91), half $353.24 on Schedule 1 line 15. Earned income $1,000 + $5,000 - $353.24 = $5,646.76. Line 2: $6,096.76. Line 3: $14,600. Line 4a: $6,096.76. AGI $5,646.76, taxable income $0.",
+      "covers": [
+        "FED.f1040.12a",
+        "FED.cross_cutting.dependent_filer",
+        "FED.f1040.12e"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 1000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "amount": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "itemizedCalc.dependentEarnedIncome": 5646.76,
+        "itemizedCalc.standardDeduction": 6096.76
+      }
+    },
+    {
+      "id": "FED.2025.age_blind_boxes_single_capped_at_two",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 line 12d has two boxes for you (born before January 2, 1961; blind) and two for your spouse; a single filer has no spouse boxes. A typed count of 4 (no birth date given) is limited to 2: $15,750 + 2 x $2,000 = $19,750 (Standard Deduction Chart: Single, 2 boxes, $19,750).",
+      "covers": [
+        "FED.f1040.12d",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "dependents": {
+          "childrenCount": 0,
+          "age65OrBlindCount": 4
+        },
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ]
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 19750,
+        "itemizedCalc.standardDeductionBoxes": 2
+      }
+    },
+    {
+      "id": "FED.2024.age_boxes_mfs_spouse_no_income",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions, line 12 (Age/Blindness): on a separate return you can check the spouse boxes if the spouse had no income, is not filing a return and cannot be claimed as a dependent. Both born before January 2, 1960: 2 boxes. $14,600 + 2 x $1,550 = $17,700 (Standard Deduction Chart: Married filing separately, 2 boxes, $17,700). Without the spouse facts only the taxpayer box counts: $16,150.",
+      "covers": [
+        "FED.f1040.12d",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "1955-01-10"
+        },
+        "spouse": {
+          "dateOfBirth": "1956-07-04"
+        },
+        "household": {
+          "spouseNoIncomeNotFiling": true
+        },
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ]
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 17700,
+        "itemizedCalc.standardDeductionBoxes": 2
+      }
+    },
+    {
+      "id": "FED.2026.age_boxes_hoh_no_spouse_boxes",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions (draft), line 12d: \"Don't check any boxes for your spouse if your filing status is head of household.\" Head of household born 1958, blind; spouse fields filled in but ignored. 2 boxes: $24,150 + 2 x $2,050 = $28,250.",
+      "covers": [
+        "FED.f1040.12d",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1958-02-02",
+          "blind": true
+        },
+        "spouse": {
+          "dateOfBirth": "1950-02-02",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ]
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 28250,
+        "itemizedCalc.standardDeductionBoxes": 2
+      }
+    },
+    {
+      "id": "FED.2024.mfs_spouse_itemizes_zero_standard_deduction",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions, line 12 Exception (spouse itemizes on a separate return): \"your standard deduction is zero\", even if born before January 2, 1960. MFS, wages $50,000, no itemized deductions: deduction $0, taxable income $50,000; 2024 Tax Table row $50,000-$50,050, MFS column: $6,059.",
+      "covers": [
+        "FED.f1040.12b",
+        "FED.schA.itemize_election",
+        "FED.f1040.12e",
+        "FED.cross_cutting.tax_table"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "1955-01-01"
+        },
+        "household": {
+          "spouseItemizes": true
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ]
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 0,
+        "deductionCalc.result": 0,
+        "taxableIncomeCalc.result": 50000,
+        "taxBeforeCreditsCalc.result": 6059
+      }
+    },
+    {
+      "id": "FED.2025.mfs_spouse_itemizes_zero_standard_deduction",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, line 12 Exception (spouse itemizes on a separate return): \"your standard deduction is zero\". MFS, wages $50,000, no itemized deductions: deduction $0, taxable income $50,000; 2025 Tax Table row $50,000-$50,050, MFS column: $5,920.",
+      "covers": [
+        "FED.f1040.12b",
+        "FED.schA.itemize_election",
+        "FED.f1040.12e",
+        "FED.cross_cutting.tax_table"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "1980-01-01"
+        },
+        "household": {
+          "spouseItemizes": true
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ]
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 0,
+        "deductionCalc.result": 0,
+        "taxableIncomeCalc.result": 50000,
+        "taxBeforeCreditsCalc.result": 5920
+      }
+    },
+    {
+      "id": "FED.2026.mfs_spouse_itemizes_zero_standard_deduction",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions, line 12 Exception (spouse itemizes on a separate return): \"your standard deduction is zero\". MFS, wages $50,000, no itemized deductions: deduction $0, taxable income $50,000; 2026 Tax Table (draft instructions of Nov 24, 2026) row $50,000-$50,050, MFS column: $5,755.",
+      "covers": [
+        "FED.f1040.12b",
+        "FED.schA.itemize_election",
+        "FED.f1040.12e",
+        "FED.cross_cutting.tax_table"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "1980-01-01"
+        },
+        "household": {
+          "spouseItemizes": true
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ]
+      },
+      "expect": {
+        "itemizedCalc.standardDeduction": 0,
+        "deductionCalc.result": 0,
+        "taxableIncomeCalc.result": 50000,
+        "taxBeforeCreditsCalc.result": 5755
+      }
+    },
+    {
+      "id": "FED.2025.mfs_spouse_itemizes_small_schedule_a",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Persons not eligible for the standard deduction: \"Your standard deduction is zero and you should itemize any deductions you have if ... your filing status is married filing separately, and your spouse itemizes.\" MFS, wages $60,000, mortgage interest $3,000 (well under the $15,750 standard deduction): line 12e = $3,000 itemized; taxable income $57,000.",
+      "covers": [
+        "FED.f1040.12b",
+        "FED.schA.itemize_election",
+        "FED.f1040.12e"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "household": {
+          "spouseItemizes": true
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 3000
+        }
+      },
+      "expect": {
+        "deductionCalc.result": 3000,
+        "itemizedCalc.chosenMethod": "itemized",
+        "taxableIncomeCalc.result": 57000
+      }
+    },
+    {
+      "id": "FED.2025.qdcg_single_dividends_and_gain",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Qualified Dividends and Capital Gain Tax Worksheet. Single, ordinary income below the 0% breakpoint, so $4,100 is taxed at 0% and $10,900 at 15%. Wages $60,000, qualified dividends $5,000 (1099-DIV box 1a = 1b), long-term gain $10,000 (Schedule D lines 15 and 16), standard deduction $15,750, line 15 $59,250. L1 59,250; L2 5,000; L3 10,000; L4 15,000; L5 44,250; L6 48,350; L7 48,350; L8 44,250; L9 4,100; L10 15,000; L11 4,100; L12 10,900; L13 533,400; L14 59,250; L15 48,350; L16 10,900; L17 10,900; L18 1,635.0; L19 15,000; L20 0; L21 0.0; L22 5,075; L23 6,710.0; L24 7,955; L25 6,710.0. Lines 22 and 24 from the Tax Table under $100,000, the Tax Computation Worksheet otherwise.",
+      "covers": [
+        "FED.cross_cutting.capital_gain_worksheets",
+        "FED.f1040.16",
+        "FED.schD.netting",
+        "FED.cross_cutting.tax_table"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 10000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "amount": 5000,
+              "qualifiedDividends": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 59250,
+        "taxBeforeCreditsCalc.result": 6710.0,
+        "taxBeforeCreditsCalc.method": "qdcg_worksheet",
+        "taxBeforeCreditsCalc.ordinaryTaxableIncome": 44250
+      }
+    },
+    {
+      "id": "FED.2025.qdcg_regular_tax_smaller",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Qualified Dividends and Capital Gain Tax Worksheet. Single with $100 of gain between the 0% breakpoint ($48,350) and the top of the 12% bracket ($48,475): line 23 (Tax Table on $48,350 + 15% of $100) is more than line 24 (Tax Table on $48,450), so line 25 takes line 24. Wages $64,100, qualified dividends $0 (1099-DIV box 1a = 1b), long-term gain $100 (Schedule D lines 15 and 16), standard deduction $15,750, line 15 $48,450. L1 48,450; L2 0; L3 100; L4 100; L5 48,350; L6 48,350; L7 48,350; L8 48,350; L9 0; L10 100; L11 0; L12 100; L13 533,400; L14 48,450; L15 48,350; L16 100; L17 100; L18 15.0; L19 100; L20 0; L21 0.0; L22 5,567; L23 5,582.0; L24 5,579; L25 5,579. Lines 22 and 24 from the Tax Table under $100,000, the Tax Computation Worksheet otherwise.",
+      "covers": [
+        "FED.cross_cutting.capital_gain_worksheets",
+        "FED.f1040.16",
+        "FED.schD.netting",
+        "FED.cross_cutting.tax_table"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 64100
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 100
+          },
+          "sources": []
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 48450,
+        "taxBeforeCreditsCalc.result": 5579,
+        "taxBeforeCreditsCalc.method": "qdcg_worksheet",
+        "taxBeforeCreditsCalc.ordinaryTaxableIncome": 48350
+      }
+    },
+    {
+      "id": "FED.2024.qdcg_mfj_dividends_tax_computation_worksheet",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 Form 1040 instructions, Qualified Dividends and Capital Gain Tax Worksheet. Married filing jointly, dividends only; line 5 is over $100,000, so line 22 uses the Tax Computation Worksheet, Section B. Wages $180,000, qualified dividends $20,000 (1099-DIV box 1a = 1b), long-term gain $0 (Schedule D lines 15 and 16), standard deduction $29,200, line 15 $170,800. L1 170,800; L2 20,000; L3 0; L4 20,000; L5 150,800; L6 94,050; L7 94,050; L8 94,050; L9 0; L10 20,000; L11 0; L12 20,000; L13 583,750; L14 170,800; L15 150,800; L16 20,000; L17 20,000; L18 3,000.0; L19 20,000; L20 0; L21 0.0; L22 23,282.0; L23 26,282.0; L24 27,682.0; L25 26,282.0. Lines 22 and 24 from the Tax Table under $100,000, the Tax Computation Worksheet otherwise.",
+      "covers": [
+        "FED.cross_cutting.capital_gain_worksheets",
+        "FED.f1040.16",
+        "FED.schD.netting"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 180000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 0
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "amount": 20000,
+              "qualifiedDividends": 20000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 170800,
+        "taxBeforeCreditsCalc.result": 26282.0,
+        "taxBeforeCreditsCalc.method": "qdcg_worksheet",
+        "taxBeforeCreditsCalc.ordinaryTaxableIncome": 150800
+      }
+    },
+    {
+      "id": "FED.2026.qdcg_single_twenty_percent",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions (draft), Qualified Dividends and Capital Gain Tax Worksheet. Single, part of the gain above the 15% breakpoint ($545,500) is taxed at 20%. Wages $560,000, qualified dividends $50,000 (1099-DIV box 1a = 1b), long-term gain $40,000 (Schedule D lines 15 and 16), standard deduction $16,100, line 15 $633,900. L1 633,900; L2 50,000; L3 40,000; L4 90,000; L5 543,900; L6 49,450; L7 49,450; L8 49,450; L9 0; L10 90,000; L11 0; L12 90,000; L13 545,500; L14 545,500; L15 543,900; L16 1,600; L17 1,600; L18 240.0; L19 1,600; L20 88,400; L21 17,680.0; L22 159,134.25; L23 177,054.25; L24 190,634.25; L25 177,054.25. Lines 22 and 24 from the Tax Table under $100,000, the Tax Computation Worksheet otherwise.",
+      "covers": [
+        "FED.cross_cutting.capital_gain_worksheets",
+        "FED.f1040.16",
+        "FED.schD.netting"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 560000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 40000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "amount": 50000,
+              "qualifiedDividends": 50000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 633900,
+        "taxBeforeCreditsCalc.result": 177054.25,
+        "taxBeforeCreditsCalc.method": "qdcg_worksheet",
+        "taxBeforeCreditsCalc.ordinaryTaxableIncome": 543900
+      }
+    },
+    {
+      "id": "FED.2026.qdcg_hoh_zero_rate",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 Form 1040 instructions (draft), Qualified Dividends and Capital Gain Tax Worksheet. Head of household with all gains in the 0% band. Wages $30,000, qualified dividends $3,000 (1099-DIV box 1a = 1b), long-term gain $12,000 (Schedule D lines 15 and 16), standard deduction $24,150, line 15 $20,850. L1 20,850; L2 3,000; L3 12,000; L4 15,000; L5 5,850; L6 66,200; L7 20,850; L8 5,850; L9 15,000; L10 15,000; L11 15,000; L12 0; L13 579,600; L14 20,850; L15 20,850; L16 0; L17 0; L18 0.0; L19 15,000; L20 0; L21 0.0; L22 588; L23 588.0; L24 2,151; L25 588.0. Lines 22 and 24 from the Tax Table under $100,000, the Tax Computation Worksheet otherwise.",
+      "covers": [
+        "FED.cross_cutting.capital_gain_worksheets",
+        "FED.f1040.16",
+        "FED.schD.netting",
+        "FED.cross_cutting.tax_table"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 12000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "amount": 3000,
+              "qualifiedDividends": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 20850,
+        "taxBeforeCreditsCalc.result": 588.0,
+        "taxBeforeCreditsCalc.method": "qdcg_worksheet",
+        "taxBeforeCreditsCalc.ordinaryTaxableIncome": 5850
+      }
+    },
+    {
+      "id": "FED.2025.sdtw_collectibles_low_bracket",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
+      "sourceNote": "2025 Instructions for Schedule D, Schedule D Tax Worksheet. Single, all gain is 28% collectibles gain and taxable income is inside the 0% band, so lines 1 and 16 are the same, lines 23-43 are skipped and the whole amount is taxed at ordinary rates (not at 28%). Wages $40,000, qualified dividends $0, long-term gain $10,000 (lines 15 and 16), line 18 $10,000, line 19 $0, standard deduction $15,750, Form 1040 line 15 $34,250. L1 34,250; L2 0; L3 0; L4 0; L5 0; L6 0; L7 10,000; L8 0; L9 10,000; L10 10,000; L11 10,000; L12 10,000; L13 0; L14 34,250; L15 48,350; L16 34,250; L17 34,250; L18 24,250; L19 34,250; L20 34,250; L21 34,250; L22 0; L31 0; L34 0; L40 0; L43 0; L44 3,875; L45 3,875; L46 3,875; L47 3,875. Lines 44 and 46 from the Tax Table or the Tax Computation Worksheet.",
+      "covers": [
+        "FED.schD.sch_d_tax_worksheet",
+        "FED.cross_cutting.capital_gain_worksheets",
+        "FED.f1040.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 10000,
+            "collectiblesGain": 10000,
+            "unrecaptured1250Gain": 0
+          },
+          "sources": []
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 34250,
+        "taxBeforeCreditsCalc.result": 3875,
+        "taxBeforeCreditsCalc.method": "schedule_d_worksheet",
+        "taxBeforeCreditsCalc.collectiblesTax": 0,
+        "taxBeforeCreditsCalc.unrecaptured1250Tax": 0
+      }
+    },
+    {
+      "id": "FED.2024.sdtw_unrecaptured_1250_at_ordinary_rate",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sd--2024.pdf",
+      "sourceNote": "2024 Instructions for Schedule D, Schedule D Tax Worksheet. Single, all gain is unrecaptured section 1250 gain and the ordinary rate (22%) is below 25%: line 39 is $0 and the gain is taxed at ordinary rates on line 44. Wages $60,000, qualified dividends $0, long-term gain $20,000 (lines 15 and 16), line 18 $0, line 19 $20,000, standard deduction $14,600, Form 1040 line 15 $65,400. L1 65,400; L2 0; L3 0; L4 0; L5 0; L6 0; L7 20,000; L8 0; L9 20,000; L10 20,000; L11 20,000; L12 20,000; L13 0; L14 65,400; L15 47,025; L16 47,025; L17 47,025; L18 45,400; L19 65,400; L20 65,400; L21 65,400; L22 0; L23 0; L24 0; L25 0; L26 518,900; L27 65,400; L28 65,400; L29 0; L30 0; L31 0.0; L32 0; L33 0; L34 0.0; L35 20,000; L36 85,400; L37 65,400; L38 20,000; L39 0; L40 0.0; L43 0; L44 9,447; L45 9,447.0; L46 9,447; L47 9,447.0. Lines 44 and 46 from the Tax Table or the Tax Computation Worksheet.",
+      "covers": [
+        "FED.schD.sch_d_tax_worksheet",
+        "FED.cross_cutting.capital_gain_worksheets",
+        "FED.f1040.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 20000,
+            "collectiblesGain": 0,
+            "unrecaptured1250Gain": 20000
+          },
+          "sources": []
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 65400,
+        "taxBeforeCreditsCalc.result": 9447.0,
+        "taxBeforeCreditsCalc.method": "schedule_d_worksheet",
+        "taxBeforeCreditsCalc.collectiblesTax": 0,
+        "taxBeforeCreditsCalc.unrecaptured1250Tax": 0.0
+      }
+    },
+    {
+      "id": "FED.2025.sdtw_mfj_all_rates",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
+      "sourceNote": "2025 Instructions for Schedule D, Schedule D Tax Worksheet. Married filing jointly with qualified dividends, 15% gain, $20,000 unrecaptured section 1250 gain and $10,000 collectibles gain, in the 24% bracket. Wages $300,000, qualified dividends $5,000, long-term gain $50,000 (lines 15 and 16), line 18 $10,000, line 19 $20,000, standard deduction $31,500, Form 1040 line 15 $323,500. L1 323,500; L2 5,000; L3 0; L4 0; L5 0; L6 5,000; L7 50,000; L8 0; L9 50,000; L10 55,000; L11 30,000; L12 30,000; L13 25,000; L14 298,500; L15 96,700; L16 96,700; L17 96,700; L18 268,500; L19 323,500; L20 298,500; L21 298,500; L22 0; L23 25,000; L24 0; L25 25,000; L26 600,050; L27 323,500; L28 298,500; L29 25,000; L30 25,000; L31 3,750.0; L32 25,000; L33 0; L34 0.0; L35 20,000; L36 353,500; L37 323,500; L38 30,000; L39 0; L40 0.0; L41 323,500; L42 0; L43 0.0; L44 57,334.0; L45 61,084.0; L46 63,334.0; L47 61,084.0. Lines 44 and 46 from the Tax Table or the Tax Computation Worksheet.",
+      "covers": [
+        "FED.schD.sch_d_tax_worksheet",
+        "FED.cross_cutting.capital_gain_worksheets",
+        "FED.f1040.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 300000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 50000,
+            "collectiblesGain": 10000,
+            "unrecaptured1250Gain": 20000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "amount": 5000,
+              "qualifiedDividends": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 323500,
+        "taxBeforeCreditsCalc.result": 61084.0,
+        "taxBeforeCreditsCalc.method": "schedule_d_worksheet",
+        "taxBeforeCreditsCalc.collectiblesTax": 0.0,
+        "taxBeforeCreditsCalc.unrecaptured1250Tax": 0.0
+      }
+    },
+    {
+      "id": "FED.2024.sdtw_single_25_and_28_above_line_19",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040sd--2024.pdf",
+      "sourceNote": "2024 Instructions for Schedule D, Schedule D Tax Worksheet. Single in the 32% bracket: line 21 is limited by line 19 ($191,950), so the 25% and 28% gains are taxed at 25% and 28%. Wages $240,000, qualified dividends $0, long-term gain $60,000 (lines 15 and 16), line 18 $15,000, line 19 $25,000, standard deduction $14,600, Form 1040 line 15 $285,400. L1 285,400; L2 0; L3 0; L4 0; L5 0; L6 0; L7 60,000; L8 0; L9 60,000; L10 60,000; L11 40,000; L12 40,000; L13 20,000; L14 265,400; L15 47,025; L16 47,025; L17 47,025; L18 225,400; L19 191,950; L20 191,950; L21 225,400; L22 0; L23 20,000; L24 0; L25 20,000; L26 518,900; L27 285,400; L28 225,400; L29 60,000; L30 20,000; L31 3,000.0; L32 20,000; L33 0; L34 0.0; L35 25,000; L36 285,400; L37 285,400; L38 0; L39 25,000; L40 6,250.0; L41 270,400; L42 15,000; L43 4,200.0; L44 49,814.5; L45 63,264.5; L46 70,264.75; L47 63,264.5. Lines 44 and 46 from the Tax Table or the Tax Computation Worksheet.",
+      "covers": [
+        "FED.schD.sch_d_tax_worksheet",
+        "FED.cross_cutting.capital_gain_worksheets",
+        "FED.f1040.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 240000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 60000,
+            "collectiblesGain": 15000,
+            "unrecaptured1250Gain": 25000
+          },
+          "sources": []
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 285400,
+        "taxBeforeCreditsCalc.result": 63264.5,
+        "taxBeforeCreditsCalc.method": "schedule_d_worksheet",
+        "taxBeforeCreditsCalc.collectiblesTax": 4200.0,
+        "taxBeforeCreditsCalc.unrecaptured1250Tax": 6250.0
+      }
+    },
+    {
+      "id": "FED.2025.sdtw_single_32_percent_bracket",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
+      "sourceNote": "2025 Instructions for Schedule D, Schedule D Tax Worksheet. Single in the 32% and 35% brackets with qualified dividends, $10,000 unrecaptured section 1250 gain and $10,000 collectibles gain: line 21 is limited by line 19 ($197,300), so the 25% and 28% layers apply. Wages $250,000, qualified dividends $3,000, long-term gain $40,000 (lines 15 and 16), line 18 $10,000, line 19 $10,000, standard deduction $15,750, Form 1040 line 15 $277,250. L1 277,250; L2 3,000; L3 0; L4 0; L5 0; L6 3,000; L7 40,000; L8 0; L9 40,000; L10 43,000; L11 20,000; L12 20,000; L13 23,000; L14 254,250; L15 48,350; L16 48,350; L17 48,350; L18 234,250; L19 197,300; L20 197,300; L21 234,250; L22 0; L23 23,000; L24 0; L25 23,000; L26 533,400; L27 277,250; L28 234,250; L29 43,000; L30 23,000; L31 3,450.0; L32 23,000; L33 0; L34 0.0; L35 10,000; L36 277,250; L37 277,250; L38 0; L39 10,000; L40 2,500.0; L41 267,250; L42 10,000; L43 2,800.0; L44 52,023.0; L45 60,773.0; L46 66,584.75; L47 60,773.0. Lines 44 and 46 from the Tax Table or the Tax Computation Worksheet.",
+      "covers": [
+        "FED.schD.sch_d_tax_worksheet",
+        "FED.cross_cutting.capital_gain_worksheets",
+        "FED.f1040.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 250000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 40000,
+            "collectiblesGain": 10000,
+            "unrecaptured1250Gain": 10000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "amount": 3000,
+              "qualifiedDividends": 3000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 277250,
+        "taxBeforeCreditsCalc.result": 60773.0,
+        "taxBeforeCreditsCalc.method": "schedule_d_worksheet",
+        "taxBeforeCreditsCalc.collectiblesTax": 2800.0,
+        "taxBeforeCreditsCalc.unrecaptured1250Tax": 2500.0
+      }
+    },
+    {
+      "id": "FED.2026.sdtw_hoh_1250_gain",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040sd.pdf",
+      "sourceNote": "2025 (2026 not yet published) Instructions for Schedule D, Schedule D Tax Worksheet. Head of household in the 24% bracket with unrecaptured section 1250 gain. (The 2026 Schedule D instructions are not published; line 19 does not bind here.) Wages $120,000, qualified dividends $2,000, long-term gain $30,000 (lines 15 and 16), line 18 $0, line 19 $30,000, standard deduction $24,150, Form 1040 line 15 $127,850. L1 127,850; L2 2,000; L3 0; L4 0; L5 0; L6 2,000; L7 30,000; L8 0; L9 30,000; L10 32,000; L11 30,000; L12 30,000; L13 2,000; L14 125,850; L15 66,200; L16 66,200; L17 66,200; L18 95,850; L19 127,850; L20 125,850; L21 125,850; L22 0; L23 2,000; L24 0; L25 2,000; L26 579,600; L27 127,850; L28 125,850; L29 2,000; L30 2,000; L31 300.0; L32 2,000; L33 0; L34 0.0; L35 30,000; L36 157,850; L37 127,850; L38 30,000; L39 0; L40 0.0; L43 0; L44 20,991.0; L45 21,291.0; L46 21,471.0; L47 21,291.0. Lines 44 and 46 from the Tax Table or the Tax Computation Worksheet.",
+      "covers": [
+        "FED.schD.sch_d_tax_worksheet",
+        "FED.cross_cutting.capital_gain_worksheets",
+        "FED.f1040.16"
+      ],
+      "rounding": "cent",
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 120000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 30000,
+            "collectiblesGain": 0,
+            "unrecaptured1250Gain": 30000
+          },
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "amount": 2000,
+              "qualifiedDividends": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 127850,
+        "taxBeforeCreditsCalc.result": 21291.0,
+        "taxBeforeCreditsCalc.method": "schedule_d_worksheet",
+        "taxBeforeCreditsCalc.collectiblesTax": 0,
+        "taxBeforeCreditsCalc.unrecaptured1250Tax": 0.0
+      }
+    },
+    {
+      "id": "FED.2025.credits_offset_amt_line_18",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
+      "sourceNote": "2025 Form 1040 lines 16-24 with Form 6251 and Rev. Proc. 2024-40 sec. 2.11 (exemption $88,100 unmarried) and the 26%/28% breakpoint $239,100. Head of household, wages $225,000, real estate tax $40,000 (2025 SALT cap $40,000 at MAGI under $500,000), so Schedule A = $40,000 and line 15 = $185,000. Line 16: 2025 Tax Computation Worksheet Section D, $185,000 x 24% - $8,892 = $35,508. Form 6251: line 1 $185,000 + line 2a taxes $40,000 = AMTI $225,000; less exemption $88,100 = $136,900 x 26% = $35,594 tentative minimum tax; less regular tax $35,508 = AMT $86 (Schedule 2 line 2, line 3, Form 1040 line 17). Line 18 = $35,508 + $86 = $35,594. Nonrefundable credits of $40,000 (Schedule 3 Form 5695 amount) are limited to line 18, so line 21 = $35,594, line 22 = $0. Line 23: Form 8959 Additional Medicare Tax 0.9% x ($225,000 - $200,000) = $225 (Schedule 2 line 11). Line 24 = $0 + $225 = $225. Before WP-F2 the credits were limited to line 16 and the $86 AMT was added after them, giving $311.",
+      "covers": [
+        "FED.f1040.17",
+        "FED.f1040.18",
+        "FED.f1040.21",
+        "FED.f1040.22",
+        "FED.f1040.24"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 225000,
+            "box3": 176100
+          }
+        ],
+        "itemizedDeductions": {
+          "realEstateTax": 40000
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "cleanEnergyCredit": 40000
+        }
+      },
+      "expect": {
+        "taxableIncomeCalc.result": 185000,
+        "taxLines.line16": 35508,
+        "taxLines.line17": 86,
+        "taxLines.line18": 35594,
+        "taxLines.line21": 35594,
+        "taxLines.line22": 0,
+        "taxLines.line23": 225,
+        "taxLines.line24": 225,
+        "totalTaxCalc.result": 225
+      }
     }
   ]
 }

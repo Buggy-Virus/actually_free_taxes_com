@@ -48,10 +48,12 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
   assert.strictEqual(res.agiCalc.result, 75000, 'AGI should be 75,000');
   assert.strictEqual(res.deductionCalc.result, 14600, 'Standard deduction for single 2024 is 14,600');
   assert.strictEqual(res.taxableIncomeCalc.result, 60400, 'Taxable income is 75000 - 14600 = 60400');
-  assert.strictEqual(Math.round(res.totalTaxCalc.result), 8341, 'Total tax should be 8341');
+  // 2024 Tax Table (2024 Form 1040 instructions), row $60,400-$60,450, Single column: $8,347. (The rate-schedule
+  // formula gives $8,341; taxable income under $100,000 must use the Tax Table.)
+  assert.strictEqual(Math.round(res.totalTaxCalc.result), 8347, 'Total tax should be 8347');
   assert.strictEqual(res.withholdingCalc.result, 8900, 'Total withholding is 8900');
   assert.strictEqual(res.finalResultCalc.isRefund, true, 'Should be a refund');
-  assert.strictEqual(Math.round(res.finalResultCalc.result), 559, 'Refund amount should be 559');
+  assert.strictEqual(Math.round(res.finalResultCalc.result), 553, 'Refund amount should be 553');
 
   // Verify State Tax
   assert.strictEqual(res.stateTaxCalc.totalStateWithheld, 3450, 'State tax withheld is 3,450');
@@ -1236,17 +1238,8 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
     };
   };
 
-  // 2025 single $75k: OBBBA standard deduction $15,750
-  const s25 = calculateTaxes(mk({ wages: 75000 }));
-  assert.strictEqual(s25.deductionCalc.result, 15750, '2025 single standard deduction is $15,750 (OBBBA)');
-  assert.strictEqual(s25.taxableIncomeCalc.result, 59250, '2025 taxable income = 75,000 − 15,750');
-  assert.strictEqual(s25.taxBeforeCreditsCalc.result, 7949, '2025 tax: 1,192.50 + 4,386 + 2,370.50');
-
-  // 2026 single $75k: Rev. Proc. 2025-32 standard deduction $16,100 and new brackets
-  const s26 = calculateTaxes(mk({ year: 2026, wages: 75000 }));
-  assert.strictEqual(s26.deductionCalc.result, 16100, '2026 single standard deduction is $16,100');
-  assert.strictEqual(s26.taxableIncomeCalc.result, 58900, '2026 taxable income = 75,000 − 16,100');
-  assert.strictEqual(s26.taxBeforeCreditsCalc.result, 7670, '2026 tax: 1,240 + 4,560 + 1,870');
+  // The 2025 and 2026 single $75k checks (standard deduction and Tax Table tax) moved to coverage/cases/federal.json
+  // (FED.2025.tax_table_single_59250, FED.2026.tax_table_single_58900).
 
   // The 2025 and 2026 MFJ $140k child tax credit checks moved to coverage/cases/federal.json
   // (FED.2025.mfj_140k_one_child, FED.2026.mfj_140k_two_children).
@@ -1324,7 +1317,8 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
   assert.strictEqual(s1a.additionalDeductionsCalc.total, 19500, 'Line 13b total');
   assert.strictEqual(s1a.itemizedCalc.standardDeduction, 17750, '2025 single 65+: 15,750 + 2,000');
   assert.strictEqual(s1a.taxableIncomeCalc.result, 22750, 'Taxable = 60,000 − 17,750 − 19,500');
-  assert.strictEqual(s1a.taxBeforeCreditsCalc.result, 2491.5, 'Tax on $22,750: 1,192.50 + 1,299');
+  // 2025 Tax Table row $22,750-$22,800, Single column (the formula on $22,750 gives $2,491.50).
+  assert.strictEqual(s1a.taxBeforeCreditsCalc.result, 2495, 'Tax on $22,750: 2025 Tax Table row $22,750-$22,800');
   const s1aBlocks = buildCalculationBlocks(s1aState, s1a);
   const tiBlock = s1aBlocks.find(b => b.id === 'calc-taxable-income')!;
   assert.ok(tiBlock.lines.some(l => l.id === 'line-additional-deductions'), 'Taxable income block shows Line 13b');
