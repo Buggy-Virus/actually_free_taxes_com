@@ -1,6 +1,7 @@
 /**
  * Actually Free Taxes - Type Definitions
  */
+import type { EicResult, Schedule8812Result } from './family-credits.js';
 
 export type FilingStatus =
   | 'single'
@@ -31,7 +32,17 @@ export interface FilerInfo {
   incapableOfSelfCare?: boolean;
   /** Blind on the last day of the year (Form 1040 line 12d). */
   blind?: boolean;
+  /**
+   * EIC Step 3 question 6 / Step 4 question 5: could be the qualifying child of another person who must file (or files
+   * other than only for a refund). Asked of the taxpayer on a return other than a joint return.
+   */
+  qualifyingChildOfAnotherPerson?: boolean;
+  /** Was a nonresident alien for any part of the year (EIC Step 1 question 4). */
+  nonresidentAlienPartOfYear?: boolean;
 }
+
+/** After a credit was denied for a reason other than a math or clerical error (Form 8862). */
+export type CreditDisallowanceStatus = 'none' | 'form8862' | 'banned';
 
 /** Facts for the filing-status tests (Form 1040 instructions, Filing Status). */
 export interface HouseholdInfo {
@@ -54,6 +65,26 @@ export interface HouseholdInfo {
    * so the spouse's age 65 and blind boxes can be checked on line 12d.
    */
   spouseNoIncomeNotFiling?: boolean;
+  /**
+   * EIC with no qualifying child (Step 4 question 3): your main home, and your spouse's on a joint return, was in the
+   * United States (the 50 states and DC; extended active military duty abroad counts) for more than half the year.
+   * Default true.
+   */
+  mainHomeInUnitedStates?: boolean;
+  /**
+   * EIC special rule for separated spouses (Step 3 question 5): legally separated under a written separation agreement
+   * or decree of separate maintenance and not living in the same household as the spouse at the end of the year.
+   */
+  separationAgreementApartAtYearEnd?: boolean;
+  /** A nonresident alien spouse is treated as a U.S. resident for the whole year (joint return election). */
+  residentElection?: boolean;
+  /**
+   * EIC disallowed in an earlier year: 'form8862' = Form 8862 must be attached to claim it; 'banned' = this year is in
+   * the 2-year (reckless or intentional disregard) or 10-year (fraud) period. Default 'none'.
+   */
+  eicDisallowance?: CreditDisallowanceStatus;
+  /** The same for the child tax credit, additional child tax credit and credit for other dependents. */
+  ctcDisallowance?: CreditDisallowanceStatus;
 }
 
 /** Relationship of a dependent to the taxpayer (or spouse on a joint return). */
@@ -100,6 +131,8 @@ export interface DependentPerson {
   grossIncome?: number;
   /** Files a joint return for the year, other than only to claim a refund of withholding or estimated tax. */
   filesJointReturn?: boolean;
+  /** Married at the end of the year (EIC "Married child" rule). */
+  marriedAtYearEnd?: boolean;
   /** Is the qualifying child of another taxpayer (qualifying relative test). */
   qualifyingChildOfAnotherTaxpayer?: boolean;
   /** Another person who can also claim this child as a qualifying child takes the child under the tie-breaker rules. */
@@ -362,6 +395,10 @@ export interface CreditsCalculation extends CalculationResult {
   foreignTaxCredit: number; // Form 1116
   cleanEnergyCredit: number; // Form 5695 / 8936
   adoptionCreditRefundable?: number; // Form 8839 refundable portion (2025+)
+  /** Schedule 8812 line by line (src/family-credits.ts). */
+  schedule8812?: Schedule8812Result;
+  /** Earned income credit worksheet and the step that stopped it, if any (src/family-credits.ts). */
+  eic?: EicResult;
   totalNonRefundableCredits: number;
   totalRefundableCredits: number;
 }

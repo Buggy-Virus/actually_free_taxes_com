@@ -138,9 +138,12 @@ function normalizeFiler(raw: any): FilerInfo | undefined {
     idType: ID_TYPE_VALUES.includes(raw.idType) ? raw.idType : undefined,
     canBeClaimedAsDependent: boolOrUndef(raw.canBeClaimedAsDependent),
     incapableOfSelfCare: boolOrUndef(raw.incapableOfSelfCare),
-    blind: boolOrUndef(raw.blind)
+    blind: boolOrUndef(raw.blind),
+    qualifyingChildOfAnotherPerson: boolOrUndef(raw.qualifyingChildOfAnotherPerson),
+    nonresidentAlienPartOfYear: boolOrUndef(raw.nonresidentAlienPartOfYear)
   };
 }
+const DISALLOWANCE_VALUES = ['none', 'form8862', 'banned'];
 function normalizeHousehold(raw: any): HouseholdInfo | undefined {
   if (!raw || typeof raw !== 'object') return undefined;
   const year = parseInt(raw.spouseDeathYear, 10);
@@ -152,7 +155,12 @@ function normalizeHousehold(raw: any): HouseholdInfo | undefined {
     spouseDeathYear: isNaN(year) ? undefined : year,
     remarried: boolOrUndef(raw.remarried),
     spouseItemizes: boolOrUndef(raw.spouseItemizes),
-    spouseNoIncomeNotFiling: boolOrUndef(raw.spouseNoIncomeNotFiling)
+    spouseNoIncomeNotFiling: boolOrUndef(raw.spouseNoIncomeNotFiling),
+    mainHomeInUnitedStates: boolOrUndef(raw.mainHomeInUnitedStates),
+    separationAgreementApartAtYearEnd: boolOrUndef(raw.separationAgreementApartAtYearEnd),
+    residentElection: boolOrUndef(raw.residentElection),
+    eicDisallowance: DISALLOWANCE_VALUES.includes(raw.eicDisallowance) ? raw.eicDisallowance : undefined,
+    ctcDisallowance: DISALLOWANCE_VALUES.includes(raw.ctcDisallowance) ? raw.ctcDisallowance : undefined
   };
 }
 function normalizeDependentList(raw: any[]): DependentPerson[] {
@@ -172,6 +180,7 @@ function normalizeDependentList(raw: any[]): DependentPerson[] {
     youProvidedOverHalfSupport: boolOrUndef(p.youProvidedOverHalfSupport),
     grossIncome: Number(p.grossIncome) || 0,
     filesJointReturn: boolOrUndef(p.filesJointReturn),
+    marriedAtYearEnd: boolOrUndef(p.marriedAtYearEnd),
     qualifyingChildOfAnotherTaxpayer: boolOrUndef(p.qualifyingChildOfAnotherTaxpayer),
     claimedByOtherUnderTieBreaker: boolOrUndef(p.claimedByOtherUnderTieBreaker),
     form8332Release: ['none', 'received', 'given'].includes(p.form8332Release) ? p.form8332Release : undefined

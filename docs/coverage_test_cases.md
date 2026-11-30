@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 68 | 0 | 11 | 15 | 42 | 62 | 45 |
+| Federal | 120 | 0 | 17 | 36 | 67 | 65 | 45 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 68 | 0 | 11 | 15 | 42 | 112 | 95 |
+| All | 120 | 0 | 17 | 36 | 67 | 115 | 95 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 16 | 0 | 4 | 5 | 7 |
-| 2025 | 36 | 0 | 6 | 5 | 25 |
-| 2026 | 16 | 0 | 1 | 5 | 10 |
+| 2024 | 26 | 0 | 6 | 12 | 8 |
+| 2025 | 68 | 0 | 8 | 12 | 48 |
+| 2026 | 26 | 0 | 3 | 12 | 11 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 68 | 0 | 11 | 15 | 42 | 62 | 45 |
+| Federal | 120 | 0 | 17 | 36 | 67 | 65 | 45 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -214,7 +214,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (14)
+## 2. Implemented entries whose only cases are hand calculations (16)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -233,7 +233,9 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch1a.26` | Schedule 1-A line 26: $100,000 ($200,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.32` | Schedule 1-A line 32: $75,000 ($150,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.schA.itemize_election` | Choice between itemized and standard deduction; MFS spouses must both itemize if one does | `FED.2024.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2026.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_small_schedule_a` |
-| `FED.sch8812.credit_amount` | Child tax credit per child ($2,000 2024; $2,200 2025-2026) and $500 credit for other dependents | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2025.dependents_list_ctc_odc` |
+| `FED.sch8812.credit_amount` | Child tax credit per child ($2,000 2024; $2,200 2025-2026) and $500 credit for other dependents | `FED.2025.mfj_140k_one_child`, `FED.2026.mfj_140k_two_children`, `FED.2025.dependents_list_ctc_odc`, `FED.2024.actc_part_iia_two_children`, `FED.2025.actc_part_iia_two_children`, `FED.2026.actc_part_iia_two_children` |
+| `FED.schEIC.mfs_rule` | Married filing separately may claim EIC if a qualifying child lived with them and spouses lived apart the last 6 months | `FED.2025.eic_mfs_separated_spouse`, `FED.2025.eic_mfs_not_separated` |
+| `FED.schEIC.disqualifiers` | Disqualifiers: Form 2555 filers, no valid SSN, qualifying child of another person, prior disallowance (Form 8862) | `FED.2025.form2555_no_actc_no_eic`, `FED.2025.eic_qualifying_child_of_another`, `FED.2025.credits_banned_after_disallowance`, `FED.2025.eic_nonresident_spouse_no_election`, `FED.2025.eic_nonresident_spouse_election` |
 
 ## 3. Year-sensitive entries with no case for a year they mark implemented (31)
 

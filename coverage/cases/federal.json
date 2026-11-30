@@ -2369,6 +2369,2452 @@
         "taxLines.line24": 225,
         "totalTaxCalc.result": 225
       }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2024.eic_table_single_0_4000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 EIC Table (Form 1040 instructions, line 27a), row \"at least $4,000 but less than $4,050\", column Single, head of household, or qualifying surviving spouse, no children: $308 (phase-in). Wages $4,020 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "w2s": [
+          {
+            "box1": 4020
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 308
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2024.eic_table_single_0_14200",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 EIC Table (Form 1040 instructions, line 27a), row \"at least $14,200 but less than $14,250\", column Single, head of household, or qualifying surviving spouse, no children: $334 (phase-out). Wages $14,210 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "w2s": [
+          {
+            "box1": 14210
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 334
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2024.eic_table_hoh_1_12350",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 EIC Table (Form 1040 instructions, line 27a), row \"at least $12,350 but less than $12,400\", column Single, head of household, or qualifying surviving spouse, 1 child: $4,213 (row holding the $12,390 earned income amount: maximum credit). Wages $12,360 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12360
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 4213
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2024.eic_table_hoh_2_22700",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 EIC Table (Form 1040 instructions, line 27a), row \"at least $22,700 but less than $22,750\", column Single, head of household, or qualifying surviving spouse, 2 children: $6,960 (row holding the $22,720 threshold phaseout amount: maximum credit). Wages $22,700 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2017-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 22700
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 6960
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2024.eic_table_mfj_3_50000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 EIC Table (Form 1040 instructions, line 27a), row \"at least $50,000 but less than $50,050\", column Married filing jointly, 3 children: $3,537 (phase-out). Wages $50,020 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2017-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 3,
+              "name": "Child 3",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 50020
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 3537
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2024.eic_table_mfj_0_20000",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 EIC Table (Form 1040 instructions, line 27a), row \"at least $20,000 but less than $20,050\", column Married filing jointly, no children: $420 (phase-out, joint column). Wages $20,000 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 420
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_table_single_0_5000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 EIC Table (Form 1040 instructions, line 27a), row \"at least $5,000 but less than $5,050\", column Single, head of household, or qualifying surviving spouse, no children: $384 (phase-in). Wages $5,010 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "w2s": [
+          {
+            "box1": 5010
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 384
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_table_single_0_15300",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 EIC Table (Form 1040 instructions, line 27a), row \"at least $15,300 but less than $15,350\", column Single, head of household, or qualifying surviving spouse, no children: $289 (phase-out). Wages $15,330 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "w2s": [
+          {
+            "box1": 15330
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 289
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_table_hoh_1_12700",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 EIC Table (Form 1040 instructions, line 27a), row \"at least $12,700 but less than $12,750\", column Single, head of household, or qualifying surviving spouse, 1 child: $4,328 (row holding the $12,730 earned income amount: maximum credit). Wages $12,710 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12710
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 4328
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_table_hoh_2_40000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 EIC Table (Form 1040 instructions, line 27a), row \"at least $40,000 but less than $40,050\", column Single, head of household, or qualifying surviving spouse, 2 children: $3,640 (phase-out). Wages $40,000 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 3640
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_table_mfj_3_52550",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 EIC Table (Form 1040 instructions, line 27a), row \"at least $52,550 but less than $52,600\", column Married filing jointly, 3 children: $3,391 (phase-out). Wages $52,575 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 3,
+              "name": "Child 3",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 52575
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 3391
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_table_mfj_0_20000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 EIC Table (Form 1040 instructions, line 27a), row \"at least $20,000 but less than $20,050\", column Married filing jointly, no children: $473 (phase-out, joint column). Wages $20,000 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 473
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2026.eic_table_single_0_6000",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 (draft of Nov 24, 2026) EIC Table (Form 1040 instructions, line 27a), row \"at least $6,000 but less than $6,050\", column Single, head of household, or qualifying surviving spouse, no children: $461 (phase-in). Wages $6,030 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "w2s": [
+          {
+            "box1": 6030
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 461
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2026.eic_table_single_0_16450",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 (draft of Nov 24, 2026) EIC Table (Form 1040 instructions, line 27a), row \"at least $16,450 but less than $16,500\", column Single, head of household, or qualifying surviving spouse, no children: $234 (phase-out). Wages $16,450 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "w2s": [
+          {
+            "box1": 16450
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 234
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2026.eic_table_hoh_1_13000",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 (draft of Nov 24, 2026) EIC Table (Form 1040 instructions, line 27a), row \"at least $13,000 but less than $13,050\", column Single, head of household, or qualifying surviving spouse, 1 child: $4,427 (row holding the $13,020 earned income amount: maximum credit). Wages $13,010 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 13010
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 4427
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2026.eic_table_hoh_2_23850",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 (draft of Nov 24, 2026) EIC Table (Form 1040 instructions, line 27a), row \"at least $23,850 but less than $23,900\", column Single, head of household, or qualifying surviving spouse, 2 children: $7,316 (row holding the $23,890 threshold phaseout amount: maximum credit). Wages $23,870 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2019-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 23870
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 7316
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2026.eic_table_mfj_3_55000",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 (draft of Nov 24, 2026) EIC Table (Form 1040 instructions, line 27a), row \"at least $55,000 but less than $55,050\", column Married filing jointly, 3 children: $3,205 (phase-out). Wages $55,000 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2019-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 3,
+              "name": "Child 3",
+              "dateOfBirth": "2016-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 55000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 3205
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2026.eic_table_mfj_0_20000",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 (draft of Nov 24, 2026) EIC Table (Form 1040 instructions, line 27a), row \"at least $20,000 but less than $20,050\", column Married filing jointly, no children: $520 (phase-out, joint column). Wages $20,000 are the only income, so earned income = AGI and Worksheet A line 6 = line 2.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 520
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2024.eic_table_footnote_hoh_1_49050",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040gi--2024.pdf",
+      "sourceNote": "2024 EIC Table footnote: \"If the amount you are looking up from the worksheet is at least $49,050 but less than $49,084, and you have one qualifying child who has a valid SSN, your credit is $3.\" Head of household, wages $49,060.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 49060
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 3
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_table_footnote_hoh_1_50400",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 EIC Table footnote: \"If the amount you are looking up from the worksheet is at least $50,400 but less than $50,434, and you have one qualifying child who has a valid SSN, your credit is $3.\" Head of household, wages $50,410.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 50410
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 3
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2026.eic_table_footnote_hoh_1_51550",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
+      "sourceNote": "2026 (draft of Nov 24, 2026) EIC Table footnote: \"If the amount you are looking up from the worksheet is at least $51,550 but less than $51,593, and you have one qualifying child who has a valid SSN, your credit is $3.\" Head of household, wages $51,560.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 51560
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 3
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2024.pub596_example2_grey",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p596--2024.pdf",
+      "sourceNote": "Pub. 596 (2024), chapter 6, Example 2 (Cameron and Jordan Grey): joint return, wages $15,000 and $18,030, $525 interest, two children ages 10 and 8 with valid SSNs who lived with them all year. Earned income $33,030, AGI $33,555. EIC Worksheet line 2 $6,247, line 5 $6,131, line 6 (the smaller) $6,131.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.schEIC.investment_income_limit",
+        "FED.schEIC.age_and_child_tests",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 15000
+          },
+          {
+            "box1": 18030,
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "interest": 525
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2014-06-15",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2016-06-15",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 33555,
+        "creditsCalc.eic.earnedIncome": 33030,
+        "creditsCalc.eic.lines.creditOnEarnedIncome": 6247,
+        "creditsCalc.eic.lines.creditOnAgi": 6131,
+        "creditsCalc.eitc": 6131
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2024.pub596_example1_jamie_smith",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-prior/p596--2024.pdf",
+      "sourceNote": "Pub. 596 (2024), chapter 6, Example 1 (Jamie Smith): age 63, single, no qualifying child, wages $17,000, taxable pension $7,400, social security benefits $7,000; \"Jamie's AGI ($24,400) isn't less than $18,591, Jamie can't take the EIC.\" (The example puts AGI at $17,000 + $7,400; the Social Security Benefits Worksheet makes part of the benefits taxable, which only raises AGI. The case checks the credit, not AGI.)",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1961-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 17000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "amount": 7400,
+              "payer": "Pension plan"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "amount": 7000,
+              "payer": "Social Security Administration"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.pub596_example2_grey",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p596.pdf",
+      "sourceNote": "Pub. 596 (2025), chapter 6, Example 2 (Cameron and Jordan Grey): joint return, wages $15,000 and $18,030, $525 interest, two children ages 10 and 8 with valid SSNs who lived with them all year. Earned income $33,030, AGI $33,555. EIC Worksheet line 2 $6,614, line 5 $6,498, line 6 (the smaller) $6,498.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.schEIC.investment_income_limit",
+        "FED.schEIC.age_and_child_tests",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 15000
+          },
+          {
+            "box1": 18030,
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "interest": 525
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2015-06-15",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2017-06-15",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 33555,
+        "creditsCalc.eic.earnedIncome": 33030,
+        "creditsCalc.eic.lines.creditOnEarnedIncome": 6614,
+        "creditsCalc.eic.lines.creditOnAgi": 6498,
+        "creditsCalc.eitc": 6498
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.pub596_example1_jamie_smith",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p596.pdf",
+      "sourceNote": "Pub. 596 (2025), chapter 6, Example 1 (Jamie Smith): age 63, single, no qualifying child, wages $17,000, taxable pension $7,400, social security benefits $7,000; \"Jamie's AGI ($24,400) isn't less than $19,104, Jamie can't take the EIC.\" (The example puts AGI at $17,000 + $7,400; the Social Security Benefits Worksheet makes part of the benefits taxable, which only raises AGI. The case checks the credit, not AGI.)",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1962-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 17000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "amount": 7400,
+              "payer": "Pension plan"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "amount": 7000,
+              "payer": "Social Security Administration"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2026.pub596_example2_grey",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p596--dft.pdf",
+      "sourceNote": "Pub. 596 (2026 (draft of Nov 24, 2026)), chapter 6, Example 2 (Cameron and Jordan Grey): joint return, wages $15,000 and $18,030, $525 interest, two children ages 10 and 8 with valid SSNs who lived with them all year. Earned income $33,030, AGI $33,555. EIC Worksheet line 2 $6,923, line 5 $6,807, line 6 (the smaller) $6,807.",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.schEIC.investment_income_limit",
+        "FED.schEIC.age_and_child_tests",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 15000
+          },
+          {
+            "box1": 18030,
+            "owner": "spouse"
+          }
+        ],
+        "otherIncome": {
+          "interest": 525
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2016-06-15",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2018-06-15",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 33555,
+        "creditsCalc.eic.earnedIncome": 33030,
+        "creditsCalc.eic.lines.creditOnEarnedIncome": 6923,
+        "creditsCalc.eic.lines.creditOnAgi": 6807,
+        "creditsCalc.eitc": 6807
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2026.pub596_example1_jamie_smith",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-dft/p596--dft.pdf",
+      "sourceNote": "Pub. 596 (2026 (draft of Nov 24, 2026)), chapter 6, Example 1 (Jamie Smith): age 63, single, no qualifying child, wages $17,000, taxable pension $7,400, social security benefits $7,000; \"Jamie's AGI ($24,400) isn't less than $19,540, Jamie can't take the EIC.\" (The example puts AGI at $17,000 + $7,400; the Social Security Benefits Worksheet makes part of the benefits taxable, which only raises AGI. The case checks the credit, not AGI.)",
+      "covers": [
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1963-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 17000
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "amount": 7400,
+              "payer": "Pension plan"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "amount": 7000,
+              "payer": "Social Security Administration"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2024.actc_part_iia_two_children",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i1040s8--2024.pdf",
+      "sourceNote": "Schedule 8812 (2024). Head of household, wages $20,000, two qualifying children under 17 with SSNs. Taxable income 0 (standard deduction $21,900), so Form 1040 line 18 = 0. Line 5 = 2 x $2,000 = 4000; line 12 = 4000; Credit Limit Worksheet A line 3 = 0, line 13 = 0, line 14 = 0. Part II-A: line 16a = 4000, line 16b = 2 x $1,700 = 3,400, line 17 = 3,400; line 18a = 20,000; line 19 = 17,500; line 20 = 2,625. Line 16b is less than $5,100, so line 27 = smaller of lines 17 and 20 = 2,625.",
+      "covers": [
+        "FED.sch8812.actc",
+        "FED.sch8812.credit_amount",
+        "FED.f1040.28",
+        "FED.f1040.19"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2017-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.schedule8812.lines.5": 4000,
+        "creditsCalc.childTaxCredit": 0,
+        "creditsCalc.schedule8812.lines.17": 3400,
+        "creditsCalc.schedule8812.lines.20": 2625,
+        "creditsCalc.additionalChildTaxCredit": 2625
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.actc_part_iia_two_children",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
+      "sourceNote": "Schedule 8812 (2025). Head of household, wages $20,000, two qualifying children under 17 with SSNs. Taxable income 0 (standard deduction $23,625), so Form 1040 line 18 = 0. Line 5 = 2 x $2,200 = 4400; line 12 = 4400; Credit Limit Worksheet A line 3 = 0, line 13 = 0, line 14 = 0. Part II-A: line 16a = 4400, line 16b = 2 x $1,700 = 3,400, line 17 = 3,400; line 18a = 20,000; line 19 = 17,500; line 20 = 2,625. Line 16b is less than $5,100, so line 27 = smaller of lines 17 and 20 = 2,625.",
+      "covers": [
+        "FED.sch8812.actc",
+        "FED.sch8812.credit_amount",
+        "FED.f1040.28",
+        "FED.f1040.19"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.schedule8812.lines.5": 4400,
+        "creditsCalc.childTaxCredit": 0,
+        "creditsCalc.schedule8812.lines.17": 3400,
+        "creditsCalc.schedule8812.lines.20": 2625,
+        "creditsCalc.additionalChildTaxCredit": 2625
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2026.actc_part_iia_two_children",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i1040s8--dft.pdf",
+      "sourceNote": "Schedule 8812 (2026 (draft of Nov 24, 2026)). Head of household, wages $20,000, two qualifying children under 17 with SSNs. Taxable income 0 (standard deduction $24,150), so Form 1040 line 18 = 0. Line 5 = 2 x $2,200 = 4400; line 12 = 4400; Credit Limit Worksheet A line 3 = 0, line 13 = 0, line 14 = 0. Part II-A: line 16a = 4400, line 16b = 2 x $1,700 = 3,400, line 17 = 3,400; line 18a = 20,000; line 19 = 17,500; line 20 = 2,625. Line 16b is less than $5,100, so line 27 = smaller of lines 17 and 20 = 2,625.",
+      "covers": [
+        "FED.sch8812.actc",
+        "FED.sch8812.credit_amount",
+        "FED.f1040.28",
+        "FED.f1040.19"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2019-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.schedule8812.lines.5": 4400,
+        "creditsCalc.childTaxCredit": 0,
+        "creditsCalc.schedule8812.lines.17": 3400,
+        "creditsCalc.schedule8812.lines.20": 2625,
+        "creditsCalc.additionalChildTaxCredit": 2625
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.actc_part_iib_three_children",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
+      "sourceNote": "Schedule 8812 (2025) Parts II-A and II-B. Head of household, three qualifying children with SSNs, wages $4,000 (W-2 box 4 $248, box 6 $58), interest $15,000. AGI 19,000, taxable income 0, line 14 = 0. EIC: investment income $15,000 is more than $11,950 (Form 1040 instructions line 27a Step 2), so line 27a = 0. Line 12 = 6,600; line 16a = 6,600; line 16b = 3 x 1,700 = 5,100; line 17 = 5,100; line 18a = 4,000; line 19 = 1,500; line 20 = 225. Line 16b is $5,100 or more and line 20 is less than line 17, so Part II-B: line 21 = 248 + 58 = 306; line 22 = 0; line 23 = 306; line 24 = 0 (no EIC, no excess social security); line 25 = 306; line 26 = larger of 225 and 306 = 306; line 27 = smaller of 5,100 and 306 = 306.",
+      "covers": [
+        "FED.sch8812.actc",
+        "FED.f1040.28",
+        "FED.schEIC.investment_income_limit",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 3,
+              "name": "Child 3",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 4000,
+            "box4": 248,
+            "box6": 58
+          }
+        ],
+        "otherIncome": {
+          "interest": 15000
+        }
+      },
+      "expect": {
+        "creditsCalc.eitc": 0,
+        "creditsCalc.schedule8812.lines.20": 225,
+        "creditsCalc.schedule8812.lines.21": 306,
+        "creditsCalc.schedule8812.lines.25": 306,
+        "creditsCalc.schedule8812.partIIB": true,
+        "creditsCalc.additionalChildTaxCredit": 306
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.credit_limit_worksheet_a_child_care",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
+      "sourceNote": "Schedule 8812 (2025) and Credit Limit Worksheet A. Joint return, wages $50,000, two children ages 4 and 7 with SSNs, child care expenses $6,000. Taxable income 50,000 - 31,500 = 18,500; Tax Table row 18,500-18,550 (married filing jointly) = 1,853 = Form 1040 line 18. Form 2441: AGI over $43,000, so 20% x $6,000 = 1,200 (Schedule 3 line 2). Credit Limit Worksheet A: line 1 = 1,853, line 2 = 1,200, line 3 = 653, line 4 = 0, line 5 = 653 = Schedule 8812 line 13. Line 12 = 4,400; line 14 = 653. Part II-A: line 16a = 3,747, line 16b = 3,400, line 17 = 3,400; line 18a = 50,000; line 20 = 7,125; line 27 = 3,400. Form 1040 line 21 = 653 + 1,200 = 1,853.",
+      "covers": [
+        "FED.sch8812.credit_limit",
+        "FED.sch8812.actc",
+        "FED.f1040.19",
+        "FED.f1040.21",
+        "FED.f1040.28"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "childCareExpenses": 6000
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ]
+      },
+      "expect": {
+        "taxLines.line18": 1853,
+        "creditsCalc.childCareCredit": 1200,
+        "creditsCalc.schedule8812.lines.13": 653,
+        "creditsCalc.childTaxCredit": 653,
+        "creditsCalc.additionalChildTaxCredit": 3400,
+        "taxLines.line21": 1853
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.ctc_phaseout_magi_form2555",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
+      "sourceNote": "Schedule 8812 (2025) lines 1-12. Head of household, one child under 17 with an SSN, wages $220,000 of which $30,000 is excluded on Form 2555 (line 45). Line 1 (AGI) = 190,000; line 2b = 30,000; line 3 = 220,000; line 9 = 200,000; line 10 = 20,000; line 11 = 1,000; line 12 = 2,200 - 1,000 = 1,200; tax is larger, so line 14 = 1,200. Part II-A: Form 2555 filers cannot claim the ACTC.",
+      "covers": [
+        "FED.sch8812.phaseout",
+        "FED.f1040.19"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 220000
+          }
+        ],
+        "otherIncome": {
+          "foreignEarnedIncomeExclusion": 30000
+        }
+      },
+      "expect": {
+        "agiCalc.result": 190000,
+        "creditsCalc.schedule8812.lines.3": 220000,
+        "creditsCalc.schedule8812.lines.11": 1000,
+        "creditsCalc.childTaxCredit": 1200,
+        "creditsCalc.additionalChildTaxCredit": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.form2555_no_actc_no_eic",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
+      "sourceNote": "Schedule 8812 (2025) Part II-A caution \"If you file Form 2555, you cannot claim the additional child tax credit\"; Form 1040 instructions line 27a Step 1 question 3 \"Are you filing Form 2555? Yes. STOP\". Head of household, one child under 17 with an SSN, wages $40,000 of which $30,000 is excluded on Form 2555. AGI 10,000, taxable income 0, line 12 = 2,200, line 14 = 0; ACTC 0; EIC 0.",
+      "covers": [
+        "FED.sch8812.actc",
+        "FED.schEIC.disqualifiers",
+        "FED.f1040.28",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "otherIncome": {
+          "foreignEarnedIncomeExclusion": 30000
+        }
+      },
+      "expect": {
+        "creditsCalc.schedule8812.lines.12": 2200,
+        "creditsCalc.childTaxCredit": 0,
+        "creditsCalc.additionalChildTaxCredit": 0,
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_childless_born_jan_1_2001",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 4 question 2: \"Check Yes if you ... were born after December 31, 1960, and before January 2, 2001.\" Single, no qualifying child, wages $10,000 = AGI; EIC Table row 10,000-10,050, no children: $649. Born January 1, 2001 (before January 2, 2001): meets the test, credit $649.",
+      "covers": [
+        "FED.schEIC.age_and_child_tests",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2001-01-01",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 10000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 649
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_childless_born_jan_2_2001",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 4 question 2: \"Check Yes if you ... were born after December 31, 1960, and before January 2, 2001.\" Single, no qualifying child, wages $10,000 = AGI; EIC Table row 10,000-10,050, no children: $649. Born January 2, 2001: fails the test, credit 0.",
+      "covers": [
+        "FED.schEIC.age_and_child_tests",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2001-01-02",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 10000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_childless_born_dec_31_1960",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 4 question 2: \"Check Yes if you ... were born after December 31, 1960, and before January 2, 2001.\" Single, no qualifying child, wages $10,000 = AGI; EIC Table row 10,000-10,050, no children: $649. Born December 31, 1960 (not after December 31, 1960): fails the test, credit 0.",
+      "covers": [
+        "FED.schEIC.age_and_child_tests",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1960-12-31",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 10000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_childless_main_home_abroad",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 4 question 3: with no qualifying child the main home must have been in the United States for more than half the year. Single, age 35, wages $10,000, main home abroad: credit 0 (it would be $649).",
+      "covers": [
+        "FED.schEIC.age_and_child_tests",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "mainHomeInUnitedStates": false
+        },
+        "w2s": [
+          {
+            "box1": 10000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_childless_dependent_of_another",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 4 question 6: \"Can you be claimed as a dependent on someone else's 2025 tax return? Yes. STOP\". Single, age 26, wages $10,000: credit 0.",
+      "covers": [
+        "FED.schEIC.age_and_child_tests",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1999-05-05",
+          "idType": "ssn",
+          "canBeClaimedAsDependent": true
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 10000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_qualifying_child_of_another",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 4 question 5 and IRC 32(c)(1)(B): a filer who could be the qualifying child of another person can't take the credit. Single, age 25, wages $10,000: credit 0.",
+      "covers": [
+        "FED.schEIC.disqualifiers",
+        "FED.schEIC.age_and_child_tests",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2000-05-05",
+          "idType": "ssn",
+          "qualifyingChildOfAnotherPerson": true
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 10000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_child_without_ssn_self_only",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 3 question 1 (a child who meets the qualifying-child conditions, with or without a valid SSN) leads past Step 4, so the age test does not apply; the credit uses the column for qualifying children who have valid SSNs (none). IRC 32(c)(1)(A)(i) and 32(c)(3)(D). Head of household, age 22, wages $10,000, son age 4 with an ITIN who lived with the filer all year: EIC Table row 10,000-10,050, no children: $649.",
+      "covers": [
+        "FED.schEIC.age_and_child_tests",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "taxpayer": {
+          "dateOfBirth": "2003-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 10000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "itin"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.eicChildren": 0,
+        "creditsCalc.eitc": 649
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_mfs_separated_spouse",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 3 questions 3-4 and \"Special rule for separated spouses\"; IRC 32(d)(2)(B). Married filing separately, son age 7 with an SSN lived with the filer all year, spouses lived apart the last 6 months, wages $20,000 = AGI. EIC Table row 20,000-20,050, one child: $4,328.",
+      "covers": [
+        "FED.schEIC.mfs_rule",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true,
+          "livedApartFromSpouseLast6Months": true
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eitc": 4328
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_mfs_not_separated",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 3 questions 4-5: married filing separately and the spouses shared a home in the last 6 months, without a written separation agreement: \"STOP You can't take the credit\". Same return as FED.2025.eic_mfs_separated_spouse otherwise: credit 0.",
+      "covers": [
+        "FED.schEIC.mfs_rule",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true,
+          "livedApartFromSpouseLast6Months": false
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_investment_income_at_limit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 2 (\"Is your investment income more than $11,950?\") and Worksheet A. Head of household, one child with an SSN, wages $20,000, interest $11,950 (not more than the limit). Line 1 = 20,000, line 2 = $4,328 (row 20,000-20,050); line 3 (AGI) = 31,950, not less than $23,350, so line 5 = EIC Table row 31,950-32,000 = $2,950; line 6 = 2,950.",
+      "covers": [
+        "FED.schEIC.investment_income_limit",
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "interest": 11950
+        }
+      },
+      "expect": {
+        "creditsCalc.eic.lines.creditOnEarnedIncome": 4328,
+        "creditsCalc.eic.lines.creditOnAgi": 2950,
+        "creditsCalc.eitc": 2950
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_investment_income_over_limit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 2: investment income $11,951 is more than $11,950 and no Form 4797 is filed: \"STOP You can't take the credit\". Otherwise as FED.2025.eic_investment_income_at_limit: credit 0.",
+      "covers": [
+        "FED.schEIC.investment_income_limit",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ],
+        "otherIncome": {
+          "interest": 11951
+        }
+      },
+      "expect": {
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_self_employed_worksheet_b",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Worksheet B. Head of household, one child with an SSN, 1099-NEC $40,000, no expenses. Schedule SE: 40,000 x 92.35% = 36,940; 36,940 x 12.4% = 4,580.56; 36,940 x 2.9% = 1,071.26; SE tax 5,651.82; Schedule 1 line 15 = 2,825.91. Worksheet B line 1a 40,000, 1d 40,000, 1e = 40,000 - 2,825.91 = 37,174.09 = line 4b = line 6; AGI 37,174.09 (line 8, same). EIC Table row 37,150-37,200, one child: $2,119. Schedule 8812 line 18a (Earned Income Chart: Worksheet B line 4b) = 37,174.09.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.schEIC.phase_in_out",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "amount": 40000,
+              "payer": "Client"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.eic.worksheet": "B",
+        "creditsCalc.eic.earnedIncome": 37174.09,
+        "creditsCalc.schedule8812.lines.18a": 37174.09,
+        "creditsCalc.eitc": 2119
+      },
+      "rounding": "cent"
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_combat_pay_election",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 5 line 4 and \"Combat pay, nontaxable\" (W-2 box 12 code Q; \"Figure the credit with and without your nontaxable combat pay\"); Schedule 8812 line 18b and the Earned Income Chart. Head of household, one child with an SSN, W-2 box 1 $5,000, box 12 Q $10,000. Without the election: row 5,000-5,050 = $1,709. With it: earned income 15,000, row 15,000-15,050 = $4,328; AGI 5,000 is less than $23,350 so line 5 is left blank; credit $4,328 (elect). Schedule 8812: line 12 = 2,200, line 14 = 0, line 16a 2,200, line 16b 1,700, line 17 1,700; line 18a = Step 5 earned income 15,000 (all combat pay included); line 20 = 1,875; line 27 = 1,700.",
+      "covers": [
+        "FED.schEIC.earned_income",
+        "FED.sch8812.actc",
+        "FED.f1040.27a",
+        "FED.f1040.28"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "box12aCode": "Q",
+            "box12aAmount": 10000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eic.combatPayElected": 10000,
+        "creditsCalc.eitc": 4328,
+        "creditsCalc.schedule8812.lines.18a": 15000,
+        "creditsCalc.schedule8812.lines.18b": 10000,
+        "creditsCalc.additionalChildTaxCredit": 1700
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.credits_banned_after_disallowance",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
+      "sourceNote": "Schedule 8812 instructions (2025) \"Improper Claims\" (no CTC, ACTC or ODC for 2 or 10 years) and Form 1040 instructions line 27a \"Form 8862, who must file\" (no EIC for 2 or 10 years). Head of household, one child with an SSN, wages $20,000, both bans in effect: CTC, ACTC and EIC are 0 (without the bans: ACTC 1,700 and EIC 4,328).",
+      "covers": [
+        "FED.schEIC.disqualifiers",
+        "FED.sch8812.eligibility",
+        "FED.f1040.27a",
+        "FED.f1040.28"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true,
+          "eicDisallowance": "banned",
+          "ctcDisallowance": "banned"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.childTaxCredit": 0,
+        "creditsCalc.additionalChildTaxCredit": 0,
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_nonresident_spouse_no_election",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a Step 1 question 4 and \"Nonresident aliens\"; IRC 32(c)(1)(D). Joint return, spouse a nonresident alien for part of the year, no election to be treated as residents: credit 0.",
+      "covers": [
+        "FED.schEIC.disqualifiers",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn",
+          "nonresidentAlienPartOfYear": true
+        },
+        "household": {
+          "marriedAtYearEnd": true,
+          "residentElection": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 0
+      }
+    },
+    {
+      "jurisdiction": "FED",
+      "id": "FED.2025.eic_nonresident_spouse_election",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "As FED.2025.eic_nonresident_spouse_no_election, but the couple chose to treat the nonresident spouse as a U.S. resident (\"go to Step 2\"). Joint return, one child with an SSN, wages $20,000 = AGI: EIC Table row 20,000-20,050, married filing jointly, one child: $4,328.",
+      "covers": [
+        "FED.schEIC.disqualifiers",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn",
+          "nonresidentAlienPartOfYear": true
+        },
+        "household": {
+          "marriedAtYearEnd": true,
+          "residentElection": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 20000
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 4328
+      }
+    },
+    {
+      "id": "FED.2025.eic_unmarried_child_not_dependent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a, Qualifying Child box (no support test for the EIC) and \"Married child\": \"A child who was married at the end of 2025 is a qualifying child only if (a) you can claim the child as your dependent, or (b) ...\"; IRC 32(c)(3)(B). Single filer age 40, wages $15,000 = AGI, daughter age 18 who lived with the filer all year and provided over half of her own support (so not the filer's dependent). Unmarried: still a qualifying child for the EIC. EIC Table row 15,000-15,050, one child: $4,328.",
+      "covers": [
+        "FED.schEIC.age_and_child_tests",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1985-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Daughter",
+              "dateOfBirth": "2007-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn",
+              "providedOverHalfOwnSupport": true,
+              "marriedAtYearEnd": false
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.eicChildren": 1,
+        "creditsCalc.eitc": 4328
+      }
+    },
+    {
+      "id": "FED.2025.eic_married_child_not_dependent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "Form 1040 instructions (2025) line 27a, Qualifying Child box (no support test for the EIC) and \"Married child\": \"A child who was married at the end of 2025 is a qualifying child only if (a) you can claim the child as your dependent, or (b) ...\"; IRC 32(c)(3)(B). Single filer age 40, wages $15,000 = AGI, daughter age 18 who lived with the filer all year and provided over half of her own support (so not the filer's dependent). Married at year end (not filing jointly): not a qualifying child, so the filer uses the no-children column (age 40 meets the Step 4 age test). EIC Table row 15,000-15,050, no children: $312.",
+      "covers": [
+        "FED.schEIC.age_and_child_tests",
+        "FED.f1040.27a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1985-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Daughter",
+              "dateOfBirth": "2007-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn",
+              "providedOverHalfOwnSupport": true,
+              "marriedAtYearEnd": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.eicChildren": 0,
+        "creditsCalc.eitc": 312
+      }
     }
   ]
 }

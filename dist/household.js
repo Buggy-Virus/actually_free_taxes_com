@@ -187,7 +187,12 @@ export function determineDependents(state, year, filingStatus) {
         }
         // EIC qualifying child (line 27a): no support test; must have lived with you in the United States for more
         // than half the year; a noncustodial parent can't use a Form 8332 release for the EIC.
-        const eicQc = r.baseQc && r.residesHalf && p.livedInUnitedStates !== false && !r.received && !r.tieLost;
+        // A child married at the end of the year is a qualifying child for the EIC only if you can claim the child as a
+        // dependent, or could but for the divorced-or-separated-parents rule (IRC 32(c)(3)(B); "Married child").
+        const eicMarriedOk = !p.marriedAtYearEnd || r.dependent || r.given;
+        const eicQc = r.baseQc && r.residesHalf && p.livedInUnitedStates !== false && !r.received && !r.tieLost && eicMarriedOk;
+        if (r.baseQc && r.residesHalf && !eicMarriedOk)
+            n.push('Not an EIC qualifying child: married at the end of the year and not your dependent.');
         const eicSsn = eicQc && id === 'ssn';
         // Form 2441 qualifying person: a qualifying child under 13 you can claim (the custodial parent may treat the
         // child as a qualifying person even after releasing the claim), or a person unable to care for themselves who

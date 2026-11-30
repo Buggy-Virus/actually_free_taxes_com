@@ -2,7 +2,7 @@
  * UI for the "You, Your Spouse & Dependents" panel (WP-F1): filer birth dates and ID types, the household facts
  * for the filing-status tests, and the dependents list. The tests themselves are in household.ts.
  */
-import { DependentPerson, DependentRelationship, FilerInfo, IdType, TaxAppState, TaxCalculationSummary } from './types.js';
+import { CreditDisallowanceStatus, DependentPerson, DependentRelationship, FilerInfo, IdType, TaxAppState, TaxCalculationSummary } from './types.js';
 
 const RELATIONSHIPS: [DependentRelationship, string][] = [
   ['son_daughter', 'Son or daughter (incl. adopted)'],
@@ -33,6 +33,7 @@ const CHECKS: [keyof DependentPerson, string][] = [
   ['providedOverHalfOwnSupport', 'Provided over half of own support'],
   ['youProvidedOverHalfSupport', 'You provided over half of their support'],
   ['filesJointReturn', 'Files a joint return (not just for a refund)'],
+  ['marriedAtYearEnd', 'Married at the end of the year'],
   ['qualifyingChildOfAnotherTaxpayer', 'Is the qualifying child of another taxpayer'],
   ['claimedByOtherUnderTieBreaker', 'Another person claims them under the tie-breaker rules'],
 ];
@@ -115,6 +116,14 @@ export function syncHouseholdInputs(state: TaxAppState): void {
   setc('check-lived-apart', h.livedApartFromSpouseLast6Months);
   setv('input-spouse-death-year', h.spouseDeathYear ? String(h.spouseDeathYear) : '');
   setc('check-remarried', h.remarried);
+  setc('check-taxpayer-nonresident', t.nonresidentAlienPartOfYear);
+  setc('check-spouse-nonresident', sp.nonresidentAlienPartOfYear);
+  setc('check-taxpayer-qc-of-another', t.qualifyingChildOfAnotherPerson);
+  setc('check-main-home-us', h.mainHomeInUnitedStates !== false);
+  setc('check-separation-agreement', h.separationAgreementApartAtYearEnd);
+  setc('check-resident-election', h.residentElection);
+  setv('select-eic-disallowance', h.eicDisallowance || 'none');
+  setv('select-ctc-disallowance', h.ctcDisallowance || 'none');
   renderDependentsList(state);
 }
 
@@ -147,6 +156,14 @@ export function bindHouseholdPanel(getState: () => TaxAppState, onChange: () => 
   on('check-lived-apart', 'change', el => { household().livedApartFromSpouseLast6Months = el.checked; });
   on('input-spouse-death-year', 'change', el => { const y = parseInt(el.value, 10); household().spouseDeathYear = isNaN(y) ? undefined : y; });
   on('check-remarried', 'change', el => { household().remarried = el.checked; });
+  on('check-taxpayer-nonresident', 'change', el => { filer('taxpayer').nonresidentAlienPartOfYear = el.checked; });
+  on('check-spouse-nonresident', 'change', el => { filer('spouse').nonresidentAlienPartOfYear = el.checked; });
+  on('check-taxpayer-qc-of-another', 'change', el => { filer('taxpayer').qualifyingChildOfAnotherPerson = el.checked; });
+  on('check-main-home-us', 'change', el => { household().mainHomeInUnitedStates = el.checked; });
+  on('check-separation-agreement', 'change', el => { household().separationAgreementApartAtYearEnd = el.checked; });
+  on('check-resident-election', 'change', el => { household().residentElection = el.checked; });
+  on('select-eic-disallowance', 'change', el => { household().eicDisallowance = el.value as CreditDisallowanceStatus; });
+  on('select-ctc-disallowance', 'change', el => { household().ctcDisallowance = el.value as CreditDisallowanceStatus; });
 
   const addBtn = byId<HTMLButtonElement>('btn-add-dependent');
   if (addBtn) addBtn.addEventListener('click', () => {
@@ -217,6 +234,13 @@ export function renderHouseholdResults(state: TaxAppState, summary: TaxCalculati
     }
     const notes = document.querySelector<HTMLElement>(`[data-dep-notes="${p.id}"]`);
     if (notes) notes.innerHTML = p.notes.map(n => `<li>${esc(n)}</li>`).join('');
+  }
+  // Earned income credit and Schedule 8812: the step that stopped a credit, Form 8862, the combat pay election.
+  const creditNotes = byId<HTMLDivElement>('family-credit-notes');
+  if (creditNotes) {
+    const list = [...(summary.creditsCalc.eic?.notes || []), ...(summary.creditsCalc.schedule8812?.notes || [])];
+    creditNotes.style.display = list.length ? '' : 'none';
+    creditNotes.innerHTML = list.length ? `<ul>${list.map(x => `<li>${esc(x)}</li>`).join('')}</ul>` : '';
   }
   const out = byId<HTMLDivElement>('filing-status-check-result');
   if (out) {

@@ -4,6 +4,7 @@
  */
 import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extractSourceIds } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
+import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
 const SCHEDULE_1A_2025_2028 = {
     tipsMax: 25000,
     overtimeMax: { single: 12500, joint: 25000 },
@@ -16,19 +17,6 @@ const SCHEDULE_1A_2025_2028 = {
     seniorPhaseoutStart: { single: 75000, joint: 150000 },
     seniorPhaseoutRate: 0.06
 };
-/** EITC phase-in / phase-out rates are fixed by statute (IRC §32(b)(1)); only dollar amounts are indexed. */
-function eitcTable(maxCredit, singleEnd, mfjEnd) {
-    const phaseIn = [0.0765, 0.34, 0.40, 0.45];
-    const phaseOut = [0.0765, 0.1598, 0.2106, 0.2106];
-    const row = (i) => ({
-        maxCredit: maxCredit[i],
-        phaseInRate: phaseIn[i],
-        phaseOutRate: phaseOut[i],
-        singleEnd: singleEnd[i],
-        mfjEnd: mfjEnd[i]
-    });
-    return { 0: row(0), 1: row(1), 2: row(2), 3: row(3) };
-}
 export const TAX_CONSTANTS = {
     2024: {
         standardDeduction: {
@@ -134,10 +122,9 @@ export const TAX_CONSTANTS = {
             rate28Breakpoint: 232600,
             rate28BreakpointMfs: 116300
         },
-        eitc: {
-            investmentIncomeLimit: 11600,
-            byChildren: eitcTable([632, 4213, 6960, 7830], [18591, 49084, 55768, 59899], [25511, 56004, 62688, 66819])
-        },
+        // Rev. Proc. 2023-34 sec. 3.06 (no child, one, two, three or more): earned income amount, maximum credit, threshold
+        // and completed phaseout amounts (married filing jointly, then all others); investment income limit sec. 3.06(2).
+        eitc: eicParams(11600, [8260, 12390, 17400, 17400], [632, 4213, 6960, 7830], [17250, 29640, 29640, 29640], [25511, 56004, 62688, 66819], [10330, 22720, 22720, 22720], [18591, 49084, 55768, 59899]),
         foreignEarnedIncomeExclusion: 126500,
         adoptionCreditMax: 16810,
         adoptionCreditRefundableMax: 0,
@@ -259,10 +246,8 @@ export const TAX_CONSTANTS = {
             rate28Breakpoint: 239100,
             rate28BreakpointMfs: 119550
         },
-        eitc: {
-            investmentIncomeLimit: 11950,
-            byChildren: eitcTable([649, 4328, 7152, 8046], [19104, 50434, 57310, 61555], [26214, 57554, 64430, 68675])
-        },
+        // Rev. Proc. 2024-40 sec. 3.06 (same layout as 2024).
+        eitc: eicParams(11950, [8490, 12730, 17880, 17880], [649, 4328, 7152, 8046], [17730, 30470, 30470, 30470], [26214, 57554, 64430, 68675], [10620, 23350, 23350, 23350], [19104, 50434, 57310, 61555]),
         foreignEarnedIncomeExclusion: 130000,
         adoptionCreditMax: 17280,
         adoptionCreditRefundableMax: 5000,
@@ -385,10 +370,8 @@ export const TAX_CONSTANTS = {
             rate28Breakpoint: 244500,
             rate28BreakpointMfs: 122250
         },
-        eitc: {
-            investmentIncomeLimit: 12200,
-            byChildren: eitcTable([664, 4427, 7316, 8231], [19540, 51593, 58629, 62974], [26820, 58863, 65899, 70244])
-        },
+        // Rev. Proc. 2025-32 sec. 4.06 (same layout as 2024).
+        eitc: eicParams(12200, [8680, 13020, 18290, 18290], [664, 4427, 7316, 8231], [18140, 31160, 31160, 31160], [26820, 58863, 65899, 70244], [10860, 23890, 23890, 23890], [19540, 51593, 58629, 62974]),
         foreignEarnedIncomeExclusion: 132900,
         adoptionCreditMax: 17670,
         adoptionCreditRefundableMax: 5120,
@@ -2193,26 +2176,78 @@ export function calculateTaxes(state) {
     // such as excess advance premium tax credit repayment, are not modeled (FED.sch2.1z).
     const form1040Line17 = amt;
     const form1040Line18 = Math.round((taxBeforeCredits + form1040Line17) * 100) / 100;
-    // 8. Tax Credits (Child Tax Credit, Other Dependents Credit, Child Care Form 2441, Education Form 8863, Saver's Form 8880, Foreign Tax Form 1116, Clean Energy Form 5695, Refundable ACTC & EITC)
-    // Children who qualify for the CTC and dependents who qualify for the ODC, after the age, residency, citizenship
-    // and SSN tests (or the legacy typed counts for returns saved before the dependents list existed).
-    const numChildren = dependentsCalc.ctcChildren;
-    const numOtherDependents = dependentsCalc.odcDependents;
-    let childCreditPhaseoutAmount = 0;
-    const maxPotentialCtc = numChildren * rules.childTaxCreditPerChild;
-    const maxPotentialOdc = numOtherDependents * 500;
-    const combinedCtcOdcMax = maxPotentialCtc + maxPotentialOdc;
-    if (combinedCtcOdcMax > 0) {
-        const threshold = rules.childTaxCreditPhaseout[jointOnlyStatus] || 200000;
-        if (agi > threshold) {
-            const excess = agi - threshold;
-            const chunks = Math.ceil(excess / 1000);
-            childCreditPhaseoutAmount = chunks * 50;
-        }
-    }
-    const netCtcOdcAfterPhaseout = Math.max(0, combinedCtcOdcMax - childCreditPhaseoutAmount);
-    const ctcAfterPhaseout = Math.min(maxPotentialCtc, netCtcOdcAfterPhaseout);
-    const odcAfterPhaseout = Math.max(0, netCtcOdcAfterPhaseout - ctcAfterPhaseout);
+    // 8. Tax Credits. Two amounts from later in the return are figured first because Schedule 8812 Part II-B uses them:
+    // Schedule 3 line 11 (excess social security tax) and Form 8959 (Additional Medicare Tax).
+    // Excess Social Security Tax Credit (Schedule 3, Line 11): applies when 2+ employers withhold SS tax above the annual cap
+    const maxAnnualSSTax = Math.round(rules.ssWageLimit * rules.ssRate * 100) / 100;
+    // Schedule 3 line 11: per person ("Figure this amount separately for you and your spouse"), only with more than one
+    // employer, and an amount one employer withheld above the maximum is not claimable on the return (2025 Form 1040
+    // instructions). Each W-2 is treated as a separate employer.
+    const excessSSTaxCredit = Math.round(['taxpayer', 'spouse'].reduce((sum, who) => {
+        const mine = w2List.filter(w => ownerOf(w) === who);
+        if (mine.length < 2)
+            return sum;
+        const creditable = mine.reduce((t, w) => t + Math.min(Number(w.box4) || 0, maxAnnualSSTax), 0);
+        return sum + Math.max(0, creditable - maxAnnualSSTax);
+    }, 0) * 100) / 100;
+    // Form 8959: 0.9% Additional Medicare Tax on combined Medicare wages (Box 5) + SE earnings above threshold ($200k Single / $250k MFJ)
+    const addMedThreshold = rules.additionalMedicareThreshold[jointOnlyStatus] || 200000;
+    const combinedMedAndSeWages = totalMedWages + seTaxableEarnings;
+    const excessMedWages = Math.max(0, combinedMedAndSeWages - addMedThreshold);
+    const additionalMedicareTax = Math.round(excessMedWages * rules.additionalMedicareRate * 100) / 100;
+    // Form 8959 parts that Schedule 8812 line 21 uses (Additional Medicare Tax and RRTA Tax Worksheet): line 7 (tax on
+    // Medicare wages), line 13 (tax on self-employment income) and line 22 (Additional Medicare Tax withheld: box 6 less
+    // 1.45% of box 5). Lines 7 and 13 add up to the combined figure above.
+    const form8959Line7 = Math.round(Math.max(0, totalMedWages - addMedThreshold) * rules.additionalMedicareRate * 100) / 100;
+    const form8959Line13 = Math.round((additionalMedicareTax - form8959Line7) * 100) / 100;
+    const form8959Line22 = Math.round(Math.max(0, totalMedTax - totalMedWages * 0.0145) * 100) / 100;
+    // Nontaxable combat pay: W-2 box 12 code Q, per person (Schedule 8812 line 18b; each spouse's EIC election).
+    const combatPayOf = (w) => [
+        [w.box12aCode ?? w.box12Code, w.box12aAmount ?? w.box12Amount],
+        [w.box12bCode, w.box12bAmount], [w.box12cCode, w.box12cAmount], [w.box12dCode, w.box12dAmount],
+    ].reduce((t, [c, a]) => t + ((c || '').trim().toUpperCase() === 'Q' ? Math.max(0, Number(a) || 0) : 0), 0);
+    const combatPayBy = { taxpayer: 0, spouse: 0 };
+    w2List.forEach(w => { combatPayBy[ownerOf(w)] += combatPayOf(w); });
+    const nontaxableCombatPay = combatPayBy.taxpayer + combatPayBy.spouse;
+    // Earned income. Form 1040 line 1z here is W-2 box 1 plus Form 4137 tips (line 1c). Self-employment: EIC Worksheet B
+    // lines 1e and 2c and the Schedule 8812 Earned Income Worksheet lines 2b, 2e and 5 both take the net profit less the
+    // deductible part of self-employment tax (Schedule 1 line 15).
+    const line1zWages = Math.round((totalW2Wages + unreportedTips) * 100) / 100;
+    const netSelfEmployment = Math.round((netScheduleCProfit - halfSelfEmploymentTaxDeduction) * 100) / 100;
+    const files2555 = foreignEarnedExclusion > 0;
+    const hh = state.household || {};
+    // Line 27a: earned income credit (Steps 1 to 6 of the Form 1040 instructions; src/family-credits.ts).
+    // Investment income (Step 2 / Pub. 596 Worksheet 1): taxable and tax-exempt interest, ordinary dividends, capital gain
+    // net income, and net passive income (the rental real estate net after the passive loss limit).
+    const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet);
+    const hasEicQualifyingChild = dependentsCalc.fromList
+        ? dependentsCalc.people.some(p => p.eicQualifyingChild)
+        : dependentsCalc.eicChildren > 0;
+    const nonresident = !!tpInfo.nonresidentAlienPartOfYear || (isJointReturn && !!spInfo.nonresidentAlienPartOfYear);
+    const eicCalc = computeEic({
+        year,
+        joint: isJointReturn,
+        marriedNotJoint: filingStatus === 'married_separate' || (filingStatus === 'head_of_household' && hh.marriedAtYearEnd === true),
+        params: rules.eitc,
+        agi,
+        wages: line1zWages,
+        selfEmployment: netSelfEmployment,
+        selfEmployed: netScheduleCProfit !== 0,
+        combatPay: isJointReturn ? [combatPayBy.taxpayer, combatPayBy.spouse] : [combatPayBy.taxpayer],
+        investmentIncome: Math.round(investmentIncomeForEitc * 100) / 100,
+        hasQualifyingChild: hasEicQualifyingChild,
+        childrenWithSsn: dependentsCalc.eicChildren,
+        filerSsnOk: dependentsCalc.filerEicSsnOk,
+        files2555,
+        nonresidentAlien: nonresident && !(isJointReturn && hh.residentElection),
+        separatedSpouseRule: !!hh.livedApartFromSpouseLast6Months || !!hh.separationAgreementApartAtYearEnd,
+        qualifyingChildOfAnother: !!tpInfo.qualifyingChildOfAnotherPerson,
+        canBeClaimedAsDependent: !!tpInfo.canBeClaimedAsDependent,
+        ageTest: eicAgeTest(year, isJointReturn ? [tpInfo.dateOfBirth, spInfo.dateOfBirth] : [tpInfo.dateOfBirth]),
+        mainHomeInUnitedStates: hh.mainHomeInUnitedStates !== false,
+        disallowance: hh.eicDisallowance || 'none',
+    });
+    const eitc = eicCalc.credit;
     // Form 2441: Child & Dependent Care Credit (20% to 35% of up to $3,000 for 1 person / $6,000 for 2+)
     const rawCareExpenses = Math.max(0, Number(state.dependents?.childCareExpenses) || 0);
     // Form 2441 qualifying persons: under 13, or unable to care for themselves (legacy counts: at least 1, as before).
@@ -2274,37 +2309,39 @@ export function calculateTaxes(state) {
     const adoptionCreditRaw = Math.round((adoptionCreditTotal - adoptionCreditRefundable) * 100) / 100;
     const elderlyDisabledCreditRaw = Math.max(0, Number(state.dependents?.elderlyDisabledCredit) || 0);
     const premiumTaxCreditRaw = Math.max(0, Number(state.dependents?.premiumTaxCredit) || 0);
-    const totalNonRefundableRaw = ctcAfterPhaseout + odcAfterPhaseout + childCareCreditRaw + educationCreditNonRefundableRaw + saversCreditRaw + foreignTaxCreditRaw + cleanEnergyCreditRaw + adoptionCreditRaw + elderlyDisabledCreditRaw;
-    // Line 21 (lines 19 + 20) is limited to line 18. Credit Limit Worksheet A line 1 for the child tax credit is also line 18.
+    // Schedule 8812 (src/family-credits.ts). Children who qualify for the CTC and dependents who qualify for the ODC come
+    // from the dependents list after the age, residency, citizenship and SSN tests (or the legacy typed counts).
+    const numChildren = dependentsCalc.ctcChildren;
+    // Credit Limit Worksheet A line 2: Schedule 3 lines 1 (foreign tax credit), 2 (child and dependent care), 3 (education),
+    // 4 (retirement savings), 5b and 6f (the typed Form 5695 / Form 8936 total) and 6d (elderly or disabled). Line 4
+    // (Credit Limit Worksheet B, for the adoption and Form 5695 Part I credits) is not modeled: FED.sch8812.credit_limit.
+    const creditsBeforeCtc = Math.round((foreignTaxCreditRaw + childCareCreditRaw + educationCreditNonRefundableRaw + saversCreditRaw + cleanEnergyCreditRaw + elderlyDisabledCreditRaw) * 100) / 100;
+    const schedule8812 = computeSchedule8812({
+        ctcPerChild: rules.childTaxCreditPerChild,
+        refundablePerChild: rules.childTaxCreditRefundableMax,
+        phaseoutThreshold: rules.childTaxCreditPhaseout[jointOnlyStatus] || 200000,
+        agi,
+        excludedIncome: foreignEarnedExclusion,
+        ctcChildren: numChildren,
+        odcDependents: dependentsCalc.odcDependents,
+        form1040Line18,
+        creditsBeforeCtc,
+        creditLimitWorksheetB: 0,
+        files2555,
+        earnedIncome: Math.round((line1zWages + nontaxableCombatPay + netSelfEmployment) * 100) / 100,
+        nontaxableCombatPay,
+        line21: totalSSTax + totalMedTax + form8959Line7 - form8959Line22 + form8959Line13 / 2,
+        line22: halfSelfEmploymentTaxDeduction + unreportedTipsFicaTax,
+        line24: eitc + excessSSTaxCredit,
+        disallowance: hh.ctcDisallowance || 'none',
+    });
+    const childCreditAllowed = schedule8812.childTaxCredit;
+    const otherDependentsCredit = schedule8812.otherDependentsCredit;
+    const additionalChildTaxCredit = schedule8812.additionalChildTaxCredit;
+    // Form 1040 line 19 (Schedule 8812 line 14) + line 20 (Schedule 3 line 8) = line 21, limited to line 18. Each Schedule 3
+    // credit's own limit is FED.f1040.21 / WP-F6.
+    const totalNonRefundableRaw = schedule8812.line14 + childCareCreditRaw + educationCreditNonRefundableRaw + saversCreditRaw + foreignTaxCreditRaw + cleanEnergyCreditRaw + adoptionCreditRaw + elderlyDisabledCreditRaw;
     const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;
-    const childCreditAllowed = Math.min(form1040Line18, ctcAfterPhaseout);
-    const otherDependentsCredit = Math.min(Math.max(0, form1040Line18 - childCreditAllowed), odcAfterPhaseout);
-    // Schedule 8812: Refundable Additional Child Tax Credit (ACTC - up to $1,700/child at 15% of earned income over $2,500)
-    const earnedIncomeTotal = totalW2Wages + Math.max(0, netScheduleCProfit);
-    const unusedCtc = Math.max(0, ctcAfterPhaseout - childCreditAllowed);
-    const actcMaxPerKids = numChildren * rules.childTaxCreditRefundableMax;
-    const actcEarnedIncomeFormula = Math.max(0, (earnedIncomeTotal - 2500) * 0.15);
-    const additionalChildTaxCredit = numChildren > 0
-        ? Math.round(Math.min(unusedCtc, actcMaxPerKids, actcEarnedIncomeFormula) * 100) / 100
-        : 0;
-    // Schedule EIC: Earned Income Tax Credit (EITC - automatic for eligible low/moderate earned income)
-    const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends + Math.max(0, allowableCapitalNet) + Math.max(0, allowableRentalNet);
-    const eitcInvCap = rules.eitc.investmentIncomeLimit;
-    let eitc = 0;
-    // EIC Step 1 question 2: you (and your spouse on a joint return) need an SSN valid for employment. Only
-    // qualifying children with valid SSNs count toward the credit amount.
-    if (effectiveStatus !== 'married_separate' && dependentsCalc.filerEicSsnOk && earnedIncomeTotal > 0 && investmentIncomeForEitc <= eitcInvCap) {
-        const kidsBucket = Math.min(3, dependentsCalc.eicChildren);
-        const p = rules.eitc.byChildren[kidsBucket];
-        const agiLimit = jointOnlyStatus === 'married_joint' ? p.mfjEnd : p.singleEnd;
-        const baseIncome = Math.max(earnedIncomeTotal, agi);
-        if (baseIncome < agiLimit) {
-            const phaseIn = Math.min(p.maxCredit, earnedIncomeTotal * p.phaseInRate);
-            const phaseOutStart = agiLimit - (p.maxCredit / p.phaseOutRate);
-            const phaseOutReduction = Math.max(0, (baseIncome - phaseOutStart) * p.phaseOutRate);
-            eitc = Math.round(Math.max(0, Math.min(phaseIn, p.maxCredit - phaseOutReduction)) * 100) / 100;
-        }
-    }
     const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable) * 100) / 100;
     const creditsCalc = {
         result: totalNonRefundableCredits,
@@ -2319,6 +2356,8 @@ export function calculateTaxes(state) {
         foreignTaxCredit: foreignTaxCreditRaw,
         cleanEnergyCredit: cleanEnergyCreditRaw,
         adoptionCreditRefundable,
+        schedule8812,
+        eic: eicCalc,
         totalNonRefundableCredits,
         totalRefundableCredits,
         sourceFields: ['input-children-count', 'calc-agi', 'calc-tax-before-credits'],
@@ -2329,24 +2368,7 @@ export function calculateTaxes(state) {
             ? `Nonrefundable Credits = ${formatCurrencyExact(totalNonRefundableCredits)}${totalRefundableCredits > 0 ? ` (+ ${formatCurrencyExact(totalRefundableCredits)} Refundable ACTC/EITC/AOTC on Line 27–29)` : ''}`
             : `Credits = 0 qualifying children = $0`
     };
-    // 8b. FICA & Other Taxes (Schedule SE, Form 8959 Additional Medicare, Form 8960 NIIT, Form 6251 AMT, Form 5329 Early Withdrawal Penalty)
-    // Excess Social Security Tax Credit (Schedule 3, Line 11): applies when 2+ employers withhold SS tax above the annual cap
-    const maxAnnualSSTax = Math.round(rules.ssWageLimit * rules.ssRate * 100) / 100;
-    // Schedule 3 line 11: per person ("Figure this amount separately for you and your spouse"), only with more than one
-    // employer, and an amount one employer withheld above the maximum is not claimable on the return (2025 Form 1040
-    // instructions). Each W-2 is treated as a separate employer.
-    const excessSSTaxCredit = Math.round(['taxpayer', 'spouse'].reduce((sum, who) => {
-        const mine = w2List.filter(w => ownerOf(w) === who);
-        if (mine.length < 2)
-            return sum;
-        const creditable = mine.reduce((t, w) => t + Math.min(Number(w.box4) || 0, maxAnnualSSTax), 0);
-        return sum + Math.max(0, creditable - maxAnnualSSTax);
-    }, 0) * 100) / 100;
-    // Form 8959: 0.9% Additional Medicare Tax on combined Medicare wages (Box 5) + SE earnings above threshold ($200k Single / $250k MFJ)
-    const addMedThreshold = rules.additionalMedicareThreshold[jointOnlyStatus] || 200000;
-    const combinedMedAndSeWages = totalMedWages + seTaxableEarnings;
-    const excessMedWages = Math.max(0, combinedMedAndSeWages - addMedThreshold);
-    const additionalMedicareTax = Math.round(excessMedWages * rules.additionalMedicareRate * 100) / 100;
+    // 8b. Other taxes (Schedule SE, Form 8959 and Form 6251 were figured above), Form 8960 NIIT, Form 5329.
     // Form 8960: 3.8% Net Investment Income Tax (NIIT) on min(Net Investment Income, max(0, MAGI - threshold))
     const niitThreshold = rules.niitThreshold[effectiveStatus] || 200000;
     const netInvestmentIncome = Math.max(0, interestIncome +
@@ -4214,8 +4236,9 @@ export function buildCalculationBlocks(state, summary) {
     // BLOCK 8: Tax Credits (Nonrefundable & Refundable) via FormulaNode Graph
     {
         const cr = summary.creditsCalc;
-        const kids = Number(state.dependents?.childrenCount) || 0;
-        const otherDeps = Number(state.dependents?.otherDependentsCount) || 0;
+        // Children and dependents who passed the tests (or the legacy typed counts).
+        const kids = summary.dependentsCalc.ctcChildren;
+        const otherDeps = summary.dependentsCalc.odcDependents;
         const care = Number(state.dependents?.childCareExpenses) || 0;
         const aotc = Number(state.dependents?.educationExpensesAotc) || 0;
         const llc = Number(state.dependents?.educationExpensesLlc) || 0;
@@ -4250,7 +4273,7 @@ export function buildCalculationBlocks(state, summary) {
         if (kids > 0) {
             nonrefArgs.push(opNode('line-cred-ctc', `Child Tax Credit (${kids} × ${formatCurrency(rules.childTaxCreditPerChild)} − Phaseout)`, 'min', [
                 inputNode('cred-ctc-raw', 'input-children-count', 'CTC Allowed', cr.childTaxCredit),
-                inputNode('cred-ctc-taxcap', 'calc-tax-before-credits', 'Line 16 Tax', summary.taxBeforeCreditsCalc.result)
+                inputNode('cred-ctc-taxcap', 'calc-tax-before-credits', 'Credit Limit Worksheet A', cr.schedule8812?.lines['13'] ?? summary.taxBeforeCreditsCalc.result)
             ], { value: cr.childTaxCredit, expandIntermediate: true }));
         }
         if (otherDeps > 0) {
@@ -4969,7 +4992,9 @@ export function buildAutoPanels(state, summary) {
             title: 'Additional Child Tax Credit (Refundable)',
             officialTitle: 'Schedule 8812 • Form 1040 Line 28',
             amount: summary.creditsCalc.additionalChildTaxCredit,
-            formulaSummary: 'min(Unused CTC, Kids × $1,700, 15% × max(0, Earned Income − $2,500))',
+            formulaSummary: summary.creditsCalc.schedule8812?.partIIB
+                ? 'Schedule 8812 Part II-B: min(line 12 − line 14, children × $1,700, larger of 15% × (earned income − $2,500) or social security and Medicare taxes − EIC)'
+                : 'Schedule 8812 Part II-A: min(line 12 − line 14, children × $1,700, 15% × (earned income − $2,500))',
             shortExplanation: 'Automatically refunds unused Child Tax Credit based on earned income above $2,500.',
             sourceIds: ['input-children-count', 'calc-total-w2-wages'],
             badgeLabel: 'Refundable • Auto'
@@ -4983,7 +5008,7 @@ export function buildAutoPanels(state, summary) {
             title: 'Earned Income Tax Credit (EITC)',
             officialTitle: 'Schedule EIC • Form 1040 Line 27',
             amount: summary.creditsCalc.eitc,
-            formulaSummary: 'Phase-In / Phase-Out Curve by Earned Income, AGI & Qualifying Children',
+            formulaSummary: 'EIC Table: the credit for your earned income, or the smaller of that and the credit for your AGI once AGI reaches the phase-out',
             shortExplanation: 'Automatically calculated refundable credit for low-to-moderate earned income.',
             sourceIds: ['calc-total-w2-wages', 'calc-agi'],
             badgeLabel: 'Refundable • Auto'

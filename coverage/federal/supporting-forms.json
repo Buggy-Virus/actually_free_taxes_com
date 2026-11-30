@@ -369,14 +369,15 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
       "status": "implemented",
-      "engineAnchor": "const maxPotentialCtc = numChildren * rules.childTaxCreditPerChild;",
+      "engineAnchor": "L['5'] = L['4'] * inp.ctcPerChild;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2026.mfj_140k_two_children",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040s8",
-        "finding": "2025: $2,200 CTC, $1,700 refundable; MAGI phase-out over $400,000 MFJ / $200,000 all others; Earned Income Worksheet subtracts Schedule 1 line 15; ACTC = 15% of earned income over $2,500; Credit Limit Worksheet A starts at Form 1040 line 18 and subtracts Schedule 3 credits; valid SSN required from 2025 (one spouse on joint return); Form 2555 filers cannot claim ACTC."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
+        "finding": "Schedule 8812 and its instructions for 2024 (irs-prior), 2025 (Jan 23, 2026) and 2026 (draft form and draft instructions, irs-dft): line 5 \"Multiply line 4 by $2,000\" (2024) / \"$2,200\" (2025 and 2026 draft); line 7 \"Multiply line 6 by $500\"; line 16b \"x $1,700\" all three years."
+      },
+      "engineFile": "src/family-credits.ts"
     },
     {
       "id": "FED.sch8812.phaseout",
@@ -386,13 +387,16 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
       "status": "partial",
-      "engineAnchor": "childCreditPhaseoutAmount = chunks * 50;",
-      "gap": "Uses AGI, not MAGI (Form 2555, 4563 and Puerto Rico exclusions not added back).",
+      "engineAnchor": "L['10'] = over > 0 ? Math.ceil(over / 1000) * 1000 : 0;",
+      "gap": "Lines 1-12 are implemented: modified AGI adds the Form 2555 exclusion (line 2b), the excess over $400,000 (joint) or $200,000 is rounded up to a multiple of $1,000 and 5% of it reduces lines 5 + 7. Open: Puerto Rico excluded income (line 2a) and the Form 4563 exclusion (line 2c) have no inputs (WP-F9), and Form 2555 line 50 (housing exclusion) has no input of its own (FED.f2555.feie).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040s8",
-        "finding": "2025: $2,200 CTC, $1,700 refundable; MAGI phase-out over $400,000 MFJ / $200,000 all others; Earned Income Worksheet subtracts Schedule 1 line 15; ACTC = 15% of earned income over $2,500; Credit Limit Worksheet A starts at Form 1040 line 18 and subtracts Schedule 3 credits; valid SSN required from 2025 (one spouse on joint return); Form 2555 filers cannot claim ACTC."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
+        "finding": "Schedule 8812 and its instructions for 2024 (irs-prior), 2025 (Jan 23, 2026) and 2026 (draft form and draft instructions, irs-dft): lines 1-12 unchanged across the three years: line 9 \"Married filing jointly—$400,000; All other filing statuses—$200,000\"; line 10 next multiple of $1,000; line 11 x 5%."
+      },
+      "engineFile": "src/family-credits.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.ctc_phaseout_magi_form2555"
     },
     {
       "id": "FED.sch8812.credit_limit",
@@ -402,13 +406,16 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
       "status": "partial",
       "tier": "core",
-      "engineAnchor": "const childCreditAllowed = Math.min(form1040Line18, ctcAfterPhaseout);",
-      "gap": "The worksheet now starts at Form 1040 line 18 (which includes the AMT). It still does not subtract the foreign tax credit, child care, education, saver's and other Schedule 3 credits first (worksheet line 2), so filers with those credits get too much nonrefundable CTC and too little refundable ACTC. Owned by WP-F3.",
+      "engineAnchor": "L['clwa3'] = r2(Math.max(0, L['clwa1'] - L['clwa2']));",
+      "gap": "Credit Limit Worksheet A lines 1-3 and 5 are implemented: Form 1040 line 18 less the Schedule 3 credits the app has (foreign tax, child and dependent care, education, retirement savings, the Form 5695/8936 amount, elderly or disabled). Open (WP-F6): line 4, Credit Limit Worksheet B, needs the Form 8839 adoption credit and Form 5695 Part I limits figured on their own worksheets; and the single typed Form 5695/8936 amount is treated as Schedule 3 lines 5b/6f although its Part I share belongs on Worksheet B (2026: all of Form 5695).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040s8",
-        "finding": "2025: $2,200 CTC, $1,700 refundable; MAGI phase-out over $400,000 MFJ / $200,000 all others; Earned Income Worksheet subtracts Schedule 1 line 15; ACTC = 15% of earned income over $2,500; Credit Limit Worksheet A starts at Form 1040 line 18 and subtracts Schedule 3 credits; valid SSN required from 2025 (one spouse on joint return); Form 2555 filers cannot claim ACTC."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
+        "finding": "Schedule 8812 and its instructions for 2024 (irs-prior), 2025 (Jan 23, 2026) and 2026 (draft form and draft instructions, irs-dft): Credit Limit Worksheet A line 2 adds Schedule 3 lines 1, 2, 3, 4, 5b, 6d, 6f, 6l and 6m (2026 draft: line 5b dropped); Worksheet B applies with Form 8396, 8839, 5695 Part I (2026: Form 5695) or 8859 credits, no Form 2555 and line 4 > 0."
+      },
+      "engineFile": "src/family-credits.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.credit_limit_worksheet_a_child_care"
     },
     {
       "id": "FED.sch8812.actc",
@@ -418,13 +425,16 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-8812-form-1040",
       "status": "partial",
-      "engineAnchor": "const actcEarnedIncomeFormula = Math.max(0, (earnedIncomeTotal - 2500) * 0.15);",
-      "gap": "Earned income is W-2 box 1 + full Schedule C profit; the Earned Income Worksheet subtracts the deductible half of SE tax (Schedule 1 line 15) and SE losses, and adds nontaxable combat pay if elected. The Part II-B alternative for 3+ children (SS and Medicare taxes paid minus EIC) is missing. Form 2555 filers are not blocked from the ACTC.",
+      "engineAnchor": "L['26'] = Math.max(L['20'], L['25']);",
+      "gap": "Parts II-A and II-B are implemented: lines 16a-20, the $5,100 test, line 21 from the Additional Medicare Tax and RRTA Tax Worksheet (W-2 boxes 4 and 6, Form 8959 lines 7, 13 and 22), line 22 (Schedule 1 line 15 + Schedule 2 line 5), line 24 (EIC + Schedule 3 line 11); line 18a is wages + Form 4137 tips + all nontaxable combat pay (W-2 box 12 Q) + net self-employment profit less Schedule 1 line 15; Form 2555 filers get no ACTC. Open: Schedule 2 lines 6 (Form 8919) and 13 (W-2 box 12 A, B, M, N) are not figured (WP-F4/F7); tier 1 RRTA tax has no input (WP-F4); bona fide residents of Puerto Rico (Part II-B with fewer than three children) are not modeled (WP-F9); Medicaid waiver payments, clergy and church employee income and the self-employment optional methods have no inputs (see FED.schEIC.earned_income).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040s8",
-        "finding": "2025: $2,200 CTC, $1,700 refundable; MAGI phase-out over $400,000 MFJ / $200,000 all others; Earned Income Worksheet subtracts Schedule 1 line 15; ACTC = 15% of earned income over $2,500; Credit Limit Worksheet A starts at Form 1040 line 18 and subtracts Schedule 3 credits; valid SSN required from 2025 (one spouse on joint return); Form 2555 filers cannot claim ACTC."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
+        "finding": "Schedule 8812 and its instructions for 2024 (irs-prior), 2025 (Jan 23, 2026) and 2026 (draft form and draft instructions, irs-dft): Part II-A lines 16a-20 and \"On line 16b, is the amount $5,100 or more?\"; Part II-B lines 21-26; Earned Income Chart and Earned Income Worksheet; Additional Medicare Tax and RRTA Tax Worksheet; \"If you file Form 2555, you cannot claim the additional child tax credit.\" Same in all three years."
+      },
+      "engineFile": "src/family-credits.ts",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.actc_part_iib_three_children"
     },
     {
       "id": "FED.sch8812.eligibility",
@@ -438,11 +448,11 @@
       "engineAnchor": "const ctc = r.dependent && r.dependencyQc && r.age !== null && r.age < 17 && id === 'ssn' && usOnly && filerCtcSsnOk;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.itin_filer_child_odc_not_ctc",
-      "gap": "Per person: qualifying-child tests, under 17 at year end, the child's SSN valid for employment, U.S. citizenship, and the filer SSN rule (2025-2026: the filer or one spouse with an SSN valid for employment and the other with an SSN or ITIN; 2024: an SSN or ITIN for each). A child who fails the CTC tests can still give the $500 ODC. Remaining: Form 8862 after a prior disallowance, the Form 2555 bar on the ACTC, the gaps listed under FED.cross_cutting.dependent_tests and the gaps listed under FED.cross_cutting.dependent_tests. The 2026 SSN rule follows the 2025 instructions ('beginning in 2025') and 2026 Schedule 8812 line 4 ('with the required social security number'); the 2026 instructions are not yet published.",
+      "gap": "Per person: qualifying-child tests, under 17 at year end, the child's SSN valid for employment, U.S. citizenship, and the filer SSN rule (2025-2026: the filer or one spouse with an SSN valid for employment and the other with an SSN or ITIN; 2024: an SSN or ITIN for each). A child who fails the CTC tests can still give the $500 ODC. After a disallowance the user says whether Form 8862 is needed (flagged) or a 2- or 10-year ban applies (CTC, ACTC and ODC set to 0); the Form 2555 bar on the ACTC is in FED.sch8812.actc. Remaining: the gaps listed under FED.cross_cutting.dependent_tests, and Form 8862 itself is not produced (FED.f8862.form). The 2026 SSN rule is confirmed by the 2026 draft Schedule 8812 instructions (\"To claim the CTC or ACTC on either your original or an amended 2026 return, you must have a valid SSN\").",
       "verified": {
-        "date": "2026-11-24",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "2025 instructions, Before you begin and Step 3: CTC needs a valid SSN for the filer (one spouse on a joint return, the other an SSN or ITIN) and for the child; ODC needs an SSN or ITIN for the filers and an SSN, ITIN or ATIN for the dependent. 2024 instructions: SSN or ITIN for the filers, child SSN valid for employment."
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-dft/i1040s8--dft.pdf",
+        "finding": "2026 draft Schedule 8812 instructions: valid SSN for the filer (one spouse on a joint return, the other an SSN or ITIN) and for the child; Improper Claims (2- and 10-year bans) and Form 8862. 2025 instructions (Jan 23, 2026) say the same for 2025."
       }
     },
     {
@@ -452,15 +462,16 @@
       "form": "schEIC",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
-      "status": "partial",
-      "engineAnchor": "const phaseOutStart = agiLimit - (p.maxCredit / p.phaseOutRate);",
-      "testAnchor": "2025 EITC max for 3+ children is $8,046",
-      "gap": "Parameters (max credit, rates, completed-phase-out amounts, investment limit) match Rev. Procs. 2023-34, 2024-40 and 2025-32, and the smaller-of-earned-income-or-AGI rule is right. But the credit is computed by formula, not looked up in the EIC Table at the $50-row midpoint, so results differ by a few dollars from the IRS amount.",
+      "status": "implemented",
+      "engineAnchor": "export function eicFromTable(amount: number, col: EicColumn, joint: boolean): number {",
+      "testAnchor": "FED.2025.pub596_example2_grey",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040gi",
-        "finding": "2025 Form 1040 instructions line 27a: MFS may claim with a qualifying child if spouses lived apart the last 6 months; Form 2555 filers cannot claim; investment income limit $11,950; childless filers must be 25-64; qualifying child under 19 or under 24 and a student; QSS uses the Single/HOH/QSS column; EIC Table rows are $50 wide."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions line 27a for 2024, 2025 and 2026 (draft of Nov 24, 2026), Pub. 596 for 2024 and 2025 (2026 draft), Rev. Procs. 2023-34 sec. 3.06, 2024-40 sec. 3.06, 2025-32 sec. 4.06: the EIC Table ($50 rows from $1) is generated from the Rev. Proc. earned income, maximum credit, threshold phaseout and completed phaseout amounts: credit at the row midpoint, rounded; a row strictly holding the earned income amount or the threshold shows the maximum; the last row uses the part below the completed phaseout amount. Checked against every printed cell of the 2024, 2025 and 2026 (draft) tables (10,688 / 10,984 / 11,232 cells) and every footnote. Worksheet A line 5 / Worksheet B line 10: AGI is looked up only when it differs from earned income and is not less than the threshold phaseout amount ($10,330/$22,720 2024, $10,620/$23,350 2025, $10,860/$23,890 2026; joint $17,250/$29,640, $17,730/$30,470, $18,140/$31,160)."
+      },
+      "engineFile": "src/family-credits.ts",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.schEIC.investment_income_limit",
@@ -471,12 +482,14 @@
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
       "status": "partial",
       "engineAnchor": "const investmentIncomeForEitc = interestIncome + net1099InterestTotal + taxExemptInterestTotal + total1099Dividends",
-      "gap": "Limit amounts are right. Investment income counts interest, tax-exempt interest, dividends, positive capital gain and positive net rent, but omits royalties, passive K-1 income and the Form 4797 exception path of Pub. 596 Worksheet 1.",
+      "gap": "Limits ($11,600 / $11,950 / $12,200) and the Step 2 sum are right: taxable and tax-exempt interest, ordinary dividends, capital gain net income (not below 0), and net passive income from the rental real estate input after the passive loss limit (Pub. 596 Worksheet 1 lines 11-13). Open: Schedule K-1 amounts carry no passive or royalty flag, so they are left out (WP-F4); royalties, rental of personal property, Form 8814 and Form 4797 have no inputs (WP-F8).",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040gi",
-        "finding": "2025 Form 1040 instructions line 27a: MFS may claim with a qualifying child if spouses lived apart the last 6 months; Form 2555 filers cannot claim; investment income limit $11,950; childless filers must be 25-64; qualifying child under 19 or under 24 and a student; QSS uses the Single/HOH/QSS column; EIC Table rows are $50 wide."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p596.pdf",
+        "finding": "Pub. 596 (2025) Worksheet 1 lines 1-15 (interest, tax-exempt interest, dividends, Form 8814, capital gain net income less Form 4797 gain, royalties and personal property rents less expenses, net passive income); Form 1040 instructions Step 2 for 2024 ($11,600), 2025 ($11,950) and 2026 draft ($12,200)."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.eic_investment_income_at_limit"
     },
     {
       "id": "FED.schEIC.age_and_child_tests",
@@ -486,15 +499,15 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
       "status": "partial",
-      "engineFile": "src/household.ts",
-      "engineAnchor": "const eicQc = r.baseQc && r.residesHalf && p.livedInUnitedStates !== false && !r.received && !r.tieLost;",
+      "engineFile": "src/family-credits.ts",
+      "engineAnchor": "export function eicAgeTest(year: number, dobs: (string | undefined)[]): boolean | null {",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.dependents_list_ctc_odc",
-      "gap": "The qualifying-child tests for the EIC (relationship; under 19, under 24 and a full-time student, or disabled, and younger than the filer; not filing jointly; lived with the filer in the United States more than half the year; no Form 8332 release to a noncustodial parent) are applied per person, and only children with valid SSNs are counted. Not modeled: the age 25-64 test for filers without a qualifying child (the filer birth date is now an input, WP-F3), and 'could you be a qualifying child of another person'.",
+      "testAnchor": "FED.2025.eic_childless_born_jan_2_2001",
+      "gap": "Qualifying-child tests come from the dependents list (src/household.ts: relationship, age, younger than the filer, not filing jointly, lived with the filer in the United States more than half the year, the married-child rule, no Form 8332 release); a qualifying child without an SSN gives the no-children credit without the Step 4 tests. Step 4 for filers with no qualifying child: married filing separately or head of household while married, the age test read from the instructions' date range (born after December 31 of year - 65 and before January 2 of year - 24, either spouse on a joint return), main home in the United States, qualifying child of another person, dependent of another person. Open: a joint return with a spouse who died during the year (Pub. 596 Rule 11: the spouse's age at death) and a return for a decedent need a date of death, which the app does not collect (WP-F7); with no birth date entered the age test is not applied (the user is told).",
       "verified": {
-        "date": "2026-11-24",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "2025 Form 1040 instructions, line 27a: Qualifying Child box (relationship, age, joint return, lived with you in the United States more than half of 2025); Step 4 age 25-64 for filers without a qualifying child."
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/p596.pdf",
+        "finding": "Pub. 596 (2025) Rule 11 (\"born after December 31, 1960, and before January 2, 2001\"; death of spouse; \"your spouse reaches age 65 on their 65th birthday\"), Rules 12-14; Form 1040 instructions Step 3 and Step 4 for 2024 (born after Dec 31, 1959 and before Jan 2, 2000), 2025 and 2026 draft (after Dec 31, 1961 and before Jan 2, 2002); IRC 32(c)(1)(A), 32(c)(3)(B) and (D) (law.cornell.edu)."
       }
     },
     {
@@ -504,14 +517,15 @@
       "form": "schEIC",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
-      "status": "partial",
-      "engineAnchor": "if (effectiveStatus !== 'married_separate' && dependentsCalc.filerEicSsnOk && earnedIncomeTotal > 0",
-      "gap": "MFS is always denied; the separated-spouse exception (in law since 2021) is not modeled.",
+      "status": "implemented",
+      "engineAnchor": "separatedSpouseRule: !!hh.livedApartFromSpouseLast6Months || !!hh.separationAgreementApartAtYearEnd,",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/instructions/i1040gi",
-        "finding": "2025 Form 1040 instructions line 27a: MFS may claim with a qualifying child if spouses lived apart the last 6 months; Form 2555 filers cannot claim; investment income limit $11,950; childless filers must be 25-64; qualifying child under 19 or under 24 and a student; QSS uses the Single/HOH/QSS column; EIC Table rows are $50 wide."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions line 27a (2024, 2025, 2026 draft) Step 3 questions 3-5 and \"Special rule for separated spouses\": married and not filing jointly, with a qualifying child who lived with the filer in the United States more than half the year, and either lived apart from the spouse the last 6 months or legally separated under a written separation agreement or decree of separate maintenance and not in the same household at year end; IRC 32(d)(2)(B). Without a qualifying child, MFS (and married HOH) cannot claim (Step 4 question 1)."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.eic_mfs_separated_spouse"
     },
     {
       "id": "FED.schEIC.earned_income",
@@ -521,9 +535,15 @@
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
       "status": "partial",
-      "engineAnchor": "const earnedIncomeTotal = totalW2Wages + Math.max(0, netScheduleCProfit);",
-      "gap": "Uses W-2 box 1 + full Schedule C/F profit. Worksheet B subtracts the deductible half of SE tax, SE losses reduce earned income, nontaxable combat pay can be elected (W-2 box 12 Q), and Medicaid waiver payments, inmate wages and pensions follow special rules; none of these are applied.",
-      "verified": null
+      "engineAnchor": "const netSelfEmployment = Math.round((netScheduleCProfit - halfSelfEmploymentTaxDeduction) * 100) / 100;",
+      "gap": "Step 5 and Worksheet B are implemented for the inputs the app has: Form 1040 line 1z (W-2 box 1 and Form 4137 tips), net self-employment profit less the Schedule 1 line 15 deduction (Worksheet B lines 1e and 2c), and the nontaxable combat pay election (W-2 box 12 code Q, chosen per spouse for the larger credit). Open: Medicaid waiver payments (Schedule 1 line 8s) have no input (WP-F4); clergy and church employee income and the Schedule SE optional methods have no inputs (WP-F8); partnership self-employment earnings (K-1 box 14 code A) are not treated as self-employment income (WP-F4).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "Form 1040 instructions line 27a (2024, 2025, 2026 draft) Step 5 lines 1-5 (line 1z less excluded Medicaid waiver payments, plus elected combat pay) and Worksheet B Parts 1-4 (Schedule SE line 3 less line 13; net profit when not required to file Schedule SE; statutory employees); IRC 32(c)(2)."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.eic_self_employed_worksheet_b"
     },
     {
       "id": "FED.schEIC.disqualifiers",
@@ -532,14 +552,16 @@
       "form": "schEIC",
       "tier": "core",
       "authority": "https://www.irs.gov/forms-pubs/about-schedule-eic-form-1040",
-      "status": "partial",
-      "engineAnchor": "if (effectiveStatus !== 'married_separate' && dependentsCalc.filerEicSsnOk && earnedIncomeTotal > 0",
-      "gap": "The filer (and spouse on a joint return) must have an SSN valid for employment, now checked. Not modeled: a filer excluding foreign earned income on Form 2555 still gets the EIC; 'qualifying child of another taxpayer'; Form 8862 recertification.",
+      "status": "implemented",
+      "engineAnchor": "nonresidentAlien: nonresident && !(isJointReturn && hh.residentElection),",
       "verified": {
-        "date": "2026-11-24",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "2025 Form 1040 instructions, line 27a Step 1: question 2 (SSN that allows work and is valid for EIC purposes), question 3 (Form 2555 filers can't take the credit)."
-      }
+        "finding": "Form 1040 instructions line 27a (2024, 2025, 2026 draft) Step 1 questions 2-4 (SSN valid for EIC, Form 2555, nonresident alien unless treated as a resident for the whole year), Step 3 question 6 and Step 4 question 5 (qualifying child of another person), \"Form 8862, who must file\" (2- and 10-year bans); IRC 32(c)(1)(B)-(E)."
+      },
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.eic_nonresident_spouse_no_election",
+      "notes": "Form 8862 itself is not produced; when the user says it is needed the credit is figured and the user is told to attach it (FED.f8862.form)."
     },
     {
       "id": "FED.f2441.expense_limits",
@@ -1344,9 +1366,14 @@
       "form": "f8862",
       "tier": "situational",
       "authority": "https://www.irs.gov/forms-pubs/about-form-8862",
-      "status": "not_modeled",
-      "gap": "Not tracked or produced.",
-      "verified": null
+      "status": "partial",
+      "gap": "For the EIC and the CTC/ACTC/ODC the user says whether a past disallowance means Form 8862 is needed this year or a 2- or 10-year ban applies; a ban sets the credit to 0 and a needed Form 8862 is shown as a note. Not done: the American opportunity credit (Form 8863, WP-F6), and the form itself is not produced (WP-O2).",
+      "verified": {
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040s8.pdf",
+        "finding": "Schedule 8812 instructions (2025) Improper Claims and \"Form 8862 may be required\"; Form 1040 instructions (2025) line 27a \"Form 8862, who must file\"."
+      },
+      "engineAnchor": "disallowance: hh.eicDisallowance || 'none',"
     },
     {
       "id": "FED.f8915f.form",
