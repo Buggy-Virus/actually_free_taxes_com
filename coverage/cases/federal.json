@@ -12937,7 +12937,8 @@
       "covers": [
         "FED.schSE.threshold_400",
         "FED.sch2.4",
-        "FED.schSE.tax_computation"
+        "FED.schSE.tax_computation",
+        "FED.schSE.half_se_deduction"
       ],
       "input": {
         "otherIncome": {
@@ -13429,7 +13430,8 @@
       "sourceNote": "Pub. 503 (2025), You or Your Spouse Is a Student or Not Able To Care for Self, Example 1: Sharon isn't able to care for herself for 11 months; Jim pays $3,300 for her care; AGI $29,000, all Jim's earned income. Earned income limit: smallest of $3,300, $29,000 and 11 x $250 = $2,750. \"Jim and Sharon can use $2,750 to figure the credit\".",
       "covers": [
         "FED.f2441.expense_limits",
-        "FED.sch3.2"
+        "FED.sch3.2",
+        "FED.f2441.applicable_percentage"
       ],
       "input": {
         "filingStatus": "married_joint",
@@ -13524,7 +13526,8 @@
       "sourceNote": "Instructions for Form 2441 (2025), Married Persons Filing Separately: considered unmarried if you lived apart from your spouse during the last 6 months, your home was the qualifying person's main home for more than half the year, and you paid more than half of the cost of keeping up that home. Married filing separately, W-2 40,000, one child, expenses 3,000, both boxes checked: line 6 3,000; line 8 (over 39,000, not over 41,000) .22; line 11 660.",
       "covers": [
         "FED.f2441.mfs",
-        "FED.sch3.2"
+        "FED.sch3.2",
+        "FED.f2441.applicable_percentage"
       ],
       "input": {
         "filingStatus": "married_separate",
@@ -13642,7 +13645,8 @@
       "sourceNote": "2026 Form 1040 instructions (draft) line 12f: cash contributions for non-itemizers, \"Don't enter more than $1,000 ($2,000 if married filing jointly)\". Qualifying surviving spouse, one child, W-2 80,000, cash to charity 1,800: line 12e = 32,200 (standard deduction); line 12f = 1,000; line 14 = 33,200; taxable income 46,800.",
       "covers": [
         "FED.cross_cutting.qss_mapping",
-        "FED.f1040.13b"
+        "FED.f1040.13b",
+        "FED.f1040.14"
       ],
       "input": {
         "filingStatus": "qualifying_surviving_spouse",
@@ -13679,7 +13683,8 @@
       "source": "https://www.irs.gov/pub/irs-dft/i1040gi--dft.pdf",
       "sourceNote": "2026 Form 1040 (draft): line 12f non-itemizer charity, line 13a Schedule 1-A, line 13b qualified business income deduction. Married filing jointly, W-2 120,000, qualified overtime 4,000 entered as one amount, cash to charity 2,500: line 12e 32,200; line 12f 2,000; line 13a 4,000; line 13b 0; line 14 = 38,200.",
       "covers": [
-        "FED.f1040.13b"
+        "FED.f1040.13b",
+        "FED.f1040.14"
       ],
       "input": {
         "filingStatus": "married_joint",
@@ -14843,6 +14848,35 @@
         "qbi.lines.16": 400,
         "qbiDeduction": 400
       }
+    },
+    {
+      "id": "FED.2024.form2441_hoh_rate_22",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.irs.gov/pub/irs-prior/f2441--2024.pdf",
+      "sourceNote": "2024 Form 2441 line 8 table, row over $39,000 but not over $41,000: .22. Head of household, W-2 40,000, one child, expenses 3,000: line 6 3,000; line 9a 660; line 10 (line 18 on taxable income 18,100) is larger; line 11 660.",
+      "covers": [
+        "FED.f2441.applicable_percentage",
+        "FED.sch3.2"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1,
+          "childCareExpenses": 3000
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441.8": 0.22,
+        "creditsCalc.childCareCredit": 660
+      },
+      "rounding": "cent"
     }
   ]
 }
