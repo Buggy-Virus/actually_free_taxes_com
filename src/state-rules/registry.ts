@@ -14,3 +14,4 @@ export { NY } from './ny.js';
 export { OH } from './oh.js';
 export { PA } from './pa.js';
 export { VA } from './va.js';
+export { WI } from './wi.js';

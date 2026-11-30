@@ -1,0 +1,3274 @@
+{
+  "jurisdiction": "WI",
+  "cases": [
+    {
+      "id": "WI.2024.single_50000",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2024: line 7 = 50000; Standard Deduction Table row (50000, 50500), single column: 9488; line 9 = 40512; line 10a 1 x $700 = 700; line 11 = 39812; line 12 from the Tax Table row 39800-39900: 1725. Withholding 2,000 (line 28); overpaid = 2,000 - tax.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets",
+        "WI.withholding_payments",
+        "WI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 50000,
+        "stateReturnsCalc.WI.lines.8": 9488,
+        "stateReturnsCalc.WI.lines.10c": 700,
+        "stateReturnsCalc.WI.lines.11": 39812,
+        "stateReturnsCalc.WI.lines.12": 1725,
+        "stateReturnsCalc.WI.lines.28": 2000,
+        "stateReturnsCalc.WI.lines.40": 275,
+        "stateReturnsCalc.WI.stateFilingStatus": "S"
+      }
+    },
+    {
+      "id": "WI.2024.mfs_40000",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2024: line 7 = 40000; Standard Deduction Table row (40000, 40500), mfs column: 6252; line 9 = 33748; line 10a 1 x $700 = 700; line 11 = 33048; line 12 from the Tax Table row 33000-33100: 1494.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets",
+        "WI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 40000,
+        "stateReturnsCalc.WI.lines.8": 6252,
+        "stateReturnsCalc.WI.lines.10c": 700,
+        "stateReturnsCalc.WI.lines.11": 33048,
+        "stateReturnsCalc.WI.lines.12": 1494,
+        "stateReturnsCalc.WI.stateFilingStatus": "M"
+      }
+    },
+    {
+      "id": "WI.2024.hoh_45000_one_child",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2024: line 7 = 45000; Standard Deduction Table row (45000, 45500), hoh column: 11196; line 9 = 33804; line 10a 2 x $700 = 1400; line 11 = 32404; line 12 from the Tax Table row 32400-32500: 1333. Head of household uses the single tax column and the head of household deduction column.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets",
+        "WI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 45000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        },
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 45000,
+        "stateReturnsCalc.WI.lines.8": 11196,
+        "stateReturnsCalc.WI.lines.10c": 1400,
+        "stateReturnsCalc.WI.lines.11": 32404,
+        "stateReturnsCalc.WI.lines.12": 1333,
+        "stateReturnsCalc.WI.stateFilingStatus": "H"
+      }
+    },
+    {
+      "id": "WI.2024.single_150000_worksheet",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2024: line 7 = 150000; Standard Deduction Table row (150000, 150500), single column: 0; line 9 = 150000; line 10a 1 x $700 = 700; line 11 = 149300; line 12 from the Tax Computation Worksheet: 7526. Line 11 is $100,000 or more: Tax Computation Worksheet Section A, line 11 x 5.3% less the subtraction amount, rounded.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 150000,
+        "stateReturnsCalc.WI.lines.8": 0,
+        "stateReturnsCalc.WI.lines.10c": 700,
+        "stateReturnsCalc.WI.lines.11": 149300,
+        "stateReturnsCalc.WI.lines.12": 7526
+      }
+    },
+    {
+      "id": "WI.2024.mfj_480000_top_bracket",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2024: line 7 = 480000; Standard Deduction Table row None, mfj column: 0; line 9 = 480000; line 10a 2 x $700 = 1400; line 11 = 478600; line 12 from the Tax Computation Worksheet: 26218. Tax Computation Worksheet Section B, 7.65% row: line 11 x 0.0765 less the subtraction amount.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 480000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 480000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 480000,
+        "stateReturnsCalc.WI.lines.8": 0,
+        "stateReturnsCalc.WI.lines.10c": 1400,
+        "stateReturnsCalc.WI.lines.11": 478600,
+        "stateReturnsCalc.WI.lines.12": 26218
+      }
+    },
+    {
+      "id": "WI.2024.single_12000_zero_tax",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2024: line 7 = 12000; Standard Deduction Table row (0, 13000), single column: 13230; line 9 = 0; line 10a 1 x $700 = 700; line 11 = 0; line 12 from the no tax: 0. Line 9 less exemptions is under zero: line 11 = 0.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 12000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 12000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 12000,
+        "stateReturnsCalc.WI.lines.8": 13230,
+        "stateReturnsCalc.WI.lines.10c": 700,
+        "stateReturnsCalc.WI.lines.11": 0,
+        "stateReturnsCalc.WI.lines.12": 0,
+        "stateReturnsCalc.WI.lines.22": 0
+      }
+    },
+    {
+      "id": "WI.2024.mfj_two_earners_married_couple_credit",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2024: line 7 = 80000; Standard Deduction Table row (80000, 80500), mfj column: 14061; line 9 = 65939; line 10a 4 x $700 = 2800; line 11 = 63139; line 12 from the Tax Table row 63100-63200: 2831. Schedule 2: qualified earned income 50,000 and 30,000; smaller amount capped at $16,000 x 3% = 480 (line 18; working families credit line 17 is 0 on Form 1). Net tax = line 12 - 480.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets",
+        "WI.other_credits.married_couple",
+        "WI.other_credits.working_families"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 80000,
+        "stateReturnsCalc.WI.lines.8": 14061,
+        "stateReturnsCalc.WI.lines.10c": 2800,
+        "stateReturnsCalc.WI.lines.11": 63139,
+        "stateReturnsCalc.WI.lines.12": 2831,
+        "stateReturnsCalc.WI.lines.18": 480,
+        "stateReturnsCalc.WI.lines.S2-5A": 50000,
+        "stateReturnsCalc.WI.lines.S2-5B": 30000,
+        "stateReturnsCalc.WI.lines.22": 2351
+      }
+    },
+    {
+      "id": "WI.2025.single_50000",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2025: line 7 = 50000; Standard Deduction Table row (50000, 50500), single column: 9876; line 9 = 40124; line 10a 1 x $700 = 700; line 11 = 39424; line 12 from the Tax Table row 39400-39500: 1604. Withholding 2,000 (line 28); overpaid = 2,000 - tax.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets",
+        "WI.withholding_payments",
+        "WI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 50000,
+        "stateReturnsCalc.WI.lines.8": 9876,
+        "stateReturnsCalc.WI.lines.10c": 700,
+        "stateReturnsCalc.WI.lines.11": 39424,
+        "stateReturnsCalc.WI.lines.12": 1604,
+        "stateReturnsCalc.WI.lines.28": 2000,
+        "stateReturnsCalc.WI.lines.40": 396,
+        "stateReturnsCalc.WI.stateFilingStatus": "S"
+      }
+    },
+    {
+      "id": "WI.2025.mfs_40000",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2025: line 7 = 40000; Standard Deduction Table row (40000, 40500), mfs column: 6618; line 9 = 33382; line 10a 1 x $700 = 700; line 11 = 32682; line 12 from the Tax Table row 32600-32700: 1348.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets",
+        "WI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 40000,
+        "stateReturnsCalc.WI.lines.8": 6618,
+        "stateReturnsCalc.WI.lines.10c": 700,
+        "stateReturnsCalc.WI.lines.11": 32682,
+        "stateReturnsCalc.WI.lines.12": 1348,
+        "stateReturnsCalc.WI.stateFilingStatus": "M"
+      }
+    },
+    {
+      "id": "WI.2025.hoh_45000_one_child",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2025: line 7 = 45000; Standard Deduction Table row (45000, 45500), hoh column: 11734; line 9 = 33266; line 10a 2 x $700 = 1400; line 11 = 31866; line 12 from the Tax Table row 31800-31900: 1269. Head of household uses the single tax column and the head of household deduction column.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets",
+        "WI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 45000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        },
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 45000,
+        "stateReturnsCalc.WI.lines.8": 11734,
+        "stateReturnsCalc.WI.lines.10c": 1400,
+        "stateReturnsCalc.WI.lines.11": 31866,
+        "stateReturnsCalc.WI.lines.12": 1269,
+        "stateReturnsCalc.WI.stateFilingStatus": "H"
+      }
+    },
+    {
+      "id": "WI.2025.single_150000_worksheet",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2025: line 7 = 150000; Standard Deduction Table row (150000, 150500), single column: 0; line 9 = 150000; line 10a 1 x $700 = 700; line 11 = 149300; line 12 from the Tax Computation Worksheet: 7326. Line 11 is $100,000 or more: Tax Computation Worksheet Section A, line 11 x 5.3% less the subtraction amount, rounded.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 150000,
+        "stateReturnsCalc.WI.lines.8": 0,
+        "stateReturnsCalc.WI.lines.10c": 700,
+        "stateReturnsCalc.WI.lines.11": 149300,
+        "stateReturnsCalc.WI.lines.12": 7326
+      }
+    },
+    {
+      "id": "WI.2025.mfj_480000_top_bracket",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2025: line 7 = 480000; Standard Deduction Table row None, mfj column: 0; line 9 = 480000; line 10a 2 x $700 = 1400; line 11 = 478600; line 12 from the Tax Computation Worksheet: 25701. Tax Computation Worksheet Section B, 7.65% row: line 11 x 0.0765 less the subtraction amount.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 480000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 480000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 480000,
+        "stateReturnsCalc.WI.lines.8": 0,
+        "stateReturnsCalc.WI.lines.10c": 1400,
+        "stateReturnsCalc.WI.lines.11": 478600,
+        "stateReturnsCalc.WI.lines.12": 25701
+      }
+    },
+    {
+      "id": "WI.2025.single_12000_zero_tax",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2025: line 7 = 12000; Standard Deduction Table row (0, 13390), single column: 13560; line 9 = 0; line 10a 1 x $700 = 700; line 11 = 0; line 12 from the no tax: 0. Line 9 less exemptions is under zero: line 11 = 0.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 12000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 12000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 12000,
+        "stateReturnsCalc.WI.lines.8": 13560,
+        "stateReturnsCalc.WI.lines.10c": 700,
+        "stateReturnsCalc.WI.lines.11": 0,
+        "stateReturnsCalc.WI.lines.12": 0,
+        "stateReturnsCalc.WI.lines.22": 0
+      }
+    },
+    {
+      "id": "WI.2025.mfj_two_earners_married_couple_credit",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2025: line 7 = 80000; Standard Deduction Table row (80000, 80500), mfj column: 14818; line 9 = 65182; line 10a 4 x $700 = 2800; line 11 = 62382; line 12 from the Tax Table row 62300-62400: 2567. Schedule 2: qualified earned income 50,000 and 30,000; smaller amount capped at $16,000 x 3% = 480 (line 18; working families credit line 17 is 0 on Form 1). Net tax = line 12 - 480.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets",
+        "WI.other_credits.married_couple",
+        "WI.other_credits.working_families"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 80000,
+        "stateReturnsCalc.WI.lines.8": 14818,
+        "stateReturnsCalc.WI.lines.10c": 2800,
+        "stateReturnsCalc.WI.lines.11": 62382,
+        "stateReturnsCalc.WI.lines.12": 2567,
+        "stateReturnsCalc.WI.lines.18": 480,
+        "stateReturnsCalc.WI.lines.S2-5A": 50000,
+        "stateReturnsCalc.WI.lines.S2-5B": 30000,
+        "stateReturnsCalc.WI.lines.22": 2087
+      }
+    },
+    {
+      "id": "WI.2026.single_50000",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2026: line 7 = 50000; Standard Deduction Table row (50000, 50500), single column: 10344; line 9 = 39656; line 10a 1 x $700 = 700; line 11 = 38956; line 12 from the Tax Table row 38900-39000: 1578. Withholding 2,000 (line 28); overpaid = 2,000 - tax.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets",
+        "WI.withholding_payments",
+        "WI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 50000,
+        "stateReturnsCalc.WI.lines.8": 10344,
+        "stateReturnsCalc.WI.lines.10c": 700,
+        "stateReturnsCalc.WI.lines.11": 38956,
+        "stateReturnsCalc.WI.lines.12": 1578,
+        "stateReturnsCalc.WI.lines.29": 2000,
+        "stateReturnsCalc.WI.lines.41": 422,
+        "stateReturnsCalc.WI.stateFilingStatus": "S"
+      }
+    },
+    {
+      "id": "WI.2026.mfs_40000",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2026: line 7 = 40000; Standard Deduction Table row (40000, 40500), mfs column: 7045; line 9 = 32955; line 10a 1 x $700 = 700; line 11 = 32255; line 12 from the Tax Table row 32200-32300: 1328.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets",
+        "WI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 40000,
+        "stateReturnsCalc.WI.lines.8": 7045,
+        "stateReturnsCalc.WI.lines.10c": 700,
+        "stateReturnsCalc.WI.lines.11": 32255,
+        "stateReturnsCalc.WI.lines.12": 1328,
+        "stateReturnsCalc.WI.stateFilingStatus": "M"
+      }
+    },
+    {
+      "id": "WI.2026.hoh_45000_one_child",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2026: line 7 = 45000; Standard Deduction Table row (45000, 45500), hoh column: 12372; line 9 = 32628; line 10a 2 x $700 = 1400; line 11 = 31228; line 12 from the Tax Table row 31200-31300: 1239. Head of household uses the single tax column and the head of household deduction column.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets",
+        "WI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 45000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 1
+        },
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 45000,
+        "stateReturnsCalc.WI.lines.8": 12372,
+        "stateReturnsCalc.WI.lines.10c": 1400,
+        "stateReturnsCalc.WI.lines.11": 31228,
+        "stateReturnsCalc.WI.lines.12": 1239,
+        "stateReturnsCalc.WI.stateFilingStatus": "H"
+      }
+    },
+    {
+      "id": "WI.2026.single_150000_worksheet",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2026: line 7 = 150000; Standard Deduction Table row (150000, 150500), single column: 0; line 9 = 150000; line 10a 1 x $700 = 700; line 11 = 149300; line 12 from the Tax Computation Worksheet: 7309. Line 11 is $100,000 or more: Tax Computation Worksheet Section A, line 11 x 5.3% less the subtraction amount, rounded.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 150000,
+        "stateReturnsCalc.WI.lines.8": 0,
+        "stateReturnsCalc.WI.lines.10c": 700,
+        "stateReturnsCalc.WI.lines.11": 149300,
+        "stateReturnsCalc.WI.lines.12": 7309
+      }
+    },
+    {
+      "id": "WI.2026.mfj_480000_top_bracket",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2026: line 7 = 480000; Standard Deduction Table row None, mfj column: 0; line 9 = 480000; line 10a 2 x $700 = 1400; line 11 = 478600; line 12 from the Tax Computation Worksheet: 25383. Tax Computation Worksheet Section B, 7.65% row: line 11 x 0.0765 less the subtraction amount.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 480000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 480000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 480000,
+        "stateReturnsCalc.WI.lines.8": 0,
+        "stateReturnsCalc.WI.lines.10c": 1400,
+        "stateReturnsCalc.WI.lines.11": 478600,
+        "stateReturnsCalc.WI.lines.12": 25383
+      }
+    },
+    {
+      "id": "WI.2026.single_12000_zero_tax",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2026: line 7 = 12000; Standard Deduction Table row (0, 13779), single column: 13960; line 9 = 0; line 10a 1 x $700 = 700; line 11 = 0; line 12 from the no tax: 0. Line 9 less exemptions is under zero: line 11 = 0.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 12000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 12000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 12000,
+        "stateReturnsCalc.WI.lines.8": 13960,
+        "stateReturnsCalc.WI.lines.10c": 700,
+        "stateReturnsCalc.WI.lines.11": 0,
+        "stateReturnsCalc.WI.lines.12": 0,
+        "stateReturnsCalc.WI.lines.23": 0
+      }
+    },
+    {
+      "id": "WI.2026.mfj_two_earners_married_couple_credit",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2026: line 7 = 80000; Standard Deduction Table row (80000, 80500), mfj column: 15712; line 9 = 64288; line 10a 4 x $700 = 2800; line 11 = 61488; line 12 from the Tax Table row 61400-61500: 2522. Schedule 2: qualified earned income 50,000 and 30,000; smaller amount capped at $16,000 x 3% = 480 (line 18; working families credit line 17 is 0 on Form 1). Net tax = line 12 - 480.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets",
+        "WI.other_credits.married_couple",
+        "WI.other_credits.working_families"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.7": 80000,
+        "stateReturnsCalc.WI.lines.8": 15712,
+        "stateReturnsCalc.WI.lines.10c": 2800,
+        "stateReturnsCalc.WI.lines.11": 61488,
+        "stateReturnsCalc.WI.lines.12": 2522,
+        "stateReturnsCalc.WI.lines.19": 480,
+        "stateReturnsCalc.WI.lines.S2-5A": 50000,
+        "stateReturnsCalc.WI.lines.S2-5B": 30000,
+        "stateReturnsCalc.WI.lines.23": 2042
+      }
+    },
+    {
+      "id": "WI.2025.tax_table_example_smiths",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Form 1 instructions 2025 p. 38, Tax Table example: the Smiths file jointly with taxable income $28,653; the $28,600-28,700 row, married filing jointly column, is $1,084. Wages 50705; Standard Deduction Table row (50500, 51000): 20652; exemptions 2 x 700; line 11 = 28,653.",
+      "covers": [
+        "WI.starting_point",
+        "WI.standard_deduction",
+        "WI.personal_exemptions",
+        "WI.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50705,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 50705,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.8": 20652,
+        "stateReturnsCalc.WI.lines.11": 28653,
+        "stateReturnsCalc.WI.lines.12": 1084
+      }
+    },
+    {
+      "id": "WI.2024.dependent_standard_deduction",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Standard Deduction Worksheet for Dependents (line 8 instructions): earned income 5,000 + 450 = 5,450 (at least 1300); table amount 13230; the smaller is 5450. Line 10a: no exemption for a single filer who can be claimed. Line 11 = 0.",
+      "covers": [
+        "WI.standard_deduction",
+        "WI.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.8": 5450,
+        "stateReturnsCalc.WI.lines.10c": 0,
+        "stateReturnsCalc.WI.lines.11": 0
+      }
+    },
+    {
+      "id": "WI.2025.dependent_standard_deduction",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Standard Deduction Worksheet for Dependents (line 8 instructions): earned income 5,000 + 450 = 5,450 (at least 1350); table amount 13560; the smaller is 5450. Line 10a: no exemption for a single filer who can be claimed. Line 11 = 0.",
+      "covers": [
+        "WI.standard_deduction",
+        "WI.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.8": 5450,
+        "stateReturnsCalc.WI.lines.10c": 0,
+        "stateReturnsCalc.WI.lines.11": 0
+      }
+    },
+    {
+      "id": "WI.2026.dependent_standard_deduction",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Standard Deduction Worksheet for Dependents (line 8 instructions): earned income 5,000 + 450 = 5,450 (at least 1350); table amount 13960; the smaller is 5450. Line 10a: no exemption for a single filer who can be claimed. Line 11 = 0.",
+      "covers": [
+        "WI.standard_deduction",
+        "WI.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 5000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.8": 5450,
+        "stateReturnsCalc.WI.lines.10c": 0,
+        "stateReturnsCalc.WI.lines.11": 0
+      }
+    },
+    {
+      "id": "WI.2024.renter_credit_heat_included",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Renter's School Property Tax Credit Table: rent $9,000-9,100, heat included (Col. 1) = $217. Single wages 40,000; line 12 = 1132; net tax = 915.",
+      "covers": [
+        "WI.property_rent_credits.school_property"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-school-property",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentHeatIncluded": 9050
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.16a": 217,
+        "stateReturnsCalc.WI.lines.16b": 0,
+        "stateReturnsCalc.WI.lines.22": 915
+      }
+    },
+    {
+      "id": "WI.2024.renter_and_homeowner_300_cap",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Renter's table rent $6,500-6,600, heat not included (Col. 2) = $197; Homeowner's table property taxes $2,000-2,025 = $242; the two together are limited to $300 (Special Cases): 16a 197, 16b 103.",
+      "covers": [
+        "WI.property_rent_credits.school_property"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-school-property",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentHeatNotIncluded": 6550,
+                "propertyTaxes": 2010
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.16a": 197,
+        "stateReturnsCalc.WI.lines.16b": 103
+      }
+    },
+    {
+      "id": "WI.2024.homeowner_credit_mfs_150_cap",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Homeowner's table property taxes $1,500-1,525 = $182, limited to $150 for married filing separately (Special Cases).",
+      "covers": [
+        "WI.property_rent_credits.school_property"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-school-property",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxes": 1510
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.16b": 150
+      }
+    },
+    {
+      "id": "WI.2025.renter_credit_heat_included",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Renter's School Property Tax Credit Table: rent $9,000-9,100, heat included (Col. 1) = $217. Single wages 40,000; line 12 = 1111; net tax = 894.",
+      "covers": [
+        "WI.property_rent_credits.school_property"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-school-property",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentHeatIncluded": 9050
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.16a": 217,
+        "stateReturnsCalc.WI.lines.16b": 0,
+        "stateReturnsCalc.WI.lines.22": 894
+      }
+    },
+    {
+      "id": "WI.2025.renter_and_homeowner_300_cap",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Renter's table rent $6,500-6,600, heat not included (Col. 2) = $197; Homeowner's table property taxes $2,000-2,025 = $242; the two together are limited to $300 (Special Cases): 16a 197, 16b 103.",
+      "covers": [
+        "WI.property_rent_credits.school_property"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-school-property",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentHeatNotIncluded": 6550,
+                "propertyTaxes": 2010
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.16a": 197,
+        "stateReturnsCalc.WI.lines.16b": 103
+      }
+    },
+    {
+      "id": "WI.2025.homeowner_credit_mfs_150_cap",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Homeowner's table property taxes $1,500-1,525 = $182, limited to $150 for married filing separately (Special Cases).",
+      "covers": [
+        "WI.property_rent_credits.school_property"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-school-property",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxes": 1510
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.16b": 150
+      }
+    },
+    {
+      "id": "WI.2026.renter_credit_heat_included",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Renter's School Property Tax Credit Table: rent $9,000-9,100, heat included (Col. 1) = $217. Single wages 40,000; line 12 = 1085; net tax = 868.",
+      "covers": [
+        "WI.property_rent_credits.school_property"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-school-property",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentHeatIncluded": 9050
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.17a": 217,
+        "stateReturnsCalc.WI.lines.17b": 0,
+        "stateReturnsCalc.WI.lines.23": 868
+      }
+    },
+    {
+      "id": "WI.2026.renter_and_homeowner_300_cap",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Renter's table rent $6,500-6,600, heat not included (Col. 2) = $197; Homeowner's table property taxes $2,000-2,025 = $242; the two together are limited to $300 (Special Cases): 16a 197, 16b 103.",
+      "covers": [
+        "WI.property_rent_credits.school_property"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-school-property",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentHeatNotIncluded": 6550,
+                "propertyTaxes": 2010
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.17a": 197,
+        "stateReturnsCalc.WI.lines.17b": 103
+      }
+    },
+    {
+      "id": "WI.2026.homeowner_credit_mfs_150_cap",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Homeowner's table property taxes $1,500-1,525 = $182, limited to $150 for married filing separately (Special Cases).",
+      "covers": [
+        "WI.property_rent_credits.school_property"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-school-property",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxes": 1510
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.17b": 150
+      }
+    },
+    {
+      "id": "WI.2024.eitc_two_children",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Line 30: two qualifying children, 11% of the federal earned income credit (Form 1040 line 27, 6960, from the federal EIC Table for earned income 20,000) = 766.",
+      "covers": [
+        "WI.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2018-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "dateOfBirth": "2015-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "creditsCalc.eitc": 6960,
+        "stateReturnsCalc.WI.lines.30": 766
+      }
+    },
+    {
+      "id": "WI.2024.itemized_deduction_credit",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Schedule 1 (Form 1 p. 4): interest 12,000 (Schedule A line 10) + charity 6,000 (line 14) = 18,000; less standard deduction 4688 (table row (90000, 90500)) = 13312; x 5% = 666 (line 13).",
+      "covers": [
+        "WI.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 12000,
+          "charity": 6000
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.S1-5": 18000,
+        "stateReturnsCalc.WI.lines.S1-6": 4688,
+        "stateReturnsCalc.WI.lines.S1-9": 666,
+        "stateReturnsCalc.WI.lines.13": 666
+      }
+    },
+    {
+      "id": "WI.2024.schedule_wi2441_one_child",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleWI-2441.pdf",
+      "sourceNote": "Schedule WI-2441: line 3 expenses 8,000; line 6 the smaller of 8,000 or $10,000 (one qualifying person); lines 7-8 earned income 60,000 / 40,000; line 9 8,000; line 10 federal AGI 100,000; line 11 decimal 0.20 (over 43,000: .20); line 12 = 1600.",
+      "covers": [
+        "WI.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 8000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.2441-6": 8000,
+        "stateReturnsCalc.WI.lines.2441-9": 8000,
+        "stateReturnsCalc.WI.lines.2441-11": 20,
+        "stateReturnsCalc.WI.lines.14": 1600
+      }
+    },
+    {
+      "id": "WI.2024.long_term_gain_30_percent_exclusion",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleWD-Inst.pdf",
+      "sourceNote": "Schedule WD: short-term loss -2,000 (line 8), long-term gain 10,000 (line 17), line 18 = 8,000; line 19 the smaller of 17 or 18 = 8,000; line 20 30% = 2,400; line 27 = 5,600. Part IV: federal line 7 8,000 less 5,600 = 2,400 to Schedule SB line 5.",
+      "covers": [
+        "WI.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": -2000,
+            "longTerm": 10000
+          }
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.WD-18": 8000,
+        "stateReturnsCalc.WI.lines.WD-20": 2400,
+        "stateReturnsCalc.WI.lines.WD-27": 5600,
+        "stateReturnsCalc.WI.lines.SB-5": 2400,
+        "stateReturnsCalc.WI.lines.3": 68000
+      }
+    },
+    {
+      "id": "WI.2024.us_interest_and_municipal_interest",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleSB-Inst.pdf",
+      "sourceNote": "Schedule SB line 2: U.S. government interest (1099-INT box 3) 2,000 subtracted. Schedule AD line 1: tax-exempt interest (Form 1040 line 2a) 1,500 added. Line 7 = 40,000 + 1,000 + 2,000 + 1,500 - 2,000 = 42,500.",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-2": 2000,
+        "stateReturnsCalc.WI.lines.AD-1": 1500,
+        "stateReturnsCalc.WI.lines.7": 42500
+      }
+    },
+    {
+      "id": "WI.2024.unemployment_worksheet_single",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleSB-Inst.pdf",
+      "sourceNote": "Unemployment Compensation Worksheet: line 1 UC 5,000; line 2 federal AGI 15,000; line 3 $12,000 (single); line 6 12,000; line 7 3,000; line 8 1,500; line 9 1,500; line 10 3,500 to Schedule SB line 3.",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 10000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "DWD",
+              "amount": 5000
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-3": 3500,
+        "stateReturnsCalc.WI.lines.7": 11500
+      }
+    },
+    {
+      "id": "WI.2024.tuition_phaseout_single_75000",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleSB-Inst.pdf",
+      "sourceNote": "Tuition Expense Worksheet: line 1 paid 10,000 limited to 7333 per student; line 2 federal AGI 75,000; line 3 67760; line 5 (75,000 - 67760) / 13560; line 7 = 3418 to Schedule SB line 8.",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 75000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "adjustments",
+            "itemKey": "wi-tuition",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "student": "Me",
+                "amount": 10000
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-8": 3418
+      }
+    },
+    {
+      "id": "WI.2024.college_savings_two_children_example",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleCS-Inst.pdf",
+      "sourceNote": "Schedule CS instructions, example: you contributed $6,000 to the account of each child; you may claim a subtraction of $10,000 ($5,000 x 2).",
+      "covers": [
+        "WI.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "adjustments",
+            "itemKey": "wi-college-savings",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "beneficiary": "A",
+                "contributions": 6000
+              },
+              {
+                "id": 2,
+                "beneficiary": "B",
+                "contributions": 6000
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-10": 10000
+      }
+    },
+    {
+      "id": "WI.2024.use_tax_donations",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Line 23 worksheet: purchases 1,000 x 5.5% (5% state + 0.5% county) = 55. Line 24: Schedule 3 donations 25.",
+      "covers": [
+        "WI.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-other-lines",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useTaxPurchases": 1000,
+                "useTaxRate": 0.055,
+                "donations": 25
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.23": 55,
+        "stateReturnsCalc.WI.lines.24": 25
+      }
+    },
+    {
+      "id": "WI.2024.estimated_payments",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1-Inst.pdf",
+      "sourceNote": "Line 29: estimated payments 1,000 and last year's overpayment 200 applied; withholding 500 on line 28; line 37 = 1,700.",
+      "covers": [
+        "WI.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1000,
+                "priorYearOverpayment": 200
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.28": 500,
+        "stateReturnsCalc.WI.lines.29": 1200,
+        "stateReturnsCalc.WI.lines.37": 1700
+      }
+    },
+    {
+      "id": "WI.2024.retirement_5000_low_income_65",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleSB-Inst.pdf",
+      "sourceNote": "Retirement Income Subtraction Worksheet ($5,000): age 66, federal AGI 12,000 is under $15,000; taxable pension 12,000 less nontaxable retirement 0; the smaller of that or $5,000 = 5,000 (Schedule SB line 16).",
+      "covers": [
+        "WI.retirement_income.age67_subtraction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1958-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 12000,
+              "grossDistribution": 12000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-16": 5000,
+        "stateReturnsCalc.WI.lines.7": 7000,
+        "stateReturnsCalc.WI.lines.10b": 250
+      }
+    },
+    {
+      "id": "WI.2024.social_security_subtracted",
+      "jurisdiction": "WI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-ScheduleSB-Inst.pdf",
+      "sourceNote": "Schedule SB line 4: the taxable social security on Form 1040 line 6b (17000) is subtracted in full. Wages 60,000: line 7 = 60,000.",
+      "covers": [
+        "WI.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.WI.lines.SB-4": 17000,
+        "stateReturnsCalc.WI.lines.7": 60000
+      }
+    },
+    {
+      "id": "WI.2025.eitc_two_children",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Line 30: two qualifying children, 11% of the federal earned income credit (Form 1040 line 27, 7152, from the federal EIC Table for earned income 20,000) = 787.",
+      "covers": [
+        "WI.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2019-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "creditsCalc.eitc": 7152,
+        "stateReturnsCalc.WI.lines.30": 787
+      }
+    },
+    {
+      "id": "WI.2025.itemized_deduction_credit",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Schedule 1 (Form 1 p. 4): interest 12,000 (Schedule A line 10) + charity 6,000 (line 14) = 18,000; less standard deduction 5076 (table row (90000, 90500)) = 12924; x 5% = 646 (line 13).",
+      "covers": [
+        "WI.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 12000,
+          "charity": 6000
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.S1-5": 18000,
+        "stateReturnsCalc.WI.lines.S1-6": 5076,
+        "stateReturnsCalc.WI.lines.S1-9": 646,
+        "stateReturnsCalc.WI.lines.13": 646
+      }
+    },
+    {
+      "id": "WI.2025.schedule_wi2441_one_child",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWI-2441.pdf",
+      "sourceNote": "Schedule WI-2441: line 3 expenses 8,000; line 6 the smaller of 8,000 or $10,000 (one qualifying person); lines 7-8 earned income 60,000 / 40,000; line 9 8,000; line 10 federal AGI 100,000; line 11 decimal 0.20 (over 43,000: .20); line 12 = 1600.",
+      "covers": [
+        "WI.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 8000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2021-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.2441-6": 8000,
+        "stateReturnsCalc.WI.lines.2441-9": 8000,
+        "stateReturnsCalc.WI.lines.2441-11": 20,
+        "stateReturnsCalc.WI.lines.14": 1600
+      }
+    },
+    {
+      "id": "WI.2025.long_term_gain_30_percent_exclusion",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleWD-Inst.pdf",
+      "sourceNote": "Schedule WD: short-term loss -2,000 (line 8), long-term gain 10,000 (line 17), line 18 = 8,000; line 19 the smaller of 17 or 18 = 8,000; line 20 30% = 2,400; line 27 = 5,600. Part IV: federal line 7 8,000 less 5,600 = 2,400 to Schedule SB line 5.",
+      "covers": [
+        "WI.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": -2000,
+            "longTerm": 10000
+          }
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.WD-18": 8000,
+        "stateReturnsCalc.WI.lines.WD-20": 2400,
+        "stateReturnsCalc.WI.lines.WD-27": 5600,
+        "stateReturnsCalc.WI.lines.SB-5": 2400,
+        "stateReturnsCalc.WI.lines.3": 68000
+      }
+    },
+    {
+      "id": "WI.2025.us_interest_and_municipal_interest",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
+      "sourceNote": "Schedule SB line 2: U.S. government interest (1099-INT box 3) 2,000 subtracted. Schedule AD line 1: tax-exempt interest (Form 1040 line 2a) 1,500 added. Line 7 = 40,000 + 1,000 + 2,000 + 1,500 - 2,000 = 42,500.",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-2": 2000,
+        "stateReturnsCalc.WI.lines.AD-1": 1500,
+        "stateReturnsCalc.WI.lines.7": 42500
+      }
+    },
+    {
+      "id": "WI.2025.unemployment_worksheet_single",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
+      "sourceNote": "Unemployment Compensation Worksheet: line 1 UC 5,000; line 2 federal AGI 15,000; line 3 $12,000 (single); line 6 12,000; line 7 3,000; line 8 1,500; line 9 1,500; line 10 3,500 to Schedule SB line 3.",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 10000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "DWD",
+              "amount": 5000
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-3": 3500,
+        "stateReturnsCalc.WI.lines.7": 11500
+      }
+    },
+    {
+      "id": "WI.2025.tuition_phaseout_single_75000",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
+      "sourceNote": "Tuition Expense Worksheet: line 1 paid 10,000 limited to 7649 per student; line 2 federal AGI 75,000; line 3 69480; line 5 (75,000 - 69480) / 13890; line 7 = 4609 to Schedule SB line 8.",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 75000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "adjustments",
+            "itemKey": "wi-tuition",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "student": "Me",
+                "amount": 10000
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-8": 4609
+      }
+    },
+    {
+      "id": "WI.2025.college_savings_two_children_example",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleCS-Inst.pdf",
+      "sourceNote": "Schedule CS instructions, example: you contributed $6,000 to the account of each child; you may claim a subtraction of $10,260 ($5,130 x 2).",
+      "covers": [
+        "WI.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "adjustments",
+            "itemKey": "wi-college-savings",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "beneficiary": "A",
+                "contributions": 6000
+              },
+              {
+                "id": 2,
+                "beneficiary": "B",
+                "contributions": 6000
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-10": 10260
+      }
+    },
+    {
+      "id": "WI.2025.use_tax_donations",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Line 23 worksheet: purchases 1,000 x 5.5% (5% state + 0.5% county) = 55. Line 24: Schedule 3 donations 25.",
+      "covers": [
+        "WI.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-other-lines",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useTaxPurchases": 1000,
+                "useTaxRate": 0.055,
+                "donations": 25
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.23": 55,
+        "stateReturnsCalc.WI.lines.24": 25
+      }
+    },
+    {
+      "id": "WI.2025.estimated_payments",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "sourceNote": "Line 29: estimated payments 1,000 and last year's overpayment 200 applied; withholding 500 on line 28; line 37 = 1,700.",
+      "covers": [
+        "WI.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1000,
+                "priorYearOverpayment": 200
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.28": 500,
+        "stateReturnsCalc.WI.lines.29": 1200,
+        "stateReturnsCalc.WI.lines.37": 1700
+      }
+    },
+    {
+      "id": "WI.2025.retirement_5000_low_income_65",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
+      "sourceNote": "Retirement Income Subtraction Worksheet ($5,000): age 66, federal AGI 12,000 is under $15,000; taxable pension 12,000 less nontaxable retirement 0; the smaller of that or $5,000 = 5,000 (Schedule SB line 17).",
+      "covers": [
+        "WI.retirement_income.age67_subtraction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1959-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 12000,
+              "grossDistribution": 12000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-17": 5000,
+        "stateReturnsCalc.WI.lines.7": 7000,
+        "stateReturnsCalc.WI.lines.10b": 250
+      }
+    },
+    {
+      "id": "WI.2025.social_security_subtracted",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
+      "sourceNote": "Schedule SB line 4: the taxable social security on Form 1040 line 6b (17000) is subtracted in full. Wages 60,000: line 7 = 60,000.",
+      "covers": [
+        "WI.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.WI.lines.SB-4": 17000,
+        "stateReturnsCalc.WI.lines.7": 60000
+      }
+    },
+    {
+      "id": "WI.2026.eitc_two_children",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Line 30: two qualifying children, 11% of the federal earned income credit (Form 1040 line 27, 7316, from the federal EIC Table for earned income 20,000) = 805.",
+      "covers": [
+        "WI.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "B",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "creditsCalc.eitc": 7316,
+        "stateReturnsCalc.WI.lines.31": 805
+      }
+    },
+    {
+      "id": "WI.2026.itemized_deduction_credit",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Schedule 1 (Form 1 p. 4): interest 12,000 (Schedule A line 10) + charity 6,000 (line 14) = 18,000; less standard deduction 5544 (table row (90000, 90500)) = 12456; x 5% = 623 (line 13).",
+      "covers": [
+        "WI.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 0,
+          "mortgageInterest": 12000,
+          "charity": 6000
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.S1-5": 18000,
+        "stateReturnsCalc.WI.lines.S1-6": 5544,
+        "stateReturnsCalc.WI.lines.S1-9": 623,
+        "stateReturnsCalc.WI.lines.13": 623
+      }
+    },
+    {
+      "id": "WI.2026.schedule_wi2441_one_child",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleWI-2441f.pdf",
+      "sourceNote": "Schedule WI-2441: line 3 expenses 8,000; line 6 the smaller of 8,000 or $10,000 (one qualifying person); lines 7-8 earned income 60,000 / 40,000; line 9 8,000; line 10 federal AGI 100,000; line 11 decimal 0.35 (2026 table, married filing jointly: .35 over 43,000 up to 150,000); line 12 = 2800.",
+      "covers": [
+        "WI.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 8000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2022-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.2441-6": 8000,
+        "stateReturnsCalc.WI.lines.2441-9": 8000,
+        "stateReturnsCalc.WI.lines.2441-11": 35,
+        "stateReturnsCalc.WI.lines.14": 2800
+      }
+    },
+    {
+      "id": "WI.2026.long_term_gain_30_percent_exclusion",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleWD-Inst.pdf",
+      "sourceNote": "Schedule WD: short-term loss -2,000 (line 8), long-term gain 10,000 (line 17), line 18 = 8,000; line 19 the smaller of 17 or 18 = 8,000; line 20 30% = 2,400; line 27 = 5,600. Part IV: federal line 7 8,000 less 5,600 = 2,400 to Schedule SB line 5.",
+      "covers": [
+        "WI.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": -2000,
+            "longTerm": 10000
+          }
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.WD-18": 8000,
+        "stateReturnsCalc.WI.lines.WD-20": 2400,
+        "stateReturnsCalc.WI.lines.WD-27": 5600,
+        "stateReturnsCalc.WI.lines.SB-5": 2400,
+        "stateReturnsCalc.WI.lines.3": 68000
+      }
+    },
+    {
+      "id": "WI.2026.us_interest_and_municipal_interest",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf",
+      "sourceNote": "Schedule SB line 2: U.S. government interest (1099-INT box 3) 2,000 subtracted. Schedule AD line 1: tax-exempt interest (Form 1040 line 2a) 1,500 added. Line 7 = 40,000 + 1,000 + 2,000 + 1,500 - 2,000 = 42,500.",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-2": 2000,
+        "stateReturnsCalc.WI.lines.AD-1": 1500,
+        "stateReturnsCalc.WI.lines.7": 42500
+      }
+    },
+    {
+      "id": "WI.2026.unemployment_worksheet_single",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf",
+      "sourceNote": "Unemployment Compensation Worksheet: line 1 UC 5,000; line 2 federal AGI 15,000; line 3 $12,000 (single); line 6 12,000; line 7 3,000; line 8 1,500; line 9 1,500; line 10 3,500 to Schedule SB line 3.",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 10000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-G",
+              "payer": "DWD",
+              "amount": 5000
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-3": 3500,
+        "stateReturnsCalc.WI.lines.7": 11500
+      }
+    },
+    {
+      "id": "WI.2026.tuition_phaseout_single_75000",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf",
+      "sourceNote": "Tuition Expense Worksheet: line 1 paid 10,000 limited to 8030 per student; line 2 federal AGI 75,000; line 3 71500; line 5 (75,000 - 71500) / 14300; line 7 = 6065 to Schedule SB line 8.",
+      "covers": [
+        "WI.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 75000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 75000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "adjustments",
+            "itemKey": "wi-tuition",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "student": "Me",
+                "amount": 10000
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-8": 6065
+      }
+    },
+    {
+      "id": "WI.2026.college_savings_two_children_example",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleCS-Inst.pdf",
+      "sourceNote": "Schedule CS instructions, example: you contributed $6,000 to the account of each child; you may claim a subtraction of $10,560 ($5,280 x 2).",
+      "covers": [
+        "WI.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "adjustments",
+            "itemKey": "wi-college-savings",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "beneficiary": "A",
+                "contributions": 6000
+              },
+              {
+                "id": 2,
+                "beneficiary": "B",
+                "contributions": 6000
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-10": 10560
+      }
+    },
+    {
+      "id": "WI.2026.use_tax_donations",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Line 23 worksheet: purchases 1,000 x 5.5% (5% state + 0.5% county) = 55. Line 24: Schedule 3 donations 25.",
+      "covers": [
+        "WI.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-other-lines",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useTaxPurchases": 1000,
+                "useTaxRate": 0.055,
+                "donations": 25
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.24": 55,
+        "stateReturnsCalc.WI.lines.25": 25
+      }
+    },
+    {
+      "id": "WI.2026.estimated_payments",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Line 29: estimated payments 1,000 and last year's overpayment 200 applied; withholding 500 on line 28; line 37 = 1,700.",
+      "covers": [
+        "WI.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 1000,
+                "priorYearOverpayment": 200
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.29": 500,
+        "stateReturnsCalc.WI.lines.30": 1200,
+        "stateReturnsCalc.WI.lines.38": 1700
+      }
+    },
+    {
+      "id": "WI.2026.retirement_5000_low_income_65",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf",
+      "sourceNote": "Retirement Income Subtraction Worksheet ($5,000): age 66, federal AGI 12,000 is under $15,000; taxable pension 12,000 less nontaxable retirement 0; the smaller of that or $5,000 = 5,000 (Schedule SB line 17).",
+      "covers": [
+        "WI.retirement_income.age67_subtraction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1960-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 12000,
+              "grossDistribution": 12000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-17": 5000,
+        "stateReturnsCalc.WI.lines.7": 7000,
+        "stateReturnsCalc.WI.lines.10b": 250
+      }
+    },
+    {
+      "id": "WI.2026.social_security_subtracted",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf",
+      "sourceNote": "Schedule SB line 4: the taxable social security on Form 1040 line 6b (17000) is subtracted in full. Wages 60,000: line 7 = 60,000.",
+      "covers": [
+        "WI.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "socialSecurity.taxable": 17000,
+        "stateReturnsCalc.WI.lines.SB-4": 17000,
+        "stateReturnsCalc.WI.lines.7": 60000
+      }
+    },
+    {
+      "id": "WI.2025.age67_retirement_subtraction",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleSB-Inst.pdf",
+      "sourceNote": "Schedule SB line 16: single, age 70 at year end; taxable IRA distribution 30,000; the subtraction is limited to $24,000. No credit is claimed, so the subtraction gives the better result. Line 7 = 6,000; line 10b one $250 exemption for 65 or older.",
+      "covers": [
+        "WI.retirement_income.age67_subtraction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-16": 24000,
+        "stateReturnsCalc.WI.lines.10b": 250,
+        "stateReturnsCalc.WI.lines.7": 6000
+      }
+    },
+    {
+      "id": "WI.2026.age67_retirement_subtraction",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-ScheduleSB-Inst.pdf",
+      "sourceNote": "Schedule SB line 16: single, age 70 at year end; taxable IRA distribution 30,000; the subtraction is limited to $24,000. No credit is claimed, so the subtraction gives the better result. Line 7 = 6,000; line 10b one $250 exemption for 65 or older.",
+      "covers": [
+        "WI.retirement_income.age67_subtraction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1956-05-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.SB-16": 24000,
+        "stateReturnsCalc.WI.lines.10b": 250,
+        "stateReturnsCalc.WI.lines.7": 6000
+      }
+    },
+    {
+      "id": "WI.2026.stillborn_child_credit_joint",
+      "jurisdiction": "WI",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1-Inst.pdf",
+      "sourceNote": "Form 1 2026 line 15 (new): married filing jointly, one stillbirth in Wisconsin: $2,000.",
+      "covers": [
+        "WI.other_credits.schedule_cr"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "stillbirths": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "WI"
+      },
+      "expect": {
+        "stateReturnsCalc.WI.lines.15": 2000
+      }
+    }
+  ]
+}
