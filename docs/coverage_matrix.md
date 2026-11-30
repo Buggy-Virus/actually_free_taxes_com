@@ -12,26 +12,26 @@ A jurisdiction is **core-ready** for a year when no core-tier entry is open, and
 
 | Level | Entries | ❔ unreviewed | ✅ implemented | 🟡 partial | ✍️ passthrough | ❌ not_modeled | ➖ not_applicable | Not verified against a source | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 442 | 0 | 92 | 127 | 52 | 163 | 8 | 105 | 287 |
+| Federal | 442 | 0 | 95 | 127 | 49 | 163 | 8 | 105 | 294 |
 | States + DC | 1211 | 0 | 47 | 464 | 154 | 352 | 194 | 888 | 0 |
 | Local | 56 | 0 | 3 | 4 | 12 | 37 | 0 | 33 | 0 |
-| All | 1709 | 0 | 142 | 595 | 218 | 552 | 202 | 1026 | 287 |
+| All | 1709 | 0 | 145 | 595 | 215 | 552 | 202 | 1026 | 294 |
 
 ## Filing readiness by tax year
 
 | Tax year | Federal core gaps | Federal situational gaps | Income-tax jurisdictions core-ready | Income-tax jurisdictions fully covered | Local regimes implemented | Cases for the year |
 | --- | --- | --- | --- | --- | --- | --- |
-| 2024 | 59 | 281 | 0 of 43 | 0 of 43 | 0 of 27 | 62 |
-| 2025 | 59 | 281 | 0 of 43 | 0 of 43 | 0 of 27 | 166 |
-| 2026 | 59 | 283 | 0 of 43 | 0 of 43 | 0 of 27 | 59 |
+| 2024 | 59 | 278 | 0 of 43 | 0 of 43 | 0 of 27 | 62 |
+| 2025 | 59 | 278 | 0 of 43 | 0 of 43 | 0 of 27 | 172 |
+| 2026 | 59 | 280 | 0 of 43 | 0 of 43 | 0 of 27 | 60 |
 
 ## Federal forms
 
 | Form | Entries | ❔ | ✅ | 🟡 | ✍️ | ❌ | ➖ | Open core | Open situational | Cases |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 30 | 28 | 0 | 17 | 3 | 13 | 32 | 166 |
+| Form 1040 (U.S. Individual Income Tax Return) | 78 | 0 | 30 | 28 | 0 | 17 | 3 | 13 | 32 | 173 |
 | Schedule 1 (Additional Income and Adjustments to Income) | 63 | 0 | 9 | 9 | 23 | 21 | 1 | 2 | 51 | 76 |
-| Schedule 1-A (Additional Deductions) | 48 | 0 | 35 | 7 | 3 | 3 | 0 | 4 | 9 | 23 |
+| Schedule 1-A (Additional Deductions) | 48 | 0 | 38 | 7 | 0 | 3 | 0 | 4 | 6 | 30 |
 | Schedule 2 (Additional Taxes) | 45 | 0 | 1 | 11 | 1 | 31 | 1 | 2 | 41 | 5 |
 | Schedule 3 (Additional Credits and Payments) | 33 | 0 | 0 | 9 | 6 | 17 | 1 | 3 | 29 | 5 |
 | Schedule A (Itemized Deductions) | 9 | 0 | 3 | 3 | 3 | 0 | 0 | 3 | 3 | 4 |

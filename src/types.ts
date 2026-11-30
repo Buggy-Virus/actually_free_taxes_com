@@ -2,7 +2,7 @@
  * Actually Free Taxes - Type Definitions
  */
 import type { EicResult, Schedule8812Result } from './family-credits.js';
-import type { IraResult, Form8889PartI, StudentLoanInterestResult, SeRetirementResult, QualifiedTipsResult, QualifiedOvertimeResult } from './adjustments.js';
+import type { IraResult, Form8889PartI, StudentLoanInterestResult, SeRetirementResult, QualifiedTipsResult, QualifiedOvertimeResult, CarLoanInterestResult } from './adjustments.js';
 
 export type FilingStatus =
   | 'single'
@@ -616,11 +616,35 @@ export interface Dependents {
   estimatedTaxPayments?: number; // Form 1040-ES quarterly estimated payments
 }
 
+/**
+ * One loan for a vehicle on Schedule 1-A Part IV (WP-F5). The interest counts only when every test is answered yes:
+ * the loan was originated by you after December 31, 2024 to buy the vehicle (not a lease) and is secured by a first
+ * lien on it; the original use started with you; it is a car, minivan, van, SUV, pickup truck or motorcycle under
+ * 14,000 pounds gross vehicle weight rating, made for public roads; final assembly was in the United States; and you
+ * expected personal use more than 50% of the time.
+ */
+export interface VehicleLoan {
+  id: number;
+  vin?: string;
+  /** Interest paid or accrued on the loan this year (from 2026, Form 1098-VLI box 1). */
+  interestPaid?: number;
+  /** Line 22 column (ii): the part deducted on Schedule C, E or F. */
+  deductedElsewhere?: number;
+  loanAfter2024?: boolean;
+  securedByFirstLien?: boolean;
+  newVehicle?: boolean;
+  qualifyingVehicleType?: boolean;
+  finalAssemblyInUS?: boolean;
+  personalUse?: boolean;
+}
+
 /** Schedule 1-A Additional Deductions (Form 1040 Line 13b, tax years 2025–2028). */
 export interface AdditionalDeductionsInput {
   qualifiedTips?: number; // Part II: qualified tips reported on W-2/1099/Form 4137 (cap $25,000)
   qualifiedOvertime?: number; // Part III: FLSA overtime premium ("half" of time-and-a-half) (cap $12,500 / $25,000 MFJ)
-  carLoanInterest?: number; // Part IV: interest on a new US-assembled personal vehicle loan originated after 2024 (cap $10,000)
+  carLoanInterest?: number; // Part IV as one typed amount (returns saved before WP-F5); used only when vehicleLoans is absent
+  /** Part IV line 22, one row per vehicle (WP-F5). */
+  vehicleLoans?: VehicleLoan[];
   seniorCount?: number; // Part V: taxpayer and/or spouse age 65+ by year end (0–2)
 }
 
@@ -954,6 +978,8 @@ export interface AdditionalDeductionsCalculation extends CalculationResult {
   tips?: QualifiedTipsResult;
   /** Part III from W-2s and 1099s (WP-F5). */
   overtime?: QualifiedOvertimeResult;
+  /** Part IV from the vehicle loans (WP-F5). */
+  carLoan?: CarLoanInterestResult;
 }
 
 /** What the W-2 boxes other than 1 to 6 and 15 to 20 add up to on the return (src/income-docs.ts). */

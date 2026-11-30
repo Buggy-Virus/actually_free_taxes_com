@@ -445,3 +445,16 @@ export function bindW2ScheduleOneA(w2: W2Data, onChange: () => void): void {
     });
   });
 }
+
+/** Schedule 1-A Part IV, one row per vehicle loan. */
+export const VEHICLE_LOAN_FIELDS: DocListField[] = [
+  { key: 'vin', label: 'Vehicle identification number (VIN)', kind: 'text' },
+  { key: 'interestPaid', label: 'Interest paid this year (2026: Form 1098-VLI box 1)', kind: 'money' },
+  { key: 'deductedElsewhere', label: 'Part deducted on Schedule C, E or F', kind: 'money' },
+  { key: 'loanAfter2024', label: 'I took out the loan after 2024 to buy this vehicle (not a lease)', kind: 'check' },
+  { key: 'securedByFirstLien', label: 'The loan is secured by a first lien on the vehicle', kind: 'check' },
+  { key: 'newVehicle', label: 'The original use of the vehicle started with me (not used)', kind: 'check' },
+  { key: 'qualifyingVehicleType', label: 'Car, minivan, van, SUV, pickup or motorcycle under 14,000 lbs GVWR', kind: 'check' },
+  { key: 'finalAssemblyInUS', label: 'Final assembly in the United States (vehicle label or VIN plant)', kind: 'check' },
+  { key: 'personalUse', label: 'I expected personal use more than 50% of the time', kind: 'check' },
+];

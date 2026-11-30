@@ -1,8 +1,8 @@
 /**
  * Schedule 1 Part II adjustments with limits of their own (WP-F5): the traditional IRA deduction (line 20), the HSA
  * deduction (line 13, Form 8889 Part I), the student loan interest deduction (line 21) and the self-employed SEP,
- * SIMPLE and qualified plan deduction (line 16); and Schedule 1-A Parts II and III (qualified tips and overtime). The
- * engine
+ * SIMPLE and qualified plan deduction (line 16); and Schedule 1-A Parts II to IV (qualified tips, overtime and car
+ * loan interest). The engine
  * (src/tax-engine.ts) gathers each person's facts and the modified AGI; this module does the worksheet arithmetic.
  *
  * Sources, read 2026-11-29:
@@ -33,7 +33,7 @@
  *   (IRS.gov/TippedOccupations, page updated June 28, 2026); the 2026 Instructions for Forms W-2 and W-3 (box 12 code
  *   TP, box 14b).
  */
-import { HsaAccount, PersonRole, SeRetirementPlan, TaxAppState, TaxYear, W2Data, W2Summary } from './types.js';
+import { HsaAccount, PersonRole, SeRetirementPlan, TaxAppState, TaxYear, VehicleLoan, W2Data, W2Summary } from './types.js';
 import { ageAtEndOfYear } from './household.js';
 import { w2Box12Entries } from './income-docs.js';
 
@@ -682,5 +682,54 @@ export function computeQualifiedOvertime(rows: OvertimeRow[], magi: number, cap:
   return {
     rows, fromTypedAmount, deduction,
     lines: { '14a': line14a, '14b': line14b, '14c': line14c, '15': line15, '16': r2(magi), '17': threshold, '18': r2(Math.max(0, magi - threshold)), '19': line20 / 100, '20': line20, '21': deduction },
+  };
+}
+
+export interface CarLoanRow {
+  vin: string;
+  /** Line 22 columns (ii) and (iii). */
+  deductedElsewhere: number;
+  qualified: number;
+  /** The tests the loan or vehicle does not meet (then column (iii) is zero). */
+  fails: string[];
+}
+
+export interface CarLoanInterestResult {
+  rows: CarLoanRow[];
+  /** 2025 line numbers 23-30 (2026 lines 29-36). */
+  lines: Record<string, number>;
+  deduction: number;
+  fromTypedAmount: boolean;
+}
+
+/**
+ * Schedule 1-A Part IV. Each vehicle (line 22, 2026 line 28) counts its interest less the part deducted on Schedule
+ * C, E or F, only when the loan and vehicle meet the tests (the 2026 form asks two of them on the form: original use
+ * and final assembly in the United States) and a 17-character VIN is given ("In order to take the QPVLI deduction, you
+ * must include the vehicle identification number"). Line 24 caps the total at $10,000; lines 25-29 reduce it by $200
+ * for each $1,000 or part of $1,000 of modified AGI over $100,000 ($200,000 joint). A return saved before WP-F5 with no
+ * vehicle rows uses its one typed amount for line 23.
+ */
+export function computeCarLoanInterest(loans: VehicleLoan[] | undefined, magi: number, cap: number, threshold: number, per1000: number, typedAmount: number): CarLoanInterestResult {
+  const tests: [keyof VehicleLoan, string][] = [
+    ['loanAfter2024', 'loan originated after 2024'], ['securedByFirstLien', 'first lien on the vehicle'], ['newVehicle', 'original use started with you'],
+    ['qualifyingVehicleType', 'car, van, SUV, pickup or motorcycle under 14,000 lbs'], ['finalAssemblyInUS', 'final assembly in the U.S.'], ['personalUse', 'personal use over 50%'],
+  ];
+  const rows: CarLoanRow[] = (loans || []).map(l => {
+    const vin = String(l.vin || '').trim().toUpperCase();
+    const fails = tests.filter(([k]) => !l[k]).map(([, label]) => label);
+    if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) fails.push('17-character VIN');
+    const deductedElsewhere = pos(l.deductedElsewhere);
+    const qualified = fails.length ? 0 : r2(Math.max(0, pos(l.interestPaid) - deductedElsewhere));
+    return { vin, deductedElsewhere, qualified, fails };
+  });
+  const fromTypedAmount = !loans && pos(typedAmount) > 0;
+  const line23 = fromTypedAmount ? pos(typedAmount) : r2(rows.reduce((t, r) => t + r.qualified, 0));
+  const line24 = Math.min(line23, cap);
+  const line29 = phaseoutSteps(magi, threshold, per1000, true);
+  const deduction = r2(Math.max(0, line24 - line29));
+  return {
+    rows, fromTypedAmount, deduction,
+    lines: { '23': line23, '24': line24, '25': r2(magi), '26': threshold, '27': r2(Math.max(0, magi - threshold)), '28': line29 / per1000, '29': line29, '30': deduction },
   };
 }

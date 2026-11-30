@@ -11421,6 +11421,308 @@
         "additionalDeductionsCalc.overtime.fromTypedAmount": true,
         "additionalDeductionsCalc.overtimeDeduction": 3000
       }
+    },
+    {
+      "id": "FED.2025.car_loan_personal_use_85_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Schedule 1-A Part IV, Personal use, Example: a vehicle you expect to use 15% of the time for rideshare driving and 85% for personal use 'is considered to have been purchased for personal use'. One such new, U.S.-assembled vehicle bought with a 2025 loan secured by a first lien, $4,000 of interest, single, MAGI $80,000: line 22 column (iii) 4,000; line 23 4,000; line 24 4,000; line 27 zero, so line 30 = 4,000.",
+      "covers": [
+        "FED.sch1a.22a",
+        "FED.sch1a.23",
+        "FED.sch1a.24",
+        "FED.sch1a.30",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 80000
+          }
+        ],
+        "additionalDeductions": {
+          "vehicleLoans": [
+            {
+              "id": 1,
+              "vin": "1FTFW1E50PFA12345",
+              "interestPaid": 4000,
+              "loanAfter2024": true,
+              "securedByFirstLien": true,
+              "newVehicle": true,
+              "qualifyingVehicleType": true,
+              "finalAssemblyInUS": true,
+              "personalUse": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.carLoan.lines.23": 4000,
+        "additionalDeductionsCalc.carLoanInterestDeduction": 4000
+      }
+    },
+    {
+      "id": "FED.2025.car_loan_phaseout_part_of_1000",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "2025 Schedule 1-A lines 25-30: single, MAGI $104,500, interest $4,000. Line 27 = 4,500; line 28 = 4.5 'increase the result to the next higher whole number' = 5; line 29 = 5 x $200 = 1,000; line 30 = 3,000.",
+      "covers": [
+        "FED.sch1a.22a",
+        "FED.sch1a.23",
+        "FED.sch1a.24",
+        "FED.sch1a.30",
+        "FED.sch1a.38",
+        "FED.f1040.13b",
+        "FED.sch1a.27",
+        "FED.sch1a.28",
+        "FED.sch1a.29"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 104500
+          }
+        ],
+        "additionalDeductions": {
+          "vehicleLoans": [
+            {
+              "id": 1,
+              "vin": "1FTFW1E50PFA12345",
+              "interestPaid": 4000,
+              "loanAfter2024": true,
+              "securedByFirstLien": true,
+              "newVehicle": true,
+              "qualifyingVehicleType": true,
+              "finalAssemblyInUS": true,
+              "personalUse": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.carLoan.lines.28": 5,
+        "additionalDeductionsCalc.carLoan.lines.29": 1000,
+        "additionalDeductionsCalc.carLoanInterestDeduction": 3000
+      }
+    },
+    {
+      "id": "FED.2026.car_loan_joint_cap_and_phaseout",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/f1040s1a--dft.pdf",
+      "sourceNote": "2026 draft Schedule 1-A lines 28-36: joint return, MAGI $200,500, $12,000 of interest on one qualifying vehicle. Line 29 12,000; line 30 = 10,000 (cap); line 32 $200,000; line 33 500; line 34 = 0.5 increased to 1; line 35 200; line 36 = 9,800.",
+      "covers": [
+        "FED.sch1a.22a",
+        "FED.sch1a.23",
+        "FED.sch1a.24",
+        "FED.sch1a.30",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 200500,
+            "box3": 184500
+          }
+        ],
+        "additionalDeductions": {
+          "vehicleLoans": [
+            {
+              "id": 1,
+              "vin": "1FTFW1E50PFA12345",
+              "interestPaid": 12000,
+              "loanAfter2024": true,
+              "securedByFirstLien": true,
+              "newVehicle": true,
+              "qualifyingVehicleType": true,
+              "finalAssemblyInUS": true,
+              "personalUse": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.carLoan.lines.24": 10000,
+        "additionalDeductionsCalc.carLoan.lines.29": 200,
+        "additionalDeductionsCalc.carLoanInterestDeduction": 9800
+      }
+    },
+    {
+      "id": "FED.2025.car_loan_used_vehicle_and_schedule_c_part",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Part IV: a used vehicle does not qualify ('The original use of the vehicle starts with you'), and interest deducted on Schedule C, E or F is entered in column (ii) and left out of column (iii). Vehicle 1: new, $5,000 of interest of which $1,000 was deducted on Schedule C: column (iii) 4,000. Vehicle 2: bought used, $3,000: not counted. Line 23 = 4,000; MAGI $70,000; line 30 = 4,000.",
+      "covers": [
+        "FED.sch1a.22a",
+        "FED.sch1a.23",
+        "FED.sch1a.24",
+        "FED.sch1a.30",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ],
+        "additionalDeductions": {
+          "vehicleLoans": [
+            {
+              "id": 1,
+              "vin": "1FTFW1E50PFA12345",
+              "interestPaid": 5000,
+              "deductedElsewhere": 1000,
+              "loanAfter2024": true,
+              "securedByFirstLien": true,
+              "newVehicle": true,
+              "qualifyingVehicleType": true,
+              "finalAssemblyInUS": true,
+              "personalUse": true
+            },
+            {
+              "id": 2,
+              "vin": "5YJ3E1EA7PF123456",
+              "interestPaid": 3000,
+              "loanAfter2024": true,
+              "securedByFirstLien": true,
+              "newVehicle": false,
+              "qualifyingVehicleType": true,
+              "finalAssemblyInUS": true,
+              "personalUse": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.carLoan.rows.0.qualified": 4000,
+        "additionalDeductionsCalc.carLoan.rows.1.qualified": 0,
+        "additionalDeductionsCalc.carLoanInterestDeduction": 4000
+      }
+    },
+    {
+      "id": "FED.2025.car_loan_vin_required",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+      "sourceNote": "2025 Form 1040 instructions, Part IV, VIN required on your return: 'In order to take the QPVLI deduction, you must include the vehicle identification number (VIN) of the purchased applicable passenger vehicle'. A qualifying loan with $2,000 of interest and no VIN: line 30 = 0.",
+      "covers": [
+        "FED.sch1a.22a",
+        "FED.sch1a.23",
+        "FED.sch1a.24",
+        "FED.sch1a.30",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 70000
+          }
+        ],
+        "additionalDeductions": {
+          "vehicleLoans": [
+            {
+              "id": 1,
+              "vin": "",
+              "interestPaid": 2000,
+              "loanAfter2024": true,
+              "securedByFirstLien": true,
+              "newVehicle": true,
+              "qualifyingVehicleType": true,
+              "finalAssemblyInUS": true,
+              "personalUse": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.carLoanInterestDeduction": 0
+      }
+    },
+    {
+      "id": "FED.2025.car_loan_separate_return_allowed",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "2025 Schedule 1-A Part IV has no joint-return requirement (Parts II, III and V say 'If married, you must file jointly'; Part IV does not): married filing separately, MAGI $60,000, $2,000 of qualifying interest; line 26 $100,000 ('$200,000 if married filing jointly'); line 30 = 2,000.",
+      "covers": [
+        "FED.sch1a.22a",
+        "FED.sch1a.23",
+        "FED.sch1a.24",
+        "FED.sch1a.30",
+        "FED.sch1a.38",
+        "FED.f1040.13b",
+        "FED.sch1a.26"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "additionalDeductions": {
+          "vehicleLoans": [
+            {
+              "id": 1,
+              "vin": "1FTFW1E50PFA12345",
+              "interestPaid": 2000,
+              "loanAfter2024": true,
+              "securedByFirstLien": true,
+              "newVehicle": true,
+              "qualifyingVehicleType": true,
+              "finalAssemblyInUS": true,
+              "personalUse": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.carLoanInterestDeduction": 2000
+      }
+    },
+    {
+      "id": "FED.2025.car_loan_older_single_amount",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
+      "sourceNote": "Returns saved before WP-F5 hold car loan interest as one typed amount (additionalDeductions.carLoanInterest) and no vehicle rows; it is line 23 as before: $2,500, single, MAGI $60,000: line 30 = 2,500, the same as one qualifying vehicle with $2,500 of interest.",
+      "covers": [
+        "FED.sch1a.22a",
+        "FED.sch1a.23",
+        "FED.sch1a.24",
+        "FED.sch1a.30",
+        "FED.sch1a.38",
+        "FED.f1040.13b"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "additionalDeductions": {
+          "carLoanInterest": 2500
+        }
+      },
+      "expect": {
+        "additionalDeductionsCalc.carLoan.fromTypedAmount": true,
+        "additionalDeductionsCalc.carLoanInterestDeduction": 2500
+      }
     }
   ]
 }

@@ -5,7 +5,7 @@
 import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extractSourceIds } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
-import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime } from './adjustments.js';
+import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest } from './adjustments.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 const SCHEDULE_1A_2025_2028 = {
     tipsMax: 25000,
@@ -2165,6 +2165,7 @@ export function calculateTaxes(state) {
         return computeQualifiedTips(employee, business, obbbaMagi, s1a.tipsMax, pickThreshold(s1a.tipsOvertimePhaseoutStart), !detailed && typed > 0 ? typed : null);
     };
     let overtimeCalc;
+    let carLoanCalc;
     // Part III rows: W-2s (line 14a) and Forms 1099-NEC / 1099-MISC (line 14b) of people with a valid SSN.
     const scheduleOneAOvertime = () => {
         const rows = [];
@@ -2204,10 +2205,9 @@ export function calculateTaxes(state) {
             const seniorReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.seniorPhaseoutStart)) * s1a.seniorPhaseoutRate;
             seniorDeduction = Math.round(seniors * Math.max(0, s1a.seniorAmount - seniorReduction) * 100) / 100;
         }
-        const carLoanRaw = Math.min(s1a.carLoanInterestMax, Math.max(0, Number(s1aInput.carLoanInterest) || 0));
-        const carLoanExcess = Math.max(0, obbbaMagi - pickThreshold(s1a.carLoanPhaseoutStart));
-        const carLoanReduction = Math.ceil(carLoanExcess / 1000) * s1a.carLoanReductionPer1000;
-        carLoanInterestDeduction = Math.round(Math.max(0, carLoanRaw - carLoanReduction) * 100) / 100;
+        // Part IV (src/adjustments.ts): no filing status or SSN requirement; one row per vehicle.
+        carLoanCalc = computeCarLoanInterest(s1aInput.vehicleLoans, obbbaMagi, s1a.carLoanInterestMax, pickThreshold(s1a.carLoanPhaseoutStart), s1a.carLoanReductionPer1000, Number(s1aInput.carLoanInterest) || 0);
+        carLoanInterestDeduction = carLoanCalc.deduction;
     }
     const scheduleOneATotal = Math.round((tipsDeduction + overtimeDeduction + carLoanInterestDeduction + seniorDeduction) * 100) / 100;
     // 2026+: IRC §68 "2/37" limitation — itemized deductions are reduced by 2/37 of the lesser of
@@ -2271,6 +2271,7 @@ export function calculateTaxes(state) {
         total: additionalDeductionsTotal,
         tips: tipsCalc,
         overtime: overtimeCalc,
+        carLoan: carLoanCalc,
         sourceFields: [
             'input-s1a-tips',
             'input-s1a-overtime',

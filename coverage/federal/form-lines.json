@@ -2964,15 +2964,18 @@
       "form": "sch1a",
       "line": "22a",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const carLoanRaw = Math.min(s1a.carLoanInterestMax, Math.max(0, Number(s1aInput.carLoanInterest) || 0));",
-      "gap": "One typed interest amount; no VIN, final assembly in the U.S., loan origination after 2024, personal-use, or lien checks, and no subtraction of interest deducted on Schedules C, E or F.",
+      "engineAnchor": "if (!/^[A-HJ-NPR-Z0-9]{17}$/.test(vin)) fails.push('17-character VIN');",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 22a: \"Applicable passenger vehicle 1: VIN, interest deducted on Sch C/E/F, Schedule 1-A interest\"."
-      }
+        "date": "2026-11-29",
+        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
+        "finding": "2025 Form 1040 instructions, Schedule 1-A Part IV (VIN required, qualified passenger vehicle loan interest requirements 1-5, applicable passenger vehicle, final assembly, personal use example, interest deducted elsewhere, line 22); 2026 draft Schedule 1-A line 28 with questions (1) original use and (2) final assembly, and draft instructions on Form 1098-VLI."
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.car_loan_used_vehicle_and_schedule_c_part",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "One row per vehicle loan: VIN (17 characters), interest paid or accrued (from 2026 Form 1098-VLI box 1), the part deducted on Schedule C, E or F (column (ii)), and the tests answered by the user: loan originated by you after 2024 to buy the vehicle, first lien, original use with you, vehicle type and weight, final assembly in the United States, expected personal use over 50%. Column (iii) is the interest less column (ii) when every test is met. Refinancing, an inherited loan and a replacement vehicle are covered by the user's answers as the instructions describe. A return saved before WP-F5 with no vehicle rows uses its one typed amount for line 23. The 2026 form numbers this line 28."
     },
     {
       "id": "FED.sch1a.22b",
@@ -2981,15 +2984,18 @@
       "form": "sch1a",
       "line": "22b",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const carLoanRaw = Math.min(s1a.carLoanInterestMax, Math.max(0, Number(s1aInput.carLoanInterest) || 0));",
-      "gap": "Same single typed amount as line 22a.",
+      "engineAnchor": "const qualified = fails.length ? 0 : r2(Math.max(0, pos(l.interestPaid) - deductedElsewhere));",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 22b: \"Applicable passenger vehicle 2: VIN, interest deducted on Sch C/E/F, Schedule 1-A interest\"."
-      }
+        "finding": "2025 Schedule 1-A line 22b and 'If more than two VINs, see instructions' (attach a statement); 2026 draft line 28b."
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.car_loan_used_vehicle_and_schedule_c_part",
+      "testFile": "coverage/cases/federal.json",
+      "notes": "Any number of vehicles can be entered (the form has two lines and a statement for more)."
     },
     {
       "id": "FED.sch1a.23",
@@ -2998,15 +3004,17 @@
       "form": "sch1a",
       "line": "23",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-      "status": "passthrough",
+      "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const carLoanRaw = Math.min(s1a.carLoanInterestMax, Math.max(0, Number(s1aInput.carLoanInterest) || 0));",
-      "gap": "Single typed amount.",
+      "engineAnchor": "const line23 = fromTypedAmount ? pos(typedAmount) : r2(rows.reduce((t, r) => t + r.qualified, 0));",
       "verified": {
-        "date": "2026-11-22",
+        "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
-        "finding": "2025 Schedule 1-A (form read) shows line 23: \"Add lines 22a and 22b, column (iii)\"."
-      }
+        "finding": "2025 Schedule 1-A line 23 'Add lines 22a and 22b, column (iii)'; 2026 draft line 29."
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.car_loan_used_vehicle_and_schedule_c_part",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.24",
@@ -3033,12 +3041,13 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const carLoanExcess = Math.max(0, obbbaMagi - pickThreshold(s1a.carLoanPhaseoutStart));",
+      "engineAnchor": "'25': r2(magi), '26': threshold, '27': r2(Math.max(0, magi - threshold))",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
         "finding": "2025 Schedule 1-A (form read) shows line 25: \"Amount from line 3 (MAGI)\"."
-      }
+      },
+      "engineFile": "src/adjustments.ts"
     },
     {
       "id": "FED.sch1a.26",
@@ -3067,12 +3076,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const carLoanExcess = Math.max(0, obbbaMagi - pickThreshold(s1a.carLoanPhaseoutStart));",
+      "engineAnchor": "'25': r2(magi), '26': threshold, '27': r2(Math.max(0, magi - threshold))",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
         "finding": "2025 Schedule 1-A (form read) shows line 27: \"Subtract line 26 from line 25\"."
-      }
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.car_loan_phaseout_part_of_1000",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.28",
@@ -3083,12 +3095,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const carLoanReduction = Math.ceil(carLoanExcess / 1000) * s1a.carLoanReductionPer1000;",
+      "engineAnchor": "const line29 = phaseoutSteps(magi, threshold, per1000, true);",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
         "finding": "2025 Schedule 1-A line 28: increase to the next higher whole number; engine uses Math.ceil."
-      }
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.car_loan_phaseout_part_of_1000",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.29",
@@ -3099,12 +3114,15 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "const carLoanReduction = Math.ceil(carLoanExcess / 1000) * s1a.carLoanReductionPer1000;",
+      "engineAnchor": "const line29 = phaseoutSteps(magi, threshold, per1000, true);",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
         "finding": "2025 Schedule 1-A (form read) shows line 29: \"Multiply line 28 by $200\"."
-      }
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2025.car_loan_phaseout_part_of_1000",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.30",
@@ -3115,13 +3133,16 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
       "status": "implemented",
       "tier": "situational",
-      "engineAnchor": "carLoanInterestDeduction = Math.round(Math.max(0, carLoanRaw - carLoanReduction) * 100) / 100;",
+      "engineAnchor": "const deduction = r2(Math.max(0, line24 - line29));",
       "notes": "Computation matches the form; the threshold (line 26) and input (line 22) gaps are recorded on those lines.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s1a.pdf",
         "finding": "2025 Schedule 1-A (form read) shows line 30: \"Qualified passenger vehicle loan interest deduction\"."
-      }
+      },
+      "engineFile": "src/adjustments.ts",
+      "testAnchor": "FED.2026.car_loan_joint_cap_and_phaseout",
+      "testFile": "coverage/cases/federal.json"
     },
     {
       "id": "FED.sch1a.31",

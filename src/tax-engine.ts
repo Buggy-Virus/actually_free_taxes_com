@@ -56,7 +56,7 @@ import {
 } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
-import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult } from './adjustments.js';
+import { computeIraDeduction, iraPersonFacts, IraFilingCategory, computeForm8889PartI, hsaMonths, Form8889PartI, computeStudentLoanInterest, computeSeRetirementPlan, SeRetirementResult, computeQualifiedTips, w2QualifiedTips, TipsEmployeeRow, TipsBusinessRow, tippedCodes, QualifiedTipsResult, computeQualifiedOvertime, w2QualifiedOvertime, OvertimeRow, QualifiedOvertimeResult, computeCarLoanInterest, CarLoanInterestResult } from './adjustments.js';
 import { w2Box12Entries, form1098Totals, itemizedRecoveries, computeScheduleC, socialSecurityWorksheet, summarizeW2s, computeForm2441PartIII, interestFromForm, buildScheduleB, dividendFromForm, retirementFromForm, QCD_LIMIT, computeScheduleD, salesNetByTerm, capitalLossCarryover } from './income-docs.js';
 
 export type CoreFilingStatus = 'single' | 'married_joint' | 'married_separate' | 'head_of_household';
@@ -2370,6 +2370,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     return computeQualifiedTips(employee, business, obbbaMagi, s1a!.tipsMax, pickThreshold(s1a!.tipsOvertimePhaseoutStart), !detailed && typed > 0 ? typed : null);
   };
   let overtimeCalc: QualifiedOvertimeResult | undefined;
+  let carLoanCalc: CarLoanInterestResult | undefined;
   // Part III rows: W-2s (line 14a) and Forms 1099-NEC / 1099-MISC (line 14b) of people with a valid SSN.
   const scheduleOneAOvertime = (): QualifiedOvertimeResult => {
     const rows: OvertimeRow[] = [];
@@ -2407,10 +2408,9 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
       const seniorReduction = Math.max(0, obbbaMagi - pickThreshold(s1a.seniorPhaseoutStart)) * s1a.seniorPhaseoutRate;
       seniorDeduction = Math.round(seniors * Math.max(0, s1a.seniorAmount - seniorReduction) * 100) / 100;
     }
-    const carLoanRaw = Math.min(s1a.carLoanInterestMax, Math.max(0, Number(s1aInput.carLoanInterest) || 0));
-    const carLoanExcess = Math.max(0, obbbaMagi - pickThreshold(s1a.carLoanPhaseoutStart));
-    const carLoanReduction = Math.ceil(carLoanExcess / 1000) * s1a.carLoanReductionPer1000;
-    carLoanInterestDeduction = Math.round(Math.max(0, carLoanRaw - carLoanReduction) * 100) / 100;
+    // Part IV (src/adjustments.ts): no filing status or SSN requirement; one row per vehicle.
+    carLoanCalc = computeCarLoanInterest(s1aInput.vehicleLoans, obbbaMagi, s1a.carLoanInterestMax, pickThreshold(s1a.carLoanPhaseoutStart), s1a.carLoanReductionPer1000, Number(s1aInput.carLoanInterest) || 0);
+    carLoanInterestDeduction = carLoanCalc.deduction;
   }
   const scheduleOneATotal = Math.round((tipsDeduction + overtimeDeduction + carLoanInterestDeduction + seniorDeduction) * 100) / 100;
 
@@ -2473,6 +2473,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
     total: additionalDeductionsTotal,
     tips: tipsCalc,
     overtime: overtimeCalc,
+    carLoan: carLoanCalc,
     sourceFields: [
       'input-s1a-tips',
       'input-s1a-overtime',

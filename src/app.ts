@@ -34,7 +34,7 @@ import {
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
-import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS } from './income-docs-ui.js';
+import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, getFieldRating, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, PanelCatalogEntry, getPanelCatalogEntry } from './panel-catalog.js';
 import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
@@ -4438,7 +4438,7 @@ class TaxApp {
       || this.state.w2s.some(w => !!w.tippedOccupationCodes) || (this.state.otherIncome?.sources || []).some(x => (Number(x.qualifiedTips) || 0) > 0));
     ensure('s1a-overtime', (Number(this.state.additionalDeductions?.qualifiedOvertime) || 0) > 0
       || this.state.w2s.some(w => (Number(w.overtimeAmount) || 0) > 0) || (this.state.otherIncome?.sources || []).some(x => (Number(x.qualifiedOvertime) || 0) > 0));
-    ensure('s1a-car-loan', (Number(this.state.additionalDeductions?.carLoanInterest) || 0) > 0);
+    ensure('s1a-car-loan', (Number(this.state.additionalDeductions?.carLoanInterest) || 0) > 0 || (this.state.additionalDeductions?.vehicleLoans || []).length > 0);
     ensure('s1a-seniors', (Number(this.state.additionalDeductions?.seniorCount) || 0) > 0);
 
     ensure('cred-children', (Number(this.state.dependents?.childrenCount) || 0) > 0);
@@ -4775,6 +4775,15 @@ class TaxApp {
       const rows = ot ? ot.rows.map(r => `${escapeHtml(r.payer)}: ${formatCurrency(r.qualified)} (${escapeHtml(r.how)})`) : [];
       inputsHtml = `${typed > 0 ? numBox(entry.inputIds[0], 'Qualified overtime as one amount (older entry; used only while no overtime details are entered on W-2s or 1099s)') : ''}
         <div class="w2-extra-hint">Overtime comes from each W-2 (2025: an overtime amount from your pay records or box 14; 2026: box 12 code TT) and from 1099-NEC / 1099-MISC panels, for a person with an SSN valid for employment. Not allowed when married filing separately.${rows.length ? ` Counted: ${rows.join('; ')}.` : ''}${ot ? ` Deduction ${formatCurrency(ot.deduction)}.` : ''}</div>`;
+    } else if (entry.key === 's1a-car-loan') {
+      const loans = this.state.additionalDeductions?.vehicleLoans;
+      const car = calculateTaxes(this.state).additionalDeductionsCalc.carLoan;
+      inputsHtml = `${loans ? '' : numBox(entry.inputIds[0], 'Car loan interest as one amount (older entry; used until a vehicle is added below)')}
+        ${renderDocList('vehicleloan', 'Vehicle loans (Schedule 1-A line 22)', (loans || []) as unknown as Record<string, unknown>[], VEHICLE_LOAN_FIELDS, '+ Add vehicle', i => {
+          const r = car?.rows[i];
+          return r ? (r.fails.length ? `Not counted: ${r.fails.map(escapeHtml).join(', ')}.` : `Counted: ${formatCurrency(r.qualified)}.`) : '';
+        })}
+        ${car ? `<div class="w2-extra-hint">Deduction ${formatCurrency(car.deduction)} (limit $10,000, reduced by $200 per $1,000 or part of modified AGI over $100,000 / $200,000 joint).</div>` : ''}`;
     } else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind' || entry.key === 's1a-seniors') {
       inputsHtml = numBox(entry.inputIds[0], undefined, true);
     } else {
@@ -4883,6 +4892,17 @@ class TaxApp {
       () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindDocList('seplan', () => (this.state.adjustments.seRetirementPlans ??= []) as unknown as Record<string, unknown>[],
       id => ({ id, owner: 'taxpayer', planType: 'sep', contributionRatePercent: 25, employerContribution: 0 }),
+      () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
+    bindDocList('vehicleloan', () => {
+      const ad = (this.state.additionalDeductions ??= {});
+      if (!ad.vehicleLoans) {
+        // The first row takes over the older single amount, which still needs the VIN and the tests answered.
+        const legacy = Number(ad.carLoanInterest) || 0;
+        ad.vehicleLoans = legacy > 0 ? [{ id: 1, vin: '', interestPaid: legacy }] : [];
+        ad.carLoanInterest = 0;
+      }
+      return ad.vehicleLoans as unknown as Record<string, unknown>[];
+    }, id => ({ id, vin: '', interestPaid: 0, deductedElsewhere: 0 }),
       () => this.recalculateAndRender(), () => this.renderFederalPanelSections());
     bindNum('input-adj-student-loan', v => this.state.adjustments.studentLoan = v);
     bindNum('input-adj-ira', v => this.state.adjustments.ira = v);

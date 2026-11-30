@@ -10,16 +10,16 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 287 | 0 | 100 | 36 | 151 | 92 | 30 |
+| Federal | 294 | 0 | 100 | 36 | 158 | 95 | 26 |
 | States + DC | 0 | 0 | 0 | 0 | 0 | 47 | 47 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 287 | 0 | 100 | 36 | 151 | 142 | 80 |
+| All | 294 | 0 | 100 | 36 | 158 | 145 | 76 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 62 | 0 | 31 | 12 | 19 |
-| 2025 | 166 | 0 | 51 | 12 | 103 |
-| 2026 | 59 | 0 | 18 | 12 | 29 |
+| 2025 | 172 | 0 | 51 | 12 | 109 |
+| 2026 | 60 | 0 | 18 | 12 | 30 |
 
 ## By jurisdiction
 
@@ -27,7 +27,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 
 | Jurisdiction | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| Federal | 287 | 0 | 100 | 36 | 151 | 92 | 30 |
+| Federal | 294 | 0 | 100 | 36 | 158 | 95 | 26 |
 | Alabama (AL) | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 0 | 0 | 0 | 0 | 0 | 2 | 2 |
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (80)
+## 1. Implemented entries with no case (76)
 
 `--strict-cases` fails on this list.
 
@@ -133,12 +133,8 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.sch1a.10` | Schedule 1-A line 10: Subtract line 9 from line 8 |
 | `FED.sch1a.16` | Schedule 1-A line 16: Amount from line 3 (MAGI) |
 | `FED.sch1a.18` | Schedule 1-A line 18: Subtract line 17 from line 16 |
-| `FED.sch1a.24` | Schedule 1-A line 24: Smaller of line 23 or $10,000 |
+| `FED.sch1a.22b` | Schedule 1-A line 22b: Applicable passenger vehicle 2: VIN, interest deducted on Sch C/E/F, Schedule 1-A interest |
 | `FED.sch1a.25` | Schedule 1-A line 25: Amount from line 3 (MAGI) |
-| `FED.sch1a.27` | Schedule 1-A line 27: Subtract line 26 from line 25 |
-| `FED.sch1a.28` | Schedule 1-A line 28: Divide line 27 by $1,000, rounded up to a whole number |
-| `FED.sch1a.29` | Schedule 1-A line 29: Multiply line 28 by $200 |
-| `FED.sch1a.30` | Schedule 1-A line 30: Qualified passenger vehicle loan interest deduction |
 | `FED.sch1a.31` | Schedule 1-A line 31: Amount from line 3 (MAGI) |
 | `FED.sch1a.33` | Schedule 1-A line 33: Subtract line 32 from line 31 |
 | `FED.sch1a.34` | Schedule 1-A line 34: Multiply line 33 by 6% |
@@ -199,7 +195,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (34)
+## 2. Implemented entries whose only cases are hand calculations (41)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -229,7 +225,14 @@ A hand calculation is the session's own working on the official form, not a figu
 | `FED.sch1a.17` | Schedule 1-A line 17: $150,000 ($300,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch1a.19` | Schedule 1-A line 19: Divide line 18 by $1,000, rounded down to a whole number | `FED.2025.overtime_box14_and_phaseout` |
 | `FED.sch1a.20` | Schedule 1-A line 20: Multiply line 19 by $100 | `FED.2025.overtime_box14_and_phaseout` |
-| `FED.sch1a.26` | Schedule 1-A line 26: $100,000 ($200,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
+| `FED.sch1a.22a` | Schedule 1-A line 22a: Applicable passenger vehicle 1: VIN, interest deducted on Sch C/E/F, Schedule 1-A interest | `FED.2025.car_loan_personal_use_85_percent`, `FED.2025.car_loan_phaseout_part_of_1000`, `FED.2026.car_loan_joint_cap_and_phaseout`, `FED.2025.car_loan_used_vehicle_and_schedule_c_part`, `FED.2025.car_loan_vin_required`, `FED.2025.car_loan_separate_return_allowed`, `FED.2025.car_loan_older_single_amount` |
+| `FED.sch1a.23` | Schedule 1-A line 23: Add lines 22a and 22b, column (iii) | `FED.2025.car_loan_personal_use_85_percent`, `FED.2025.car_loan_phaseout_part_of_1000`, `FED.2026.car_loan_joint_cap_and_phaseout`, `FED.2025.car_loan_used_vehicle_and_schedule_c_part`, `FED.2025.car_loan_vin_required`, `FED.2025.car_loan_separate_return_allowed`, `FED.2025.car_loan_older_single_amount` |
+| `FED.sch1a.24` | Schedule 1-A line 24: Smaller of line 23 or $10,000 | `FED.2025.car_loan_personal_use_85_percent`, `FED.2025.car_loan_phaseout_part_of_1000`, `FED.2026.car_loan_joint_cap_and_phaseout`, `FED.2025.car_loan_used_vehicle_and_schedule_c_part`, `FED.2025.car_loan_vin_required`, `FED.2025.car_loan_separate_return_allowed`, `FED.2025.car_loan_older_single_amount` |
+| `FED.sch1a.26` | Schedule 1-A line 26: $100,000 ($200,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds`, `FED.2025.car_loan_separate_return_allowed` |
+| `FED.sch1a.27` | Schedule 1-A line 27: Subtract line 26 from line 25 | `FED.2025.car_loan_phaseout_part_of_1000` |
+| `FED.sch1a.28` | Schedule 1-A line 28: Divide line 27 by $1,000, rounded up to a whole number | `FED.2025.car_loan_phaseout_part_of_1000` |
+| `FED.sch1a.29` | Schedule 1-A line 29: Multiply line 28 by $200 | `FED.2025.car_loan_phaseout_part_of_1000` |
+| `FED.sch1a.30` | Schedule 1-A line 30: Qualified passenger vehicle loan interest deduction | `FED.2025.car_loan_personal_use_85_percent`, `FED.2025.car_loan_phaseout_part_of_1000`, `FED.2026.car_loan_joint_cap_and_phaseout`, `FED.2025.car_loan_used_vehicle_and_schedule_c_part`, `FED.2025.car_loan_vin_required`, `FED.2025.car_loan_separate_return_allowed`, `FED.2025.car_loan_older_single_amount` |
 | `FED.sch1a.32` | Schedule 1-A line 32: $75,000 ($150,000 if married filing jointly) | `FED.2025.qss_schedule_1a_thresholds` |
 | `FED.sch2.13` | Schedule 2 line 13: Uncollected social security and Medicare or RRTA tax on tips or group-term life insurance (W-2 box 12) | `FED.2025.w2_box12_uncollected_tax`, `FED.2025.w2_box12_legacy_single_field` |
 | `FED.schA.itemize_election` | Choice between itemized and standard deduction; MFS spouses must both itemize if one does | `FED.2024.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2026.mfs_spouse_itemizes_zero_standard_deduction`, `FED.2025.mfs_spouse_itemizes_small_schedule_a` |
