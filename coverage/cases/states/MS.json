@@ -1,0 +1,2430 @@
+{
+  "jurisdiction": "MS",
+  "cases": [
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.dor_example_john_single",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.dor.ms.gov/individual/tax-rates",
+      "sourceNote": "Individual Income Tax page, Tax Rates example: \"In 2025, John is single and has taxable income of $23,000 ... $10,000 X 0% = $0, $13,000 X 4.4% = $572\". Wages 31,300 less the $2,300 standard deduction and $6,000 exemption give line 16 = 23,000.",
+      "covers": [
+        "MS.rates_brackets",
+        "MS.standard_deduction",
+        "MS.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 31300,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 31300,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.16": 23000,
+        "stateReturnsCalc.MS.lines.17": 572
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.dor_example_john_mary_combined",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.dor.ms.gov/individual/tax-rates",
+      "sourceNote": "Tax Rates example: John (taxable income $23,000) and Mary ($40,000) on a combined return: \"$10,000 + $10,000 = $20,000 X 0% = $0; $13,000 + $30,000 = $43,000 X 4.4% = $1,892\". Wages 31,300 and 48,300 (AGI 79,600) less the $4,600 standard deduction and $12,000 exemption divided between the columns give taxable income 63,000 with both columns over $10,000: tax 1,892.",
+      "covers": [
+        "MS.rates_brackets",
+        "MS.filing_status_requirements",
+        "MS.standard_deduction",
+        "MS.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 31300,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 31300,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 48300,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 48300,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.stateFilingStatus": "1",
+        "stateReturnsCalc.MS.lines.17": 1892,
+        "stateReturnsCalc.MS.stateTaxableIncome": 63000
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.single_50k_wages",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 Form 80-105 (4.7% over $10,000). Single: line 38 wages 50,000 = line 13; line 14 standard deduction 2,300; line 11 exemption 6,000 = line 15; line 16 = 41,700; line 17 = 31,700 x 4.7% = 1490; line 24 withheld 1,000; balance due 490.",
+      "covers": [
+        "MS.rates_brackets",
+        "MS.standard_deduction",
+        "MS.personal_exemptions",
+        "MS.starting_point",
+        "MS.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.stateFilingStatus": "5",
+        "stateReturnsCalc.MS.lines.13": 50000,
+        "stateReturnsCalc.MS.lines.14": 2300,
+        "stateReturnsCalc.MS.lines.15": 6000,
+        "stateReturnsCalc.MS.lines.16": 41700,
+        "stateReturnsCalc.MS.lines.17": 1490,
+        "stateReturnsCalc.MS.lines.24": 1000,
+        "stateReturnsCalc.MS.amountOwed": 490
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.single_zero_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 Form 80-105 (4.7% over $10,000). No income: line 16 negative, no tax.",
+      "covers": [
+        "MS.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.17": 0,
+        "stateReturnsCalc.MS.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.single_at_zero_band_edge",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 Form 80-105 (4.7% over $10,000). Single, wages 18,300: line 16 = 18,300 - 2,300 - 6,000 = 10,000, all in the 0% band: line 17 = 0. Wages 18,301 would give 1 x rate, under 50 cents: 0.",
+      "covers": [
+        "MS.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 18300,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 18300,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.16": 10000,
+        "stateReturnsCalc.MS.lines.17": 0
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.head_of_family_one_child",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 Form 80-105 (4.7% over $10,000). Head of family with one dependent: line 11 = 8,000, line 10 = 1 x 1,500, line 12 = 9,500 (booklet p. 6: \"totals $9,500\"); standard deduction 3,400; line 16 = 40,000 - 3,400 - 9,500 = 27,100; line 17 = 17,100 x 4.7% = 804.",
+      "covers": [
+        "MS.filing_status_requirements",
+        "MS.personal_exemptions",
+        "MS.standard_deduction",
+        "MS.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2017-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.stateFilingStatus": "4",
+        "stateReturnsCalc.MS.lines.12": 9500,
+        "stateReturnsCalc.MS.lines.14": 3400,
+        "stateReturnsCalc.MS.lines.16": 27100,
+        "stateReturnsCalc.MS.lines.17": 804
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.mfj_one_earner_two_children",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 Form 80-105 (4.7% over $10,000). Married, joint return (only one spouse had income: all in column A): line 11 = 12,000, line 10 = 2 dependents x 1,500 = 3,000, line 12 = 15,000; standard deduction 4,600; line 16 = 80,000 - 4,600 - 15,000 = 60,400; line 17 = 50,400 x 4.7% = 2369.",
+      "covers": [
+        "MS.filing_status_requirements",
+        "MS.personal_exemptions",
+        "MS.standard_deduction",
+        "MS.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2017-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2016-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.stateFilingStatus": "1",
+        "stateReturnsCalc.MS.lines.12": 15000,
+        "stateReturnsCalc.MS.lines.16": 60400,
+        "stateReturnsCalc.MS.lines.17": 2369
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.mfj_combined_two_earners",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 Form 80-105 (4.7% over $10,000). Combined return, wages 60,000 (column A) and 40,000 (column B): the $4,600 standard deduction and $12,000 exemption (16,600) divided between the columns (booklet p. 6) keep both columns over $10,000, so taxable income over the two $10,000 bands is 100,000 - 16,600 - 20,000 = 63,400; line 17 = 63,400 x 4.7% = 2980.",
+      "covers": [
+        "MS.filing_status_requirements",
+        "MS.rates_brackets",
+        "MS.standard_deduction",
+        "MS.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.13": 60000,
+        "stateReturnsCalc.MS.lines.13-B": 40000,
+        "stateReturnsCalc.MS.lines.17": 2980,
+        "stateReturnsCalc.MS.stateTaxableIncome": 83400
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.married_filing_separate",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 Form 80-105 (4.7% over $10,000). Married filing separate returns: line 11 = 12,000, line 15 = one-half = 6,000 (booklet p. 7); standard deduction 2,300; line 16 = 45,000 - 2,300 - 6,000 = 36,700; line 17 = 26,700 x 4.7% = 1255.",
+      "covers": [
+        "MS.filing_status_requirements",
+        "MS.personal_exemptions",
+        "MS.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.stateFilingStatus": "3",
+        "stateReturnsCalc.MS.lines.15": 6000,
+        "stateReturnsCalc.MS.lines.14": 2300,
+        "stateReturnsCalc.MS.lines.16": 36700,
+        "stateReturnsCalc.MS.lines.17": 1255
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.age65_and_blind_exemptions",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 Form 80-105 (4.7% over $10,000). Single, born 1955 and blind: line 8 two boxes, line 10 = 3,000, line 12 = 9,000; line 16 = 40,000 - 2,300 - 9,000 = 28,700; line 17 = 18,700 x 4.7% = 879.",
+      "covers": [
+        "MS.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-03",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.8": 2,
+        "stateReturnsCalc.MS.lines.12": 9000,
+        "stateReturnsCalc.MS.lines.17": 879
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.retiree_pension_social_security_exempt",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 Form 80-105 (4.7% over $10,000). Single, born 1957: pension 1099-R 30,000 (code 7) and Social Security 20,000 are exempt in total (booklet p. 11, line 46); wages 10,000. Line 49 = 10,000; exemptions 6,000 + 1,500 (65 or over) = 7,500; line 16 = 10,000 - 2,300 - 7,500 = 200; no tax.",
+      "covers": [
+        "MS.retirement_income",
+        "MS.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1957-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.46": 0,
+        "stateReturnsCalc.MS.lines.49": 10000,
+        "stateReturnsCalc.MS.lines.12": 7500,
+        "stateReturnsCalc.MS.lines.16": 200,
+        "stateReturnsCalc.MS.lines.17": 0
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.early_ira_distribution_taxable",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 Form 80-105 (4.7% over $10,000). Single, age 40, wages 40,000, IRA distribution 10,000 code 1: taxable as an early distribution under the IRC, so not exempt retirement income (booklet p. 11, line 46). Line 49 = 50,000; line 16 = 41,700; line 17 = 1490.",
+      "covers": [
+        "MS.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1984-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "1",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.46": 10000,
+        "stateReturnsCalc.MS.lines.49": 50000,
+        "stateReturnsCalc.MS.lines.17": 1490
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.interest_us_and_other_state_bonds",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024. 1099-INT box 1 2,000, box 3 Treasury interest 1,000 (exempt), box 8 interest 500 from another state's bonds (taxable: \"Interest on obligations of other countries, states, cities ... outside of Mississippi is taxable\", line 43). Line 43 = 2,500; line 49 = 32,500.",
+      "covers": [
+        "MS.additions_subtractions",
+        "MS.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2000,
+              "treasuryInterest": 1000,
+              "taxExemptInterest": 500
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.43": 2500,
+        "stateReturnsCalc.MS.lines.49": 32500
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.national_guard_pay_cap",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 line 55: National Guard pay 20,000, \"the lesser of the National Guard or Reserve pay or the $15,000 statutory exclusion per taxpayer\" = 15,000. Line 66 = 60,000 - 15,000 = 45,000.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MS",
+            "section": "adjustments",
+            "itemKey": "ms-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "55",
+                "owner": "taxpayer",
+                "amount": 20000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.55": 15000,
+        "stateReturnsCalc.MS.lines.66": 45000
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.macs_contribution_cap",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 line 57: MACS contributions 15,000 by a single filer; \"the maximum annual contribution deductions are $20,000 for joint filers and $10,000 for single and other filers\" = 10,000. Line 66 = 50,000 - 10,000 = 40,000.",
+      "covers": [
+        "MS.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MS",
+            "section": "adjustments",
+            "itemKey": "ms-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "57",
+                "owner": "taxpayer",
+                "amount": 15000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.57": 10000,
+        "stateReturnsCalc.MS.lines.66": 40000
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.itemized_schedule_a",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80108248.pdf",
+      "sourceNote": "2024 Form 80-108 Schedule A: real estate taxes 5,000 and Mississippi income tax withheld 3,000 (federal Schedule A line 7 = 8,000); line 3b removes the state income tax: line 3c = 5,000; mortgage interest 10,000 (line 4); line 8 = 15,000 > 2,300. Line 16 = 80,000 - 15,000 - 6,000 = 59,000; line 17 = 49,000 x 4.7% = 2303.",
+      "covers": [
+        "MS.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 5000,
+          "mortgageInterest": 10000,
+          "charity": 0
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.A-3a": 8000,
+        "stateReturnsCalc.MS.lines.A-3c": 5000,
+        "stateReturnsCalc.MS.lines.A-4": 10000,
+        "stateReturnsCalc.MS.lines.A-8": 15000,
+        "stateReturnsCalc.MS.lines.14": 15000,
+        "stateReturnsCalc.MS.lines.17": 2303
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.long_term_care_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 Form 80-401 code 27: premiums of 3,000 on one policy; 25% = 750, \"not to exceed $500.00\" per policy = 500. Line 17 = 1490; line 20 = 990.",
+      "covers": [
+        "MS.other_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MS",
+            "section": "credits",
+            "itemKey": "ms-long-term-care",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "premiums": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.401-27": 500,
+        "stateReturnsCalc.MS.lines.19": 500,
+        "stateReturnsCalc.MS.lines.20": 990
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.mississippi_casino_winnings_excluded",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024. W-2G from a Mississippi casino, 5,000 (state MS, 150 withheld): \"not included in Mississippi income and no income tax credit is allowed for the amount of withholding\" (Form 80-107 instructions). Line 48 = 0; line 49 = 30,000 wages; line 24 = 0.",
+      "covers": [
+        "MS.additions_subtractions",
+        "MS.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 5000,
+              "state": "MS",
+              "stateTaxWithheld": 150
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.48": 0,
+        "stateReturnsCalc.MS.lines.49": 30000,
+        "stateReturnsCalc.MS.lines.24": 0
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.consumer_use_tax",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 line 21: out-of-state purchases of 1,000 without sales tax x 7% = 70; line 23 = 1490 + 70 = 1560.",
+      "covers": [
+        "MS.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MS",
+            "section": "credits",
+            "itemKey": "ms-other-taxes",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useTaxPurchases": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.21": 70,
+        "stateReturnsCalc.MS.lines.23": 1560
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.single_50k_wages",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 Form 80-105 (4.4% over $10,000). Single: line 38 wages 50,000 = line 13; line 14 standard deduction 2,300; line 11 exemption 6,000 = line 15; line 16 = 41,700; line 17 = 31,700 x 4.4% = 1395; line 24 withheld 1,000; balance due 395.",
+      "covers": [
+        "MS.rates_brackets",
+        "MS.standard_deduction",
+        "MS.personal_exemptions",
+        "MS.starting_point",
+        "MS.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.stateFilingStatus": "5",
+        "stateReturnsCalc.MS.lines.13": 50000,
+        "stateReturnsCalc.MS.lines.14": 2300,
+        "stateReturnsCalc.MS.lines.15": 6000,
+        "stateReturnsCalc.MS.lines.16": 41700,
+        "stateReturnsCalc.MS.lines.17": 1395,
+        "stateReturnsCalc.MS.lines.24": 1000,
+        "stateReturnsCalc.MS.amountOwed": 395
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.single_zero_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 Form 80-105 (4.4% over $10,000). No income: line 16 negative, no tax.",
+      "covers": [
+        "MS.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.17": 0,
+        "stateReturnsCalc.MS.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.single_at_zero_band_edge",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 Form 80-105 (4.4% over $10,000). Single, wages 18,300: line 16 = 18,300 - 2,300 - 6,000 = 10,000, all in the 0% band: line 17 = 0. Wages 18,301 would give 1 x rate, under 50 cents: 0.",
+      "covers": [
+        "MS.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 18300,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 18300,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.16": 10000,
+        "stateReturnsCalc.MS.lines.17": 0
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.head_of_family_one_child",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 Form 80-105 (4.4% over $10,000). Head of family with one dependent: line 11 = 8,000, line 10 = 1 x 1,500, line 12 = 9,500 (booklet p. 6: \"totals $9,500\"); standard deduction 3,400; line 16 = 40,000 - 3,400 - 9,500 = 27,100; line 17 = 17,100 x 4.4% = 752.",
+      "covers": [
+        "MS.filing_status_requirements",
+        "MS.personal_exemptions",
+        "MS.standard_deduction",
+        "MS.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2018-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.stateFilingStatus": "4",
+        "stateReturnsCalc.MS.lines.12": 9500,
+        "stateReturnsCalc.MS.lines.14": 3400,
+        "stateReturnsCalc.MS.lines.16": 27100,
+        "stateReturnsCalc.MS.lines.17": 752
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.mfj_one_earner_two_children",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 Form 80-105 (4.4% over $10,000). Married, joint return (only one spouse had income: all in column A): line 11 = 12,000, line 10 = 2 dependents x 1,500 = 3,000, line 12 = 15,000; standard deduction 4,600; line 16 = 80,000 - 4,600 - 15,000 = 60,400; line 17 = 50,400 x 4.4% = 2218.",
+      "covers": [
+        "MS.filing_status_requirements",
+        "MS.personal_exemptions",
+        "MS.standard_deduction",
+        "MS.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2018-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2017-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.stateFilingStatus": "1",
+        "stateReturnsCalc.MS.lines.12": 15000,
+        "stateReturnsCalc.MS.lines.16": 60400,
+        "stateReturnsCalc.MS.lines.17": 2218
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.mfj_combined_two_earners",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 Form 80-105 (4.4% over $10,000). Combined return, wages 60,000 (column A) and 40,000 (column B): the $4,600 standard deduction and $12,000 exemption (16,600) divided between the columns (booklet p. 6) keep both columns over $10,000, so taxable income over the two $10,000 bands is 100,000 - 16,600 - 20,000 = 63,400; line 17 = 63,400 x 4.4% = 2790.",
+      "covers": [
+        "MS.filing_status_requirements",
+        "MS.rates_brackets",
+        "MS.standard_deduction",
+        "MS.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.13": 60000,
+        "stateReturnsCalc.MS.lines.13-B": 40000,
+        "stateReturnsCalc.MS.lines.17": 2790,
+        "stateReturnsCalc.MS.stateTaxableIncome": 83400
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.married_filing_separate",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 Form 80-105 (4.4% over $10,000). Married filing separate returns: line 11 = 12,000, line 15 = one-half = 6,000 (booklet p. 7); standard deduction 2,300; line 16 = 45,000 - 2,300 - 6,000 = 36,700; line 17 = 26,700 x 4.4% = 1175.",
+      "covers": [
+        "MS.filing_status_requirements",
+        "MS.personal_exemptions",
+        "MS.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.stateFilingStatus": "3",
+        "stateReturnsCalc.MS.lines.15": 6000,
+        "stateReturnsCalc.MS.lines.14": 2300,
+        "stateReturnsCalc.MS.lines.16": 36700,
+        "stateReturnsCalc.MS.lines.17": 1175
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.age65_and_blind_exemptions",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 Form 80-105 (4.4% over $10,000). Single, born 1955 and blind: line 8 two boxes, line 10 = 3,000, line 12 = 9,000; line 16 = 40,000 - 2,300 - 9,000 = 28,700; line 17 = 18,700 x 4.4% = 823.",
+      "covers": [
+        "MS.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-03",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.8": 2,
+        "stateReturnsCalc.MS.lines.12": 9000,
+        "stateReturnsCalc.MS.lines.17": 823
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.retiree_pension_social_security_exempt",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 Form 80-105 (4.4% over $10,000). Single, born 1957: pension 1099-R 30,000 (code 7) and Social Security 20,000 are exempt in total (booklet p. 11, line 46); wages 10,000. Line 49 = 10,000; exemptions 6,000 + 1,500 (65 or over) = 7,500; line 16 = 10,000 - 2,300 - 7,500 = 200; no tax.",
+      "covers": [
+        "MS.retirement_income",
+        "MS.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1957-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.46": 0,
+        "stateReturnsCalc.MS.lines.49": 10000,
+        "stateReturnsCalc.MS.lines.12": 7500,
+        "stateReturnsCalc.MS.lines.16": 200,
+        "stateReturnsCalc.MS.lines.17": 0
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.early_ira_distribution_taxable",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 Form 80-105 (4.4% over $10,000). Single, age 40, wages 40,000, IRA distribution 10,000 code 1: taxable as an early distribution under the IRC, so not exempt retirement income (booklet p. 11, line 46). Line 49 = 50,000; line 16 = 41,700; line 17 = 1395.",
+      "covers": [
+        "MS.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1985-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "1",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.46": 10000,
+        "stateReturnsCalc.MS.lines.49": 50000,
+        "stateReturnsCalc.MS.lines.17": 1395
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.interest_us_and_other_state_bonds",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025. 1099-INT box 1 2,000, box 3 Treasury interest 1,000 (exempt), box 8 interest 500 from another state's bonds (taxable: \"Interest on obligations of other countries, states, cities ... outside of Mississippi is taxable\", line 43). Line 43 = 2,500; line 49 = 32,500.",
+      "covers": [
+        "MS.additions_subtractions",
+        "MS.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2000,
+              "treasuryInterest": 1000,
+              "taxExemptInterest": 500
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.43": 2500,
+        "stateReturnsCalc.MS.lines.49": 32500
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.national_guard_pay_cap",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 line 55: National Guard pay 20,000, \"the lesser of the National Guard or Reserve pay or the $15,000 statutory exclusion per taxpayer\" = 15,000. Line 66 = 60,000 - 15,000 = 45,000.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MS",
+            "section": "adjustments",
+            "itemKey": "ms-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "55",
+                "owner": "taxpayer",
+                "amount": 20000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.55": 15000,
+        "stateReturnsCalc.MS.lines.66": 45000
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.macs_contribution_cap",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 line 57: MACS contributions 15,000 by a single filer; \"the maximum annual contribution deductions are $20,000 for joint filers and $10,000 for single and other filers\" = 10,000. Line 66 = 50,000 - 10,000 = 40,000.",
+      "covers": [
+        "MS.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MS",
+            "section": "adjustments",
+            "itemKey": "ms-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "57",
+                "owner": "taxpayer",
+                "amount": 15000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.57": 10000,
+        "stateReturnsCalc.MS.lines.66": 40000
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.itemized_schedule_a",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80108258%201.pdf",
+      "sourceNote": "2025 Form 80-108 Schedule A: real estate taxes 5,000 and Mississippi income tax withheld 3,000 (federal Schedule A line 7 = 8,000); line 3b removes the state income tax: line 3c = 5,000; mortgage interest 10,000 (line 4); line 8 = 15,000 > 2,300. Line 16 = 80,000 - 15,000 - 6,000 = 59,000; line 17 = 49,000 x 4.4% = 2156.",
+      "covers": [
+        "MS.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 5000,
+          "mortgageInterest": 10000,
+          "charity": 0
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.A-3a": 8000,
+        "stateReturnsCalc.MS.lines.A-3c": 5000,
+        "stateReturnsCalc.MS.lines.A-4": 10000,
+        "stateReturnsCalc.MS.lines.A-8": 15000,
+        "stateReturnsCalc.MS.lines.14": 15000,
+        "stateReturnsCalc.MS.lines.17": 2156
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.long_term_care_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 Form 80-401 code 27: premiums of 3,000 on one policy; 25% = 750, \"not to exceed $500.00\" per policy = 500. Line 17 = 1395; line 20 = 895.",
+      "covers": [
+        "MS.other_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MS",
+            "section": "credits",
+            "itemKey": "ms-long-term-care",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "premiums": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.401-27": 500,
+        "stateReturnsCalc.MS.lines.19": 500,
+        "stateReturnsCalc.MS.lines.20": 895
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.mississippi_casino_winnings_excluded",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025. W-2G from a Mississippi casino, 5,000 (state MS, 150 withheld): \"not included in Mississippi income and no income tax credit is allowed for the amount of withholding\" (Form 80-107 instructions). Line 48 = 0; line 49 = 30,000 wages; line 24 = 0.",
+      "covers": [
+        "MS.additions_subtractions",
+        "MS.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 5000,
+              "state": "MS",
+              "stateTaxWithheld": 150
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.48": 0,
+        "stateReturnsCalc.MS.lines.49": 30000,
+        "stateReturnsCalc.MS.lines.24": 0
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.consumer_use_tax",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 line 21: out-of-state purchases of 1,000 without sales tax x 7% = 70; line 23 = 1395 + 70 = 1465.",
+      "covers": [
+        "MS.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MS",
+            "section": "credits",
+            "itemKey": "ms-other-taxes",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useTaxPurchases": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.21": 70,
+        "stateReturnsCalc.MS.lines.23": 1465
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.single_50k_wages",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/individual/tax-rates",
+      "sourceNote": "2026: 4% over $10,000 (HB 531 of 2022, DOR tax rates page; no 2026 Form 80-105 yet). Single: line 38 wages 50,000 = line 13; line 14 standard deduction 2,300; line 11 exemption 6,000 = line 15; line 16 = 41,700; line 17 = 31,700 x 4% = 1268; line 24 withheld 1,000; balance due 268.",
+      "covers": [
+        "MS.rates_brackets",
+        "MS.standard_deduction",
+        "MS.personal_exemptions",
+        "MS.starting_point",
+        "MS.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.stateFilingStatus": "5",
+        "stateReturnsCalc.MS.lines.13": 50000,
+        "stateReturnsCalc.MS.lines.14": 2300,
+        "stateReturnsCalc.MS.lines.15": 6000,
+        "stateReturnsCalc.MS.lines.16": 41700,
+        "stateReturnsCalc.MS.lines.17": 1268,
+        "stateReturnsCalc.MS.lines.24": 1000,
+        "stateReturnsCalc.MS.amountOwed": 268
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.single_zero_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/individual/tax-rates",
+      "sourceNote": "2026: 4% over $10,000 (HB 531 of 2022, DOR tax rates page; no 2026 Form 80-105 yet). No income: line 16 negative, no tax.",
+      "covers": [
+        "MS.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.17": 0,
+        "stateReturnsCalc.MS.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.single_at_zero_band_edge",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/individual/tax-rates",
+      "sourceNote": "2026: 4% over $10,000 (HB 531 of 2022, DOR tax rates page; no 2026 Form 80-105 yet). Single, wages 18,300: line 16 = 18,300 - 2,300 - 6,000 = 10,000, all in the 0% band: line 17 = 0. Wages 18,301 would give 1 x rate, under 50 cents: 0.",
+      "covers": [
+        "MS.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 18300,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 18300,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.16": 10000,
+        "stateReturnsCalc.MS.lines.17": 0
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.head_of_family_one_child",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/individual/tax-rates",
+      "sourceNote": "2026: 4% over $10,000 (HB 531 of 2022, DOR tax rates page; no 2026 Form 80-105 yet). Head of family with one dependent: line 11 = 8,000, line 10 = 1 x 1,500, line 12 = 9,500 (booklet p. 6: \"totals $9,500\"); standard deduction 3,400; line 16 = 40,000 - 3,400 - 9,500 = 27,100; line 17 = 17,100 x 4% = 684.",
+      "covers": [
+        "MS.filing_status_requirements",
+        "MS.personal_exemptions",
+        "MS.standard_deduction",
+        "MS.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2019-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.stateFilingStatus": "4",
+        "stateReturnsCalc.MS.lines.12": 9500,
+        "stateReturnsCalc.MS.lines.14": 3400,
+        "stateReturnsCalc.MS.lines.16": 27100,
+        "stateReturnsCalc.MS.lines.17": 684
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.mfj_one_earner_two_children",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/individual/tax-rates",
+      "sourceNote": "2026: 4% over $10,000 (HB 531 of 2022, DOR tax rates page; no 2026 Form 80-105 yet). Married, joint return (only one spouse had income: all in column A): line 11 = 12,000, line 10 = 2 dependents x 1,500 = 3,000, line 12 = 15,000; standard deduction 4,600; line 16 = 80,000 - 4,600 - 15,000 = 60,400; line 17 = 50,400 x 4% = 2016.",
+      "covers": [
+        "MS.filing_status_requirements",
+        "MS.personal_exemptions",
+        "MS.standard_deduction",
+        "MS.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2019-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2018-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.stateFilingStatus": "1",
+        "stateReturnsCalc.MS.lines.12": 15000,
+        "stateReturnsCalc.MS.lines.16": 60400,
+        "stateReturnsCalc.MS.lines.17": 2016
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.mfj_combined_two_earners",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/individual/tax-rates",
+      "sourceNote": "2026: 4% over $10,000 (HB 531 of 2022, DOR tax rates page; no 2026 Form 80-105 yet). Combined return, wages 60,000 (column A) and 40,000 (column B): the $4,600 standard deduction and $12,000 exemption (16,600) divided between the columns (booklet p. 6) keep both columns over $10,000, so taxable income over the two $10,000 bands is 100,000 - 16,600 - 20,000 = 63,400; line 17 = 63,400 x 4% = 2536.",
+      "covers": [
+        "MS.filing_status_requirements",
+        "MS.rates_brackets",
+        "MS.standard_deduction",
+        "MS.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.13": 60000,
+        "stateReturnsCalc.MS.lines.13-B": 40000,
+        "stateReturnsCalc.MS.lines.17": 2536,
+        "stateReturnsCalc.MS.stateTaxableIncome": 83400
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.married_filing_separate",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/individual/tax-rates",
+      "sourceNote": "2026: 4% over $10,000 (HB 531 of 2022, DOR tax rates page; no 2026 Form 80-105 yet). Married filing separate returns: line 11 = 12,000, line 15 = one-half = 6,000 (booklet p. 7); standard deduction 2,300; line 16 = 45,000 - 2,300 - 6,000 = 36,700; line 17 = 26,700 x 4% = 1068.",
+      "covers": [
+        "MS.filing_status_requirements",
+        "MS.personal_exemptions",
+        "MS.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.stateFilingStatus": "3",
+        "stateReturnsCalc.MS.lines.15": 6000,
+        "stateReturnsCalc.MS.lines.14": 2300,
+        "stateReturnsCalc.MS.lines.16": 36700,
+        "stateReturnsCalc.MS.lines.17": 1068
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.age65_and_blind_exemptions",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/individual/tax-rates",
+      "sourceNote": "2026: 4% over $10,000 (HB 531 of 2022, DOR tax rates page; no 2026 Form 80-105 yet). Single, born 1955 and blind: line 8 two boxes, line 10 = 3,000, line 12 = 9,000; line 16 = 40,000 - 2,300 - 9,000 = 28,700; line 17 = 18,700 x 4% = 748.",
+      "covers": [
+        "MS.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-03",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.8": 2,
+        "stateReturnsCalc.MS.lines.12": 9000,
+        "stateReturnsCalc.MS.lines.17": 748
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.retiree_pension_social_security_exempt",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/individual/tax-rates",
+      "sourceNote": "2026: 4% over $10,000 (HB 531 of 2022, DOR tax rates page; no 2026 Form 80-105 yet). Single, born 1957: pension 1099-R 30,000 (code 7) and Social Security 20,000 are exempt in total (booklet p. 11, line 46); wages 10,000. Line 49 = 10,000; exemptions 6,000 + 1,500 (65 or over) = 7,500; line 16 = 10,000 - 2,300 - 7,500 = 200; no tax.",
+      "covers": [
+        "MS.retirement_income",
+        "MS.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1957-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.46": 0,
+        "stateReturnsCalc.MS.lines.49": 10000,
+        "stateReturnsCalc.MS.lines.12": 7500,
+        "stateReturnsCalc.MS.lines.16": 200,
+        "stateReturnsCalc.MS.lines.17": 0
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.early_ira_distribution_taxable",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/individual/tax-rates",
+      "sourceNote": "2026: 4% over $10,000 (HB 531 of 2022, DOR tax rates page; no 2026 Form 80-105 yet). Single, age 40, wages 40,000, IRA distribution 10,000 code 1: taxable as an early distribution under the IRC, so not exempt retirement income (booklet p. 11, line 46). Line 49 = 50,000; line 16 = 41,700; line 17 = 1268.",
+      "covers": [
+        "MS.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1986-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "1",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.46": 10000,
+        "stateReturnsCalc.MS.lines.49": 50000,
+        "stateReturnsCalc.MS.lines.17": 1268
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.interest_us_and_other_state_bonds",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2026. 1099-INT box 1 2,000, box 3 Treasury interest 1,000 (exempt), box 8 interest 500 from another state's bonds (taxable: \"Interest on obligations of other countries, states, cities ... outside of Mississippi is taxable\", line 43). Line 43 = 2,500; line 49 = 32,500.",
+      "covers": [
+        "MS.additions_subtractions",
+        "MS.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 2000,
+              "treasuryInterest": 1000,
+              "taxExemptInterest": 500
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.43": 2500,
+        "stateReturnsCalc.MS.lines.49": 32500
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.national_guard_pay_cap",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2026 line 55: National Guard pay 20,000, \"the lesser of the National Guard or Reserve pay or the $15,000 statutory exclusion per taxpayer\" = 15,000. Line 66 = 60,000 - 15,000 = 45,000.",
+      "covers": [
+        "MS.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MS",
+            "section": "adjustments",
+            "itemKey": "ms-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "55",
+                "owner": "taxpayer",
+                "amount": 20000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.55": 15000,
+        "stateReturnsCalc.MS.lines.66": 45000
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.macs_contribution_cap",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2026 line 57: MACS contributions 15,000 by a single filer; \"the maximum annual contribution deductions are $20,000 for joint filers and $10,000 for single and other filers\" = 10,000. Line 66 = 50,000 - 10,000 = 40,000.",
+      "covers": [
+        "MS.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MS",
+            "section": "adjustments",
+            "itemKey": "ms-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "57",
+                "owner": "taxpayer",
+                "amount": 15000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.57": 10000,
+        "stateReturnsCalc.MS.lines.66": 40000
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.itemized_schedule_a",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80108258%201.pdf",
+      "sourceNote": "2026 Form 80-108 Schedule A: real estate taxes 5,000 and Mississippi income tax withheld 3,000 (federal Schedule A line 7 = 8,000); line 3b removes the state income tax: line 3c = 5,000; mortgage interest 10,000 (line 4); line 8 = 15,000 > 2,300. Line 16 = 80,000 - 15,000 - 6,000 = 59,000; line 17 = 49,000 x 4% = 1960.",
+      "covers": [
+        "MS.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 5000,
+          "mortgageInterest": 10000,
+          "charity": 0
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.A-3a": 8000,
+        "stateReturnsCalc.MS.lines.A-3c": 5000,
+        "stateReturnsCalc.MS.lines.A-4": 10000,
+        "stateReturnsCalc.MS.lines.A-8": 15000,
+        "stateReturnsCalc.MS.lines.14": 15000,
+        "stateReturnsCalc.MS.lines.17": 1960
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.long_term_care_credit",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2026 Form 80-401 code 27: premiums of 3,000 on one policy; 25% = 750, \"not to exceed $500.00\" per policy = 500. Line 17 = 1268; line 20 = 768.",
+      "covers": [
+        "MS.other_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MS",
+            "section": "credits",
+            "itemKey": "ms-long-term-care",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "premiums": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.401-27": 500,
+        "stateReturnsCalc.MS.lines.19": 500,
+        "stateReturnsCalc.MS.lines.20": 768
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.mississippi_casino_winnings_excluded",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2026. W-2G from a Mississippi casino, 5,000 (state MS, 150 withheld): \"not included in Mississippi income and no income tax credit is allowed for the amount of withholding\" (Form 80-107 instructions). Line 48 = 0; line 49 = 30,000 wages; line 24 = 0.",
+      "covers": [
+        "MS.additions_subtractions",
+        "MS.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "W-2G",
+              "payer": "Casino",
+              "amount": 5000,
+              "state": "MS",
+              "stateTaxWithheld": 150
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.48": 0,
+        "stateReturnsCalc.MS.lines.49": 30000,
+        "stateReturnsCalc.MS.lines.24": 0
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2026.consumer_use_tax",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2026 line 21: out-of-state purchases of 1,000 without sales tax x 7% = 70; line 23 = 1268 + 70 = 1338.",
+      "covers": [
+        "MS.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MS",
+            "section": "credits",
+            "itemKey": "ms-other-taxes",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "useTaxPurchases": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.21": 70,
+        "stateReturnsCalc.MS.lines.23": 1338
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2024.dependent_care_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024. Combined return, wages 30,000 and 15,000, one child, 3,000 of care: federal AGI 45,000, federal Form 2441 line 8 = .20, credit 600 (within the federal tax). Code 44 = 25% x 600 = 150 (federal AGI not over $50,000). Mississippi: deduction 4,600 + exemptions 12,000 + 1,500 = 18,100 against the income over the two $10,000 bands (20,000 + 5,000): 6,900 x 4.7% = 324; line 20 = 324 - 150 = 174.",
+      "covers": [
+        "MS.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 15000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2017-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.401-44": 150,
+        "stateReturnsCalc.MS.lines.17": 324,
+        "stateReturnsCalc.MS.lines.20": 174
+      }
+    },
+    {
+      "jurisdiction": "MS",
+      "id": "MS.2025.dependent_care_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025. Combined return, wages 30,000 and 15,000, one child, 3,000 of care: federal AGI 45,000, federal Form 2441 line 8 = .20, credit 600 (within the federal tax). Code 44 = 25% x 600 = 150 (federal AGI not over $50,000). Mississippi: deduction 4,600 + exemptions 12,000 + 1,500 = 18,100 against the income over the two $10,000 bands (20,000 + 5,000): 6,900 x 4.4% = 304; line 20 = 304 - 150 = 154.",
+      "covers": [
+        "MS.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 15000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2018-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MS"
+      },
+      "expect": {
+        "stateReturnsCalc.MS.lines.401-44": 150,
+        "stateReturnsCalc.MS.lines.17": 304,
+        "stateReturnsCalc.MS.lines.20": 154
+      }
+    }
+  ]
+}
