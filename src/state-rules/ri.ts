@@ -1,0 +1,553 @@
+/**
+ * Rhode Island (WP-S4): resident Form RI-1040 for tax years 2024, 2025 and 2026, line by line, with RI Schedule M
+ * (modifications, including the Social Security and pension modifications), the Standard Deduction and Exemption
+ * Worksheets (phase-out), the Tax Table / Tax Computation Worksheet, RI Schedule I (25% of the federal child and
+ * dependent care credit), RI Schedule EIC (16%, refundable), Form RI-1040H (property tax relief credit) and RI Schedule
+ * U (use tax).
+ *
+ * Sources, read 2026-11-30 on tax.ri.gov (sites/g/files/xkgbur541/files/...):
+ * - 2024 and 2025 RI-1040 instructions (2024-12/2024 1040R Instructions - updated 12092024.pdf; 2025-12/2025 1040R
+ *   Instructions 122025.pdf): who must file, filing status, lines 1-18, Schedules I, II, W, E, EIC (16%), Schedule M
+ *   lines 1a-1y / 2a-2m (2024: 1a-1w / 2a-2l), the pension modification table ($20,000 for 2024, $50,000 for 2025;
+ *   born on or before May 1, 1958 / March 1, 1959; federal AGI at most $104,200 / $130,250 / $104,225 for 2024 and
+ *   $107,000 / $133,750 for 2025), the 529 modification ($500, $1,000 joint).
+ * - 2024 and 2025 Forms RI-1040 (pages 1-5), RI Schedule M, the Social Security Modification Worksheets (federal AGI
+ *   "less than" the same amounts), Tax Rate and Worksheets (standard deduction $10,550 / $21,150 / $10,575 / $15,850
+ *   for 2024 and $10,900 / $21,800 / $10,900 / $16,350 for 2025; exemption $4,950 / $5,100; phase-out from $246,450
+ *   in $7,050 steps, from $254,250 in $7,250 steps, 20% per step), the RI Tax Tables (under $100,000, $50 rows; tax at
+ *   the row midpoint, the first row 0) and Tax Computation Worksheets (subtraction $774.50 / $2,957.52 for 2024,
+ *   $799.00 / $3,051.46 for 2025), Form RI-1040H (maximum $675 / $700, household income limit $39,275 / $40,730,
+ *   the percent-of-income table), RI Schedule U (use tax table).
+ * - ADV 2025-22 (2025-11/ADV_2025_22_Inflation_Adjustments.pdf): 2026 standard deduction $11,200 / $22,400 / $11,200 /
+ *   $16,800, exemption $5,250, phase-out $261,000 to $290,800 in $7,450 steps, rate schedule 3.75% to $82,050, 4.75%
+ *   to $186,450, 5.99% above.
+ * - 2026 drafts posted on the Software Developers page (tax.ri.gov/resources/software-developers, October and November
+ *   2026): RI-1040 instructions (Schedule M relettered: 1f 529, 1q Social Security, 1r pensions, 1u military pensions,
+ *   totals 1x and 2m; born on or before January 1, 1960; federal AGI $110,500 / $138,100), Tax Tables and Computation
+ *   Worksheet ($820.50 / $3,132.48), Social Security Worksheet, RI-1040H ($41,425, $715), Schedule U.
+ *
+ * Left to other packages: part-year and nonresident returns (RI-1040NR, WP-M1 / WP-M2; the nonresident tax below is
+ * the old approximation), the credit for income taxes paid to other states (RI Schedule II and RI-1040MU, WP-M2: the
+ * generic formula is used), the individual mandate penalty worksheet (a typed amount), TDI (WP-P) and the return itself.
+ */
+import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
+import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { bracketTax, dollars, legacyOtherStateCredit, num, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+
+const RIDOT = 'https://tax.ri.gov/sites/g/files/xkgbur541/files';
+
+export type RiStatus = 'single' | 'mfj' | 'mfs' | 'hoh' | 'qw';
+
+export interface RiYearRules extends StateYearRulesBase {
+  /** Uniform rate schedule: 3.75% to `b1`, 4.75% to `b2`, 5.99% above. */
+  b1: number;
+  b2: number;
+  /** Tax Computation Worksheet (taxable income of $100,000 or more): column (d) subtraction amounts. */
+  subtraction: { b2: number; b3: number };
+  standardDeduction: Record<RiStatus, number>;
+  exemption: number;
+  /** Standard Deduction and Exemption Worksheets: phase-out start and step (four 20% steps). */
+  phaseout: { start: number; step: number };
+  /** Schedule M lines 1s / 1t: born on or before this date; federal AGI limits; pension cap per person. */
+  retirement: { bornOnOrBefore: string; agiLimit: Record<RiStatus, number>; pensionCap: number };
+  /** RI-1040H: household income ranges (upper bounds of the 3%, 4%, 5% and 6%/5% rows), income limit, maximum credit. */
+  relief: { bounds: [number, number, number, number]; incomeLimit: number; max: number };
+  /** Schedule U use tax table: [at least, less than, amount]; at or over the last bound, AGI x 0.08%. */
+  useTaxTable: [number, number, number][];
+  /** Schedule M line letters (2024: decreasing total 1w, increasing total 2l; 2025: 1y, 2m). */
+  mDecTotal: string;
+  mIncTotal: string;
+  /** Schedule M letters of the 529, Social Security, pension and military pension modifications. */
+  mLetters: { s529: string; ss: string; pension: string; military: string };
+  provisional: string[];
+}
+const M_LETTERS_2025 = { s529: '1g', ss: '1s', pension: '1t', military: '1v' };
+
+const EIC_RATE = 0.16; // RI Schedule EIC line 40: "16%"
+const CHILD_CARE_RATE = 0.25; // RI Schedule I line 21: "Multiply line 20 by 25%"
+const CAP_529 = { single: 500, joint: 1000 }; // Schedule M line 1g: "Not to exceed $500 ($1,000 if joint return)"
+
+const STD_2025: Record<RiStatus, number> = { single: 10900, mfj: 21800, qw: 21800, mfs: 10900, hoh: 16350 };
+const RETIRE_2025: RiYearRules['retirement'] = {
+  bornOnOrBefore: '1959-03-01', agiLimit: { single: 107000, hoh: 107000, mfs: 107000, mfj: 133750, qw: 133750 }, pensionCap: 50000,
+};
+const RELIEF_2025: RiYearRules['relief'] = { bounds: [6991, 10481, 13971, 17461], incomeLimit: 40730, max: 700 };
+const USE_TAX_2025: [number, number, number][] = [[0, 8350, 5], [8350, 16700, 10], [16700, 25050, 15], [25050, 33400, 20], [33400, 41750, 25],
+  [41750, 50150, 30], [50150, 58500, 35], [58500, 66850, 40], [66850, 75200, 45], [75200, 83550, 50], [83550, 91950, 55], [91950, 100300, 60]];
+
+export const RI_RULES: Partial<Record<TaxYear, RiYearRules>> = {
+  2024: {
+    sources: [`${RIDOT}/2024-12/2024%201040R%20Instructions%20-%20updated%2012092024.pdf`, `${RIDOT}/2024-12/2024_1040WE_w.pdf`,
+      `${RIDOT}/2024-12/2024%20Tax%20Rate%20and%20Worksheets.pdf`, `${RIDOT}/2024-12/2024%20RI%20Tax%20Tables_Complete.pdf`,
+      `${RIDOT}/2024-12/2024%20RI%20Schedule%20M_w.pdf`, `${RIDOT}/2024-12/Social%20Security%20Worksheet_w.pdf`,
+      `${RIDOT}/2024-12/2024%201040H_w.pdf`, `${RIDOT}/2024-12/2024%20RI%20Schedule%20U_w.pdf`],
+    b1: 77450, b2: 176050,
+    subtraction: { b2: 774.50, b3: 2957.52 },
+    standardDeduction: { single: 10550, mfj: 21150, qw: 21150, mfs: 10575, hoh: 15850 },
+    exemption: 4950,
+    phaseout: { start: 246450, step: 7050 },
+    retirement: { bornOnOrBefore: '1958-05-01', agiLimit: { single: 104200, hoh: 104200, mfs: 104225, mfj: 130250, qw: 130250 }, pensionCap: 20000 },
+    relief: { bounds: [6741, 10106, 13471, 16836], incomeLimit: 39275, max: 675 },
+    useTaxTable: [[0, 8100, 5], [8100, 16250, 10], [16250, 24400, 15], [24400, 32550, 20], [32550, 40700, 25], [40700, 48850, 30],
+      [48850, 57000, 35], [57000, 65100, 40], [65100, 73250, 45], [73250, 81400, 50], [81400, 89550, 55], [89550, 97700, 60]],
+    mDecTotal: '1w', mIncTotal: '2l', mLetters: M_LETTERS_2025,
+    provisional: [],
+  },
+  2025: {
+    sources: [`${RIDOT}/2025-12/2025%201040R%20Instructions%20122025.pdf`, `${RIDOT}/2026-01/2025_1040WE_w.pdf`,
+      `${RIDOT}/2026-01/2025%20Tax%20Rate%20and%20Worksheets.pdf`, `${RIDOT}/2026-01/2025%20RI%20Tax%20Tables_Full.pdf`,
+      `${RIDOT}/2026-01/2025%20RI%20Schedule%20M_w.pdf`, `${RIDOT}/2026-01/Social%20Security%20Worksheet_b.pdf`,
+      `${RIDOT}/2026-01/2025%201040H_w.pdf`, `${RIDOT}/2026-01/2025%20RI%20Schedule%20U_w.pdf`],
+    b1: 79900, b2: 181650,
+    subtraction: { b2: 799.00, b3: 3051.46 },
+    standardDeduction: STD_2025,
+    exemption: 5100,
+    phaseout: { start: 254250, step: 7250 },
+    retirement: RETIRE_2025,
+    relief: RELIEF_2025,
+    useTaxTable: USE_TAX_2025,
+    mDecTotal: '1y', mIncTotal: '2m', mLetters: M_LETTERS_2025,
+    provisional: [],
+  },
+  2026: {
+    sources: [`${RIDOT}/2025-11/ADV_2025_22_Inflation_Adjustments.pdf`, `${RIDOT}/2026-11/2026%201040R%20Instructions_112026_b.pdf`,
+      `${RIDOT}/2026-10/2026%20RI%20Tax%20Tables_Multi_d.pdf`, `${RIDOT}/2026-11/Social%20Security%20Worksheet_d.pdf`,
+      `${RIDOT}/2026-11/2026%201040H_bd.pdf`, `${RIDOT}/2026-11/2026%20RI%20Schedule%20U_bd.pdf`, `${RIDOT}/2026-11/2026%20RI%20Schedule%20M_v3_bd.pdf`],
+    // ADV 2025-22, Tax Year 2026 tables; draft 2026 Tax Computation Worksheet: subtractions $820.50 / $3,132.48.
+    b1: 82050, b2: 186450,
+    subtraction: { b2: 820.50, b3: 3132.48 },
+    standardDeduction: { single: 11200, mfj: 22400, qw: 22400, mfs: 11200, hoh: 16800 },
+    exemption: 5250,
+    phaseout: { start: 261000, step: 7450 },
+    // Draft 2026 instructions (Schedule M lines 1q / 1r: born on or before January 1, 1960; federal AGI $110,500 /
+    // $138,100), draft Social Security Worksheet, draft RI-1040H ($41,425, $715; rows from 7,106 / 10,656 / 14,206 /
+    // 17,756), draft Schedule U table.
+    retirement: { bornOnOrBefore: '1960-01-01', agiLimit: { single: 110500, hoh: 110500, mfs: 110500, mfj: 138100, qw: 138100 }, pensionCap: 50000 },
+    relief: { bounds: [7106, 10656, 14206, 17756], incomeLimit: 41425, max: 715 },
+    useTaxTable: [[0, 8806, 5], [8806, 17611, 10], [17611, 26416, 15], [26416, 35221, 20], [35221, 44021, 25], [44021, 52826, 30],
+      [52826, 61631, 35], [61631, 70436, 40], [70436, 79236, 45], [79236, 88041, 50], [88041, 96846, 55], [96846, 105651, 60]],
+    mDecTotal: '1x', mIncTotal: '2m', mLetters: { s529: '1f', ss: '1q', pension: '1r', military: '1u' },
+    provisional: [
+      'The 2026 RI-1040 and its schedules are drafts (posted for software developers in October and November 2026): the figures may change before the final forms.',
+    ],
+  },
+};
+
+/** RI-1040 filing status: as on the federal return; a qualifying surviving spouse checks qualifying widow(er). */
+export function riFilingStatus(status: FilingStatus): RiStatus {
+  if (status === 'married_joint') return 'mfj';
+  if (status === 'married_separate') return 'mfs';
+  if (status === 'head_of_household') return 'hoh';
+  if (status === 'qualifying_surviving_spouse') return 'qw';
+  return 'single';
+}
+
+/** The uniform rate schedule. */
+export function riScheduleTax(taxable: number, rules: RiYearRules): number {
+  return bracketTax(taxable, [{ rate: 0.0375, min: 0, max: rules.b1 }, { rate: 0.0475, min: rules.b1, max: rules.b2 }, { rate: 0.0599, min: rules.b2, max: Infinity }]);
+}
+
+/**
+ * Line 8: the RI Tax Table under $100,000 ($50 rows, the tax at the row midpoint rounded to whole dollars, the first row
+ * 0-50 taxed 0), or the Tax Computation Worksheet ((a) x (b) - (d), in cents).
+ */
+export function riTax(taxable: number, rules: RiYearRules): number {
+  const x = Math.max(0, taxable);
+  if (x >= 100000) {
+    if (x > rules.b2) return r2(x * 0.0599 - rules.subtraction.b3);
+    if (x > rules.b1) return r2(x * 0.0475 - rules.subtraction.b2);
+    return r2(x * 0.0375);
+  }
+  if (x < 50) return 0;
+  const lo = Math.floor(x / 50) * 50;
+  return dollars(riScheduleTax(lo + 25, rules));
+}
+
+/** Standard Deduction and Exemption Worksheets: the share kept (1, 0.8, 0.6, 0.4, 0.2 or 0) by modified federal AGI. */
+export function riPhaseoutShare(modifiedAgi: number, rules: RiYearRules): number {
+  const over = modifiedAgi - rules.phaseout.start;
+  if (over <= 0) return 1;
+  if (over > 4 * rules.phaseout.step) return 0;
+  const steps = Math.ceil(over / rules.phaseout.step - 1e-9);
+  return Math.round((1 - 0.2 * steps) * 10000) / 10000;
+}
+
+/** RI-1040H computation table: percent of household income by household size. */
+export function riReliefPercent(income: number, persons: number, rules: RiYearRules): number {
+  const [a, b, c, d] = rules.relief.bounds;
+  if (income < a) return 0.03;
+  if (income < b) return 0.04;
+  if (income < c) return 0.05;
+  if (income < d) return persons <= 1 ? 0.06 : 0.05;
+  return 0.06;
+}
+
+/** Schedule U option 2: use tax from the lookup table, or federal AGI x 0.08% at or above the table. */
+export function riUseTaxTable(agi: number, rules: RiYearRules): number {
+  const row = rules.useTaxTable.find(([lo, hi]) => agi >= lo && agi < hi);
+  if (row) return row[2];
+  return agi < 0 ? 0 : r2(agi * 0.0008);
+}
+
+const STATUS_LABEL: Record<RiStatus, string> = {
+  single: 'Single', mfj: 'Married filing jointly', mfs: 'Married filing separately', hoh: 'Head of household', qw: 'Qualifying widow(er)',
+};
+
+function computeRi(ctx: StateContext, rules: RiYearRules): StateComputation {
+  const fed = ctx.federal;
+  const input = ctx.input;
+  const status = riFilingStatus(input.filingStatus);
+  const joint = status === 'mfj';
+  const people: PersonRole[] = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
+  const ownerOf = (o: unknown): PersonRole => (joint && o === 'spouse' ? 'spouse' : 'taxpayer');
+  const info = (who: PersonRole) => (who === 'spouse' ? input.spouse : input.taxpayer) || {};
+  const notes: string[] = [];
+  const lines: Record<string, number> = {};
+  const M: Record<string, number> = {};
+  const sources = input.otherIncome?.sources || [];
+  const tx = panelRows(ctx, 'ri-credits')[0] || {};
+
+  // ---- Line 1: federal AGI.
+  const agi = r2(num(fed.agiCalc.result));
+  lines['1'] = agi;
+
+  // ---- Schedule M.
+  const intFacts = panelRows(ctx, 'ri-interest');
+  let usInt = 0;
+  let muni = 0;
+  sources.forEach(s => {
+    if (s.type === '1099-INT') {
+      usInt += Math.max(0, pos(s.treasuryInterest) - pos(s.treasuryBondPremium));
+      muni += Math.max(0, pos(s.taxExemptInterest) - pos(s.taxExemptBondPremium));
+    }
+    if (s.type === '1099-DIV') muni += pos(s.exemptInterestDividends);
+  });
+  intFacts.forEach(r => { muni = Math.max(0, muni - pos(r.rhodeIslandBondInterest)) + pos(r.otherStateInterestNotOn1099); usInt += pos(r.usObligationOther); });
+  M['1a'] = r2(usInt);
+  // 1d Railroad Retirement (1099-Rs marked; Tier I: the share of line 6b from RRB-1099s); 1t pensions; 1v military
+  // service pensions.
+  const retire = panelRows(ctx, 'ri-retirement');
+  const kindOf = (id: number | string) => String(retire.find(r => String(r.sourceId) === String(id))?.kind || 'auto');
+  let rrb = 0;
+  let military = 0;
+  const pensionBy: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
+  (fed.retirementDistributions || []).forEach(d => {
+    if (d.line === 'none') return;
+    const k = kindOf(d.id);
+    if (k === 'rrb') rrb += pos(d.taxable);
+    else if (k === 'military') military += pos(d.taxable);
+    else if (d.line === 'pension' && k !== 'not_pension') pensionBy[ownerOf(d.owner)] += pos(d.taxable);
+  });
+  const ssDocs = sources.filter(s => s.type === 'SSA-1099');
+  const ssTotal = ssDocs.reduce((s, d) => s + Math.max(0, num(d.amount)), 0);
+  const ssTaxable = pos(fed.socialSecurity?.taxable);
+  const rrbBenefits = ssDocs.filter(d => kindOf(d.id) === 'rrb').reduce((s, d) => s + Math.max(0, num(d.amount)), 0);
+  const tier1 = ssTotal > 0 ? ssTaxable * Math.min(1, rrbBenefits / ssTotal) : 0;
+  M['1d'] = r2(rrb + tier1);
+  // 1g: contributions to Rhode Island 529 accounts, capped per return, plus qualified withdrawals in federal AGI.
+  const s529 = panelItems(ctx, 'ri-529');
+  const contrib529 = s529.reduce((s, p) => s + (p.rows || []).reduce((t, r) => t + pos(r.contributions), 0), 0);
+  const withdraw529 = s529.reduce((s, p) => s + (p.rows || []).reduce((t, r) => t + pos(r.qualifiedWithdrawalsInAgi), 0), 0);
+  const L = rules.mLetters;
+  M[L.s529] = r2(Math.min(joint ? CAP_529.joint : CAP_529.single, contrib529) + withdraw529);
+  // 1s: Social Security Modification Worksheet.
+  const R = rules.retirement;
+  const eligible = (who: PersonRole) => { const dob = info(who).dateOfBirth; return !!dob && dob <= R.bornOnOrBefore; };
+  const anyEligible = people.some(eligible);
+  const W: Record<string, number> = {};
+  if (ssTaxable - tier1 > 0 && anyEligible && agi < R.agiLimit[status]) {
+    const nonRrb = ssDocs.filter(d => kindOf(d.id) !== 'rrb');
+    W['8'] = r2(nonRrb.reduce((s, d) => s + Math.max(0, num(d.amount)), 0));
+    W['9'] = r2(nonRrb.filter(d => eligible(ownerOf(d.owner))).reduce((s, d) => s + Math.max(0, num(d.amount)), 0));
+    W['11'] = r2(ssTaxable - tier1);
+    W['12-x10000'] = people.every(eligible) ? 10000 : (W['8'] > 0 ? Math.round(W['9'] / W['8'] * 10000) : 0);
+    W['13'] = r2(W['11'] * W['12-x10000'] / 10000);
+    M[L.ss] = W['13'];
+  } else {
+    M[L.ss] = 0;
+  }
+  // 1t: pension and annuity modification (line 5b amounts of each person born on or before the date, capped).
+  M[L.pension] = agi <= R.agiLimit[status]
+    ? r2(people.reduce((s, who) => s + (eligible(who) ? Math.min(R.pensionCap, pensionBy[who]) : 0), 0)) : 0;
+  M[L.military] = r2(military);
+  const mods = panelRows(ctx, 'ri-modifications');
+  const modSum = (kind: string) => r2(mods.filter(r => String(r.kind) === kind).reduce((s, r) => s + pos(r.amount), 0));
+  M['1-other'] = modSum('other_dec');
+  M[rules.mDecTotal] = -r2(M['1a'] + M['1d'] + M[L.s529] + M[L.ss] + M[L.pension] + M[L.military] + M['1-other']);
+  M['2a'] = r2(muni);
+  M['2e'] = modSum('recapture_529');
+  M['2h'] = r2(pos(tx.pteTaxPaid));
+  M['2-other'] = modSum('other_inc');
+  M[rules.mIncTotal] = r2(M['2a'] + M['2e'] + M['2h'] + M['2-other']);
+  M['3'] = r2(M[rules.mDecTotal] + M[rules.mIncTotal]);
+  lines['2'] = M['3'];
+  lines['3'] = r2(lines['1'] + lines['2']);
+
+  // ---- Lines 4-7: standard deduction and exemptions (worksheets above the phase-out start).
+  const share = riPhaseoutShare(lines['3'], rules);
+  lines['4-share-x10000'] = Math.round(share * 10000);
+  lines['4'] = r2(rules.standardDeduction[status] * share);
+  lines['5'] = Math.max(0, r2(lines['3'] - lines['4']));
+  const dependentFiler = !!input.taxpayer?.canBeClaimedAsDependent;
+  const depCalc = fed.dependentsCalc;
+  const dependents = depCalc.fromList ? depCalc.people.filter(p => p.dependent).length
+    : pos(input.dependents?.childrenCount) + pos(input.dependents?.otherDependentsCount);
+  lines['E-5'] = (joint ? 2 : 1) + dependents;
+  lines['6'] = dependentFiler ? 0 : r2(lines['E-5'] * rules.exemption * share);
+  if (dependentFiler) notes.push('Someone else can claim you as a dependent: your exemption amount is zero (line 6).');
+  lines['7'] = Math.max(0, r2(lines['5'] - lines['6']));
+  lines['8'] = riTax(lines['7'], rules);
+
+  // ---- Lines 9-13: credits and other taxes.
+  lines['20'] = r2(pos((fed.creditsCalc.form2441 || {})['11']));
+  lines['21'] = r2(lines['20'] * CHILD_CARE_RATE);
+  lines['22'] = Math.min(lines['8'], lines['21']);
+  lines['9a'] = lines['22'];
+  lines['23'] = r2(lines['8'] - lines['9a']);
+  const osc = legacyOtherStateCredit(ctx, lines['23'], Math.max(0, lines['3']));
+  lines['9b'] = Math.min(lines['23'], r2(osc.total));
+  lines['9c'] = r2(pos(tx.otherCredits));
+  lines['9d'] = r2(lines['9a'] + lines['9b'] + lines['9c']);
+  lines['10a'] = Math.max(0, r2(lines['8'] - lines['9d']));
+  lines['10b'] = r2(pos(tx.recapture));
+  lines['11'] = r2(pos(tx.checkoffs));
+  // Schedule U.
+  const use = panelRows(ctx, 'ri-use-tax')[0] || {};
+  const method = String(use.method || 'none');
+  const U: Record<string, number> = {};
+  if (method === 'actual') {
+    U['1'] = r2(pos(use.purchases));
+    U['2'] = r2(U['1'] * 0.07);
+    U['3'] = r2(pos(use.otherStateTax));
+    U['4'] = Math.max(0, r2(U['2'] - U['3']));
+    lines['12a'] = U['4'];
+  } else if (method === 'table') {
+    U['5'] = agi;
+    U['6'] = riUseTaxTable(agi, rules);
+    U['7e'] = Math.max(0, r2(pos(use.largePurchases) * 0.07 - pos(use.otherStateTax)));
+    U['8'] = r2(U['6'] + U['7e']);
+    lines['12a'] = U['8'];
+  } else {
+    lines['12a'] = 0;
+  }
+  lines['12b'] = r2(pos(tx.mandatePenalty));
+  lines['13a'] = r2(lines['10a'] + lines['10b'] + lines['11'] + lines['12a'] + lines['12b']);
+
+  // ---- Lines 14a-18: payments and refundable credits.
+  const wh = stateWithholding(ctx);
+  lines['14a'] = r2(wh.amount + pos(tx.pteCredit));
+  const paid = paymentsFromPanel(ctx, { estimated: '14b', priorYearOverpayment: '14b', extension: '14f' });
+  lines['14b'] = r2(paid.filter(p => p.id !== 'extension').reduce((s, p) => s + p.amount, 0));
+  // RI-1040H.
+  const H: Record<string, number> = {};
+  const reliefItems = panelItems(ctx, 'ri-property-relief-credit');
+  const reliefRow = reliefItems.reduce((acc, p) => acc.concat(p.rows || []), [] as Record<string, unknown>[])[0];
+  if (reliefRow) {
+    const age65 = people.some(who => { const d = info(who).dateOfBirth; return !!d && d <= `${ctx.year - 65}-12-31`; });
+    const ok = !!reliefRow.domiciled && !!reliefRow.subjectToTax && !!reliefRow.current && (age65 || !!reliefRow.disabled);
+    H['1b'] = r2(pos(reliefRow.householdIncome));
+    H['1f'] = Math.max(1, Math.floor(pos(reliefRow.persons)));
+    const pct = riReliefPercent(H['1b'], H['1f'], rules);
+    const renter = String(reliefRow.type || 'owner') === 'renter';
+    if (!renter) {
+      H['2'] = r2(pos(reliefRow.propertyTax));
+      H['3-pct'] = Math.round(pct * 100);
+      H['4'] = r2(H['1b'] * pct);
+      H['5'] = Math.max(0, r2(H['2'] - H['4']));
+      H['6'] = Math.min(H['5'], rules.relief.max);
+    } else {
+      H['7'] = r2(pos(reliefRow.rent));
+      H['8'] = r2(H['7'] * 0.2);
+      H['9-pct'] = Math.round(pct * 100);
+      H['10'] = r2(H['1b'] * pct);
+      H['11'] = Math.max(0, r2(H['8'] - H['10']));
+      H['12'] = Math.min(H['11'], rules.relief.max);
+    }
+    H['13'] = ok && H['1b'] <= rules.relief.incomeLimit ? (renter ? H['12'] : H['6']) : 0;
+    if (!(ok && H['1b'] <= rules.relief.incomeLimit)) notes.push(`Property tax relief credit: you (or your spouse) must be 65 or older or disabled, domiciled in Rhode Island all year, current on property tax or rent, with household income of $${rules.relief.incomeLimit.toLocaleString('en-US')} or less (Form RI-1040H Part 1).`);
+    lines['14c'] = H['13'];
+  } else {
+    lines['14c'] = Math.min(rules.relief.max, r2(pos(reliefItems.reduce((s, p) => s + num(p.amount), 0))));
+  }
+  // Schedule EIC.
+  lines['39'] = r2(pos(fed.creditsCalc.eitc));
+  lines['41'] = r2(lines['39'] * EIC_RATE);
+  lines['14d'] = lines['41'];
+  lines['14e'] = r2(pos(tx.leadPaintCredit));
+  lines['14f'] = r2(paid.filter(p => p.id === 'extension').reduce((s, p) => s + p.amount, 0) + pos(tx.otherPayments));
+  lines['14g'] = r2(lines['14a'] + lines['14b'] + lines['14c'] + lines['14d'] + lines['14e'] + lines['14f']);
+  lines['14i'] = lines['14g'];
+  lines['13b'] = lines['13a'];
+  lines['15a'] = Math.max(0, r2(lines['13a'] - lines['14i']));
+  lines['16'] = Math.max(0, r2(lines['14i'] - lines['13a']));
+  lines['18'] = Math.min(lines['16'], r2(pos(tx.applyToNextYear)));
+  lines['17'] = r2(lines['16'] - lines['18']);
+
+  // ---- Notes.
+  if (lines['3'] <= rules.standardDeduction[status] + rules.exemption * lines['E-5'] && lines['14a'] === 0) notes.push('A resident must file if required to file federally, or if income is more than the Rhode Island standard deduction and exemptions (instructions p. I-1); file anyway to claim the earned income credit or property tax relief.');
+  if (input.filingStatus === 'qualifying_surviving_spouse') notes.push('A qualifying surviving spouse files as qualifying widow(er) in Rhode Island.');
+  if (lines['15a'] > 250) notes.push('If you owe more than $250 after withholding and credits, underestimating interest may apply (Form RI-2210 / RI-2210A), not figured here.');
+  rules.provisional.forEach(n => notes.push(n));
+
+  const nonref = (id: string, line: string, label: string, amount: number): StateCredit => ({ id, line, label, amount, refundable: false });
+  const credits: StateCredit[] = [
+    nonref('child_care', '9a', 'RI percentage of the federal child and dependent care credit (25%)', lines['9a']),
+    nonref('other_states', '9b', 'Credit for income taxes paid to other states (generic formula until WP-M2)', lines['9b']),
+    nonref('other_credits', '9c', 'Other Rhode Island credits (Schedule CR)', lines['9c']),
+    { id: 'property_tax_relief', line: '14c', label: 'Property tax relief credit (RI-1040H)', amount: lines['14c'], refundable: true },
+    { id: 'eitc', line: '14d', label: 'Rhode Island earned income credit (16% of federal)', amount: lines['14d'], refundable: true },
+    { id: 'lead_paint', line: '14e', label: 'Residential lead paint credit (RI-6238)', amount: lines['14e'], refundable: true },
+  ].filter(c => c.amount > 0);
+  const payments: StatePayment[] = [];
+  if (lines['14a'] > 0) payments.push({ id: 'withholding', line: '14a', label: 'Rhode Island income tax withheld (Schedule W)', amount: lines['14a'], sourceIds: wh.sourceIds });
+  paid.forEach(p => payments.push(p));
+  if (pos(tx.otherPayments) > 0) payments.push({ id: 'other_payments', line: '14f', label: 'Other payments', amount: r2(pos(tx.otherPayments)) });
+  const otherTaxes: StateLine[] = [
+    { line: '10b', label: 'Recapture of prior year Rhode Island credits', amount: lines['10b'] },
+    { line: '11', label: 'Checkoff contributions', amount: lines['11'] },
+    { line: '12a', label: 'Use/sales tax (Schedule U)', amount: lines['12a'] },
+    { line: '12b', label: 'Individual mandate penalty', amount: lines['12b'] },
+  ].filter(l => l.amount > 0);
+
+  const step = (line: string, label: string): StateLine => ({ line, label, amount: lines[line] || 0 });
+  const steps: StateLine[] = [
+    step('1', 'Federal AGI'), step('2', 'Net modifications (Schedule M)'), step('3', 'Modified federal AGI'), step('4', 'Rhode Island standard deduction'),
+    step('6', 'Exemptions'), step('7', 'Rhode Island taxable income'), step('8', 'Rhode Island income tax'), step('9d', 'Total Rhode Island credits'),
+    step('10a', 'Tax after credits'), step('12a', 'Use/sales tax'), step('13a', 'Total tax and checkoff contributions'),
+    step('14a', 'Rhode Island tax withheld'), step('14c', 'Property tax relief credit'), step('14d', 'Earned income credit'),
+    step('14g', 'Total payments and credits'), step('15a', 'Amount due'), step('16', 'Overpayment'), step('17', 'Refund'),
+  ];
+
+  return {
+    filingStatus: status,
+    filingStatusLabel: STATUS_LABEL[status],
+    startingPoint: { label: 'RI-1040 line 1: federal AGI', amount: lines['1'] },
+    stateIncome: lines['3'],
+    deductions: lines['4'],
+    exemptions: lines['6'],
+    taxableIncome: lines['7'],
+    taxBeforeCredits: lines['8'],
+    credits,
+    otherTaxes,
+    payments,
+    lines: Object.assign(lines,
+      Object.fromEntries(Object.entries(M).map(([k, v]) => [`M-${k}`, v])),
+      Object.fromEntries(Object.entries(W).map(([k, v]) => [`SS-${k}`, v])),
+      Object.fromEntries(Object.entries(H).map(([k, v]) => [`H-${k}`, v])),
+      Object.fromEntries(Object.entries(U).map(([k, v]) => [`U-${k}`, v]))),
+    steps,
+    notes,
+    creditedStates: osc.credited,
+  };
+}
+
+const PANELS: StatePanelDef[] = [
+  {
+    key: 'ri-retirement', section: 'adjustments', title: 'Rhode Island retirement income (Schedule M)',
+    officialTitle: 'Schedule M lines 1d, 1s, 1t, 1v',
+    shortExplanation: 'Taxable Social Security and up to $20,000 (2024) / $50,000 (2025) of pension and annuity income per person are subtracted for people born on or before May 1, 1958 (2024) / March 1, 1959 (2025) when federal AGI is under the limit; this is figured from your dates of birth and 1099-Rs. Railroad Retirement and military service pensions are fully subtracted: mark those forms here. IRAs do not qualify.',
+    ratingKey: 'income-1099-r', size: 'lg', repeatable: true, addLabel: '+ Add 1099-R or RRB-1099',
+    fields: [
+      { key: 'sourceId', label: '1099-R or SSA/RRB-1099 (its number in the income list)', kind: 'number' },
+      { key: 'kind', label: 'Rhode Island treatment', kind: 'select', options: [['auto', 'By the form (pension line 5b: pension modification)'], ['military', 'Military service pension (line 1v)'], ['rrb', 'Railroad Retirement Board benefit (line 1d)'], ['not_pension', 'Line 5b amount that is not a pension or annuity']] },
+    ],
+  },
+  {
+    key: 'ri-interest', section: 'adjustments', title: 'Rhode Island interest facts (Schedule M)',
+    officialTitle: 'Schedule M lines 1a and 2a',
+    shortExplanation: 'U.S. government interest (1099-INT box 3) is subtracted and other states\' bond interest (1099-INT box 8, 1099-DIV box 12) is added for you.',
+    ratingKey: 'income-1099-misc', size: 'lg', repeatable: true, addLabel: '+ Add',
+    fields: [
+      { key: 'rhodeIslandBondInterest', label: 'Part of box 8 / box 12 interest from Rhode Island bonds', kind: 'money' },
+      { key: 'otherStateInterestNotOn1099', label: 'Other states\' bond interest not on a 1099', kind: 'money' },
+      { key: 'usObligationOther', label: 'Other U.S. government interest in federal AGI (net of related investment interest deducted)', kind: 'money' },
+    ],
+  },
+  {
+    key: 'ri-529', section: 'adjustments', title: 'Rhode Island 529 tuition savings (Schedule M)',
+    officialTitle: 'Schedule M line 1g',
+    shortExplanation: 'Contributions to a Rhode Island 529 account are subtracted up to $500 ($1,000 joint) a year, regardless of the number of accounts.',
+    ratingKey: 'adj-ira', size: 'sm', repeatable: true, addLabel: '+ Add account',
+    fields: [
+      { key: 'contributions', label: 'Contributions to Rhode Island 529 accounts this year', kind: 'money' },
+      { key: 'qualifiedWithdrawalsInAgi', label: 'Qualified withdrawals included in federal AGI', kind: 'money' },
+    ],
+  },
+  {
+    key: 'ri-modifications', section: 'adjustments', title: 'Other Rhode Island modifications (Schedule M)',
+    officialTitle: 'Schedule M lines 1b-1x, 2b-2l',
+    shortExplanation: 'Other Schedule M modifications: bonus depreciation add-back and later deductions, fiduciary adjustments, the H.R.1 add-back (Schedule HR1), recapture of 529 modifications, organ donation expenses, cannabis 280E expenses and others.',
+    ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add modification',
+    fields: [
+      { key: 'kind', label: 'Modification', kind: 'select', options: [['other_dec', 'Decreasing federal AGI (lines 1b-1x)'], ['recapture_529', 'Increasing: recapture of 529 modifications (line 2e)'], ['other_inc', 'Increasing federal AGI (lines 2b-2l)']] },
+      { key: 'amount', label: 'Amount', kind: 'money' },
+    ],
+  },
+  {
+    key: 'ri-property-relief-credit', section: 'credits', title: 'Rhode Island property tax relief credit (RI-1040H)',
+    officialTitle: 'Form RI-1040H • RI-1040 line 14c',
+    shortExplanation: 'A refundable credit for people 65 or older or disabled with household income up to $39,275 (2024) / $40,730 (2025). Household income is RI-1040H line 32: all income of everyone in the household, taxable or not, plus public assistance and other nontaxable income.',
+    ratingKey: 'itemized-salt', size: 'lg',
+    fields: [
+      { key: 'domiciled', label: 'Domiciled in Rhode Island all year', kind: 'check' },
+      { key: 'subjectToTax', label: 'Lived in a household or rented a dwelling subject to property tax', kind: 'check' },
+      { key: 'current', label: 'Current on property tax or rent for this and prior years', kind: 'check' },
+      { key: 'disabled', label: 'You or your spouse received Social Security disability', kind: 'check' },
+      { key: 'householdIncome', label: 'Total household income (RI-1040H line 32)', kind: 'money' },
+      { key: 'persons', label: 'Persons in the household', kind: 'number' },
+      { key: 'type', label: 'Homeowner or renter', kind: 'select', options: [['owner', 'Homeowner'], ['renter', 'Renter']] },
+      { key: 'propertyTax', label: 'Homeowners: property tax paid or due for the year', kind: 'money' },
+      { key: 'rent', label: 'Renters: rent paid for the year', kind: 'money' },
+    ],
+  },
+  {
+    key: 'ri-use-tax', section: 'credits', title: 'Rhode Island use tax (Schedule U)',
+    officialTitle: 'RI Schedule U • RI-1040 line 12a',
+    shortExplanation: 'Use tax (7%) on purchases from out-of-state sellers that did not charge Rhode Island sales tax: the actual amount, or the lookup table by federal AGI plus each purchase of $1,000 or more.',
+    ratingKey: 'credits-other-dependents', size: 'sm',
+    fields: [
+      { key: 'method', label: 'Method', kind: 'select', options: [['none', 'No use tax due'], ['actual', 'Option 1: actual purchases'], ['table', 'Option 2: lookup table']] },
+      { key: 'purchases', label: 'Option 1: total price of purchases subject to use tax', kind: 'money' },
+      { key: 'largePurchases', label: 'Option 2: total of single purchases of $1,000 or more', kind: 'money' },
+      { key: 'otherStateTax', label: 'Sales tax paid to other states on those purchases', kind: 'money' },
+    ],
+  },
+  {
+    key: 'ri-credits', section: 'credits', title: 'Rhode Island other credits, taxes and payments',
+    officialTitle: 'RI-1040 lines 9c, 10b, 11, 12b, 14a, 14e, 14f, 18; Schedule M line 2h',
+    shortExplanation: 'The child care credit (25% of federal), the earned income credit (16%) and the property tax relief credit are figured for you. Enter Schedule CR credits, pass-through entity tax, checkoff contributions, the individual mandate penalty and how to use an overpayment.',
+    ratingKey: 'credits-other-dependents', size: 'lg',
+    fields: [
+      { key: 'otherCredits', label: 'Line 9c: other Rhode Island credits (Schedule CR line 9)', kind: 'money' },
+      { key: 'recapture', label: 'Line 10b: recapture of prior year credits (Schedule CR line 12)', kind: 'money' },
+      { key: 'checkoffs', label: 'Line 11: checkoff contributions (lines 30-37)', kind: 'money' },
+      { key: 'mandatePenalty', label: 'Line 12b: individual mandate penalty (Shared Responsibility Worksheet line 15)', kind: 'money' },
+      { key: 'pteTaxPaid', label: 'Schedule M line 2h: Rhode Island tax paid for you by an electing pass-through entity', kind: 'money' },
+      { key: 'pteCredit', label: 'Schedule W code E: your pass-through entity credit (90% of that tax) and K-1 withholding', kind: 'money' },
+      { key: 'leadPaintCredit', label: 'Line 14e: residential lead paint credit (RI-6238 line 7)', kind: 'money' },
+      { key: 'otherPayments', label: 'Line 14f: other payments', kind: 'money' },
+      { key: 'applyToNextYear', label: 'Line 18: overpayment to apply to next year\'s estimated tax', kind: 'money' },
+    ],
+  },
+  { ...paymentsPanel('RI'), title: 'Rhode Island estimated and other payments', officialTitle: 'RI-1040 lines 14b and 14f' },
+];
+
+/** The old table's deduction for the pre-M2 nonresident approximation. */
+const LEGACY_DEDUCTION: Record<RiStatus, number> = { single: 10550, mfj: 21150, qw: 21150, mfs: 10575, hoh: 15850 };
+
+export const RI: StateModule<RiYearRules> = {
+  code: 'RI',
+  name: 'Rhode Island',
+  forms: { resident: 'Form RI-1040', nonresident: 'Form RI-1040NR' },
+  years: RI_RULES,
+  computeResident: computeRi,
+  // Pre-M2: Rhode Island-source income less the old table's standard deduction (no exemptions), on the year's schedule.
+  legacyNonresidentTax: (sourced, status, rules) => {
+    const deduction = LEGACY_DEDUCTION[riFilingStatus(status)];
+    const taxable = Math.max(0, sourced - deduction);
+    return { taxable, tax: r2(riScheduleTax(taxable, rules)), deduction };
+  },
+  // Rhode Island has no reciprocal agreements.
+  reciprocalWith: [],
+  panels: PANELS,
+};

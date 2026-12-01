@@ -34,6 +34,7 @@ export { OH } from './oh.js';
 export { OK } from './ok.js';
 export { OR } from './or.js';
 export { PA } from './pa.js';
+export { RI } from './ri.js';
 export { SC } from './sc.js';
 export { UT } from './ut.js';
 export { VA } from './va.js';
