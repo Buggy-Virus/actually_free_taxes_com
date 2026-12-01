@@ -1,0 +1,333 @@
+/**
+ * WP-M1: residency during the year, and the split of income between states.
+ *
+ * - `residencyPlan` reads the residency periods: with none (or one state covering the whole year) the filer is a
+ *   full-year resident, exactly as before; otherwise every state with a period gets a part-year resident return.
+ * - `allocateIncome` splits each income item of the federal return between the periods (and, for income earned in
+ *   another state, the state it is sourced to), from the user's assignments or the default rule.
+ * - `partYearInfo` gives one state's part: for each federal income line, the federal amount and the state's portion
+ *   (received while a resident, plus income sourced to the state while a nonresident). State modules build their
+ *   part-year column (Schedule CA (540NR) column E, Schedule NR column B, PA-40 classes) from it.
+ *
+ * Nothing here is specific to one state. A state's own part-year rule (ratio, proration, separate schedule) is in its
+ * module (`StateModule.partYear`). Guide: docs/state_module_guide.md, "Part-year returns".
+ */
+import type { IncomeAssignment, ResidencyPeriod, TaxAppState } from '../types.js';
+import type { FederalResult } from './types.js';
+import { num, r2 } from './common.js';
+
+/** A residency period with its dates clamped to the tax year and its length in days. */
+export interface ResolvedPeriod extends ResidencyPeriod {
+  state: string;
+  /** Day numbers within the year (1 = January 1), inclusive. */
+  startDay: number;
+  endDay: number;
+  days: number;
+}
+
+export interface ResidencyPlan {
+  /** True when at least one state is a part-year residence. */
+  partYear: boolean;
+  /** The state of residence at the end of the year (the state the old single `residentState` stands for). */
+  residentState: string;
+  /** Every state with a residency period, in order of first residence. Empty when not part-year. */
+  partYearStates: string[];
+  periods: ResolvedPeriod[];
+  yearDays: number;
+  /** Problems with the periods (overlaps, gaps, bad dates), as sentences for the return's notes. */
+  notes: string[];
+}
+
+/** One item's part in one period. */
+export interface AllocationPart {
+  periodId: number;
+  /** State of residence in the period. */
+  periodState: string;
+  /** State the part is sourced to (the period's state unless the item or the user says otherwise). */
+  sourceState: string;
+  amount: number;
+  how: 'assigned' | 'w2_state_line' | 'days';
+}
+
+/** An income item of the federal return and how it was split. */
+export interface AllocatedItem {
+  /** The IncomeAssignment item reference ('w2:3', 'source:7', 'business:1', 'rental', 'capital', 'interest', 'adjustments'). */
+  ref: string;
+  label: string;
+  /** The allocation line it counts on (see ALLOCATION_LINES). */
+  line: string;
+  amount: number;
+  parts: AllocationPart[];
+}
+
+/** One federal income line, and the part of it that belongs to one state. */
+export interface PartYearLine {
+  federal: number;
+  /** Received while a resident of the state. */
+  resident: number;
+  /** Sourced to the state while a resident of another state (WP-M2 refines the sourcing rules). */
+  sourced: number;
+  /** resident + sourced: the state's column on its part-year form. */
+  state: number;
+  /** How the line was split: 'items' (from the items on it) or 'days' (no item, so by days of residence). */
+  basis: 'items' | 'days';
+}
+
+/** What a part-year module reads (`ctx.partYear`). */
+export interface PartYearInfo {
+  code: string;
+  /** This state's periods. */
+  periods: ResolvedPeriod[];
+  residentDays: number;
+  yearDays: number;
+  /** residentDays / yearDays (not rounded). */
+  dayShare: number;
+  /** "Jan 1 – Jun 30, 2025" style label of the state's periods. */
+  label: string;
+  /**
+   * Federal lines with the state's part, keyed like Form 1040: '1z' wages, '2b' interest, '3b' dividends, '4b' IRA,
+   * '5b' pensions, '6b' Social Security, '7' capital gain; Schedule 1 Part I as 's1-1' refunds, 's1-2a' alimony,
+   * 's1-3' business, 's1-4' other gains, 's1-5' rents / K-1, 's1-6' farm, 's1-7' unemployment, 's1-8b' gambling,
+   * 's1-8z' other (8d and 8z); 'adj' Schedule 1 Part II adjustments; totals '9' (total income) and '11' (AGI).
+   */
+  lines: Record<string, PartYearLine>;
+  items: AllocatedItem[];
+  notes: string[];
+}
+
+/** The allocation lines, in Form 1040 order, with the federal amount each one reads. */
+export const ALLOCATION_LINES: { key: string; label: string; federal: (f: FederalResult) => number }[] = [
+  { key: '1z', label: 'Wages, salaries, tips', federal: f => num(f.incomeLines?.['1z']) },
+  { key: '2b', label: 'Taxable interest', federal: f => num(f.incomeLines?.['2b']) },
+  { key: '3b', label: 'Ordinary dividends', federal: f => num(f.incomeLines?.['3b']) },
+  { key: '4b', label: 'Taxable IRA distributions', federal: f => num(f.incomeLines?.['4b']) },
+  { key: '5b', label: 'Taxable pensions and annuities', federal: f => num(f.incomeLines?.['5b']) },
+  { key: '6b', label: 'Taxable Social Security benefits', federal: f => num(f.incomeLines?.['6b']) },
+  { key: '7', label: 'Capital gain or loss', federal: f => num(f.incomeLines?.['7']) },
+  { key: 's1-1', label: 'Taxable state and local tax refunds', federal: f => num(f.schedule1Lines?.['1']) },
+  { key: 's1-2a', label: 'Alimony received', federal: f => num(f.schedule1Lines?.['2a']) },
+  { key: 's1-3', label: 'Business income or loss', federal: f => num(f.schedule1Lines?.['3']) },
+  { key: 's1-4', label: 'Other gains or losses', federal: f => num(f.schedule1Lines?.['4']) },
+  { key: 's1-5', label: 'Rental real estate, royalties, partnerships, S corporations, trusts', federal: f => num(f.schedule1Lines?.['5']) },
+  { key: 's1-6', label: 'Farm income or loss', federal: f => num(f.schedule1Lines?.['6']) },
+  { key: 's1-7', label: 'Unemployment compensation', federal: f => num(f.schedule1Lines?.['7']) },
+  { key: 's1-8b', label: 'Gambling winnings', federal: f => num(f.schedule1Lines?.['8b']) },
+  { key: 's1-8z', label: 'Other income', federal: f => num(f.schedule1Lines?.['8d']) + num(f.schedule1Lines?.['8z']) },
+];
+
+const MS_DAY = 86400000;
+
+/** Days in a tax year. */
+export function daysInYear(year: number): number {
+  return (Date.UTC(year + 1, 0, 1) - Date.UTC(year, 0, 1)) / MS_DAY;
+}
+
+/** Day number within the year (1 = January 1) of a YYYY-MM-DD date, or null when it is not a date. */
+export function dayOfYear(date: string, year: number): number | null {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec((date || '').trim());
+  if (!m) return null;
+  const t = Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+  if (isNaN(t)) return null;
+  return Math.round((t - Date.UTC(year, 0, 1)) / MS_DAY) + 1;
+}
+
+const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+function dayLabel(day: number, year: number): string {
+  const d = new Date(Date.UTC(year, 0, day));
+  return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}`;
+}
+
+/** The residency periods of the inputs, resolved, and who is a part-year resident. */
+export function residencyPlan(input: TaxAppState, fallbackResident: string): ResidencyPlan {
+  const year = Number(input.year) || 2024;
+  const yearDays = daysInYear(year);
+  const notes: string[] = [];
+  const periods: ResolvedPeriod[] = [];
+  (input.residencyPeriods || []).forEach((p, i) => {
+    const state = String(p.state || '').toUpperCase().trim();
+    const a = dayOfYear(p.from, year);
+    const b = dayOfYear(p.to, year);
+    if (!state || a === null || b === null) {
+      if (state || p.from || p.to) notes.push(`Residency period ${i + 1} is missing its state or a date, so it is ignored.`);
+      return;
+    }
+    const startDay = Math.max(1, a);
+    const endDay = Math.min(yearDays, b);
+    if (endDay < startDay) {
+      notes.push(`Residency period ${i + 1} (${state}) does not fall within ${year}, so it is ignored.`);
+      return;
+    }
+    periods.push({ ...p, id: Number(p.id) || i + 1, state, startDay, endDay, days: endDay - startDay + 1 });
+  });
+  periods.sort((x, y) => x.startDay - y.startDay);
+  for (let i = 1; i < periods.length; i++) {
+    if (periods[i].startDay <= periods[i - 1].endDay) notes.push(`Residency periods in ${periods[i - 1].state} and ${periods[i].state} overlap; days in both are counted in each.`);
+  }
+  const covered = new Set<number>();
+  periods.forEach(p => { for (let d = p.startDay; d <= p.endDay; d++) covered.add(d); });
+  if (periods.length && covered.size < yearDays) notes.push(`The residency periods cover ${covered.size} of the ${yearDays} days of ${year}; income is split over the days they cover.`);
+
+  const states = periods.map(p => p.state).filter((s, i, a) => a.indexOf(s) === i);
+  if (!periods.length) return { partYear: false, residentState: fallbackResident, partYearStates: [], periods, yearDays, notes };
+  const last = periods.reduce((m, p) => (p.endDay >= m.endDay ? p : m), periods[0]);
+  if (states.length === 1 && covered.size === yearDays) {
+    return { partYear: false, residentState: states[0], partYearStates: [], periods, yearDays, notes };
+  }
+  return { partYear: true, residentState: last.state, partYearStates: states, periods, yearDays, notes };
+}
+
+/** The income items of the return, each with its allocation line, amount and own state (when it has one). The residency panel lists them. */
+export function incomeItems(input: TaxAppState, federal: FederalResult): { ref: string; label: string; line: string; amount: number; ownState?: string; w2StateLines?: { state: string; wages: number }[] }[] {
+  const items: { ref: string; label: string; line: string; amount: number; ownState?: string; w2StateLines?: { state: string; wages: number }[] }[] = [];
+  (input.w2s || []).forEach((w, i) => {
+    items.push({
+      ref: `w2:${w.id ?? i}`, label: `W-2 ${w.employer || i + 1} (box 1)`, line: '1z', amount: num(w.box1),
+      w2StateLines: (w.states || []).map(s => ({ state: String(s.state || '').toUpperCase().trim(), wages: num(s.stateWages) })).filter(s => s.state && s.wages > 0),
+    });
+  });
+  const retire = federal.retirementDistributions || [];
+  (input.otherIncome?.sources || []).forEach((s, i) => {
+    const ref = `source:${s.id ?? i}`;
+    const label = `${s.type} ${s.payer || i + 1}`;
+    let line = 's1-8z';
+    let amount = num(s.amount);
+    switch (s.type) {
+      case '1099-INT': line = '2b'; amount = Math.max(0, amount - num(s.accruedInterestPaid)) + num(s.treasuryInterest); break;
+      case '1099-DIV': line = '3b'; break;
+      case '1099-R': {
+        const r = retire.find(x => String(x.id) === String(s.id));
+        line = r && r.line === 'ira' ? '4b' : '5b';
+        amount = r ? (r.line === 'none' ? 0 : r.taxable) : amount;
+        break;
+      }
+      case 'SSA-1099': line = '6b'; break;
+      case '1099-G': line = 's1-7'; break;
+      case 'W-2G': line = 's1-8b'; break;
+      case '1099-NEC': case '1099-K':
+        // A form linked to a Schedule C business is part of that business's item.
+        if (s.businessId !== undefined && s.businessId !== null && s.businessId !== '') return;
+        line = 's1-3'; break;
+      case 'Schedule K-1': line = 's1-5'; break;
+      case 'Schedule F': line = 's1-6'; break;
+      default: line = 's1-8z';
+    }
+    items.push({ ref, label, line, amount });
+  });
+  (federal.scheduleC || []).forEach(b => items.push({ ref: `business:${b.id}`, label: `Schedule C ${b.name || b.id}`, line: 's1-3', amount: num(b.netProfit) }));
+  const rentalNet = num(federal.scheduleECalc?.allowableNet);
+  if (rentalNet) items.push({ ref: 'rental', label: 'Schedule E rental', line: 's1-5', amount: rentalNet, ownState: String(input.otherIncome?.scheduleERental?.propertyState || '').toUpperCase().trim() || undefined });
+  const capital = num(federal.incomeLines?.['7']);
+  if (capital) items.push({ ref: 'capital', label: 'Capital gain or loss (Schedule D)', line: '7', amount: capital });
+  const interest = num(input.otherIncome?.interest);
+  if (interest) items.push({ ref: 'interest', label: 'Interest (typed total)', line: '2b', amount: interest });
+  const adj = r2(num(federal.incomeLines?.['9']) - num(federal.agiCalc?.result));
+  if (adj) items.push({ ref: 'adjustments', label: 'Adjustments to income (Schedule 1 Part II)', line: 'adj', amount: adj });
+  return items;
+}
+
+/** Split `amount` over periods by their days (the default rule). */
+function byDays(amount: number, periods: ResolvedPeriod[], sourceState: string | undefined, how: AllocationPart['how']): AllocationPart[] {
+  const total = periods.reduce((s, p) => s + p.days, 0);
+  if (!total || !amount) return [];
+  return periods.map(p => ({ periodId: p.id, periodState: p.state, sourceState: sourceState || p.state, amount: (amount * p.days) / total, how }));
+}
+
+/**
+ * Split every income item between the periods: the user's assignment rows first, then the default rule. Default rule:
+ * a W-2's state-line wages (box 16) go to the periods in that state (or, if the filer never lived there, are sourced to
+ * it and spread by days); the rest of box 1 and every other item is spread over the periods by days. An item's own state
+ * (rental property) is its source state.
+ */
+export function allocateIncome(input: TaxAppState, federal: FederalResult, plan: ResidencyPlan): AllocatedItem[] {
+  const periods = plan.periods;
+  const rows = input.incomeAssignments || [];
+  return incomeItems(input, federal).map(it => {
+    const mine = rows.filter(a => a.item === it.ref);
+    const parts: AllocationPart[] = [];
+    let rest = it.amount;
+    const restRows: IncomeAssignment[] = [];
+    mine.forEach(a => {
+      if (a.amount === undefined || a.amount === null || (a.amount as unknown) === '') { restRows.push(a); return; }
+      const amt = num(a.amount);
+      rest -= amt;
+      parts.push(...assignedParts(a, amt, periods, it.ownState));
+    });
+    if (restRows.length) {
+      restRows.forEach(a => parts.push(...assignedParts(a, rest / restRows.length, periods, it.ownState)));
+      rest = 0;
+    }
+    if (Math.abs(rest) > 0.004) {
+      // Default rule for what is left.
+      if (it.w2StateLines && it.w2StateLines.length && !mine.length) {
+        let left = rest;
+        for (const sl of it.w2StateLines) {
+          if (left <= 0) break;
+          const amt = Math.min(sl.wages, left);
+          const inState = periods.filter(p => p.state === sl.state);
+          parts.push(...byDays(amt, inState.length ? inState : periods, sl.state, 'w2_state_line'));
+          left -= amt;
+        }
+        rest = left;
+      }
+      if (Math.abs(rest) > 0.004) parts.push(...byDays(rest, periods, it.ownState, 'days'));
+    }
+    return { ref: it.ref, label: it.label, line: it.line, amount: it.amount, parts };
+  });
+}
+
+function assignedParts(a: IncomeAssignment, amount: number, periods: ResolvedPeriod[], ownState?: string): AllocationPart[] {
+  const p = a.periodId !== undefined && a.periodId !== null ? periods.find(x => String(x.id) === String(a.periodId)) : undefined;
+  const source = String(a.state || '').toUpperCase().trim() || undefined;
+  if (p) return [{ periodId: p.id, periodState: p.state, sourceState: source || ownState || p.state, amount, how: 'assigned' }];
+  return byDays(amount, periods, source || ownState, 'assigned');
+}
+
+/** "Jan 1 – Jun 30" labels of periods. */
+export function periodsLabel(periods: ResolvedPeriod[], year: number): string {
+  return periods.map(p => `${dayLabel(p.startDay, year)} – ${dayLabel(p.endDay, year)}, ${year}`).join('; ');
+}
+
+/** One state's part of the year and of the income. */
+export function partYearInfo(code: string, plan: ResidencyPlan, items: AllocatedItem[], federal: FederalResult, year: number): PartYearInfo {
+  const mine = plan.periods.filter(p => p.state === code);
+  const residentDays = mine.reduce((s, p) => s + p.days, 0);
+  const lines: Record<string, PartYearLine> = {};
+  const notes = plan.notes.slice();
+  const dayShare = plan.yearDays ? residentDays / plan.yearDays : 0;
+  const lineSplit = (key: string, fed: number): PartYearLine => {
+    const on = items.filter(i => i.line === key);
+    const total = on.reduce((s, i) => s + i.amount, 0);
+    if (!on.length || Math.abs(total) < 0.005) {
+      const st = r2(fed * dayShare);
+      return { federal: r2(fed), resident: st, sourced: 0, state: st, basis: 'days' };
+    }
+    let res = 0;
+    let src = 0;
+    on.forEach(i => i.parts.forEach(p => {
+      if (p.periodState === code) res += p.amount;
+      else if (p.sourceState === code) src += p.amount;
+    }));
+    // Scale the items' split to the federal line (the line may include amounts no item carries).
+    const k = fed / total;
+    return { federal: r2(fed), resident: r2(res * k), sourced: r2(src * k), state: r2((res + src) * k), basis: 'items' };
+  };
+  ALLOCATION_LINES.forEach(l => { lines[l.key] = lineSplit(l.key, l.federal(federal)); });
+  const adjFed = r2(num(federal.incomeLines?.['9']) - num(federal.agiCalc?.result));
+  lines['adj'] = lineSplit('adj', adjFed);
+  const sum = (f: keyof PartYearLine) => r2(ALLOCATION_LINES.reduce((s, l) => s + (lines[l.key][f] as number), 0));
+  lines['9'] = { federal: sum('federal'), resident: sum('resident'), sourced: sum('sourced'), state: sum('state'), basis: 'items' };
+  lines['11'] = {
+    federal: r2(lines['9'].federal - lines['adj'].federal), resident: r2(lines['9'].resident - lines['adj'].resident),
+    sourced: r2(lines['9'].sourced - lines['adj'].sourced), state: r2(lines['9'].state - lines['adj'].state), basis: 'items',
+  };
+  const byDay = items.filter(i => i.parts.some(p => p.how === 'days') && i.amount);
+  if (byDay.length) notes.push(`${byDay.length === 1 ? 'One income item was' : `${byDay.length} income items were`} split by days of residence (${byDay.map(i => i.label).join(', ')}). If you know when the income was received, assign it to a residency period.`);
+  return { code, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes };
+}
+
+/** A ratio rounded as a form says (e.g. 3 or 4 decimals), between 0 and 1. A zero denominator gives 0. */
+export function formRatio(numerator: number, denominator: number, decimals: number): number {
+  if (!denominator) return 0;
+  const f = Math.pow(10, decimals);
+  return Math.min(1, Math.max(0, Math.round((numerator / denominator) * f + 1e-9) / f));
+}

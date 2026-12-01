@@ -4,6 +4,7 @@
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
 import { ArrowEngine } from './arrow-engine.js';
 import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from './household-ui.js';
+import { bindResidencyPanel, renderIncomeAssignments, renderResidencyPeriods } from './residency-ui.js';
 import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
@@ -1004,6 +1005,22 @@ class TaxApp {
             year: validYear,
             filingStatus: validStatus,
             residentState: String(parsed.residentState ?? base.residentState).toUpperCase().trim() || 'CA',
+            // WP-M1: residency periods and income assignments, kept as saved (a return saved before them has none, which is
+            // a full-year resident return as before).
+            ...(Array.isArray(parsed.residencyPeriods) && parsed.residencyPeriods.length ? {
+                residencyPeriods: parsed.residencyPeriods.map((p, i) => ({
+                    id: Number(p?.id) || i + 1, state: String(p?.state || '').toUpperCase().trim(), locality: p?.locality ? String(p.locality) : undefined,
+                    from: String(p?.from || ''), to: String(p?.to || ''),
+                })),
+            } : {}),
+            ...(Array.isArray(parsed.incomeAssignments) && parsed.incomeAssignments.length ? {
+                incomeAssignments: parsed.incomeAssignments.map((a, i) => ({
+                    id: Number(a?.id) || i + 1, item: String(a?.item || ''),
+                    periodId: a?.periodId === undefined || a?.periodId === null || a?.periodId === '' ? undefined : Number(a.periodId),
+                    state: a?.state ? String(a.state).toUpperCase().trim() : undefined,
+                    amount: a?.amount === undefined || a?.amount === null || a?.amount === '' ? undefined : Number(a.amount) || 0,
+                })),
+            } : {}),
             w2s: normalizedW2s,
             otherIncome: {
                 // Lists added by WP-F4 (Form 8949 sales, Schedule C businesses) and the other inputs are kept as saved.
@@ -1224,6 +1241,7 @@ class TaxApp {
     }
     syncAllDomInputs() {
         syncHouseholdInputs(this.state);
+        renderResidencyPeriods(this.state);
         const yearSelect = document.getElementById('select-tax-year');
         if (yearSelect)
             yearSelect.value = String(this.state.year);
@@ -1485,6 +1503,7 @@ class TaxApp {
         bindInput('input-other-dependents', val => this.state.dependents.otherDependentsCount = val);
         bindInput('input-age65-blind', val => this.state.dependents.age65OrBlindCount = val);
         bindHouseholdPanel(() => this.state, () => this.recalculateAndRender());
+        bindResidencyPanel(() => this.state, () => this.recalculateAndRender());
         bindInput('input-child-care', val => this.state.dependents.childCareExpenses = val);
         bindInput('input-edu-aotc', val => this.state.dependents.educationExpensesAotc = val);
         bindInput('input-edu-llc', val => this.state.dependents.educationExpensesLlc = val);
@@ -3790,6 +3809,7 @@ class TaxApp {
     recalculateAndRender() {
         const taxData = calculateTaxes(this.state);
         renderHouseholdResults(this.state, taxData);
+        renderIncomeAssignments(this.state, taxData);
         this.currentAutoPanels = buildAutoPanels(this.state, taxData);
         this.renderFederalAutoPanels();
         this.renderCalculationBlocks(taxData);
@@ -3824,7 +3844,9 @@ class TaxApp {
             const isRes = sr.residentStatus === 'resident';
             const statusBadge = isRes
                 ? '<span class="state-status-badge badge-resident">Resident Return</span>'
-                : '<span class="state-status-badge badge-nonresident">Nonresident Return</span>';
+                : sr.residentStatus === 'part_year'
+                    ? `<span class="state-status-badge badge-resident" title="${sr.residencyLabel || ''}">Part-Year Resident Return</span>`
+                    : '<span class="state-status-badge badge-nonresident">Nonresident Return</span>';
             let extraBadge = '';
             if (sr.creditForOtherStates > 0) {
                 extraBadge = `<span class="state-status-badge badge-shield" id="calc-state-${sr.state.toLowerCase()}-ostc" title="Credit for Taxes Paid to Other States">OSTC Credit Applied</span>`;

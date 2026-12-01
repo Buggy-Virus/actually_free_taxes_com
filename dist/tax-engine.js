@@ -5,7 +5,8 @@
 import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extractSourceIds } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear, paidOverHalfHomeCost } from './household.js';
 import { getStateModule } from './state-rules/index.js';
-import { runModuleReturn, legacyModuleNonresidentReturn, rulesForYear, buildModuleStateCalcBlocks } from './state-rules/engine.js';
+import { runModuleReturn, legacyModuleNonresidentReturn, rulesForYear, buildModuleStateCalcBlocks, partYearNotFiguredReturn } from './state-rules/engine.js';
+import { residencyPlan, allocateIncome, partYearInfo } from './state-rules/residency.js';
 import { collectStateDocuments, stateWithholding } from './state-rules/common.js';
 import { eicParams, computeEic, computeSchedule8812, eicAgeTest } from './family-credits.js';
 import { computeIraDeduction, iraPersonFacts, computeForm8889PartI, hsaMonths, computeStudentLoanInterest, computeSeRetirementPlan, computeQualifiedTips, w2QualifiedTips, tippedCodes, computeQualifiedOvertime, w2QualifiedOvertime, computeCarLoanInterest, computeSeniorDeduction } from './adjustments.js';
@@ -2771,9 +2772,15 @@ federal) {
     else if (w2List[0]?.states?.[0]?.state && w2List[0].states[0].state.trim().length > 0) {
         residentState = w2List[0].states[0].state.toUpperCase().trim();
     }
+    // WP-M1: residency periods. With none (or one state for the whole year) this is a full-year resident return as
+    // before; otherwise every state with a period gets a part-year return and residentState is the year-end state.
+    const plan = residencyPlan(state, residentState);
+    residentState = plan.residentState;
+    const partYearStates = new Set(plan.partYearStates);
     // 2. Discover all relevant states from W-2s, 1099s, and Schedule E Rental Property:
     const stateCodesSet = new Set();
     stateCodesSet.add(residentState);
+    plan.partYearStates.forEach(c => stateCodesSet.add(c));
     w2List.forEach(w => {
         (w.states || []).forEach(s => {
             const code = (s.state || '').toUpperCase().trim();
@@ -2885,7 +2892,7 @@ federal) {
     }
     // PASS 1: Calculate all Non-Resident States first!
     const nonResidentReturns = [];
-    const nonResidentCodes = stateCodes.filter(c => c !== residentState);
+    const nonResidentCodes = stateCodes.filter(c => c !== residentState && !partYearStates.has(c));
     for (const code of nonResidentCodes) {
         const rule = getStateTaxRule(code);
         const raw = rawMap.get(code);
@@ -3046,8 +3053,35 @@ federal) {
     const stGain = (Number(state.otherIncome?.capitalGains?.shortTerm) || 0) + salesNet.short;
     const ltGain = (Number(state.otherIncome?.capitalGains?.longTerm) || 0) + salesNet.long;
     const netLtcg = Math.max(0, ltGain + Math.min(0, stGain));
-    let residentReturn;
-    if (residentModule) {
+    let residentReturn = null;
+    let partYearReturns = [];
+    if (plan.partYear) {
+        // WP-M1: one part-year return for each state of residence. A state without a part-year method says so.
+        if (!federal)
+            throw new Error('calculateStateReturnsAndUnifiedSummary: the federal result is needed for part-year returns');
+        const allocated = allocateIncome(state, federal, plan);
+        partYearReturns = plan.partYearStates.map(code => {
+            const info = partYearInfo(code, plan, allocated, federal, year);
+            const mod = getStateModule(code);
+            if (mod)
+                return runModuleReturn(mod, { ...moduleContext(code, 'part_year', nonResidentReturns), partYear: info });
+            const rule = getStateTaxRule(code);
+            const raw = rawMap.get(code);
+            if (!rule.hasIncomeTax && !(code === 'NH' && year === 2024)) {
+                return {
+                    result: 0, state: code, stateName: rule.name, residentStatus: 'part_year', residencyLabel: info.label, formName: rule.formResident,
+                    hasIncomeTax: false, stateWages: info.lines['11'].state, stateStandardDeduction: 0, stateTaxableIncome: 0, stateTaxBeforeCredit: 0,
+                    creditForOtherStates: 0, creditedStates: [], reciprocityExemption: false, stateTaxLiability: 0, localTaxLiability: 0,
+                    stateWithholding: raw.w2Withheld, localTaxWithheld: raw.localWithheld, netOutcome: raw.w2Withheld, isRefund: true,
+                    stateExemptionCredit: 0, sourceFields: raw.sourceFieldIds, notes: info.notes,
+                    generalFormula: `${rule.name} imposes 0% personal income tax on wage compensation`,
+                    pluggedFormula: `Tax = $0 (No ${rule.name} State Return Required)`,
+                };
+            }
+            return partYearNotFiguredReturn(code, rule.name, rule.formNonResident, { year: year, partYear: info }, raw.w2Withheld);
+        });
+    }
+    else if (residentModule) {
         residentReturn = runModuleReturn(residentModule, moduleContext(residentState, 'resident', nonResidentReturns));
     }
     else if (residentState === 'NH' && year === 2024 && totalDivAndIntForStates > (effectiveStatus === 'married_joint' ? 4800 : 2400)) {
@@ -3248,7 +3282,7 @@ federal) {
         };
     }
     // Combined list of all state returns: resident state first, then non-resident states
-    const allStateReturns = [residentReturn, ...nonResidentReturns];
+    const allStateReturns = [...(residentReturn ? [residentReturn] : []), ...partYearReturns, ...nonResidentReturns];
     // PASS 3: Compute Unified Tax Summary (Federal + All States = Grand Total)
     const lines = [];
     // Federal Line
@@ -3271,7 +3305,10 @@ federal) {
         const signedNet = sr.isRefund ? sr.netOutcome : -sr.netOutcome;
         totalStateNet += signedNet;
         let badge = undefined;
-        if (sr.supported === false) {
+        if (sr.partYearNotFigured) {
+            badge = 'Part-year return not figured yet';
+        }
+        else if (sr.supported === false) {
             badge = `Not supported for ${year}`;
         }
         else if (sr.creditForOtherStates > 0) {
@@ -3287,7 +3324,7 @@ federal) {
             badge = `🌴 No wage tax • ${sr.noWageTaxLabel}`;
         }
         lines.push({
-            jurisdiction: `${sr.stateName} (${sr.residentStatus === 'resident' ? 'Resident' : 'Nonresident'})`,
+            jurisdiction: `${sr.stateName} (${sr.residentStatus === 'resident' ? 'Resident' : sr.residentStatus === 'part_year' ? 'Part-year resident' : 'Nonresident'})`,
             formName: sr.formName,
             taxLiability: sr.stateTaxLiability,
             withholding: sr.stateWithholding,
@@ -4514,7 +4551,7 @@ export function buildStateCalcBlocks(sr, allStateReturns) {
         ], { value: 0, formLineLabel: sr.formName });
         return [{
                 id: cardId,
-                stepLabel: `${sr.stateName} • ${sr.residentStatus === 'resident' ? 'Resident Return' : 'Nonresident Return'}`,
+                stepLabel: `${sr.stateName} • ${sr.residentStatus === 'resident' ? 'Resident Return' : sr.residentStatus === 'part_year' ? 'Part-Year Resident Return' : 'Nonresident Return'}`,
                 title: sr.formName,
                 hasImpact: true,
                 isOutput: true,
