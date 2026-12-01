@@ -18,7 +18,7 @@ import type { PartYearInfo } from './residency.js';
 /**
  * How a state taxes a part-year resident (WP-M1). Each module that figures part-year returns names its method:
  * - 'income_ratio': tax figured on all income as if a full-year resident, then multiplied by the share of income that
- *   belongs to the state (California Form 540NR, New York IT-203).
+ *   belongs to the state (California Form 540NR).
  * - 'prorated_deductions': only the state's part of income is taxed, and deductions and exemptions are prorated by the
  *   state's share of income or of the year (Illinois Schedule NR).
  * - 'separate_schedule': only the state's part of income is taxed, on the state's own part-year schedule or form,

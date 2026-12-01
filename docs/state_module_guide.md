@@ -19,7 +19,7 @@ For state `XX` (`xx` in lower case), only these:
 
 Do not edit `src/tax-engine.ts`, `src/state-panel-catalog.ts`, `src/app.ts` or `src/state-rules/{engine,common,types}.ts`. If the framework is missing something you need, write it in your module first; if it must be shared, say so in your report rather than editing a shared file.
 
-**The legacy table.** After S1 to S4 merged, the legacy `STATE_TAX_RULES` table in `src/tax-engine.ts` and the shared panel catalog in `src/state-panel-catalog.ts` were cut down to the states without a module: Massachusetts (figured from the table until its module is written; `makeBrackets` is kept for it) and the states with no income tax (name, form label, `hasIncomeTax: false`, and the catalog's `'*'` panels). `src/tests/test-state-framework.ts` fails if a registered state still has a block in the table or a line in the catalog, so the Massachusetts session deletes `MA`'s block, its `ma-*` catalog lines and its `residentState === 'MA'` branches in the same change that registers the module, and points the registry anchors at `ma.ts`. The `residentState === 'XX'` branches of the other states in `calculateStateReturnsAndUnifiedSummary` are still there and never run for a registered state. A panel saved under an old catalog key is shown as a plain saved amount (`savedPanelFallbackEntry`), since a module may still read it; never reuse an old key for a different meaning.
+**The legacy table.** After S1 to S4 merged, the legacy `STATE_TAX_RULES` table in `src/tax-engine.ts` and the shared panel catalog in `src/state-panel-catalog.ts` were cut down to the states without a module: Massachusetts (figured from the table until its module is written; `makeBrackets` is kept for it) and the states with no income tax (name, form label, `hasIncomeTax: false`, and the catalog's `'*'` panels). `src/tests/test-state-framework.ts` fails if a registered state still has a block in the table or a line in the catalog, so the Massachusetts session deletes `MA`'s block, its `ma-*` catalog lines and its `residentState === 'MA'` branches in the same change that registers the module, and points the registry anchors at `ma.ts`. The `residentState === 'XX'` branches of the other states were removed in WP-M1; the legacy branch now serves only Massachusetts, New Hampshire's 2024 interest and dividends tax, the no-income-tax states and unknown codes. A panel saved under an old catalog key is shown as a plain saved amount (`savedPanelFallbackEntry`), since a module may still read it; never reuse an old key for a different meaning.
 
 **A state that does not tax wages** but whose module figures another tax (Washington's capital gains excise tax) sets `noWageTax` on the module to that tax's name. The return then reads "No wage tax • <name>" instead of as an income tax return; `hasIncomeTax` on the return stays true, so the resident credit for other states still sees the tax.
 
@@ -49,7 +49,7 @@ Types are in `src/state-rules/types.ts`, helpers in `src/state-rules/common.ts`.
 - **Deductions and exemptions.** Only what the state has. Return them in `deductions` and `exemptions` (0 when none).
 - **Credits.** List them in `credits` in the order the form applies them, each `refundable: true` or `false`. The engine limits nonrefundable credits, in that order, to the tax left, and adds refundable credits to payments, so they can produce a refund. Give each credit an `id` (`other_states` for the resident credit).
 - **Payments.** `stateWithholding(ctx)` sums state withholding on every document for the state (W-2 box 17, 1099s, W-2G). Include `paymentsPanel('XX')` in your panels and read it with `paymentsFromPanel(ctx, { estimated, priorYearOverpayment, extension })`, giving your form's line numbers.
-- **Other-state credit, part-year, nonresident, reciprocity, local tax.** Not yours (WP-M1, M2, L1-L3). Use `legacyOtherStateCredit` for the resident credit until WP-M2 and say so in the registry `gap`. Put local tax in `localTax` (never in the state refund).
+- **Other-state credit, nonresident, reciprocity, local tax.** Not yours (WP-M2, L1-L3). Part-year returns have their own recipe below (WP-M1). Use `legacyOtherStateCredit` for the resident credit until WP-M2 and say so in the registry `gap`. Put local tax in `localTax` (never in the state refund).
 - **Rounding.** Round where your form rounds (`dollars()` for whole dollars, half up).
 - **Lines.** Fill `lines` with every form line you figure, keyed by the line number as printed (`'1a'`, `'12'`). Sub-schedules use a prefix and a hyphen (`'SP-16'`), never a dot. Fill `steps` (form order) for the display.
 - **Notes.** Push a plain sentence to `notes` whenever the return relies on an assumption or the user must act.
@@ -81,6 +81,72 @@ Per state and year: one filer per filing status in the middle of the schedule, o
 ## Registry
 
 For every entry you touch: `status` and `byYear`, `engineFile: "src/state-rules/xx.ts"` with an `engineAnchor` that is an exact substring of your module, `testFile: "coverage/cases/states/XX.json"` with a case id as `testAnchor`, `verified` with the date, URL and what you read, and a `gap` that names what remains and which package owns it. `implemented` only when the rule is right for every filer the entry covers. Then `npm run coverage` and read your state's rows of `docs/coverage_test_cases.md`: no implemented entry without a case, for every year it claims.
+
+## Part-year returns (WP-M1)
+
+Written with WP-M1. The pilots are the worked examples, one per method: California (`computeCaPartYear` in `ca.ts`, ratio), Illinois (`ilScheduleNr` in `il.ts`, proration) and Pennsylvania (`paPartYearShare` in `pa.ts`, separate schedule). Read the one whose method your state uses.
+
+### What the framework does
+
+- **Inputs.** `residencyPeriods` (state, locality, from, to) and `incomeAssignments` on the app state, entered on the "Moved during the year?" panel. With no periods, or one state for the whole year, the return is the full-year resident return as before.
+- **Who gets a part-year return.** Every state with a period, when the periods are not one state for the whole year. Those states get no nonresident return. `residentState` becomes the state lived in at the end of the year.
+- **The split** (`src/state-rules/residency.ts`). Each income item is split between the periods. The user's assignment rows come first. Then a W-2's state-line wages (box 16) go to the periods in that state (or are sourced to that state when the filer never lived there). Everything else is split by days of residence. A rental's property state is its source state.
+- **What your module gets.** `ctx.residency === 'part_year'` and `ctx.partYear`:
+
+| Field | Value |
+| --- | --- |
+| `lines[key]` | `{ federal, resident, sourced, state, basis }` for each federal line: `'1z'` wages, `'2b'`, `'3b'`, `'4b'`, `'5b'`, `'6b'`, `'7'`, Schedule 1 `'s1-1'`, `'s1-2a'`, `'s1-3'`, `'s1-4'`, `'s1-5'`, `'s1-6'`, `'s1-7'`, `'s1-8b'`, `'s1-8z'`, `'adj'` (Part II adjustments), totals `'9'` and `'11'`. `state` = `resident` (received while living in the state) + `sourced` (sourced to the state while living elsewhere). |
+| `items` | Each income item (`'w2:<id>'`, `'source:<id>'`, `'business:<id>'`, `'rental'`, `'capital'`, `'interest'`, `'adjustments'`) with its `parts` by period. Use it when your form works item by item (PA's W-2s). |
+| `periods`, `residentDays`, `yearDays`, `dayShare`, `label` | The state's periods, days, share of the year, and a label for notes. |
+| `notes` | Problems with the periods and the items split by days. The engine adds them to your return. |
+
+- **Without a hook.** A part-year resident of a state whose module has no `partYear` gets a return with `partYearNotFigured: true` and `supported: false`. Nothing is figured or counted, and the reason tells the user to file the state's part-year form. Never let a part-year resident fall through to `computeResident`.
+
+### The hook
+
+```ts
+export const XX: StateModule<XxYearRules> = {
+  ...,
+  computeResident: computeXx,
+  partYear: { method: 'income_ratio' | 'prorated_deductions' | 'separate_schedule', form: 'Form XX-NR (part-year resident)', compute: computeXxPartYear },
+};
+```
+
+`compute(ctx, rules)` returns a `StateComputation` like `computeResident`. `form` is the form name shown on the return. Pick the method the state's form uses:
+
+- **`income_ratio`** (CA 540NR): figure the full-year resident return, then apply the state's ratio. The easy pattern is a wrapper: call `computeResident`, take its lines, and write the part-year form's own lines (CA: lines 31-42 and Schedule CA (540NR) Part IV).
+- **`prorated_deductions`** (IL Schedule NR): only the state's column is taxed, and deductions or exemptions are multiplied by a ratio. The easy pattern is a branch inside `computeResident` (`const py = ctx.residency === 'part_year' ? ctx.partYear : undefined`) that replaces the taxable-income lines and passes the ratio to every credit the form prorates.
+- **`separate_schedule`** (PA-40): only the state's part of income is taxed, nothing is prorated. Same branch pattern, applied where income is gathered.
+
+### Recipe for one state
+
+1. Open the state's part-year form and instructions (often the nonresident form with a part-year column) for 2024 and 2025, and 2026 if published. Read how each income line is split, which deductions, exemptions and credits are prorated and by what ratio, how the ratio is rounded, and which credits a part-year resident cannot take.
+2. Write the hook in `xx.ts`. Use `ctx.partYear.lines[k].state` for the state's column and `.federal` for the total. Use `formRatio(numerator, denominator, decimals)` from `residency.ts` for any ratio the form rounds (it caps at 1 and floors at 0). Keep every line under its printed number. Prefix a schedule's lines (`NR-46`, `IV-5`), and expose ratios as whole numbers (`NR-48-x1000`, `36-x10000`).
+3. Credits. Prorate the ones the form prorates. A credit you have not read the part-year rule for gets a note, not a guess. The credit for tax paid to other states is WP-M2: leave it out for part-year returns and add a note when another state's return has tax.
+4. Notes. Push a sentence for every approximation the return relies on, such as a Schedule M total prorated by days.
+5. Cases (below), then the registry entry `XX.part_year`: `status` (`partial` while any line uses the day split or a credit is left out), `engineFile`, an `engineAnchor` in your part-year code, `testFile` / `testAnchor`, `gap`, and `verified` only for the forms you opened.
+6. If your change moves code another entry's anchor points at, repoint that anchor in the same commit (validation names it).
+
+### Part-year cases
+
+Put them in `coverage/cases/states/XX.json`. `covers` is `["XX.part_year"]`, plus any entry whose rule changes the value. In `input`:
+
+```json
+"residentState": "TX",
+"residencyPeriods": [{ "id": 1, "state": "XX", "from": "2025-01-01", "to": "2025-04-30" }, { "id": 2, "state": "TX", "from": "2025-05-01", "to": "2025-12-31" }],
+"w2s": [{ "box1": 30000, "states": [{ "state": "XX", "stateWages": 30000, "stateTaxWithheld": 1200 }] }, { "box1": 60000, "states": [{ "state": "TX", "stateWages": 60000 }] }],
+"otherIncome": { "interest": 3650 },
+"incomeAssignments": [{ "id": 1, "item": "source:1", "periodId": 2 }]
+```
+
+- Dates must be in the case's `year`. Pair the state with a no-income-tax state (TX, NV) so the other return is simple. A state without a hook gives a "not figured" return, which does not break your case.
+- Make the days split land on whole dollars when you use it: 3,650 of interest over 365 days is $10 a day (366 and 3,660 in 2024).
+- Use the item references above in `incomeAssignments`. A row with no `amount` takes all of the item, or what the other rows leave.
+- `expect` paths: `stateReturnsCalc.XX.residentStatus` (`"part_year"`), `stateReturnsCalc.XX.lines.<line>` for your part-year lines, and the usual `totalTax`, `refund`, `amountOwed`. Write each step of the hand calculation in `sourceNote`, including the days and the split. Prefer an official figure for any line you can: the IL, CA and PA booklets have no part-year worked example, but CA's line 31 comes from the booklet's tax rate schedule example and a tax table row.
+
+### Working in parallel
+
+A part-year session touches only `src/state-rules/xx.ts`, `dist/state-rules/xx.js`, `coverage/states/XX.json` and `coverage/cases/states/XX.json`. It does not touch `registry.ts` (the state is already registered), `residency.ts`, `engine.ts`, `types.ts`, `common.ts`, `src/tax-engine.ts`, `src/app.ts`, `src/residency-ui.ts` or `index.html`. If the split is missing something your form needs (a per-person split, a line the federal result does not give), work around it in your module and say so in your report. Do not edit the shared file. Sessions for different states then never touch the same file. Do not regenerate or commit the three generated coverage reports from a parallel session; the session that merges does that.
 
 ## Checklist
 
