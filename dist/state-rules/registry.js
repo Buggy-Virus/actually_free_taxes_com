@@ -9,6 +9,7 @@ export { CA } from './ca.js';
 export { CO } from './co.js';
 export { CT } from './ct.js';
 export { GA } from './ga.js';
+export { IA } from './ia.js';
 export { IL } from './il.js';
 export { IN } from './in.js';
 export { KY } from './ky.js';
