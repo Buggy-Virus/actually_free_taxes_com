@@ -103,6 +103,8 @@ export const SOURCE_BOX_FIELDS: Partial<Record<IncomeSourceType, SourceBoxField[
   ],
   'SSA-1099': [
     { field: 'medicarePremiums', label: 'Medicare premiums deducted (Part B, C and D, shown in the box 3 description)', kind: 'money', title: 'Added to medical expenses on Schedule A line 1 (Pub. 915).' },
+    { field: 'repaymentTaxedEarlier', label: 'Negative box 5 only: part that was benefits taxed in earlier years', kind: 'money', title: 'Pub. 915: over $3,000 in total it is deducted on Schedule A line 16, or the IRC 1341 credit below is taken if that gives less tax. $3,000 or less can\'t be deducted.' },
+    { field: 'repaymentTaxDecrease', label: 'Negative box 5 only: decrease in earlier years\' tax without the repaid benefits (IRC 1341)', kind: 'money', title: 'Pub. 915 method 2 step 2c: refigure each earlier year\'s taxable benefits as if its benefits were reduced by the part repaid, refigure that year\'s tax, and enter the total decrease.' },
   ],
   '1099-G': [
     { field: 'stateRefund', label: 'Box 2 State or local income tax refund', kind: 'money', title: 'Taxable only if you itemized last year; enter last year\'s Schedule A figures in the Prior-Year Deductions panel.' },

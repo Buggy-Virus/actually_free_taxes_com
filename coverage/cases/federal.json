@@ -15945,6 +15945,136 @@
         "creditsCalc.form2441.9c": 440
       },
       "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.pub915_repayment_over_3000_deduction_wins",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025), Repayments More Than Gross Benefits, Deduction exceeds $3,000: figure the tax (1) with the itemized deduction on Schedule A line 16 and (2) without it, less the decrease in the earlier years' tax; the tax is the smaller. Single, wages 120,000; SSA-1099 box 5 = (6,000), all benefits taxed in earlier years; refigured earlier years' tax decrease 400; mortgage interest 12,000. Method 1: itemized 12,000 + 6,000 = 18,000 (over the $15,750 standard deduction, 2025 Form 1040 instructions); taxable income 102,000; 2025 Tax Computation Worksheet Section A: 102,000 x 0.22 - 5,086.00 = 17,354.00. Method 2: standard deduction 15,750, taxable 104,250, 104,250 x 0.24 - 7,153.00 = 17,867.00, less 400 = 17,467.00. Method 1 is smaller: deduct 6,000 on Schedule A.",
+      "covers": [
+        "FED.input_docs.ssa_1099"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 120000
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 12000
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": -6000,
+              "repaymentTaxedEarlier": 6000,
+              "repaymentTaxDecrease": 400
+            }
+          ]
+        }
+      },
+      "expect": {
+        "claimOfRight.method": "deduction",
+        "claimOfRight.deduction": 6000,
+        "claimOfRight.credit": 0,
+        "itemizedCalc.scheduleALines.line16_1341": 6000,
+        "deductionCalc.result": 18000,
+        "taxableIncomeCalc.result": 102000,
+        "taxBeforeCreditsCalc.result": 17354,
+        "claimOfRight.netWithDeduction": -17354,
+        "claimOfRight.netWithCredit": -17467
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.pub915_repayment_over_3000_credit_wins",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025), Deduction exceeds $3,000: the facts of FED.2025.pub915_repayment_over_3000_deduction_wins except the refigured earlier years' tax decrease is 900. Method 1: 17,354.00. Method 2: 17,867.00 - 900 = 16,967.00, smaller: 'claim a credit for the amount from step 2c above on Schedule 3 (Form 1040), line 13z. Enter \"I.R.C. 1341\"'. The return takes the standard deduction (itemized 12,000 is below 15,750) and a 900 refundable credit.",
+      "covers": [
+        "FED.input_docs.ssa_1099"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 120000
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 12000
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": -6000,
+              "repaymentTaxedEarlier": 6000,
+              "repaymentTaxDecrease": 900
+            }
+          ]
+        }
+      },
+      "expect": {
+        "claimOfRight.method": "credit",
+        "claimOfRight.deduction": 0,
+        "claimOfRight.credit": 900,
+        "deductionCalc.result": 15750,
+        "taxableIncomeCalc.result": 104250,
+        "taxBeforeCreditsCalc.result": 17867,
+        "creditsCalc.totalRefundableCredits": 900,
+        "claimOfRight.netWithDeduction": -17354,
+        "claimOfRight.netWithCredit": -16967
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.pub915_repayment_3000_or_less_not_deductible",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025), Repayment of benefits received in an earlier year: 'If the figure is $3,000 or less, it is a miscellaneous itemized deduction and can no longer be deducted.' Single, wages 120,000, mortgage interest 12,000; SSA-1099 box 5 = (2,500), all taxed in earlier years: no deduction and no credit; Schedule A total 12,000 is below the 15,750 standard deduction.",
+      "covers": [
+        "FED.input_docs.ssa_1099"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 120000
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 12000
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": -2500,
+              "repaymentTaxedEarlier": 2500,
+              "repaymentTaxDecrease": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "claimOfRight.eligible": false,
+        "claimOfRight.method": "none",
+        "claimOfRight.deduction": 0,
+        "claimOfRight.credit": 0,
+        "itemizedCalc.scheduleALines.line16_1341": 0,
+        "deductionCalc.result": 15750,
+        "creditsCalc.totalRefundableCredits": 0
+      },
+      "rounding": "cent"
     }
   ]
 }

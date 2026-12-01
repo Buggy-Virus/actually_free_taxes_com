@@ -1209,8 +1209,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable) * 100) / 100;",
-      "gap": "Only the net premium tax credit (typed in) and the excess social security credit exist; see Schedule 3 Part II entries.",
+      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable + claimOfRightCredit) * 100) / 100;",
+      "gap": "Only the net premium tax credit (typed in), the excess social security credit and the IRC 1341 credit for repaid social security benefits (Schedule 3 line 13z, WP-F6b) exist; see Schedule 3 Part II entries.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1226,7 +1226,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable) * 100) / 100;",
+      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable + claimOfRightCredit) * 100) / 100;",
       "notes": "Arithmetic only; component gaps are in lines 27a-31.",
       "verified": {
         "date": "2026-11-22",
@@ -4592,14 +4592,17 @@
       "form": "sch3",
       "line": "13z",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "No generic other-refundable-credit input.",
+      "gap": "Only one line 13z credit is figured: the IRC 1341 credit for social security or railroad tier 1 benefits repaid (net negative box 5 over $3,000), when it gives less tax than the Schedule A deduction (Pub. 915 method 2; the earlier years' tax decrease is entered, not refigured by the engine) (WP-F6b). Other line 13z credits (IRC 1341 for other repaid income, and the rest the instructions list) have no input.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
         "finding": "2025 Schedule 3 (form read) shows line 13z: \"Other refundable credits\"."
-      }
+      },
+      "engineAnchor": "const claimOfRightCredit = claimOfRightEligible && opts.claimOfRightCredit ? ssaRepaymentTaxDecrease : 0;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.pub915_repayment_over_3000_credit_wins"
     },
     {
       "id": "FED.sch3.14",
@@ -4626,8 +4629,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable) * 100) / 100;",
-      "gap": "Only the typed premium tax credit and the excess social security credit exist.",
+      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable + claimOfRightCredit) * 100) / 100;",
+      "gap": "Only the typed premium tax credit, the excess social security credit and the IRC 1341 social security repayment credit (line 13z) exist.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",

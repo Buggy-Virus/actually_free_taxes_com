@@ -1469,10 +1469,26 @@ function tcjaCareDecimal(agi) {
  * reported; a case where the tiebreaker outcome changes that AGI again is not iterated further.
  */
 export function calculateTaxes(state) {
-    const first = computeReturn(state, {});
-    if (!first.dependentsCalc.usesFilerAgi)
-        return first;
-    return computeReturn(state, { filerAgi: first.agiCalc.result });
+    let opts = {};
+    let result = computeReturn(state, opts);
+    if (result.dependentsCalc.usesFilerAgi) {
+        opts = { filerAgi: result.agiCalc.result };
+        result = computeReturn(state, opts);
+    }
+    // Pub. 915, Deduction exceeds $3,000: figure the tax both ways and keep the smaller; "If both methods produce the same
+    // tax, deduct the repayment". The comparison is the refund or amount owed, so a refundable credit that moves with the
+    // tax (the additional child tax credit) is counted too.
+    const cor = result.claimOfRight;
+    if (cor && cor.eligible && cor.priorYearTaxDecrease > 0) {
+        const alt = computeReturn(state, { ...opts, claimOfRightCredit: true });
+        const withDeduction = result.finalResultCalc.netDifference;
+        const withCredit = alt.finalResultCalc.netDifference;
+        const chosen = withCredit > withDeduction ? alt : result;
+        if (chosen.claimOfRight)
+            chosen.claimOfRight = { ...chosen.claimOfRight, netWithDeduction: withDeduction, netWithCredit: withCredit };
+        return chosen;
+    }
+    return result;
 }
 function computeReturn(state, opts) {
     const year = state.year || 2024;
@@ -2223,11 +2239,24 @@ function computeReturn(state, opts) {
     const charityAllowed = Math.round(Math.max(0, charity - rules.itemizedCharityAgiFloor * agi) * 100) / 100;
     const gamblingLossesRaw = Math.max(0, Number(state.itemizedDeductions?.gamblingLosses) || 0);
     const allowableGamblingLosses = Math.min(gamblingWinningsTotal, gamblingLossesRaw);
+    // Pub. 915, Repayment of benefits received in an earlier year (2024, 2025 and 2026 editions): when box 5 of all the
+    // Forms SSA-1099 and RRB-1099 totals a negative figure, the part that was benefits included in income in earlier
+    // years is an itemized deduction (Schedule A line 16; the 2026 edition says line 17) if it is more than $3,000; at
+    // $3,000 or less it is a miscellaneous itemized deduction and "can no longer be deducted". Over $3,000 the IRC 1341
+    // credit (method 2) is figured by calculateTaxes as the alternative.
+    const ssaSourcesForRepayment = extraSources.filter(s => s.type === 'SSA-1099');
+    const ssaNetRepayment = ssaGrossTotal < 0 ? r2(-ssaGrossTotal) : 0;
+    const ssaTaxedEarlier = Math.min(ssaNetRepayment, r2(ssaSourcesForRepayment.reduce((t, s) => t + Math.max(0, Number(s.repaymentTaxedEarlier) || 0), 0)));
+    const ssaRepaymentTaxDecrease = r2(ssaSourcesForRepayment.reduce((t, s) => t + Math.max(0, Number(s.repaymentTaxDecrease) || 0), 0));
+    const claimOfRightEligible = ssaTaxedEarlier > 3000;
+    const claimOfRightDeduction = claimOfRightEligible && !opts.claimOfRightCredit ? ssaTaxedEarlier : 0;
+    const claimOfRightCredit = claimOfRightEligible && opts.claimOfRightCredit ? ssaRepaymentTaxDecrease : 0;
+    const scheduleALine16 = r2(allowableGamblingLosses + claimOfRightDeduction);
     const investmentInterestRaw = Math.max(0, Number(state.itemizedDeductions?.investmentInterest) || 0);
     const netInvFor4952 = Math.max(0, interestIncome + net1099InterestTotal + Math.max(0, allowableCapitalNet));
     const allowableInvestmentInterest = Math.min(netInvFor4952, investmentInterestRaw);
     const casualtyLoss = Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);
-    const totalItemizedBeforeLimit = allowableMedical + allowableSalt + mortgageInterest + charityAllowed + allowableGamblingLosses + allowableInvestmentInterest + casualtyLoss;
+    const totalItemizedBeforeLimit = allowableMedical + allowableSalt + mortgageInterest + charityAllowed + scheduleALine16 + allowableInvestmentInterest + casualtyLoss;
     // Schedule 1-A Additional Deductions (OBBBA, tax years 2025–2028; Form 1040 Line 13b). Available whether or not you itemize.
     const s1a = rules.scheduleOneA;
     const s1aInput = state.additionalDeductions || {};
@@ -2473,7 +2502,7 @@ function computeReturn(state, opts) {
             'select-filing-status'
         ],
         generalFormula: `Schedule A Itemized Total = Medical (>7.5% AGI) + SALT (capped at ${formatCurrency(saltCap)}) + Mortgage Interest + Charity${rules.itemizedCharityAgiFloor > 0 ? ' (above 0.5% AGI floor)' : ''}${itemizedLimitationReduction > 0 ? ' − 2/37 Limitation' : ''}`,
-        pluggedFormula: `Schedule A Total = ${formatCurrency(allowableMedical)} (Medical) + ${formatCurrency(allowableSalt)} (SALT) + ${formatCurrency(mortgageInterest)} (Mortgage) + ${formatCurrency(charityAllowed)} (Charity)${allowableGamblingLosses > 0 ? ` + ${formatCurrency(allowableGamblingLosses)} (Gambling Loss)` : ''}${itemizedLimitationReduction > 0 ? ` − ${formatCurrencyExact(itemizedLimitationReduction)} (2/37 Limit)` : ''} = ${formatCurrency(totalItemized)}`,
+        pluggedFormula: `Schedule A Total = ${formatCurrency(allowableMedical)} (Medical) + ${formatCurrency(allowableSalt)} (SALT) + ${formatCurrency(mortgageInterest)} (Mortgage) + ${formatCurrency(charityAllowed)} (Charity)${allowableGamblingLosses > 0 ? ` + ${formatCurrency(allowableGamblingLosses)} (Gambling Loss)` : ''}${claimOfRightDeduction > 0 ? ` + ${formatCurrency(claimOfRightDeduction)} (Social Security Repayment)` : ''}${itemizedLimitationReduction > 0 ? ` − ${formatCurrencyExact(itemizedLimitationReduction)} (2/37 Limit)` : ''} = ${formatCurrency(totalItemized)}`,
         isItemizedBetter,
         totalItemized,
         totalItemizedDeductions: totalItemized,
@@ -2502,7 +2531,10 @@ function computeReturn(state, opts) {
             '5a': scheduleALine5a, '5b': realEstateTax, '5c': scheduleALine5c, '5d': totalSaltPaid, '5e': allowableSalt, '6': 0, '7': allowableSalt,
             '8a': homeMortgage.line8a, '8b': homeMortgage.line8b, '8d': homeMortgage.line8d, '8e': homeMortgage.line8e,
             '9': allowableInvestmentInterest, '10': r2(homeMortgage.line8e + allowableInvestmentInterest),
-            '13': charityWorksheet.carryoverDeducted, '14': charityAllowed, '15': casualtyLoss, '16': allowableGamblingLosses,
+            '13': charityWorksheet.carryoverDeducted, '14': charityAllowed, '15': casualtyLoss,
+            // Line 16 holds both the gambling losses and the social security repayment; '16' stays the gambling losses
+            // that state modules read (NC), and 'line16_1341' is the repayment, so line 16 = '16' + 'line16_1341'.
+            '16': allowableGamblingLosses, 'line16_1341': claimOfRightDeduction,
             '17': totalItemized,
         },
         saltWorksheet,
@@ -3059,7 +3091,8 @@ function computeReturn(state, opts) {
     // above, so the total cannot pass line 18.
     const totalNonRefundableRaw = schedule8812.line14 + schedule3['8'];
     const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;
-    const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable) * 100) / 100;
+    // Schedule 3 line 13z "I.R.C. 1341": the social security repayment credit (method 2), a refundable credit.
+    const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable + claimOfRightCredit) * 100) / 100;
     const creditsCalc = {
         result: totalNonRefundableCredits,
         childTaxCredit: childCreditAllowed,
@@ -3319,6 +3352,12 @@ function computeReturn(state, opts) {
         stateTaxCalc,
         effectiveRateCalc,
         dependentsCalc,
+        claimOfRight: ssaNetRepayment > 0 ? {
+            netRepayment: ssaNetRepayment, taxedEarlier: ssaTaxedEarlier, priorYearTaxDecrease: ssaRepaymentTaxDecrease,
+            eligible: claimOfRightEligible,
+            method: !claimOfRightEligible ? 'none' : (opts.claimOfRightCredit ? 'credit' : 'deduction'),
+            deduction: claimOfRightDeduction, credit: claimOfRightCredit,
+        } : undefined,
         filingStatusCheck,
         personIncome: ['taxpayer', 'spouse'].reduce((acc, who) => {
             const wages = personWages(who, w => w.box1);

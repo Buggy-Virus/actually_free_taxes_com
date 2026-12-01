@@ -1815,13 +1815,13 @@
       "authority": "https://www.ssa.gov/manage-benefits/get-benefit-letter",
       "status": "partial",
       "engineAnchor": "ssaGrossTotal += amt;",
-      "gap": "Box 5 (net benefits, which may be negative) of every form feeds the worksheet, with each form's owner on a joint return; box 6 withholding is credited; Medicare premiums shown on the form are added to Schedule A line 1 (WP-F6); lump-sum payments for earlier years are entered with the earlier year's figures for the Pub. 915 election. Open: net repayments over $3,000 of benefits taxed in an earlier year (Schedule A line 16 deduction, or the IRC 1341 credit figured by refiguring the earlier years, whichever gives less tax; Pub. 915 Repayments More Than Gross Benefits) (WP-F7); Form RRB-1099 tier 1 has no separate input type (it can be entered as an SSA-1099) (WP-F7).",
+      "gap": "Box 5 (net benefits, which may be negative) of every form feeds the worksheet, with each form's owner on a joint return; box 6 withholding is credited; Medicare premiums shown on the form are added to Schedule A line 1 (WP-F6); lump-sum payments for earlier years are entered with the earlier year's figures for the Pub. 915 election. A net negative box 5 over $3,000 of benefits taxed in earlier years is deducted on Schedule A line 16 or, when it gives less tax, taken as the IRC 1341 credit on Schedule 3 line 13z; at $3,000 or less nothing is deducted (WP-F6b; calculateTaxes figures both methods and compares the refund or amount owed). The part taxed in earlier years and the earlier years' refigured tax decrease are entered, not computed from earlier returns. Open: Form RRB-1099 tier 1 has no separate input type (it can be entered as an SSA-1099) (WP-F7).",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
-        "finding": "Pub. 915 (2024, 2025, 2026): Form SSA-1099 boxes 3, 4, 5 and 6, Repayments More Than Gross Benefits (joint returns combine box 5), Lump-Sum Election."
+        "date": "2026-12-01",
+        "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+        "finding": "Pub. 915 for 2024 (p915--2024), 2025 (p915--2025) and 2026 (p915), Repayments More Than Gross Benefits: a negative total box 5 offsets other forms; the part that was benefits included in earlier years is deductible if more than $3,000 (at $3,000 or less a miscellaneous itemized deduction that can no longer be deducted); over $3,000 figure the tax with the deduction (Schedule A line 16; the 2026 edition says line 17) and without it less the earlier years' tax decrease (credit on Schedule 3 line 13z, 'I.R.C. 1341'), and take the smaller; equal taxes take the deduction. Boxes 3-6 and the lump-sum election read 2026-11-29."
       },
-      "testAnchor": "FED.2025.pub915_negative_box5_joint",
+      "testAnchor": "FED.2025.pub915_repayment_over_3000_deduction_wins",
       "testFile": "coverage/cases/federal.json"
     },
     {

@@ -399,6 +399,16 @@ export interface IncomeSource {
   refundTaxYear?: number; // box 3: the tax year of the refund
   // Form SSA-1099 / RRB-1099. `amount` is box 5 (net benefits). WP-F6.
   medicarePremiums?: number; // Medicare Part B, C and D premiums deducted from the benefits (Schedule A line 1; Pub. 915)
+  /**
+   * SSA-1099 with a negative box 5: the part of the net repayment that was benefits included in gross income in
+   * earlier years (Pub. 915, Repayment of benefits received in an earlier year). WP-F6b.
+   */
+  repaymentTaxedEarlier?: number;
+  /**
+   * Pub. 915 method 2 step 2c: the total decrease in the earlier years' tax when their taxable benefits are refigured
+   * without the repaid benefits (the IRC 1341 credit). WP-F6b.
+   */
+  repaymentTaxDecrease?: number;
   // Schedule K-1. `amount` is the income or loss reported on Schedule E Part II. WP-F4.
   k1Passive?: boolean; // a passive activity (Pub. 596 Worksheet 1 lines 11-12 for the EIC investment income limit)
   partnershipSeEarnings?: number; // Form 1065 Schedule K-1 box 14 code A: Schedule SE line 2, EIC Worksheet B
@@ -908,6 +918,29 @@ export interface PriorYearCareExpenses {
   priorLine6?: number;
   /** Line 11: last year's AGI. */
   priorAgi?: number;
+}
+
+/**
+ * Repayment of social security benefits included in income in earlier years (Pub. 915, Repayments More Than Gross
+ * Benefits). Over $3,000 the tax is the smaller of method 1 (an itemized deduction on Schedule A line 16) and method 2
+ * (the tax without it, less the decrease in the earlier years' tax, claimed on Schedule 3 line 13z "I.R.C. 1341").
+ */
+export interface ClaimOfRightResult {
+  /** The negative of the total box 5 of all forms, when that total is negative. */
+  netRepayment: number;
+  /** The part of netRepayment that was benefits included in income in earlier years (entered, at most netRepayment). */
+  taxedEarlier: number;
+  /** Method 2 step 2c as entered. */
+  priorYearTaxDecrease: number;
+  /** taxedEarlier is more than $3,000. At $3,000 or less it is a miscellaneous itemized deduction and not deductible. */
+  eligible: boolean;
+  method: 'none' | 'deduction' | 'credit';
+  /** Schedule A line 16 amount (method 1) or Schedule 3 line 13z credit (method 2) used on this return. */
+  deduction: number;
+  credit: number;
+  /** Refund (+) or amount owed (−) under each method, when both were figured. */
+  netWithDeduction?: number;
+  netWithCredit?: number;
 }
 
 export interface CreditsCalculation extends CalculationResult {
@@ -1462,6 +1495,8 @@ export interface TaxCalculationSummary {
   unifiedSummaryCalc: UnifiedTaxSummary;
   effectiveRateCalc: EffectiveRateCalculation;
   dependentsCalc: DependentsResult;
+  /** Net SSA-1099 / RRB-1099 repayment of benefits taxed in earlier years (Pub. 915; IRC 1341). WP-F6b. */
+  claimOfRight?: ClaimOfRightResult;
   filingStatusCheck: FilingStatusCheck;
   /** Income of each person on a joint return (everything is the taxpayer's on other returns). */
   personIncome: Record<PersonRole, PersonIncome>;
