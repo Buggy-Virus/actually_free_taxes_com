@@ -1,0 +1,3599 @@
+{
+  "jurisdiction": "VT",
+  "cases": [
+    {
+      "id": "VT.2024.single_mid_table",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Form IN-111 (2024), single, wages 52,550, VT withholding 1,500. Line 1 = line 3 = 52,550; line 4 standard deduction 7,400; line 5d = 1 exemptions x 5,100 = 5,100; line 6 = 12,500; line 7 = 40,050; line 8: 2024 Vermont Tax Table row 40,000-40,100, single column: 1342; line 16 = line 20 = 1342; line 26a = 1500.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements",
+        "VT.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 52550,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 52550,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "single",
+        "stateReturnsCalc.VT.lines.4": 7400,
+        "stateReturnsCalc.VT.lines.5e": 5100,
+        "stateReturnsCalc.VT.lines.7": 40050,
+        "stateReturnsCalc.VT.lines.8": 1342,
+        "stateReturnsCalc.VT.lines.20": 1342,
+        "stateReturnsCalc.VT.lines.29": 158
+      }
+    },
+    {
+      "id": "VT.2024.mfj_mid_table",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Form IN-111 (2024), married_joint, wages 85,100, VT withholding 1,500. Line 1 = line 3 = 85,100; line 4 standard deduction 14,850; line 5d = 2 exemptions x 5,100 = 10,200; line 6 = 25,050; line 7 = 60,050; line 8: 2024 Vermont Tax Table row 60,000-60,100, joint column: 2012; line 16 = line 20 = 2012; line 26a = 1500.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements",
+        "VT.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 85100,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 85100,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "joint",
+        "stateReturnsCalc.VT.lines.4": 14850,
+        "stateReturnsCalc.VT.lines.5e": 10200,
+        "stateReturnsCalc.VT.lines.7": 60050,
+        "stateReturnsCalc.VT.lines.8": 2012,
+        "stateReturnsCalc.VT.lines.20": 2012,
+        "stateReturnsCalc.VT.lines.32": 512
+      }
+    },
+    {
+      "id": "VT.2024.mfs_mid_table",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Form IN-111 (2024), married_separate, wages 42,550, VT withholding 0. Line 1 = line 3 = 42,550; line 4 standard deduction 7,400; line 5d = 1 exemptions x 5,100 = 5,100; line 6 = 12,500; line 7 = 30,050; line 8: 2024 Vermont Tax Table row 30,000-30,100, separate column: 1007; line 16 = line 20 = 1007; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 42550,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 42550,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "separate",
+        "stateReturnsCalc.VT.lines.4": 7400,
+        "stateReturnsCalc.VT.lines.5e": 5100,
+        "stateReturnsCalc.VT.lines.7": 30050,
+        "stateReturnsCalc.VT.lines.8": 1007,
+        "stateReturnsCalc.VT.lines.20": 1007,
+        "stateReturnsCalc.VT.lines.32": 1007
+      }
+    },
+    {
+      "id": "VT.2024.hoh_mid_table",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Form IN-111 (2024), head_of_household, wages 76,350, VT withholding 0. Line 1 = line 3 = 76,350; line 4 standard deduction 11,100; line 5d = 2 exemptions x 5,100 = 10,200; line 6 = 21,300; line 7 = 55,050; line 8: 2024 Vermont Tax Table row 55,000-55,100, hoh column: 1844; line 16 = line 20 = 1844; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 76350,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 76350,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "hoh",
+        "stateReturnsCalc.VT.lines.4": 11100,
+        "stateReturnsCalc.VT.lines.5e": 10200,
+        "stateReturnsCalc.VT.lines.7": 55050,
+        "stateReturnsCalc.VT.lines.8": 1844,
+        "stateReturnsCalc.VT.lines.20": 1844,
+        "stateReturnsCalc.VT.lines.32": 1844
+      }
+    },
+    {
+      "id": "VT.2024.single_row_above_first_bracket",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Form IN-111 (2024), single, wages 60,510, VT withholding 0. Line 1 = line 3 = 60,510; line 4 standard deduction 7,400; line 5d = 1 exemptions x 5,100 = 5,100; line 6 = 12,500; line 7 = 48,010; line 8: 2024 Vermont Tax Table row 48,000-48,100, single column: 1615; line 16 = line 20 = 1615; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60510,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60510,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "single",
+        "stateReturnsCalc.VT.lines.4": 7400,
+        "stateReturnsCalc.VT.lines.5e": 5100,
+        "stateReturnsCalc.VT.lines.7": 48010,
+        "stateReturnsCalc.VT.lines.8": 1615,
+        "stateReturnsCalc.VT.lines.20": 1615,
+        "stateReturnsCalc.VT.lines.32": 1615
+      }
+    },
+    {
+      "id": "VT.2024.single_row_containing_first_bracket_top",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Form IN-111 (2024), single, wages 60,410, VT withholding 0. Line 1 = line 3 = 60,410; line 4 standard deduction 7,400; line 5d = 1 exemptions x 5,100 = 5,100; line 6 = 12,500; line 7 = 47,910; line 8: 2024 Vermont Tax Table row 47,900-48,000, single column: 1608; line 16 = line 20 = 1608; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60410,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60410,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "single",
+        "stateReturnsCalc.VT.lines.4": 7400,
+        "stateReturnsCalc.VT.lines.5e": 5100,
+        "stateReturnsCalc.VT.lines.7": 47910,
+        "stateReturnsCalc.VT.lines.8": 1608,
+        "stateReturnsCalc.VT.lines.20": 1608,
+        "stateReturnsCalc.VT.lines.32": 1608
+      }
+    },
+    {
+      "id": "VT.2024.single_schedule_over_75000",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/RateSched-2024.pdf",
+      "sourceNote": "Form IN-111 (2024), single, wages 102,500, VT withholding 0. Line 1 = line 3 = 102,500; line 4 standard deduction 7,400; line 5d = 1 exemptions x 5,100 = 5,100; line 6 = 12,500; line 7 = 90,000; line 8: 2024 rate schedule (single): 3,393 + 6.6% x (90,000 - 75,000) = 4383.00, rounded 4383; line 16 = line 20 = 4383; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 102500,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 102500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "single",
+        "stateReturnsCalc.VT.lines.4": 7400,
+        "stateReturnsCalc.VT.lines.5e": 5100,
+        "stateReturnsCalc.VT.lines.7": 90000,
+        "stateReturnsCalc.VT.lines.8": 4383,
+        "stateReturnsCalc.VT.lines.20": 4383,
+        "stateReturnsCalc.VT.lines.32": 4383
+      }
+    },
+    {
+      "id": "VT.2024.qw_joint_schedule",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Qualifying widow(er) with one dependent child, wages 95,100. Line 4 = 14,850 (married filing jointly or qualifying widow(er)); line 5a = 1, line 5b = 0 (\"Do not enter 1 if your filing status is Qualifying Widow(er)\"), line 5c = 1; line 5e = 10,200; line 7 = 70,050; line 8: 2024 Vermont Tax Table row 70,000-70,100, joint column: 2347.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "spouseDeathYear": 2023,
+        "w2s": [
+          {
+            "box1": 95100,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 95100,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "qw",
+        "stateReturnsCalc.VT.lines.5b": 0,
+        "stateReturnsCalc.VT.lines.5d": 2,
+        "stateReturnsCalc.VT.lines.7": 70050,
+        "stateReturnsCalc.VT.lines.8": 2347
+      }
+    },
+    {
+      "id": "VT.2024.zero_income",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Single, no income: line 1 = 0, line 7 = 0, line 8 = 0, no refund or amount due.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.1": 0,
+        "stateReturnsCalc.VT.lines.7": 0,
+        "stateReturnsCalc.VT.lines.8": 0,
+        "stateReturnsCalc.VT.lines.20": 0,
+        "stateReturnsCalc.VT.refund": 0,
+        "stateReturnsCalc.VT.amountOwed": 0
+      }
+    },
+    {
+      "id": "VT.2024.single_65_and_blind",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Single, born 1954-03-01 and blind: two federal standard deduction boxes; line 4 = 7,400 + 2 x 1,200 = 9,800 (the chart: single, 2 boxes); wages 44,950; line 7 = 30,050; line 8: 2024 Vermont Tax Table row 30,000-30,100, single column: 1007.",
+      "covers": [
+        "VT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1954-03-01",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 44950,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 44950,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.4-boxes": 2,
+        "stateReturnsCalc.VT.lines.4": 9800,
+        "stateReturnsCalc.VT.lines.7": 30050,
+        "stateReturnsCalc.VT.lines.8": 1007
+      }
+    },
+    {
+      "id": "VT.2024.dependent_filer_no_exemption",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Single, can be claimed as a dependent, wages 20,000. Line 5a = 0 (only \"if no one can claim you as a dependent\"); line 6 = 7,400; line 7 = 12,600; line 8: 2024 Vermont Tax Table row 12,600-12,700, single column: 424.",
+      "covers": [
+        "VT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.5a": 0,
+        "stateReturnsCalc.VT.lines.5e": 0,
+        "stateReturnsCalc.VT.lines.7": 12600,
+        "stateReturnsCalc.VT.lines.8": 424
+      }
+    },
+    {
+      "id": "VT.2025.single_mid_table",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Form IN-111 (2025), single, wages 53,000, VT withholding 1,500. Line 1 = line 3 = 53,000; line 4 standard deduction 7,650; line 5d = 1 exemptions x 5,300 = 5,300; line 6 = 12,950; line 7 = 40,050; line 8: 2025 Vermont Tax Table row 40,000-40,100, single column: 1342; line 16 = line 20 = 1342; line 26a = 1500.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements",
+        "VT.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 53000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 53000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "single",
+        "stateReturnsCalc.VT.lines.4": 7650,
+        "stateReturnsCalc.VT.lines.5e": 5300,
+        "stateReturnsCalc.VT.lines.7": 40050,
+        "stateReturnsCalc.VT.lines.8": 1342,
+        "stateReturnsCalc.VT.lines.20": 1342,
+        "stateReturnsCalc.VT.lines.29": 158
+      }
+    },
+    {
+      "id": "VT.2025.mfj_mid_table",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Form IN-111 (2025), married_joint, wages 85,950, VT withholding 1,500. Line 1 = line 3 = 85,950; line 4 standard deduction 15,300; line 5d = 2 exemptions x 5,300 = 10,600; line 6 = 25,900; line 7 = 60,050; line 8: 2025 Vermont Tax Table row 60,000-60,100, joint column: 2012; line 16 = line 20 = 2012; line 26a = 1500.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements",
+        "VT.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 85950,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 85950,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "joint",
+        "stateReturnsCalc.VT.lines.4": 15300,
+        "stateReturnsCalc.VT.lines.5e": 10600,
+        "stateReturnsCalc.VT.lines.7": 60050,
+        "stateReturnsCalc.VT.lines.8": 2012,
+        "stateReturnsCalc.VT.lines.20": 2012,
+        "stateReturnsCalc.VT.lines.32": 512
+      }
+    },
+    {
+      "id": "VT.2025.mfs_mid_table",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Form IN-111 (2025), married_separate, wages 43,000, VT withholding 0. Line 1 = line 3 = 43,000; line 4 standard deduction 7,650; line 5d = 1 exemptions x 5,300 = 5,300; line 6 = 12,950; line 7 = 30,050; line 8: 2025 Vermont Tax Table row 30,000-30,100, separate column: 1007; line 16 = line 20 = 1007; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 43000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 43000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "separate",
+        "stateReturnsCalc.VT.lines.4": 7650,
+        "stateReturnsCalc.VT.lines.5e": 5300,
+        "stateReturnsCalc.VT.lines.7": 30050,
+        "stateReturnsCalc.VT.lines.8": 1007,
+        "stateReturnsCalc.VT.lines.20": 1007,
+        "stateReturnsCalc.VT.lines.32": 1007
+      }
+    },
+    {
+      "id": "VT.2025.hoh_mid_table",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Form IN-111 (2025), head_of_household, wages 77,100, VT withholding 0. Line 1 = line 3 = 77,100; line 4 standard deduction 11,450; line 5d = 2 exemptions x 5,300 = 10,600; line 6 = 22,050; line 7 = 55,050; line 8: 2025 Vermont Tax Table row 55,000-55,100, hoh column: 1844; line 16 = line 20 = 1844; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 77100,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 77100,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "hoh",
+        "stateReturnsCalc.VT.lines.4": 11450,
+        "stateReturnsCalc.VT.lines.5e": 10600,
+        "stateReturnsCalc.VT.lines.7": 55050,
+        "stateReturnsCalc.VT.lines.8": 1844,
+        "stateReturnsCalc.VT.lines.20": 1844,
+        "stateReturnsCalc.VT.lines.32": 1844
+      }
+    },
+    {
+      "id": "VT.2025.single_row_above_first_bracket",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Form IN-111 (2025), single, wages 62,460, VT withholding 0. Line 1 = line 3 = 62,460; line 4 standard deduction 7,650; line 5d = 1 exemptions x 5,300 = 5,300; line 6 = 12,950; line 7 = 49,510; line 8: 2025 Vermont Tax Table row 49,500-49,600, single column: 1665; line 16 = line 20 = 1665; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 62460,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 62460,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "single",
+        "stateReturnsCalc.VT.lines.4": 7650,
+        "stateReturnsCalc.VT.lines.5e": 5300,
+        "stateReturnsCalc.VT.lines.7": 49510,
+        "stateReturnsCalc.VT.lines.8": 1665,
+        "stateReturnsCalc.VT.lines.20": 1665,
+        "stateReturnsCalc.VT.lines.32": 1665
+      }
+    },
+    {
+      "id": "VT.2025.single_row_containing_first_bracket_top",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Form IN-111 (2025), single, wages 62,360, VT withholding 0. Line 1 = line 3 = 62,360; line 4 standard deduction 7,650; line 5d = 1 exemptions x 5,300 = 5,300; line 6 = 12,950; line 7 = 49,410; line 8: 2025 Vermont Tax Table row 49,400-49,500, single column: 1658; line 16 = line 20 = 1658; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 62360,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 62360,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "single",
+        "stateReturnsCalc.VT.lines.4": 7650,
+        "stateReturnsCalc.VT.lines.5e": 5300,
+        "stateReturnsCalc.VT.lines.7": 49410,
+        "stateReturnsCalc.VT.lines.8": 1658,
+        "stateReturnsCalc.VT.lines.20": 1658,
+        "stateReturnsCalc.VT.lines.32": 1658
+      }
+    },
+    {
+      "id": "VT.2025.single_schedule_over_75000",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/TaxRateSched-2025.pdf",
+      "sourceNote": "Form IN-111 (2025), single, wages 102,950, VT withholding 0. Line 1 = line 3 = 102,950; line 4 standard deduction 7,650; line 5d = 1 exemptions x 5,300 = 5,300; line 6 = 12,950; line 7 = 90,000; line 8: 2025 rate schedule (single): 3,345 + 6.6% x (90,000 - 75,000) = 4335.00, rounded 4335; line 16 = line 20 = 4335; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 102950,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 102950,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "single",
+        "stateReturnsCalc.VT.lines.4": 7650,
+        "stateReturnsCalc.VT.lines.5e": 5300,
+        "stateReturnsCalc.VT.lines.7": 90000,
+        "stateReturnsCalc.VT.lines.8": 4335,
+        "stateReturnsCalc.VT.lines.20": 4335,
+        "stateReturnsCalc.VT.lines.32": 4335
+      }
+    },
+    {
+      "id": "VT.2025.qw_joint_schedule",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Qualifying widow(er) with one dependent child, wages 95,950. Line 4 = 15,300 (married filing jointly or qualifying widow(er)); line 5a = 1, line 5b = 0 (\"Do not enter 1 if your filing status is Qualifying Widow(er)\"), line 5c = 1; line 5e = 10,600; line 7 = 70,050; line 8: 2025 Vermont Tax Table row 70,000-70,100, joint column: 2347.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "spouseDeathYear": 2024,
+        "w2s": [
+          {
+            "box1": 95950,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 95950,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "qw",
+        "stateReturnsCalc.VT.lines.5b": 0,
+        "stateReturnsCalc.VT.lines.5d": 2,
+        "stateReturnsCalc.VT.lines.7": 70050,
+        "stateReturnsCalc.VT.lines.8": 2347
+      }
+    },
+    {
+      "id": "VT.2025.zero_income",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Single, no income: line 1 = 0, line 7 = 0, line 8 = 0, no refund or amount due.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.1": 0,
+        "stateReturnsCalc.VT.lines.7": 0,
+        "stateReturnsCalc.VT.lines.8": 0,
+        "stateReturnsCalc.VT.lines.20": 0,
+        "stateReturnsCalc.VT.refund": 0,
+        "stateReturnsCalc.VT.amountOwed": 0
+      }
+    },
+    {
+      "id": "VT.2025.single_65_and_blind",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Single, born 1955-03-01 and blind: two federal standard deduction boxes; line 4 = 7,650 + 2 x 1,250 = 10,150 (the chart: single, 2 boxes); wages 45,500; line 7 = 30,050; line 8: 2025 Vermont Tax Table row 30,000-30,100, single column: 1007.",
+      "covers": [
+        "VT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 45500,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 45500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.4-boxes": 2,
+        "stateReturnsCalc.VT.lines.4": 10150,
+        "stateReturnsCalc.VT.lines.7": 30050,
+        "stateReturnsCalc.VT.lines.8": 1007
+      }
+    },
+    {
+      "id": "VT.2025.dependent_filer_no_exemption",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Single, can be claimed as a dependent, wages 20,000. Line 5a = 0 (only \"if no one can claim you as a dependent\"); line 6 = 7,650; line 7 = 12,350; line 8: 2025 Vermont Tax Table row 12,300-12,400, single column: 414.",
+      "covers": [
+        "VT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.5a": 0,
+        "stateReturnsCalc.VT.lines.5e": 0,
+        "stateReturnsCalc.VT.lines.7": 12350,
+        "stateReturnsCalc.VT.lines.8": 414
+      }
+    },
+    {
+      "id": "VT.2026.single_mid_table",
+      "jurisdiction": "VT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-114-Instr-2026.pdf",
+      "sourceNote": "Form IN-111 (2026), single, wages 53,000, VT withholding 1,500. Line 1 = line 3 = 53,000; line 4 standard deduction 7,650; line 5d = 1 exemptions x 5,300 = 5,300; line 6 = 12,950; line 7 = 40,050; line 8: 2026 tax table not published: the preliminary 2026 schedule at the midpoint 40,050 of row 40,000-40,100 = 1341.675, rounded 1342; line 16 = line 20 = 1342; line 26a = 1500.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements",
+        "VT.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 53000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 53000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "single",
+        "stateReturnsCalc.VT.lines.4": 7650,
+        "stateReturnsCalc.VT.lines.5e": 5300,
+        "stateReturnsCalc.VT.lines.7": 40050,
+        "stateReturnsCalc.VT.lines.8": 1342,
+        "stateReturnsCalc.VT.lines.20": 1342,
+        "stateReturnsCalc.VT.lines.29": 158
+      }
+    },
+    {
+      "id": "VT.2026.mfj_mid_table",
+      "jurisdiction": "VT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-114-Instr-2026.pdf",
+      "sourceNote": "Form IN-111 (2026), married_joint, wages 85,950, VT withholding 1,500. Line 1 = line 3 = 85,950; line 4 standard deduction 15,300; line 5d = 2 exemptions x 5,300 = 10,600; line 6 = 25,900; line 7 = 60,050; line 8: 2026 tax table not published: the preliminary 2026 schedule at the midpoint 60,050 of row 60,000-60,100 = 2011.675, rounded 2012; line 16 = line 20 = 2012; line 26a = 1500.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements",
+        "VT.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 85950,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 85950,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "joint",
+        "stateReturnsCalc.VT.lines.4": 15300,
+        "stateReturnsCalc.VT.lines.5e": 10600,
+        "stateReturnsCalc.VT.lines.7": 60050,
+        "stateReturnsCalc.VT.lines.8": 2012,
+        "stateReturnsCalc.VT.lines.20": 2012,
+        "stateReturnsCalc.VT.lines.32": 512
+      }
+    },
+    {
+      "id": "VT.2026.mfs_mid_table",
+      "jurisdiction": "VT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-114-Instr-2026.pdf",
+      "sourceNote": "Form IN-111 (2026), married_separate, wages 43,000, VT withholding 0. Line 1 = line 3 = 43,000; line 4 standard deduction 7,650; line 5d = 1 exemptions x 5,300 = 5,300; line 6 = 12,950; line 7 = 30,050; line 8: 2026 tax table not published: the preliminary 2026 schedule at the midpoint 30,050 of row 30,000-30,100 = 1006.675, rounded 1007; line 16 = line 20 = 1007; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 43000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 43000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "separate",
+        "stateReturnsCalc.VT.lines.4": 7650,
+        "stateReturnsCalc.VT.lines.5e": 5300,
+        "stateReturnsCalc.VT.lines.7": 30050,
+        "stateReturnsCalc.VT.lines.8": 1007,
+        "stateReturnsCalc.VT.lines.20": 1007,
+        "stateReturnsCalc.VT.lines.32": 1007
+      }
+    },
+    {
+      "id": "VT.2026.hoh_mid_table",
+      "jurisdiction": "VT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-114-Instr-2026.pdf",
+      "sourceNote": "Form IN-111 (2026), head_of_household, wages 77,100, VT withholding 0. Line 1 = line 3 = 77,100; line 4 standard deduction 11,450; line 5d = 2 exemptions x 5,300 = 10,600; line 6 = 22,050; line 7 = 55,050; line 8: 2026 tax table not published: the preliminary 2026 schedule at the midpoint 55,050 of row 55,000-55,100 = 1844.175, rounded 1844; line 16 = line 20 = 1844; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 77100,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 77100,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "hoh",
+        "stateReturnsCalc.VT.lines.4": 11450,
+        "stateReturnsCalc.VT.lines.5e": 10600,
+        "stateReturnsCalc.VT.lines.7": 55050,
+        "stateReturnsCalc.VT.lines.8": 1844,
+        "stateReturnsCalc.VT.lines.20": 1844,
+        "stateReturnsCalc.VT.lines.32": 1844
+      }
+    },
+    {
+      "id": "VT.2026.single_row_above_first_bracket",
+      "jurisdiction": "VT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-114-Instr-2026.pdf",
+      "sourceNote": "Form IN-111 (2026), single, wages 63,760, VT withholding 0. Line 1 = line 3 = 63,760; line 4 standard deduction 7,650; line 5d = 1 exemptions x 5,300 = 5,300; line 6 = 12,950; line 7 = 50,810; line 8: 2026 tax table not published: the preliminary 2026 schedule at the midpoint 50,850 of row 50,800-50,900 = 1706.600, rounded 1707; line 16 = line 20 = 1707; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 63760,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 63760,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "single",
+        "stateReturnsCalc.VT.lines.4": 7650,
+        "stateReturnsCalc.VT.lines.5e": 5300,
+        "stateReturnsCalc.VT.lines.7": 50810,
+        "stateReturnsCalc.VT.lines.8": 1707,
+        "stateReturnsCalc.VT.lines.20": 1707,
+        "stateReturnsCalc.VT.lines.32": 1707
+      }
+    },
+    {
+      "id": "VT.2026.single_row_containing_first_bracket_top",
+      "jurisdiction": "VT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-114-Instr-2026.pdf",
+      "sourceNote": "Form IN-111 (2026), single, wages 63,660, VT withholding 0. Line 1 = line 3 = 63,660; line 4 standard deduction 7,650; line 5d = 1 exemptions x 5,300 = 5,300; line 6 = 12,950; line 7 = 50,710; line 8: 2026 tax table not published: the preliminary 2026 schedule at the midpoint 50,750 of row 50,700-50,800 = 1700.125, rounded 1700; line 16 = line 20 = 1700; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 63660,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 63660,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "single",
+        "stateReturnsCalc.VT.lines.4": 7650,
+        "stateReturnsCalc.VT.lines.5e": 5300,
+        "stateReturnsCalc.VT.lines.7": 50710,
+        "stateReturnsCalc.VT.lines.8": 1700,
+        "stateReturnsCalc.VT.lines.20": 1700,
+        "stateReturnsCalc.VT.lines.32": 1700
+      }
+    },
+    {
+      "id": "VT.2026.single_schedule_over_75000",
+      "jurisdiction": "VT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-114-Instr-2026.pdf",
+      "sourceNote": "Form IN-111 (2026), single, wages 102,950, VT withholding 0. Line 1 = line 3 = 102,950; line 4 standard deduction 7,650; line 5d = 1 exemptions x 5,300 = 5,300; line 6 = 12,950; line 7 = 90,000; line 8: 2026 rate schedule (single): 1,700 + 6.6% x (90,000 - 50,750) = 4290.50, rounded 4291; line 16 = line 20 = 4291; line 26a = 0.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 102950,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 102950,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "single",
+        "stateReturnsCalc.VT.lines.4": 7650,
+        "stateReturnsCalc.VT.lines.5e": 5300,
+        "stateReturnsCalc.VT.lines.7": 90000,
+        "stateReturnsCalc.VT.lines.8": 4291,
+        "stateReturnsCalc.VT.lines.20": 4291,
+        "stateReturnsCalc.VT.lines.32": 4291
+      }
+    },
+    {
+      "id": "VT.2026.qw_joint_schedule",
+      "jurisdiction": "VT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-114-Instr-2026.pdf",
+      "sourceNote": "Qualifying widow(er) with one dependent child, wages 95,950. Line 4 = 15,300 (married filing jointly or qualifying widow(er)); line 5a = 1, line 5b = 0 (\"Do not enter 1 if your filing status is Qualifying Widow(er)\"), line 5c = 1; line 5e = 10,600; line 7 = 70,050; line 8: 2026 tax table not published: the preliminary 2026 schedule at the midpoint 70,050 of row 70,000-70,100 = 2346.675, rounded 2347.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "spouseDeathYear": 2025,
+        "w2s": [
+          {
+            "box1": 95950,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 95950,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.stateFilingStatus": "qw",
+        "stateReturnsCalc.VT.lines.5b": 0,
+        "stateReturnsCalc.VT.lines.5d": 2,
+        "stateReturnsCalc.VT.lines.7": 70050,
+        "stateReturnsCalc.VT.lines.8": 2347
+      }
+    },
+    {
+      "id": "VT.2026.zero_income",
+      "jurisdiction": "VT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-114-Instr-2026.pdf",
+      "sourceNote": "Single, no income: line 1 = 0, line 7 = 0, line 8 = 0, no refund or amount due.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.standard_deduction",
+        "VT.personal_exemptions",
+        "VT.starting_point",
+        "VT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.1": 0,
+        "stateReturnsCalc.VT.lines.7": 0,
+        "stateReturnsCalc.VT.lines.8": 0,
+        "stateReturnsCalc.VT.lines.20": 0,
+        "stateReturnsCalc.VT.refund": 0,
+        "stateReturnsCalc.VT.amountOwed": 0
+      }
+    },
+    {
+      "id": "VT.2026.single_65_and_blind",
+      "jurisdiction": "VT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-114-Instr-2026.pdf",
+      "sourceNote": "Single, born 1956-03-01 and blind: two federal standard deduction boxes; line 4 = 7,650 + 2 x 1,250 = 10,150 (the chart: single, 2 boxes); wages 45,500; line 7 = 30,050; line 8: 2026 tax table not published: the preliminary 2026 schedule at the midpoint 30,050 of row 30,000-30,100 = 1006.675, rounded 1007.",
+      "covers": [
+        "VT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1956-03-01",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 45500,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 45500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.4-boxes": 2,
+        "stateReturnsCalc.VT.lines.4": 10150,
+        "stateReturnsCalc.VT.lines.7": 30050,
+        "stateReturnsCalc.VT.lines.8": 1007
+      }
+    },
+    {
+      "id": "VT.2026.dependent_filer_no_exemption",
+      "jurisdiction": "VT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-114-Instr-2026.pdf",
+      "sourceNote": "Single, can be claimed as a dependent, wages 20,000. Line 5a = 0 (only \"if no one can claim you as a dependent\"); line 6 = 7,650; line 7 = 12,350; line 8: 2026 tax table not published: the preliminary 2026 schedule at the midpoint 12,350 of row 12,300-12,400 = 413.725, rounded 414.",
+      "covers": [
+        "VT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.5a": 0,
+        "stateReturnsCalc.VT.lines.5e": 0,
+        "stateReturnsCalc.VT.lines.7": 12350,
+        "stateReturnsCalc.VT.lines.8": 414
+      }
+    },
+    {
+      "id": "VT.2024.rate_schedule_example",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/RateSched-2024.pdf",
+      "sourceNote": "2024 Vermont Tax Rate Schedules, example: Vermont taxable income 82,000, married filing jointly, Schedule Y-1: Vermont tax 2,813. Wages 107,050 less the 14,850 standard deduction and 2 x 5,100 exemptions = 82,000.",
+      "covers": [
+        "VT.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 107050,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 107050,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.7": 82000,
+        "stateReturnsCalc.VT.lines.8": 2813
+      }
+    },
+    {
+      "id": "VT.2025.rate_schedule_example",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/TaxRateSched-2025.pdf",
+      "sourceNote": "2025 Vermont Tax Rate Schedules, example: Vermont taxable income 85,000, married filing jointly, Schedule Y-1: Vermont tax 2,929. Wages 110,900 less the 15,300 standard deduction and 2 x 5,300 exemptions = 85,000.",
+      "covers": [
+        "VT.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 110900,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 110900,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.7": 85000,
+        "stateReturnsCalc.VT.lines.8": 2929
+      }
+    },
+    {
+      "id": "VT.2024.minimum_tax_with_medical_deduction",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2024.pdf",
+      "sourceNote": "Single, wages 200,000, medical expenses 150,000 (federal Schedule A line 4 = 150,000 - 7.5% x 200,000 = 135,000). IN-112 medical worksheet: line 1c 135,000 less IN-111 line 6 12,500 = 122,500 = IN-112 line 11. Line 3 = 77,500; line 7 = 65,000. Line 8 (AGI over $150,000): the greater of the rate schedule tax on line 7 (2,734) and 3% of AGI less U.S. obligation interest (6,000) = 6,000.",
+      "covers": [
+        "VT.surtaxes_amt_recapture",
+        "VT.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 200000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 150000
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-11": 122500,
+        "stateReturnsCalc.VT.lines.7": 65000,
+        "stateReturnsCalc.VT.lines.8-schedule": 2734,
+        "stateReturnsCalc.VT.lines.8-minimum": 6000,
+        "stateReturnsCalc.VT.lines.8": 6000
+      }
+    },
+    {
+      "id": "VT.2024.high_income_schedule_over_minimum",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/RateSched-2024.pdf",
+      "sourceNote": "Single, wages 300,000: line 7 = 287,500; 2024 rate schedule (single): 15,675 + 8.75% x (287,500 - 242,000) = 19656.25, rounded 19656; 3% x 300,000 = 9,000 is less, so line 8 = 19656.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 300000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 300000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.8-minimum": 9000,
+        "stateReturnsCalc.VT.lines.8": 19656
+      }
+    },
+    {
+      "id": "VT.2025.minimum_tax_with_medical_deduction",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Single, wages 200,000, medical expenses 150,000 (federal Schedule A line 4 = 150,000 - 7.5% x 200,000 = 135,000). IN-112 medical worksheet: line 1c 135,000 less IN-111 line 6 12,950 = 122,050 = IN-112 line 11. Line 3 = 77,950; line 7 = 65,000. Line 8 (AGI over $150,000): the greater of the rate schedule tax on line 7 (2,685) and 3% of AGI less U.S. obligation interest (6,000) = 6,000.",
+      "covers": [
+        "VT.surtaxes_amt_recapture",
+        "VT.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 200000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 150000
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-11": 122050,
+        "stateReturnsCalc.VT.lines.7": 65000,
+        "stateReturnsCalc.VT.lines.8-schedule": 2685,
+        "stateReturnsCalc.VT.lines.8-minimum": 6000,
+        "stateReturnsCalc.VT.lines.8": 6000
+      }
+    },
+    {
+      "id": "VT.2025.high_income_schedule_over_minimum",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/TaxRateSched-2025.pdf",
+      "sourceNote": "Single, wages 300,000: line 7 = 287,050; 2025 rate schedule (single): 16,175 + 8.75% x (287,050 - 249,700) = 19443.12, rounded 19443; 3% x 300,000 = 9,000 is less, so line 8 = 19443.",
+      "covers": [
+        "VT.rates_brackets",
+        "VT.surtaxes_amt_recapture"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 300000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 300000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.8-minimum": 9000,
+        "stateReturnsCalc.VT.lines.8": 19443
+      }
+    },
+    {
+      "id": "VT.2024.charitable_credit_cap",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Single, wages 50,000, cash gifts to charity 25,000 (credit available whether or not the filer itemizes). Line 8 = 1258 (2024 Vermont Tax Table row 37,500-37,600, single column: 1258); line 11 = 25,000; line 12 = 5% = 1,250; line 13 = lesser of line 12 and $1,000 = 1000; line 14 = 258.",
+      "covers": [
+        "VT.other_credits.charitable"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 25000
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.11": 25000,
+        "stateReturnsCalc.VT.lines.13": 1000,
+        "stateReturnsCalc.VT.lines.14": 258
+      }
+    },
+    {
+      "id": "VT.2024.charitable_credit_5pct",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Single, wages 50,000, cash gifts to charity 4,000 (credit available whether or not the filer itemizes). Line 8 = 1258 (2024 Vermont Tax Table row 37,500-37,600, single column: 1258); line 11 = 4,000; line 12 = 5% = 200; line 13 = lesser of line 12 and $1,000 = 200; line 14 = 1058.",
+      "covers": [
+        "VT.other_credits.charitable"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 4000
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.11": 4000,
+        "stateReturnsCalc.VT.lines.13": 200,
+        "stateReturnsCalc.VT.lines.14": 1058
+      }
+    },
+    {
+      "id": "VT.2024.capital_gain_flat_exclusion_5000",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-153-Instr-2025.pdf",
+      "sourceNote": "Single, wages 60,000 and a long-term gain of 20,000 (1099-B). Schedule IN-153: line 1 = smaller of Schedule D lines 15 and 16 = 20,000; lines 2-3 = 0; line 4 = line 8 = 20,000; line 9 = smaller of line 8 and $5,000 = 5,000; line 20 = 40% of federal taxable income 65,400 = 26,160; line 21 = 5,000 = IN-112 line 8. Line 7 = 62,500; line 8: 2024 Vermont Tax Table row 62,500-62,600, single column: 2572.",
+      "covers": [
+        "VT.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "dateAcquired": "2019-01-10",
+              "dateSold": "2024-06-10",
+              "proceeds": 30000,
+              "costBasis": 10000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN153-9": 5000,
+        "stateReturnsCalc.VT.lines.IN112-8": 5000,
+        "stateReturnsCalc.VT.lines.7": 62500,
+        "stateReturnsCalc.VT.lines.8": 2572
+      }
+    },
+    {
+      "id": "VT.2024.capital_gain_small_gain",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-153-Instr-2025.pdf",
+      "sourceNote": "Single, wages 60,000 and a long-term gain of 3,000 (1099-B). Schedule IN-153: line 1 = smaller of Schedule D lines 15 and 16 = 3,000; lines 2-3 = 0; line 4 = line 8 = 3,000; line 9 = smaller of line 8 and $5,000 = 3,000; line 20 = 40% of federal taxable income 48,400 = 19,360; line 21 = 3,000 = IN-112 line 8. Line 7 = 47,500; line 8: 2024 Vermont Tax Table row 47,500-47,600, single column: 1593.",
+      "covers": [
+        "VT.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "dateAcquired": "2019-01-10",
+              "dateSold": "2024-06-10",
+              "proceeds": 13000,
+              "costBasis": 10000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN153-9": 3000,
+        "stateReturnsCalc.VT.lines.IN112-8": 3000,
+        "stateReturnsCalc.VT.lines.7": 47500,
+        "stateReturnsCalc.VT.lines.8": 1593
+      }
+    },
+    {
+      "id": "VT.2024.capital_gain_percentage_exclusion",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-153-Instr-2025.pdf",
+      "sourceNote": "Single, wages 60,000 and a gain of 100,000 on farmland held more than three years (eligible: not a home, depreciable property or traded securities). IN-153 line 9 = 5,000; line 15 = 100,000; line 17 = 100,000; line 18 = 40% = 40,000; line 19 = 40,000; line 20 = 40% of 145,400 = 58,160; line 21 = 40,000.",
+      "covers": [
+        "VT.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "dateAcquired": "2014-01-10",
+              "dateSold": "2024-06-10",
+              "proceeds": 150000,
+              "costBasis": 50000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "adjustments",
+            "itemKey": "vt-income-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "eligibleGainOver3Years": 100000
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN153-18": 40000,
+        "stateReturnsCalc.VT.lines.IN153-19": 40000,
+        "stateReturnsCalc.VT.lines.IN112-8": 40000
+      }
+    },
+    {
+      "id": "VT.2024.muni_and_treasury_interest",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2024.pdf",
+      "sourceNote": "Single, wages 50,000; 1099-INT: box 8 tax-exempt interest 2,000 of which 500 is from Vermont bonds, box 3 Treasury interest 1,000. IN-112 line 1 = 2,000, line 2 = 500, line 3 = 1,500 (addition); line 7 = 1,000 (subtraction); line 19 (2024: 18) net = 500; IN-111 line 3 = 51,000 + 500.",
+      "covers": [
+        "VT.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 0,
+              "treasuryInterest": 1000,
+              "taxExemptInterest": 2000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "adjustments",
+            "itemKey": "vt-income-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "vermontBondInterest": 500
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-3": 1500,
+        "stateReturnsCalc.VT.lines.IN112-7": 1000,
+        "stateReturnsCalc.VT.lines.2": 500,
+        "stateReturnsCalc.VT.lines.3": 51500
+      }
+    },
+    {
+      "id": "VT.2024.social_security_full_exemption",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2024.pdf",
+      "sourceNote": "Single, born 1954-05-05, pension 20,000 (1099-R) and Social Security 24,000. Federal taxable Social Security: provisional income 20,000 + 12,000 = 32,000; 50% x (32,000 - 25,000) = 3,500; AGI 23,500, under 50,000: full exemption; IN-112 line 12 = 3,500.",
+      "covers": [
+        "VT.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1954-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 24000
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "socialSecurity.taxable": 3500,
+        "stateReturnsCalc.VT.lines.1": 23500,
+        "stateReturnsCalc.VT.lines.IN112-12": 3500
+      }
+    },
+    {
+      "id": "VT.2024.social_security_partial_exemption",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2024.pdf",
+      "sourceNote": "Single, born 1954-05-05, wages 37,000 and Social Security 30,000. Federal taxable Social Security: provisional income 37,000 + 15,000 = 52,000; 85% x (52,000 - 34,000) + 4,500 = 19,800 (under 85% of 30,000); AGI 56,800. Retirement income exemption worksheet (2024): AGI under 60,000 but not under 50,000: line 6 = 60,000 - 56,800 = 3,200; line 7 = 0.32; line 10 = 0.32 x 19,800 = 6,336.",
+      "covers": [
+        "VT.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1954-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 37000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 37000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "socialSecurity.taxable": 19800,
+        "stateReturnsCalc.VT.lines.1": 56800,
+        "stateReturnsCalc.VT.lines.RET-8-pct": 32,
+        "stateReturnsCalc.VT.lines.IN112-12": 6336
+      }
+    },
+    {
+      "id": "VT.2024.public_pension_exemption",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2024.pdf",
+      "sourceNote": "Single, CSRS pension 30,000 (1099-R marked as a public pension not covered by Social Security), no Social Security; AGI 30,000 under 50,000: IN-112 line 12 = lesser of the pension and $10,000 = 10,000.",
+      "covers": [
+        "VT.retirement_income.pension_military"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "adjustments",
+            "itemKey": "vt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "public_pension"
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-12": 10000
+      }
+    },
+    {
+      "id": "VT.2024.railroad_retirement_tier2",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2024.pdf",
+      "sourceNote": "Single, wages 40,000 and an RRB-1099-R (tier 2) of 12,000 marked Railroad Retirement: IN-112 Railroad Retirement line = 12,000.",
+      "covers": [
+        "VT.retirement_income.pension_military"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "RRB",
+              "amount": 12000,
+              "grossDistribution": 12000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "adjustments",
+            "itemKey": "vt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "rrb"
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-13": 12000
+      }
+    },
+    {
+      "id": "VT.2024.student_loan_interest",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2024.pdf",
+      "sourceNote": "Single, wages 60,000, student loan interest paid 4,000. Federal deduction (Schedule 1 line 21) 2,500 (the cap; MAGI under the phase-out). IN-112 line 15a = 4,000, b = 2,500, c = 1,500 (AGI not over $120,000).",
+      "covers": [
+        "VT.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 4000
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-15c": 1500
+      }
+    },
+    {
+      "id": "VT.2024.child_tax_credit",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2024.pdf",
+      "sourceNote": "Married filing jointly, wages 60,000, one child born 2021 and one born 2010. IN-112 line 3 = 1 (born 2018 through 2024); line 4 = 1 x $1,000 = 1,000.",
+      "covers": [
+        "VT.child_dependent_credits.child_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2021-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2010-06-06",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-II-3": 1,
+        "stateReturnsCalc.VT.lines.IN112-II-4": 1000,
+        "stateReturnsCalc.VT.credits.child_tax_credit.amount": 1000
+      }
+    },
+    {
+      "id": "VT.2024.child_tax_credit_table_row",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2024.pdf",
+      "sourceNote": "Married filing jointly, wages 130,000, one child born 2021 and one born 2010. IN-112 line 3 = 1 (born 2018 through 2024); line 4 = the child tax credit table row 129,001-130,000: $900 per child = 900.",
+      "covers": [
+        "VT.child_dependent_credits.child_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 130000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 130000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2021-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2010-06-06",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-II-3": 1,
+        "stateReturnsCalc.VT.lines.IN112-II-4": 900,
+        "stateReturnsCalc.VT.credits.child_tax_credit.amount": 900
+      }
+    },
+    {
+      "id": "VT.2024.child_care_credit",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2024.pdf",
+      "sourceNote": "Married filing jointly, wages 60,000 and 40,000, care expenses 3,000 for a child born 2015. Federal Form 2441 line 11 = 20% x 3,000 = 600; IN-112 Part II line 2 = 72% x 600 = 432 (refundable).",
+      "covers": [
+        "VT.child_dependent_credits.child_care"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-II-1": 600,
+        "stateReturnsCalc.VT.lines.IN112-II-2": 432
+      }
+    },
+    {
+      "id": "VT.2024.eitc_one_child",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2024.pdf",
+      "sourceNote": "Head of household, wages 20,000, one qualifying child born 2015. Federal EITC (one child, earned income past the phase-in and under the phase-out) = 4,213; IN-112 line 7 = 38% x 4,213 = 1,601 (refundable, line 26c).",
+      "covers": [
+        "VT.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4213,
+        "stateReturnsCalc.VT.lines.IN112-II-7": 1601
+      }
+    },
+    {
+      "id": "VT.2024.eitc_no_child",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2024.pdf",
+      "sourceNote": "Single, age 30, wages 10,000, no qualifying child: federal EITC = 632 (the maximum for no children). IN-112 line 7: 38% x 632 = 240.",
+      "covers": [
+        "VT.eitc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1994-01-15"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "creditsCalc.eitc": 632,
+        "stateReturnsCalc.VT.lines.IN112-II-7": 240
+      }
+    },
+    {
+      "id": "VT.2024.vheip_529_credit",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-119-Instr-2024.pdf",
+      "sourceNote": "Married filing jointly, wages 100,000; VHEIP contributions 6,000 for one beneficiary and 3,000 for another. IN-119 Part II line 1: 10% of the first $5,000 per beneficiary (joint) = 10% x (5,000 + 3,000) = 800 = IN-111 line 18; line 16 = 2511; line 20 = 1711.",
+      "covers": [
+        "VT.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "credits",
+            "itemKey": "vt-529",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "contributions": 6000
+              },
+              {
+                "id": 2,
+                "contributions": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN119-II-1": 800,
+        "stateReturnsCalc.VT.lines.18": 800,
+        "stateReturnsCalc.VT.lines.20": 1711
+      }
+    },
+    {
+      "id": "VT.2024.early_distribution_24pct",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-119-Instr-2024.pdf",
+      "sourceNote": "Single, wages 50,000, IRA distribution 10,000 with code 1 (early, no exception): federal additional tax 10% = 1,000 (Schedule 2 line 8). IN-119 line 1 = 1,000; line 5 = 24% = 240 = IN-111 line 9.",
+      "covers": [
+        "VT.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "1"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN119-1": 1000,
+        "stateReturnsCalc.VT.lines.IN119-5": 240,
+        "stateReturnsCalc.VT.lines.9": 240
+      }
+    },
+    {
+      "id": "VT.2024.child_care_contribution_self_employed",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Single, 1099-NEC income 50,000 earned in Vermont. Schedule SE line 6 = 50,000 x 92.35% = 46,175.00. Child care contribution worksheet: line 4 excludes half (income before July 1, 2024); line 5 = 23,087; x 0.11% = 25.40 = line 21 25.",
+      "covers": [
+        "VT.payroll_contributions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 50000
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.CCC-1": 46175,
+        "stateReturnsCalc.VT.lines.21": 25
+      }
+    },
+    {
+      "id": "VT.2024.payments_use_tax_and_contributions",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2024.pdf",
+      "sourceNote": "Single, wages 52,550: line 20 = 1342 (2024 Vermont Tax Table row 40,000-40,100, single column: 1342). Use tax from the estimate table (AGI 50,001-60,000) = 25 (line 22); voluntary contribution 20 (line 24e); line 25 = 1387. Withholding 2,000, estimated payments 500 (26b); line 26f = 2,500; line 27 = 1113; 100 credited to next year (28a), 50 to the property tax bill (28b); line 29 = 963.",
+      "covers": [
+        "VT.withholding_payments",
+        "VT.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 52550,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 52550,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "credits",
+            "itemKey": "vt-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "estimate"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "VT",
+            "section": "credits",
+            "itemKey": "vt-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 500,
+                "contributions": 20,
+                "creditForward": 100,
+                "propertyTaxCredit": 50
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.22": 25,
+        "stateReturnsCalc.VT.lines.24e": 20,
+        "stateReturnsCalc.VT.lines.25": 1387,
+        "stateReturnsCalc.VT.lines.26b": 500,
+        "stateReturnsCalc.VT.lines.26f": 2500,
+        "stateReturnsCalc.VT.lines.27": 1113,
+        "stateReturnsCalc.VT.lines.28a": 100,
+        "stateReturnsCalc.VT.lines.28b": 50,
+        "stateReturnsCalc.VT.lines.29": 963
+      }
+    },
+    {
+      "id": "VT.2025.charitable_credit_cap",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Single, wages 50,000, cash gifts to charity 25,000 (credit available whether or not the filer itemizes). Line 8 = 1241 (2025 Vermont Tax Table row 37,000-37,100, single column: 1241); line 11 = 25,000; line 12 = 5% = 1,250; line 13 = lesser of line 12 and $1,000 = 1000; line 14 = 241.",
+      "covers": [
+        "VT.other_credits.charitable"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 25000
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.11": 25000,
+        "stateReturnsCalc.VT.lines.13": 1000,
+        "stateReturnsCalc.VT.lines.14": 241
+      }
+    },
+    {
+      "id": "VT.2025.charitable_credit_5pct",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Single, wages 50,000, cash gifts to charity 4,000 (credit available whether or not the filer itemizes). Line 8 = 1241 (2025 Vermont Tax Table row 37,000-37,100, single column: 1241); line 11 = 4,000; line 12 = 5% = 200; line 13 = lesser of line 12 and $1,000 = 200; line 14 = 1041.",
+      "covers": [
+        "VT.other_credits.charitable"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "charity": 4000
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.11": 4000,
+        "stateReturnsCalc.VT.lines.13": 200,
+        "stateReturnsCalc.VT.lines.14": 1041
+      }
+    },
+    {
+      "id": "VT.2025.capital_gain_flat_exclusion_5000",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-153-Instr-2025.pdf",
+      "sourceNote": "Single, wages 60,000 and a long-term gain of 20,000 (1099-B). Schedule IN-153: line 1 = smaller of Schedule D lines 15 and 16 = 20,000; lines 2-3 = 0; line 4 = line 8 = 20,000; line 9 = smaller of line 8 and $5,000 = 5,000; line 20 = 40% of federal taxable income 64,250 = 25,700; line 21 = 5,000 = IN-112 line 8. Line 7 = 62,050; line 8: 2025 Vermont Tax Table row 62,000-62,100, single column: 2490.",
+      "covers": [
+        "VT.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "dateAcquired": "2020-01-10",
+              "dateSold": "2025-06-10",
+              "proceeds": 30000,
+              "costBasis": 10000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN153-9": 5000,
+        "stateReturnsCalc.VT.lines.IN112-8": 5000,
+        "stateReturnsCalc.VT.lines.7": 62050,
+        "stateReturnsCalc.VT.lines.8": 2490
+      }
+    },
+    {
+      "id": "VT.2025.capital_gain_small_gain",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-153-Instr-2025.pdf",
+      "sourceNote": "Single, wages 60,000 and a long-term gain of 3,000 (1099-B). Schedule IN-153: line 1 = smaller of Schedule D lines 15 and 16 = 3,000; lines 2-3 = 0; line 4 = line 8 = 3,000; line 9 = smaller of line 8 and $5,000 = 3,000; line 20 = 40% of federal taxable income 47,250 = 18,900; line 21 = 3,000 = IN-112 line 8. Line 7 = 47,050; line 8: 2025 Vermont Tax Table row 47,000-47,100, single column: 1576.",
+      "covers": [
+        "VT.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "dateAcquired": "2020-01-10",
+              "dateSold": "2025-06-10",
+              "proceeds": 13000,
+              "costBasis": 10000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN153-9": 3000,
+        "stateReturnsCalc.VT.lines.IN112-8": 3000,
+        "stateReturnsCalc.VT.lines.7": 47050,
+        "stateReturnsCalc.VT.lines.8": 1576
+      }
+    },
+    {
+      "id": "VT.2025.capital_gain_percentage_exclusion",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-153-Instr-2025.pdf",
+      "sourceNote": "Single, wages 60,000 and a gain of 100,000 on farmland held more than three years (eligible: not a home, depreciable property or traded securities). IN-153 line 9 = 5,000; line 15 = 100,000; line 17 = 100,000; line 18 = 40% = 40,000; line 19 = 40,000; line 20 = 40% of 144,250 = 57,700; line 21 = 40,000.",
+      "covers": [
+        "VT.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Land",
+              "dateAcquired": "2015-01-10",
+              "dateSold": "2025-06-10",
+              "proceeds": 150000,
+              "costBasis": 50000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "adjustments",
+            "itemKey": "vt-income-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "eligibleGainOver3Years": 100000
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN153-18": 40000,
+        "stateReturnsCalc.VT.lines.IN153-19": 40000,
+        "stateReturnsCalc.VT.lines.IN112-8": 40000
+      }
+    },
+    {
+      "id": "VT.2025.muni_and_treasury_interest",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Single, wages 50,000; 1099-INT: box 8 tax-exempt interest 2,000 of which 500 is from Vermont bonds, box 3 Treasury interest 1,000. IN-112 line 1 = 2,000, line 2 = 500, line 3 = 1,500 (addition); line 7 = 1,000 (subtraction); line 19 (2024: 18) net = 500; IN-111 line 3 = 51,000 + 500.",
+      "covers": [
+        "VT.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 0,
+              "treasuryInterest": 1000,
+              "taxExemptInterest": 2000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "adjustments",
+            "itemKey": "vt-income-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "vermontBondInterest": 500
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-3": 1500,
+        "stateReturnsCalc.VT.lines.IN112-7": 1000,
+        "stateReturnsCalc.VT.lines.2": 500,
+        "stateReturnsCalc.VT.lines.3": 51500
+      }
+    },
+    {
+      "id": "VT.2025.social_security_full_exemption",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Single, born 1955-05-05, pension 20,000 (1099-R) and Social Security 24,000. Federal taxable Social Security: provisional income 20,000 + 12,000 = 32,000; 50% x (32,000 - 25,000) = 3,500; AGI 23,500, under 55,000: full exemption; IN-112 line 12 = 3,500.",
+      "covers": [
+        "VT.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 24000
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "socialSecurity.taxable": 3500,
+        "stateReturnsCalc.VT.lines.1": 23500,
+        "stateReturnsCalc.VT.lines.IN112-12": 3500
+      }
+    },
+    {
+      "id": "VT.2025.social_security_partial_exemption",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Single, born 1955-05-05, wages 37,000 and Social Security 30,000. Federal taxable Social Security: provisional income 37,000 + 15,000 = 52,000; 85% x (52,000 - 34,000) + 4,500 = 19,800 (under 85% of 30,000); AGI 56,800. Retirement income exemption worksheet (2025): AGI under 65,000 but not under 55,000: line 6 = 65,000 - 56,800 = 8,200; line 7 = 0.82; line 10 = 0.82 x 19,800 = 16,236.",
+      "covers": [
+        "VT.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 37000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 37000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "socialSecurity.taxable": 19800,
+        "stateReturnsCalc.VT.lines.1": 56800,
+        "stateReturnsCalc.VT.lines.RET-8-pct": 82,
+        "stateReturnsCalc.VT.lines.IN112-12": 16236
+      }
+    },
+    {
+      "id": "VT.2025.public_pension_exemption",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Single, CSRS pension 30,000 (1099-R marked as a public pension not covered by Social Security), no Social Security; AGI 30,000 under 55,000: IN-112 line 12 = lesser of the pension and $10,000 = 10,000.",
+      "covers": [
+        "VT.retirement_income.pension_military"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "adjustments",
+            "itemKey": "vt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "public_pension"
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-12": 10000
+      }
+    },
+    {
+      "id": "VT.2025.railroad_retirement_tier2",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Single, wages 40,000 and an RRB-1099-R (tier 2) of 12,000 marked Railroad Retirement: IN-112 Railroad Retirement line = 12,000.",
+      "covers": [
+        "VT.retirement_income.pension_military"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "RRB",
+              "amount": 12000,
+              "grossDistribution": 12000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "adjustments",
+            "itemKey": "vt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "rrb"
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-14": 12000
+      }
+    },
+    {
+      "id": "VT.2025.student_loan_interest",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Single, wages 60,000, student loan interest paid 4,000. Federal deduction (Schedule 1 line 21) 2,500 (the cap; MAGI under the phase-out). IN-112 line 16a = 4,000, b = 2,500, c = 1,500 (AGI not over $120,000).",
+      "covers": [
+        "VT.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 4000
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-16c": 1500
+      }
+    },
+    {
+      "id": "VT.2025.child_tax_credit",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Married filing jointly, wages 60,000, one child born 2022 and one born 2010. IN-112 line 3 = 1 (born 2019 through 2025); line 4 = 1 x $1,000 = 1,000.",
+      "covers": [
+        "VT.child_dependent_credits.child_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2022-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2010-06-06",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-II-3": 1,
+        "stateReturnsCalc.VT.lines.IN112-II-4": 1000,
+        "stateReturnsCalc.VT.credits.child_tax_credit.amount": 1000
+      }
+    },
+    {
+      "id": "VT.2025.child_tax_credit_table_row",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Married filing jointly, wages 130,000, one child born 2022 and one born 2010. IN-112 line 3 = 1 (born 2019 through 2025); line 4 = the child tax credit table row 129,001-130,000: $900 per child = 900.",
+      "covers": [
+        "VT.child_dependent_credits.child_tax_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 130000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 130000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2022-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid2",
+              "dateOfBirth": "2010-06-06",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-II-3": 1,
+        "stateReturnsCalc.VT.lines.IN112-II-4": 900,
+        "stateReturnsCalc.VT.credits.child_tax_credit.amount": 900
+      }
+    },
+    {
+      "id": "VT.2025.child_care_credit",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Married filing jointly, wages 60,000 and 40,000, care expenses 3,000 for a child born 2015. Federal Form 2441 line 11 = 20% x 3,000 = 600; IN-112 Part II line 2 = 72% x 600 = 432 (refundable).",
+      "covers": [
+        "VT.child_dependent_credits.child_care"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-II-1": 600,
+        "stateReturnsCalc.VT.lines.IN112-II-2": 432
+      }
+    },
+    {
+      "id": "VT.2025.eitc_one_child",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Head of household, wages 20,000, one qualifying child born 2015. Federal EITC (one child, earned income past the phase-in and under the phase-out) = 4,328; IN-112 line 7 = 38% x 4,328 = 1,645 (refundable, line 26c).",
+      "covers": [
+        "VT.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "creditsCalc.eitc": 4328,
+        "stateReturnsCalc.VT.lines.IN112-II-7": 1645
+      }
+    },
+    {
+      "id": "VT.2025.eitc_no_child",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Single, age 30, wages 10,000, no qualifying child: federal EITC = 649 (the maximum for no children). IN-112 line 7: line 5 is zero, so the whole federal credit, 649.",
+      "covers": [
+        "VT.eitc"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1995-01-15"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "creditsCalc.eitc": 649,
+        "stateReturnsCalc.VT.lines.IN112-II-7": 649
+      }
+    },
+    {
+      "id": "VT.2025.vheip_529_credit",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-119-Instr-2025.pdf",
+      "sourceNote": "Married filing jointly, wages 100,000; VHEIP contributions 6,000 for one beneficiary and 3,000 for another. IN-119 Part II line 1: 10% of the first $5,000 per beneficiary (joint) = 10% x (5,000 + 3,000) = 800 = IN-111 line 18; line 16 = 2484; line 20 = 1684.",
+      "covers": [
+        "VT.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "credits",
+            "itemKey": "vt-529",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "contributions": 6000
+              },
+              {
+                "id": 2,
+                "contributions": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN119-II-1": 800,
+        "stateReturnsCalc.VT.lines.18": 800,
+        "stateReturnsCalc.VT.lines.20": 1684
+      }
+    },
+    {
+      "id": "VT.2025.early_distribution_24pct",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-119-Instr-2025.pdf",
+      "sourceNote": "Single, wages 50,000, IRA distribution 10,000 with code 1 (early, no exception): federal additional tax 10% = 1,000 (Schedule 2 line 8). IN-119 line 1 = 1,000; line 5 = 24% = 240 = IN-111 line 9.",
+      "covers": [
+        "VT.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "1"
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN119-1": 1000,
+        "stateReturnsCalc.VT.lines.IN119-5": 240,
+        "stateReturnsCalc.VT.lines.9": 240
+      }
+    },
+    {
+      "id": "VT.2025.child_care_contribution_self_employed",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Single, 1099-NEC income 50,000 earned in Vermont. Schedule SE line 6 = 50,000 x 92.35% = 46,175.00. Child care contribution worksheet: line 3 = 46,175; x 0.11% = 50.79 = line 21 51.",
+      "covers": [
+        "VT.payroll_contributions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 50000
+            }
+          ]
+        },
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.CCC-1": 46175,
+        "stateReturnsCalc.VT.lines.21": 51
+      }
+    },
+    {
+      "id": "VT.2025.payments_use_tax_and_contributions",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "sourceNote": "Single, wages 53,000: line 20 = 1342 (2025 Vermont Tax Table row 40,000-40,100, single column: 1342). Use tax from the estimate table (AGI 50,001-60,000) = 25 (line 22); voluntary contribution 20 (line 24e); line 25 = 1387. Withholding 2,000, estimated payments 500 (26b); line 26f = 2,500; line 27 = 1113; 100 credited to next year (28a), 50 to the property tax bill (28b); line 29 = 963.",
+      "covers": [
+        "VT.withholding_payments",
+        "VT.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 53000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 53000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "credits",
+            "itemKey": "vt-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "estimate"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "VT",
+            "section": "credits",
+            "itemKey": "vt-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 500,
+                "contributions": 20,
+                "creditForward": 100,
+                "propertyTaxCredit": 50
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.22": 25,
+        "stateReturnsCalc.VT.lines.24e": 20,
+        "stateReturnsCalc.VT.lines.25": 1387,
+        "stateReturnsCalc.VT.lines.26b": 500,
+        "stateReturnsCalc.VT.lines.26f": 2500,
+        "stateReturnsCalc.VT.lines.27": 1113,
+        "stateReturnsCalc.VT.lines.28a": 100,
+        "stateReturnsCalc.VT.lines.28b": 50,
+        "stateReturnsCalc.VT.lines.29": 963
+      }
+    },
+    {
+      "id": "VT.2025.military_retirement_full",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Single, wages 50,000 and a DFAS military retirement 1099-R of 40,000; AGI 90,000. Military retirement income exemption worksheet: AGI not over $125,000: full exemption, IN-112 line 13 = 40,000.",
+      "covers": [
+        "VT.retirement_income.pension_military"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "adjustments",
+            "itemKey": "vt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.1": 90000,
+        "stateReturnsCalc.VT.lines.IN112-13": 40000
+      }
+    },
+    {
+      "id": "VT.2025.military_retirement_partial",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Single, wages 110,000 and a DFAS military retirement 1099-R of 40,000; AGI 150,000. Military retirement income exemption worksheet: line 6 = 175,000 - 150,000 = 25,000; line 7 = 25,000 / 50,000 = 0.50; line 10 = 0.50 x 40,000 = 20,000.",
+      "covers": [
+        "VT.retirement_income.pension_military"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 110000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 110000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "adjustments",
+            "itemKey": "vt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.1": 150000,
+        "stateReturnsCalc.VT.lines.IN112-13": 20000
+      }
+    },
+    {
+      "id": "VT.2025.veteran_credit_phaseout",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "sourceNote": "Single veteran, wages 27,000. IN-112 Part II: line 8 = 27,000; line 9 = 2,000; line 10 = 20; line 11 = 100; line 12 = 250 - 100 = 150 (refundable).",
+      "covers": [
+        "VT.other_credits.veteran"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 27000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 27000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "adjustments",
+            "itemKey": "vt-income-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "veteran": true
+              }
+            ]
+          }
+        ],
+        "residentState": "VT"
+      },
+      "expect": {
+        "stateReturnsCalc.VT.lines.IN112-II-11": 100,
+        "stateReturnsCalc.VT.lines.IN112-II-12": 150,
+        "stateReturnsCalc.VT.credits.veteran.amount": 150
+      }
+    }
+  ]
+}
