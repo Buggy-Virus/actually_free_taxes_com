@@ -3,11 +3,11 @@
  * Tax results of each state are cases in coverage/cases/states/XX.json.
  */
 import assert from 'assert';
-import { calculateTaxes, getStateTaxRule, SUPPORTED_TAX_YEARS } from '../tax-engine.js';
+import { calculateTaxes, getStateTaxRule, reciprocalListOf, stateNameOf, STATE_TAX_RULES, SUPPORTED_TAX_YEARS } from '../tax-engine.js';
 import { STATE_MODULES } from '../state-rules/index.js';
 import { finalizeModuleReturn, runModuleReturn } from '../state-rules/engine.js';
 import { collectStateDocuments } from '../state-rules/common.js';
-import { getStateCatalogForSection } from '../state-panel-catalog.js';
+import { getStateCatalogEntry, getStateCatalogForSection, savedPanelFallbackEntry, STATE_PANEL_CATALOG } from '../state-panel-catalog.js';
 import type { StateComputation, StateContext, StateModule } from '../state-rules/types.js';
 import { makeState } from './helpers.js';
 
@@ -15,10 +15,15 @@ import { makeState } from './helpers.js';
 const panelKeys = new Set<string>();
 for (const [code, m] of Object.entries(STATE_MODULES)) {
   assert.strictEqual(m.code, code);
-  // A registered state may still have a block in the legacy STATE_TAX_RULES table and lines in the shared panel catalog:
-  // they stay in place until every state batch has merged (see docs/state_module_guide.md). What must hold is that the
-  // module wins, so the legacy rule and the legacy panels are never read for it.
-  assert.strictEqual(getStateTaxRule(code).formResident, m.forms.resident, `${code}: the module must take precedence over the legacy table`);
+  // The legacy table and the shared panel catalog are only for the states without a module: a registered state must
+  // have no block in STATE_TAX_RULES and no line in STATE_PANEL_CATALOG.
+  assert.ok(!(code in STATE_TAX_RULES), `${code}: registered as a module but still has a block in the legacy STATE_TAX_RULES table`);
+  for (const e of STATE_PANEL_CATALOG) {
+    assert.ok(e.states === '*' || !e.states.includes(code), `${code}: registered as a module but the shared panel catalog still lists ${e.key} for it`);
+  }
+  assert.strictEqual(getStateTaxRule(code).formResident, m.forms.resident, `${code}: the label descriptor must come from the module`);
+  assert.deepStrictEqual(reciprocalListOf(code), m.reciprocalWith);
+  assert.strictEqual(stateNameOf(code), m.name);
   for (const y of Object.keys(m.years)) assert.ok((SUPPORTED_TAX_YEARS as number[]).includes(Number(y)), `${code}: year ${y} is not a supported tax year`);
   for (const p of m.panels) {
     assert.ok(p.key.startsWith(code.toLowerCase() + '-'), `${code}: panel key ${p.key} must start with "${code.toLowerCase()}-"`);
@@ -79,5 +84,81 @@ const docs = collectStateDocuments(makeState({
 }), 'PA', 'PA');
 assert.strictEqual(docs.reduce((s, d) => s + d.stateTaxWithheld, 0), 15);
 console.log('✓ State withholding collected from W-2s, 1099s and W-2Gs');
+
+// 5. The three kinds of state after the legacy table was cut down to Massachusetts and the no-income-tax states.
+const wagesIn = (resident: string, work: string, wages = 60000) => makeState({
+  residentState: resident,
+  w2s: [{ box1: wages, states: [{ state: work, stateWages: wages, stateTaxWithheld: 1000 }] }],
+});
+const returnFor = (s: ReturnType<typeof makeState>, code: string) => calculateTaxes(s).stateReturnsCalc.find(r => r.state === code)!;
+const generalKeys = (sec: 'other-income' | 'adjustments' | 'credits' | 'itemized') =>
+  STATE_PANEL_CATALOG.filter(e => e.states === '*' && e.section === sec).map(e => e.key);
+
+// 5a. A registered state (Pennsylvania): module return as resident and as nonresident; reciprocity from the modules.
+const paRes = returnFor(wagesIn('PA', 'PA'), 'PA');
+assert.strictEqual(paRes.engine, 'module');
+assert.strictEqual(paRes.hasIncomeTax, true);
+assert.ok(paRes.stateTaxLiability > 0);
+const paNr = returnFor(wagesIn('MA', 'PA'), 'PA');
+assert.strictEqual(paNr.engine, 'module');
+assert.strictEqual(paNr.residentStatus, 'non_resident');
+const recip = STATE_MODULES.PA.reciprocalWith[0];
+assert.ok(recip && STATE_MODULES[recip], 'PA must have a reciprocal state with a module');
+const paRecip = returnFor(wagesIn(recip, 'PA'), 'PA');
+assert.strictEqual(paRecip.reciprocityExemption, true);
+assert.strictEqual(paRecip.stateTaxLiability, 0);
+
+// 5b. Massachusetts: still the legacy table, as resident and as nonresident; its own panels plus the '*' panels.
+assert.strictEqual(getStateTaxRule('MA'), STATE_TAX_RULES.MA);
+assert.strictEqual(getStateTaxRule('MA').hasIncomeTax, true);
+assert.strictEqual(stateNameOf('MA'), 'Massachusetts');
+assert.deepStrictEqual(reciprocalListOf('MA'), []);
+const maRes = returnFor(wagesIn('MA', 'MA'), 'MA');
+assert.notStrictEqual(maRes.engine, 'module');
+assert.strictEqual(maRes.formName, 'Form 1');
+assert.ok(maRes.stateTaxLiability > 0);
+const maNr = returnFor(wagesIn('PA', 'MA'), 'MA');
+assert.strictEqual(maNr.formName, 'Form 1-NR/PY');
+assert.ok(maNr.stateTaxLiability > 0);
+assert.deepStrictEqual(getStateCatalogForSection('MA', 'adjustments').map(e => e.key),
+  ['ma-rent-deduction', 'ma-commuter-deduction'].concat(generalKeys('adjustments')));
+assert.deepStrictEqual(getStateCatalogForSection('MA', 'credits').map(e => e.key), ['ma-circuit-breaker'].concat(generalKeys('credits')));
+
+// 5c. A state with no income tax (Texas, Nevada): no tax as resident or nonresident; only the '*' panels.
+assert.strictEqual(getStateTaxRule('TX').hasIncomeTax, false);
+const txRes = returnFor(wagesIn('TX', 'TX'), 'TX');
+assert.strictEqual(txRes.hasIncomeTax, false);
+assert.strictEqual(txRes.stateTaxLiability, 0);
+const nvNr = returnFor(wagesIn('PA', 'NV'), 'NV');
+assert.strictEqual(nvNr.hasIncomeTax, false);
+assert.strictEqual(nvNr.stateTaxLiability, 0);
+for (const sec of ['other-income', 'adjustments', 'credits', 'itemized'] as const) {
+  assert.deepStrictEqual(getStateCatalogForSection('TX', sec).map(e => e.key), generalKeys(sec));
+}
+
+// 5d. A panel saved under a catalog key that is no longer offered still has something to show.
+assert.strictEqual(getStateCatalogEntry('ny-529-deduction'), undefined);
+const saved = savedPanelFallbackEntry('ny-529-deduction', 'ny', 'adjustments');
+assert.deepStrictEqual(saved.states, ['NY']);
+assert.ok(saved.title.includes('ny-529-deduction') && !saved.fields);
+console.log('✓ Legacy table only for MA and the no-income-tax states; registered, MA and no-tax states all read correctly');
+
+// 6. Washington: no tax on wages, an excise tax on long-term capital gains. The return figures the excise tax (and
+// counts as a tax for the resident credit), but reads as a state without a wage tax.
+assert.strictEqual(getStateTaxRule('WA').hasIncomeTax, false);
+const waState = makeState({
+  year: 2024, residentState: 'WA',
+  w2s: [{ box1: 150000, states: [{ state: 'WA', stateWages: 150000, stateTaxWithheld: 0 }] }],
+  otherIncome: { interest: 0, capitalGains: { shortTerm: 0, longTerm: 370000 } },
+});
+const waCalc = calculateTaxes(waState);
+const waRes = waCalc.stateReturnsCalc.find(r => r.state === 'WA')!;
+assert.strictEqual(waRes.hasIncomeTax, true);
+assert.strictEqual(waRes.noWageTaxLabel, 'Capital gains excise tax');
+assert.ok(waRes.stateTaxLiability > 0);
+const waLine = waCalc.unifiedSummaryCalc.lines.find(l => l.jurisdiction.startsWith('Washington'))!;
+assert.strictEqual(waLine.badge, '🌴 No wage tax • Capital gains excise tax');
+assert.strictEqual(paRes.noWageTaxLabel, undefined);
+console.log('✓ Washington reads as no wage tax plus the capital gains excise tax');
 
 console.log('\nState framework checks passed.');

@@ -230,6 +230,7 @@
       "form": "Form NDW-R",
       "authority": "https://www.tax.nd.gov/individual-income-tax",
       "status": "partial",
+      "engineFile": "src/state-rules/nd.ts",
       "engineAnchor": "reciprocalWith: ['MN', 'MT'],",
       "gap": "State list is right. The engine zeroes the entire nonresident state return (not only wages and personal-service income) and drops reciprocity when the filer has rental income in that state; the NDW-R certificate is not flagged.",
       "verified": null

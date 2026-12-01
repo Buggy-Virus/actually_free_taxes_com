@@ -259,5 +259,7 @@ export const WA = {
     computeNonresident: computeWaNonresident,
     // Washington taxes no wages: no reciprocal agreements.
     reciprocalWith: [],
+    // No tax on wages: the return is labelled with the one tax it figures, not as an income tax return.
+    noWageTax: 'Capital gains excise tax',
     panels: PANELS,
 };

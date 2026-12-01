@@ -372,9 +372,9 @@
       "form": "Form IT-201, lines 69 and 69a",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'nyc-school-tax-credit'",
-      "gap": "Fixed $63/$125 amount and the rate-reduction amount (income $500,000 or less) are typed in by the user; no eligibility or computation.",
+      "engineFile": "src/state-rules/ny.ts",
+      "engineAnchor": "NYC credits are WP-L1",
+      "gap": "Fixed $63/$125 amount and the rate-reduction amount (income $500,000 or less) are typed in by the user; no eligibility or computation. Since the NY module (WP-S1) the old catalog panel for it is no longer offered and lines 69/69a are not on the module's form: NYC credits are left to WP-L1, so this status needs review.",
       "verified": null
     },
     {
