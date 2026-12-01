@@ -1,0 +1,1610 @@
+{
+  "jurisdiction": "MT",
+  "cases": [
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2024.worked_example_tax_on_50000",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2024 instructions p. 11-12, example (Marla): Montana taxable income $50,000, single, no net long-term capital gains: 'Her Montana Ordinary Income Tax is $2,704.' Resident here: wages 64,600 less the 2024 federal standard deduction 14,600 (line 2) = line 3 and line 7 50,000; line 8 = 2,704 (rate table p. 14: 50,000 x 5.9% - 246). Withholding 3,000, refund 296.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 64600,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 64600,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.stateFilingStatus": "single",
+        "stateReturnsCalc.MT.lines.1": 64600,
+        "stateReturnsCalc.MT.lines.2": 14600,
+        "stateReturnsCalc.MT.lines.3": 50000,
+        "stateReturnsCalc.MT.lines.7": 50000,
+        "stateReturnsCalc.MT.lines.P2-12": 2704,
+        "stateReturnsCalc.MT.lines.8": 2704,
+        "stateReturnsCalc.MT.lines.11a": 3000,
+        "stateReturnsCalc.MT.refund": 296
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2024.mfj_bracket_edge_41000",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2024 Form 2, MFJ: wages 70,200 less federal standard deduction 29,200 = line 3 and line 7 41,000, the top of the joint 4.7% bracket (instructions p. 14); line 8 = 41,000 x 5.9% - 492 = 1,927 (= 41,000 x 4.7%).",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30200,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 30200,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.stateFilingStatus": "mfj",
+        "stateReturnsCalc.MT.lines.3": 41000,
+        "stateReturnsCalc.MT.lines.7": 41000,
+        "stateReturnsCalc.MT.lines.8": 1927,
+        "stateReturnsCalc.MT.amountOwed": 1927
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2024.hoh_mid_80000",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2024 Form 2, head of household: wages 80,000 - federal standard deduction 21,900 = 58,100 (line 7); line 8 = 58,100 x 5.9% - 369 = 3,058.90 -> 3,059 (instructions p. 14, head of household: 4.7% to $30,750, 5.9% 'Less $369').",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2012-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.stateFilingStatus": "hoh",
+        "stateReturnsCalc.MT.lines.2": 21900,
+        "stateReturnsCalc.MT.lines.7": 58100,
+        "stateReturnsCalc.MT.lines.8": 3059,
+        "stateReturnsCalc.MT.refund": 0,
+        "stateReturnsCalc.MT.amountOwed": 59
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2024.zero_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2024 Form 2, single with no income: lines 1-7 = 0, line 8 = 0; Montana withholding 120 (line 11a) is refunded (line 26).",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 0,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 0,
+                "stateTaxWithheld": 120
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.7": 0,
+        "stateReturnsCalc.MT.lines.8": 0,
+        "stateReturnsCalc.MT.lines.26": 120,
+        "stateReturnsCalc.MT.refund": 120
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2024.capital_gain_distributions_single",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2024 Form 2 page 2 worksheet, single: wages 30,000 + 1099-DIV box 2a 10,000 = AGI 40,000; line 3 = 40,000 - 14,600 = 25,400 = line 7. P2 line 2 net long-term capital gains 10,000 (Form 1040 line 7, no Schedule D required); 3 = 10,000; 4 = 15,400; 5 = 20,500; 6 = 5,100; 7 = 5,100; 8 = 5,100 x 3% = 153; 9 = 4,900; 10 = 4,900 x 4.1% = 200.90 -> 201; 11 = 354; 12 = 15,400 x 4.7% = 723.80 -> 724; 13 = 1,078 (line 8).",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 0,
+              "capitalGainDistributions": 10000
+            }
+          ]
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.7": 25400,
+        "stateReturnsCalc.MT.lines.P2-2": 10000,
+        "stateReturnsCalc.MT.lines.P2-6": 5100,
+        "stateReturnsCalc.MT.lines.P2-8": 153,
+        "stateReturnsCalc.MT.lines.P2-10": 201,
+        "stateReturnsCalc.MT.lines.P2-11": 354,
+        "stateReturnsCalc.MT.lines.P2-12": 724,
+        "stateReturnsCalc.MT.lines.8": 1078
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2024.mfj_both_65",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2024 Form 2, MFJ both born 1955: wages 60,000; federal standard deduction 29,200 + 2 x 1,550 = 32,300 (line 2); line 3 = 27,700; line 6 = 2 x 5,500 = 11,000 ('$11,000 if married filing jointly and both are 65 and older'); line 7 = 16,700; line 8 = 16,700 x 4.7% = 784.90 -> 785.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.personal_exemptions",
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "spouse": {
+          "dateOfBirth": "1956-07-07"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.2": 32300,
+        "stateReturnsCalc.MT.lines.3": 27700,
+        "stateReturnsCalc.MT.lines.6": 11000,
+        "stateReturnsCalc.MT.lines.7": 16700,
+        "stateReturnsCalc.MT.lines.8": 785
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2024.eitc_one_child",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2024 Form 2 line 15: 10% of the federal EITC. Head of household, one child, wages 18,000: federal EITC 4,213 (2024 maximum for one child); line 15 = 421.30 -> 421, refundable. Line 3 = 0 (18,000 - 21,900), no tax; refund 421.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 18000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 18000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.3": 0,
+        "stateReturnsCalc.MT.lines.8": 0,
+        "stateReturnsCalc.MT.lines.EITC-1": 4213,
+        "stateReturnsCalc.MT.lines.15": 421,
+        "stateReturnsCalc.MT.refund": 421
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2024.itemized_worksheet_a",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/Forms/SALT-Cap-Instructions.pdf",
+      "sourceNote": "2024 Form 2 line 2, Worksheet A as revised January 2025 (SALT-Cap-Instructions.pdf). Single, wages 150,000, Montana withholding 8,000, real estate tax 3,000, mortgage interest 12,000: Schedule A 5d = 11,000, 5e = 10,000 (cap), itemized 22,000. Worksheet: 1 = 10,000; 2 = 0; 3 = 3,000; 5 = 7,000; 6 = 22,000; 7 = 14,600; 8 = 7,400; 9 = 7,000; 10 = 15,000 (line 2). Line 3 = 135,000 = line 7; line 8 = 135,000 x 5.9% - 246 = 7,719.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 150000,
+                "stateTaxWithheld": 8000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "realEstateTax": 3000,
+          "mortgageInterest": 12000
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.WS-5": 7000,
+        "stateReturnsCalc.MT.lines.WS-9": 7000,
+        "stateReturnsCalc.MT.lines.2": 15000,
+        "stateReturnsCalc.MT.lines.4": 0,
+        "stateReturnsCalc.MT.lines.7": 135000,
+        "stateReturnsCalc.MT.lines.8": 7719
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2024.us_and_other_state_bond_interest",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2024 Schedule I: single, wages 40,000, 1099-INT box 1 1,000, box 3 500, box 8 300. AGI 41,500; line 3 = 26,900; Schedule I line 1 (other states' bonds) 300 = line 4; line 11 (U.S. obligations) 500 = line 5; line 7 = 26,700; line 8 = 26,700 x 5.9% - 246 = 1,329.30 -> 1,329.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 300
+            }
+          ]
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-1": 300,
+        "stateReturnsCalc.MT.lines.SI-11": 500,
+        "stateReturnsCalc.MT.lines.4": 300,
+        "stateReturnsCalc.MT.lines.5": 500,
+        "stateReturnsCalc.MT.lines.7": 26700,
+        "stateReturnsCalc.MT.lines.8": 1329
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2024.mfj_529_per_taxpayer",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2024 Schedule I line 18: up to $3,000 per taxpayer ($6,000 if both spouses make deposits). MFJ wages 100,000, taxpayer deposits 4,000 (3,000 allowed), spouse 2,000: line 18 = 5,000 = line 5. Line 3 = 70,800; line 7 = 65,800; line 8 = 65,800 x 5.9% - 492 = 3,390.20 -> 3,390.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-529-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "529",
+                "owner": "taxpayer",
+                "amount": 4000
+              },
+              {
+                "id": 2,
+                "kind": "529",
+                "owner": "spouse",
+                "amount": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-18": 5000,
+        "stateReturnsCalc.MT.lines.5": 5000,
+        "stateReturnsCalc.MT.lines.7": 65800,
+        "stateReturnsCalc.MT.lines.8": 3390
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2024.elderly_homeowner_credit_cap",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2024 Schedule 2EC: single born 1954, wages 20,000; gross household income 20,000 (line 18); 19 = 12,600; 20 = 7,400; 21 = 0.035 (Household Income Reduction Table, $7,000-$7,999); 22 = 259; 23 property tax 1,500; 26 = 1,500; 27 = 1,241; 28 = 1,150 (cap); 29 = 100% (under $35,000); 30 = 1,150 = Form 2 line 16, refundable. Line 7 = 0 (20,000 - 16,550 - 5,500).",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.property_rent_credits",
+        "MT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1954-04-04"
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-elderly-homeowner-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "ninemonths": true,
+                "sixmonths": true,
+                "grossHouseholdIncome": 20000,
+                "propertyTaxBilled": 1500,
+                "rentPaid": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.7": 0,
+        "stateReturnsCalc.MT.lines.EC-20": 7400,
+        "stateReturnsCalc.MT.lines.EC-22": 259,
+        "stateReturnsCalc.MT.lines.EC-27": 1241,
+        "stateReturnsCalc.MT.lines.EC-28": 1150,
+        "stateReturnsCalc.MT.lines.EC-30": 1150,
+        "stateReturnsCalc.MT.lines.16": 1150,
+        "stateReturnsCalc.MT.refund": 1150
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2024.elderly_renter_credit_multiplier",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2024 Schedule 2EC: single born 1950, wages 36,000 (gross household income 36,000); 20 = 23,400; 21 = 0.05; 22 = 1,170; rent 12,000 x 15% = 1,800 (line 25); 27 = 630; 28 = 630; 29 = 40% ($35,000 to $37,500); 30 = 252.",
+      "covers": [
+        "MT.property_rent_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1950-04-04"
+        },
+        "w2s": [
+          {
+            "box1": 36000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 36000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "credits",
+            "itemKey": "mt-elderly-homeowner-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "ninemonths": true,
+                "sixmonths": true,
+                "grossHouseholdIncome": 36000,
+                "propertyTaxBilled": 0,
+                "rentPaid": 12000
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.EC-22": 1170,
+        "stateReturnsCalc.MT.lines.EC-25": 1800,
+        "stateReturnsCalc.MT.lines.EC-27": 630,
+        "stateReturnsCalc.MT.lines.EC-29-pct": 40,
+        "stateReturnsCalc.MT.lines.16": 252
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.worked_example_tax_on_50000",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 instructions p. 12-13, example (Marla): Montana taxable income $50,000, single: 'Her Montana Ordinary Income Tax is $2,697.' Resident here: wages 65,750 less the 2025 federal standard deduction 15,750 (line 2: Form 1040 lines 12e and 13b) = 50,000; line 8 = 50,000 x 5.9% - 253 = 2,697 (rates p. 12).",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 65750,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 65750,
+                "stateTaxWithheld": 2697
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.2": 15750,
+        "stateReturnsCalc.MT.lines.3": 50000,
+        "stateReturnsCalc.MT.lines.7": 50000,
+        "stateReturnsCalc.MT.lines.8": 2697,
+        "stateReturnsCalc.MT.refund": 0,
+        "stateReturnsCalc.MT.amountOwed": 0
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.mfj_bracket_edge_42200",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 Form 2, MFJ: wages 73,700 - 31,500 = 42,200 (line 7), the top of the joint 4.7% bracket; rates p. 12, '$42,200 or greater 5.9% Less $506': 42,200 x 5.9% - 506 = 1,983.80 -> 1,984 (the printed table; bracket by bracket would give 1,983.40).",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 23700,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 23700,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.stateFilingStatus": "mfj",
+        "stateReturnsCalc.MT.lines.7": 42200,
+        "stateReturnsCalc.MT.lines.8": 1984
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.hoh_mid_90000",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 Form 2, head of household: wages 90,000 - 23,625 = 66,375 (line 7); line 8 = 66,375 x 5.9% - 380 = 3,536.13 -> 3,536 (rates p. 12).",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2013-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.stateFilingStatus": "hoh",
+        "stateReturnsCalc.MT.lines.2": 23625,
+        "stateReturnsCalc.MT.lines.7": 66375,
+        "stateReturnsCalc.MT.lines.8": 3536
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.single_bracket_edge_21100",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 Form 2, single: wages 36,850 - 15,750 = 21,100 (line 7), the top of the 4.7% bracket; 21,100 x 5.9% - 253 = 991.90 -> 992 (rates p. 12).",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 36850,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 36850,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.7": 21100,
+        "stateReturnsCalc.MT.lines.8": 992
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.zero_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 Form 2, single, no income: line 7 = 0, tax 0; withholding 75 refunded.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 0,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 0,
+                "stateTaxWithheld": 75
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.7": 0,
+        "stateReturnsCalc.MT.lines.8": 0,
+        "stateReturnsCalc.MT.refund": 75
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.senior_65_with_schedule_1a",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 Form 2, single born 1955, wages 50,000: line 2 = Form 1040 line 12e (15,750 + 2,000 additional for 65) + line 13b (Schedule 1-A enhanced deduction for seniors 6,000, MAGI under $75,000) = 23,750 ('The additional deductions found on Form 1040, Schedule 1-A ... are included'); line 3 = 26,250; line 6 = 5,660; line 7 = 20,590; line 8 = 20,590 x 4.7% = 967.73 -> 968.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.personal_exemptions",
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.2": 23750,
+        "stateReturnsCalc.MT.lines.3": 26250,
+        "stateReturnsCalc.MT.lines.6": 5660,
+        "stateReturnsCalc.MT.lines.7": 20590,
+        "stateReturnsCalc.MT.lines.8": 968
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.qbi_deduction_not_allowed",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 Form 2 line 2: 'Do not include the federal qualified business income deduction'. Single, 1099-NEC 50,000: SE tax 50,000 x 92.35% x 15.3% = 7,064.78, half 3,532.39; AGI 46,467.61 -> line 1 46,468; line 2 = 15,750 (12e; the QBI deduction on 13a is left out); line 3 = 30,718; line 8 = 30,718 x 5.9% - 253 = 1,559.36 -> 1,559.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 50000
+            }
+          ]
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.1": 46468,
+        "stateReturnsCalc.MT.lines.2": 15750,
+        "stateReturnsCalc.MT.lines.3": 30718,
+        "stateReturnsCalc.MT.lines.8": 1559
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.mfj_capital_gains_over_bracket",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 page 2 worksheet, MFJ: wages 100,100 + 1099-DIV box 2a 20,000; line 7 = 120,100 - 31,500 = 88,600. P2: 2 = 20,000; 4 = 68,600; 5 = 42,200; 6 = 0 (ordinary income over $42,200: all gains at 4.1%); 7 = 0; 9 = 20,000; 10 = 820; 11 = 820; 12 = 68,600 x 5.9% - 506 = 3,541.40 -> 3,541; 13 = 4,361.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100100,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 100100,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 0,
+              "capitalGainDistributions": 20000
+            }
+          ]
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.7": 88600,
+        "stateReturnsCalc.MT.lines.P2-4": 68600,
+        "stateReturnsCalc.MT.lines.P2-6": 0,
+        "stateReturnsCalc.MT.lines.P2-10": 820,
+        "stateReturnsCalc.MT.lines.P2-12": 3541,
+        "stateReturnsCalc.MT.lines.8": 4361
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.itemized_worksheet_b",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 Schedule I line 4, Worksheet B. Single, wages 150,000, Montana withholding 8,000, real estate tax 3,000, mortgage interest 12,000: Schedule A 5e = 11,000 (under the $40,000 cap), itemized 23,000 = line 2. Worksheet B: 1 = 11,000; 2-4 = 3,000; 5 = 8,000; 6 = 23,000; 7 = 15,750; 8 = 7,250; 9 = 7,250 = Schedule I line 4 = line 4. Line 3 = 127,000; line 7 = 134,250; line 8 = 134,250 x 5.9% - 253 = 7,667.75 -> 7,668.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.itemized_deductions",
+        "MT.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 150000,
+                "stateTaxWithheld": 8000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "realEstateTax": 3000,
+          "mortgageInterest": 12000
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.2": 23000,
+        "stateReturnsCalc.MT.lines.WS-5": 8000,
+        "stateReturnsCalc.MT.lines.WS-8": 7250,
+        "stateReturnsCalc.MT.lines.SI-4": 7250,
+        "stateReturnsCalc.MT.lines.4": 7250,
+        "stateReturnsCalc.MT.lines.7": 134250,
+        "stateReturnsCalc.MT.lines.8": 7668
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.eitc_one_child",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 Form 2 line 15: 10% of the federal EITC. Head of household, one child, wages 18,000: federal EITC 4,328 (2025 maximum for one child); line 15 = 432.80 -> 433; no tax (line 3 = 0); refund 433.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 18000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 18000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.EITC-1": 4328,
+        "stateReturnsCalc.MT.lines.15": 433,
+        "stateReturnsCalc.MT.refund": 433
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.eitc_worksheet_a_active_duty",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 instructions p. 8-9, Worksheet A and Example 4 (resident active-duty servicemember: the Montana EITC is prorated by earned income that is not exempt). Head of household, one child, wages 18,000 of which 6,000 active-duty military pay (Schedule I line 12): federal EITC 4,328; line 2 = 433; line 3 = 18,000; line 4 = 12,000; line 6 = 433 x 12,000 / 18,000 = 288.67 -> 289 (line 15).",
+      "covers": [
+        "MT.eitc",
+        "MT.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 18000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 18000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-modifications",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "military_pay",
+                "amount": 6000
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-12": 6000,
+        "stateReturnsCalc.MT.lines.EITC-2": 433,
+        "stateReturnsCalc.MT.lines.EITC-4": 12000,
+        "stateReturnsCalc.MT.lines.15": 289
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.msa_able_529_caps",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 Schedule I: single wages 60,000; MSA contributions 5,000 (Part II line 2 'up to $4,600 per taxpayer') + earnings 100 = 4,700 (line 14); ABLE 4,000 (line 17 capped 3,000); 529 5,000 (line 16 capped 4,500); line 5 = 12,200; line 3 = 44,250; line 7 = 32,050; line 8 = 32,050 x 5.9% - 253 = 1,637.95 -> 1,638.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.education_529",
+        "MT.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-529-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "529",
+                "owner": "taxpayer",
+                "amount": 5000
+              },
+              {
+                "id": 2,
+                "kind": "able",
+                "owner": "taxpayer",
+                "amount": 4000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-msa",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "contributions": 5000,
+                "earnings": 100
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-14": 4700,
+        "stateReturnsCalc.MT.lines.SI-16": 4500,
+        "stateReturnsCalc.MT.lines.SI-17": 3000,
+        "stateReturnsCalc.MT.lines.5": 12200,
+        "stateReturnsCalc.MT.lines.7": 32050,
+        "stateReturnsCalc.MT.lines.8": 1638
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.military_retirement_wmre",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 Schedule I line 13 (Form WMRE): lesser of 50% of military retirement (1099-R 30,000 -> 15,000) and Montana wages 10,000 = 10,000. Single born 1966: AGI 40,000; line 3 = 24,250; line 5 = 10,000; line 7 = 14,250; line 8 = 14,250 x 4.7% = 669.75 -> 670.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1966-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 10000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military",
+                "wmreEligible": true
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-13": 10000,
+        "stateReturnsCalc.MT.lines.5": 10000,
+        "stateReturnsCalc.MT.lines.7": 14250,
+        "stateReturnsCalc.MT.lines.8": 670
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2025.railroad_tier2_and_refund_subtraction",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 Schedule I line 23: Tier II Railroad Retirement on Form 1040 line 5b is subtracted. Single born 1958, 1099-R (RRB-1099-R Tier II) 24,000: AGI 24,000; line 3 = 8,250; line 5 = 24,000; line 7 = 0; tax 0.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1958-02-02"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "RRB",
+              "amount": 24000,
+              "grossDistribution": 24000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "MT",
+            "section": "adjustments",
+            "itemKey": "mt-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "rrb_tier2"
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.SI-23": 24000,
+        "stateReturnsCalc.MT.lines.7": 0,
+        "stateReturnsCalc.MT.lines.8": 0
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2026.single_mid_80000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2026 rates: 2025 instructions p. 42, '2026 Tax Tables' (4.7% to $47,500 single / $95,000 joint / $71,250 head of household, 5.65% above). Single wages 80,000 - 2026 federal standard deduction 16,100 = 63,900; tax 47,500 x 4.7% + 16,400 x 5.65% = 2,232.50 + 926.60 = 3,159.10 -> 3,159.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.7": 63900,
+        "stateReturnsCalc.MT.lines.8": 3159
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2026.mfj_bracket_edge_95000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2026 rates: 2025 instructions p. 42, '2026 Tax Tables' (4.7% to $47,500 single / $95,000 joint / $71,250 head of household, 5.65% above). MFJ wages 127,200 - 32,200 = 95,000 (top of the joint 4.7% bracket); tax 95,000 x 4.7% = 4,465.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 57200,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 57200,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.7": 95000,
+        "stateReturnsCalc.MT.lines.8": 4465
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2026.hoh_mid_100000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2026 rates: 2025 instructions p. 42, '2026 Tax Tables' (4.7% to $47,500 single / $95,000 joint / $71,250 head of household, 5.65% above). Head of household wages 100,000 - 24,150 = 75,850; tax 71,250 x 4.7% + 4,600 x 5.65% = 3,348.75 + 259.90 = 3,608.65 -> 3,609.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2014-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.7": 75850,
+        "stateReturnsCalc.MT.lines.8": 3609
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2026.zero_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2026 rates: 2025 instructions p. 42, '2026 Tax Tables' (4.7% to $47,500 single / $95,000 joint / $71,250 head of household, 5.65% above). Single, no income: tax 0; withholding 50 refunded.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 0,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 0,
+                "stateTaxWithheld": 50
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.7": 0,
+        "stateReturnsCalc.MT.lines.8": 0,
+        "stateReturnsCalc.MT.refund": 50
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2026.capital_gains_single",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2026 rates: 2025 instructions p. 42, '2026 Tax Tables' (4.7% to $47,500 single / $95,000 joint / $71,250 head of household, 5.65% above). Capital gains 3% / 4.1% on the same thresholds. Single wages 50,000 + 1099-DIV box 2a 30,000: line 7 = 80,000 - 16,100 = 63,900; P2 4 = 33,900; 5 = 47,500; 6 = 13,600; 7 = 13,600 -> 8 = 408; 9 = 16,400 -> 10 = 672.40 -> 672; 11 = 1,080; 12 = 33,900 x 4.7% = 1,593.30 -> 1,593; 13 = 2,673.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 0,
+              "capitalGainDistributions": 30000
+            }
+          ]
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.7": 63900,
+        "stateReturnsCalc.MT.lines.P2-8": 408,
+        "stateReturnsCalc.MT.lines.P2-10": 672,
+        "stateReturnsCalc.MT.lines.P2-12": 1593,
+        "stateReturnsCalc.MT.lines.8": 2673
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2026.eitc_20_percent",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 instructions p. i, 'Changes Beginning in Tax Year 2026': HB 337 'increases the Montana earned income tax credit to 20% of the federal earned income tax credit beginning in tax year 2026'. Head of household, one child, wages 18,000: federal EITC 4,427 (2026 maximum for one child); line 15 = 885.40 -> 885.",
+      "covers": [
+        "MT.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 18000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 18000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2018-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.EITC-1": 4427,
+        "stateReturnsCalc.MT.lines.15": 885,
+        "stateReturnsCalc.MT.refund": 885
+      }
+    },
+    {
+      "jurisdiction": "MT",
+      "id": "MT.2026.senior_65_carried",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2026 rates: 2025 instructions p. 42, '2026 Tax Tables' (4.7% to $47,500 single / $95,000 joint / $71,250 head of household, 5.65% above). Single born 1955, wages 50,000: 2026 federal standard deduction 16,100 + 2,050 (65) = 18,150, plus Schedule 1-A senior deduction 6,000 = line 2 24,150; line 3 = 25,850; line 6 = 5,660 (2025 amount carried; the 2026 amount is not published); line 7 = 20,190; tax 20,190 x 4.7% = 948.93 -> 949.",
+      "covers": [
+        "MT.starting_point",
+        "MT.standard_deduction",
+        "MT.rates_brackets",
+        "MT.filing_status_requirements",
+        "MT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "MT"
+      },
+      "expect": {
+        "stateReturnsCalc.MT.lines.2": 24150,
+        "stateReturnsCalc.MT.lines.6": 5660,
+        "stateReturnsCalc.MT.lines.7": 20190,
+        "stateReturnsCalc.MT.lines.8": 949
+      }
+    }
+  ]
+}

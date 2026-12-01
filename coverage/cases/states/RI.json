@@ -1,0 +1,1782 @@
+{
+  "jurisdiction": "RI",
+  "cases": [
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.tax_table_example_25300",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%20RI%20Tax%20Tables_Complete.pdf",
+      "sourceNote": "2024 RI Tax Table, EXAMPLE: 'Your taxable income ... is $25,300.00 ... The tax amount shown in the column TAX is $950.00.' Single: wages 40,800 - standard deduction 10,550 - one exemption 4,950 = line 7 25,300; line 8 = 950.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40800,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 40800,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.stateFilingStatus": "single",
+        "stateReturnsCalc.RI.lines.3": 40800,
+        "stateReturnsCalc.RI.lines.4": 10550,
+        "stateReturnsCalc.RI.lines.6": 4950,
+        "stateReturnsCalc.RI.lines.7": 25300,
+        "stateReturnsCalc.RI.lines.8": 950,
+        "stateReturnsCalc.RI.refund": 50
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.table_row_86200_single",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%20RI%20Tax%20Tables_Complete.pdf",
+      "sourceNote": "2024 RI Tax Table p. T-7, row 86,200-86,250: 3,321. Single wages 101,700 - 10,550 - 4,950 = 86,200 (line 7).",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 101700,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 101700,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.7": 86200,
+        "stateReturnsCalc.RI.lines.8": 3321
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.table_row_95750_mfj",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%20RI%20Tax%20Tables_Complete.pdf",
+      "sourceNote": "2024 RI Tax Table p. T-7, row 95,750-95,800: 3,775. MFJ wages 126,800 - 21,150 - 2 x 4,950 = 95,750 (line 7).",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 56800,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 56800,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.stateFilingStatus": "mfj",
+        "stateReturnsCalc.RI.lines.4": 21150,
+        "stateReturnsCalc.RI.lines.6": 9900,
+        "stateReturnsCalc.RI.lines.7": 95750,
+        "stateReturnsCalc.RI.lines.8": 3775
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.table_row_86750_hoh",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%20RI%20Tax%20Tables_Complete.pdf",
+      "sourceNote": "2024 RI Tax Table p. T-7, row 86,750-86,800: 3,347. Head of household with one dependent: wages 112,500 - 15,850 - 2 x 4,950 = 86,750.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 112500,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 112500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2012-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.stateFilingStatus": "hoh",
+        "stateReturnsCalc.RI.lines.4": 15850,
+        "stateReturnsCalc.RI.lines.6": 9900,
+        "stateReturnsCalc.RI.lines.7": 86750,
+        "stateReturnsCalc.RI.lines.8": 3347
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.mfs_standard_deduction_10575",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%20RI%20Tax%20Tables_Complete.pdf",
+      "sourceNote": "2024 Tax Rate and Worksheets: married filing separately standard deduction $10,575. Wages 50,000 - 10,575 - 4,950 = 34,475; 2024 RI Tax Table row 34,450-34,500 (34,475 x 3.75% = 1,292.81): 1,293.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.stateFilingStatus": "mfs",
+        "stateReturnsCalc.RI.lines.4": 10575,
+        "stateReturnsCalc.RI.lines.7": 34475,
+        "stateReturnsCalc.RI.lines.8": 1293
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.computation_worksheet_single_200000",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%20Tax%20Rate%20and%20Worksheets.pdf",
+      "sourceNote": "2024 Tax Computation Worksheet (taxable income $100,000 or more): over $176,050, 5.99% less $2,957.52. Single wages 200,000 (under the $246,450 phase-out): line 7 = 200,000 - 10,550 - 4,950 = 184,500; tax = 11,051.55 - 2,957.52 = 8,094.03.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 200000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 200000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.7": 184500,
+        "stateReturnsCalc.RI.lines.8": 8094.03
+      },
+      "rounding": "cent"
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.phaseout_two_steps",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%20Tax%20Rate%20and%20Worksheets.pdf",
+      "sourceNote": "2024 Standard Deduction and Exemption Worksheets: single, modified federal AGI 260,000; 260,000 - 246,450 = 13,550; / 7,050 = 1.92 -> 2; percentage 0.6000; standard deduction 10,550 x 0.6 = 6,330; exemption 4,950 x 0.6 = 2,970; line 7 = 250,700; tax = 250,700 x 5.99% - 2,957.52 = 12,059.41.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 260000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 260000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.4": 6330,
+        "stateReturnsCalc.RI.lines.6": 2970,
+        "stateReturnsCalc.RI.lines.7": 250700,
+        "stateReturnsCalc.RI.lines.8": 12059.41
+      },
+      "rounding": "cent"
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.zero_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%201040R%20Instructions%20-%20updated%2012092024.pdf",
+      "sourceNote": "2024 RI-1040, single with no income: lines 1-8 = 0; withholding 100 (line 14a) is refunded.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 0,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 0,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.7": 0,
+        "stateReturnsCalc.RI.lines.8": 0,
+        "stateReturnsCalc.RI.lines.17": 100,
+        "stateReturnsCalc.RI.refund": 100
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.eic_one_child",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024_1040WE_w.pdf",
+      "sourceNote": "2024 RI Schedule EIC: federal EITC 4,213 (head of household, one child, wages 18,000) x 16% = 674.08 (line 41 -> line 14d, a payment); no tax (line 7 = 0).",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 18000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 18000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.7": 0,
+        "stateReturnsCalc.RI.lines.39": 4213,
+        "stateReturnsCalc.RI.lines.14d": 674.08,
+        "stateReturnsCalc.RI.refund": 674.08
+      },
+      "rounding": "cent"
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.social_security_and_pension_modifications",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/Social%20Security%20Worksheet_w.pdf",
+      "sourceNote": "2024 Schedule M lines 1s and 1t. Single born 1950 (on or before May 1, 1958), SSA-1099 30,000 and pension 1099-R 40,000: federal taxable Social Security 22,350 (worksheet: 0.85 x 21,000 + 4,500), AGI 62,350 (under $104,200). Line 1s = 22,350 (worksheet line 12 = 1.0000); line 1t = lesser of 40,000 and $20,000 = 20,000; line 2 = -42,350; line 3 = 20,000; line 7 = 20,000 - 10,550 - 4,950 = 4,500; tax table row 4,500-4,550 (4,525 x 3.75% = 169.69): 170.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.retirement_income.social_security",
+        "RI.retirement_income.pension",
+        "RI.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1950-02-02"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.1": 62350,
+        "stateReturnsCalc.RI.lines.M-1s": 22350,
+        "stateReturnsCalc.RI.lines.M-1t": 20000,
+        "stateReturnsCalc.RI.lines.2": -42350,
+        "stateReturnsCalc.RI.lines.3": 20000,
+        "stateReturnsCalc.RI.lines.7": 4500,
+        "stateReturnsCalc.RI.lines.8": 170
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.property_tax_relief_homeowner",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%201040H_w.pdf",
+      "sourceNote": "2024 RI-1040H homeowner: single born 1950, household income 15,000, one person: computation table row 13,471-16,835, 1 person 6%; line 2 property tax 2,000; line 4 = 900; line 5 = 1,100; line 6 = $675 maximum = line 13 -> RI-1040 line 14c (refundable).",
+      "covers": [
+        "RI.property_rent_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1950-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 15000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "RI",
+            "section": "credits",
+            "itemKey": "ri-property-relief-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "domiciled": true,
+                "subjectToTax": true,
+                "current": true,
+                "householdIncome": 15000,
+                "persons": 1,
+                "type": "owner",
+                "propertyTax": 2000,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.H-3-pct": 6,
+        "stateReturnsCalc.RI.lines.H-4": 900,
+        "stateReturnsCalc.RI.lines.H-5": 1100,
+        "stateReturnsCalc.RI.lines.H-6": 675,
+        "stateReturnsCalc.RI.lines.14c": 675,
+        "stateReturnsCalc.RI.refund": 675
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.child_care_25_percent",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024_1040WE_w.pdf",
+      "sourceNote": "2024 RI Schedule I: federal child and dependent care credit 600 (Form 2441 line 11) x 25% = 150 (line 21); line 22 = lesser of line 19 and 150. MFJ wages 50,000, one child: line 7 = 50,000 - 21,150 - 3 x 4,950 = 14,000; tax table row 14,000-14,050 (14,025 x 3.75% = 525.94): 526; line 9a = 150; line 10a = 376.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.20": 600,
+        "stateReturnsCalc.RI.lines.21": 150,
+        "stateReturnsCalc.RI.lines.7": 14000,
+        "stateReturnsCalc.RI.lines.8": 526,
+        "stateReturnsCalc.RI.lines.9a": 150,
+        "stateReturnsCalc.RI.lines.10a": 376
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.tax_table_example_25300",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Tax%20Tables_Full.pdf",
+      "sourceNote": "2025 RI Tax Table, EXAMPLE: taxable income $25,300.00, 'The tax amount shown in the column TAX is $950.00.' Single: wages 41,300 - 10,900 - 5,100 = 25,300; line 8 = 950.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 41300,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 41300,
+                "stateTaxWithheld": 900
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.4": 10900,
+        "stateReturnsCalc.RI.lines.6": 5100,
+        "stateReturnsCalc.RI.lines.7": 25300,
+        "stateReturnsCalc.RI.lines.8": 950,
+        "stateReturnsCalc.RI.amountOwed": 50
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.table_row_86000_single",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Tax%20Tables_Full.pdf",
+      "sourceNote": "2025 RI Tax Table p. T-7, row 86,000-86,050: 3,287. Single wages 102,000 - 10,900 - 5,100 = 86,000.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 102000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 102000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.7": 86000,
+        "stateReturnsCalc.RI.lines.8": 3287
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.table_row_95950_mfj",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Tax%20Tables_Full.pdf",
+      "sourceNote": "2025 RI Tax Table p. T-7, row 95,950-96,000: 3,760. MFJ wages 127,950 - 21,800 - 10,200 = 95,950.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 47950,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 47950,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.4": 21800,
+        "stateReturnsCalc.RI.lines.6": 10200,
+        "stateReturnsCalc.RI.lines.7": 95950,
+        "stateReturnsCalc.RI.lines.8": 3760
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.table_row_89950_hoh",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Tax%20Tables_Full.pdf",
+      "sourceNote": "2025 RI Tax Table p. T-7, row 89,950-90,000: 3,475. Head of household, one dependent: wages 116,500 - 16,350 - 10,200 = 89,950.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 116500,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 116500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2013-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.4": 16350,
+        "stateReturnsCalc.RI.lines.7": 89950,
+        "stateReturnsCalc.RI.lines.8": 3475
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.computation_worksheet_mfj_218000",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20Tax%20Rate%20and%20Worksheets.pdf",
+      "sourceNote": "2025 Tax Computation Worksheet: over $181,650, 5.99% less $3,051.46. MFJ wages 250,000 (under $254,250): line 7 = 250,000 - 21,800 - 10,200 = 218,000; tax = 13,058.20 - 3,051.46 = 10,006.74.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.7": 218000,
+        "stateReturnsCalc.RI.lines.8": 10006.74
+      },
+      "rounding": "cent"
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.phaseout_first_step_edge",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20Tax%20Rate%20and%20Worksheets.pdf",
+      "sourceNote": "2025 worksheets: single, modified federal AGI 261,500; 261,500 - 254,250 = 7,250; / 7,250 = 1 -> 0.8000; standard deduction 8,720; exemption 4,080; line 7 = 248,700; tax = 14,897.13 - 3,051.46 = 11,845.67.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 261500,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 261500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.4": 8720,
+        "stateReturnsCalc.RI.lines.6": 4080,
+        "stateReturnsCalc.RI.lines.7": 248700,
+        "stateReturnsCalc.RI.lines.8": 11845.67
+      },
+      "rounding": "cent"
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.phaseout_complete",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20Tax%20Rate%20and%20Worksheets.pdf",
+      "sourceNote": "2025 worksheets: single, modified federal AGI 300,000; 300,000 - 254,250 = 45,750, more than $29,000: standard deduction and exemption 0; line 7 = 300,000; tax = 17,970.00 - 3,051.46 = 14,918.54.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 300000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 300000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.4": 0,
+        "stateReturnsCalc.RI.lines.6": 0,
+        "stateReturnsCalc.RI.lines.7": 300000,
+        "stateReturnsCalc.RI.lines.8": 14918.54
+      },
+      "rounding": "cent"
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.zero_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+      "sourceNote": "2025 RI-1040, single, no income: tax 0, withholding 60 refunded.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 0,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 0,
+                "stateTaxWithheld": 60
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.7": 0,
+        "stateReturnsCalc.RI.lines.8": 0,
+        "stateReturnsCalc.RI.refund": 60
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.eic_one_child",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025_1040WE_w.pdf",
+      "sourceNote": "2025 RI Schedule EIC: federal EITC 4,328 (head of household, one child, wages 18,000) x 16% = 692.48 (line 14d).",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 18000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 18000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.39": 4328,
+        "stateReturnsCalc.RI.lines.14d": 692.48,
+        "stateReturnsCalc.RI.refund": 692.48
+      },
+      "rounding": "cent"
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.mfj_social_security_one_spouse_eligible",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/Social%20Security%20Worksheet_b.pdf",
+      "sourceNote": "2025 Social Security Modification Worksheet and pension modification. MFJ, taxpayer born 1955 (eligible), spouse born 1962: SSA-1099s 24,000 (taxpayer) and 12,000 (spouse), pension 60,000 (taxpayer). Federal taxable Social Security = 30,600 (85% of 36,000), AGI 90,600 (under $133,750). Worksheet: line 8 = 36,000; 9 = 24,000; 10 = 0.6667; 13 = 30,600 x 0.6667 = 20,401.02 (Schedule M 1s). Line 1t = lesser of 60,000 and $50,000 = 50,000. Line 3 = 90,600 - 70,401.02 = 20,198.98; line 7 = 0.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.retirement_income.social_security",
+        "RI.retirement_income.pension"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "spouse": {
+          "dateOfBirth": "1962-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 24000
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 12000,
+              "owner": "spouse"
+            },
+            {
+              "id": 3,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 60000,
+              "grossDistribution": 60000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.1": 90600,
+        "stateReturnsCalc.RI.lines.SS-8": 36000,
+        "stateReturnsCalc.RI.lines.SS-9": 24000,
+        "stateReturnsCalc.RI.lines.SS-13": 20401.02,
+        "stateReturnsCalc.RI.lines.M-1t": 50000,
+        "stateReturnsCalc.RI.lines.3": 20198.98,
+        "stateReturnsCalc.RI.lines.7": 0
+      },
+      "rounding": "cent"
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.pension_over_agi_limit",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Tax%20Tables_Full.pdf",
+      "sourceNote": "2025 Schedule M line 1t requires federal AGI at most $107,000 (single): pension 110,000, born 1955: no modification. Line 7 = 110,000 - 10,900 - 5,100 = 94,000; 2025 RI Tax Table row 94,000-94,050: 3,667.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.retirement_income.pension"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 110000,
+              "grossDistribution": 110000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.M-1t": 0,
+        "stateReturnsCalc.RI.lines.7": 94000,
+        "stateReturnsCalc.RI.lines.8": 3667
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.military_pension_and_529",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+      "sourceNote": "2025 Schedule M lines 1v (military service pension, all of line 5b) and 1g (529 contributions, at most $500). Single born 1980, wages 50,000, military pension 20,000, Rhode Island 529 contributions 800: line 2 = -20,500; line 3 = 49,500; line 7 = 33,500; tax table row 33,500-33,550 (33,525 x 3.75% = 1,257.19): 1,257.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.education_529",
+        "RI.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1980-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "RI",
+            "section": "adjustments",
+            "itemKey": "ri-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "sourceId": 1,
+                "kind": "military",
+                "id": 1
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "RI",
+            "section": "adjustments",
+            "itemKey": "ri-529",
+            "amount": 0,
+            "rows": [
+              {
+                "contributions": 800,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.M-1v": 20000,
+        "stateReturnsCalc.RI.lines.M-1g": 500,
+        "stateReturnsCalc.RI.lines.2": -20500,
+        "stateReturnsCalc.RI.lines.7": 33500,
+        "stateReturnsCalc.RI.lines.8": 1257
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.interest_modifications",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Tax%20Tables_Full.pdf",
+      "sourceNote": "2025 Schedule M: single wages 40,000, 1099-INT box 1 1,000, box 3 500, box 8 300; AGI 41,500; line 1a = 500, line 2a = 300, line 2 = -200; line 3 = 41,300; line 7 = 25,300; tax table 950.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 300
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.M-1a": 500,
+        "stateReturnsCalc.RI.lines.M-2a": 300,
+        "stateReturnsCalc.RI.lines.2": -200,
+        "stateReturnsCalc.RI.lines.7": 25300,
+        "stateReturnsCalc.RI.lines.8": 950
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.property_tax_relief_renter",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040H_w.pdf",
+      "sourceNote": "2025 RI-1040H renter: MFJ both born 1950, household income 15,000, two persons: table row 13,971-17,460, 2 or more 5%; rent 9,000 x 20% = 1,800 (line 8); line 10 = 750; line 11 = 1,050; line 12 = $700 maximum = line 13 -> line 14c.",
+      "covers": [
+        "RI.property_rent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1950-02-02"
+        },
+        "spouse": {
+          "dateOfBirth": "1951-02-02"
+        },
+        "w2s": [
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 15000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "RI",
+            "section": "credits",
+            "itemKey": "ri-property-relief-credit",
+            "amount": 0,
+            "rows": [
+              {
+                "domiciled": true,
+                "subjectToTax": true,
+                "current": true,
+                "householdIncome": 15000,
+                "persons": 2,
+                "type": "renter",
+                "rent": 9000,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.H-8": 1800,
+        "stateReturnsCalc.RI.lines.H-9-pct": 5,
+        "stateReturnsCalc.RI.lines.H-10": 750,
+        "stateReturnsCalc.RI.lines.H-11": 1050,
+        "stateReturnsCalc.RI.lines.14c": 700
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.use_tax_lookup_table",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Schedule%20U_w.pdf",
+      "sourceNote": "2025 RI Schedule U option 2: federal AGI 41,300 is in the table row 33,400-41,750: $25 (line 6); one purchase of 2,000 x 7% = 140 (line 7e); line 8 = 165 = RI-1040 line 12a. Single wages 41,300: line 8 tax 950; line 13a = 1,115.",
+      "covers": [
+        "RI.other_lines.use_tax"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 41300,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 41300,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "RI",
+            "section": "credits",
+            "itemKey": "ri-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "method": "table",
+                "largePurchases": 2000,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.U-6": 25,
+        "stateReturnsCalc.RI.lines.U-7e": 140,
+        "stateReturnsCalc.RI.lines.12a": 165,
+        "stateReturnsCalc.RI.lines.13a": 1115
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.capital_gain_distributions",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Tax%20Tables_Full.pdf",
+      "sourceNote": "Rhode Island taxes capital gains in federal AGI on the uniform schedule (no Schedule M modification). Single wages 40,000 and 1099-DIV box 2a 5,000: line 1 = 45,000; line 7 = 45,000 - 10,900 - 5,100 = 29,000; 2025 RI Tax Table row 29,000-29,050 (29,025 x 3.75% = 1,088.44): 1,088.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 0,
+              "capitalGainDistributions": 5000
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.1": 45000,
+        "stateReturnsCalc.RI.lines.2": 0,
+        "stateReturnsCalc.RI.lines.7": 29000,
+        "stateReturnsCalc.RI.lines.8": 1088
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2026.single_mid_80000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
+      "sourceNote": "ADV 2025-22 (Tax Year 2026): standard deduction $11,200 / $22,400 / $16,800, exemption $5,250, 3.75% to $82,050, 4.75% to $186,450, 5.99% above; phase-out from $261,000 in $7,450 steps. Under $100,000 the draft 2026 tax table: the schedule at the $50 row midpoint. Single wages 80,000 - 11,200 - 5,250 = 63,550; row 63,550-63,600: 63,575 x 3.75% = 2,384.06 -> 2,384.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.4": 11200,
+        "stateReturnsCalc.RI.lines.6": 5250,
+        "stateReturnsCalc.RI.lines.7": 63550,
+        "stateReturnsCalc.RI.lines.8": 2384
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2026.mfj_worksheet_117100",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
+      "sourceNote": "ADV 2025-22 (Tax Year 2026): standard deduction $11,200 / $22,400 / $16,800, exemption $5,250, 3.75% to $82,050, 4.75% to $186,450, 5.99% above; phase-out from $261,000 in $7,450 steps. Under $100,000 the draft 2026 tax table: the schedule at the $50 row midpoint. MFJ wages 150,000 - 22,400 - 10,500 = 117,100; tax = 117,100 x 4.75% - 820.50 = 4,741.75.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.7": 117100,
+        "stateReturnsCalc.RI.lines.8": 4741.75
+      },
+      "rounding": "cent"
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2026.hoh_bracket_edge_82050",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
+      "sourceNote": "ADV 2025-22 (Tax Year 2026): standard deduction $11,200 / $22,400 / $16,800, exemption $5,250, 3.75% to $82,050, 4.75% to $186,450, 5.99% above; phase-out from $261,000 in $7,450 steps. Under $100,000 the draft 2026 tax table: the schedule at the $50 row midpoint. Head of household, one dependent: wages 109,350 - 16,800 - 10,500 = 82,050; row 82,050-82,100: 3,076.88 + 25 x 4.75% = 3,078.06 -> 3,078.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 109350,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 109350,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2014-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.4": 16800,
+        "stateReturnsCalc.RI.lines.7": 82050,
+        "stateReturnsCalc.RI.lines.8": 3078
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2026.phaseout_first_step",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
+      "sourceNote": "ADV 2025-22 (Tax Year 2026): standard deduction $11,200 / $22,400 / $16,800, exemption $5,250, 3.75% to $82,050, 4.75% to $186,450, 5.99% above; phase-out from $261,000 in $7,450 steps. Under $100,000 the draft 2026 tax table: the schedule at the $50 row midpoint. Single, modified federal AGI 268,450: 268,450 - 261,000 = 7,450 -> 1 step, 0.8000; standard deduction 8,960; exemption 4,200; line 7 = 255,290; tax = 15,291.87 - 3,132.48 = 12,159.39.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 268450,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 268450,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.4": 8960,
+        "stateReturnsCalc.RI.lines.6": 4200,
+        "stateReturnsCalc.RI.lines.7": 255290,
+        "stateReturnsCalc.RI.lines.8": 12159.39
+      },
+      "rounding": "cent"
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2026.zero_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
+      "sourceNote": "ADV 2025-22 (Tax Year 2026): standard deduction $11,200 / $22,400 / $16,800, exemption $5,250, 3.75% to $82,050, 4.75% to $186,450, 5.99% above; phase-out from $261,000 in $7,450 steps. Under $100,000 the draft 2026 tax table: the schedule at the $50 row midpoint. Single, no income: tax 0; withholding 40 refunded.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 0,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 0,
+                "stateTaxWithheld": 40
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.7": 0,
+        "stateReturnsCalc.RI.lines.8": 0,
+        "stateReturnsCalc.RI.refund": 40
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2026.eic_one_child",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025_1040WE_w.pdf",
+      "sourceNote": "RI Schedule EIC (16%, 2025 form; the rate is not inflation-adjusted): federal EITC 4,427 (2026, head of household, one child, wages 18,000) x 16% = 708.32.",
+      "covers": [
+        "RI.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 18000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 18000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2018-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.39": 4427,
+        "stateReturnsCalc.RI.lines.14d": 708.32
+      },
+      "rounding": "cent"
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2026.table_row_63100",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-10/2026%20RI%20Tax%20Tables_Multi_d.pdf",
+      "sourceNote": "Draft 2026 RI Tax Table, row 63,100-63,150: 2,367. Single wages 79,550 - 11,200 - 5,250 = 63,100.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 79550,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 79550,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.7": 63100,
+        "stateReturnsCalc.RI.lines.8": 2367
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2026.table_row_92400",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-10/2026%20RI%20Tax%20Tables_Multi_d.pdf",
+      "sourceNote": "Draft 2026 RI Tax Table, row 92,400-92,450: 3,570. MFJ wages 125,300 - 22,400 - 10,500 = 92,400.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 45300,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 45300,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.7": 92400,
+        "stateReturnsCalc.RI.lines.8": 3570
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2026.table_row_95450",
+      "year": 2026,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-10/2026%20RI%20Tax%20Tables_Multi_d.pdf",
+      "sourceNote": "Draft 2026 RI Tax Table, row 95,450-95,500: 3,715. Head of household, one dependent: wages 122,750 - 16,800 - 10,500 = 95,450.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 122750,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 122750,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2014-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.7": 95450,
+        "stateReturnsCalc.RI.lines.8": 3715
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2026.retirement_modifications_new_birth_date",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-11/2026%201040R%20Instructions_112026_b.pdf",
+      "sourceNote": "Draft 2026 instructions: Schedule M line 1q (Social Security) and 1r (pensions up to $50,000) for people born on or before January 1, 1960 with federal AGI at most $110,500 (single). Single born December 31, 1959 (not eligible under the 2025 date of March 1, 1959): SSA-1099 30,000 and pension 40,000; federal taxable Social Security 22,350, AGI 62,350; 1q = 22,350; 1r = 40,000; line 3 = 0; tax 0.",
+      "covers": [
+        "RI.retirement_income.social_security",
+        "RI.retirement_income.pension"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1959-12-31"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.1": 62350,
+        "stateReturnsCalc.RI.lines.M-1q": 22350,
+        "stateReturnsCalc.RI.lines.M-1r": 40000,
+        "stateReturnsCalc.RI.lines.3": 0,
+        "stateReturnsCalc.RI.lines.8": 0
+      }
+    }
+  ]
+}

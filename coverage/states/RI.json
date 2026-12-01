@@ -11,10 +11,16 @@
       "form": "RI-1040 instructions, Who Must File",
       "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "testAnchor": null,
-      "gap": "Filing status follows the federal return, as the engine does. A resident must file when required to file federally; the engine applies no filing test and cannot flag returns needed only to claim the refundable EITC or property tax relief credit.",
-      "verified": null
+      "engineAnchor": "export function riFilingStatus",
+      "testAnchor": "RI.2024.mfs_standard_deduction_10575",
+      "gap": "Statuses follow the federal return (qualifying surviving spouse as qualifying widow(er)). The filing requirement (a federal filing requirement, or income over the RI standard deduction and exemptions) is only a note. A resident married to a nonresident filing separately (or electing a joint resident return) is WP-M1.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+        "finding": "Who must file (p. I-1); joint and separate returns; filing status 'Generally ... the same as for Federal income tax purposes'."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "testFile": "coverage/cases/states/RI.json"
     },
     {
       "id": "RI.starting_point",
@@ -22,11 +28,16 @@
       "title": "Federal AGI starting point, modified for Rhode Island",
       "form": "RI-1040 line 1; Schedule M",
       "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "testAnchor": null,
-      "gap": "Engine uses the larger of federal AGI, gross income or wages, not federal AGI. Rhode Island conforms to the current IRC but decouples from bonus depreciation and some business provisions; Schedule M modifications (RI.additions_subtractions) are not computed.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "lines['1'] = agi;",
+      "testAnchor": "RI.2024.tax_table_example_25300",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+        "finding": "Line 1 - Federal AGI from Form 1040 line 11a; line 3 modified federal AGI = line 1 + Schedule M."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "testFile": "coverage/cases/states/RI.json"
     },
     {
       "id": "RI.additions_subtractions",
@@ -34,44 +45,85 @@
       "title": "Schedule M modifications (US obligation interest, other-state bond interest, bonus depreciation, tuition savings, etc.)",
       "form": "RI-1040 Schedule M",
       "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
-      "status": "passthrough",
-      "engineAnchor": "const resSpOther = resSpList.filter(p => p.section === 'other-income')",
-      "testAnchor": null,
-      "gap": "No Schedule M modification is computed. Additions (other-state municipal interest, bonus depreciation) and subtractions (US obligation interest, military pay, tuition savings) must be typed into the generic panels.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "M['1a'] = r2(usInt);",
+      "testAnchor": "RI.2025.interest_modifications",
+      "gap": "Figured: 1a U.S. obligation interest, 1d Railroad Retirement, 1g 529, 1s Social Security, 1t pensions, 1v military service pensions, 2a other states' bond interest, 2h pass-through entity tax (typed amount). Typed totals: the other decreasing (1b-1x) and increasing (2b-2l) modifications, including bonus depreciation, section 179, the 2025 Schedule HR1 add-back and Schedule 174A.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+        "finding": "Schedule M instructions pp. I-9 to I-12, lines 1a-1y and 2a-2m (2024 form: 1a-1w and 2a-2l)."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "testFile": "coverage/cases/states/RI.json"
     },
     {
       "id": "RI.retirement_income.social_security",
       "category": "retirement_income",
       "title": "Social Security modification (full retirement age, AGI below limit)",
       "form": "Schedule M",
-      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
-      "status": "not_modeled",
-      "gap": "Not computed. Taxable Social Security is subtracted for filers at full retirement age with federal AGI below $104,200 single/HOH, $130,250 MFJ, $104,225 MFS (2024) and $107,000 single/HOH/MFS, $133,750 MFJ (2025).",
-      "verified": { "date": "2026-11-23", "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf", "finding": "Social Security modification AGI limits: 2024 $104,200 single / $130,250 MFJ; 2025 $107,000 single / $133,750 MFJ." }
+      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+      "status": "partial",
+      "gap": "Social Security Modification Worksheet figured from dates of birth (on or before May 1, 1958 for 2024, March 1, 1959 for 2025) and federal AGI under $104,200 / $130,250 / $104,225 (2024) and $107,000 / $133,750 (2025), with the share of benefits of the eligible spouse. Railroad Tier I benefits (RRB-1099s marked by the user) go to line 1d instead, as the share of line 6b by benefit amount (an interpretation). 2026: from the draft 2026 worksheet (born on or before January 1, 1960; AGI under $110,500 / $138,100; Schedule M line 1q), which may change.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/Social%20Security%20Worksheet_b.pdf",
+        "finding": "Worksheet lines 1-13: born on or before 03/01/1959; AGI less than $107,000 / $133,750; line 12 = 1.0000 when both eligible, else line 9 / line 8. 2024 worksheet: 05/01/1958, $104,200 / $104,225 / $130,250."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "engineAnchor": "W['12-x10000'] = people.every(eligible)",
+      "testFile": "coverage/cases/states/RI.json",
+      "testAnchor": "RI.2025.mfj_social_security_one_spouse_eligible",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      }
     },
     {
       "id": "RI.retirement_income.pension",
       "category": "retirement_income",
       "title": "Pension, 401(k) and annuity modification (up to $20,000 in 2024, $50,000 from 2025)",
       "form": "Schedule M",
-      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
-      "status": "not_modeled",
-      "gap": "Not computed from 1099-R data. Requires full retirement age and the same AGI limits as the Social Security modification; the cap rose from $20,000 (2024) to $50,000 (2025). Military retirement is separately fully exempt and also not modeled.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf", "finding": "Starting with Tax Year 2025, qualifying taxpayers may subtract up to $50,000 of pension/401(k)/annuity income (was $20,000 for 2024)." }
+      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+      "status": "partial",
+      "gap": "Pension and annuity modification figured per eligible person from the line 5b 1099-Rs (not IRAs; military and railroad pensions marked by the user go to lines 1v and 1d), capped at $20,000 (2024) / $50,000 (2025, 2026) per person, federal AGI at most the limit. 2026: from the draft 2026 instructions (line 1r; January 1, 1960; $110,500 / $138,100), which may change.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+        "finding": "Line 1t: questions 1 (born on or before March 1, 1959) and 2 (federal AGI at most $107,000 / $133,750 / $107,000 / $107,000), table lines 1-4, $50,000 per person; 2024 instructions: May 1, 1958, $20,000. Line 1v military service pension."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "engineAnchor": "M[L.pension] = agi <= R.agiLimit[status]",
+      "testFile": "coverage/cases/states/RI.json",
+      "testAnchor": "RI.2024.social_security_and_pension_modifications",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      }
     },
     {
       "id": "RI.standard_deduction",
       "category": "standard_deduction",
       "title": "Rhode Island standard deduction and high-income phase-out",
       "form": "RI-1040 line 4; Standard Deduction Worksheet",
-      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 10550, married_joint: 21150, married_separate: 10575, head_of_household: 15850 }",
-      "testAnchor": null,
-      "gap": "Engine amounts are the 2024 figures ($10,550 / $21,150 / $10,575 / $15,850), correct for 2024 but used every year: 2025 is $10,900 / $21,800 / $10,900 / $16,350 and 2026 is $11,200 / $22,400 / $11,200 / $16,800. The phase-out (2024 $246,450-$274,650, 2025 $254,250-$283,250, 2026 $261,000-$290,800 modified AGI, in 20% steps) is not applied in any year, so 2024 is wrong for high-income filers.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf", "finding": "Standard deduction 2025 $10,900/$21,800/$16,350/$10,900 and 2026 $11,200/$22,400/$16,800/$11,200 (single/MFJ/HOH/MFS); phase-out 2025 $254,250-$283,250, 2026 $261,000-$290,800. ADV 2024-26 gives 2024 $10,550/$21,150/$15,850/$10,575." }
+      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20Tax%20Rate%20and%20Worksheets.pdf",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "lines['4'] = r2(rules.standardDeduction[status] * share);",
+      "testAnchor": "RI.2025.phaseout_first_step_edge",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20Tax%20Rate%20and%20Worksheets.pdf",
+        "finding": "Standard Deduction Worksheet 2025: $10,900 / $21,800 / $21,800 / $10,900 / $16,350, phase-out from $254,250 in $7,250 steps (0.8, 0.6, 0.4, 0.2, 0 over $29,000). 2024: $10,550 / $21,150 / $21,150 / $10,575 / $15,850 from $246,450 in $7,050 steps. ADV 2025-22: 2026 $11,200 / $22,400 / $16,800 / $11,200, $261,000 to $290,800, $7,450 increment."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "testFile": "coverage/cases/states/RI.json"
     },
     {
       "id": "RI.itemized_deductions",
@@ -87,26 +139,45 @@
       "category": "personal_exemptions",
       "title": "Personal and dependency exemptions and high-income phase-out",
       "form": "RI-1040 line 6; Exemption Worksheet",
-      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "OK: 1000, RI: 4900, VA: 930",
-      "testAnchor": null,
-      "gap": "Engine uses $4,900 per exemption for every year; official amounts are $4,950 (2024), $5,100 (2025), $5,250 (2026). The exemption is zero for a filer claimable as a dependent, and phases out over the same AGI range as the standard deduction; neither rule is applied.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf", "finding": "Personal and dependency exemption $5,100 for 2025 and $5,250 for 2026; ADV 2024-26 shows $4,950 for 2024." }
+      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20Tax%20Rate%20and%20Worksheets.pdf",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "lines['6'] = dependentFiler ? 0 : r2(lines['E-5'] * rules.exemption * share);",
+      "testAnchor": "RI.2024.phaseout_two_steps",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20Tax%20Rate%20and%20Worksheets.pdf",
+        "finding": "Exemption Worksheet: $5,100 (2025), $4,950 (2024), same phase-out; instructions line 6: 'If someone else can claim you on their return, your exemption amount is zero.' ADV 2025-22: $5,250 for 2026."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "testFile": "coverage/cases/states/RI.json"
     },
     {
       "id": "RI.rates_brackets",
       "category": "rates_brackets",
       "title": "Uniform tax rate schedule (3.75% / 4.75% / 5.99%) for all filing statuses",
       "form": "RI-1040 line 7; Tax Rate Schedule",
-      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
+      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20Tax%20Rate%20and%20Worksheets.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.0599, min: 176050, max: Infinity }",
-      "testAnchor": null,
-      "gap": "Engine uses the 2024 thresholds ($77,450 / $176,050), correct in 2024 for single, MFJ and MFS, but HOH is wrong in every year because makeBrackets scales HOH thresholds by 1.4 ($108,430 / $246,470) while Rhode Island uses one schedule for all filers. 2025 thresholds are $79,900 / $181,650 and 2026 are $82,050 / $186,450; the engine does not change them.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf", "finding": "Uniform schedule used by all filers: 2025 3.75% to $79,900, 4.75% to $181,650, 5.99% above; 2026 $82,050 / $186,450. ADV 2024-26: 2024 $77,450 / $176,050." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function riTax",
+      "testAnchor": "RI.2025.table_row_86000_single",
+      "gap": "2024 and 2025: the Tax Table under $100,000 ($50 rows at the midpoint, first row 0; checked against printed rows) and the Tax Computation Worksheet. 2026: the schedule is final (ADV 2025-22); the 2026 tax table and worksheet are drafts (checked against draft rows), so 2026 stays partial until the final table.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Tax%20Tables_Full.pdf",
+        "finding": "2025: 3.75% to $79,900, 4.75% to $181,650, 5.99% above; worksheet subtractions $799.00 / $3,051.46; table example $25,300 -> $950; rows 86,000 -> 3,287, 95,950 -> 3,760. 2024: $77,450 / $176,050, $774.50 / $2,957.52. 2026 (ADV 2025-22): $82,050 / $186,450."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "testFile": "coverage/cases/states/RI.json"
     },
     {
       "id": "RI.capital_gains",
@@ -114,10 +185,16 @@
       "title": "Capital gains taxed as ordinary income",
       "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
       "status": "implemented",
-      "engineAnchor": "const bList = residentRule.brackets?.[effectiveStatus] || residentRule.brackets?.['single'] || [];",
-      "testAnchor": null,
+      "engineAnchor": "export function riScheduleTax",
+      "testAnchor": "RI.2025.capital_gain_distributions",
       "notes": "Rhode Island has no capital gain exclusion or separate rate for individuals; gains flow through federal AGI and the engine taxes them at the regular (stale) schedule.",
-      "verified": null
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+        "finding": "Rhode Island taxes capital gains as part of federal AGI on the uniform schedule; Schedule M has no capital gain modification other than the coded items (Economic Development Zone artists, qualifying securities)."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "testFile": "coverage/cases/states/RI.json"
     },
     {
       "id": "RI.surtaxes_amt_recapture",
@@ -134,9 +211,15 @@
       "title": "Business income, bonus depreciation decoupling, pass-through entity election credit",
       "form": "Schedule M; RI-1040 credits",
       "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
-      "status": "not_modeled",
-      "gap": "No depreciation addback or recovery, and no credit or modification for Rhode Island pass-through entity tax paid; business income is taxed at ordinary rates from federal AGI.",
-      "verified": null
+      "status": "partial",
+      "gap": "Business income comes through federal AGI. Bonus depreciation and section 179 add-backs and later deductions, the 2025 Schedule HR1 add-back (163(j), 174A, 179(b), 181) and Schedule 174A are typed modifications; the pass-through entity tax add-back (2h) and the 90% credit (Schedule W code E) are typed.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+        "finding": "General instructions: bonus depreciation, section 179, P.L. 119-21 decoupling; Schedule W code E (90% of the PTE tax); Schedule M line 2h."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "engineAnchor": "M['2h'] = r2(pos(tx.pteTaxPaid));"
     },
     {
       "id": "RI.credit_other_states",
@@ -145,10 +228,15 @@
       "form": "RI-1040 Schedule II",
       "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "engineAnchor": "legacyOtherStateCredit(ctx, lines['23']",
       "testAnchor": null,
-      "gap": "Engine limits the credit with its own wage ratio and nonresident tax. Schedule II limits it to RI tax times income taxed by the other state over modified federal AGI, using tax actually paid to the other state.",
-      "verified": null
+      "gap": "RI Schedule II (lines 23-29) uses the old generic formula until WP-M2: Rhode Island limits the credit to (line 8 less Schedule I) x other-state income / modified federal AGI and to the tax due and paid to the other state (RI-1040MU for several states).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025_1040WE_w.pdf",
+        "finding": "RI Schedule II lines 23-29 and instructions p. I-6 read."
+      },
+      "engineFile": "src/state-rules/ri.ts"
     },
     {
       "id": "RI.reciprocity",
@@ -187,11 +275,16 @@
       "title": "Rhode Island earned income credit (16% of federal EITC, fully refundable)",
       "form": "RI-1040 line 15c; RI Schedule EIC",
       "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
-      "status": "partial",
-      "engineAnchor": "NM: 0.25, RI: 0.16",
-      "testAnchor": null,
-      "gap": "Rate (16%) matches, but the engine subtracts it inside a total that is floored at zero, so the refundable portion is never paid. Low-income filers with little RI tax lose most of the credit.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "lines['41'] = r2(lines['39'] * EIC_RATE);",
+      "testAnchor": "RI.2025.eic_one_child",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025_1040WE_w.pdf",
+        "finding": "RI Schedule EIC lines 39-41: 16% of the federal earned income credit, carried to line 14d (payments and credits), so it is fully refundable; 2024 form the same."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "testFile": "coverage/cases/states/RI.json"
     },
     {
       "id": "RI.child_dependent_credits",
@@ -199,22 +292,34 @@
       "title": "Child and dependent care credit (25% of federal credit)",
       "form": "RI-1040 Schedule CR",
       "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
-      "status": "not_modeled",
-      "gap": "The Rhode Island credit equal to 25% of the federal child and dependent care credit is not derived from the federal childcare inputs. Rhode Island has no separate child tax credit for 2024-2025; the dependency exemption is handled under RI.personal_exemptions.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025_1040WE_w.pdf",
+        "finding": "RI Schedule I lines 19-22: 25% of the federal child and dependent care credit (Schedule 3 line 2), limited to line 8. No other child or dependent credit on the RI-1040."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "engineAnchor": "lines['21'] = r2(lines['20'] * CHILD_CARE_RATE);",
+      "testFile": "coverage/cases/states/RI.json",
+      "testAnchor": "RI.2024.child_care_25_percent"
     },
     {
       "id": "RI.property_rent_credits",
       "category": "property_rent_credits",
       "title": "Property tax relief credit (RI-1040H, refundable; max $675 for 2024, $700 for 2025)",
       "form": "RI-1040H",
-      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'ri-property-relief-credit'",
-      "testAnchor": null,
-      "gap": "The user must work out the RI-1040H credit (household income under $40,730 for 2025, 3-6% of income test, max $675/$700) and type it in; the engine applies no cap and, because it floors tax at zero, the refundable credit is never paid out beyond RI tax.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/ADV_2025_22_Inflation_Adjustments.pdf", "finding": "Maximum property tax relief credit $675 for 2024 and $700 for 2025; 2025 household income ranges up to $40,730." }
+      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040H_w.pdf",
+      "status": "partial",
+      "engineFile": "src/state-rules/ri.ts",
+      "engineAnchor": "export function riReliefPercent",
+      "testAnchor": "RI.2024.property_tax_relief_homeowner",
+      "gap": "RI-1040H Parts 1, 3 and 4 are figured (eligibility, the percent-of-income table by household size, 20% of rent, maximum $675 / $700). Household income (Part 5, line 32: every household member, taxable or not) is a typed total. 2026: from the draft 2026 RI-1040H ($41,425 limit, $715 maximum, rows from $7,106), which may change.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%201040H_w.pdf",
+        "finding": "2025 RI-1040H lines A-E, 1a-13, 14-33 and the computation table (<6,991 3%; 6,991-10,480 4%; 10,481-13,970 5%; 13,971-17,460 6% one person / 5%; 17,461-40,730 6%); $700; 2024: $39,275 limit, $675."
+      },
+      "testFile": "coverage/cases/states/RI.json"
     },
     {
       "id": "RI.education_529",
@@ -222,11 +327,17 @@
       "title": "CollegeBound Saver contribution modification ($500 single, $1,000 MFJ)",
       "form": "Schedule M",
       "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
-      "status": "passthrough",
-      "engineAnchor": "const resSpAdj = resSpList.filter(p => p.section === 'adjustments')",
-      "testAnchor": null,
-      "gap": "Only via the generic 529 panel with no $500 / $1,000 cap or carryforward.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "M[L.s529] = r2(Math.min(joint ? CAP_529.joint : CAP_529.single, contrib529) + withdraw529);",
+      "testAnchor": "RI.2025.military_pension_and_529",
+      "gap": "Contributions to Rhode Island 529 accounts are subtracted up to $500 ($1,000 joint) a year, plus qualified withdrawals included in federal AGI. Recapture of earlier modifications (Schedule M line 2e) is a typed amount.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+        "finding": "General instructions 'Tuition Savings Program - Section 529' and Schedule M line 1g: 'shall not exceed $500, $1,000 if a joint return, regardless of the number of accounts'."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "testFile": "coverage/cases/states/RI.json"
     },
     {
       "id": "RI.other_credits",
@@ -235,10 +346,14 @@
       "form": "RI-1040 Schedule CR",
       "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
       "status": "passthrough",
-      "engineAnchor": "const resSpCred = resSpList.filter(p => p.section === 'credits')",
-      "testAnchor": null,
-      "gap": "Only through the generic credit panel; carryovers and limits are not tracked.",
-      "verified": null
+      "engineAnchor": "lines['9c'] = r2(pos(tx.otherCredits));",
+      "gap": "Schedule CR credits (line 9c), their recapture (line 10b) and the residential lead paint credit (RI-6238, line 14e) are typed amounts; carryforwards and certificates are not tracked.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+        "finding": "Lines 9c, 10b, 14e; Schedule CR instructions p. I-8."
+      },
+      "engineFile": "src/state-rules/ri.ts"
     },
     {
       "id": "RI.payroll_contributions",
@@ -266,30 +381,50 @@
       "form": "RI-1040 lines 14a-14e; RI-2210",
       "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "testAnchor": null,
-      "gap": "Only W-2 box 17 withholding is credited. 1099 withholding, RI-1040ES estimated payments, RI-4868 extension payments, RI-2210 underpayment interest and late penalties are not modeled.",
-      "verified": null
+      "engineAnchor": "lines['14a'] = r2(wh.amount + pos(tx.pteCredit));",
+      "testAnchor": "RI.2024.zero_income",
+      "gap": "Withholding from every W-2 and 1099 (Schedule W), estimated payments and last year's overpayment (14b), extension and other payments (14f) and the overpayment applied to next year (18) are figured; the pass-through entity credit is typed. Underestimating interest (RI-2210 / RI-2210A) is not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+        "finding": "Lines 14a-18 and Schedule W."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "testFile": "coverage/cases/states/RI.json"
     },
     {
       "id": "RI.other_lines.health_mandate",
       "category": "other_lines",
       "title": "Individual health insurance mandate penalty (Schedule IND-HEALTH)",
       "form": "RI-1040 Schedule IND-HEALTH",
-      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20Ind%20Mandate%20Instructions.pdf",
-      "status": "not_modeled",
-      "gap": "The shared responsibility payment for months without minimum essential coverage is not computed and the app collects no coverage inputs.",
-      "verified": null
+      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+      "status": "passthrough",
+      "gap": "The individual mandate penalty is a typed amount from the Shared Responsibility Worksheet; coverage months are not collected.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+        "finding": "Line 12b: 'Enter the amount of your individual mandate penalty from the 2025 Shared Responsibility Worksheet, line 15.'"
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "engineAnchor": "lines['12b'] = r2(pos(tx.mandatePenalty));"
     },
     {
       "id": "RI.other_lines.use_tax",
       "category": "other_lines",
       "title": "Use tax, check-off contributions, refund applied to next year",
       "form": "RI-1040 lines 12a, 17-19",
-      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
-      "status": "not_modeled",
-      "gap": "Use tax on out-of-state purchases, check-off contributions and applying an overpayment to next year are not available.",
-      "verified": null
+      "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Schedule%20U_w.pdf",
+      "status": "partial",
+      "gap": "Schedule U options 1 (7% of purchases less tax paid elsewhere) and 2 (lookup table by federal AGI, 0.08% at or above $97,700 / $100,300, plus single purchases of $1,000 or more) are figured; checkoff contributions (line 11) are a typed total; the overpayment applied to next year is figured. 2026: from the draft 2026 Schedule U table (0.08% at or above $105,651), which may change.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Schedule%20U_w.pdf",
+        "finding": "2025 Schedule U lines 1-8 and Use Tax Table ($0-8,350 $5 ... 91,950-100,300 $60); 2024 table ($0-8,100 $5 ... 89,550-97,700 $60)."
+      },
+      "engineFile": "src/state-rules/ri.ts",
+      "engineAnchor": "export function riUseTaxTable",
+      "testFile": "coverage/cases/states/RI.json",
+      "testAnchor": "RI.2025.use_tax_lookup_table"
     },
     {
       "id": "RI.return_output",

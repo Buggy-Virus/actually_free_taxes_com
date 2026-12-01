@@ -1,0 +1,1694 @@
+{
+  "jurisdiction": "DE",
+  "cases": [
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2024.schedule_example_67751",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/TY24_taxtable.pdf",
+      "sourceNote": "2024 State Income Tax Schedule, example: 'Taxable income of $67,751 ... Total Tax $3,455.06 (Round to $3,455.)'. Single wages 71,001 - standard deduction 3,250 = line 23 67,751; line 24 = 3,455; personal credit 110; line 33 = 3,345.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 71001,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 71001,
+                "stateTaxWithheld": 3400
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.stateFilingStatus": "1",
+        "stateReturnsCalc.DE.lines.12": 71001,
+        "stateReturnsCalc.DE.lines.20": 3250,
+        "stateReturnsCalc.DE.lines.23": 67751,
+        "stateReturnsCalc.DE.lines.24": 3455,
+        "stateReturnsCalc.DE.lines.27a": 110,
+        "stateReturnsCalc.DE.lines.33": 3345,
+        "stateReturnsCalc.DE.refund": 55
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2024.mfj_combined_separate_lower",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/TY24_taxtable.pdf",
+      "sourceNote": "2024 PIT-RES filing status 4 ('two separate returns ... combined on the same form'). MFJ, wages 60,000 (you) and 40,000 (spouse). Status 2: line 23 = 100,000 - 6,500 = 93,500; tax 2,943.50 + 33,500 x 6.6% = 5,154.50 -> 5,155; less 220 = 4,935. Status 4: column B 60,000 - 3,250 = 56,750, table row 56,750-56,800: 2,765, less 110 = 2,655; column A 40,000 - 3,250 = 36,750, row 36,750-36,800: 1,655, less 110 = 1,545; total 4,200, lower, so status 4.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.stateFilingStatus": "4",
+        "stateReturnsCalc.DE.lines.23": 56750,
+        "stateReturnsCalc.DE.lines.24": 2765,
+        "stateReturnsCalc.DE.lines.A-23": 36750,
+        "stateReturnsCalc.DE.lines.A-24": 1655,
+        "stateReturnsCalc.DE.lines.T-33": 4200,
+        "stateReturnsCalc.DE.totalTax": 4200
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2024.mfj_joint_forced",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/TY24_taxtable.pdf",
+      "sourceNote": "2024 PIT-RES status 2 chosen: the same couple, line 23 = 93,500; line 24 = 5,155 (schedule: 2,943.50 + 6.6% over $60,000); personal credits 2 x 110; line 33 = 4,935.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "DE",
+            "section": "adjustments",
+            "itemKey": "de-options",
+            "amount": 0,
+            "rows": [
+              {
+                "marriedStatus": "joint",
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.stateFilingStatus": "2",
+        "stateReturnsCalc.DE.lines.20": 6500,
+        "stateReturnsCalc.DE.lines.23": 93500,
+        "stateReturnsCalc.DE.lines.24": 5155,
+        "stateReturnsCalc.DE.lines.27a": 220,
+        "stateReturnsCalc.DE.lines.33": 4935
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2024.pension_exclusion_example",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/PIT_Instructions/PIT-RES_TY24_2024-01_Instructions.pdf",
+      "sourceNote": "2024 instructions, Line 6 Pension Exclusion Example: primary $10,000 pension; joint accounts with $5,000 interest, $1,000 dividends and $3,000 capital gains split equally; both over 60: primary 14,500 -> $12,500, secondary 4,500; 'the combined exclusion ... would be $17,000'. Status 2, both born 1955-1957: federal AGI 19,000; line 6 = 17,000; line 10 = 2,000; line 11 = 4,000 (both 60 or over, earned income under $5,000, line 10 under $20,000); line 12 = -2,000; line 23 = 0.",
+      "covers": [
+        "DE.retirement_income.pension",
+        "DE.starting_point",
+        "DE.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "spouse": {
+          "dateOfBirth": "1957-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 5000
+            },
+            {
+              "id": 3,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 1000,
+              "capitalGainDistributions": 3000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "DE",
+            "section": "adjustments",
+            "itemKey": "de-options",
+            "amount": 0,
+            "rows": [
+              {
+                "marriedStatus": "joint",
+                "splitJointAccounts": true,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.1": 19000,
+        "stateReturnsCalc.DE.lines.6": 17000,
+        "stateReturnsCalc.DE.lines.10": 2000,
+        "stateReturnsCalc.DE.lines.11": 4000,
+        "stateReturnsCalc.DE.lines.12": -2000,
+        "stateReturnsCalc.DE.lines.23": 0
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2024.eitc_refundable",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/PIT_Instructions/PIT-RES_TY24_2024-01_Instructions.pdf",
+      "sourceNote": "2024 PIT-RSS Schedule II. Head of household, one child, wages 13,000: federal EITC 4213; line 23 = 9,750, table row 9,750-9,800: 252; personal credits 2 x 110; line 33 = 32. Line 14 = 4.5% = 190 is at least line 12 (32): refundable credit 190 on line 34; refund 158.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 13000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 13000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2016-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.23": 9750,
+        "stateReturnsCalc.DE.lines.24": 252,
+        "stateReturnsCalc.DE.lines.33": 32,
+        "stateReturnsCalc.DE.lines.RSS-14": 190,
+        "stateReturnsCalc.DE.lines.RSS-16": 190,
+        "stateReturnsCalc.DE.lines.34": 190,
+        "stateReturnsCalc.DE.refund": 158
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2024.zero_income",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/PIT_Instructions/PIT-RES_TY24_2024-01_Instructions.pdf",
+      "sourceNote": "2024 PIT-RES, single with no income: tax 0; withholding 50 refunded.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 0,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 0,
+                "stateTaxWithheld": 50
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.23": 0,
+        "stateReturnsCalc.DE.lines.24": 0,
+        "stateReturnsCalc.DE.refund": 50
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.schedule_example_67751",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://revenuefiles.delaware.gov/2025/TY25_taxtable.pdf",
+      "sourceNote": "2025 State Income Tax Schedule, example: 'Taxable income of $67,751 ... Total Tax $3,455.06 (Round to $3,455.)'. Single wages 71,001 - standard deduction 3,250 = line 23 67,751; line 24 = 3,455; personal credit 110; line 33 = 3,345.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 71001,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 71001,
+                "stateTaxWithheld": 3400
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.stateFilingStatus": "1",
+        "stateReturnsCalc.DE.lines.12": 71001,
+        "stateReturnsCalc.DE.lines.20": 3250,
+        "stateReturnsCalc.DE.lines.23": 67751,
+        "stateReturnsCalc.DE.lines.24": 3455,
+        "stateReturnsCalc.DE.lines.27a": 110,
+        "stateReturnsCalc.DE.lines.33": 3345,
+        "stateReturnsCalc.DE.refund": 55
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.mfj_combined_separate_lower",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/TY25_taxtable.pdf",
+      "sourceNote": "2025 PIT-RES filing status 4 ('two separate returns ... combined on the same form'). MFJ, wages 60,000 (you) and 40,000 (spouse). Status 2: line 23 = 100,000 - 6,500 = 93,500; tax 2,943.50 + 33,500 x 6.6% = 5,154.50 -> 5,155; less 220 = 4,935. Status 4: column B 60,000 - 3,250 = 56,750, table row 56,750-56,800: 2,765, less 110 = 2,655; column A 40,000 - 3,250 = 36,750, row 36,750-36,800: 1,655, less 110 = 1,545; total 4,200, lower, so status 4.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.stateFilingStatus": "4",
+        "stateReturnsCalc.DE.lines.23": 56750,
+        "stateReturnsCalc.DE.lines.24": 2765,
+        "stateReturnsCalc.DE.lines.A-23": 36750,
+        "stateReturnsCalc.DE.lines.A-24": 1655,
+        "stateReturnsCalc.DE.lines.T-33": 4200,
+        "stateReturnsCalc.DE.totalTax": 4200
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.mfj_joint_forced",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/TY25_taxtable.pdf",
+      "sourceNote": "2025 PIT-RES status 2 chosen: the same couple, line 23 = 93,500; line 24 = 5,155 (schedule: 2,943.50 + 6.6% over $60,000); personal credits 2 x 110; line 33 = 4,935.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "DE",
+            "section": "adjustments",
+            "itemKey": "de-options",
+            "amount": 0,
+            "rows": [
+              {
+                "marriedStatus": "joint",
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.stateFilingStatus": "2",
+        "stateReturnsCalc.DE.lines.20": 6500,
+        "stateReturnsCalc.DE.lines.23": 93500,
+        "stateReturnsCalc.DE.lines.24": 5155,
+        "stateReturnsCalc.DE.lines.27a": 220,
+        "stateReturnsCalc.DE.lines.33": 4935
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.pension_exclusion_example",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 instructions, Line 6 Pension Exclusion Example: primary $10,000 pension; joint accounts with $5,000 interest, $1,000 dividends and $3,000 capital gains split equally; both over 60: primary 14,500 -> $12,500, secondary 4,500; 'the combined exclusion ... would be $17,000'. Status 2, both born 1955-1957: federal AGI 19,000; line 6 = 17,000; line 10 = 2,000; line 11 = 4,000 (both 60 or over, earned income under $5,000, line 10 under $20,000); line 12 = -2,000; line 23 = 0.",
+      "covers": [
+        "DE.retirement_income.pension",
+        "DE.starting_point",
+        "DE.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "spouse": {
+          "dateOfBirth": "1957-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 10000,
+              "grossDistribution": 10000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 5000
+            },
+            {
+              "id": 3,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 1000,
+              "capitalGainDistributions": 3000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "DE",
+            "section": "adjustments",
+            "itemKey": "de-options",
+            "amount": 0,
+            "rows": [
+              {
+                "marriedStatus": "joint",
+                "splitJointAccounts": true,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.1": 19000,
+        "stateReturnsCalc.DE.lines.6": 17000,
+        "stateReturnsCalc.DE.lines.10": 2000,
+        "stateReturnsCalc.DE.lines.11": 4000,
+        "stateReturnsCalc.DE.lines.12": -2000,
+        "stateReturnsCalc.DE.lines.23": 0
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.eitc_refundable",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 PIT-RSS Schedule II. Head of household, one child, wages 13,000: federal EITC 4328; line 23 = 9,750, table row 9,750-9,800: 252; personal credits 2 x 110; line 33 = 32. Line 14 = 4.5% = 195 is at least line 12 (32): refundable credit 195 on line 34; refund 163.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 13000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 13000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.23": 9750,
+        "stateReturnsCalc.DE.lines.24": 252,
+        "stateReturnsCalc.DE.lines.33": 32,
+        "stateReturnsCalc.DE.lines.RSS-14": 195,
+        "stateReturnsCalc.DE.lines.RSS-16": 195,
+        "stateReturnsCalc.DE.lines.34": 195,
+        "stateReturnsCalc.DE.refund": 163
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.zero_income",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 PIT-RES, single with no income: tax 0; withholding 50 refunded.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 0,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 0,
+                "stateTaxWithheld": 50
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.23": 0,
+        "stateReturnsCalc.DE.lines.24": 0,
+        "stateReturnsCalc.DE.refund": 50
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2024.table_row_23400",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/TY24_taxtable.pdf",
+      "sourceNote": "2024 State Income Tax Table, row 23,400-23,450: 919. Single wages 26,650 - 3,250 = 23,400.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 26650,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 26650,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.23": 23400,
+        "stateReturnsCalc.DE.lines.24": 919
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2024.table_row_59950",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/TY24_taxtable.pdf",
+      "sourceNote": "2024 State Income Tax Table, last row 59,950-60,000: 2,942. Single wages 63,200 - 3,250 = 59,950.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 63200,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 63200,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.23": 59950,
+        "stateReturnsCalc.DE.lines.24": 2942
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2024.itemized_pit_rsa_salt_cap",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/PIT_Instructions/PIT-RES_TY24_2024-01_Instructions.pdf",
+      "sourceNote": "2024 PIT-RSA: single wages 150,100, Delaware withholding 9,000, Wilmington wage tax 1,500 (W-2 box 19), real estate tax 6,000, mortgage interest 12,000. Line 5a: only non-Delaware income taxes (local 1,500); 5c 6,000; 5e = 7,500; 5f = 7,500 (cap $10,000); line 10 = 12,000; line 17 = 19,500 > 3,250: itemized (line 20). Line 23 = 130,600; tax 2,943.50 + 70,600 x 6.6% = 7,603.10 -> 7,603.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150100,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 150100,
+                "stateTaxWithheld": 9000,
+                "localTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "realEstateTax": 6000,
+          "mortgageInterest": 12000
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.RSA-5a": 1500,
+        "stateReturnsCalc.DE.lines.RSA-5e": 7500,
+        "stateReturnsCalc.DE.lines.RSA-5f": 7500,
+        "stateReturnsCalc.DE.lines.RSA-17": 19500,
+        "stateReturnsCalc.DE.lines.20": 19500,
+        "stateReturnsCalc.DE.lines.21": 0,
+        "stateReturnsCalc.DE.lines.23": 130600,
+        "stateReturnsCalc.DE.lines.24": 7603
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.table_row_45000",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenuefiles.delaware.gov/2025/TY25_taxtable.pdf",
+      "sourceNote": "2025 State Income Tax Table, row 45,000-45,050: 2,112. Single wages 48,250 - 3,250 = 45,000; line 33 = 2,002.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 48250,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 48250,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.23": 45000,
+        "stateReturnsCalc.DE.lines.24": 2112,
+        "stateReturnsCalc.DE.lines.33": 2002
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.table_row_52000_hoh",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenuefiles.delaware.gov/2025/TY25_taxtable.pdf",
+      "sourceNote": "2025 State Income Tax Table, row 52,000-52,050: 2,501. Head of household (status 5, standard deduction $3,250), one dependent: wages 55,250 - 3,250 = 52,000; personal credits 2 x 110; line 33 = 2,281.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 55250,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 55250,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2012-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.stateFilingStatus": "5",
+        "stateReturnsCalc.DE.lines.20": 3250,
+        "stateReturnsCalc.DE.lines.23": 52000,
+        "stateReturnsCalc.DE.lines.24": 2501,
+        "stateReturnsCalc.DE.lines.27a": 220,
+        "stateReturnsCalc.DE.lines.33": 2281
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.line11_persons_60_or_over",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 Line 6 and Line 11 worksheet: single born 1963 (62 on 12/31/2025), wages 2,000 and pension 20,000. Line 6 = lesser of 20,000 and $12,500 = 12,500; line 10 = 9,500; line 11 = 2,000 (60 or over, earned income under $2,500, line 10 at most $10,000); line 12 = 7,500; line 23 = 4,250, table row 4,250-4,300: 50; credits 110 + 110 (60 or over) leave line 33 = 0.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.retirement_income.pension"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1963-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 2000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 2000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.6": 12500,
+        "stateReturnsCalc.DE.lines.10": 9500,
+        "stateReturnsCalc.DE.lines.11": 2000,
+        "stateReturnsCalc.DE.lines.12": 7500,
+        "stateReturnsCalc.DE.lines.23": 4250,
+        "stateReturnsCalc.DE.lines.24": 50,
+        "stateReturnsCalc.DE.lines.27b": 110,
+        "stateReturnsCalc.DE.lines.33": 0
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.pension_under_60",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 Line 6, under 60 on 12/31/2025 with a nonmilitary pension: exclusion $2,000. Single born 1975, wages 30,000 and pension 5,000: line 12 = 33,000; line 23 = 29,750, table row 29,750-29,800: 1,266.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.retirement_income.pension"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1975-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 5000,
+              "grossDistribution": 5000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.6": 2000,
+        "stateReturnsCalc.DE.lines.12": 33000,
+        "stateReturnsCalc.DE.lines.23": 29750,
+        "stateReturnsCalc.DE.lines.24": 1266
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.social_security_and_65_additional",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 Line 8a (Social Security not taxable in Delaware) and line 21: single born 1955, wages 30,000 and SSA-1099 20,000: federal taxable Social Security 9,600, AGI 39,600; line 8a = 9,600; line 12 = 30,000; line 20 = 3,250, line 21 = 2,500 (65 or over); line 23 = 24,250, table row 24,250-24,300: 963; credits 110 + 110; line 33 = 743.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-03"
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.1": 39600,
+        "stateReturnsCalc.DE.lines.8a": 9600,
+        "stateReturnsCalc.DE.lines.12": 30000,
+        "stateReturnsCalc.DE.lines.21": 2500,
+        "stateReturnsCalc.DE.lines.23": 24250,
+        "stateReturnsCalc.DE.lines.24": 963,
+        "stateReturnsCalc.DE.lines.33": 743
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.blind_and_65_two_boxes",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 Line 21: $2,500 per box, at most $5,000 a person. Single born 1955 and blind, wages 40,000: line 22 = 3,250 + 5,000 = 8,250; line 23 = 31,750, table row 31,750-31,800: 1,377; credits 110 + 110; line 33 = 1,157.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-03",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.21": 5000,
+        "stateReturnsCalc.DE.lines.22": 8250,
+        "stateReturnsCalc.DE.lines.23": 31750,
+        "stateReturnsCalc.DE.lines.24": 1377,
+        "stateReturnsCalc.DE.lines.33": 1157
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.eitc_nonrefundable",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 PIT-RSS Schedule II: head of household, one child, wages 18,000, federal EITC 4,328. Line 23 = 14,750, table row 14,750-14,800: 490; credits 220; line 33 (Schedule II line 12) = 270. Line 14 = 195 < 270, so line 17 = lesser of 270 and 20% (866) = 270, nonrefundable; tax after credits 0; withholding 300 refunded.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 18000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 18000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2017-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.24": 490,
+        "stateReturnsCalc.DE.lines.33": 270,
+        "stateReturnsCalc.DE.lines.RSS-14": 195,
+        "stateReturnsCalc.DE.lines.RSS-15": 866,
+        "stateReturnsCalc.DE.lines.RSS-17": 270,
+        "stateReturnsCalc.DE.lines.34": 270,
+        "stateReturnsCalc.DE.totalTax": 0,
+        "stateReturnsCalc.DE.refund": 300
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.child_care_joint",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 Line 31: 50% of the federal child and dependent care credit (Form 2441 line 11: 600) = 300. Status 2 chosen, wages 30,000 + 20,000, one child: line 23 = 43,500, table row 43,500-43,550: 2,029; personal credits 3 x 110; line 32 = 630; line 33 = 1,399.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "DE",
+            "section": "adjustments",
+            "itemKey": "de-options",
+            "amount": 0,
+            "rows": [
+              {
+                "marriedStatus": "joint",
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.23": 43500,
+        "stateReturnsCalc.DE.lines.24": 2029,
+        "stateReturnsCalc.DE.lines.27a": 330,
+        "stateReturnsCalc.DE.lines.31": 300,
+        "stateReturnsCalc.DE.lines.32": 630,
+        "stateReturnsCalc.DE.lines.33": 1399
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.child_care_combined_separate",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 status 4 for the same couple: column B 26,750 -> 1,100, column A 16,750 -> 586. The child care credit (300) goes against the spouse with the lower taxable income (column A: 586 - 110 - 300 = 176); dependents with column B (1,100 - 220 = 880); total line 33 = 1,056, lower than status 2 (1,399).",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "taxpayer"
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 3000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.stateFilingStatus": "4",
+        "stateReturnsCalc.DE.lines.24": 1100,
+        "stateReturnsCalc.DE.lines.A-24": 586,
+        "stateReturnsCalc.DE.lines.A-31": 300,
+        "stateReturnsCalc.DE.lines.33": 880,
+        "stateReturnsCalc.DE.lines.A-33": 176,
+        "stateReturnsCalc.DE.lines.T-33": 1056
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.itemized_pit_rsa",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 PIT-RSA: single wages 120,000, Delaware withholding 5,000, local wage tax 1,200 (box 19), real estate tax 4,000, mortgage interest 15,000. 5a = 1,200 (non-Delaware income taxes only); 5c = 4,000; 5e = 5,200; 5f = 5,200 (under $40,000); line 10 = 15,000; line 17 = 20,200 = line 20. Line 23 = 99,800; tax 2,943.50 + 39,800 x 6.6% = 5,570.30 -> 5,570; line 33 = 5,460.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 120000,
+                "stateTaxWithheld": 5000,
+                "localTaxWithheld": 1200
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "realEstateTax": 4000,
+          "mortgageInterest": 15000
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.RSA-5a": 1200,
+        "stateReturnsCalc.DE.lines.RSA-5e": 5200,
+        "stateReturnsCalc.DE.lines.RSA-17": 20200,
+        "stateReturnsCalc.DE.lines.20": 20200,
+        "stateReturnsCalc.DE.lines.23": 99800,
+        "stateReturnsCalc.DE.lines.24": 5570,
+        "stateReturnsCalc.DE.lines.33": 5460
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.interest_and_529",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 lines 2, 5 and 8b: single wages 50,000, 1099-INT box 1 1,000, box 3 500, box 8 300; Delaware 529 contributions 1,500 (at most $1,000, federal AGI under $100,000). Line 1 = 51,500; line 2 = 300; line 5 = 500; line 8b = 1,000; line 12 = 50,300; line 23 = 47,050, table row 47,050-47,100: 2,226.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.additions_subtractions",
+        "DE.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 300
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "DE",
+            "section": "adjustments",
+            "itemKey": "de-529",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "529",
+                "owner": "taxpayer",
+                "amount": 1500
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.1": 51500,
+        "stateReturnsCalc.DE.lines.2": 300,
+        "stateReturnsCalc.DE.lines.5": 500,
+        "stateReturnsCalc.DE.lines.8b": 1000,
+        "stateReturnsCalc.DE.lines.12": 50300,
+        "stateReturnsCalc.DE.lines.23": 47050,
+        "stateReturnsCalc.DE.lines.24": 2226
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.volunteer_firefighter",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 Line 29: $1,000 credit for an active volunteer firefighter. Single wages 50,000: line 23 = 46,750, table row 46,750-46,800: 2,210; credits 110 + 1,000; line 33 = 1,100.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements",
+        "DE.other_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 9,
+            "state": "DE",
+            "section": "adjustments",
+            "itemKey": "de-options",
+            "amount": 0,
+            "rows": [
+              {
+                "taxpayerFirefighter": true,
+                "id": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.24": 2210,
+        "stateReturnsCalc.DE.lines.29": 1000,
+        "stateReturnsCalc.DE.lines.33": 1100
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2025.railroad_retirement_tier2",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "2025 Line 8a: 'Social Security and Railroad Retirement benefits are not taxable in Delaware'. Single born 1958, Railroad Retirement Tier II on a 1099-R 24,000 (marked): line 8a = 24,000, not a pension for line 6; line 10 = 0; line 11 = 2,000 (60 or over, no earned income, line 10 under $10,000); line 12 = -2,000; line 23 = 0.",
+      "covers": [
+        "DE.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1958-03-03"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "RRB",
+              "amount": 24000,
+              "grossDistribution": 24000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "DE",
+            "section": "adjustments",
+            "itemKey": "de-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "rrb"
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.6": 0,
+        "stateReturnsCalc.DE.lines.8a": 24000,
+        "stateReturnsCalc.DE.lines.10": 0,
+        "stateReturnsCalc.DE.lines.11": 2000,
+        "stateReturnsCalc.DE.lines.12": -2000,
+        "stateReturnsCalc.DE.lines.23": 0
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2026.schedule_single_80000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-EST_Instructions_2026-01.pdf",
+      "sourceNote": "2026 PIT-EST instructions, Tax Computation Schedule: unchanged rates (2.2% over $2,000 to 6.6% over $60,000, $2,943 at $60,000), standard deduction $3,250 / $6,500, $110 personal credits; under $60,000 the table's $50 row midpoint rule. Single wages 80,000: line 23 = 76,750; tax 2,943.50 + 16,750 x 6.6% = 4,049; line 33 = 3,939.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.23": 76750,
+        "stateReturnsCalc.DE.lines.24": 4049,
+        "stateReturnsCalc.DE.lines.33": 3939
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2026.table_rule_single_30000",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-EST_Instructions_2026-01.pdf",
+      "sourceNote": "2026 PIT-EST instructions, Tax Computation Schedule: unchanged rates (2.2% over $2,000 to 6.6% over $60,000, $2,943 at $60,000), standard deduction $3,250 / $6,500, $110 personal credits; under $60,000 the table's $50 row midpoint rule. Single wages 33,250: line 23 = 30,000; row 30,000-30,050: 1,001 + 5,025 x 5.55% = 1,279.89 -> 1,280.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 33250,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 33250,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.23": 30000,
+        "stateReturnsCalc.DE.lines.24": 1280
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2026.mfj_combined_separate_lower",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-EST_Instructions_2026-01.pdf",
+      "sourceNote": "2026 PIT-EST instructions, Tax Computation Schedule: unchanged rates (2.2% over $2,000 to 6.6% over $60,000, $2,943 at $60,000), standard deduction $3,250 / $6,500, $110 personal credits; under $60,000 the table's $50 row midpoint rule. MFJ wages 60,000 / 40,000: status 4 columns 56,750 -> 2,765 and 36,750 -> 1,655, less 110 each: 4,200 (status 2: 4,935).",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.stateFilingStatus": "4",
+        "stateReturnsCalc.DE.lines.T-33": 4200
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2026.zero_income",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-EST_Instructions_2026-01.pdf",
+      "sourceNote": "2026 PIT-EST instructions, Tax Computation Schedule: unchanged rates (2.2% over $2,000 to 6.6% over $60,000, $2,943 at $60,000), standard deduction $3,250 / $6,500, $110 personal credits; under $60,000 the table's $50 row midpoint rule. Single, no income: tax 0; withholding 40 refunded.",
+      "covers": [
+        "DE.starting_point",
+        "DE.standard_deduction",
+        "DE.personal_exemptions",
+        "DE.rates_brackets",
+        "DE.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 0,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 0,
+                "stateTaxWithheld": 40
+              }
+            ]
+          }
+        ],
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.23": 0,
+        "stateReturnsCalc.DE.lines.24": 0,
+        "stateReturnsCalc.DE.refund": 40
+      }
+    },
+    {
+      "jurisdiction": "DE",
+      "id": "DE.2026.eitc_nonrefundable",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "PIT-RSS Schedule II (2025 form; 4.5% / 20% are statutory): head of household, one child, wages 18,000, federal EITC 4,427 (2026): line 33 = 490 - 220 = 270; line 14 = 199 < 270; line 17 = lesser of 270 and 885 = 270.",
+      "covers": [
+        "DE.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 18000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 18000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "A",
+              "dateOfBirth": "2018-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "DE"
+      },
+      "expect": {
+        "stateReturnsCalc.DE.lines.33": 270,
+        "stateReturnsCalc.DE.lines.RSS-14": 199,
+        "stateReturnsCalc.DE.lines.RSS-17": 270,
+        "stateReturnsCalc.DE.totalTax": 0
+      }
+    }
+  ]
+}
