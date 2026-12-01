@@ -214,6 +214,42 @@ function daysLived(dod, year) {
     const [y, m, d] = dod.split('-').map(Number);
     return Math.round((Date.UTC(y, m - 1, d) - start) / 86400000) + 1;
 }
+/** WP-M1: the part of one income item (a residency-split reference such as 'w2:3') that belongs to Pennsylvania. */
+function paItemShare(py, ref) {
+    const it = py.items.find(i => i.ref === ref);
+    if (!it || !it.amount)
+        return py.dayShare;
+    const pa = it.parts.filter(p => p.periodState === 'PA' || p.sourceState === 'PA').reduce((t, p) => t + p.amount, 0);
+    return pa / it.amount;
+}
+/** The share of federal lines that belongs to Pennsylvania (by days when the lines are empty). */
+function paLineShare(py, keys) {
+    const fed = keys.reduce((t, k) => t + (py.lines[k]?.federal || 0), 0);
+    const st = keys.reduce((t, k) => t + (py.lines[k]?.state || 0), 0);
+    return fed ? st / fed : py.dayShare;
+}
+/** Positive classes added, as line 9 adds them (for Schedule SP line 6). */
+function classTotal(x) {
+    return Math.max(0, x.comp - x.ue) + Math.max(0, x.interest) + Math.max(0, x.dividends) + Math.max(0, x.business)
+        + Math.max(0, x.gains) + Math.max(0, x.rents) + Math.max(0, x.estate) + Math.max(0, x.gambling);
+}
+/**
+ * WP-M1: a part-year resident's classes. W-2 compensation is already the PA part (`w2Comp`); other compensation follows
+ * the retirement lines, unreimbursed expenses follow compensation, and each other class the federal lines it comes from.
+ * This module's reading: the PA classes are not the federal lines, so the federal split is used as the share.
+ */
+export function paPartYearShare(x, w2Comp, py) {
+    const otherComp = x.comp - w2Comp;
+    x.comp = w2Comp + otherComp * paLineShare(py, ['4b', '5b']);
+    x.ue = x.ue * paLineShare(py, ['1z']);
+    x.interest *= paLineShare(py, ['2b']);
+    x.dividends *= paLineShare(py, ['3b']);
+    x.business *= paLineShare(py, ['s1-3', 's1-6']);
+    x.gains *= paLineShare(py, ['7', 's1-4']);
+    x.rents *= paLineShare(py, ['s1-5']);
+    x.estate *= paLineShare(py, ['s1-5']);
+    x.gambling *= paLineShare(py, ['s1-8b']);
+}
 function computePa(ctx, rules) {
     const fedStatus = ctx.input.filingStatus;
     const filing = panelRows(ctx, 'pa-filing')[0] || {};
@@ -238,19 +274,34 @@ function computePa(ctx, rules) {
     const deceased = people.filter(p => diedInYear(dod(p), year));
     // PA-specific facts about federal documents, keyed by the document's number in the income list.
     const factsFor = (key, id) => panelRows(ctx, key).find(r => String(r.sourceId) === String(id)) || {};
+    // WP-M1, part-year resident: "all income from all sources while a PA resident, and all income (loss) earned, received,
+    // and realized from PA sources when not a resident" (PA-40 booklet p. 6 and p. 42, 2024 and 2025). Each class keeps
+    // the PA part of the federal lines it comes from (paPartYearShare); a W-2 with a PA state line is PA wages as reported.
+    const py = ctx.residency === 'part_year' ? ctx.partYear : undefined;
+    const w2Comp = { taxpayer: 0, spouse: 0 };
+    let w2LeftOut = 0; // part-year: W-2 compensation left out of PA income (Schedule SP line 6)
     // ---- Line 1a: compensation. A W-2 with a PA state line: box 16 (booklet p. 10, "The amount your employer reports in
     // Box 16 ... usually shows your PA-taxable compensation"). A W-2 with no PA line: box 1 plus the employee deferrals
     // PA taxes (the W-2 RW reconciliation, simplified).
-    (ctx.input.w2s || []).forEach(w => {
+    (ctx.input.w2s || []).forEach((w, wi) => {
         if (spouseOnly(w))
             return;
         const who = ownerOf(w);
         const paLines = (w.states || []).filter(s => (s.state || '').toUpperCase().trim() === 'PA');
-        if (paLines.length)
-            c[who].comp += paLines.reduce((s, l) => s + num(l.stateWages), 0);
+        if (paLines.length) {
+            const v = paLines.reduce((s, l) => s + num(l.stateWages), 0);
+            c[who].comp += v;
+            w2Comp[who] += v;
+        }
         else {
             const deferrals = w2Box12Entries(w).filter(e => PA_TAXED_DEFERRAL_CODES.includes(e.code)).reduce((s, e) => s + e.amount, 0);
-            c[who].comp += num(w.box1) + deferrals;
+            // Part-year: only the part of this W-2 received while a PA resident or earned in PA (its residency split).
+            const v = (num(w.box1) + deferrals) * (py ? paItemShare(py, `w2:${w.id ?? wi}`) : 1);
+            w2LeftOut += num(w.box1) + deferrals - v;
+            c[who].comp += v;
+            w2Comp[who] += v;
+            if (py && num(w.box1) > 0)
+                return;
             if (num(w.box1) > 0)
                 notes.push(`W-2 from ${w.employer || 'an employer'} has no PA wages in box 16: PA compensation taken as box 1 plus elective deferrals (complete the PA-40 W-2 RW to confirm).`);
         }
@@ -412,6 +463,14 @@ function computePa(ctx, rules) {
             Object.entries(ue).forEach(([line, v]) => { ueLines[`UE${ueCount}-${line}`] = v; });
         });
     });
+    // Part-year: each class but W-2 compensation keeps the PA part of its federal lines. Schedule SP line 6 is the rest.
+    let nonPaIncome = 0;
+    if (py) {
+        const full = people.reduce((t, p) => t + classTotal(c[p]), 0);
+        people.forEach(p => paPartYearShare(c[p], w2Comp[p], py));
+        nonPaIncome = Math.max(0, dollars(full + w2LeftOut - people.reduce((t, p) => t + classTotal(c[p]), 0)));
+        notes.push(`Part-year resident (Pennsylvania ${py.label}): only income received while a PA resident, and PA-source income while not, is taxed. Interest, dividends, gains, business, rents, estate and gambling income keep the PA part of the matching federal lines (by the residency split); assign items to a period to change it.`);
+    }
     // ---- Lines 1 to 9, per person then on the return (booklet p. 15: each spouse's net amount; only positives add).
     const per = { taxpayer: {}, spouse: {} };
     people.forEach(p => {
@@ -507,7 +566,10 @@ function computePa(ctx, rules) {
     lines['17'] = 0; // nonresidents only (WP-M2)
     lines['18'] = lines['14'] + lines['15'] + lines['16'] + lines['17'];
     // ---- Line 22: resident credit. Until WP-M2 implements PA Schedule G-L, the old generic formula.
-    const osc = legacyOtherStateCredit(ctx, lines['12'], lines['11']);
+    // Part-year residents: PA Schedule G-L for income taxed while a PA resident is WP-M2, so line 22 is not figured.
+    const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['12'], lines['11']);
+    if (py && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
+        notes.push('Resident credit for tax paid to other states (line 22, Schedule G-L) is not figured for a part-year resident yet (WP-M2).');
     lines['22'] = Math.min(lines['12'], dollars(osc.total));
     // ---- Lines 19a to 21: Schedule SP.
     const spPanel = panelRows(ctx, 'pa-tax-forgiveness')[0] || {};
@@ -544,7 +606,9 @@ function computePa(ctx, rules) {
     spLines['3'] = dollars(pos(ctx.input.otherIncome?.alimonyReceived) + pos(spPanel.alimony));
     spLines['4'] = dollars(sp.insurance + pos(spPanel.insuranceInheritances));
     spLines['5'] = dollars(pos(spPanel.gifts));
-    spLines['6'] = 0; // part-year and nonresidents only (WP-M1)
+    // Line 6, "Non-PA income. Part-year residents and nonresidents must complete this line ... all income ... earned,
+    // received or realized while residing outside Pennsylvania": the income the part-year split left out.
+    spLines['6'] = nonPaIncome;
     spLines['7'] = dollars(pos(spPanel.nontaxableMilitary));
     spLines['8'] = dollars(sp.residenceGain + pos(spPanel.residenceGainExcluded));
     spLines['9'] = dollars(pos(spPanel.educationalAssistance));
@@ -924,6 +988,8 @@ export const PA = {
     forms: { resident: 'Form PA-40', nonresident: 'Form PA-40 Non-Resident' },
     years: PA_RULES,
     computeResident: computePa,
+    // WP-M1: part-year residents file the same PA-40 with only the PA part of each class (computePa reads ctx.partYear).
+    partYear: { method: 'separate_schedule', form: 'Form PA-40 (part-year resident, P)', compute: computePa },
     // Pre-M2: PA-source income at the flat rate (no deduction), as the old table did.
     legacyNonresidentTax: (sourced, _status, rules) => {
         const taxable = Math.max(0, sourced);

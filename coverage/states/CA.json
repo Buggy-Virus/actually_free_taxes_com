@@ -309,10 +309,18 @@
       "category": "part_year",
       "title": "Part-year resident Form 540NR",
       "form": "Form 540NR",
-      "authority": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.html",
-      "status": "not_modeled",
-      "gap": "No move dates or residency periods exist in the inputs, so a part-year resident is either fully resident or nonresident. The part-year 540NR allocation (all income while resident plus CA-source income while nonresident) is not modeled.",
-      "verified": null
+      "authority": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
+      "status": "partial",
+      "gap": "Form 540NR for part-year residents is figured (lines 31-42 by the ratio method, Schedule CA (540NR) column E, Part IV, exemption credits prorated by line 38, lines 51-55, renter's credit, Behavioral Health Services Tax) for 2024 and 2025; 2026 uses the module's provisional 2026 figures (no 2026 540NR booklet published when read). Remaining: column E is the residency split of each federal line (income items split by days unless assigned) with Schedule CA adjustments following the line they modify, not the per-line part-year worksheet rules (IRA and other Section C adjustments by their own ratios); FTB 3514 credits (CalEITC, YCTC, FYTC), Schedule P AMT and Schedule G-1 are not figured for part-year; the credit for taxes paid to other states (Schedule S) is WP-M2; the renter's credit test (six months of rent on a California principal residence) is read as six months of California residence.",
+      "verified": {
+        "date": "2026-12-01",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
+        "finding": "540NR booklets 2024 and 2025 (read 2026-12-01): lines 1-19 as if a full-year resident; line 31 tax on line 19; line 32 CA AGI from Schedule CA (540NR) Part IV line 1 (Part II line 27 column E); Part IV line 3 = column E / column D, four places, at most 1.0000; line 35 = Part IV line 5; line 36 = line 31 / line 19 (FTB rounds to four digits); line 37 = line 35 x line 36; line 38 = line 35 / line 19, at most 1; line 39 = line 11 x line 38 (or the AGI Limitation Worksheet line n x line 38); lines 51-53 x line 54 (= line 38); line 61 renter's credit \"if you paid rent for at least six months ... on your principal residence located in California\". 2026 booklet: not published (404)."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "engineAnchor": "function computeCaPartYear(ctx: StateContext, rules: CaYearRules): StateComputation {",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.part_year_mfj_move_in_booklet_rate_example"
     },
     {
       "id": "CA.eitc",

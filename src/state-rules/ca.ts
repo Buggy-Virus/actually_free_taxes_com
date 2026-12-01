@@ -18,14 +18,15 @@
  * 2025 (SB 711, Tax News October 2026), but the booklet says "In general, California R&TC does not conform to the
  * OBBBA".
  *
- * Left to other packages: part-year and nonresident Form 540NR (WP-M1, WP-M2: the nonresident tax is the old
- * approximation), the credit for taxes paid to other states (Schedule S, WP-M2: line 43 uses the old generic formula),
+ * Part-year residents (WP-M1): Form 540NR with Schedule CA (540NR), `computeCaPartYear`.
+ * Left to other packages: nonresident Form 540NR (WP-M2: the nonresident tax is the old approximation), the credit for taxes paid to other states (Schedule S, WP-M2: line 43 uses the old generic formula),
  * SDI (WP-P1), the return itself (WP-O3).
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
+import { ALLOCATION_LINES, formRatio } from './residency.js';
 import { computeHomeMortgageInterest } from '../itemized.js';
 
 const FTB = 'https://www.ftb.ca.gov/forms';
@@ -539,6 +540,153 @@ function computeCa(ctx: StateContext, rules: CaYearRules): StateComputation {
 }
 
 /**
+ * WP-M1: Form 540NR for a part-year resident (method 'income_ratio'), read 2026-12-01 in the 2024 and 2025 540NR
+ * booklets (forms/<year>/<year>-540nr-booklet.pdf): lines 1-19 as a full-year resident (the same as Form 540, so
+ * computeCa figures them), line 31 the tax on line 19; Schedule CA (540NR) column E the California part of each column D
+ * line (income while a resident plus California-source income while not); Part IV line 3 the deduction percentage
+ * (column E / column D AGI, four places), line 5 California taxable income (line 35); line 36 the tax rate
+ * (line 31 / line 19, "the FTB rounds the tax rate to four digits after the decimal"), line 37 = line 35 x line 36; line 38
+ * the exemption credit percentage (line 35 / line 19, at most 1), line 39 the exemption credits (after the AGI Limitation
+ * Worksheet, line n) x line 38; lines 51-53 credits x line 54 (= line 38); line 61 the renter's credit; line 72 the
+ * Behavioral Health Services Tax on line 35 over $1,000,000.
+ */
+function computeCaPartYear(ctx: StateContext, rules: CaYearRules): StateComputation {
+  const py = ctx.partYear!;
+  const full = computeCa(ctx, rules);
+  const F = full.lines;
+  const lines: Record<string, number> = {};
+  // Lines 6-19, Schedule CA (lines CA-*) and the worksheets are the full-year figures.
+  Object.entries(F).forEach(([k, v]) => {
+    if (/^(CA-|3506-|code-)/.test(k) || (/^\d+$/.test(k) && Number(k) >= 6 && Number(k) <= 19)) lines[k] = v;
+  });
+  const notes = full.notes.filter(n => !/^You owe federal AMT|^California AGI is not over/.test(n));
+
+  // ---- Schedule CA (540NR) Part II: column D = A - B + C by line; column E = the California part of column D.
+  const share = (k: string) => {
+    const l = py.lines[k];
+    return l && l.federal ? l.state / l.federal : py.dayShare;
+  };
+  const caKey: Record<string, string> = { '1z': '1h', '2b': '2', '3b': '3', '4b': '4', '5b': '5', '6b': '6', '7': '7' };
+  let colD = 0;
+  let colE = 0;
+  let mappedB = 0;
+  let mappedC = 0;
+  ALLOCATION_KEYS.forEach(k => {
+    const ca = caKey[k] || k;
+    const b = num(F[`CA-${ca}B`]);
+    const c = num(F[`CA-${ca}C`]);
+    mappedB += b;
+    mappedC += c;
+    const d = num(py.lines[k]?.federal) - b + c;
+    colD += d;
+    colE += d * share(k);
+  });
+  // Other subtractions and additions typed as totals (not tied to a line): by days of residence.
+  const residual = (num(F['CA-10C']) - mappedC) - (num(F['CA-10B']) - mappedB);
+  colD += residual;
+  colE += residual * py.dayShare;
+  // Adjustments (Section C): federal adjustments less column B plus column C, in the residency split of the adjustments.
+  const adjD = num(py.lines['adj']?.federal) - num(F['CA-26B']) + num(F['CA-26C']);
+  colD -= adjD;
+  colE -= adjD * share('adj');
+  lines['CANR-27D'] = dollars(colD);
+  lines['CANR-27E'] = dollars(colE);
+
+  // ---- Part IV.
+  lines['IV-1'] = lines['CANR-27E'];
+  lines['IV-2'] = F['18'];
+  const pct3 = lines['IV-1'] <= 0 ? 0 : formRatio(lines['IV-1'], F['17'], 4);
+  lines['IV-3-x10000'] = Math.round(pct3 * 10000);
+  lines['IV-4'] = dollars(lines['IV-2'] * pct3);
+  lines['IV-5'] = Math.max(0, lines['IV-1'] - lines['IV-4']);
+
+  // ---- Lines 31-42.
+  lines['31'] = F['31'];
+  lines['32'] = lines['IV-1'];
+  lines['35'] = lines['IV-5'];
+  const rate36 = F['19'] > 0 ? Math.round((F['31'] / F['19']) * 10000) / 10000 : 0;
+  lines['36-x10000'] = Math.round(rate36 * 10000);
+  lines['37'] = dollars(lines['35'] * rate36);
+  const pct38 = F['19'] > 0 ? formRatio(lines['35'], F['19'], 4) : 0;
+  lines['38-x10000'] = Math.round(pct38 * 10000);
+  // Line 39: line 11 x line 38, or, over the AGI limit, the worksheet's line n x line 38. computeCa's line 32 is line n.
+  lines['39'] = dollars(F['32'] * pct38);
+  lines['40'] = Math.max(0, lines['37'] - lines['39']);
+  lines['41'] = 0; // Schedule G-1 and FTB 5870A are not figured
+  lines['42'] = lines['40'] + lines['41'];
+
+  // ---- Credits. Line 50: FTB 3506 (care provided in California, California-source earned income: the full-year figure
+  // is kept and the conditions are noted). Lines 51-53 times the line 54 credit percentage. Line 61: renter's credit.
+  lines['50'] = num(F['40']);
+  if (lines['50']) notes.push('Child and dependent care credit (line 50): allowed only for care provided in California and with California-source earned income; the amount is figured as for a full-year resident.');
+  lines['51'] = num(F['code-170']);
+  lines['52'] = num(F['code-173']);
+  lines['53'] = num(F['code-163']);
+  lines['54-x10000'] = lines['38-x10000'];
+  lines['55'] = dollars((lines['51'] + lines['52'] + lines['53']) * pct38);
+  // "If you paid rent for at least six months in [the year] on your principal residence located in California": read here
+  // as California residence for at least half the year.
+  const rentOk = py.residentDays * 2 >= py.yearDays;
+  lines['61'] = rentOk ? num(F['46']) : 0;
+  if (num(F['46']) && !rentOk) notes.push('Renter\'s credit: you lived in California less than six months of the year, so the credit is not claimed (it needs at least six months of rent on a California principal residence).');
+  lines['62'] = lines['50'] + lines['55'] + lines['61'];
+  lines['63'] = Math.max(0, lines['42'] - lines['62']);
+
+  // ---- Other taxes: line 71 AMT (not figured), line 72 Behavioral Health Services Tax on line 35, line 73 other taxes.
+  lines['71'] = 0;
+  lines['72'] = lines['35'] > 1000000 ? dollars((lines['35'] - 1000000) * 0.01) : 0;
+  lines['73'] = num(F['63']);
+  lines['74'] = lines['63'] + lines['71'] + lines['72'] + lines['73'];
+  // Payments: Form 540 lines 71-73 are Form 540NR lines 81-83.
+  lines['81'] = num(F['71']);
+  lines['82'] = num(F['72']);
+  lines['83'] = num(F['73']);
+  lines['91'] = num(F['91']);
+  if (num(F['75']) || num(F['76']) || num(F['77'])) notes.push('California EITC, Young Child and Foster Youth tax credits (FTB 3514) are not figured for a part-year resident yet.');
+  if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for taxes paid to other states (Schedule S) is not figured for a part-year resident yet (WP-M2).');
+  notes.unshift(`Part-year resident (California ${py.label}): Form 540NR taxes your California taxable income (line 35, ${lines['35'].toLocaleString('en-US')}) at the rate on all your income (line 36), with exemption credits prorated by line 38.`);
+
+  const credits: StateCredit[] = [];
+  if (lines['50']) credits.push({ id: 'child_care', line: '50', label: 'Nonrefundable child and dependent care expenses credit (FTB 3506)', amount: lines['50'], refundable: false });
+  if (lines['55']) credits.push({ id: 'special_credits', line: '55', label: 'Credits on lines 51-53 times the credit percentage', amount: lines['55'], refundable: false });
+  if (lines['61']) credits.push({ id: 'renters', line: '61', label: 'Nonrefundable renter\'s credit', amount: lines['61'], refundable: false });
+  const otherTaxes: StateLine[] = [];
+  if (lines['72']) otherTaxes.push({ line: '72', label: 'Behavioral Health Services Tax (1% of line 35 over $1,000,000)', amount: lines['72'] });
+  if (lines['73']) otherTaxes.push({ line: '73', label: 'Other taxes and credit recapture', amount: lines['73'] });
+  if (lines['91']) otherTaxes.push({ line: '91', label: 'Use tax', amount: lines['91'] });
+  const payments = full.payments.map(p => ({ ...p, line: p.line === '71' ? '81' : p.line === '72' ? '82' : p.line === '73' ? '83' : p.line }));
+
+  const step = (line: string, label: string): StateLine => ({ line, label, amount: lines[line] });
+  const steps: StateLine[] = [
+    step('13', 'Federal AGI'), step('17', 'Adjusted gross income from all sources'), step('18', 'Deductions (all sources)'),
+    step('19', 'Total taxable income'), step('31', 'Tax on total taxable income'), step('32', 'California AGI (Schedule CA (540NR) column E)'),
+    step('IV-4', 'California deductions (prorated)'), step('35', 'California taxable income'),
+    step('37', 'California tax before exemption credits'), step('39', 'Prorated exemption credits'), step('42', 'California regular tax'),
+    step('62', 'Total credits'), step('63', 'Tax after credits'), step('72', 'Behavioral Health Services Tax'), step('74', 'Total tax'),
+    step('81', 'California income tax withheld'), step('82', 'Estimated and other payments'),
+  ];
+  return {
+    filingStatus: full.filingStatus,
+    filingStatusLabel: full.filingStatusLabel,
+    startingPoint: { label: 'Form 540NR line 13: federal AGI', amount: F['13'] },
+    stateIncome: lines['32'],
+    deductions: lines['IV-4'],
+    exemptions: 0,
+    taxableIncome: lines['35'],
+    taxBeforeCredits: lines['42'],
+    credits,
+    otherTaxes,
+    payments,
+    lines,
+    steps,
+    notes,
+  };
+}
+
+/** The residency split's line keys (src/state-rules/residency.ts ALLOCATION_LINES). */
+const ALLOCATION_KEYS = ALLOCATION_LINES.map(l => l.key);
+
+/**
  * Schedule CA (540) Part II, lines 1-30, from the federal Schedule A lines: no state income tax, SDI or sales tax
  * (line 5a column B), real estate and personal property taxes without the federal cap (line 5e column C), mortgage
  * interest on up to $1,000,000 of acquisition debt (line 8 column C), charity limited to 50% of federal AGI (lines
@@ -820,6 +968,8 @@ export const CA: StateModule<CaYearRules> = {
   forms: { resident: 'FTB Form 540', nonresident: 'FTB Form 540NR' },
   years: CA_RULES,
   computeResident: computeCa,
+  // WP-M1: Form 540NR for a part-year resident.
+  partYear: { method: 'income_ratio', form: 'FTB Form 540NR (part-year resident)', compute: computeCaPartYear },
   // Pre-M2: the old table's nonresident approximation (CA-source income less the standard deduction, through the
   // year's schedule).
   legacyNonresidentTax: (sourced, status, rules) => {

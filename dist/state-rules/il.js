@@ -1,3 +1,4 @@
+import { formRatio } from './residency.js';
 import { dollars, legacyOtherStateCredit, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding } from './common.js';
 import { computeEic } from '../family-credits.js';
 import { TAX_CONSTANTS } from '../tax-engine.js';
@@ -249,6 +250,70 @@ const SCHEDULE_M_SUBTRACTIONS = [
     ['40', 'Line 40: deductions disallowed under IRC 280E (cannabis)'],
     ['41', 'Line 41: fertility fraud judgment or settlement'],
 ];
+/**
+ * Schedule NR for a part-year resident (WP-M1), Steps 3 to 5. `il` holds Form IL-1040 Lines 1-10 figured as a full-year
+ * resident. Column A is the federal amount, Column B the Illinois portion from the residency split (income received
+ * while an Illinois resident plus Illinois-source income while not). Returns the lines with the prefix 'NR-'.
+ */
+export function ilScheduleNr(py, il, fed, input, rate) {
+    const L = {};
+    const col = (k) => py.lines[k] || { federal: 0, state: 0, resident: 0, sourced: 0, basis: 'days' };
+    // Step 3, Lines 5-19: federal Form 1040 / Schedule 1 lines, as the schedule lists them.
+    const map = [
+        ['5', ['1z']], ['6', ['2b']], ['7', ['3b']], ['8', ['s1-1']], ['9', ['s1-2a']], ['10', ['s1-3']], ['11', ['7']],
+        ['12', ['s1-4']], ['13', ['4b']], ['14', ['5b']], ['15', ['s1-5']], ['16', ['s1-6']], ['17', ['s1-7']], ['18', ['6b']],
+        ['19', ['s1-8b', 's1-8z']],
+    ];
+    map.forEach(([line, keys]) => {
+        L[`NR-${line}A`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));
+        L[`NR-${line}`] = dollars(keys.reduce((t, k) => t + col(k).state, 0));
+    });
+    L['NR-20'] = map.reduce((t, [line]) => t + L[`NR-${line}`], 0);
+    L['NR-21'] = L['NR-20'];
+    // Lines 22-35, Column B. Line 32 (student loan interest) and Line 30 (alimony paid): the Column A amount. Line 31 (IRA):
+    // Column A times wages, alimony and earned income in Column B over the same from all sources. The other adjustments
+    // follow the residency split of the adjustments (by days unless assigned).
+    const adjA = Math.max(0, col('adj').federal);
+    const student = Math.min(adjA, pos(fed.schedule1Adjustments?.studentLoanInterest));
+    const alimony = Math.min(adjA - student, pos(input.adjustments?.alimonyPaid));
+    const ira = Math.min(adjA - student - alimony, pos(fed.schedule1Adjustments?.ira?.deduction));
+    const earnedKeys = ['1z', 's1-2a', 's1-3', 's1-6'];
+    const earnedA = earnedKeys.reduce((t, k) => t + col(k).federal, 0);
+    const earnedB = earnedKeys.reduce((t, k) => t + col(k).state, 0);
+    const iraB = earnedA > 0 ? ira * Math.min(1, Math.max(0, earnedB / earnedA)) : 0;
+    const rest = Math.max(0, adjA - student - alimony - ira);
+    const restShare = col('adj').federal ? col('adj').state / col('adj').federal : py.dayShare;
+    L['NR-31'] = dollars(iraB);
+    L['NR-36A'] = dollars(adjA);
+    L['NR-36'] = dollars(student + alimony + iraB + rest * restShare);
+    L['NR-37'] = il['1'];
+    L['NR-38'] = L['NR-21'] - L['NR-36'];
+    // Step 4. Line 39: tax-exempt interest received as an Illinois resident (in the proportion of the interest line).
+    const interest = col('2b');
+    const residentInterestShare = interest.federal ? interest.resident / interest.federal : py.dayShare;
+    L['NR-39'] = dollars(il['2'] * residentInterestShare);
+    // Line 40 / 44: the Schedule M items received while a resident; the app holds them as totals, so by days of residence.
+    L['NR-40'] = dollars(il['3'] * py.dayShare);
+    L['NR-41'] = L['NR-38'] + L['NR-39'] + L['NR-40'];
+    // Line 42: "For most taxpayers, this is the total of Column B, Lines 13, 14, and 18", up to IL-1040 Line 5.
+    L['NR-42'] = Math.min(il['5'], Math.max(0, L['NR-13'] + L['NR-14'] + L['NR-18']));
+    // Line 43: the Illinois overpayment included in Column B, Line 8.
+    L['NR-43'] = Math.min(il['6'], Math.max(0, L['NR-8']));
+    L['NR-44'] = dollars(il['7'] * py.dayShare);
+    L['NR-45'] = L['NR-42'] + L['NR-43'] + L['NR-44'];
+    // Step 5.
+    L['NR-46'] = Math.max(0, L['NR-41'] - L['NR-45']);
+    L['NR-47'] = il['9'];
+    // Line 48: "Divide Line 46 by Line 47 (round to three decimal places) ... If Line 46 is greater than Line 47, enter 1.000."
+    // Line 46 of zero: skip Lines 47-51 and enter 0 on Line 52.
+    L['NR-48'] = L['NR-46'] === 0 ? 0 : L['NR-46'] > L['NR-47'] ? 1 : formRatio(L['NR-46'], L['NR-47'], 3);
+    L['NR-48-x1000'] = Math.round(L['NR-48'] * 1000); // the decimal as a whole number, for cases
+    L['NR-49'] = il['10'];
+    L['NR-50'] = dollars(L['NR-49'] * L['NR-48']);
+    L['NR-51'] = Math.max(0, L['NR-46'] - L['NR-50']);
+    L['NR-52'] = Math.max(0, dollars(L['NR-51'] * rate));
+    return L;
+}
 function computeIl(ctx, rules) {
     const input = ctx.input;
     const fed = ctx.federal;
@@ -371,14 +436,24 @@ function computeIl(ctx, rules) {
     lines['10'] = overAgiLimit ? 0 : lines['10a'] + lines['10b'] + lines['10c'] + lines['10d'];
     if (overAgiLimit)
         notes.push(`Federal AGI is over $${(joint ? rules.agiLimit.joint : rules.agiLimit.other).toLocaleString('en-US')}: no Illinois exemption allowance, property tax credit or K-12 education expense credit.`);
+    // ---- Schedule NR (WP-M1): a part-year resident completes Lines 1-10 as a full-year resident (above), then Schedule NR
+    // gives Lines 11 and 12: the Illinois portion of base income less the exemption allowance prorated by Line 48.
+    const py = ctx.residency === 'part_year' ? ctx.partYear : undefined;
+    if (py) {
+        Object.assign(lines, ilScheduleNr(py, lines, fed, input, rules.rate));
+        notes.push(`Part-year resident (Illinois ${py.label}): Schedule NR figures the Illinois portion of your income (Column B) and prorates your exemption allowance by Line 48 (${lines['NR-48'].toFixed(3)}).`);
+    }
     // ---- Step 5: net income and tax.
-    lines['11'] = Math.max(0, lines['9'] - lines['10']);
-    lines['12'] = Math.max(0, dollars(lines['11'] * rules.rate));
+    lines['11'] = py ? lines['NR-51'] : Math.max(0, lines['9'] - lines['10']);
+    lines['12'] = py ? lines['NR-52'] : Math.max(0, dollars(lines['11'] * rules.rate));
     const other = panelRows(ctx, 'il-other-taxes')[0] || {};
     lines['13'] = dollars(pos(other.recapture));
     lines['14'] = Math.max(0, lines['12'] + lines['13']);
     // ---- Step 6: nonrefundable credits, in the order Schedule ICR and the form apply them; Line 18 cannot exceed Line 14.
-    const osc = legacyOtherStateCredit(ctx, lines['14'], lines['9']);
+    // Part-year residents: Schedule CR for income earned while an Illinois resident is WP-M2, so Line 15 is not figured.
+    const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['14'], lines['9']);
+    if (py && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
+        notes.push('Credit for tax paid to other states (Line 15, Schedule CR) is not figured for a part-year resident yet (WP-M2).');
     lines['15'] = Math.min(lines['14'], dollars(osc.total));
     const prop = panelRows(ctx, 'il-property-tax');
     const propertyTax = prop.reduce((s, r) => s + pos(r.propertyTax), 0);
@@ -437,8 +512,9 @@ function computeIl(ctx, rules) {
     const expanded = ilExpandedEitc(ctx);
     lines['E-6'] = Math.max(fedEitc, expanded.credit);
     lines['E-7'] = dollars(lines['E-6'] * rules.eitcRate);
-    lines['E-8'] = 1; // residents: 1.0
-    lines['E-9'] = lines['E-7'];
+    // Line 8: residents 1.0; "Nonresidents and part-year residents: Enter the decimal from Schedule NR, Line 48."
+    lines['E-8'] = py ? lines['NR-48'] : 1;
+    lines['E-9'] = py ? dollars(lines['E-7'] * lines['E-8']) : lines['E-7'];
     lines['29'] = lines['E-9'];
     if (expanded.box)
         notes.push(`Illinois Expanded EITC (Schedule IL-E/EITC line ${expanded.box}): the federal credit figured with the Illinois rules for ITIN filers, ITIN children and filers age 18-24 or 65 and older is $${expanded.credit.toLocaleString('en-US')}.`);
@@ -719,6 +795,8 @@ export const IL = {
     forms: { resident: 'Form IL-1040', nonresident: 'Form IL-1040 Schedule NR' },
     years: IL_RULES,
     computeResident: computeIl,
+    // WP-M1: the part-year return is Form IL-1040 with Schedule NR (computeIl reads ctx.partYear).
+    partYear: { method: 'prorated_deductions', form: 'Form IL-1040 with Schedule NR (part-year resident)', compute: computeIl },
     // Pre-M2: the old table's nonresident tax, kept so multi-state returns do not change before WP-M2: income sourced to
     // Illinois less the old table's $2,775 ($5,550 joint, and qualifying surviving spouse) allowance, at the rate.
     legacyNonresidentTax: (sourced, status, rules) => {
