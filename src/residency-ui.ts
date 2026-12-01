@@ -1,0 +1,171 @@
+/**
+ * UI for the "Moved during the year?" panel (WP-M1): residency periods (state, locality, from, to) and, once there is
+ * more than one period, where each income item was received. The split itself is src/state-rules/residency.ts.
+ */
+import type { IncomeAssignment, ResidencyPeriod, TaxAppState, TaxCalculationSummary } from './types.js';
+import { incomeItems } from './state-rules/residency.js';
+
+const esc = (v: unknown): string => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
+
+/** The state options, copied from the primary-state select so the two lists never differ. */
+function stateOptions(current: string): string {
+  const sel = byId<HTMLSelectElement>('select-resident-state');
+  const list = sel ? Array.from(sel.options).map(o => [o.value, o.text] as [string, string]) : [];
+  return `<option value="">State…</option>` + list.map(([v, t]) => `<option value="${v}" ${v === current ? 'selected' : ''}>${esc(t)}</option>`).join('');
+}
+
+function periodRow(p: ResidencyPeriod, n: number): string {
+  return `
+    <div class="dependent-row" data-res-id="${p.id}">
+      <div class="dependent-row-head">
+        <strong>Period ${n}</strong>
+        <button type="button" class="btn btn-sm" data-res-remove="${p.id}" title="Remove this period">✕</button>
+      </div>
+      <div class="dependent-row-fields">
+        <label>State of residence <select class="w2-input" data-res-field="state">${stateOptions(p.state)}</select></label>
+        <label title="City, county or school district you lived in. Kept for local taxes, which are not figured yet.">Locality <input type="text" class="w2-input" data-res-field="locality" value="${esc(p.locality)}" placeholder="e.g. New York City" style="text-align: left;"></label>
+        <label>From <input type="date" class="w2-input" data-res-field="from" value="${esc(p.from)}"></label>
+        <label>To <input type="date" class="w2-input" data-res-field="to" value="${esc(p.to)}"></label>
+      </div>
+    </div>`;
+}
+
+/** Draw the periods from state (after load, add or remove). */
+export function renderResidencyPeriods(state: TaxAppState): void {
+  const box = byId<HTMLDivElement>('residency-periods-list');
+  if (!box) return;
+  const list = state.residencyPeriods || [];
+  box.innerHTML = list.map((p, i) => periodRow(p, i + 1)).join('');
+  lastAssignmentKey = '';
+}
+
+/** Keep residentState on the state lived in at the end of the year, so the rest of the app (IRS address, labels) agrees. */
+function syncResidentState(state: TaxAppState): void {
+  const valid = (state.residencyPeriods || []).filter(p => p.state && p.to);
+  if (!valid.length) return;
+  const last = valid.reduce((m, p) => (p.to >= m.to ? p : m), valid[0]);
+  state.residentState = last.state;
+  const sel = byId<HTMLSelectElement>('select-resident-state');
+  if (sel) sel.value = last.state;
+}
+
+let lastAssignmentKey = '';
+
+/** The income items with how each is assigned now, as a table (shown when there are two or more periods). */
+export function renderIncomeAssignments(state: TaxAppState, summary: TaxCalculationSummary): void {
+  const box = byId<HTMLDivElement>('residency-assignments');
+  if (!box) return;
+  const periods = (state.residencyPeriods || []).filter(p => p.state);
+  const items = periods.length >= 2 ? incomeItems(state, summary).filter(i => i.amount) : [];
+  // Redraw only when the items, periods or assignments change, so typing is not interrupted.
+  const key = JSON.stringify([items.map(i => [i.ref, i.label, Math.round(i.amount)]), periods, state.incomeAssignments || []]);
+  if (key === lastAssignmentKey) return;
+  lastAssignmentKey = key;
+  if (!items.length) { box.innerHTML = ''; return; }
+  const rows = state.incomeAssignments || [];
+  const pLabel = (p: ResidencyPeriod, i: number) => `Period ${i + 1}: ${p.state}${p.from ? ` from ${p.from}` : ''}`;
+  box.innerHTML = `
+    <div class="panel-short-desc" style="margin-top: 8px;">Where was each item received? Unassigned items are split by default: W-2 wages by the state lines on the W-2, everything else by days lived in each state.</div>
+    ${items.map(it => {
+      const mine = rows.filter(r => r.item === it.ref);
+      const mode = !mine.length ? 'default' : mine.length === 1 && mine[0].amount === undefined && mine[0].periodId !== undefined ? `p:${mine[0].periodId}` : 'split';
+      const src = mine.find(r => r.state)?.state || '';
+      const amountFor = (pid: number) => { const r = mine.find(x => String(x.periodId) === String(pid)); return r && r.amount !== undefined ? String(r.amount) : ''; };
+      return `
+      <div class="dependent-row" data-asg-item="${esc(it.ref)}">
+        <div class="dependent-row-fields">
+          <label style="min-width: 220px;">${esc(it.label)} <span class="muted">($${Math.round(it.amount).toLocaleString('en-US')})</span>
+            <select class="w2-input" data-asg-field="mode">
+              <option value="default" ${mode === 'default' ? 'selected' : ''}>Default split</option>
+              ${periods.map((p, i) => `<option value="p:${p.id}" ${mode === `p:${p.id}` ? 'selected' : ''}>All while living in ${esc(pLabel(p, i))}</option>`).join('')}
+              <option value="split" ${mode === 'split' ? 'selected' : ''}>Split by amount</option>
+            </select></label>
+          ${mode === 'split' ? periods.map((p, i) => `<label>${esc(pLabel(p, i))} ($) <input type="number" step="any" class="w2-input" data-asg-field="amount" data-asg-period="${p.id}" value="${esc(amountFor(p.id))}" placeholder="${i === periods.length - 1 ? 'the rest' : '0'}"></label>`).join('') : ''}
+          <label title="Only when the income came from another state than the one you lived in (wages for work done there, rent from property there). Used for nonresident returns.">Sourced to state <input type="text" maxlength="2" class="w2-input" data-asg-field="state" value="${esc(src)}" placeholder="—" style="width: 4em;"></label>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+/** Wire the panel: add / remove / edit periods, and the assignment table. */
+export function bindResidencyPanel(getState: () => TaxAppState, onChange: () => void): void {
+  const addBtn = byId<HTMLButtonElement>('btn-add-residency-period');
+  if (addBtn) addBtn.addEventListener('click', () => {
+    const s = getState();
+    const list = s.residencyPeriods || [];
+    const id = list.reduce((m, p) => Math.max(m, Number(p.id) || 0), 0) + 1;
+    const y = s.year;
+    // A first period starts on January 1 in the current primary state; a later one starts the day after the last ends.
+    const prev = list[list.length - 1];
+    let from = `${y}-01-01`;
+    if (prev && /^\d{4}-\d{2}-\d{2}$/.test(prev.to)) {
+      const d = new Date(prev.to + 'T00:00:00Z');
+      d.setUTCDate(d.getUTCDate() + 1);
+      from = d.toISOString().slice(0, 10);
+    }
+    list.push({ id, state: list.length ? '' : (s.residentState || ''), from, to: `${y}-12-31` });
+    s.residencyPeriods = list;
+    renderResidencyPeriods(s);
+    onChange();
+  });
+  const box = byId<HTMLDivElement>('residency-periods-list');
+  if (box) {
+    box.addEventListener('click', e => {
+      const btn = (e.target as HTMLElement).closest('[data-res-remove]') as HTMLElement | null;
+      if (!btn) return;
+      const s = getState();
+      s.residencyPeriods = (s.residencyPeriods || []).filter(p => String(p.id) !== btn.dataset.resRemove);
+      s.incomeAssignments = (s.incomeAssignments || []).filter(a => a.periodId === undefined || String(a.periodId) !== btn.dataset.resRemove);
+      if (!s.residencyPeriods.length) delete s.residencyPeriods;
+      if (!s.incomeAssignments.length) delete s.incomeAssignments;
+      renderResidencyPeriods(s);
+      onChange();
+    });
+    box.addEventListener('change', e => {
+      const el = e.target as HTMLInputElement | HTMLSelectElement;
+      const field = el.dataset ? el.dataset.resField : undefined;
+      const row = el.closest('[data-res-id]') as HTMLElement | null;
+      if (!field || !row) return;
+      const s = getState();
+      const p = (s.residencyPeriods || []).find(x => String(x.id) === row.dataset.resId);
+      if (!p) return;
+      const rec = p as unknown as Record<string, unknown>;
+      rec[field] = field === 'state' ? el.value.toUpperCase() : (el.value || (field === 'locality' ? undefined : ''));
+      syncResidentState(s);
+      onChange();
+    });
+  }
+  const asg = byId<HTMLDivElement>('residency-assignments');
+  if (asg) asg.addEventListener('change', e => {
+    const el = e.target as HTMLInputElement | HTMLSelectElement;
+    const field = el.dataset ? el.dataset.asgField : undefined;
+    const row = el.closest('[data-asg-item]') as HTMLElement | null;
+    if (!field || !row) return;
+    const s = getState();
+    const ref = row.dataset.asgItem || '';
+    const all = s.incomeAssignments || [];
+    let mine = all.filter(a => a.item === ref);
+    const others = all.filter(a => a.item !== ref);
+    const nextId = () => all.concat(mine).reduce((m, a) => Math.max(m, Number(a.id) || 0), 0) + 1;
+    const src = mine.find(a => a.state)?.state;
+    if (field === 'mode') {
+      if (el.value === 'default') mine = src ? [{ id: nextId(), item: ref, state: src }] : [];
+      else if (el.value === 'split') mine = (s.residencyPeriods || []).map((p, i) => ({ id: nextId() + i, item: ref, periodId: p.id, ...(src ? { state: src } : {}) }));
+      else mine = [{ id: nextId(), item: ref, periodId: Number(el.value.slice(2)), ...(src ? { state: src } : {}) }];
+    } else if (field === 'amount') {
+      const pid = Number((el as HTMLInputElement).dataset.asgPeriod);
+      const r = mine.find(a => a.periodId === pid);
+      const v = el.value === '' ? undefined : Number(el.value) || 0;
+      if (r) r.amount = v; else mine.push({ id: nextId(), item: ref, periodId: pid, amount: v, ...(src ? { state: src } : {}) } as IncomeAssignment);
+    } else if (field === 'state') {
+      const v = el.value.toUpperCase().trim() || undefined;
+      if (!mine.length && v) mine = [{ id: nextId(), item: ref, state: v }];
+      mine.forEach(a => { a.state = v; });
+      mine = mine.filter(a => a.periodId !== undefined || a.state || a.amount !== undefined);
+    }
+    const next = others.concat(mine);
+    if (next.length) s.incomeAssignments = next; else delete s.incomeAssignments;
+    onChange();
+  });
+}

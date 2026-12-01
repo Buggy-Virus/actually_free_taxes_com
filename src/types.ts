@@ -830,10 +830,54 @@ export interface StatePanelItem {
   rows?: Record<string, unknown>[];
 }
 
+/**
+ * A period of residence during the tax year (WP-M1). With no periods, the filer was a full-year resident of
+ * `residentState`. Dates are inclusive, as YYYY-MM-DD; a date outside the tax year is clamped to it. Periods apply to
+ * both spouses on a joint return.
+ */
+export interface ResidencyPeriod {
+  id: number;
+  /** Two-letter state code (or DC). */
+  state: string;
+  /** City, county or school district of residence, kept for the local-tax packages (WP-L1 to L3); nothing figures it yet. */
+  locality?: string;
+  from: string;
+  to: string;
+}
+
+/**
+ * Where (part of) one income item belongs (WP-M1). An item without rows is split by the default rule (W-2 state lines
+ * by state, everything else by days of residence). Rows of one item: each row with an amount takes that amount; a row
+ * without an amount takes what is left (shared equally if several have none).
+ */
+export interface IncomeAssignment {
+  id: number;
+  /**
+   * The item: 'w2:<id>' (W-2 box 1), 'source:<id>' (a 1099, SSA-1099, K-1 or other income source), 'business:<id>'
+   * (a Schedule C business), 'rental' (Schedule E), 'capital' (Schedule D / line 7), 'interest' (interest typed as a
+   * total), 'adjustments' (Schedule 1 Part II).
+   */
+  item: string;
+  /** The residency period the amount was received in. Blank: spread over the periods by days. */
+  periodId?: number;
+  /**
+   * The state the amount is sourced to when that is not the state of the period (wages for work done in another state,
+   * rent from property elsewhere). Blank: the period's state, or the item's own state (W-2 state line, rental property).
+   * WP-M2 reads it for nonresident returns.
+   */
+  state?: string;
+  /** The part of the item's amount. Blank: the rest of the item. */
+  amount?: number;
+}
+
 export interface TaxAppState {
   year: TaxYear;
   filingStatus: FilingStatus;
   residentState?: string;
+  /** Residency periods (WP-M1). Empty or missing: a full-year resident of residentState. */
+  residencyPeriods?: ResidencyPeriod[];
+  /** Assignments of income items to residency periods or states (WP-M1). */
+  incomeAssignments?: IncomeAssignment[];
   taxpayer?: FilerInfo;
   spouse?: FilerInfo;
   household?: HouseholdInfo;
@@ -1088,8 +1132,15 @@ export interface StateModificationItem {
 export interface StateReturnCalculation extends CalculationResult {
   state: string;
   stateName: string;
-  residentStatus: 'resident' | 'non_resident';
+  residentStatus: 'resident' | 'non_resident' | 'part_year';
   formName: string;
+  /**
+   * WP-M1: a part-year resident return the app does not figure yet (the state has no part-year method). Nothing is
+   * figured; `unsupportedReason` says why. Never a full-year resident return in disguise.
+   */
+  partYearNotFigured?: boolean;
+  /** WP-M1, part-year returns: the dates of residence in the state, for display. */
+  residencyLabel?: string;
   /** False only for a legacy no-income-tax return (nothing figured). A module return is always true. */
   hasIncomeTax: boolean;
   /** For a state with no tax on wages whose module figures another tax (Washington): that tax's name, for labels. */
@@ -1158,14 +1209,6 @@ export interface StateReturnCalculation extends CalculationResult {
   totalPayments?: number;
   refund?: number;
   amountOwed?: number;
-  d30Details?: {
-    grossReceipts: number;
-    netRental: number;
-    salaryAllowance: number;
-    specificExemption: number;
-    rawUbtTax: number;
-    minTaxApplied: boolean;
-  };
 }
 
 export interface UnifiedTaxJurisdictionLine {

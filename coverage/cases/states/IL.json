@@ -4362,6 +4362,210 @@
         "stateReturnsCalc.IL.lines.14": 594,
         "stateReturnsCalc.IL.refund": 2864
       }
+    },
+    {
+      "id": "IL.2025.part_year_single_move_out",
+      "jurisdiction": "IL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-nr-instr.pdf",
+      "sourceNote": "2025 Schedule NR (R-12/25) and instructions, part-year resident. Illinois January 1 - April 30 (120 of 365 days), then Texas. IL-1040 Lines 1-10 as a full-year resident: Line 1 = federal AGI 93,650 (W-2s 30,000 Illinois + 60,000 Texas, interest 3,650), Line 9 = 93,650, Line 10 = 2,850 (single exemption, answer.851). Column B: Line 5 wages 30,000 (W-2 Illinois state line); Line 6 interest 3,650 x 120/365 = 1,200 (received while a resident, split by days); Line 20 = 31,200 = Lines 21 and 38; Lines 39-45 zero; Line 46 = 31,200; Line 47 = 93,650; Line 48 = 31,200 / 93,650 = 0.333 (three places); Line 49 = 2,850; Line 50 = 2,850 x 0.333 = 949; Line 51 = 30,251; Line 52 = 30,251 x 4.95% = 1,497 = IL-1040 Line 12. Withholding 1,200: owed 297.",
+      "covers": [
+        "IL.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "IL",
+            "from": "2025-01-01",
+            "to": "2025-04-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-05-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.residentStatus": "part_year",
+        "stateReturnsCalc.IL.lines.9": 93650,
+        "stateReturnsCalc.IL.lines.10": 2850,
+        "stateReturnsCalc.IL.lines.NR-5": 30000,
+        "stateReturnsCalc.IL.lines.NR-6": 1200,
+        "stateReturnsCalc.IL.lines.NR-38": 31200,
+        "stateReturnsCalc.IL.lines.NR-46": 31200,
+        "stateReturnsCalc.IL.lines.NR-48-x1000": 333,
+        "stateReturnsCalc.IL.lines.NR-50": 949,
+        "stateReturnsCalc.IL.lines.11": 30251,
+        "stateReturnsCalc.IL.lines.12": 1497,
+        "stateReturnsCalc.IL.amountOwed": 297
+      }
+    },
+    {
+      "id": "IL.2024.part_year_single_move_out",
+      "jurisdiction": "IL",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-schedule-nr-instr.pdf",
+      "sourceNote": "2024 Schedule NR and instructions (IDOR tax archive), part-year resident. Illinois January 1 - April 30, 2024 (121 of 366 days). Line 1 = 93,660 (W-2s 30,000 Illinois + 60,000 Texas, interest 3,660); Line 9 = 93,660; Line 10 = 2,775 (2024 exemption). Column B: Line 5 = 30,000; Line 6 = 3,660 x 121/366 = 1,210; Line 46 = 31,210; Line 48 = 31,210 / 93,660 = 0.333; Line 50 = 2,775 x 0.333 = 924; Line 51 = 30,286; Line 52 = 30,286 x 4.95% = 1,499. Withholding 1,200: owed 299.",
+      "covers": [
+        "IL.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "IL",
+            "from": "2024-01-01",
+            "to": "2024-04-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-05-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10": 2775,
+        "stateReturnsCalc.IL.lines.NR-6": 1210,
+        "stateReturnsCalc.IL.lines.NR-46": 31210,
+        "stateReturnsCalc.IL.lines.NR-48-x1000": 333,
+        "stateReturnsCalc.IL.lines.NR-50": 924,
+        "stateReturnsCalc.IL.lines.12": 1499,
+        "stateReturnsCalc.IL.amountOwed": 299
+      }
+    },
+    {
+      "id": "IL.2025.part_year_mfj_move_in_assigned_dividends",
+      "jurisdiction": "IL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-nr-instr.pdf",
+      "sourceNote": "2025 Schedule NR, part-year resident, joint. Indiana January 1 - June 30, Illinois July 1 - December 31. Line 1 = 102,000 (W-2s 50,000 Indiana + 50,000 Illinois, 1099-DIV 2,000 assigned to the Illinois period); Line 9 = 102,000; Line 10 = 2 x 2,850 = 5,700. Column B: Line 5 = 50,000; Line 7 dividends = 2,000 (received while an Illinois resident); Line 46 = 52,000; Line 48 = 52,000 / 102,000 = 0.510; Line 50 = 5,700 x 0.510 = 2,907; Line 51 = 49,093; Line 52 = 49,093 x 4.95% = 2,430. Withholding 2,400: owed 30.",
+      "covers": [
+        "IL.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "IN",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "IL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2400
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 2000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.lines.10": 5700,
+        "stateReturnsCalc.IL.lines.NR-7": 2000,
+        "stateReturnsCalc.IL.lines.NR-46": 52000,
+        "stateReturnsCalc.IL.lines.NR-48-x1000": 510,
+        "stateReturnsCalc.IL.lines.NR-50": 2907,
+        "stateReturnsCalc.IL.lines.12": 2430,
+        "stateReturnsCalc.IL.amountOwed": 30
+      }
     }
   ]
 }

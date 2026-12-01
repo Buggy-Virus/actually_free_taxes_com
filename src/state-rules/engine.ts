@@ -9,7 +9,7 @@
  */
 import type { CalcBlockDefinition, CalcLineItem, CalcVariableBreakdown, FilingStatus, StateReturnCalculation } from '../types.js';
 import { inputNode, opNode, compileFormulaToLines } from '../formula-graph.js';
-import { r2 } from './common.js';
+import { r2, stateWithholding } from './common.js';
 import type { StateComputation, StateContext, StateModule, StateYearRulesBase } from './types.js';
 
 const money = (n: number): string => {
@@ -17,6 +17,58 @@ const money = (n: number): string => {
   const s = Math.abs(v).toLocaleString('en-US', { minimumFractionDigits: Number.isInteger(v) ? 0 : 2, maximumFractionDigits: 2 });
   return `${v < 0 ? '-' : ''}$${s}`;
 };
+
+/** The return's residency status. */
+function residentStatusOf(ctx: StateContext): StateReturnCalculation['residentStatus'] {
+  return ctx.residency === 'resident' ? 'resident' : ctx.residency === 'part_year' ? 'part_year' : 'non_resident';
+}
+
+/** The form the return is on: resident, nonresident, or the module's part-year form (its nonresident form without one). */
+function formOf(module: StateModule, ctx: StateContext): string {
+  if (ctx.residency === 'resident') return module.forms.resident;
+  if (ctx.residency === 'part_year') return module.partYear?.form || module.forms.nonresident;
+  return module.forms.nonresident;
+}
+
+/**
+ * WP-M1: the return of a part-year resident of a state that has no part-year method yet (no `partYear` on its module,
+ * or no module). Nothing is figured and the return says so; it is never figured as a full-year resident return.
+ * Withholding on the state's documents is named in the reason but not counted, so the totals stay consistent.
+ */
+export function partYearNotFiguredReturn(code: string, name: string, form: string, ctx: Pick<StateContext, 'year' | 'partYear'>, withheld: number): StateReturnCalculation {
+  const when = ctx.partYear?.label ? ` (resident ${ctx.partYear.label})` : '';
+  const reason = `${name} part-year resident returns${when} are not figured by the app yet, so no ${name} tax was figured for ${ctx.year}. Do not file a full-year resident return; use ${form}.${withheld > 0 ? ` Your ${code} withholding of ${money(withheld)} is not counted in the totals either.` : ''}`;
+  return {
+    result: 0,
+    state: code,
+    stateName: name,
+    residentStatus: 'part_year',
+    ...(ctx.partYear ? { residencyLabel: ctx.partYear.label } : {}),
+    formName: form,
+    hasIncomeTax: true,
+    stateWages: 0,
+    stateStandardDeduction: 0,
+    stateTaxableIncome: 0,
+    stateTaxBeforeCredit: 0,
+    creditForOtherStates: 0,
+    creditedStates: [],
+    reciprocityExemption: false,
+    stateTaxLiability: 0,
+    localTaxLiability: 0,
+    stateWithholding: 0,
+    localTaxWithheld: 0,
+    netOutcome: 0,
+    isRefund: true,
+    engine: 'module',
+    supported: false,
+    partYearNotFigured: true,
+    unsupportedReason: reason,
+    notes: [reason, ...(ctx.partYear?.notes || [])],
+    sourceFields: [],
+    generalFormula: `${form}: part-year return not figured`,
+    pluggedFormula: reason,
+  };
+}
 
 /** The rules for the context's year, or null when the module has none for that year. */
 export function rulesForYear<R extends StateYearRulesBase>(module: StateModule<R>, year: number): R | null {
@@ -31,8 +83,8 @@ export function unsupportedYearReturn(module: StateModule, ctx: StateContext): S
     result: 0,
     state: module.code,
     stateName: module.name,
-    residentStatus: ctx.residency === 'resident' ? 'resident' : 'non_resident',
-    formName: ctx.residency === 'resident' ? module.forms.resident : module.forms.nonresident,
+    residentStatus: residentStatusOf(ctx),
+    formName: formOf(module, ctx),
     hasIncomeTax: true,
     ...(module.noWageTax ? { noWageTaxLabel: module.noWageTax } : {}),
     stateWages: 0,
@@ -78,7 +130,7 @@ export function finalizeModuleReturn(module: StateModule, ctx: StateContext, com
   const otherStateCredit = credits.filter(c => c.id === 'other_states').reduce((s, c) => s + c.allowed, 0);
   const withheld = comp.payments.filter(p => p.id === 'withholding').reduce((s, p) => s + p.amount, 0);
   const local = comp.localTax || { liability: 0, withheld: 0, label: '' };
-  const form = ctx.residency === 'resident' ? module.forms.resident : module.forms.nonresident;
+  const form = formOf(module, ctx);
   const sourceIds = Array.from(new Set(comp.steps.reduce((acc, s) => acc.concat(s.sourceIds || []), [] as string[])
     .concat(comp.payments.reduce((acc, p) => acc.concat(p.sourceIds || []), [] as string[]))));
 
@@ -86,7 +138,8 @@ export function finalizeModuleReturn(module: StateModule, ctx: StateContext, com
     result: totalTax,
     state: module.code,
     stateName: module.name,
-    residentStatus: ctx.residency === 'resident' ? 'resident' : 'non_resident',
+    residentStatus: residentStatusOf(ctx),
+    ...(ctx.partYear ? { residencyLabel: ctx.partYear.label } : {}),
     formName: form,
     hasIncomeTax: true,
     ...(module.noWageTax ? { noWageTaxLabel: module.noWageTax } : {}),
@@ -134,6 +187,13 @@ export function finalizeModuleReturn(module: StateModule, ctx: StateContext, com
 export function runModuleReturn(module: StateModule, ctx: StateContext): StateReturnCalculation {
   const rules = rulesForYear(module, ctx.year);
   if (!rules) return unsupportedYearReturn(module, ctx);
+  if (ctx.residency === 'part_year') {
+    if (!module.partYear) return partYearNotFiguredReturn(module.code, module.name, formOf(module, ctx), ctx, stateWithholding(ctx).amount);
+    const comp = module.partYear.compute(ctx, rules);
+    // The residency notes (gaps, items split by days) belong on every part-year return.
+    comp.notes = comp.notes.concat((ctx.partYear?.notes || []).filter(n => !comp.notes.includes(n)));
+    return finalizeModuleReturn(module, ctx, comp);
+  }
   if (ctx.residency === 'nonresident') {
     if (!module.computeNonresident) throw new Error(`${module.code}: no nonresident computation`);
     return finalizeModuleReturn(module, ctx, module.computeNonresident(ctx, rules));
@@ -193,11 +253,12 @@ export function buildModuleStateCalcBlocks(sr: StateReturnCalculation): CalcBloc
   const lineLabel = (line: string) => (line ? `${sr.formName} line ${line}` : null);
 
   if (sr.supported === false) {
-    const node = opNode(`line-state-${key}-unsupported`, 'Not supported for this tax year', 'add', [
+    const what = sr.partYearNotFigured ? 'Part-year return not figured yet' : 'Not supported for this tax year';
+    const node = opNode(`line-state-${key}-unsupported`, what, 'add', [
       inputNode(`st-unsup-${key}`, `state-group-${key}`, sr.unsupportedReason || 'Not supported', 0),
     ], { value: 0, formLineLabel: sr.formName });
     return [{
-      id: cardId, stepLabel: `${sr.stateName} • Not supported`, title: sr.unsupportedReason || sr.formName,
+      id: cardId, stepLabel: `${sr.stateName} • ${sr.partYearNotFigured ? 'Part-year not figured' : 'Not supported'}`, title: sr.unsupportedReason || sr.formName,
       hasImpact: false, isOutput: true, lines: compileFormulaToLines(node, vars), variables: vars, sourceIds: [],
     }];
   }

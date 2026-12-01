@@ -244,7 +244,7 @@
       "form": "Form 1, line 43",
       "authority": "https://www.mass.gov/doc/2025-form-1-instructions/download",
       "status": "partial",
-      "engineAnchor": "const stateEitcRate = STATE_EITC_MULTIPLIERS[residentState] || 0;",
+      "engineAnchor": "const stateEitcRate = isMa ? 0.40 : 0;",
       "gap": "40% multiplier matches the 2023+ rate, but the MA EITC is refundable and The engine floors net state tax at zero (netStateOnlyLiability = max(0, ...)), so any refundable portion beyond tax liability is lost. No MFS exclusion check.",
       "verified": null
     },
@@ -255,7 +255,7 @@
       "form": "Form 1, line 46",
       "authority": "https://www.mass.gov/info-details/massachusetts-child-and-family-tax-credit",
       "status": "partial",
-      "engineAnchor": "} else if (residentState === 'MA' && totalDependents > 0) {",
+      "engineAnchor": "const stateExemptionCredit = isMa && totalDependents > 0 ? totalDependents * 440 : 0;",
       "gap": "$440 per person matches 2024+, but the engine gives it for every dependent; the credit is only for dependents under 13, dependents 65 or older, or disabled dependents/spouse. It is not allowed to MFS filers, and it is refundable while The engine floors net state tax at zero (netStateOnlyLiability = max(0, ...)), so any refundable portion beyond tax liability is lost.",
       "verified": null
     },

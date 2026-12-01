@@ -1,5 +1,6 @@
 /**
- * State framework (WP-S0) checks that are not tax cases: year selection, one path per state, credit ordering, panels.
+ * State framework (WP-S0) checks that are not tax cases: year selection, one path per state, credit ordering, panels,
+ * and the residency periods and income split of WP-M1.
  * Tax results of each state are cases in coverage/cases/states/XX.json.
  */
 import assert from 'assert';
@@ -7,6 +8,7 @@ import { calculateTaxes, getStateTaxRule, reciprocalListOf, stateNameOf, STATE_T
 import { STATE_MODULES } from '../state-rules/index.js';
 import { finalizeModuleReturn, runModuleReturn } from '../state-rules/engine.js';
 import { collectStateDocuments } from '../state-rules/common.js';
+import { allocateIncome, partYearInfo, residencyPlan, formRatio } from '../state-rules/residency.js';
 import { getStateCatalogEntry, getStateCatalogForSection, savedPanelFallbackEntry, STATE_PANEL_CATALOG } from '../state-panel-catalog.js';
 import type { StateComputation, StateContext, StateModule } from '../state-rules/types.js';
 import { makeState } from './helpers.js';
@@ -160,5 +162,73 @@ const waLine = waCalc.unifiedSummaryCalc.lines.find(l => l.jurisdiction.startsWi
 assert.strictEqual(waLine.badge, '🌴 No wage tax • Capital gains excise tax');
 assert.strictEqual(paRes.noWageTaxLabel, undefined);
 console.log('✓ Washington reads as no wage tax plus the capital gains excise tax');
+
+// WP-M1. Residency periods.
+// (a) One period covering the whole year is a full-year resident return, identical to the return with no periods.
+const fyBase = makeState({ year: 2025, residentState: 'GA', w2s: [{ box1: 70000, states: [{ state: 'GA', stateWages: 70000, stateTaxWithheld: 2500 }] }] });
+const fyPeriod = makeState({ ...fyBase, residencyPeriods: [{ id: 1, state: 'GA', from: '2025-01-01', to: '2025-12-31' }] });
+const fyA = calculateTaxes(fyBase).stateReturnsCalc;
+const fyB = calculateTaxes(fyPeriod).stateReturnsCalc;
+assert.deepStrictEqual(fyB.map(r => [r.state, r.residentStatus, r.stateTaxLiability, r.netOutcome]), fyA.map(r => [r.state, r.residentStatus, r.stateTaxLiability, r.netOutcome]));
+// A single full-year period in another state than residentState wins (the periods are the newer input).
+assert.strictEqual(calculateTaxes(makeState({ ...fyBase, residencyPeriods: [{ id: 1, state: 'NC', from: '2025-01-01', to: '2025-12-31' }] })).stateReturnsCalc[0].state, 'NC');
+console.log('✓ One full-year period is the same full-year resident return');
+
+// (b) A move from Georgia to New Jersey (neither has a part-year method yet): two part-year returns that say so, never a
+// full-year resident return, and nothing counted in the totals.
+const mover = makeState({
+  year: 2025, residentState: 'NJ',
+  residencyPeriods: [{ id: 1, state: 'GA', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: 'NJ', locality: 'Newark', from: '2025-07-01', to: '2025-12-31' }],
+  w2s: [{ box1: 80000, states: [{ state: 'GA', stateWages: 40000, stateTaxWithheld: 1500 }, { state: 'NJ', stateWages: 40000, stateTaxWithheld: 900 }] }],
+});
+const moverCalc = calculateTaxes(mover);
+for (const code of ['GA', 'NJ']) {
+  const r = moverCalc.stateReturnsCalc.find(x => x.state === code)!;
+  assert.strictEqual(r.residentStatus, 'part_year', `${code} is part-year`);
+  assert.strictEqual(r.partYearNotFigured, true, `${code} part-year is not figured yet`);
+  assert.strictEqual(r.supported, false);
+  assert.strictEqual(r.stateTaxLiability, 0);
+  assert.strictEqual(r.stateWithholding, 0);
+  assert.ok((r.unsupportedReason || '').includes('part-year'), r.unsupportedReason);
+  const line = moverCalc.unifiedSummaryCalc.lines.find(l => l.jurisdiction.startsWith(r.stateName))!;
+  assert.strictEqual(line.badge, 'Part-year return not figured yet');
+  assert.ok(line.jurisdiction.includes('Part-year resident'));
+}
+assert.strictEqual(moverCalc.stateReturnsCalc.length, 2, 'no nonresident return for a part-year state');
+console.log('✓ A part-year resident of a state without a part-year method gets a "not figured" return');
+
+// (c) The split of income: W-2 state lines go to the state; the rest by days; assignment rows override.
+const moverFed = calculateTaxes({ ...mover, otherIncome: { ...mover.otherIncome, interest: 3650 } });
+const moverIn = { ...mover, otherIncome: { ...mover.otherIncome, interest: 3650 } };
+const plan = residencyPlan(moverIn, 'NJ');
+assert.strictEqual(plan.partYear, true);
+assert.deepStrictEqual(plan.partYearStates, ['GA', 'NJ']);
+assert.strictEqual(plan.residentState, 'NJ');
+const items = allocateIncome(moverIn, moverFed, plan);
+const ga = partYearInfo('GA', plan, items, moverFed, 2025);
+assert.strictEqual(ga.residentDays, 181);
+assert.strictEqual(ga.lines['1z'].state, 40000, 'W-2 GA state line');
+assert.strictEqual(ga.lines['2b'].state, 1810, 'interest by days: 3,650 x 181 / 365');
+assert.strictEqual(ga.lines['2b'].basis, 'items');
+const withRow = { ...moverIn, incomeAssignments: [{ id: 1, item: 'interest', periodId: 2 }] };
+const gaRow = partYearInfo('GA', residencyPlan(withRow, 'NJ'), allocateIncome(withRow, moverFed, residencyPlan(withRow, 'NJ')), moverFed, 2025);
+assert.strictEqual(gaRow.lines['2b'].state, 0, 'interest assigned to the NJ period');
+const njRow = partYearInfo('NJ', residencyPlan(withRow, 'NJ'), allocateIncome(withRow, moverFed, residencyPlan(withRow, 'NJ')), moverFed, 2025);
+assert.strictEqual(njRow.lines['2b'].state, 3650);
+// An amount sourced to Georgia while living in New Jersey counts in Georgia's column as sourced, not resident.
+const sourced = { ...moverIn, incomeAssignments: [{ id: 1, item: 'interest', periodId: 2, state: 'GA', amount: 1000 }, { id: 2, item: 'interest', periodId: 2 }] };
+const gaSrc = partYearInfo('GA', residencyPlan(sourced, 'NJ'), allocateIncome(sourced, moverFed, residencyPlan(sourced, 'NJ')), moverFed, 2025);
+assert.strictEqual(gaSrc.lines['2b'].sourced, 1000);
+assert.strictEqual(gaSrc.lines['2b'].resident, 0);
+assert.strictEqual(formRatio(1, 3, 3), 0.333);
+assert.strictEqual(formRatio(5, 4, 4), 1);
+console.log('✓ Income is split by W-2 state lines, by days, and by the user\'s assignments');
+
+// (d) A state with no income tax in a move gets its usual "no tax" return, marked part-year.
+const fromTexas = calculateTaxes(makeState({ ...mover, residencyPeriods: [{ id: 1, state: 'TX', from: '2025-01-01', to: '2025-03-31' }, { id: 2, state: 'NJ', from: '2025-04-01', to: '2025-12-31' }] }));
+const tx = fromTexas.stateReturnsCalc.find(r => r.state === 'TX')!;
+assert.strictEqual(tx.residentStatus, 'part_year');
+assert.strictEqual(tx.hasIncomeTax, false);
+console.log('✓ A no-income-tax state in a move is a part-year "no tax" return');
 
 console.log('\nState framework checks passed.');

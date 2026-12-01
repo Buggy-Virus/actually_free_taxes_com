@@ -4624,6 +4624,184 @@
         "stateReturnsCalc.PA.lines.10": 1500,
         "stateReturnsCalc.PA.lines.11": 49500
       }
+    },
+    {
+      "id": "PA.2025.part_year_single_move_out",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "2025 PA-40 instructions p. 6 and p. 42: a part-year resident reports all income while a PA resident and PA-source income while not. Pennsylvania January 1 - June 30 (181 of 365 days), then Texas. Line 1a = 40,000 (W-2 box 16 PA); the Texas W-2 (50,000) was earned while a Texas resident: 0. Line 2 interest = 3,650 x 181/365 = 1,810 (split by days). Line 9 = Line 11 = 41,810; Line 12 = 41,810 x 3.07% = 1,284. Schedule SP Line 6 (non-PA income, p. 38) = 93,650 - 41,810 = 51,840; eligibility income 93,650: no forgiveness. Withheld 1,228: owed 56.",
+      "covers": [
+        "PA.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "PA",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1228
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.residentStatus": "part_year",
+        "stateReturnsCalc.PA.lines.1a": 40000,
+        "stateReturnsCalc.PA.lines.2": 1810,
+        "stateReturnsCalc.PA.lines.9": 41810,
+        "stateReturnsCalc.PA.lines.12": 1284,
+        "stateReturnsCalc.PA.lines.SP-6": 51840,
+        "stateReturnsCalc.PA.lines.20": 93650,
+        "stateReturnsCalc.PA.amountOwed": 56
+      }
+    },
+    {
+      "id": "PA.2024.part_year_single_move_out",
+      "jurisdiction": "PA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2024/2024_pa-40in.pdf",
+      "sourceNote": "2024 PA-40 instructions, part-year resident. Pennsylvania January 1 - June 30, 2024 (182 of 366 days). Line 1a = 40,000 (W-2 box 16 PA); Texas W-2 50,000 not PA; Line 2 = 3,660 x 182/366 = 1,820; Line 9 = 41,820; Line 12 = 41,820 x 3.07% = 1,284. Schedule SP Line 6 = 93,660 - 41,820 = 51,840. Withheld 1,228: owed 56.",
+      "covers": [
+        "PA.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "PA",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1228
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.2": 1820,
+        "stateReturnsCalc.PA.lines.9": 41820,
+        "stateReturnsCalc.PA.lines.12": 1284,
+        "stateReturnsCalc.PA.lines.SP-6": 51840,
+        "stateReturnsCalc.PA.amountOwed": 56
+      }
+    },
+    {
+      "id": "PA.2025.part_year_forgiveness_counts_non_pa_income",
+      "jurisdiction": "PA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+      "sourceNote": "2025 PA-40 instructions p. 37-38, Schedule SP: part-year residents \"must include in their eligibility income all income ... whether earned within or outside Pennsylvania\" (Line 6, non-PA income). Pennsylvania January 1 - June 30, then Texas. Line 9 = 6,000 (W-2 box 16 PA); Line 12 = 6,000 x 3.07% = 184. SP Line 1 = 6,000, Line 6 = 20,000 (Texas wages while a Texas resident), Line 11 = 26,000: over the single limit, forgiveness 0% (Line 21 = 0). Owed 184.",
+      "covers": [
+        "PA.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "PA",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 6000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 6000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.lines.9": 6000,
+        "stateReturnsCalc.PA.lines.12": 184,
+        "stateReturnsCalc.PA.lines.SP-6": 20000,
+        "stateReturnsCalc.PA.lines.20": 26000,
+        "stateReturnsCalc.PA.lines.SP-15-pct": 0,
+        "stateReturnsCalc.PA.lines.21": 0,
+        "stateReturnsCalc.PA.amountOwed": 184
+      }
     }
   ]
 }

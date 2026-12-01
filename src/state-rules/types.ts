@@ -13,6 +13,30 @@ import type {
   FilingStatus, IncomeSourceType, PanelSectionCategory, PanelSize, PersonRole, StatePanelItem, StateReturnCalculation,
   TaxAppState, TaxCalculationSummary, TaxYear,
 } from '../types.js';
+import type { PartYearInfo } from './residency.js';
+
+/**
+ * How a state taxes a part-year resident (WP-M1). Each module that figures part-year returns names its method:
+ * - 'income_ratio': tax figured on all income as if a full-year resident, then multiplied by the share of income that
+ *   belongs to the state (California Form 540NR).
+ * - 'prorated_deductions': only the state's part of income is taxed, and deductions and exemptions are prorated by the
+ *   state's share of income or of the year (Illinois Schedule NR).
+ * - 'separate_schedule': only the state's part of income is taxed, on the state's own part-year schedule or form,
+ *   with nothing prorated (Pennsylvania PA-40 with no deductions).
+ */
+export type PartYearMethod = 'income_ratio' | 'prorated_deductions' | 'separate_schedule';
+
+/** A module's part-year resident return (WP-M1). Optional: a state without it shows "part-year not yet figured". */
+export interface StatePartYear<R extends StateYearRulesBase = StateYearRulesBase> {
+  method: PartYearMethod;
+  /** The form a part-year resident files (shown as the return's form), e.g. 'Form 540NR'. */
+  form: string;
+  /**
+   * The part-year return. `ctx.residency` is 'part_year' and `ctx.partYear` holds the periods and the state's part of
+   * each federal income line. Payments are the state's own as on the resident return.
+   */
+  compute(ctx: StateContext, rules: R): StateComputation;
+}
 
 /** The federal return as computed, before any state return. Modules read AGI, taxable income, credits etc. from it. */
 export type FederalResult = Omit<TaxCalculationSummary, 'stateReturnsCalc' | 'unifiedSummaryCalc'>;
@@ -38,7 +62,10 @@ export interface StateDocument {
 export interface StateContext {
   code: string;
   year: TaxYear;
-  residency: 'resident' | 'nonresident';
+  /** 'part_year' only reaches a module's `partYear.compute` (WP-M1). */
+  residency: 'resident' | 'nonresident' | 'part_year';
+  /** Part-year returns only: the state's periods and its part of each federal income line (src/state-rules/residency.ts). */
+  partYear?: PartYearInfo;
   /** The raw inputs. */
   input: TaxAppState;
   /** The federal return as figured. */
@@ -160,6 +187,11 @@ export interface StateModule<R extends StateYearRulesBase = StateYearRulesBase> 
    * The nonresident return. Until WP-M2 a module may leave it out; the engine then uses `legacyNonresidentTax`.
    */
   computeNonresident?(ctx: StateContext, rules: R): StateComputation;
+  /**
+   * The part-year resident return (WP-M1). Optional. Without it a part-year resident of the state gets a return that
+   * says part-year is not yet figured, never a full-year resident return.
+   */
+  partYear?: StatePartYear<R>;
   /**
    * Pre-M2 approximation of nonresident tax on the income sourced to the state (the behaviour of the old table, kept
    * so multi-state returns do not change before WP-M2). Returns the tax and taxable income.

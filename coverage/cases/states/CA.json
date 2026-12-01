@@ -3098,6 +3098,202 @@
       "expect": {
         "stateReturnsCalc.CA.lines.91": 83
       }
+    },
+    {
+      "id": "CA.2025.part_year_mfj_move_in_booklet_rate_example",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
+      "sourceNote": "2025 540NR booklet. Moved from Texas to California on April 1 (California 275 of 365 days). Lines 1-19 as a full-year resident: line 17 = federal AGI 136,412 (W-2s 30,000 + 102,762, interest 3,650; no Schedule CA adjustments); line 18 MFJ standard deduction 11,412 (line 18 chart); line 19 = 125,000; line 31 = 4,768 (booklet \"How to Figure Tax Using the 2025 California Tax Rate Schedules\" example, MFJ taxable income $125,000). Schedule CA (540NR) column E: wages 102,762 (W-2 California state line) + interest 3,650 x 275/365 = 2,750 (received while a resident, split by days) = 105,512 (line 27 E, Part IV line 1, 540NR line 32). Part IV line 3 = 105,512 / 136,412 = 0.7735 (four places); line 4 = 11,412 x 0.7735 = 8,827; line 5 = 96,685 (540NR line 35). Line 36 = 4,768 / 125,000 = 0.0381 (four digits); line 37 = 96,685 x 0.0381 = 3,684; line 38 = 96,685 / 125,000 = 0.7735; line 39 = exemption credits 2 x 153 = 306 x 0.7735 = 237; line 40 = 3,447; no credits, line 64 total tax 3,447; withholding 4,000, refund 553.",
+      "covers": [
+        "CA.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "CA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-03-31"
+          },
+          {
+            "id": 2,
+            "state": "CA",
+            "from": "2025-04-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 102762,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 102762,
+                "stateTaxWithheld": 4000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.residentStatus": "part_year",
+        "stateReturnsCalc.CA.lines.17": 136412,
+        "stateReturnsCalc.CA.lines.19": 125000,
+        "stateReturnsCalc.CA.lines.31": 4768,
+        "stateReturnsCalc.CA.lines.32": 105512,
+        "stateReturnsCalc.CA.lines.IV-3-x10000": 7735,
+        "stateReturnsCalc.CA.lines.IV-4": 8827,
+        "stateReturnsCalc.CA.lines.35": 96685,
+        "stateReturnsCalc.CA.lines.36-x10000": 381,
+        "stateReturnsCalc.CA.lines.37": 3684,
+        "stateReturnsCalc.CA.lines.38-x10000": 7735,
+        "stateReturnsCalc.CA.lines.39": 237,
+        "stateReturnsCalc.CA.lines.42": 3447,
+        "stateReturnsCalc.CA.totalTax": 3447,
+        "stateReturnsCalc.CA.refund": 553
+      }
+    },
+    {
+      "id": "CA.2024.part_year_mfj_move_in_booklet_rate_example",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540nr-booklet.pdf",
+      "sourceNote": "2024 540NR booklet. Moved from Texas to California on April 1, 2024 (California 275 of 366 days). Line 17 = federal AGI 136,080 (W-2s 30,000 + 102,420, interest 3,660); line 18 MFJ standard deduction 11,080; line 19 = 125,000; line 31 = 4,920 (booklet tax rate schedule example, MFJ $125,000). Column E: 102,420 + 3,660 x 275/366 = 2,750 = 105,170. Part IV line 3 = 105,170 / 136,080 = 0.7729; line 4 = 11,080 x 0.7729 = 8,564; line 5 = 96,606. Line 36 = 4,920 / 125,000 = 0.0394; line 37 = 96,606 x 0.0394 = 3,806; line 38 = 96,606 / 125,000 = 0.7728; line 39 = 2 x 149 = 298 x 0.7728 = 230; line 40 = 3,576; withholding 4,000, refund 424.",
+      "covers": [
+        "CA.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "CA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "CA",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 102420,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 102420,
+                "stateTaxWithheld": 4000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 125000,
+        "stateReturnsCalc.CA.lines.31": 4920,
+        "stateReturnsCalc.CA.lines.32": 105170,
+        "stateReturnsCalc.CA.lines.IV-3-x10000": 7729,
+        "stateReturnsCalc.CA.lines.35": 96606,
+        "stateReturnsCalc.CA.lines.36-x10000": 394,
+        "stateReturnsCalc.CA.lines.37": 3806,
+        "stateReturnsCalc.CA.lines.39": 230,
+        "stateReturnsCalc.CA.lines.42": 3576,
+        "stateReturnsCalc.CA.refund": 424
+      }
+    },
+    {
+      "id": "CA.2025.part_year_single_move_out_tax_table",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
+      "sourceNote": "2025 540NR booklet. Moved from California to Nevada on July 1 (California January 1 - June 30). Line 17 = federal AGI 55,706 (W-2s 30,000 California + 25,706 Nevada); line 18 single standard deduction 5,706; line 19 = 50,000; line 31 = 1,535 (2025 California Tax Table, row 49,851-50,050, filing status 1). Column E = 30,000 (W-2 California state line). Part IV line 3 = 30,000 / 55,706 = 0.5385; line 4 = 5,706 x 0.5385 = 3,073; line 5 = 26,927. Line 36 = 1,535 / 50,000 = 0.0307; line 37 = 26,927 x 0.0307 = 827; line 38 = 26,927 / 50,000 = 0.5385; line 39 = 153 x 0.5385 = 82; line 40 = 745; withholding 900, refund 155.",
+      "covers": [
+        "CA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CA",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NV",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          },
+          {
+            "box1": 25706,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 25706
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.19": 50000,
+        "stateReturnsCalc.CA.lines.31": 1535,
+        "stateReturnsCalc.CA.lines.32": 30000,
+        "stateReturnsCalc.CA.lines.IV-4": 3073,
+        "stateReturnsCalc.CA.lines.35": 26927,
+        "stateReturnsCalc.CA.lines.37": 827,
+        "stateReturnsCalc.CA.lines.39": 82,
+        "stateReturnsCalc.CA.lines.42": 745,
+        "stateReturnsCalc.CA.refund": 155
+      }
     }
   ]
 }

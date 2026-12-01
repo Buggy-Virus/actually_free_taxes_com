@@ -11,7 +11,8 @@
       "form": "Wilmington individual earned income tax return (residents and non-residents with unwithheld or over-withheld wages)",
       "authority": "https://www.wilmingtonde.gov/government/city-departments/finance/earned-income-tax",
       "status": "passthrough",
-      "engineAnchor": "['PA', 'OH', 'IN', 'KY', 'MI', 'MO', 'DE', 'AL', 'OR'].includes(residentState)",
+      "engineFile": "src/state-rules/de.ts",
+      "engineAnchor": "localTax: localTax > 0 ? { liability: localTax, withheld: localTax, label: 'Wilmington earned income tax",
       "testAnchor": null,
       "gap": "Liability equals Box 19 for Delaware residents; PA, MD and NJ residents working in Wilmington get $0. Needs Wilmington residency and work-location inputs, 1.25% of wages, refund for days worked outside the city by non-residents, and a return where the employer did not withhold.",
       "verified": null
