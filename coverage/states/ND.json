@@ -9,76 +9,126 @@
       "category": "filing_status_requirements",
       "title": "North Dakota filing requirement and filing status",
       "form": "Form ND-1, filing status",
-      "authority": "https://www.tax.nd.gov/individual-income-tax",
-      "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "ND uses the federal filing status and has separate schedules for each status. The engine derives MFJ by x1.67, HOH by x1.4 and gives MFS the single schedule, so no status gets the official thresholds. The filing requirement (federal return required and ND-source or resident income) is not tested.",
-      "verified": null
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "status": "implemented",
+      "engineAnchor": "export function ndFilingStatus(status: FilingStatus): NdStatus {",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+        "finding": "P. 4: a full-year resident must file if required to file a federal return (statutory 7-month rule for others). Item A: the filing status used on the federal return; the Tax Table and schedules have single, married filing jointly (also qualifying surviving spouse), married filing separately and head of household columns."
+      },
+      "testAnchor": "ND.2025.qss_wages_joint_column",
+      "notes": "Part-year and nonresident filing (Schedule ND-1NR) is in ND.part_year and ND.nonresident_sourcing.",
+      "engineFile": "src/state-rules/nd.ts",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.starting_point",
       "category": "starting_point",
       "title": "Federal taxable income as the ND starting point",
       "form": "Form ND-1, line 1b (Form 1040 line 15)",
-      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "ND starts from federal taxable income (Form 1040 line 15), which already reflects the federal standard or itemized deduction, QBI deduction and (for 2025-2028) the Schedule 1-A tips, overtime, car-loan and senior deductions unless ND decouples (not verified). The engine instead starts from federal AGI (or larger W-2 state wages) and subtracts a fixed 2024 federal standard deduction, so itemizers, QBI claimants, 65+/blind filers and every 2025/2026 filer get the wrong base.",
-      "verified": { "date": "2026-11-23", "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf", "finding": "Form ND-1 line 1b is federal taxable income from Form 1040 or 1040-SR line 15." }
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "status": "implemented",
+      "engineAnchor": "lines['1b'] = fedDeductions !== undefined ? dollars(agi - num(fedDeductions))",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+        "finding": "Form ND-1 line 1b: federal taxable income from Form 1040 line 15, entered as a negative number when it figures below zero (p. 11). P. 2: ND \"perpetually conforms\" to federal taxable income, so the OBBBA standard deduction, senior deduction, SALT cap and tip / overtime deductions flow through. Line 1b is now federal AGI less Form 1040 line 14 (standard or itemized, QBI and Schedule 1-A deductions)."
+      },
+      "testAnchor": "ND.2025.schedule_1a_deductions_in_starting_point",
+      "engineFile": "src/state-rules/nd.ts",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.additions_subtractions",
       "category": "additions_subtractions",
       "title": "ND additions and subtractions (Schedule ND-1SA)",
       "form": "Form ND-1 lines 2-16; Schedule ND-1SA",
-      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "US obligation interest, non-ND muni interest addition, military pay exclusion, National Guard and other ND-1SA items must be typed into generic panels.",
-      "verified": null
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28710-schedule-nd-1sa-2025.pdf",
+      "status": "partial",
+      "engineFile": "src/state-rules/nd.ts",
+      "engineAnchor": "lines['5'] = dollars(usInt + pos(facts.usObligationOther));",
+      "gap": "Line 5 reads 1099-INT box 3 and lines 6, 13, 15 are figured; organ donor expenses are capped at $10,000 and the stillborn child deduction is a count times the year's amount. The rest are typed amounts with no logic of their own: line 2 (Schedules ND-1PG / ND-1QEC contribution adjustment worksheet), ND-1SA line 1 (Form 4972 lump sum), lines 2 and 10 (S corporation taxed as a C corporation), line 4 (Schedule RZ), line 5 (new or expanding business), line 7 (workforce recruitment), line 9 (college expense reimbursement), line 7 of ND-1 (Native American income) and line 11 (military pay, a typed fact). ND has no addition for other states' bond interest (the old gap text was wrong). 2026: the stillborn child deduction is the 2025 $5,241 until the 2026 ND-1SA is published.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28710-schedule-nd-1sa-2025.pdf",
+        "finding": "Schedule ND-1SA 2025: additions lines 1-3 (lump sum distribution = Form 4972 line 6 plus line 10; S corporation loss), subtractions lines 4-11 (renaissance zone, new or expanding business, organ donor expenses up to $10,000, workforce recruitment, stillborn child $5,241 (2024: $5,088), college expense reimbursement, S corporation income). Form ND-1 lines 2-17 (booklet pp. 12-14)."
+      },
+      "testAnchor": "ND.2025.schedule_nd1sa_lump_sum_organ_donor_stillborn",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.retirement_income.social_security",
       "category": "retirement_income",
       "title": "Social Security benefit exclusion",
       "form": "Form ND-1, line 15",
-      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
-      "status": "not_modeled",
-      "gap": "ND subtracts the taxable portion of Social Security (Form 1040 line 6b); the engine does not.",
-      "verified": { "date": "2026-11-23", "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf", "finding": "Line 15: enter the taxable portion of Social Security benefits from Form 1040 line 6b as a subtraction." }
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+        "finding": "Line 15 (p. 13): the taxable Social Security in Form 1040 line 6b; tier 1 Railroad Retirement benefits go on line 8 instead, split from line 6b by the ratio of gross benefits."
+      },
+      "engineAnchor": "lines['15'] = dollars(ssTaxable - tier1Taxable);",
+      "testAnchor": "ND.2025.railroad_tier1_split",
+      "engineFile": "src/state-rules/nd.ts",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.retirement_income.military_other",
       "category": "retirement_income",
-      "title": "Military retirement and certain public safety retirement exclusions",
+      "title": "Military retirement, Railroad Retirement and licensed peace officer retirement exclusions",
       "form": "Form ND-1 lines 9-11",
-      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
-      "status": "not_modeled",
-      "gap": "Exclusions for military retirement pay and certain law-enforcement/firefighter retirement benefits are not modeled.",
-      "verified": null
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+        "finding": "Line 8 (U.S. Railroad Retirement Board benefits taxable federally), line 9 (licensed peace officer retirement benefits, 20 years of service or retired disabled, amount in Form 1040 line 5b), line 14 (taxable military retirement benefits including those of a surviving spouse and dual status technicians), pp. 12-13. The user marks each qualifying 1099-R in the nd-retirement panel."
+      },
+      "engineAnchor": "lines['14'] = dollars(markedBy('military'));",
+      "testAnchor": "ND.2025.military_retirement_and_pay",
+      "engineFile": "src/state-rules/nd.ts",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.standard_deduction",
       "category": "standard_deduction",
       "title": "Deduction embedded in federal taxable income (no separate ND standard deduction)",
       "form": "Form ND-1, line 1b",
-      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 14600, married_joint: 29200, married_separate: 14600, head_of_household: 21900 },",
-      "gap": "ND has no standard deduction of its own; it inherits the federal one through federal taxable income. Engine uses the 2024 federal basic amounts ($14,600 / $29,200 / $14,600 / $21,900) for every year: correct for basic 2024 filers only. 2025 federal: $15,750 / $31,500 / $15,750 / $23,625 (OBBBA); 2026: $16,100 / $32,200 / $16,100 / $24,150. Age 65/blind additions, the OBBBA senior deduction and dependent-filer limits are missing in all years.",
-      "verified": null
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "const fedDeductions = fed.deductionLines?.['14'];",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+        "finding": "ND has no standard deduction of its own: line 1b is federal taxable income, which reflects the federal standard deduction (including the 65 / blind amounts and the senior deduction). The module reads Form 1040 line 14 as the federal return figures it for each year."
+      },
+      "testAnchor": "ND.2025.federal_itemizer",
+      "engineFile": "src/state-rules/nd.ts",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.itemized_deductions",
       "category": "itemized_deductions",
       "title": "Federal itemized deductions carried through federal taxable income",
       "form": "Form ND-1, line 1b",
-      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
-      "status": "not_modeled",
-      "gap": "Federal itemizers' ND base should reflect their federal itemized deductions; the engine always subtracts the fixed standard deduction for ND and ignores itemizedCalc.",
-      "verified": null
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+        "finding": "Line 1b is Form 1040 line 15, so federal itemized deductions reach the ND return; ND has no itemized deduction of its own. Line 2 adds back a contribution claimed for the planned gift / endowment credit (typed)."
+      },
+      "engineAnchor": "const fedDeductions = fed.deductionLines?.['14'];",
+      "testAnchor": "ND.2025.federal_itemizer",
+      "engineFile": "src/state-rules/nd.ts",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.personal_exemptions",
@@ -86,7 +136,11 @@
       "title": "Personal and dependent exemptions",
       "authority": "https://www.tax.nd.gov/individual-income-tax",
       "status": "not_applicable",
-      "byYear": { "2024": "not_applicable", "2025": "not_applicable", "2026": "not_applicable" },
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
+      },
       "verified": null,
       "notes": "ND follows federal taxable income, where the personal exemption is $0 (suspended through 2025 and permanently removed by OBBBA); ND has no exemption of its own. ND is correctly absent from the engine's exemption tables."
     },
@@ -95,23 +149,40 @@
       "category": "rates_brackets",
       "title": "ND tax rate schedules (0%, 1.95%, 2.5%)",
       "form": "Form ND-1, line 19",
-      "authority": "https://www.tax.nd.gov/individual-income-tax",
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.0195, min: 44725, max: 225975 },",
-      "gap": "Engine uses the 2023 single thresholds ($44,725 / $225,975) for every year, MFJ x1.67 ($74,691 / $377,378), MFS = single, HOH x1.4 ($62,615 / $316,365). Official 2024: single $47,150 / $238,200; MFJ $78,775 / $289,975; MFS $39,375 / $144,975; HOH $63,175 / $264,100. Official 2025: single $48,475 / $244,825; MFJ $80,975 / $298,075; MFS $40,475 / $149,025; HOH $64,950 / $271,450. 2026 thresholds are inflation-indexed and not yet published (unverified). Every status is wrong every year; the MFJ top bracket starts about $87,000 too high.",
-      "verified": { "date": "2026-11-23", "source": "https://www.tax.nd.gov/individual-income-tax", "finding": "2025: single 0% to $48,475, 1.95% to $244,825, 2.5% above; MFJ $80,975 / $298,075; MFS $40,475 / $149,025; HOH $64,950 / $271,450. 2024 booklet (tax.nd.gov 2024 booklet PDF): single $47,150 / $238,200, MFJ $78,775 / $289,975, MFS $39,375 / $144,975, HOH $63,175 / $264,100." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function ndTax(taxable: number, schedule: NdSchedule, rules: NdYearRules): number {",
+      "gap": "2026: the rate schedules are the 2026 ones from Form ND-1ES 2026 (single $49,575 / $250,400; joint $82,800 / $304,850; separate $41,400 / $152,425; head of household $66,400 / $277,600); the 2026 Tax Table below $100,000 is not published, so it is figured the way the 2024 and 2025 tables are (the schedule at each $50 row midpoint).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+        "finding": "2025 Tax Rate Schedules p. 27: single 0% to $48,475, 1.95% to $244,825, $3,828.83 + 2.5%; joint and QSS $80,975 / $298,075 / $4,233.45; separate $40,475 / $149,025 / $2,116.73; head of household $64,950 / $271,450 / $4,026.75. 2024 (2024 booklet p. 27): $47,150 / $238,200 / $3,725.48; $78,775 / $289,975 / $4,118.40; $39,375 / $144,975 / $2,059.20; $63,175 / $264,100 / $3,918.04. Tax Table pp. 20-26 ($50 rows to $100,000): all 1,221 printed 2024 rows and 1,195 printed 2025 rows equal the schedule at the row midpoint, rounded. 2026 schedules from Form ND-1ES 2026 page 2."
+      },
+      "testAnchor": "ND.2025.single_wages_mid_schedule",
+      "engineFile": "src/state-rules/nd.ts",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.capital_gains",
       "category": "capital_gains",
-      "title": "40% exclusion of net long-term capital gain and qualified dividends",
+      "title": "40% exclusion of net long-term capital gain (line 6) and qualified dividends (line 13)",
       "form": "Form ND-1, lines 6-7",
-      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
-      "status": "partial",
-      "engineAnchor": "else if (residentState === 'NM' || residentState === 'ND') stateLtcgExclusion = Math.round(netLtcg * 0.40 * 100) / 100;",
-      "gap": "40% of net long-term gain is excluded, but from the engine's own netLtcg rather than the worksheet (Schedule D line 15 limited by line 16, minus ND-excluded gains). The 40% exclusion of qualified dividends (line 7) is missing, and part-year/nonresident proration is not applied.",
-      "verified": { "date": "2026-11-23", "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf", "finding": "Line 6 worksheet: 40% of net long-term capital gain; full-year residents also exclude 40% of qualified dividends from Form 1040 line 3a." }
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "status": "implemented",
+      "engineAnchor": "CG['8'] = dollars(CG['7'] * rules.capitalGainPct);",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+        "finding": "Worksheet p. 13: smaller of Schedule D lines 15 and 16 (stop if either is zero or less; capital gain distributions alone go on line 3), less the part on lines 7 or 16, times 40%. Line 13 (p. 13): 40% of Form 1040 line 3a for full-year residents. Part-year and nonresident limits belong to ND.part_year / ND.nonresident_sourcing."
+      },
+      "testAnchor": "ND.2025.ltcg_and_qualified_dividend_exclusions",
+      "engineFile": "src/state-rules/nd.ts",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.surtaxes_amt_recapture",
@@ -127,11 +198,18 @@
       "category": "business_income",
       "title": "Business income, renaissance zone and new business exemptions, PTE",
       "form": "Schedule ND-1SA",
-      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28710-schedule-nd-1sa-2025.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income flows through federal AGI, but the federal QBI deduction (which reduces ND's starting point) is not applied, and renaissance zone, new/expanding business and S-corp-taxed-as-C items are not modeled.",
-      "verified": null
+      "engineAnchor": "lines['1b'] = fedDeductions !== undefined ? dollars(agi - num(fedDeductions))",
+      "gap": "Business income and the federal QBI deduction reach ND through line 1b. The renaissance zone exemption (Schedule RZ), the new or expanding business exemption and the S corporation taxed as a C corporation adjustments are typed amounts with no logic (ND-1SA lines 2, 4, 5, 10); Schedule ND-1FA farm income averaging is not figured (a note asks the user).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28710-schedule-nd-1sa-2025.pdf",
+        "finding": "ND-1SA lines 2, 4, 5 and 10; booklet p. 14 (line 20: Schedule ND-1FA for farm income averaged on federal Schedule J, Schedule ND-1CS for a sold research credit)."
+      },
+      "testAnchor": "ND.2025.qbi_deduction_in_starting_point",
+      "engineFile": "src/state-rules/nd.ts",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.credit_other_states",
@@ -140,9 +218,10 @@
       "form": "Schedule ND-1CR",
       "authority": "https://www.tax.nd.gov/individual-income-tax",
       "status": "partial",
-      "engineAnchor": "const homeAttributable = Math.round(resTentativeTax * ratio * 100) / 100;",
-      "gap": "Generic formula min(other-state tax, ND tax x other-state wages / income). ND's limit uses income taxed by the other state over ND income; the other-state tax used is the engine's simplified nonresident figure.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['20'], Math.max(0, lines['1a']));",
+      "gap": "Line 21 uses the old generic ratio (other-state income over federal AGI) until WP-M2 implements Schedule ND-1CR.",
+      "verified": null,
+      "engineFile": "src/state-rules/nd.ts"
     },
     {
       "id": "ND.reciprocity",
@@ -162,9 +241,10 @@
       "form": "Schedule ND-1NR",
       "authority": "https://www.tax.nd.gov/individual-income-tax",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "Schedule ND-1NR computes tax on all federal-based ND taxable income and multiplies by ND-source income / federal income. The engine taxes ND wages minus the full standard deduction on the wrong brackets, applying lower rates.",
-      "verified": null
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
+      "gap": "Until WP-M2 the nonresident tax is ND-source income less the old table's fixed federal standard deduction (14,600 / 29,200 / 14,600 / 21,900) on the year's ND rate schedule. Schedule ND-1NR computes tax on all federal-based ND taxable income and multiplies it by ND-source income over federal income.",
+      "verified": null,
+      "engineFile": "src/state-rules/nd.ts"
     },
     {
       "id": "ND.part_year",
@@ -209,22 +289,40 @@
       "category": "education_529",
       "title": "ND College SAVE 529 contribution deduction",
       "form": "Schedule ND-1SA",
-      "authority": "https://www.tax.nd.gov/individual-income-tax",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-529-general'",
-      "gap": "ND deducts up to $5,000 ($10,000 MFJ) of College SAVE contributions; only the generic uncapped 529 panel exists.",
-      "verified": null
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "status": "implemented",
+      "engineFile": "src/state-rules/nd.ts",
+      "engineAnchor": "lines['12'] = dollars(Math.min(pos(facts.collegeSaveContributions), joint ? rules.collegeSave.joint : rules.collegeSave.other));",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+        "finding": "Line 12 (p. 13): contributions to a North Dakota College SAVE account, up to $5,000 ($10,000 married filing jointly), whoever owns the account; rollovers from another 529 plan do not qualify."
+      },
+      "testAnchor": "ND.2025.college_save_cap_joint",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.other_credits.marriage_penalty",
       "category": "other_credits",
       "title": "Marriage penalty credit",
       "form": "Form ND-1, line 22",
-      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
-      "status": "not_modeled",
-      "gap": "For MFJ filers where both spouses have qualified income over the threshold ($46,275 in 2024) and joint taxable income over $78,836, the credit compares joint tax with tax on two single returns, max $303 (2024); not modeled.",
-      "verified": { "date": "2026-11-23", "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf", "finding": "2024 marriage penalty credit worksheet: MFJ only, taxable income over $78,836, smaller spouse income over $46,275, maximum credit $303." }
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "status": "partial",
+      "gap": "2026: the worksheet figures are not published; the 2025 ones are carried ($81,036, $47,550, $15,750, maximum $312). Qualified income leaves out the taxable Social Security part, which the worksheet adds and then takes off again through lines 8 and 15; RRB unemployment or sick pay typed on line 8 is not taken off (it is not part of qualified income). Each worksheet tax line is rounded to whole dollars.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+        "finding": "Worksheet p. 14 and qualified income p. 15: MFJ, line 18 over $81,036 (2024: $78,836), smaller qualified income over $47,550 (2024: $46,275); line 5 preprinted $15,750 (2024: $14,600); line 13 maximum $312 (2024: $303); tax on lines 6 and 8 on the single schedule, line 1 on the joint schedule."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function ndMarriagePenaltyCredit(",
+      "testAnchor": "ND.2025.marriage_penalty_credit_two_earners",
+      "engineFile": "src/state-rules/nd.ts",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.other_credits.general",
@@ -233,10 +331,12 @@
       "form": "Schedule ND-1TC",
       "authority": "https://www.tax.nd.gov/individual-income-tax",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "ND-1TC credits are typed in as one amount with no limits.",
-      "verified": null
+      "engineFile": "src/state-rules/nd.ts",
+      "engineAnchor": "lines['23'] = dollars(pos(cr.otherCredits));",
+      "gap": "Schedule ND-1TC credits are one typed total (nonrefundable, limited to the tax) with no limits or carryforwards of their own.",
+      "verified": null,
+      "testAnchor": "ND.2025.other_credits_nd1tc",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.payroll_contributions",
@@ -261,21 +361,35 @@
       "category": "withholding_payments",
       "title": "ND withholding, estimated payments and underpayment penalty",
       "form": "Form ND-1 lines 24-29; Form ND-1UT",
-      "authority": "https://www.tax.nd.gov/individual-income-tax",
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
       "status": "partial",
-      "engineAnchor": "const totalResWithholding = localTaxLiability > 0 ? (resWithholding + resLocalTax) : resWithholding;",
-      "gap": "W-2 Box 17 withholding is credited. ND estimated payments (ND-1ES), extension payments, pass-through withholding and the ND-1UT underpayment penalty are not modeled.",
-      "verified": null
+      "engineAnchor": "lines['26'] = dollars(wh.amount);",
+      "gap": "Withholding (W-2, 1099), estimated and extension payments and last year's overpayment are figured, with the form's $5 rule on lines 29 and 33. Schedule ND-1UT interest (line 37) and late filing / payment penalty and interest (line 34) are not: a note says when ND-1UT may apply.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28702-form-nd-1-2025.pdf",
+        "finding": "Form ND-1 2025 lines 26-37: line 29 and line 33 \"If less than $5.00, enter 0\"; booklet p. 15-16 lines 26, 27, 30-37."
+      },
+      "testAnchor": "ND.2025.estimated_payments_credit_forward",
+      "engineFile": "src/state-rules/nd.ts",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.other_lines",
       "category": "other_lines",
       "title": "Voluntary contributions and refund applied forward",
       "form": "Form ND-1 lines 30-32",
-      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
-      "status": "not_modeled",
-      "gap": "Trees/wildlife and other voluntary contributions and overpayment applied to next year (line 30) are not modeled. ND has no use-tax line on the ND-1.",
-      "verified": null
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28702-form-nd-1-2025.pdf",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28702-form-nd-1-2025.pdf",
+        "finding": "Lines 30 (overpayment applied to next year), 31 and 35 (voluntary contributions to the Veterans' Postwar Trust Fund, Watchable Wildlife and Trees for ND funds), 32 refund. ND has no use-tax line on Form ND-1. The engine's refund is the whole overpayment; the credit forward and contributions show on the form lines."
+      },
+      "engineAnchor": "lines['30'] = take(pay.creditForward);",
+      "testAnchor": "ND.2025.estimated_payments_credit_forward",
+      "engineFile": "src/state-rules/nd.ts",
+      "testFile": "coverage/cases/states/ND.json"
     },
     {
       "id": "ND.return_output",
