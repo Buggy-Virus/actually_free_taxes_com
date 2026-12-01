@@ -68,7 +68,7 @@ const STORAGE_KEY_DRAFTS = 'aft_saved_drafts_v1';
 const STORAGE_KEY_UI_PREFS = 'aft_ui_prefs_v1';
 /* Import helpers for the WP-F1 fields: keep only known values from an imported JSON file. */
 const ID_TYPE_VALUES = ['ssn', 'ssn_not_valid_for_work', 'itin', 'atin', 'none'];
-const RELATIONSHIP_VALUES = ['son_daughter', 'stepchild', 'foster_child', 'sibling', 'step_sibling', 'grandchild', 'niece_nephew', 'parent', 'grandparent', 'aunt_uncle', 'step_parent', 'in_law', 'other'];
+const RELATIONSHIP_VALUES = ['son_daughter', 'stepchild', 'foster_child', 'sibling', 'step_sibling', 'grandchild', 'niece_nephew', 'sibling_descendant_other', 'parent', 'grandparent', 'aunt_uncle', 'step_parent', 'in_law', 'other'];
 const dateOrUndef = (v) => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
 const boolOrUndef = (v) => (typeof v === 'boolean' ? v : undefined);
 function normalizeFiler(raw) {
@@ -125,6 +125,13 @@ function normalizeDependentList(raw) {
         marriedAtYearEnd: boolOrUndef(p.marriedAtYearEnd),
         qualifyingChildOfAnotherTaxpayer: boolOrUndef(p.qualifyingChildOfAnotherTaxpayer),
         claimedByOtherUnderTieBreaker: boolOrUndef(p.claimedByOtherUnderTieBreaker),
+        otherQualifyingPerson: ['none', 'parent', 'other'].includes(p.otherQualifyingPerson) ? p.otherQualifyingPerson : undefined,
+        otherPersonAgi: Number(p.otherPersonAgi) || undefined,
+        otherPersonMonthsWithChild: p.otherPersonMonthsWithChild === undefined ? undefined : Math.max(0, Math.min(12, parseInt(p.otherPersonMonthsWithChild, 10) || 0)),
+        otherPersonClaims: boolOrUndef(p.otherPersonClaims),
+        multipleSupportAgreement: boolOrUndef(p.multipleSupportAgreement),
+        multipleSupportYourPercent: Number(p.multipleSupportYourPercent) || undefined,
+        multipleSupportGroupPercent: Number(p.multipleSupportGroupPercent) || undefined,
         form8332Release: ['none', 'received', 'given'].includes(p.form8332Release) ? p.form8332Release : undefined
     }));
 }

@@ -1645,10 +1645,27 @@ export function computeLine16Tax(i: Line16Input): Line16Result {
   };
 }
 
+/** Choices the return is computed under, set by calculateTaxes when a rule needs the return figured more than once. */
+interface ComputeOptions {
+  /** This return's AGI for the dependents tiebreaker rules (src/household.ts tieBreakerLoss). */
+  filerAgi?: number;
+}
+
 /**
  * Perform complete tax calculation with fully annotated general & plugged-in equations.
+ *
+ * Some rules need a figure from the finished return. The dependents tiebreaker compares this return's AGI with
+ * another person's (WP-F6b), and AGI can itself depend on the dependents (the Form 2441 Part III exclusion counts
+ * qualifying persons), so such a return is figured once to get the AGI and again with it. The second AGI is the one
+ * reported; a case where the tiebreaker outcome changes that AGI again is not iterated further.
  */
 export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
+  const first = computeReturn(state, {});
+  if (!first.dependentsCalc.usesFilerAgi) return first;
+  return computeReturn(state, { filerAgi: first.agiCalc.result });
+}
+
+function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculationSummary {
   const year = state.year || 2024;
   const filingStatus = state.filingStatus || 'single';
   const effectiveStatus = normalizeFilingStatus(filingStatus);
@@ -1665,7 +1682,7 @@ export function calculateTaxes(state: TaxAppState): TaxCalculationSummary {
   const jointOnlyStatus: CoreFilingStatus = filingStatus === 'qualifying_surviving_spouse' ? 'single' : effectiveStatus;
   const rules = TAX_CONSTANTS[year] || TAX_CONSTANTS[2024];
   // Dependents section and the tests for each credit (src/household.ts), and the filing-status tests.
-  const dependentsCalc = determineDependents(state, year, filingStatus);
+  const dependentsCalc = determineDependents(state, year, filingStatus, opts.filerAgi);
   const filingStatusCheck = checkFilingStatus(state, year, filingStatus, dependentsCalc);
 
   const r2 = (n: number) => Math.round(n * 100) / 100;

@@ -135,7 +135,11 @@ export type DependentRelationship =
   | 'sibling' // brother, sister, half brother, half sister
   | 'step_sibling'
   | 'grandchild' // or other descendant of a son, daughter, stepchild or foster child
-  | 'niece_nephew' // or other descendant of a sibling or step-sibling
+  | 'niece_nephew' // son or daughter of a brother, sister, half brother or half sister
+  // Any other descendant of a brother, sister, stepbrother or stepsister (a stepsibling's child, a grandniece): a
+  // qualifying child, but a qualifying relative only by living with you all year (Pub. 501, Relatives who don't have
+  // to live with you). WP-F6b.
+  | 'sibling_descendant_other'
   | 'parent'
   | 'grandparent' // or other ancestor
   | 'aunt_uncle'
@@ -175,8 +179,37 @@ export interface DependentPerson {
   marriedAtYearEnd?: boolean;
   /** Is the qualifying child of another taxpayer (qualifying relative test). */
   qualifyingChildOfAnotherTaxpayer?: boolean;
-  /** Another person who can also claim this child as a qualifying child takes the child under the tie-breaker rules. */
+  /**
+   * You let another person who can also treat this child as a qualifying child claim the child (Pub. 501: "you and the
+   * other person may be able to choose which of you claims the child"). The tie-breaker rules themselves are applied
+   * from otherQualifyingPerson below.
+   */
   claimedByOtherUnderTieBreaker?: boolean;
+  /**
+   * Tie-breaker rules (Pub. 501, Qualifying Child of More Than One Person): the child is also the qualifying child of
+   * one other person, not your spouse on a joint return. 'parent' = the child's biological or adoptive parent; 'other'
+   * = anyone else (a stepparent or foster parent who has not adopted the child counts as 'other'). Default 'none'.
+   * WP-F6b.
+   */
+  otherQualifyingPerson?: 'none' | 'parent' | 'other';
+  /** That person's adjusted gross income for the year. */
+  otherPersonAgi?: number;
+  /** Months the child lived with that person (used when both parents claim the child). */
+  otherPersonMonthsWithChild?: number;
+  /** That person also claims the child as a qualifying child. */
+  otherPersonClaims?: boolean;
+  /**
+   * Multiple support agreement (Form 2120): no one provided over half of the person's support, and the persons who
+   * signed statements agreeing not to claim the person are each of the others who provided over 10%. WP-F6b.
+   */
+  multipleSupportAgreement?: boolean;
+  /** Percent of the person's total support you provided (over 10% is needed). */
+  multipleSupportYourPercent?: number;
+  /**
+   * Percent of the person's support provided together by you and the others who could claim the person as a
+   * dependent except for the support test (over 50% is needed).
+   */
+  multipleSupportGroupPercent?: number;
   /**
    * Children of divorced or separated parents: 'received' = you are the noncustodial parent and the custodial
    * parent released the claim (Form 8332); 'given' = you are the custodial parent and released the claim.
@@ -1322,6 +1355,10 @@ export interface DependentDetermination {
   careQualifyingPerson: boolean;
   hohQualifyingPerson: boolean;
   qssQualifyingChild: boolean;
+  /** A dependent only through a multiple support agreement (Form 2120). WP-F6b. */
+  multipleSupportAgreement: boolean;
+  /** The tie-breaker rules give the child to the other person. WP-F6b. */
+  tieBreakerLost: boolean;
   notes: string[];
 }
 
@@ -1342,6 +1379,8 @@ export interface DependentsResult {
   filerOdcTinOk: boolean;
   /** Filer (and spouse on a joint return) has an SSN valid for employment, needed for the EIC. */
   filerEicSsnOk: boolean;
+  /** A tie-breaker compared the filer's AGI with another person's, so the result depends on this return's AGI. WP-F6b. */
+  usesFilerAgi: boolean;
   people: DependentDetermination[];
   notes: string[];
 }

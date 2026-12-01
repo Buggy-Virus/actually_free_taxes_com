@@ -63,7 +63,7 @@
       "engineAnchor": "const numChildren = dependentsCalc.ctcChildren;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.dependents_list_ctc_odc",
-      "gap": "The engine takes a dependents list (birth date, relationship, months lived with you, full-time student, disabled, SSN/ITIN/ATIN/none, citizenship, support, gross income, joint return, Form 8332 release) and derives who counts for the CTC, ODC, EIC, Form 2441 and the HOH/QSS tests (src/household.ts). Returns saved with only the old counts are computed as before, without the per-person tests.",
+      "gap": "The engine takes a dependents list (birth date, relationship, months lived with you, full-time student, disabled, SSN/ITIN/ATIN/none, citizenship, support, gross income, joint return, Form 8332 release, the other person a child also qualifies for and that person's AGI, months and claim, a Form 2120 agreement) and derives who counts for the CTC, ODC, EIC, Form 2441 and the HOH/QSS tests (src/household.ts). Returns saved with only the old counts are computed as before, without the per-person tests. Remaining: the gaps listed under FED.cross_cutting.dependent_tests.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

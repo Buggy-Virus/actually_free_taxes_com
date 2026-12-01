@@ -129,7 +129,7 @@ interface SavedDraftsStore {
 
 /* Import helpers for the WP-F1 fields: keep only known values from an imported JSON file. */
 const ID_TYPE_VALUES: IdType[] = ['ssn', 'ssn_not_valid_for_work', 'itin', 'atin', 'none'];
-const RELATIONSHIP_VALUES: DependentRelationship[] = ['son_daughter', 'stepchild', 'foster_child', 'sibling', 'step_sibling', 'grandchild', 'niece_nephew', 'parent', 'grandparent', 'aunt_uncle', 'step_parent', 'in_law', 'other'];
+const RELATIONSHIP_VALUES: DependentRelationship[] = ['son_daughter', 'stepchild', 'foster_child', 'sibling', 'step_sibling', 'grandchild', 'niece_nephew', 'sibling_descendant_other', 'parent', 'grandparent', 'aunt_uncle', 'step_parent', 'in_law', 'other'];
 const dateOrUndef = (v: unknown): string | undefined => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
 const boolOrUndef = (v: unknown): boolean | undefined => (typeof v === 'boolean' ? v : undefined);
 function normalizeFiler(raw: any): FilerInfo | undefined {
@@ -184,6 +184,13 @@ function normalizeDependentList(raw: any[]): DependentPerson[] {
     marriedAtYearEnd: boolOrUndef(p.marriedAtYearEnd),
     qualifyingChildOfAnotherTaxpayer: boolOrUndef(p.qualifyingChildOfAnotherTaxpayer),
     claimedByOtherUnderTieBreaker: boolOrUndef(p.claimedByOtherUnderTieBreaker),
+    otherQualifyingPerson: ['none', 'parent', 'other'].includes(p.otherQualifyingPerson) ? p.otherQualifyingPerson : undefined,
+    otherPersonAgi: Number(p.otherPersonAgi) || undefined,
+    otherPersonMonthsWithChild: p.otherPersonMonthsWithChild === undefined ? undefined : Math.max(0, Math.min(12, parseInt(p.otherPersonMonthsWithChild, 10) || 0)),
+    otherPersonClaims: boolOrUndef(p.otherPersonClaims),
+    multipleSupportAgreement: boolOrUndef(p.multipleSupportAgreement),
+    multipleSupportYourPercent: Number(p.multipleSupportYourPercent) || undefined,
+    multipleSupportGroupPercent: Number(p.multipleSupportGroupPercent) || undefined,
     form8332Release: ['none', 'received', 'given'].includes(p.form8332Release) ? p.form8332Release : undefined
   }));
 }
