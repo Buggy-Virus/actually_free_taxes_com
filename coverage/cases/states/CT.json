@@ -3305,6 +3305,207 @@
         "stateReturnsCalc.CT.lines.20e": 500,
         "stateReturnsCalc.CT.lines.21": 500
       }
+    },
+    {
+      "id": "CT.2025.nrpy_example_2_ben_part_year",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-nrpy-instructions_1225.pdf",
+      "sourceNote": "Form CT-1040NR/PY instructions (Rev. 12/25), Line 8, Example 2: Ben, single, moved from Connecticut to Rhode Island on August 15, 2025; Line 5 $20,000, Line 6 $40,000; Line 7 $40,000 (the greater); Line 8 $1,441 from the tax tables; Line 9 1.0000 (Line 6 is greater than Line 5); Line 10 $1,441. The example gives only the totals; the inputs here produce them: $40,000 of Connecticut wages while a resident (W-2 Connecticut state line) and a $20,000 Schedule C loss assigned to the Rhode Island period (not Connecticut-source), so federal AGI = Connecticut AGI = 20,000 and Schedule CT-SI line 30 = 40,000. Line 8: the example prints $1,441, which is the tax on $40,000 at the rates before 2024 (3% and 5%); the 2025 Connecticut income tax tables (2025-income-tax-tables.pdf, single, more than 39,950 and not more than 40,000) give $1,191, and the tables are what the instructions tell the filer to use, so lines 8 and 10 are expected at 1,191 (DRS has not updated the example).",
+      "covers": [
+        "CT.part_year"
+      ],
+      "input": {
+        "residentState": "RI",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CT",
+            "from": "2025-01-01",
+            "to": "2025-08-14"
+          },
+          {
+            "id": 2,
+            "state": "RI",
+            "from": "2025-08-15",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Ben's shop",
+              "otherReceipts": 0,
+              "expenses": {
+                "rentOther": 20000
+              }
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "business:1",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CT.residentStatus": "part_year",
+        "stateReturnsCalc.CT.lines.5": 20000,
+        "stateReturnsCalc.CT.lines.6": 40000,
+        "stateReturnsCalc.CT.lines.7": 40000,
+        "stateReturnsCalc.CT.lines.8": 1191,
+        "stateReturnsCalc.CT.lines.9-x10000": 10000,
+        "stateReturnsCalc.CT.lines.10": 1191,
+        "stateReturnsCalc.CT.totalTax": 1191
+      }
+    },
+    {
+      "id": "CT.2024.nrpy_example_2_ben_part_year",
+      "jurisdiction": "CT",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2024/income/2024-ct-1040nrpy-instructions_1224.pdf",
+      "sourceNote": "Form CT-1040NR/PY instructions (Rev. 12/24), Line 8, Example 2: Ben, single, moved from Connecticut to Rhode Island on August 15, 2024; Line 5 $20,000, Line 6 $40,000; Line 7 $40,000; Line 8 $1,441 from the tax tables; Line 9 1.0000; Line 10 $1,441. Inputs as in the 2025 case: $40,000 of Connecticut wages while a resident and a $20,000 Schedule C loss assigned to the Rhode Island period. Lines 8 and 10 are not compared: the example's $1,441 is the tax at the rates before 2024 (the 2025 tables give $1,191 for the same row; the 2024 table row was not reopened here).",
+      "covers": [
+        "CT.part_year"
+      ],
+      "input": {
+        "residentState": "RI",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CT",
+            "from": "2024-01-01",
+            "to": "2024-08-14"
+          },
+          {
+            "id": 2,
+            "state": "RI",
+            "from": "2024-08-15",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "scheduleCBusinesses": [
+            {
+              "id": 1,
+              "name": "Ben's shop",
+              "otherReceipts": 0,
+              "expenses": {
+                "rentOther": 20000
+              }
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "business:1",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CT.residentStatus": "part_year",
+        "stateReturnsCalc.CT.lines.5": 20000,
+        "stateReturnsCalc.CT.lines.6": 40000,
+        "stateReturnsCalc.CT.lines.9-x10000": 10000,
+        "stateReturnsCalc.CT.lines.7": 40000
+      }
+    },
+    {
+      "id": "CT.2025.part_year_single_move_in",
+      "jurisdiction": "CT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-nrpy-instructions_1225.pdf",
+      "sourceNote": "Form CT-1040NR/PY (Rev. 12/25) and instructions, Schedules CT-1040AW and CT-SI. Single; Texas January 1 - June 30, Connecticut July 1 - December 31, 2025 (184 of 365 days). Wages 30,000 (Texas W-2) and 44,370 (Connecticut W-2, CT tax withheld 1,500), interest 3,650: federal AGI = Connecticut AGI (line 5) = 78,020. Schedule CT-1040AW Column B: line 1 wages 44,370 (Connecticut W-2), line 2 interest 3,650 x 184/365 = 1,840 (split by days); Schedule CT-SI line 30 = line 6 = 46,210. Line 7 = 78,020 (the greater). Line 8: 2025 Connecticut income tax tables, single, Connecticut AGI 78,020: 3,666 (the row of case CT.2025.tax_table_s_78020). Line 9 = 46,210 / 78,020 = 0.592284 = 0.5923 (four places). Line 10 = 3,666 x 0.5923 = 2,171.37 = 2,171 = lines 16, 18, 19. Withholding 1,500 (line 20): tax due 671.",
+      "covers": [
+        "CT.part_year"
+      ],
+      "input": {
+        "residentState": "CT",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "CT",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 44370,
+            "states": [
+              {
+                "state": "CT",
+                "stateWages": 44370,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CT.residentStatus": "part_year",
+        "stateReturnsCalc.CT.lines.5": 78020,
+        "stateReturnsCalc.CT.lines.SI-1": 44370,
+        "stateReturnsCalc.CT.lines.SI-2": 1840,
+        "stateReturnsCalc.CT.lines.6": 46210,
+        "stateReturnsCalc.CT.lines.7": 78020,
+        "stateReturnsCalc.CT.lines.8": 3666,
+        "stateReturnsCalc.CT.lines.9-x10000": 5923,
+        "stateReturnsCalc.CT.lines.10": 2171,
+        "stateReturnsCalc.CT.lines.20": 1500,
+        "stateReturnsCalc.CT.totalTax": 2171,
+        "stateReturnsCalc.CT.amountOwed": 671
+      }
     }
   ]
 }
