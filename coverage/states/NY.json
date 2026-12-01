@@ -402,9 +402,8 @@
       "title": "College tuition credit (IT-272)",
       "form": "Form IT-272; Form IT-201, line 68",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
-      "status": "partial",
-      "engineAnchor": "case 'ny-tuition-credit': return Math.min(400, Math.round(amt * 0.04 * 100) / 100);",
-      "gap": "Engine = min($400, 4% of expenses), nonrefundable. Law: if allowable expenses are under $5,000 the credit is the lesser of expenses or $200 (so $1,000 of tuition gives $200, engine $40); expenses capped at $10,000 per student; credit is per eligible student and refundable; the itemized-deduction alternative is not compared.",
+      "status": "not_modeled",
+      "gap": "Not figured: the New York module (src/state-rules/ny.ts) has no college tuition credit, and the legacy engine line that approximated it (min($400, 4% of expenses)) never ran once New York had its module, so it was removed in WP-M1. Law (unverified lead): if allowable expenses are under $5,000 the credit is the lesser of expenses or $200; expenses capped at $10,000 per student; credit is per eligible student and refundable; the itemized-deduction alternative must be compared.",
       "verified": null
     },
     {

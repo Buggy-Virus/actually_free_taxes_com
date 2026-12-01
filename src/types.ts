@@ -1158,14 +1158,6 @@ export interface StateReturnCalculation extends CalculationResult {
   totalPayments?: number;
   refund?: number;
   amountOwed?: number;
-  d30Details?: {
-    grossReceipts: number;
-    netRental: number;
-    salaryAllowance: number;
-    specificExemption: number;
-    rawUbtTax: number;
-    minTaxApplied: boolean;
-  };
 }
 
 export interface UnifiedTaxJurisdictionLine {

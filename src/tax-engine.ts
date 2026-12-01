@@ -2988,7 +2988,7 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
     form2441PartIII
   };
 
-  // 14. Multi-State Tax Return Engine & Unified Summary (Handles OSTC, Reciprocity, NYC Local Tax, DC Form D-30, WA 7% LTCG, NH 3% I&D, & State Itemized Deductions)
+  // 14. State returns (modules in src/state-rules/, the legacy table for Massachusetts and the no-income-tax states) and the unified summary
   const { stateReturnsCalc, unifiedSummaryCalc } = calculateStateReturnsAndUnifiedSummary(
     state,
     w2List,
@@ -3011,12 +3011,11 @@ function computeReturn(state: TaxAppState, opts: ComputeOptions): TaxCalculation
 }
 
 /**
- * Multi-Pass State Return & Unified Tax Ledger Engine
- * Handles order independence, reciprocity agreements (e.g. NJ & PA), Other State Tax Credits (OSTC),
- * NYC Local Municipal Income Tax (Form IT-201), NY Itemized Deductions (Form IT-196), D.C. Form D-30 UBT,
- * WA 7% Capital Gains Excise Tax, NH Form DP-10 Interest & Dividends Tax, CA Mental Health Surtax & HSA Add-Back,
- * MA 8.5% Short-Term Capital Gains Tax, NJ Property Tax Deduction & HSA Add-Back, PA 8-Class Gross Income,
- * MD/OH/IN/KY/MI/MO/PA/DE/AL Local Taxes, State LTCG Exclusions, and AL/OR/MO Federal Tax Deductions.
+ * Multi-pass state returns and the unified tax ledger.
+ * Pass 1 figures the nonresident returns, pass 2 the resident return (which may credit them), pass 3 the summary.
+ * A state with a module in src/state-rules/ is figured by it. The legacy branches below serve only the states without a
+ * module: Massachusetts, New Hampshire's 2024 interest and dividends tax, the states with no income tax, and a state
+ * code the app does not know.
  */
 export function calculateStateReturnsAndUnifiedSummary(
   state: TaxAppState,
@@ -3210,56 +3209,6 @@ export function calculateStateReturnsAndUnifiedSummary(
       continue;
     }
 
-    // Special Case: Washington, D.C. Nonresident Rental Property (Form D-30 Unincorporated Business Franchise Tax)
-    if (code === 'DC' && raw.w2Wages === 0 && (raw.rentalGross > 0 || raw.other1099 > 0)) {
-      const dcGrossReceipts = raw.rentalGross > 0 ? raw.rentalGross : raw.other1099;
-      const dcNetRental = raw.rentalGross > 0 ? Math.max(0, raw.rentalNet) : raw.other1099;
-      const salaryAllowance = Math.round(dcNetRental * 0.30 * 100) / 100;
-      const specificExemption = 5000;
-      const dcTaxableUbt = Math.max(0, dcNetRental - salaryAllowance - specificExemption);
-      const rawUbtTax = Math.round(dcTaxableUbt * 0.0825 * 100) / 100;
-      const dcLiability = dcGrossReceipts > 12000 ? Math.max(250, rawUbtTax) : 0;
-      const netDiff = withholding - dcLiability;
-      const isRefund = netDiff >= 0;
-      const netOutcome = Math.abs(netDiff);
-
-      nonResidentReturns.push({
-        result: dcLiability,
-        state: 'DC',
-        stateName: rule.name,
-        residentStatus: 'non_resident',
-        formName: 'Form D-30 (Unincorporated Business Franchise Tax)',
-        hasIncomeTax: true,
-        stateWages: dcNetRental,
-        stateStandardDeduction: Math.round((salaryAllowance + specificExemption) * 100) / 100,
-        stateTaxableIncome: dcTaxableUbt,
-        stateTaxBeforeCredit: dcLiability,
-        creditForOtherStates: 0,
-        creditedStates: [],
-        reciprocityExemption: false,
-        stateTaxLiability: dcLiability,
-        localTaxLiability: 0,
-        stateWithholding: withholding,
-        localTaxWithheld: localTax,
-        netOutcome,
-        isRefund,
-        isFlat: true,
-        flatRate: 0.0825,
-        d30Details: {
-          grossReceipts: dcGrossReceipts,
-          netRental: dcNetRental,
-          salaryAllowance,
-          specificExemption,
-          rawUbtTax,
-          minTaxApplied: dcGrossReceipts > 12000 && rawUbtTax < 250
-        },
-        sourceFields: raw.sourceFieldIds,
-        generalFormula: 'DC Form D-30 UBT = max($250 Min, (Net Rental Income − 30% Salary Allowance − $5,000 Exemption) × 8.25%)',
-        pluggedFormula: `DC Taxable UBT = ${formatCurrency(dcNetRental)} − ${formatCurrency(salaryAllowance)} (30% Allowance) − $5,000 (Exemption) = ${formatCurrency(dcTaxableUbt)} × 8.25% = ${formatCurrencyExact(dcLiability)}`
-      });
-      continue;
-    }
-
     // Check Reciprocity (applies to W-2 wage compensation)
     const isReciprocal = (reciprocalListOf(code).includes(residentState) || reciprocalListOf(residentState).includes(code)) &&
                          raw.rentalNet <= 0;
@@ -3399,44 +3348,10 @@ export function calculateStateReturnsAndUnifiedSummary(
 
   let residentReturn: StateReturnCalculation;
 
-  // Special Case 1: Washington State (0% Wage Tax, but 7% Excise Tax on Long-Term Capital Gains exceeding $270,000 in 2024 / $278,000 in 2025)
-  // WA DOR inflation-adjusted standard deduction; 2026 not yet published, so the 2025 figure is carried forward
-  const waLtcgThreshold = year === 2024 ? 270000 : 278000;
   if (residentModule) {
     residentReturn = runModuleReturn(residentModule, moduleContext(residentState, 'resident', nonResidentReturns));
-  } else if (residentState === 'WA' && netLtcg > waLtcgThreshold) {
-    const waTaxableLtcg = netLtcg - waLtcgThreshold;
-    const waExciseTax = Math.round(waTaxableLtcg * 0.07 * 100) / 100;
-    const waNetDiff = resWithholding - waExciseTax;
-    residentReturn = {
-      result: waExciseTax,
-      state: 'WA',
-      stateName: 'Washington',
-      residentStatus: 'resident',
-      formName: 'WA Capital Gains Excise Tax Return (7% over $270k)',
-      hasIncomeTax: true,
-      stateWages: netLtcg,
-      stateStandardDeduction: waLtcgThreshold,
-      stateTaxableIncome: waTaxableLtcg,
-      stateTaxBeforeCredit: waExciseTax,
-      creditForOtherStates: 0,
-      creditedStates: [],
-      reciprocityExemption: false,
-      stateTaxLiability: waExciseTax,
-      localTaxLiability: 0,
-      stateWithholding: resWithholding,
-      localTaxWithheld: resLocalTax,
-      netOutcome: Math.abs(waNetDiff),
-      isRefund: waNetDiff >= 0,
-      isFlat: true,
-      flatRate: 0.07,
-      baseStdDeduction: waLtcgThreshold,
-      sourceFields: ['calc-capital-gains'],
-      generalFormula: `WA Capital Gains Excise Tax = max(0, Net Long-Term Capital Gain − ${formatCurrency(waLtcgThreshold)}) × 7%`,
-      pluggedFormula: `Taxable LTCG = ${formatCurrency(netLtcg)} − ${formatCurrency(waLtcgThreshold)} = ${formatCurrency(waTaxableLtcg)} × 7% = ${formatCurrencyExact(waExciseTax)}`
-    };
   } else if (residentState === 'NH' && year === 2024 && totalDivAndIntForStates > (effectiveStatus === 'married_joint' ? 4800 : 2400)) {
-    // Special Case 2: New Hampshire Form DP-10 (3% Interest & Dividends Tax in 2024 over $2,400 Single / $4,800 MFJ)
+    // New Hampshire Form DP-10 (3% Interest & Dividends Tax in 2024 over $2,400 Single / $4,800 MFJ)
     const nhExemption = effectiveStatus === 'married_joint' ? 4800 : 2400;
     const nhTaxableID = totalDivAndIntForStates - nhExemption;
     const nhIdTax = Math.round(nhTaxableID * 0.03 * 100) / 100;
@@ -3469,9 +3384,6 @@ export function calculateStateReturnsAndUnifiedSummary(
       pluggedFormula: `Taxable I&D = ${formatCurrency(totalDivAndIntForStates)} − ${formatCurrency(nhExemption)} = ${formatCurrency(nhTaxableID)} × 3.0% = ${formatCurrencyExact(nhIdTax)}`
     };
   } else if (!residentRule.hasIncomeTax) {
-    const waWftc = (residentState === 'WA' && federalEitc > 0)
-      ? Math.min(1290, 325 + (Number(state.dependents?.childrenCount) || 0) * 325)
-      : 0;
     residentReturn = {
       result: 0,
       state: residentState,
@@ -3490,117 +3402,25 @@ export function calculateStateReturnsAndUnifiedSummary(
       localTaxLiability: 0,
       stateWithholding: resWithholding,
       localTaxWithheld: resLocalTax,
-      netOutcome: resWithholding + waWftc,
+      netOutcome: resWithholding,
       isRefund: true,
-      stateExemptionCredit: waWftc,
+      stateExemptionCredit: 0,
       sourceFields: resRaw.sourceFieldIds,
       generalFormula: `${residentRule.name} imposes 0% personal income tax on wage compensation`,
       pluggedFormula: `Tax = $0 (No ${residentRule.name} State Return Required)`
     };
   } else {
-    // State-Specific Income Modifications:
-    // 1. CA & NJ do not conform to the federal HSA deduction (add back HSA to state income):
-    const fedAdj = federalAdjustments || { ira: Number(state.adjustments?.ira) || 0, hsa: Number(state.adjustments?.hsa) || 0, studentLoan: Number(state.adjustments?.studentLoan) || 0 };
-    const hsaAddBack = (residentState === 'CA' || residentState === 'NJ') ? fedAdj.hsa : 0;
-    // 2. (Pennsylvania's add-backs were here; PA is figured by src/state-rules/pa.ts since WP-S0.)
-    // 3. State Long-Term Capital Gain Exclusions (SC 44%, NM 40%, ND 40%, WI 30%, AR 50%, VT up to $5,000):
-    let stateLtcgExclusion = 0;
-    if (netLtcg > 0) {
-      if (residentState === 'SC') stateLtcgExclusion = Math.round(netLtcg * 0.44 * 100) / 100;
-      else if (residentState === 'NM' || residentState === 'ND') stateLtcgExclusion = Math.round(netLtcg * 0.40 * 100) / 100;
-      else if (residentState === 'WI') stateLtcgExclusion = Math.round(netLtcg * 0.30 * 100) / 100;
-      else if (residentState === 'AR') stateLtcgExclusion = Math.round(netLtcg * 0.50 * 100) / 100;
-      else if (residentState === 'AZ') stateLtcgExclusion = Math.round(netLtcg * 0.25 * 100) / 100;
-      else if (residentState === 'VT') stateLtcgExclusion = Math.min(5000, Math.round(netLtcg * 0.40 * 100) / 100);
-    }
-    // 4. State Deduction for Federal Income Tax Paid (AL 100%, OR up to $8,250, MO up to $5,000/$10,000):
-    let fedTaxSubtraction = 0;
-    if (residentState === 'AL') fedTaxSubtraction = totalFederalLiability;
-    else if (residentState === 'OR') fedTaxSubtraction = Math.min(8250, totalFederalLiability);
-    else if (residentState === 'MO') fedTaxSubtraction = Math.min(effectiveStatus === 'married_joint' ? 10000 : 5000, totalFederalLiability * 0.35);
-
-    // 5. NJ Property Tax Deduction (up to $15,000 of realEstateTax on Form NJ-1040):
-    const njPropertyTaxDed = residentState === 'NJ' ? Math.min(15000, Number(state.itemizedDeductions?.realEstateTax) || 0) : 0;
-
-    // 6. CO State Income Tax SALT Add-Back when Federal Schedule A itemized:
-    const coSaltAddBack = (residentState === 'CO' && itemizedCalc?.chosenMethod === 'itemized')
-      ? Math.max(0, Math.round((itemizedCalc.allowableSalt - (Number(state.itemizedDeductions?.realEstateTax) || 0)) * 100) / 100)
-      : 0;
-
-    const modifications: StateModificationItem[] = [];
-    if (hsaAddBack > 0) modifications.push({ label: `${residentState} HSA Add-Back`, amount: hsaAddBack, sourceId: `auto-state-${residentState.toLowerCase()}-hsa-addback` });
-    if (coSaltAddBack > 0) modifications.push({ label: 'CO State SALT Add-Back (Form DR 0104)', amount: coSaltAddBack, sourceId: 'auto-state-co-salt-addback' });
-    if (stateLtcgExclusion > 0) modifications.push({ label: `${residentState} LTCG Exclusion`, amount: -stateLtcgExclusion, sourceId: `auto-state-${residentState.toLowerCase()}-ltcg-excl` });
-    if (fedTaxSubtraction > 0) modifications.push({ label: `${residentState} Federal Tax Paid Deduction`, amount: -fedTaxSubtraction, sourceId: `auto-state-${residentState.toLowerCase()}-fed-tax-ded` });
-    if (njPropertyTaxDed > 0) modifications.push({ label: 'NJ Property Tax Deduction (Cap $15,000)', amount: -njPropertyTaxDed, sourceId: `auto-state-${residentState.toLowerCase()}-prop-tax-ded` });
-
-    const preModResidentWages = residentTotalWages;
-    residentTotalWages = Math.max(0, residentTotalWages + hsaAddBack + coSaltAddBack - stateLtcgExclusion - fedTaxSubtraction - njPropertyTaxDed);
-
-    let baseStdDed = residentRule.standardDeduction[effectiveStatus] || 0;
-    if (residentState === 'MD') {
-      const mdMin = effectiveStatus === 'married_joint' ? 3650 : 1800;
-      const mdMax = effectiveStatus === 'married_joint' ? 5450 : 2700;
-      baseStdDed = Math.min(mdMax, Math.max(mdMin, Math.round(residentTotalWages * 0.15)));
-    } else if (residentState === 'LA' && year >= 2025) {
-      baseStdDed = effectiveStatus === 'married_joint' ? 25000 : 12500;
-    } else if (residentState === 'DE' && (Number(state.dependents?.age65OrBlindCount) || 0) > 0) {
-      baseStdDed += Math.min(2, Number(state.dependents?.age65OrBlindCount) || 0) * 2500;
-    } else if (residentState === 'WI') {
-      const wiPhaseStart = effectiveStatus === 'married_joint' ? 26360 : 18220;
-      const wiPhaseRate = effectiveStatus === 'married_joint' ? 0.19778 : 0.12;
-      baseStdDed = Math.max(0, Math.round(baseStdDed - Math.max(0, residentTotalWages - wiPhaseStart) * wiPhaseRate));
-    }
-
-    // Support State Itemized Deductions (e.g., NY Form IT-196, CA Schedule CA uncapped property tax, DC, MD, VA)
-    let stateItemizedDed = 0;
-    if (itemizedCalc && (residentState === 'NY' || residentState === 'CA' || residentState === 'DC' || residentState === 'MD' || residentState === 'VA')) {
-      const rawPropTax = Number(state.itemizedDeductions?.realEstateTax) || 0;
-      const propTax = residentState === 'CA' ? rawPropTax : Math.min(10000, rawPropTax);
-      stateItemizedDed = itemizedCalc.allowableMedical + propTax + itemizedCalc.mortgage + itemizedCalc.charity;
-    }
-    const useStateItemized = state.deductionMethod !== 'standard' && stateItemizedDed > baseStdDed;
-    const resSpList = (state.statePanels || []).filter(p => p.state.toUpperCase() === residentState);
+    // The legacy table's income-tax return. Since every other income-tax state has a module, only Massachusetts (until
+    // its module is written) and a state code the app does not know reach this branch; the per-state rules of the
+    // migrated states that used to sit here were removed once their modules made them unreachable.
     const isMfj = effectiveStatus === 'married_joint';
+    const baseStdDed = residentRule.standardDeduction[effectiveStatus] || 0;
+    const resSpList = (state.statePanels || []).filter(p => p.state.toUpperCase() === residentState);
     const evalStatePanelAmt = (p: { itemKey: string; amount: number }): number => {
       const amt = Math.max(0, Number(p.amount) || 0);
       switch (p.itemKey) {
         case 'ma-rent-deduction': return Math.min(4000, Math.round(amt * 0.5 * 100) / 100);
         case 'ma-commuter-deduction': return Math.min(750, Math.max(0, amt - 150));
-        case 'ny-529-deduction': return Math.min(isMfj ? 10000 : 5000, amt);
-        case 'ny-tuition-credit': return Math.min(400, Math.round(amt * 0.04 * 100) / 100);
-        case 'nj-property-tax-deduction': return Math.min(15000, amt);
-        case 'dc-529-deduction': return Math.min(isMfj ? 8000 : 4000, amt);
-        case 'oh-bid': return Math.min(250000, amt);
-        case 'in-renters-deduction': return Math.min(3000, amt);
-        case 'in-529-credit': return Math.min(1500, Math.round(amt * 0.20 * 100) / 100);
-        case 'wi-school-prop-credit': return Math.min(300, Math.round(amt * 0.12 * 100) / 100);
-        case 'ct-property-tax-credit': return Math.min(300, amt);
-        case 'va-529-deduction': return Math.min(4000, amt);
-        case 'ut-my529-credit': return Math.round(amt * 0.0455 * 100) / 100;
-        case 'al-529-deduction':
-        case 'ar-529-deduction':
-        case 'ct-529-deduction':
-        case 'mi-529-deduction': return Math.min(isMfj ? 10000 : 5000, amt);
-        case 'az-529-deduction': return Math.min(isMfj ? 4000 : 2000, amt);
-        case 'ga-529-deduction': return Math.min(isMfj ? 8000 : 4000, amt);
-        case 'id-529-deduction': return Math.min(isMfj ? 12000 : 6000, amt);
-        case 'il-529-deduction':
-        case 'ok-529-deduction': return Math.min(isMfj ? 20000 : 10000, amt);
-        case 'ks-529-deduction':
-        case 'mt-529-deduction': return Math.min(isMfj ? 6000 : 3000, amt);
-        case 'md-529-deduction': return Math.min(2500, amt);
-        case 'mo-529-deduction': return Math.min(isMfj ? 16000 : 8000, amt);
-        case 'ne-529-deduction': return Math.min(effectiveStatus === 'married_separate' ? 5000 : 10000, amt);
-        case 'nj-529-deduction': return residentTotalWages <= 200000 ? Math.min(10000, amt) : 0;
-        case 'nj-child-credit': return residentTotalWages <= 80000 ? Math.min(1000 * Math.max(1, Number(state.dependents?.childrenCount) || 0), amt) : 0;
-        case 'nj-medical-2pct': return Math.max(0, Math.round((amt - residentTotalWages * 0.02) * 100) / 100);
-        case 'ga-child-care-credit': return Math.round(amt * 0.30 * 100) / 100;
-        case 'ok-child-care-credit': return Math.round(amt * 0.20 * 100) / 100;
-        case 'mt-elderly-homeowner-credit': return Math.min(1150, amt);
-        case 'or-529-credit': return Math.min(isMfj ? 340 : 170, amt);
-        case 'ca-renters-credit': return Math.min(isMfj ? 120 : 60, amt);
-        case 'sc-two-wage-earner-credit': return Math.min(350, amt);
         default: return amt;
       }
     };
@@ -3613,48 +3433,19 @@ export function calculateStateReturnsAndUnifiedSummary(
     const resSpItem = resSpList.filter(p => p.section === 'itemized').reduce((s, p) => s + evalStatePanelAmt(p), 0)
       + (Number(state.stateSpecific?.[residentState]?.itemizedDeductions) || 0);
 
-    const STATE_PERSONAL_EXEMPTION: Record<string, number> = {
-      AL: 1500, CT: 15000, HI: 1144, IL: 2775, IN: 1000, KS: 9160,
-      MD: 3200, ME: 5000, MI: 5600, MS: 6000, NJ: 1000, OH: 2400,
-      OK: 1000, RI: 4900, VA: 930, VT: 5100, WI: 700, WV: 2000
-    };
-    const STATE_DEPENDENT_EXEMPTION: Record<string, number> = {
-      NY: 1000, NJ: 1500, IL: 2775, MA: 1000, MI: 5600, MD: 3200, GA: 4000,
-      IN: 1500, MN: 5050, SC: 4610, VA: 930, WV: 2000, OH: 2400, OK: 1000,
-      RI: 4900, VT: 5100, WI: 700, KS: 2320
-    };
+    const isMa = residentState === 'MA';
     const numChildrenDep = Number(state.dependents?.childrenCount) || 0;
     const totalDependents = numChildrenDep + (Number(state.dependents?.otherDependentsCount) || 0);
-    let personalExemp = STATE_PERSONAL_EXEMPTION[residentState] ? (isMfj ? 2 : 1) * STATE_PERSONAL_EXEMPTION[residentState] : 0;
-    if (residentState === 'CT') {
-      const ctBase = isMfj ? 24000 : 15000;
-      const ctThresh = isMfj ? 48000 : 30000;
-      personalExemp = Math.max(0, ctBase - Math.max(0, residentTotalWages - ctThresh));
-    } else if (residentState === 'IL' && residentTotalWages > (isMfj ? 500000 : 250000)) {
-      personalExemp = 0;
-    }
-    const depExemp = totalDependents > 0 && STATE_DEPENDENT_EXEMPTION[residentState]
-      ? totalDependents * STATE_DEPENDENT_EXEMPTION[residentState]
-      : 0;
-    let stateExemptionAmount = personalExemp + depExemp;
-    if (residentState === 'NC' && numChildrenDep > 0) {
-      const ncPerChild = residentTotalWages <= (isMfj ? 40000 : 20000) ? 3000 : (residentTotalWages <= (isMfj ? 100000 : 50000) ? 1500 : 500);
-      stateExemptionAmount += numChildrenDep * ncPerChild;
-    }
+    // Massachusetts $1,000 dependent exemption (legacy figure; see the MA registry entries).
+    const stateExemptionAmount = isMa ? totalDependents * 1000 : 0;
 
-    const resStdDed = (useStateItemized ? stateItemizedDed : baseStdDed) + resSpItem;
+    const resStdDed = baseStdDed + resSpItem;
 
     const resAdjustedIncome = Math.max(0, residentTotalWages + resSpOther - resSpAdj);
     const resTaxable = Math.max(0, resAdjustedIncome - resStdDed - stateExemptionAmount);
     let resTentativeTax = 0;
     let resBrackets: BracketDetail[] = [];
-    if (residentState === 'LA' && year >= 2025) {
-      resTentativeTax = resTaxable * 0.03;
-    } else if (residentState === 'IA' && year >= 2025) {
-      resTentativeTax = resTaxable * 0.038;
-    } else if (residentState === 'NC' && year >= 2025) {
-      resTentativeTax = resTaxable * 0.0425;
-    } else if (residentRule.isFlat) {
+    if (residentRule.isFlat) {
       resTentativeTax = resTaxable * (residentRule.flatRate || 0);
     } else {
       const bList = residentRule.brackets?.[effectiveStatus] || residentRule.brackets?.['single'] || [];
@@ -3665,57 +3456,20 @@ export function calculateStateReturnsAndUnifiedSummary(
     let surchargeAmount = 0;
     let surchargeLabel = '';
     // Massachusetts 8.5% Short-Term Capital Gains Surcharge (+3.5% above 5.0% base) & 4% Millionaire Surtax (>$1,053,750):
-    if (residentState === 'MA' && stGain > 0 && resTaxable > 0) {
+    if (isMa && stGain > 0 && resTaxable > 0) {
       const stcgSur = Math.round(Math.min(stGain, resTaxable) * 0.035 * 100) / 100;
       surchargeAmount += stcgSur;
       surchargeLabel = 'MA +3.5% Short-Term Capital Gains Surcharge';
       resTentativeTax += stcgSur;
     }
-    if (residentState === 'MA' && resTaxable > 1053750) {
+    if (isMa && resTaxable > 1053750) {
       const mhSur = Math.round((resTaxable - 1053750) * 0.04 * 100) / 100;
       surchargeAmount += mhSur;
       surchargeLabel = surchargeLabel ? `${surchargeLabel} + 4% Millionaire Surtax` : 'MA 4% Fair Share Millionaire Surtax';
       resTentativeTax += mhSur;
     }
-    // California 1% Mental Health Services Tax on CA taxable income exceeding $1,000,000:
-    if (residentState === 'CA' && resTaxable > 1000000) {
-      surchargeAmount = Math.round((resTaxable - 1000000) * 0.01 * 100) / 100;
-      surchargeLabel = 'CA 1% Mental Health Services Tax (Over $1M)';
-      resTentativeTax += surchargeAmount;
-    }
-    let stateCreditAmount = 0;
-    let stateCreditLabel = '';
-    // Illinois 5% Property Tax Credit (Schedule ICR):
-    if (residentState === 'IL' && (Number(state.itemizedDeductions?.realEstateTax) || 0) > 0) {
-      stateCreditAmount = Math.round((Number(state.itemizedDeductions?.realEstateTax) || 0) * 0.05 * 100) / 100;
-      stateCreditLabel = 'IL 5% Property Tax Credit (Schedule ICR)';
-      resTentativeTax = Math.max(0, resTentativeTax - stateCreditAmount);
-    }
 
     resTentativeTax = Math.round(resTentativeTax * 100) / 100;
-
-    // Local / Municipal / County Piggyback Income Tax (NYC, Yonkers, MD County Tax, PA Local/Philly, OH/IN/KY/MI/MO/DE/AL Local):
-    let localTaxLiability = 0;
-    let localBrackets: BracketDetail[] = [];
-    let localRuleLabel = '';
-    if (residentState === 'NY' && resRaw.hasNycLocality) {
-      const nycBList = NYC_LOCAL_BRACKETS[effectiveStatus] || NYC_LOCAL_BRACKETS.single;
-      localTaxLiability = Math.round(computeStateTaxFromBrackets(resTaxable, nycBList) * 100) / 100;
-      localBrackets = computeStateBracketDetails(resTaxable, nycBList);
-      localRuleLabel = 'NYC Municipal Resident Tax Brackets';
-    } else if (residentState === 'NY' && resRaw.hasYonkersLocality) {
-      localTaxLiability = Math.round(resTentativeTax * 0.1675 * 100) / 100; // Yonkers 16.75% resident surcharge
-      localRuleLabel = 'Yonkers Resident Surcharge (16.75% of NY State Tax)';
-    } else if (residentState === 'MD') {
-      // Maryland mandatory County Piggyback Income Tax (uses Box 19 local withholding or standard 3.20% county rate when local wages/withholding present)
-      if (resRaw.localWithheld > 0 || resRaw.localWages > 0) {
-        localTaxLiability = Math.round(resTaxable * 0.032 * 100) / 100;
-        localRuleLabel = 'MD County Piggyback Income Tax (3.20%)';
-      }
-    } else if (resRaw.localWithheld > 0 && ['PA', 'OH', 'IN', 'KY', 'MI', 'MO', 'DE', 'AL', 'OR'].includes(residentState)) {
-      localTaxLiability = resRaw.localWithheld;
-      localRuleLabel = `${residentState} Local / Municipal Tax (W-2 Box 19)`;
-    }
 
     // Compute OSTC: Credit for taxes paid to non-resident states
     const creditedStates: StateOtherStateCredit[] = [];
@@ -3738,87 +3492,26 @@ export function calculateStateReturnsAndUnifiedSummary(
       }
     }
 
-    const STATE_EITC_MULTIPLIERS: Record<string, number> = {
-      NY: 0.30, NJ: 0.40, DC: 0.70, MI: 0.30, IL: 0.20, MA: 0.40, CT: 0.40,
-      MD: 0.45, VA: 0.20, ME: 0.25, NM: 0.25, RI: 0.16, IA: 0.15, KS: 0.17,
-      IN: 0.10, NE: 0.10, LA: 0.05, SC: 1.25, VT: 0.38, CO: 0.38, OR: 0.09,
-      CA: 0.45
-    };
-    const stateEitcRate = STATE_EITC_MULTIPLIERS[residentState] || 0;
-    const stateEitcAmount = federalEitc > 0 && stateEitcRate > 0 && (residentState !== 'CA' || resAdjustedIncome <= 31950)
-      ? Math.round(federalEitc * stateEitcRate * 100) / 100
-      : 0;
+    // Massachusetts EITC (40% of the federal credit) and $440 dependent credit (legacy figures).
+    const stateEitcRate = isMa ? 0.40 : 0;
+    const stateEitcAmount = federalEitc > 0 && stateEitcRate > 0 ? Math.round(federalEitc * stateEitcRate * 100) / 100 : 0;
+    const stateExemptionCredit = isMa && totalDependents > 0 ? totalDependents * 440 : 0;
 
-    // Personal & Dependent Exemption Credits + State Child Credits + Poverty Forgiveness
-    const taxPayerCount = isMfj ? 2 : 1;
-    let stateExemptionCredit = 0;
-    if (residentState === 'CA') {
-      const caPhaseoutThresh = isMfj ? 474075 : 237035;
-      const caRawExemp = taxPayerCount * 144 + totalDependents * 446;
-      const caReduction = resAdjustedIncome > caPhaseoutThresh ? Math.ceil((resAdjustedIncome - caPhaseoutThresh) / 2500) * 6 * (taxPayerCount + totalDependents) : 0;
-      stateExemptionCredit = Math.max(0, caRawExemp - caReduction);
-    } else if (residentState === 'AZ' && totalDependents > 0) {
-      stateExemptionCredit = numChildrenDep * 100 + (Number(state.dependents?.otherDependentsCount) || 0) * 25;
-    } else if (residentState === 'AR') {
-      stateExemptionCredit = (taxPayerCount + totalDependents) * 29;
-    } else if (residentState === 'DE') {
-      stateExemptionCredit = (taxPayerCount + totalDependents) * 110;
-    } else if (residentState === 'ID') {
-      stateExemptionCredit = (taxPayerCount + totalDependents) * 120 + numChildrenDep * 205;
-    } else if (residentState === 'IA') {
-      stateExemptionCredit = (taxPayerCount + totalDependents) * 40;
-    } else if (residentState === 'NE') {
-      stateExemptionCredit = (taxPayerCount + totalDependents) * 157;
-    } else if (residentState === 'OR') {
-      stateExemptionCredit = (taxPayerCount + totalDependents) * 249 + (numChildrenDep > 0 && resAdjustedIncome <= 30000 ? numChildrenDep * 1000 : 0);
-    } else if (residentState === 'UT') {
-      const utBase = Math.round(((itemizedCalc?.chosenDeduction || 14600) + totalDependents * 2000) * 0.06 * 100) / 100;
-      const utThresh = isMfj ? 33364 : 16682;
-      const utPhase = Math.max(0, (resAdjustedIncome - utThresh) * 0.013);
-      stateExemptionCredit = Math.max(0, Math.round((utBase - utPhase) * 100) / 100);
-    } else if (residentState === 'MA' && totalDependents > 0) {
-      stateExemptionCredit = totalDependents * 440;
-    } else if (residentState === 'NY' && numChildrenDep > 0 && resAdjustedIncome <= (isMfj ? 110000 : 75000)) {
-      stateExemptionCredit = numChildrenDep * 330;
-    } else if (residentState === 'MN' && numChildrenDep > 0 && resAdjustedIncome <= 35000) {
-      stateExemptionCredit = numChildrenDep * 1750;
-    } else if (residentState === 'NM' && numChildrenDep > 0 && resAdjustedIncome <= 75000) {
-      stateExemptionCredit = numChildrenDep * 600;
-    } else if (residentState === 'VT' && numChildrenDep > 0 && resAdjustedIncome <= 125000) {
-      stateExemptionCredit = numChildrenDep * 1000;
-    } else if (residentState === 'KY' && resAdjustedIncome > 0 && resAdjustedIncome <= 15060 + totalDependents * 5380) {
-      stateExemptionCredit = resTentativeTax; // KY Family Size Tax Credit 100%
-    }
-
-    const netStateOnlyLiability = Math.max(0, Math.round((resTentativeTax - totalOtherStateCredit - resSpCred - stateEitcAmount - stateExemptionCredit) * 100) / 100);
-    const finalResLiability = Math.round((netStateOnlyLiability + localTaxLiability) * 100) / 100;
-    const totalResWithholding = localTaxLiability > 0 ? (resWithholding + resLocalTax) : resWithholding;
-    const resNetDiff = Math.round((totalResWithholding - finalResLiability) * 100) / 100;
+    const finalResLiability = Math.max(0, Math.round((resTentativeTax - totalOtherStateCredit - resSpCred - stateEitcAmount - stateExemptionCredit) * 100) / 100);
+    const resNetDiff = Math.round((resWithholding - finalResLiability) * 100) / 100;
     const resIsRefund = resNetDiff >= 0;
     const resNetOutcome = Math.abs(resNetDiff);
 
-    const isNycReturn = residentState === 'NY' && resRaw.hasNycLocality && localTaxLiability > 0;
-    const formLabel = isNycReturn
-      ? `${residentRule.formResident} (NY State + NYC Local Tax)`
-      : residentRule.formResident;
-
-    let pluggedStr = '';
-    if (isNycReturn) {
-      pluggedStr = `Taxable: ${formatCurrency(residentTotalWages)} − ${formatCurrency(resStdDed)}${useStateItemized ? ' (Form IT-196 Itemized)' : ''} = ${formatCurrency(resTaxable)} ➔ NY State Tax: ${formatCurrencyExact(resTentativeTax)}${totalOtherStateCredit > 0 ? ` − ${creditedStates.map(c => c.fromState).join('/')} Credit: ${formatCurrencyExact(totalOtherStateCredit)}` : ''} + NYC Local Tax: ${formatCurrencyExact(localTaxLiability)} = ${formatCurrencyExact(finalResLiability)}`;
-    } else if (localTaxLiability > 0) {
-      pluggedStr = `Taxable: ${formatCurrency(residentTotalWages)} − ${formatCurrency(resStdDed)} = ${formatCurrency(resTaxable)} ➔ State Tax: ${formatCurrencyExact(netStateOnlyLiability)} + Local Tax: ${formatCurrencyExact(localTaxLiability)} = ${formatCurrencyExact(finalResLiability)}`;
-    } else if (creditedStates.length > 0) {
-      pluggedStr = `Taxable: ${formatCurrency(residentTotalWages)} − ${formatCurrency(resStdDed)} = ${formatCurrency(resTaxable)} ➔ Tentative Tax: ${formatCurrencyExact(resTentativeTax)} − ${creditedStates.map(c => c.fromState).join('/')} Credit: ${formatCurrencyExact(totalOtherStateCredit)} = ${formatCurrencyExact(finalResLiability)}`;
-    } else {
-      pluggedStr = `Taxable: ${formatCurrency(residentTotalWages)} − ${formatCurrency(resStdDed)} = ${formatCurrency(resTaxable)} ➔ State Tax Liability = ${formatCurrencyExact(finalResLiability)}`;
-    }
+    const pluggedStr = creditedStates.length > 0
+      ? `Taxable: ${formatCurrency(residentTotalWages)} − ${formatCurrency(resStdDed)} = ${formatCurrency(resTaxable)} ➔ Tentative Tax: ${formatCurrencyExact(resTentativeTax)} − ${creditedStates.map(c => c.fromState).join('/')} Credit: ${formatCurrencyExact(totalOtherStateCredit)} = ${formatCurrencyExact(finalResLiability)}`
+      : `Taxable: ${formatCurrency(residentTotalWages)} − ${formatCurrency(resStdDed)} = ${formatCurrency(resTaxable)} ➔ State Tax Liability = ${formatCurrencyExact(finalResLiability)}`;
 
     residentReturn = {
       result: finalResLiability,
       state: residentState,
-      stateName: isNycReturn ? 'New York State & NYC' : residentRule.name,
+      stateName: residentRule.name,
       residentStatus: 'resident',
-      formName: formLabel,
+      formName: residentRule.formResident,
       hasIncomeTax: true,
       stateWages: residentTotalWages,
       stateStandardDeduction: resStdDed,
@@ -3828,28 +3521,28 @@ export function calculateStateReturnsAndUnifiedSummary(
       creditedStates,
       reciprocityExemption: false,
       stateTaxLiability: finalResLiability,
-      localTaxLiability,
-      stateWithholding: totalResWithholding,
+      localTaxLiability: 0,
+      stateWithholding: resWithholding,
       localTaxWithheld: resLocalTax,
       netOutcome: resNetOutcome,
       isRefund: resIsRefund,
       isFlat: residentRule.isFlat,
       flatRate: residentRule.flatRate,
       brackets: resBrackets,
-      localBrackets,
-      localRuleLabel,
-      modifications,
+      localBrackets: [],
+      localRuleLabel: '',
+      modifications: [],
       baseStdDeduction: baseStdDed,
-      stateItemizedAmount: stateItemizedDed,
-      stateItemizedUsed: useStateItemized,
+      stateItemizedAmount: 0,
+      stateItemizedUsed: false,
       statePanelOtherIncome: resSpOther,
       statePanelAdjustments: resSpAdj,
       statePanelItemized: resSpItem,
       statePanelCredits: resSpCred,
       surchargeAmount,
       surchargeLabel,
-      stateCreditAmount,
-      stateCreditLabel,
+      stateCreditAmount: 0,
+      stateCreditLabel: '',
       stateExemptionAmount,
       stateExemptionCredit,
       stateEitcAmount,
@@ -3858,9 +3551,7 @@ export function calculateStateReturnsAndUnifiedSummary(
         ...resRaw.sourceFieldIds,
         ...creditedStates.map(c => `calc-state-${c.fromState.toLowerCase()}-liability`)
       ],
-      generalFormula: isNycReturn
-        ? `${residentRule.formResident}: Total NY/NYC Tax = max(0, NY State Tax − OSTC Credit) + NYC Municipal Resident Tax`
-        : `${residentRule.formResident}: Net State Tax = max(0, (State Wages − Standard Deduction) × Rates − Other State Tax Credit)`,
+      generalFormula: `${residentRule.formResident}: Net State Tax = max(0, (State Wages − Standard Deduction) × Rates − Other State Tax Credit)`,
       pluggedFormula: pluggedStr
     };
   }
@@ -5290,69 +4981,6 @@ export function buildStateCalcBlocks(sr: StateReturnCalculation, allStateReturns
       variables: vars,
       sourceIds: [`state-group-${stateKey}`]
     }];
-  }
-
-  // Special Case: DC Form D-30 Unincorporated Business Franchise Tax
-  if (sr.d30Details) {
-    const d30 = sr.d30Details;
-    const netRentalNode = inputNode('dc-d30-net-rental', 'calc-schedule-e', 'DC Net Rental Income', d30.netRental);
-    const salaryAllowNode = opNode('line-dc-d30-salary', '30% Salary Allowance', 'mul', [
-      netRentalNode,
-      constNode('dc-d30-sal-pct', '30% Allowance', 0.30, 'percent')
-    ], { value: d30.salaryAllowance, expandIntermediate: true });
-
-    const dedTotalNode = opNode('line-dc-d30-ded', 'D-30 Total Deductions', 'add', [
-      salaryAllowNode,
-      constNode('dc-d30-exemp', 'Specific Exemption', d30.specificExemption)
-    ], { expandIntermediate: true });
-
-    const taxableUbtNode = opNode('line-dc-d30-taxable', 'DC Taxable UBT', 'max', [
-      constNode('dc-d30-zero', '$0', 0),
-      opNode('dc-d30-diff', 'Net Rental − Deductions', 'sub', [netRentalNode, dedTotalNode])
-    ], { value: sr.stateTaxableIncome, formLineLabel: 'Form D-30 Line 35' });
-
-    const panel1: CalcBlockDefinition = {
-      id: taxableId,
-      stepLabel: `${sr.stateName} • Deductions & Taxable UBT`,
-      title: 'DC Form D-30 Deductions & Taxable Income',
-      hasImpact: true,
-      lines: compileFormulaToLines(taxableUbtNode, vars),
-      variables: vars,
-      sourceIds: ['calc-schedule-e']
-    };
-
-    const rawUbtTaxNode = opNode('line-dc-d30-raw-tax', 'Raw UBT Tax', 'mul', [
-      inputNode('dc-d30-taxable-ref', taxableId, 'DC Taxable UBT', sr.stateTaxableIncome),
-      constNode('dc-d30-rate', '8.25% UBT Rate', 0.0825, 'percent')
-    ], { value: d30.rawUbtTax, expandIntermediate: true });
-
-    const finalUbtNode = d30.grossReceipts > 12000
-      ? opNode('line-dc-d30-liability', 'DC UBT Tax Liability', 'max', [
-          constNode('dc-d30-min', 'Minimum Tax', 250),
-          rawUbtTaxNode
-        ], { value: sr.stateTaxLiability, expandIntermediate: true })
-      : opNode('line-dc-d30-liability', 'DC UBT Tax Liability (Gross ≤ $12k)', 'mul', [
-          rawUbtTaxNode,
-          constNode('dc-d30-exempt-mult', 'Exempt Under $12k', 0, 'number')
-        ], { value: 0, expandIntermediate: true });
-
-    const dcOutcomeNode = opNode('line-dc-d30-outcome', 'Net Outcome', 'sub', [
-      inputNode('dc-d30-wh', `state-group-${stateKey}`, 'DC Withholding', sr.stateWithholding, { varId: 'state_withholding' }),
-      finalUbtNode
-    ], { value: sr.stateWithholding - sr.stateTaxLiability, formLineLabel: sr.formName });
-
-    const panel2: CalcBlockDefinition = {
-      id: cardId,
-      stepLabel: `${sr.stateName} • UBT Tax & Net Outcome`,
-      title: sr.formName,
-      hasImpact: true,
-      isOutput: true,
-      lines: compileFormulaToLines(dcOutcomeNode, vars),
-      variables: vars,
-      sourceIds: [taxableId]
-    };
-
-    return [panel1, panel2];
   }
 
   const blocks: CalcBlockDefinition[] = [];

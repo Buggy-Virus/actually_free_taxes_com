@@ -80,7 +80,8 @@
       "form": "IT-201 line 73",
       "authority": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm",
       "status": "implemented",
-      "engineAnchor": "const totalResWithholding = localTaxLiability > 0 ? (resWithholding + resLocalTax) : resWithholding;",
+      "engineFile": "src/state-rules/ny.ts",
+      "engineAnchor": "localTax: localLiability || localWh ? { liability: localLiability, withheld: localWh",
       "testAnchor": null,
       "verified": null,
       "notes": "All NY Box 19 amounts are pooled, so Yonkers and NYC withholding on the same return are not separated."
@@ -95,7 +96,8 @@
       "authority": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm",
       "status": "implemented",
       "byYear": { "2024": "implemented", "2025": "implemented", "2026": "implemented" },
-      "engineAnchor": "localTaxLiability = Math.round(resTentativeTax * 0.1675 * 100) / 100;",
+      "engineFile": "src/state-rules/ny.ts",
+      "engineAnchor": "L['55'] = r2(L['39'] * 0.1675);",
       "testAnchor": null,
       "verified": { "date": "2026-11-22", "source": "https://www.tax.ny.gov/forms/html-instructions/2025/it/it201i-2025.htm", "finding": "2025 Yonkers worksheet: 'Yonkers resident tax rate (16.75%)'. Engine value matches." }
     },

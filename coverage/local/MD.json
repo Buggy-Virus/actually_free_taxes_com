@@ -12,7 +12,8 @@
       "authority": "https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf",
       "status": "partial",
       "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "localTaxLiability = Math.round(resTaxable * 0.032 * 100) / 100;",
+      "engineFile": "src/state-rules/md.ts",
+      "engineAnchor": "const localLiability = hasLocalBox ? r2(taxable * 0.032) : 0;",
       "testAnchor": null,
       "gap": "Engine applies a flat 3.20% to every Maryland resident. Correct only for counties at 3.20%. 2024: Allegany 3.03, Calvert 3.00, Carroll 3.03, Cecil 2.75, Charles 3.03, Garrett 2.65, Harford 3.06, St. Mary's 3.00, Talbot 2.40, Washington 2.95, Worcester 2.25. 2025: Calvert and St. Mary's rose to 3.20, Dorchester to 3.30, Cecil to 2.74. 2026: Allegany 3.20, Kent 3.30. Anne Arundel is graduated (2026: 2.70/2.94/3.20 at $50,000/$400,000 single, $75,000/$480,000 joint) and Frederick is graduated (2.25/2.75/2.96/3.20 at $25,000/$50,000/$150,000 single, $25,000/$100,000/$250,000 joint). Needs a county-of-residence input and a 24-row rate table per year (two of them bracketed).",
       "verified": { "date": "2026-11-22", "source": "https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf", "finding": "DLS table gives CY2024-2026 rates for all 24 jurisdictions; 10 differ from 3.20% in 2026 (Anne Arundel and Frederick graduated, Carroll 3.03, Cecil 2.74, Charles 3.03, Dorchester 3.30, Garrett 2.65, Harford 3.06, Kent 3.30, Talbot 2.40, Washington 2.95, Worcester 2.25)." }
@@ -26,7 +27,8 @@
       "form": "Form 502 line 28",
       "authority": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf",
       "status": "partial",
-      "engineAnchor": "if (resRaw.localWithheld > 0 || resRaw.localWages > 0) {",
+      "engineFile": "src/state-rules/md.ts",
+      "engineAnchor": "const hasLocalBox = ctx.documents.some(d => d.localWages > 0 || d.localTaxWithheld > 0);",
       "testAnchor": null,
       "gap": "Local tax is only computed when a W-2 has Box 18 or Box 19 amounts. Many Maryland employers report combined state and county withholding in Box 17 with Boxes 18-20 blank, so those residents (and every resident with only 1099, retirement or self-employment income) get $0 county tax and an overstated refund. Combined Box 17 withholding must then be credited against state plus local tax together.",
       "verified": { "date": "2026-11-22", "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/md/state-payroll/memos/2026/2026-maryland-state-and-local-withholding-information.pdf", "finding": "Withholding is 'a combination of the State income tax ... and local tax'; local rate is set by county of residence; unknown county defaults to 3.30% for 2026." }
