@@ -129,7 +129,7 @@ interface SavedDraftsStore {
 
 /* Import helpers for the WP-F1 fields: keep only known values from an imported JSON file. */
 const ID_TYPE_VALUES: IdType[] = ['ssn', 'ssn_not_valid_for_work', 'itin', 'atin', 'none'];
-const RELATIONSHIP_VALUES: DependentRelationship[] = ['son_daughter', 'stepchild', 'foster_child', 'sibling', 'step_sibling', 'grandchild', 'niece_nephew', 'parent', 'grandparent', 'aunt_uncle', 'step_parent', 'in_law', 'other'];
+const RELATIONSHIP_VALUES: DependentRelationship[] = ['son_daughter', 'stepchild', 'foster_child', 'sibling', 'step_sibling', 'grandchild', 'niece_nephew', 'sibling_descendant_other', 'parent', 'grandparent', 'aunt_uncle', 'step_parent', 'in_law', 'other'];
 const dateOrUndef = (v: unknown): string | undefined => (typeof v === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : undefined);
 const boolOrUndef = (v: unknown): boolean | undefined => (typeof v === 'boolean' ? v : undefined);
 function normalizeFiler(raw: any): FilerInfo | undefined {
@@ -155,6 +155,9 @@ function normalizeHousehold(raw: any): HouseholdInfo | undefined {
     livedApartFromSpouseLast6Months: boolOrUndef(raw.livedApartFromSpouseLast6Months),
     spouseDeathYear: isNaN(year) ? undefined : year,
     remarried: boolOrUndef(raw.remarried),
+    jointReturnEntitledInDeathYear: boolOrUndef(raw.jointReturnEntitledInDeathYear),
+    homeCostTotal: Number(raw.homeCostTotal) || undefined,
+    homeCostYouPaid: raw.homeCostYouPaid === undefined || isNaN(Number(raw.homeCostYouPaid)) ? undefined : Math.max(0, Number(raw.homeCostYouPaid)),
     spouseItemizes: boolOrUndef(raw.spouseItemizes),
     spouseNoIncomeNotFiling: boolOrUndef(raw.spouseNoIncomeNotFiling),
     mainHomeInUnitedStates: boolOrUndef(raw.mainHomeInUnitedStates),
@@ -184,6 +187,13 @@ function normalizeDependentList(raw: any[]): DependentPerson[] {
     marriedAtYearEnd: boolOrUndef(p.marriedAtYearEnd),
     qualifyingChildOfAnotherTaxpayer: boolOrUndef(p.qualifyingChildOfAnotherTaxpayer),
     claimedByOtherUnderTieBreaker: boolOrUndef(p.claimedByOtherUnderTieBreaker),
+    otherQualifyingPerson: ['none', 'parent', 'other'].includes(p.otherQualifyingPerson) ? p.otherQualifyingPerson : undefined,
+    otherPersonAgi: Number(p.otherPersonAgi) || undefined,
+    otherPersonMonthsWithChild: p.otherPersonMonthsWithChild === undefined ? undefined : Math.max(0, Math.min(12, parseInt(p.otherPersonMonthsWithChild, 10) || 0)),
+    otherPersonClaims: boolOrUndef(p.otherPersonClaims),
+    multipleSupportAgreement: boolOrUndef(p.multipleSupportAgreement),
+    multipleSupportYourPercent: Number(p.multipleSupportYourPercent) || undefined,
+    multipleSupportGroupPercent: Number(p.multipleSupportGroupPercent) || undefined,
     form8332Release: ['none', 'received', 'given'].includes(p.form8332Release) ? p.form8332Release : undefined
   }));
 }
@@ -4446,7 +4456,7 @@ class TaxApp {
     ensure('cred-children', (Number(this.state.dependents?.childrenCount) || 0) > 0);
     ensure('cred-other-dependents', (Number(this.state.dependents?.otherDependentsCount) || 0) > 0);
     ensure('cred-age-blind', (Number(this.state.dependents?.age65OrBlindCount) || 0) > 0);
-    ensure('cred-child-care', (Number(this.state.dependents?.childCareExpenses) || 0) > 0);
+    ensure('cred-child-care', (Number(this.state.dependents?.childCareExpenses) || 0) > 0 || (Number(this.state.dependents?.priorYearCareExpenses?.paidThisYear) || 0) > 0);
     ensure('cred-aotc', (Number(this.state.dependents?.educationExpensesAotc) || 0) > 0 || (this.state.dependents?.educationStudents || []).length > 0);
     ensure('cred-llc', (Number(this.state.dependents?.educationExpensesLlc) || 0) > 0);
     ensure('cred-foreign-tax', (Number(this.state.dependents?.foreignTaxCredit) || 0) > 0);
@@ -4676,6 +4686,13 @@ class TaxApp {
         case 'input-other-dependents': return Number(this.state.dependents?.otherDependentsCount) || 0;
         case 'input-age65-blind': return Number(this.state.dependents?.age65OrBlindCount) || 0;
         case 'input-child-care': return Number(this.state.dependents?.childCareExpenses) || 0;
+        case 'input-care-prior-paid': return Number(this.state.dependents?.priorYearCareExpenses?.paidThisYear) || 0;
+        case 'input-care-prior-line3': return Number(this.state.dependents?.priorYearCareExpenses?.priorLine3) || 0;
+        case 'input-care-prior-persons': return Number(this.state.dependents?.priorYearCareExpenses?.qualifyingPersons) || 0;
+        case 'input-care-prior-benefits': return Number(this.state.dependents?.priorYearCareExpenses?.priorBenefits) || 0;
+        case 'input-care-prior-earned': return Number(this.state.dependents?.priorYearCareExpenses?.priorEarnedIncome) || 0;
+        case 'input-care-prior-line6': return Number(this.state.dependents?.priorYearCareExpenses?.priorLine6) || 0;
+        case 'input-care-prior-agi': return Number(this.state.dependents?.priorYearCareExpenses?.priorAgi) || 0;
         case 'input-edu-aotc': return Number(this.state.dependents?.educationExpensesAotc) || 0;
         case 'input-edu-llc': return Number(this.state.dependents?.educationExpensesLlc) || 0;
         case 'input-foreign-tax-credit': return Number(this.state.dependents?.foreignTaxCredit) || 0;
@@ -4844,6 +4861,27 @@ class TaxApp {
       const people = sr && !sr.fromTypedCount ? sr.people.map(p => `${names[p.who]}: ${p.qualifies ? 'yes' : `no${p.reason ? ` (${escapeHtml(p.reason)})` : ''}`}`).join('; ') : '';
       inputsHtml = `${sr?.fromTypedCount ? numBox(entry.inputIds[0], 'Number of you and your spouse age 65 or older (older entry; used until a date of birth is entered in the household panel)', true) : ''}
         <div class="w2-extra-hint">Each person with an SSN valid for employment who was 65 by the end of the year, from the dates of birth in the household panel. Not allowed when married filing separately.${people ? ` ${people}.` : ''}${sr ? ` Deduction ${formatCurrency(sr.deduction)}.` : ''}</div>`;
+    } else if (entry.key === 'cred-child-care') {
+      // Form 2441 line 9b, Worksheet A (WP-F6b): last year's expenses paid this year, with last year's figures.
+      const py = this.state.year - 1;
+      const sp = this.state.dependents?.priorYearCareExpenses?.priorSpouseEarnedIncome;
+      const wa = calculateTaxes(this.state).creditsCalc.form2441WorksheetA;
+      inputsHtml = `${numBox(entry.inputIds[0])}
+        <details style="margin-top:0.5rem;"${(Number(this.state.dependents?.priorYearCareExpenses?.paidThisYear) || 0) > 0 ? ' open' : ''}>
+          <summary>${py} care expenses paid in ${this.state.year} (Form 2441 line 9b)</summary>
+          <div class="panel-multi-inputs">
+            ${numBox('input-care-prior-paid', `${py} qualified expenses paid in ${this.state.year} (Worksheet A line 2)`)}
+            ${numBox('input-care-prior-line3', `${py} Form 2441 line 3 (line 1)`)}
+            ${numBox('input-care-prior-persons', `Qualifying persons in ${py} (line 4)`, true)}
+            ${numBox('input-care-prior-benefits', `${py} dependent care benefits, Form 2441 lines 24 and 25 (line 5)`)}
+            ${numBox('input-care-prior-earned', `Your ${py} earned income (line 7)`)}
+            <div><label for="input-care-prior-spouse-earned" class="panel-input-label">Spouse's ${py} earned income, if married then (line 7)</label>
+              <div class="w2-input-wrapper"><span class="currency-symbol">$</span><input type="number" step="any" class="w2-input" id="input-care-prior-spouse-earned" value="${sp === undefined ? '' : sp}" placeholder="—"></div></div>
+            ${numBox('input-care-prior-line6', `${py} Form 2441 line 6 (line 9)`)}
+            ${numBox('input-care-prior-agi', `${py} adjusted gross income (line 11)`)}
+          </div>
+          ${wa ? `<div class="w2-extra-hint">Worksheet A: line 10 ${formatCurrency(wa['10'])} × ${wa['12'].toFixed(2)} = ${formatCurrencyExact(wa['13'])} on line 9b. Attach the worksheet or a statement with the care provider and the person cared for.</div>` : ''}
+        </details>`;
     } else if (entry.key === 'cred-children' || entry.key === 'cred-other-dependents' || entry.key === 'cred-age-blind') {
       inputsHtml = numBox(entry.inputIds[0], undefined, true);
     } else {
@@ -4996,6 +5034,23 @@ class TaxApp {
     bindNum('input-other-dependents', v => this.state.dependents.otherDependentsCount = v);
     bindNum('input-age65-blind', v => this.state.dependents.age65OrBlindCount = v);
     bindNum('input-child-care', v => this.state.dependents.childCareExpenses = v);
+    const priorCare = () => {
+      if (!this.state.dependents.priorYearCareExpenses) this.state.dependents.priorYearCareExpenses = { paidThisYear: 0 };
+      return this.state.dependents.priorYearCareExpenses;
+    };
+    bindNum('input-care-prior-paid', v => { priorCare().paidThisYear = v; });
+    bindNum('input-care-prior-line3', v => { priorCare().priorLine3 = v; });
+    bindNum('input-care-prior-persons', v => { priorCare().qualifyingPersons = v; });
+    bindNum('input-care-prior-benefits', v => { priorCare().priorBenefits = v; });
+    bindNum('input-care-prior-earned', v => { priorCare().priorEarnedIncome = v; });
+    bindNum('input-care-prior-line6', v => { priorCare().priorLine6 = v; });
+    bindNum('input-care-prior-agi', v => { priorCare().priorAgi = v; });
+    const spouseEarned = document.getElementById('input-care-prior-spouse-earned') as HTMLInputElement | null;
+    if (spouseEarned) spouseEarned.addEventListener('input', () => {
+      const v = Number(spouseEarned.value);
+      priorCare().priorSpouseEarnedIncome = spouseEarned.value === '' || isNaN(v) ? undefined : Math.max(0, v);
+      this.recalculateAndRender();
+    });
     bindNum('input-edu-aotc', v => this.state.dependents.educationExpensesAotc = v);
     bindNum('input-edu-llc', v => this.state.dependents.educationExpensesLlc = v);
     bindNum('input-foreign-tax-credit', v => this.state.dependents.foreignTaxCredit = v);

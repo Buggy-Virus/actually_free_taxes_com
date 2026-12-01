@@ -14877,6 +14877,1204 @@
         "creditsCalc.childCareCredit": 660
       },
       "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.pub501_tiebreak_ex1_grandparent_higher_agi",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Qualifying Child of More Than One Person, Example 1: you (unmarried, AGI $9,000) and your 3-year-old child Jordan lived with your parent (AGI $15,000) all year; you agree to let your parent claim Jordan, so your parent can claim Jordan as a qualifying child. Figured from the parent's (grandparent's) return: Jordan is a grandchild, the other qualifying person is Jordan's parent with AGI 9,000 who does not claim Jordan; grandparent's AGI 15,000 is higher, so Jordan is the grandparent's qualifying child (and child tax credit child).",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.f1040.dependents"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Jordan",
+              "dateOfBirth": "2022-06-15",
+              "relationship": "grandchild",
+              "monthsLivedWithYou": 12,
+              "otherQualifyingPerson": "parent",
+              "otherPersonAgi": 9000,
+              "otherPersonClaims": false
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingChild": true,
+        "dependentsCalc.people.0.dependent": true,
+        "dependentsCalc.ctcChildren": 1
+      }
+    },
+    {
+      "id": "FED.2025.pub501_tiebreak_ex2_parent_higher_agi",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Qualifying Child of More Than One Person, Example 2: the facts of Example 1 except your AGI is $18,000. 'Because your parent's AGI isn't higher than yours, your parent can't claim Jordan.' Figured from the grandparent's return (AGI 15,000; Jordan's parent's AGI 18,000, not claiming): Jordan is not the grandparent's qualifying child, and not a qualifying relative either (Jordan is the qualifying child of another taxpayer).",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.f1040.dependents",
+        "FED.sch8812.eligibility"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Jordan",
+              "dateOfBirth": "2022-06-15",
+              "relationship": "grandchild",
+              "monthsLivedWithYou": 12,
+              "otherQualifyingPerson": "parent",
+              "otherPersonAgi": 18000,
+              "otherPersonClaims": false
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingChild": false,
+        "dependentsCalc.people.0.dependent": false,
+        "dependentsCalc.ctcChildren": 0,
+        "dependentsCalc.odcDependents": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub501_tiebreak_ex3_both_claim_parent_wins",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Qualifying Child of More Than One Person, Example 3: the facts of Example 1 except you and your parent both claim Jordan; 'you, as the child's parent, will be the only one allowed to claim the child as a qualifying child.' Figured from your return (AGI 9,000; the other person is your parent, not Jordan's parent, AGI 15,000, also claiming): Jordan stays your qualifying child although your AGI is lower.",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.f1040.dependents"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 9000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Jordan",
+              "dateOfBirth": "2022-06-15",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "otherQualifyingPerson": "other",
+              "otherPersonAgi": 15000,
+              "otherPersonClaims": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingChild": true,
+        "dependentsCalc.people.0.eicQualifyingChild": true,
+        "dependentsCalc.ctcChildren": 1
+      }
+    },
+    {
+      "id": "FED.2025.pub501_tiebreak_ex3_grandparent_loses",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Qualifying Child of More Than One Person, Example 3, from the grandparent's return: you and your parent both claim Jordan; 'The IRS will disallow your parent's claim to the five tax benefits listed earlier based on Jordan. However, your parent may qualify for the earned income credit as a taxpayer without a qualifying child.' Grandparent AGI 15,000; Jordan's parent (AGI 9,000) claims Jordan: Jordan is not the grandparent's qualifying child for the dependency, CTC or EIC.",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.f1040.dependents",
+        "FED.sch8812.eligibility"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Jordan",
+              "dateOfBirth": "2022-06-15",
+              "relationship": "grandchild",
+              "monthsLivedWithYou": 12,
+              "otherQualifyingPerson": "parent",
+              "otherPersonAgi": 9000,
+              "otherPersonClaims": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingChild": false,
+        "dependentsCalc.people.0.eicQualifyingChild": false,
+        "dependentsCalc.ctcChildren": 0,
+        "dependentsCalc.eicChildren": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub501_tiebreak_ex7_separated_parents_longer_residence",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Qualifying Child of More Than One Person, Examples 6 and 7: your spouse moved out on August 1, 2025; the 10-year-old child lived with you in August and September and with your spouse for the rest of the year, so 9 months with you (January-September) and 10 with your spouse (January-July, October-December). Both claim the child on separate returns: 'only your spouse will be allowed to treat your child as a qualifying child ... because, during 2025, the child lived with your spouse longer than with you. If you claimed the child tax credit for your child, the IRS will disallow your claim.' Married filing separately, AGI 40,000 (not given in the example; AGI does not decide this case).",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.f1040.dependents",
+        "FED.sch8812.eligibility"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2015-03-10",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 9,
+              "otherQualifyingPerson": "parent",
+              "otherPersonMonthsWithChild": 10,
+              "otherPersonAgi": 30000,
+              "otherPersonClaims": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingChild": false,
+        "dependentsCalc.ctcChildren": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub501_tiebreak_ex9_unmarried_parents_lower_agi",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Qualifying Child of More Than One Person, Example 9: you, your 5-year-old child Marley and Marley's other parent (not married to you) lived together all year; your AGI $12,000, the other parent's $14,000; both claim Marley: 'only the other parent will be allowed to treat Marley as a qualifying child ... the other parent's AGI, $14,000, is more than your AGI, $12,000 ... you may be able to claim the earned income credit as a taxpayer without a qualifying child.' Your return: Marley is not your qualifying child for the CTC or EIC.",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.f1040.dependents",
+        "FED.sch8812.eligibility"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 12000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Marley",
+              "dateOfBirth": "2020-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "otherQualifyingPerson": "parent",
+              "otherPersonMonthsWithChild": 12,
+              "otherPersonAgi": 14000,
+              "otherPersonClaims": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingChild": false,
+        "dependentsCalc.people.0.eicQualifyingChild": false,
+        "dependentsCalc.ctcChildren": 0,
+        "dependentsCalc.eicChildren": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub501_tiebreak_ex9_unmarried_parents_higher_agi",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Qualifying Child of More Than One Person, Example 9, from the other parent's return (AGI 14,000; you, the other parent with AGI 12,000, also claim Marley; Marley lived 12 months with each): the parent with the higher AGI, so Marley is this parent's qualifying child for the CTC and the EIC.",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.f1040.dependents"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 14000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Marley",
+              "dateOfBirth": "2020-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "otherQualifyingPerson": "parent",
+              "otherPersonMonthsWithChild": 12,
+              "otherPersonAgi": 12000,
+              "otherPersonClaims": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingChild": true,
+        "dependentsCalc.people.0.eicQualifyingChild": true,
+        "dependentsCalc.ctcChildren": 1,
+        "dependentsCalc.eicChildren": 1
+      }
+    },
+    {
+      "id": "FED.2025.pub501_tiebreak_ex10_no_parent_highest_agi",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Qualifying Child of More Than One Person, Example 10: you (AGI $9,300) and your sibling's child Reid lived with your parent (AGI $15,000) all year; Reid's parents don't live with you or Reid, so no parent can claim Reid; 'only your parent can treat Reid as a qualifying child ... your parent's AGI, $15,000, is more than your AGI, $9,300.' Your return: Reid (niece/nephew) is not your qualifying child or dependent. The example gives no age; 'Reid meets the ... age ... test', so a birth date making Reid 8 is used.",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.f1040.dependents"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 9300
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Reid",
+              "dateOfBirth": "2017-05-05",
+              "relationship": "niece_nephew",
+              "monthsLivedWithYou": 12,
+              "otherQualifyingPerson": "other",
+              "otherPersonAgi": 15000,
+              "otherPersonClaims": false
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingChild": false,
+        "dependentsCalc.people.0.dependent": false,
+        "dependentsCalc.ctcChildren": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub501_tiebreak_ex10_grandparent_keeps",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Qualifying Child of More Than One Person, Example 10, from your parent's return (AGI 15,000): Reid is the grandchild; the other qualifying person (you, Reid's aunt or uncle, AGI 9,300) is not a parent; no parent can claim Reid, so the highest AGI wins: Reid is your parent's qualifying child. Age assumed as in FED.2025.pub501_tiebreak_ex10_no_parent_highest_agi.",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.f1040.dependents"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 15000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Reid",
+              "dateOfBirth": "2017-05-05",
+              "relationship": "grandchild",
+              "monthsLivedWithYou": 12,
+              "otherQualifyingPerson": "other",
+              "otherPersonAgi": 9300,
+              "otherPersonClaims": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.qualifyingChild": true,
+        "dependentsCalc.ctcChildren": 1
+      }
+    },
+    {
+      "id": "FED.2025.pub501_tiebreak_kody_ex2_grandparent_lower_agi",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Applying the tiebreaker rules to divorced or separated parents, Examples 1 and 2: you and your 5-year-old child Kody lived all year with your parent, who paid the entire cost of the home; Kody's other parent claims the child tax credit under the divorced-or-separated-parents rules. Example 2: your AGI $25,000, your parent's $21,000: 'Your parent can't claim Kody as a qualifying child for any purpose because your parent's AGI isn't higher than yours.' Your parent's return (AGI 21,000): Kody is a grandchild, the other qualifying person is Kody's parent (AGI 25,000, not claiming for HOH or EIC): not an EIC qualifying child and not an HOH qualifying person.",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.cross_cutting.filing_status_tests"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 21000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kody",
+              "dateOfBirth": "2020-02-02",
+              "relationship": "grandchild",
+              "monthsLivedWithYou": 12,
+              "otherQualifyingPerson": "parent",
+              "otherPersonAgi": 25000,
+              "otherPersonClaims": false
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.eicQualifyingChild": false,
+        "dependentsCalc.people.0.hohQualifyingPerson": false,
+        "dependentsCalc.eicChildren": 0,
+        "filingStatusCheck.eligible": false
+      }
+    },
+    {
+      "id": "FED.2025.pub501_msa_ex1_45_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Multiple Support Agreement, Example 1: you and your siblings Sam, Bobbi and Dani provide the entire support of your parent: you 45%, Sam 35%, Bobbi and Dani 10% each. 'Either you or Sam can claim your parent as a dependent; the one who doesn't must sign a statement ... must attach Form 2120.' Your return, with Sam's signed statement: your parent (no gross income given; none entered) is your dependent under the agreement and gives the credit for other dependents.",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.f1040.dependents"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Parent",
+              "dateOfBirth": "1950-01-10",
+              "relationship": "parent",
+              "monthsLivedWithYou": 0,
+              "multipleSupportAgreement": true,
+              "multipleSupportYourPercent": 45,
+              "multipleSupportGroupPercent": 100
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.dependent": true,
+        "dependentsCalc.people.0.multipleSupportAgreement": true,
+        "dependentsCalc.odcDependents": 1
+      }
+    },
+    {
+      "id": "FED.2025.pub501_msa_ex1_10_percent",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Multiple Support Agreement, Example 1, Bobbi's return: Bobbi provided 10% of the parent's support. 'Because neither Bobbi nor Dani provides more than 10% of the support, neither can claim your parent as a dependent.'",
+      "covers": [
+        "FED.cross_cutting.dependent_tests"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Parent",
+              "dateOfBirth": "1950-01-10",
+              "relationship": "parent",
+              "monthsLivedWithYou": 0,
+              "multipleSupportAgreement": true,
+              "multipleSupportYourPercent": 10,
+              "multipleSupportGroupPercent": 100
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.dependent": false,
+        "dependentsCalc.odcDependents": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub501_msa_ex2_group_under_half",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Multiple Support Agreement, Example 2: you and your sibling each provide 20% of your parent's support; the other 60% comes from two unrelated persons the parent doesn't live with. 'Because more than half of your parent's support is provided by persons who can't claim your parent as a dependent, no one can claim your parent as a dependent.' Your share 20%, the group that could claim 40%.",
+      "covers": [
+        "FED.cross_cutting.dependent_tests"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Parent",
+              "dateOfBirth": "1950-01-10",
+              "relationship": "parent",
+              "monthsLivedWithYou": 0,
+              "multipleSupportAgreement": true,
+              "multipleSupportYourPercent": 20,
+              "multipleSupportGroupPercent": 40
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.dependent": false,
+        "dependentsCalc.odcDependents": 0
+      }
+    },
+    {
+      "id": "FED.2025.pub501_msa_ex3_lives_with_you",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Multiple Support Agreement, Example 3: your parent lives with you and gets 25% of their support from social security, 40% from you, 24% from a relative and 11% from a friend. 'Either you or the relative can claim your parent as a dependent if the other signs a statement agreeing not to.' The friend could not claim the parent (not related and not living with the friend), so the group is you and the relative, 64%.",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.f1040.dependents"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Parent",
+              "dateOfBirth": "1950-01-10",
+              "relationship": "parent",
+              "monthsLivedWithYou": 12,
+              "multipleSupportAgreement": true,
+              "multipleSupportYourPercent": 40,
+              "multipleSupportGroupPercent": 64
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.dependent": true,
+        "dependentsCalc.odcDependents": 1
+      }
+    },
+    {
+      "id": "FED.2025.pub501_msa_not_hoh_qualifying_person",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Table 4 (Who Is a Qualifying Person Qualifying You To File as Head of Household?), footnote 5: 'If you can claim a person as a dependent only because of a multiple support agreement, that person isn't a qualifying person.' Facts of Multiple Support Agreement Example 3 (parent lives with you all year; you 40%, the group 64%), filer unmarried, paid over half the cost of the home and of the parent's home, filing head of household: the parent is a dependent but not a qualifying person, so the filer does not qualify for head of household.",
+      "covers": [
+        "FED.cross_cutting.dependent_tests",
+        "FED.cross_cutting.filing_status_tests",
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "paidOverHalfParentHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Parent",
+              "dateOfBirth": "1950-01-10",
+              "relationship": "parent",
+              "monthsLivedWithYou": 12,
+              "multipleSupportAgreement": true,
+              "multipleSupportYourPercent": 40,
+              "multipleSupportGroupPercent": 64
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.dependent": true,
+        "dependentsCalc.people.0.hohQualifyingPerson": false,
+        "dependentsCalc.hohQualifyingPerson": false,
+        "filingStatusCheck.eligible": false
+      }
+    },
+    {
+      "id": "FED.2025.stepsibling_child_not_qualifying_relative",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Relatives who don't have to live with you: the list names 'A son or daughter of your brother or sister' and 'A son or daughter of your half brother or half sister', not a child of a stepbrother or stepsister, who must 'Live with you all year as a member of your household'. A 30-year-old son of your stepsister (too old to be a qualifying child), no gross income, you provide over half his support, lived with you 8 months: not a qualifying relative, so not a dependent.",
+      "covers": [
+        "FED.cross_cutting.dependent_tests"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 60000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Stepsister's son",
+              "dateOfBirth": "1995-03-03",
+              "relationship": "sibling_descendant_other",
+              "monthsLivedWithYou": 8,
+              "youProvidedOverHalfSupport": true
+            },
+            {
+              "id": 2,
+              "name": "Sister's son",
+              "dateOfBirth": "1995-03-03",
+              "relationship": "niece_nephew",
+              "monthsLivedWithYou": 8,
+              "youProvidedOverHalfSupport": true
+            }
+          ]
+        }
+      },
+      "expect": {
+        "dependentsCalc.people.0.dependent": false,
+        "dependentsCalc.people.1.dependent": true,
+        "dependentsCalc.odcDependents": 1
+      }
+    },
+    {
+      "id": "FED.2025.pub501_home_cost_worksheet_over_half",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025) Worksheet 1, Cost of Keeping Up a Home: Totals less the total amount you paid = amount others paid; 'If the total amount you paid is more than the amount others paid, you meet the requirement.' Total cost 24,000, you paid 12,500, others 11,500: met. Unmarried filer, 6-year-old daughter lived in the home all year, filing head of household (the yes/no box is left unanswered): eligible.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": false,
+          "homeCostTotal": 24000,
+          "homeCostYouPaid": 12500
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Daughter",
+              "dateOfBirth": "2019-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": true
+      }
+    },
+    {
+      "id": "FED.2025.pub501_home_cost_worksheet_exactly_half",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025) Worksheet 1: the same facts as FED.2025.pub501_home_cost_worksheet_over_half except you paid 12,000 of the 24,000; others paid 12,000, and 12,000 is not more than 12,000, so the requirement ('pay more than half') is not met and the filer does not qualify for head of household, although the yes/no box says yes (the worksheet amounts decide).",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true,
+          "homeCostTotal": 24000,
+          "homeCostYouPaid": 12000
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Daughter",
+              "dateOfBirth": "2019-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": false
+      }
+    },
+    {
+      "id": "FED.2025.pub501_hoh_nonresident_alien_spouse",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Head of Household, Nonresident alien spouse: 'You are considered unmarried for head of household purposes if your spouse was a nonresident alien at any time during the year and you don't choose to treat your nonresident spouse as a resident alien. However, your spouse isn't a qualifying person.' Married on December 31, did not live apart from the spouse, spouse a nonresident alien for part of the year, no election; paid over half the cost of the home; son, 10, lived there all year: eligible for head of household.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": true,
+          "paidOverHalfHomeCost": true
+        },
+        "spouse": {
+          "nonresidentAlienPartOfYear": true
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2015-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": true
+      }
+    },
+    {
+      "id": "FED.2025.pub501_hoh_nonresident_spouse_treated_as_resident",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Head of Household, Choice to treat spouse as resident: 'You are considered married if you choose to treat your spouse as a resident alien.' The facts of FED.2025.pub501_hoh_nonresident_alien_spouse with the choice made and no living apart: not considered unmarried, so not eligible for head of household.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": true,
+          "paidOverHalfHomeCost": true,
+          "residentElection": true
+        },
+        "spouse": {
+          "nonresidentAlienPartOfYear": true
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2015-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": false
+      }
+    },
+    {
+      "id": "FED.2025.pub501_mfj_nonresident_spouse_no_election",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Married Filing Jointly, Nonresident alien or dual-status alien: 'Generally, a married couple can't file a joint return if either spouse is a nonresident alien at any time during the year. However, you and your spouse can choose to be treated as U.S. residents for the entire year.' Married couple filing jointly, spouse a nonresident alien for part of the year, no choice made: not eligible.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "spouse": {
+          "nonresidentAlienPartOfYear": true
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ]
+      },
+      "expect": {
+        "filingStatusCheck.eligible": false
+      }
+    },
+    {
+      "id": "FED.2025.pub501_mfj_nonresident_spouse_election",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Married Filing Jointly, Nonresident alien or dual-status alien: the facts of FED.2025.pub501_mfj_nonresident_spouse_no_election with the choice to be treated as U.S. residents for the entire year: the joint return is allowed.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true,
+          "residentElection": true
+        },
+        "spouse": {
+          "nonresidentAlienPartOfYear": true
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ]
+      },
+      "expect": {
+        "filingStatusCheck.eligible": true
+      }
+    },
+    {
+      "id": "FED.2025.pub501_qss_not_entitled_to_joint_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Qualifying Surviving Spouse, Eligibility rules: '1. You were entitled to file a joint return with your spouse for the year your spouse died. It doesn't matter whether you actually filed a joint return.' The facts of FED.2025.qss_eligibility_spouse_died_2023 (spouse died 2023, daughter in the home all year, over half the cost paid) except the filer was not entitled to file jointly for 2023: not eligible.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "spouseDeathYear": 2023,
+          "jointReturnEntitledInDeathYear": false
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Daughter",
+              "dateOfBirth": "2015-09-09",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": false,
+        "dependentsCalc.qssQualifyingChild": true
+      }
+    },
+    {
+      "id": "FED.2025.i2441_worksheet_a_example_600_paid_late",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2441.pdf",
+      "sourceNote": "2025 Instructions for Form 2441, Line 9b example ('In 2024, you had childcare expenses of $2,600 for your 4-year-old child. Of the $2,600, you paid $2,000 in 2024 and $600 in 2025') worked on Worksheet A. Assumed 2024 figures (not in the example): 2024 Form 2441 line 3 = 2,000 and line 6 = 2,000, earned income and AGI 30,000, unmarried, no benefits. Worksheet A: 1) 2,000; 2) 600; 3) 2,600; 4) 3,000 (one qualifying person); 5) 0; 6) 3,000; 7) 30,000; 8) smallest of 2,600, 3,000, 30,000 = 2,600; 9) 2,000; 10) 600; 11) 30,000; 12) 'Over 29,000 but not over 31,000' = 0.27; 13) 600 x 0.27 = 162 = line 9b. 2025: no 2025 expenses (line 9a 0), single, wages 30,000; line 10 (tax) is above 162, so line 11 = 162.",
+      "covers": [
+        "FED.sch3.2"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 0,
+          "priorYearCareExpenses": {
+            "paidThisYear": 600,
+            "priorLine3": 2000,
+            "qualifyingPersons": 1,
+            "priorBenefits": 0,
+            "priorEarnedIncome": 30000,
+            "priorLine6": 2000,
+            "priorAgi": 30000
+          },
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441WorksheetA.12": 0.27,
+        "creditsCalc.form2441.9b": 162,
+        "creditsCalc.form2441.9c": 162,
+        "creditsCalc.form2441.11": 162,
+        "creditsCalc.childCareCredit": 162
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.i2441_worksheet_a_two_persons_benefits",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i2441--dft.pdf",
+      "sourceNote": "2026 draft Instructions for Form 2441, Worksheet A (Worksheet for 2025 Expenses Paid in 2026). Married filing jointly; 2025: two qualifying persons, Form 2441 line 3 = 4,000, line 6 = 4,000, benefits on lines 24 and 25 = 1,000, earned income 50,000 and 20,000, AGI 70,000; 2025 expenses paid in 2026 = 3,000. 1) 4,000; 2) 3,000; 3) 7,000; 4) 6,000; 5) 1,000; 6) 5,000; 7) smaller of 50,000 and 20,000 = 20,000; 8) 5,000; 9) 4,000; 10) 1,000; 11) 70,000; 12) '43,000 - No limit' = 0.20; 13) 200 = line 9b. No 2026 expenses, so line 9c = 200.",
+      "covers": [
+        "FED.sch3.2"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 0,
+          "priorYearCareExpenses": {
+            "paidThisYear": 3000,
+            "priorLine3": 4000,
+            "qualifyingPersons": 2,
+            "priorBenefits": 1000,
+            "priorEarnedIncome": 50000,
+            "priorSpouseEarnedIncome": 20000,
+            "priorLine6": 4000,
+            "priorAgi": 70000
+          },
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2019-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2021-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441WorksheetA.8": 5000,
+        "creditsCalc.form2441WorksheetA.10": 1000,
+        "creditsCalc.form2441.9b": 200,
+        "creditsCalc.form2441.9c": 200
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.i2441_worksheet_a_no_increase",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2441--2024.pdf",
+      "sourceNote": "2024 Instructions for Form 2441, Worksheet A (Worksheet for 2023 Expenses Paid in 2024): line 10 'If zero or less, stop here. You can't increase your 2024 credit by any previous year's expenses.' 2023: one qualifying person, line 3 = 3,000 and line 6 = 3,000 (the limit was already used), earned income 40,000, AGI 40,000; 2023 expenses paid in 2024 = 500. 3) 3,500; 6) 3,000; 8) 3,000; 9) 3,000; 10) 0: line 9b = 0. 2024 expenses 2,000 with wages 40,000 (single): line 9a = 2,000 x 0.22 = 440, line 9c = 440.",
+      "covers": [
+        "FED.sch3.2"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 2000,
+          "priorYearCareExpenses": {
+            "paidThisYear": 500,
+            "priorLine3": 3000,
+            "qualifyingPersons": 1,
+            "priorEarnedIncome": 40000,
+            "priorLine6": 3000,
+            "priorAgi": 40000
+          },
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2019-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441WorksheetA.10": 0,
+        "creditsCalc.form2441.9b": 0,
+        "creditsCalc.form2441.9a": 440,
+        "creditsCalc.form2441.9c": 440
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.pub915_repayment_over_3000_deduction_wins",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025), Repayments More Than Gross Benefits, Deduction exceeds $3,000: figure the tax (1) with the itemized deduction on Schedule A line 16 and (2) without it, less the decrease in the earlier years' tax; the tax is the smaller. Single, wages 120,000; SSA-1099 box 5 = (6,000), all benefits taxed in earlier years; refigured earlier years' tax decrease 400; mortgage interest 12,000. Method 1: itemized 12,000 + 6,000 = 18,000 (over the $15,750 standard deduction, 2025 Form 1040 instructions); taxable income 102,000; 2025 Tax Computation Worksheet Section A: 102,000 x 0.22 - 5,086.00 = 17,354.00. Method 2: standard deduction 15,750, taxable 104,250, 104,250 x 0.24 - 7,153.00 = 17,867.00, less 400 = 17,467.00. Method 1 is smaller: deduct 6,000 on Schedule A.",
+      "covers": [
+        "FED.input_docs.ssa_1099"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 120000
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 12000
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": -6000,
+              "repaymentTaxedEarlier": 6000,
+              "repaymentTaxDecrease": 400
+            }
+          ]
+        }
+      },
+      "expect": {
+        "claimOfRight.method": "deduction",
+        "claimOfRight.deduction": 6000,
+        "claimOfRight.credit": 0,
+        "itemizedCalc.scheduleALines.line16_1341": 6000,
+        "deductionCalc.result": 18000,
+        "taxableIncomeCalc.result": 102000,
+        "taxBeforeCreditsCalc.result": 17354,
+        "claimOfRight.netWithDeduction": -17354,
+        "claimOfRight.netWithCredit": -17467
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.pub915_repayment_over_3000_credit_wins",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025), Deduction exceeds $3,000: the facts of FED.2025.pub915_repayment_over_3000_deduction_wins except the refigured earlier years' tax decrease is 900. Method 1: 17,354.00. Method 2: 17,867.00 - 900 = 16,967.00, smaller: 'claim a credit for the amount from step 2c above on Schedule 3 (Form 1040), line 13z. Enter \"I.R.C. 1341\"'. The return takes the standard deduction (itemized 12,000 is below 15,750) and a 900 refundable credit.",
+      "covers": [
+        "FED.input_docs.ssa_1099"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 120000
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 12000
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": -6000,
+              "repaymentTaxedEarlier": 6000,
+              "repaymentTaxDecrease": 900
+            }
+          ]
+        }
+      },
+      "expect": {
+        "claimOfRight.method": "credit",
+        "claimOfRight.deduction": 0,
+        "claimOfRight.credit": 900,
+        "deductionCalc.result": 15750,
+        "taxableIncomeCalc.result": 104250,
+        "taxBeforeCreditsCalc.result": 17867,
+        "creditsCalc.totalRefundableCredits": 900,
+        "claimOfRight.netWithDeduction": -17354,
+        "claimOfRight.netWithCredit": -16967
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2025.pub915_repayment_3000_or_less_not_deductible",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+      "sourceNote": "Pub. 915 (2025), Repayment of benefits received in an earlier year: 'If the figure is $3,000 or less, it is a miscellaneous itemized deduction and can no longer be deducted.' Single, wages 120,000, mortgage interest 12,000; SSA-1099 box 5 = (2,500), all taxed in earlier years: no deduction and no credit; Schedule A total 12,000 is below the 15,750 standard deduction.",
+      "covers": [
+        "FED.input_docs.ssa_1099"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 120000
+          }
+        ],
+        "itemizedDeductions": {
+          "mortgageInterest": 12000
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "type": "SSA-1099",
+              "payer": "Social Security Administration",
+              "amount": -2500,
+              "repaymentTaxedEarlier": 2500,
+              "repaymentTaxDecrease": 500
+            }
+          ]
+        }
+      },
+      "expect": {
+        "claimOfRight.eligible": false,
+        "claimOfRight.method": "none",
+        "claimOfRight.deduction": 0,
+        "claimOfRight.credit": 0,
+        "itemizedCalc.scheduleALines.line16_1341": 0,
+        "deductionCalc.result": 15750,
+        "creditsCalc.totalRefundableCredits": 0
+      },
+      "rounding": "cent"
     }
   ]
 }

@@ -488,7 +488,7 @@
       "engineAnchor": "const ctc = r.dependent && r.dependencyQc && r.age !== null && r.age < 17 && id === 'ssn' && usOnly && filerCtcSsnOk;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.itin_filer_child_odc_not_ctc",
-      "gap": "Per person: qualifying-child tests, under 17 at year end, the child's SSN valid for employment, U.S. citizenship, and the filer SSN rule (2025-2026: the filer or one spouse with an SSN valid for employment and the other with an SSN or ITIN; 2024: an SSN or ITIN for each). A child who fails the CTC tests can still give the $500 ODC. After a disallowance the user says whether Form 8862 is needed (flagged) or a 2- or 10-year ban applies (CTC, ACTC and ODC set to 0); the Form 2555 bar on the ACTC is in FED.sch8812.actc. Remaining: the gaps listed under FED.cross_cutting.dependent_tests, and Form 8862 itself is not produced (FED.f8862.form). The 2026 SSN rule is confirmed by the 2026 draft Schedule 8812 instructions (\"To claim the CTC or ACTC on either your original or an amended 2026 return, you must have a valid SSN\").",
+      "gap": "Per person: qualifying-child tests, under 17 at year end, the child's SSN valid for employment, U.S. citizenship, and the filer SSN rule (2025-2026: the filer or one spouse with an SSN valid for employment and the other with an SSN or ITIN; 2024: an SSN or ITIN for each). A child who fails the CTC tests can still give the $500 ODC; a child lost under the tiebreaker rules gives neither (WP-F6b). After a disallowance the user says whether Form 8862 is needed (flagged) or a 2- or 10-year ban applies (CTC, ACTC and ODC set to 0); the Form 2555 bar on the ACTC is in FED.sch8812.actc. Remaining: the gaps listed under FED.cross_cutting.dependent_tests, and Form 8862 itself is not produced (FED.f8862.form). The 2026 SSN rule is confirmed by the 2026 draft Schedule 8812 instructions (\"To claim the CTC or ACTC on either your original or an amended 2026 return, you must have a valid SSN\").",
       "verified": {
         "date": "2026-11-29",
         "source": "https://www.irs.gov/pub/irs-dft/i1040s8--dft.pdf",
@@ -1815,13 +1815,13 @@
       "authority": "https://www.ssa.gov/manage-benefits/get-benefit-letter",
       "status": "partial",
       "engineAnchor": "ssaGrossTotal += amt;",
-      "gap": "Box 5 (net benefits, which may be negative) of every form feeds the worksheet, with each form's owner on a joint return; box 6 withholding is credited; Medicare premiums shown on the form are added to Schedule A line 1 (WP-F6); lump-sum payments for earlier years are entered with the earlier year's figures for the Pub. 915 election. Open: net repayments over $3,000 of benefits taxed in an earlier year (Schedule A line 16 deduction, or the IRC 1341 credit figured by refiguring the earlier years, whichever gives less tax; Pub. 915 Repayments More Than Gross Benefits) (WP-F7); Form RRB-1099 tier 1 has no separate input type (it can be entered as an SSA-1099) (WP-F7).",
+      "gap": "Box 5 (net benefits, which may be negative) of every form feeds the worksheet, with each form's owner on a joint return; box 6 withholding is credited; Medicare premiums shown on the form are added to Schedule A line 1 (WP-F6); lump-sum payments for earlier years are entered with the earlier year's figures for the Pub. 915 election. A net negative box 5 over $3,000 of benefits taxed in earlier years is deducted on Schedule A line 16 or, when it gives less tax, taken as the IRC 1341 credit on Schedule 3 line 13z; at $3,000 or less nothing is deducted (WP-F6b; calculateTaxes figures both methods and compares the refund or amount owed). The part taxed in earlier years and the earlier years' refigured tax decrease are entered, not computed from earlier returns. Open: Form RRB-1099 tier 1 has no separate input type (it can be entered as an SSA-1099) (WP-F7).",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-pdf/p915.pdf",
-        "finding": "Pub. 915 (2024, 2025, 2026): Form SSA-1099 boxes 3, 4, 5 and 6, Repayments More Than Gross Benefits (joint returns combine box 5), Lump-Sum Election."
+        "date": "2026-12-01",
+        "source": "https://www.irs.gov/pub/irs-prior/p915--2025.pdf",
+        "finding": "Pub. 915 for 2024 (p915--2024), 2025 (p915--2025) and 2026 (p915), Repayments More Than Gross Benefits: a negative total box 5 offsets other forms; the part that was benefits included in earlier years is deductible if more than $3,000 (at $3,000 or less a miscellaneous itemized deduction that can no longer be deducted); over $3,000 figure the tax with the deduction (Schedule A line 16; the 2026 edition says line 17) and without it less the earlier years' tax decrease (credit on Schedule 3 line 13z, 'I.R.C. 1341'), and take the smaller; equal taxes take the deduction. Boxes 3-6 and the lump-sum election read 2026-11-29."
       },
-      "testAnchor": "FED.2025.pub915_negative_box5_joint",
+      "testAnchor": "FED.2025.pub915_repayment_over_3000_deduction_wins",
       "testFile": "coverage/cases/federal.json"
     },
     {
@@ -2051,12 +2051,12 @@
       "engineFile": "src/household.ts",
       "engineAnchor": "export function checkFilingStatus(",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.hoh_without_qualifying_person",
-      "gap": "The engine checks the status chosen and reports problems and missing facts (filingStatusCheck): marital status at year end for single, MFJ and MFS; HOH Tests 1 and 2 with the person exclusions and the married-persons-who-live-apart rule; QSS spouse death year, remarriage, home cost and a child or stepchild who lived there all year. It does not change the status or the tax. Remaining: nonresident-alien spouse rules (considered unmarried; the election to file jointly), the QSS condition that a joint return could have been filed in the year of death, HOH via a multiple support agreement, and the cost-of-keeping-up-a-home computation are not modeled.",
+      "testAnchor": "FED.2025.pub501_hoh_nonresident_alien_spouse",
+      "gap": "The engine checks the status chosen and reports problems and missing facts (filingStatusCheck): marital status at year end for single, MFJ and MFS; a joint return with a spouse who was a nonresident alien during the year only with the choice to be treated as residents; HOH Tests 1 and 2 with the person exclusions (a dependent only by living with you all year, or only by a multiple support agreement), the married-persons-who-live-apart rule and a nonresident alien spouse (considered unmarried without the choice); QSS spouse death year, entitlement to a joint return for the year of death, remarriage, home cost and a child or stepchild who lived there all year; the cost of keeping up a home from Pub. 501 Worksheet 1 when the total and the amount paid are entered (WP-F6b). It does not change the status or the tax. Remaining: the kidnapped-child exception for HOH and QSS is not modeled, and births, deaths, adoptions and temporary absences rely on the months entered for each person.",
       "verified": {
-        "date": "2026-11-24",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "2025 Form 1040 instructions, Filing Status: Single, MFJ, MFS, HOH (considered unmarried, Test 1, Test 2 and its exclusions, married persons who live apart), QSS (conditions 1-5)."
+        "date": "2026-12-01",
+        "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+        "finding": "Pub. 501 (2025): Married Filing Jointly (Nonresident alien or dual-status alien, choice to be treated as residents), Head of Household (Considered Unmarried tests 1-5; Nonresident alien spouse; Choice to treat spouse as resident; Keeping Up a Home and Worksheet 1, 'If the total amount you paid is more than the amount others paid'; Table 4 and footnotes 1-6), Qualifying Surviving Spouse eligibility rules 1-5 (1: entitled to file a joint return for the year of death). The 2025 Form 1040 instructions, Filing Status, were read 2026-11-24."
       }
     },
     {
@@ -2070,12 +2070,12 @@
       "engineFile": "src/household.ts",
       "engineAnchor": "const dependencyQc = baseQc && supportQc && (residesHalf || received) && !given && !tieLost;",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.dependents_list_ctc_odc",
-      "gap": "Applied per person from the 2025 flowchart (Steps 1-5): relationship, age (IRS January 1 rule, younger than the filer or spouse), residency (more than 6 months), support, joint return, citizenship, the qualifying-relative gross income limit ($5,050 / $5,200 / $5,300) and support, the filer-can-be-claimed rule, and Form 8332 releases. Remaining: the tie-breaker rules are not computed (the user says whether another person takes the child); multiple support agreements, kidnapped children and the sheltered-workshop income exception are not modeled; residency is entered in whole months, so the day count and the birth/death exception rely on the user following the input help; a qualifying relative who is the son or daughter of a step-sibling is accepted.",
+      "testAnchor": "FED.2025.pub501_tiebreak_ex9_unmarried_parents_lower_agi",
+      "gap": "Applied per person from the 2025 flowchart (Steps 1-5): relationship, age (IRS January 1 rule, younger than the filer or spouse), residency (more than 6 months), support, joint return, citizenship, the qualifying-relative gross income limit ($5,050 / $5,200 / $5,300) and support, the filer-can-be-claimed rule, and Form 8332 releases. WP-F6b added the tiebreaker rules for a child who is also the qualifying child of one other person (parent vs non-parent, two parents by months and then AGI, no parent by highest AGI, a non-parent only with an AGI above the parent's; the filer's AGI comes from the return itself) and multiple support agreements (Form 2120: over 10% from the filer, over half from the persons who could claim; not an HOH qualifying person). A stepsibling's child or a grandniece is a qualifying relative only by living with the filer all year. Remaining: the tiebreaker takes one other person (with two or more, the user enters the strongest claim), equal AGIs are read against the filer; kidnapped children and the sheltered-workshop income exception are not modeled; residency is entered in whole months, so the day count and the birth/death exception rely on the user following the input help.",
       "verified": {
-        "date": "2026-11-24",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "2025 Form 1040 instructions, Who Qualifies as Your Dependent (Steps 1-5, Definitions and Special Rules): gross income under $5,200; tie-breaker, Form 8332, full-time student and disability definitions. 2024 instructions: $5,050. Rev. Proc. 2025-32 section 4.23: $5,300 for 2026."
+        "date": "2026-12-01",
+        "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+        "finding": "Pub. 501 (2025): Qualifying Child of More Than One Person (tiebreaker rules; 'parent' means a biological or adoptive parent; Examples 1-10; Applying the tiebreaker rules to divorced or separated parents, Examples 1-3), Multiple Support Agreement (more than 10%, signed statements, Form 2120; Examples 1-3), Relatives who don't have to live with you (son or daughter of a brother, sister, half brother or half sister only), Table 4 footnote 5, gross income under $5,200. Pub. 501 (2024) has the same rules. 2025 Form 1040 instructions (i1040gi) Steps 1-5 read 2026-11-24."
       }
     },
     {

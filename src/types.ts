@@ -82,6 +82,13 @@ export type CreditDisallowanceStatus = 'none' | 'form8862' | 'banned';
 export interface HouseholdInfo {
   /** Paid over half the cost of keeping up the home (HOH Test 2, QSS, married persons who live apart). */
   paidOverHalfHomeCost?: boolean;
+  /**
+   * Pub. 501 Worksheet 1, Cost of Keeping Up a Home: the total cost for the year (rent, mortgage interest, real estate
+   * taxes, home insurance, repairs, utilities, food eaten in the home, other household expenses) and the part you paid.
+   * When both are entered they decide paidOverHalfHomeCost. WP-F6b.
+   */
+  homeCostTotal?: number;
+  homeCostYouPaid?: number;
   /** HOH Test 1: paid over half the cost of keeping up a parent's main home for the whole year. */
   paidOverHalfParentHomeCost?: boolean;
   /** Married at the end of the year and not legally separated (decree of divorce or separate maintenance). */
@@ -94,6 +101,8 @@ export interface HouseholdInfo {
   livedApartFromSpouseAllYear?: boolean;
   /** Year the spouse died (QSS: the 2 years before the tax year). */
   spouseDeathYear?: number;
+  /** QSS condition 1: you were entitled to file a joint return with your spouse for the year your spouse died. WP-F6b. */
+  jointReturnEntitledInDeathYear?: boolean;
   /** Remarried before the end of the tax year (ends QSS). */
   remarried?: boolean;
   /** Married filing separately and the spouse itemizes deductions on their own return (Form 1040 line 12b). */
@@ -135,7 +144,11 @@ export type DependentRelationship =
   | 'sibling' // brother, sister, half brother, half sister
   | 'step_sibling'
   | 'grandchild' // or other descendant of a son, daughter, stepchild or foster child
-  | 'niece_nephew' // or other descendant of a sibling or step-sibling
+  | 'niece_nephew' // son or daughter of a brother, sister, half brother or half sister
+  // Any other descendant of a brother, sister, stepbrother or stepsister (a stepsibling's child, a grandniece): a
+  // qualifying child, but a qualifying relative only by living with you all year (Pub. 501, Relatives who don't have
+  // to live with you). WP-F6b.
+  | 'sibling_descendant_other'
   | 'parent'
   | 'grandparent' // or other ancestor
   | 'aunt_uncle'
@@ -175,8 +188,37 @@ export interface DependentPerson {
   marriedAtYearEnd?: boolean;
   /** Is the qualifying child of another taxpayer (qualifying relative test). */
   qualifyingChildOfAnotherTaxpayer?: boolean;
-  /** Another person who can also claim this child as a qualifying child takes the child under the tie-breaker rules. */
+  /**
+   * You let another person who can also treat this child as a qualifying child claim the child (Pub. 501: "you and the
+   * other person may be able to choose which of you claims the child"). The tie-breaker rules themselves are applied
+   * from otherQualifyingPerson below.
+   */
   claimedByOtherUnderTieBreaker?: boolean;
+  /**
+   * Tie-breaker rules (Pub. 501, Qualifying Child of More Than One Person): the child is also the qualifying child of
+   * one other person, not your spouse on a joint return. 'parent' = the child's biological or adoptive parent; 'other'
+   * = anyone else (a stepparent or foster parent who has not adopted the child counts as 'other'). Default 'none'.
+   * WP-F6b.
+   */
+  otherQualifyingPerson?: 'none' | 'parent' | 'other';
+  /** That person's adjusted gross income for the year. */
+  otherPersonAgi?: number;
+  /** Months the child lived with that person (used when both parents claim the child). */
+  otherPersonMonthsWithChild?: number;
+  /** That person also claims the child as a qualifying child. */
+  otherPersonClaims?: boolean;
+  /**
+   * Multiple support agreement (Form 2120): no one provided over half of the person's support, and the persons who
+   * signed statements agreeing not to claim the person are each of the others who provided over 10%. WP-F6b.
+   */
+  multipleSupportAgreement?: boolean;
+  /** Percent of the person's total support you provided (over 10% is needed). */
+  multipleSupportYourPercent?: number;
+  /**
+   * Percent of the person's support provided together by you and the others who could claim the person as a
+   * dependent except for the support test (over 50% is needed).
+   */
+  multipleSupportGroupPercent?: number;
   /**
    * Children of divorced or separated parents: 'received' = you are the noncustodial parent and the custodial
    * parent released the claim (Form 8332); 'given' = you are the custodial parent and released the claim.
@@ -357,6 +399,16 @@ export interface IncomeSource {
   refundTaxYear?: number; // box 3: the tax year of the refund
   // Form SSA-1099 / RRB-1099. `amount` is box 5 (net benefits). WP-F6.
   medicarePremiums?: number; // Medicare Part B, C and D premiums deducted from the benefits (Schedule A line 1; Pub. 915)
+  /**
+   * SSA-1099 with a negative box 5: the part of the net repayment that was benefits included in gross income in
+   * earlier years (Pub. 915, Repayment of benefits received in an earlier year). WP-F6b.
+   */
+  repaymentTaxedEarlier?: number;
+  /**
+   * Pub. 915 method 2 step 2c: the total decrease in the earlier years' tax when their taxable benefits are refigured
+   * without the repaid benefits (the IRC 1341 credit). WP-F6b.
+   */
+  repaymentTaxDecrease?: number;
   // Schedule K-1. `amount` is the income or loss reported on Schedule E Part II. WP-F4.
   k1Passive?: boolean; // a passive activity (Pub. 596 Worksheet 1 lines 11-12 for the EIC investment income limit)
   partnershipSeEarnings?: number; // Form 1065 Schedule K-1 box 14 code A: Schedule SE line 2, EIC Worksheet B
@@ -709,6 +761,8 @@ export interface Dependents {
   otherDependentsCount?: number; // Legacy count of ODC dependents, used only when list is absent
   age65OrBlindCount?: number; // Number of Age 65+ or Blind boxes checked on Form 1040 (0 to 4)
   childCareExpenses?: number; // Form 2441 qualifying child/dependent care expenses
+  /** Form 2441 line 9b: last year's qualified care expenses paid this year (Worksheet A). WP-F6b. */
+  priorYearCareExpenses?: PriorYearCareExpenses;
   educationExpensesAotc?: number; // Form 8863 American Opportunity Tax Credit qualified tuition
   educationExpensesLlc?: number; // Form 8863 Lifetime Learning Credit qualified tuition
   /** Form 8863 Part III, one row per student (WP-F6). When present it replaces the two amounts above. */
@@ -843,6 +897,52 @@ export interface TaxBeforeCreditsResult extends CalculationResult {
   capitalGainRateTax?: number;
 }
 
+/**
+ * Form 2441 Worksheet A (Worksheet for [last year's] Expenses Paid in [this year]): the figures from last year's
+ * return and the expenses for last year paid this year. Line numbers are the worksheet's.
+ */
+export interface PriorYearCareExpenses {
+  /** Line 2: last year's qualified expenses paid this year. */
+  paidThisYear: number;
+  /** Line 1: last year's Form 2441 line 3. */
+  priorLine3?: number;
+  /** Line 4: qualifying persons last year (1 gives $3,000, 2 or more $6,000). Default 1. */
+  qualifyingPersons?: number;
+  /** Line 5: dependent care benefits for last year deducted or excluded (last year's Form 2441 lines 24 and 25). */
+  priorBenefits?: number;
+  /** Line 7: your earned income last year. */
+  priorEarnedIncome?: number;
+  /** Line 7: your spouse's earned income last year, if you were married then (empty: not used). */
+  priorSpouseEarnedIncome?: number;
+  /** Line 9: the amount the credit was figured on last year (last year's Form 2441 line 6). */
+  priorLine6?: number;
+  /** Line 11: last year's AGI. */
+  priorAgi?: number;
+}
+
+/**
+ * Repayment of social security benefits included in income in earlier years (Pub. 915, Repayments More Than Gross
+ * Benefits). Over $3,000 the tax is the smaller of method 1 (an itemized deduction on Schedule A line 16) and method 2
+ * (the tax without it, less the decrease in the earlier years' tax, claimed on Schedule 3 line 13z "I.R.C. 1341").
+ */
+export interface ClaimOfRightResult {
+  /** The negative of the total box 5 of all forms, when that total is negative. */
+  netRepayment: number;
+  /** The part of netRepayment that was benefits included in income in earlier years (entered, at most netRepayment). */
+  taxedEarlier: number;
+  /** Method 2 step 2c as entered. */
+  priorYearTaxDecrease: number;
+  /** taxedEarlier is more than $3,000. At $3,000 or less it is a miscellaneous itemized deduction and not deductible. */
+  eligible: boolean;
+  method: 'none' | 'deduction' | 'credit';
+  /** Schedule A line 16 amount (method 1) or Schedule 3 line 13z credit (method 2) used on this return. */
+  deduction: number;
+  credit: number;
+  /** Refund (+) or amount owed (−) under each method, when both were figured. */
+  netWithDeduction?: number;
+  netWithCredit?: number;
+}
+
 export interface CreditsCalculation extends CalculationResult {
   childTaxCredit: number;
   additionalChildTaxCredit: number; // Schedule 8812 refundable ACTC
@@ -851,6 +951,8 @@ export interface CreditsCalculation extends CalculationResult {
   childCareCredit: number; // Form 2441
   /** Form 2441 Part II lines 3-11 by number (WP-F6). */
   form2441?: Record<string, number>;
+  /** Form 2441 Worksheet A lines 1-13 by number, when last year's expenses were paid this year (WP-F6b). */
+  form2441WorksheetA?: Record<string, number>;
   /** Form 8863 lines, Credit Limit Worksheet and students (WP-F6). */
   form8863?: import('./credits.js').Form8863Result;
   /** Schedule 3 Part I credits as allowed in form order (lines 1, 2, 3, 4, 5a, 5b with 6f, 6c, 6d, and 8). WP-F6. */
@@ -1325,6 +1427,10 @@ export interface DependentDetermination {
   careQualifyingPerson: boolean;
   hohQualifyingPerson: boolean;
   qssQualifyingChild: boolean;
+  /** A dependent only through a multiple support agreement (Form 2120). WP-F6b. */
+  multipleSupportAgreement: boolean;
+  /** The tie-breaker rules give the child to the other person. WP-F6b. */
+  tieBreakerLost: boolean;
   notes: string[];
 }
 
@@ -1345,6 +1451,8 @@ export interface DependentsResult {
   filerOdcTinOk: boolean;
   /** Filer (and spouse on a joint return) has an SSN valid for employment, needed for the EIC. */
   filerEicSsnOk: boolean;
+  /** A tie-breaker compared the filer's AGI with another person's, so the result depends on this return's AGI. WP-F6b. */
+  usesFilerAgi: boolean;
   people: DependentDetermination[];
   notes: string[];
 }
@@ -1390,6 +1498,8 @@ export interface TaxCalculationSummary {
   unifiedSummaryCalc: UnifiedTaxSummary;
   effectiveRateCalc: EffectiveRateCalculation;
   dependentsCalc: DependentsResult;
+  /** Net SSA-1099 / RRB-1099 repayment of benefits taxed in earlier years (Pub. 915; IRC 1341). WP-F6b. */
+  claimOfRight?: ClaimOfRightResult;
   filingStatusCheck: FilingStatusCheck;
   /** Income of each person on a joint return (everything is the taxpayer's on other returns). */
   personIncome: Record<PersonRole, PersonIncome>;

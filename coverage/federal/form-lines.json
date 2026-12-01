@@ -12,7 +12,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
-      "gap": "QSS now gets the joint figure only where the law gives it to a surviving spouse; see FED.cross_cutting.qss_mapping for the two 2026 rules still open and for state returns. Whether the filer qualifies for the status chosen is reported by checkFilingStatus (FED.cross_cutting.filing_status_tests), which has its own remaining gaps.",
+      "gap": "QSS now gets the joint figure only where the law gives it to a surviving spouse; see FED.cross_cutting.qss_mapping for the two 2026 rules still open and for state returns. Whether the filer qualifies for the status chosen is reported by checkFilingStatus (FED.cross_cutting.filing_status_tests), whose remaining gap is the kidnapped-child exception.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -63,7 +63,7 @@
       "engineAnchor": "const numChildren = dependentsCalc.ctcChildren;",
       "testFile": "coverage/cases/federal.json",
       "testAnchor": "FED.2025.dependents_list_ctc_odc",
-      "gap": "The engine takes a dependents list (birth date, relationship, months lived with you, full-time student, disabled, SSN/ITIN/ATIN/none, citizenship, support, gross income, joint return, Form 8332 release) and derives who counts for the CTC, ODC, EIC, Form 2441 and the HOH/QSS tests (src/household.ts). Returns saved with only the old counts are computed as before, without the per-person tests.",
+      "gap": "The engine takes a dependents list (birth date, relationship, months lived with you, full-time student, disabled, SSN/ITIN/ATIN/none, citizenship, support, gross income, joint return, Form 8332 release, the other person a child also qualifies for and that person's AGI, months and claim, a Form 2120 agreement) and derives who counts for the CTC, ODC, EIC, Form 2441 and the HOH/QSS tests (src/household.ts). Returns saved with only the old counts are computed as before, without the per-person tests. Remaining: the gaps listed under FED.cross_cutting.dependent_tests.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
@@ -1209,8 +1209,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable) * 100) / 100;",
-      "gap": "Only the net premium tax credit (typed in) and the excess social security credit exist; see Schedule 3 Part II entries.",
+      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable + claimOfRightCredit) * 100) / 100;",
+      "gap": "Only the net premium tax credit (typed in), the excess social security credit and the IRC 1341 credit for repaid social security benefits (Schedule 3 line 13z, WP-F6b) exist; see Schedule 3 Part II entries.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
@@ -1226,7 +1226,7 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040.pdf",
       "status": "implemented",
       "tier": "core",
-      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable) * 100) / 100;",
+      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable + claimOfRightCredit) * 100) / 100;",
       "notes": "Arithmetic only; component gaps are in lines 27a-31.",
       "verified": {
         "date": "2026-11-22",
@@ -4106,12 +4106,12 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "form2441['11'] = Math.min(form2441['9c'], form2441['10']);",
-      "testAnchor": "FED.2025.pub503_remarried_earned_income_limit",
-      "gap": "Form 2441 Part II is figured line by line (creditsCalc.form2441): line 3 with the $3,000 / $6,000 limit or Part III line 31, lines 4-5 each spouse's earned income with nontaxable combat pay and deemed income for a student or disabled spouse, line 8 by year (2026 two-column schedule, QSS in the \"any other filing status\" column), the married-filing-separately unmarried test, and line 10 (Form 1040 line 18 less Schedule 3 line 1). Open: line 9b (Worksheet A, last year's expenses paid this year) has no input (WP-F7); deemed income without monthly earnings takes the larger of the deemed total or actual earnings (FED.f2441.expense_limits).",
+      "testAnchor": "FED.2025.i2441_worksheet_a_example_600_paid_late",
+      "gap": "Form 2441 Part II is figured line by line (creditsCalc.form2441): line 3 with the $3,000 / $6,000 limit or Part III line 31, lines 4-5 each spouse's earned income with nontaxable combat pay and deemed income for a student or disabled spouse, line 8 by year (2026 two-column schedule, QSS in the \"any other filing status\" column), the married-filing-separately unmarried test, line 9b from Worksheet A (last year's expenses paid this year, with last year's line 3, line 6, benefits, earned income and AGI entered; creditsCalc.form2441WorksheetA; WP-F6b), and line 10 (Form 1040 line 18 less Schedule 3 line 1). Open: deemed income without monthly earnings takes the larger of the deemed total or actual earnings (FED.f2441.expense_limits).",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
-        "finding": "Form 2441 and instructions for 2024, 2025 and 2026 (draft): Part II lines 2-11, lines 4 and 5 (earned income; If You or Your Spouse Was a Student or Disabled, $250 / $500 a month, only one spouse in the same month), Married Persons Filing Separately (three tests), line 8 tables (2026: married filing jointly column 50%-35%, then 1 point per $4,000 over $150,000; any other filing status 1 point per $2,000 over $75,000; floor 20%), line 10 Credit Limit Worksheet (line 18 less Schedule 3 lines 1 and 6l). Pub. 503 (2025) Earned Income Limit examples (remarried; Jim and Sharon; Karen and Mark)."
+        "date": "2026-12-01",
+        "source": "https://www.irs.gov/pub/irs-pdf/i2441.pdf",
+        "finding": "Form 2441 instructions for 2024 (i2441--2024), 2025 (i2441) and 2026 (draft i2441--dft): Line 9b and Worksheet A, lines 1-13, the same in all three (line 4 $3,000 / $6,000; line 5 last year's lines 24 and 25; line 7 the smaller of your and your spouse's earned income; line 10 'If zero or less, stop here'; line 12 decimal 0.35 up to $15,000, one point less per $2,000, 0.20 over $43,000). Pub. 503 (2025), Payments for prior-year expenses. Lines 2-11 read 2026-11-29 (WP-F6)."
       },
       "testFile": "coverage/cases/federal.json"
     },
@@ -4592,14 +4592,17 @@
       "form": "sch3",
       "line": "13z",
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
-      "status": "not_modeled",
+      "status": "partial",
       "tier": "situational",
-      "gap": "No generic other-refundable-credit input.",
+      "gap": "Only one line 13z credit is figured: the IRC 1341 credit for social security or railroad tier 1 benefits repaid (net negative box 5 over $3,000), when it gives less tax than the Schedule A deduction (Pub. 915 method 2; the earlier years' tax decrease is entered, not refigured by the engine) (WP-F6b). Other line 13z credits (IRC 1341 for other repaid income, and the rest the instructions list) have no input.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
         "finding": "2025 Schedule 3 (form read) shows line 13z: \"Other refundable credits\"."
-      }
+      },
+      "engineAnchor": "const claimOfRightCredit = claimOfRightEligible && opts.claimOfRightCredit ? ssaRepaymentTaxDecrease : 0;",
+      "testFile": "coverage/cases/federal.json",
+      "testAnchor": "FED.2025.pub915_repayment_over_3000_credit_wins"
     },
     {
       "id": "FED.sch3.14",
@@ -4626,8 +4629,8 @@
       "authority": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",
       "status": "partial",
       "tier": "situational",
-      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable) * 100) / 100;",
-      "gap": "Only the typed premium tax credit and the excess social security credit exist.",
+      "engineAnchor": "const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable + claimOfRightCredit) * 100) / 100;",
+      "gap": "Only the typed premium tax credit, the excess social security credit and the IRC 1341 social security repayment credit (line 13z) exist.",
       "verified": {
         "date": "2026-11-22",
         "source": "https://www.irs.gov/pub/irs-pdf/f1040s3.pdf",

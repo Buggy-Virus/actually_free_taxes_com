@@ -3,7 +3,7 @@
  * Supports 2024, 2025 & 2026 IRS federal tax rules (2025+ per the One, Big, Beautiful Bill Act), brackets, and transparent formula builders.
  */
 import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extractSourceIds } from './formula-graph.js';
-import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
+import { determineDependents, checkFilingStatus, ageAtEndOfYear, paidOverHalfHomeCost } from './household.js';
 import { getStateModule } from './state-rules/index.js';
 import { runModuleReturn, legacyModuleNonresidentReturn, rulesForYear, buildModuleStateCalcBlocks } from './state-rules/engine.js';
 import { collectStateDocuments, stateWithholding } from './state-rules/common.js';
@@ -816,9 +816,43 @@ export function computeLine16Tax(i) {
     };
 }
 /**
+ * Form 2441 line 8 decimal under the 2018-2025 schedule (and Worksheet A line 12 in 2024-2026): 0.35 for AGI up to
+ * $15,000, one point less for each $2,000 or part over that, not below 0.20.
+ */
+function tcjaCareDecimal(agi) {
+    return Math.round((agi <= 15000 ? 0.35 : Math.max(0.20, 0.35 - Math.ceil((agi - 15000) / 2000) * 0.01)) * 100) / 100;
+}
+/**
  * Perform complete tax calculation with fully annotated general & plugged-in equations.
+ *
+ * Some rules need a figure from the finished return. The dependents tiebreaker compares this return's AGI with
+ * another person's (WP-F6b), and AGI can itself depend on the dependents (the Form 2441 Part III exclusion counts
+ * qualifying persons), so such a return is figured once to get the AGI and again with it. The second AGI is the one
+ * reported; a case where the tiebreaker outcome changes that AGI again is not iterated further.
  */
 export function calculateTaxes(state) {
+    let opts = {};
+    let result = computeReturn(state, opts);
+    if (result.dependentsCalc.usesFilerAgi) {
+        opts = { filerAgi: result.agiCalc.result };
+        result = computeReturn(state, opts);
+    }
+    // Pub. 915, Deduction exceeds $3,000: figure the tax both ways and keep the smaller; "If both methods produce the same
+    // tax, deduct the repayment". The comparison is the refund or amount owed, so a refundable credit that moves with the
+    // tax (the additional child tax credit) is counted too.
+    const cor = result.claimOfRight;
+    if (cor && cor.eligible && cor.priorYearTaxDecrease > 0) {
+        const alt = computeReturn(state, { ...opts, claimOfRightCredit: true });
+        const withDeduction = result.finalResultCalc.netDifference;
+        const withCredit = alt.finalResultCalc.netDifference;
+        const chosen = withCredit > withDeduction ? alt : result;
+        if (chosen.claimOfRight)
+            chosen.claimOfRight = { ...chosen.claimOfRight, netWithDeduction: withDeduction, netWithCredit: withCredit };
+        return chosen;
+    }
+    return result;
+}
+function computeReturn(state, opts) {
     const year = state.year || 2024;
     const filingStatus = state.filingStatus || 'single';
     const effectiveStatus = normalizeFilingStatus(filingStatus);
@@ -835,7 +869,7 @@ export function calculateTaxes(state) {
     const jointOnlyStatus = filingStatus === 'qualifying_surviving_spouse' ? 'single' : effectiveStatus;
     const rules = TAX_CONSTANTS[year] || TAX_CONSTANTS[2024];
     // Dependents section and the tests for each credit (src/household.ts), and the filing-status tests.
-    const dependentsCalc = determineDependents(state, year, filingStatus);
+    const dependentsCalc = determineDependents(state, year, filingStatus, opts.filerAgi);
     const filingStatusCheck = checkFilingStatus(state, year, filingStatus, dependentsCalc);
     const r2 = (n) => Math.round(n * 100) / 100;
     const w2List = state.w2s && state.w2s.length > 0
@@ -1207,7 +1241,7 @@ export function calculateTaxes(state) {
     // qualifying person's main home for over half the year and you paid over half the cost of keeping it up. Otherwise
     // line 19 is the spouse's earned income and the line 21 exclusion is halved (IRC 129(a)(2)).
     const careTreatedUnmarried = effectiveStatus === 'married_separate' && !!state.household?.livedApartFromSpouseLast6Months
-        && !!state.household?.paidOverHalfHomeCost && careQualifying > 0;
+        && !!paidOverHalfHomeCost(state.household) && careQualifying > 0;
     const mfsNotUnmarried = effectiveStatus === 'married_separate' && !careTreatedUnmarried;
     const form2441PartIII = dcBenefitsTotal > 0
         ? computeForm2441PartIII({
@@ -1567,11 +1601,24 @@ export function calculateTaxes(state) {
     const charityAllowed = Math.round(Math.max(0, charity - rules.itemizedCharityAgiFloor * agi) * 100) / 100;
     const gamblingLossesRaw = Math.max(0, Number(state.itemizedDeductions?.gamblingLosses) || 0);
     const allowableGamblingLosses = Math.min(gamblingWinningsTotal, gamblingLossesRaw);
+    // Pub. 915, Repayment of benefits received in an earlier year (2024, 2025 and 2026 editions): when box 5 of all the
+    // Forms SSA-1099 and RRB-1099 totals a negative figure, the part that was benefits included in income in earlier
+    // years is an itemized deduction (Schedule A line 16; the 2026 edition says line 17) if it is more than $3,000; at
+    // $3,000 or less it is a miscellaneous itemized deduction and "can no longer be deducted". Over $3,000 the IRC 1341
+    // credit (method 2) is figured by calculateTaxes as the alternative.
+    const ssaSourcesForRepayment = extraSources.filter(s => s.type === 'SSA-1099');
+    const ssaNetRepayment = ssaGrossTotal < 0 ? r2(-ssaGrossTotal) : 0;
+    const ssaTaxedEarlier = Math.min(ssaNetRepayment, r2(ssaSourcesForRepayment.reduce((t, s) => t + Math.max(0, Number(s.repaymentTaxedEarlier) || 0), 0)));
+    const ssaRepaymentTaxDecrease = r2(ssaSourcesForRepayment.reduce((t, s) => t + Math.max(0, Number(s.repaymentTaxDecrease) || 0), 0));
+    const claimOfRightEligible = ssaTaxedEarlier > 3000;
+    const claimOfRightDeduction = claimOfRightEligible && !opts.claimOfRightCredit ? ssaTaxedEarlier : 0;
+    const claimOfRightCredit = claimOfRightEligible && opts.claimOfRightCredit ? ssaRepaymentTaxDecrease : 0;
+    const scheduleALine16 = r2(allowableGamblingLosses + claimOfRightDeduction);
     const investmentInterestRaw = Math.max(0, Number(state.itemizedDeductions?.investmentInterest) || 0);
     const netInvFor4952 = Math.max(0, interestIncome + net1099InterestTotal + Math.max(0, allowableCapitalNet));
     const allowableInvestmentInterest = Math.min(netInvFor4952, investmentInterestRaw);
     const casualtyLoss = Math.max(0, Number(state.itemizedDeductions?.casualtyLoss) || 0);
-    const totalItemizedBeforeLimit = allowableMedical + allowableSalt + mortgageInterest + charityAllowed + allowableGamblingLosses + allowableInvestmentInterest + casualtyLoss;
+    const totalItemizedBeforeLimit = allowableMedical + allowableSalt + mortgageInterest + charityAllowed + scheduleALine16 + allowableInvestmentInterest + casualtyLoss;
     // Schedule 1-A Additional Deductions (OBBBA, tax years 2025–2028; Form 1040 Line 13b). Available whether or not you itemize.
     const s1a = rules.scheduleOneA;
     const s1aInput = state.additionalDeductions || {};
@@ -1817,7 +1864,7 @@ export function calculateTaxes(state) {
             'select-filing-status'
         ],
         generalFormula: `Schedule A Itemized Total = Medical (>7.5% AGI) + SALT (capped at ${formatCurrency(saltCap)}) + Mortgage Interest + Charity${rules.itemizedCharityAgiFloor > 0 ? ' (above 0.5% AGI floor)' : ''}${itemizedLimitationReduction > 0 ? ' − 2/37 Limitation' : ''}`,
-        pluggedFormula: `Schedule A Total = ${formatCurrency(allowableMedical)} (Medical) + ${formatCurrency(allowableSalt)} (SALT) + ${formatCurrency(mortgageInterest)} (Mortgage) + ${formatCurrency(charityAllowed)} (Charity)${allowableGamblingLosses > 0 ? ` + ${formatCurrency(allowableGamblingLosses)} (Gambling Loss)` : ''}${itemizedLimitationReduction > 0 ? ` − ${formatCurrencyExact(itemizedLimitationReduction)} (2/37 Limit)` : ''} = ${formatCurrency(totalItemized)}`,
+        pluggedFormula: `Schedule A Total = ${formatCurrency(allowableMedical)} (Medical) + ${formatCurrency(allowableSalt)} (SALT) + ${formatCurrency(mortgageInterest)} (Mortgage) + ${formatCurrency(charityAllowed)} (Charity)${allowableGamblingLosses > 0 ? ` + ${formatCurrency(allowableGamblingLosses)} (Gambling Loss)` : ''}${claimOfRightDeduction > 0 ? ` + ${formatCurrency(claimOfRightDeduction)} (Social Security Repayment)` : ''}${itemizedLimitationReduction > 0 ? ` − ${formatCurrencyExact(itemizedLimitationReduction)} (2/37 Limit)` : ''} = ${formatCurrency(totalItemized)}`,
         isItemizedBetter,
         totalItemized,
         totalItemizedDeductions: totalItemized,
@@ -1846,7 +1893,10 @@ export function calculateTaxes(state) {
             '5a': scheduleALine5a, '5b': realEstateTax, '5c': scheduleALine5c, '5d': totalSaltPaid, '5e': allowableSalt, '6': 0, '7': allowableSalt,
             '8a': homeMortgage.line8a, '8b': homeMortgage.line8b, '8d': homeMortgage.line8d, '8e': homeMortgage.line8e,
             '9': allowableInvestmentInterest, '10': r2(homeMortgage.line8e + allowableInvestmentInterest),
-            '13': charityWorksheet.carryoverDeducted, '14': charityAllowed, '15': casualtyLoss, '16': allowableGamblingLosses,
+            '13': charityWorksheet.carryoverDeducted, '14': charityAllowed, '15': casualtyLoss,
+            // Line 16 holds both the gambling losses and the social security repayment; '16' stays the gambling losses
+            // that state modules read (NC), and 'line16_1341' is the repayment, so line 16 = '16' + 'line16_1341'.
+            '16': allowableGamblingLosses, 'line16_1341': claimOfRightDeduction,
             '17': totalItemized,
         },
         saltWorksheet,
@@ -2210,7 +2260,7 @@ export function calculateTaxes(state) {
     // either students or disabled, only one of you can be treated as having earned income in that month": the months that
     // must overlap (both counts less 12) go to whichever spouse gives the larger credit. Married filing separately: the
     // credit only when treated as unmarried (lived apart the last 6 months, paid over half the cost of the home that was
-    // the qualifying person's main home for over half the year). Line 9b (prior-year expenses, Worksheet A) has no input.
+    // the qualifying person's main home for over half the year). Line 9b: Worksheet A (below).
     const rawCareExpenses = Math.max(0, Number(state.dependents?.childCareExpenses) || 0);
     const carePersons = dependentsCalc.careQualifyingPersons;
     const careCap = carePersons >= 2 ? 6000 : (carePersons === 1 ? 3000 : 0);
@@ -2236,13 +2286,39 @@ export function calculateTaxes(state) {
         careRate = Math.max(0.20, firstStep - Math.ceil(Math.max(0, agi - secondStart) / secondStepSize) * 0.01);
     }
     else {
-        careRate = agi <= 15000 ? 0.35 : Math.max(0.20, 0.35 - Math.ceil((agi - 15000) / 2000) * 0.01);
+        careRate = tcjaCareDecimal(agi);
     }
     careRate = Math.round(careRate * 100) / 100;
     form2441['8'] = careRate;
     const careAllowed = effectiveStatus !== 'married_separate' || careTreatedUnmarried;
     form2441['9a'] = careAllowed ? Math.round(eligibleCareExpenses * careRate * 100) / 100 : 0;
-    form2441['9c'] = form2441['9a'];
+    // Line 9b, Worksheet A (2024, 2025 and 2026 instructions, the same 13 lines): last year's expenses paid this year,
+    // limited by last year's dollar limit less benefits, the smaller earned income and what last year's line 6 already
+    // used, times the decimal for last year's AGI. Each year's worksheet prints the 35%-20% table (last year was 2023,
+    // 2024 or 2025, all under that schedule). The married-filing-separately bar on the credit applies to it too.
+    const priorCare = state.dependents?.priorYearCareExpenses;
+    let form2441WorksheetA;
+    form2441['9b'] = 0;
+    if (priorCare && (Number(priorCare.paidThisYear) || 0) > 0) {
+        const n = (v) => Math.max(0, Number(v) || 0);
+        const A = {};
+        A['1'] = n(priorCare.priorLine3);
+        A['2'] = n(priorCare.paidThisYear);
+        A['3'] = r2(A['1'] + A['2']);
+        A['4'] = (Number(priorCare.qualifyingPersons) || 1) >= 2 ? 6000 : 3000;
+        A['5'] = n(priorCare.priorBenefits);
+        A['6'] = Math.max(0, r2(A['4'] - A['5']));
+        A['7'] = priorCare.priorSpouseEarnedIncome === undefined ? n(priorCare.priorEarnedIncome) : Math.min(n(priorCare.priorEarnedIncome), n(priorCare.priorSpouseEarnedIncome));
+        A['8'] = Math.min(A['3'], A['6'], A['7']);
+        A['9'] = n(priorCare.priorLine6);
+        A['10'] = Math.max(0, r2(A['8'] - A['9']));
+        A['11'] = Number(priorCare.priorAgi) || 0;
+        A['12'] = A['10'] > 0 ? tcjaCareDecimal(A['11']) : 0;
+        A['13'] = r2(A['10'] * A['12']);
+        form2441WorksheetA = A;
+        form2441['9b'] = careAllowed ? A['13'] : 0;
+    }
+    form2441['9c'] = r2(form2441['9a'] + form2441['9b']);
     // Line 10, Credit Limit Worksheet: Form 1040 line 18 less Schedule 3 line 1 (and line 6l, Form 8978, no input).
     form2441['10'] = r2(Math.max(0, form1040Line18 - foreignTaxCreditRaw));
     form2441['11'] = Math.min(form2441['9c'], form2441['10']);
@@ -2377,7 +2453,8 @@ export function calculateTaxes(state) {
     // above, so the total cannot pass line 18.
     const totalNonRefundableRaw = schedule8812.line14 + schedule3['8'];
     const totalNonRefundableCredits = Math.round(Math.min(form1040Line18, totalNonRefundableRaw) * 100) / 100;
-    const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable) * 100) / 100;
+    // Schedule 3 line 13z "I.R.C. 1341": the social security repayment credit (method 2), a refundable credit.
+    const totalRefundableCredits = Math.round((additionalChildTaxCredit + eitc + educationCreditRefundable + premiumTaxCreditRaw + adoptionCreditRefundable + claimOfRightCredit) * 100) / 100;
     const creditsCalc = {
         result: totalNonRefundableCredits,
         childTaxCredit: childCreditAllowed,
@@ -2386,6 +2463,7 @@ export function calculateTaxes(state) {
         eitc,
         childCareCredit: childCareCreditRaw,
         form2441,
+        form2441WorksheetA,
         educationCreditNonRefundable: educationCreditNonRefundableRaw,
         educationCreditRefundable,
         form8863,
@@ -2636,6 +2714,12 @@ export function calculateTaxes(state) {
         stateTaxCalc,
         effectiveRateCalc,
         dependentsCalc,
+        claimOfRight: ssaNetRepayment > 0 ? {
+            netRepayment: ssaNetRepayment, taxedEarlier: ssaTaxedEarlier, priorYearTaxDecrease: ssaRepaymentTaxDecrease,
+            eligible: claimOfRightEligible,
+            method: !claimOfRightEligible ? 'none' : (opts.claimOfRightCredit ? 'credit' : 'deduction'),
+            deduction: claimOfRightDeduction, credit: claimOfRightCredit,
+        } : undefined,
         filingStatusCheck,
         personIncome: ['taxpayer', 'spouse'].reduce((acc, who) => {
             const wages = personWages(who, w => w.box1);

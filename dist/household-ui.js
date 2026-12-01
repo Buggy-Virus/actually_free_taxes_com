@@ -5,7 +5,8 @@ const RELATIONSHIPS = [
     ['sibling', 'Brother, sister, half-sibling'],
     ['step_sibling', 'Stepbrother or stepsister'],
     ['grandchild', 'Grandchild (or other descendant of a child)'],
-    ['niece_nephew', 'Niece or nephew'],
+    ['niece_nephew', 'Niece or nephew (child of a brother, sister or half-sibling)'],
+    ['sibling_descendant_other', "Stepsibling's child, grandniece or other sibling descendant"],
     ['parent', 'Parent'],
     ['grandparent', 'Grandparent or other ancestor'],
     ['aunt_uncle', 'Aunt or uncle'],
@@ -29,7 +30,9 @@ const CHECKS = [
     ['filesJointReturn', 'Files a joint return (not just for a refund)'],
     ['marriedAtYearEnd', 'Married at the end of the year'],
     ['qualifyingChildOfAnotherTaxpayer', 'Is the qualifying child of another taxpayer'],
-    ['claimedByOtherUnderTieBreaker', 'Another person claims them under the tie-breaker rules'],
+    ['claimedByOtherUnderTieBreaker', 'I let another person who can also claim this child take the child'],
+    ['otherPersonClaims', 'That other person also claims this child'],
+    ['multipleSupportAgreement', 'Claiming under a multiple support agreement (Form 2120)'],
 ];
 const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const opts = (list, current) => list.map(([v, label]) => `<option value="${v}" ${v === current ? 'selected' : ''}>${esc(label)}</option>`).join('');
@@ -58,6 +61,15 @@ function rowHtml(p) {
           <option value="received" ${p.form8332Release === 'received' ? 'selected' : ''}>I'm the noncustodial parent; release received (Form 8332)</option>
           <option value="given" ${p.form8332Release === 'given' ? 'selected' : ''}>I'm the custodial parent; I released the claim</option>
         </select></label>
+        <label title="Tie-breaker rules: someone other than your spouse on a joint return for whom this child is also a qualifying child. A stepparent or foster parent who hasn't adopted the child is not a parent here.">Also the qualifying child of <select class="w2-input" data-dep-field="otherQualifyingPerson">
+          <option value="none" ${(p.otherQualifyingPerson || 'none') === 'none' ? 'selected' : ''}>No one else</option>
+          <option value="parent" ${p.otherQualifyingPerson === 'parent' ? 'selected' : ''}>The child's other parent (birth or adoptive)</option>
+          <option value="other" ${p.otherQualifyingPerson === 'other' ? 'selected' : ''}>Someone else (grandparent, relative)</option>
+        </select></label>
+        <label>Their AGI ($) <input type="number" step="any" class="w2-input" data-dep-field="otherPersonAgi" value="${Number(p.otherPersonAgi) || 0}"></label>
+        <label>Months child lived with them <input type="number" min="0" max="12" class="w2-input" data-dep-field="otherPersonMonthsWithChild" value="${Number(p.otherPersonMonthsWithChild) || 0}"></label>
+        <label title="Form 2120: the share of this person's total support you provided (over 10% needed).">Your share of support (%) <input type="number" min="0" max="100" step="any" class="w2-input" data-dep-field="multipleSupportYourPercent" value="${Number(p.multipleSupportYourPercent) || 0}"></label>
+        <label title="Form 2120: the share provided together by you and the others who could claim this person except for the support test (over 50% needed).">Share from you and the others who could claim (%) <input type="number" min="0" max="100" step="any" class="w2-input" data-dep-field="multipleSupportGroupPercent" value="${Number(p.multipleSupportGroupPercent) || 0}"></label>
         <label class="household-check"><input type="checkbox" data-dep-field="livedInUnitedStates" ${p.livedInUnitedStates !== false ? 'checked' : ''}> Our home was in the U.S.</label>
         ${checks}
       </div>
@@ -112,6 +124,9 @@ export function syncHouseholdInputs(state) {
     setc('check-lived-apart-all-year', h.livedApartFromSpouseAllYear);
     setv('input-spouse-death-year', h.spouseDeathYear ? String(h.spouseDeathYear) : '');
     setc('check-remarried', h.remarried);
+    setv('select-joint-death-year', h.jointReturnEntitledInDeathYear === undefined ? '' : (h.jointReturnEntitledInDeathYear ? 'yes' : 'no'));
+    setv('input-home-cost-total', h.homeCostTotal ? String(h.homeCostTotal) : '');
+    setv('input-home-cost-paid', h.homeCostYouPaid !== undefined ? String(h.homeCostYouPaid) : '');
     setc('check-taxpayer-nonresident', t.nonresidentAlienPartOfYear);
     setc('check-spouse-nonresident', sp.nonresidentAlienPartOfYear);
     setc('check-taxpayer-covered-plan', t.coveredByRetirementPlan);
@@ -173,6 +188,9 @@ export function bindHouseholdPanel(getState, onChange) {
     on('check-lived-apart-all-year', 'change', el => { household().livedApartFromSpouseAllYear = el.checked; });
     on('input-spouse-death-year', 'change', el => { const y = parseInt(el.value, 10); household().spouseDeathYear = isNaN(y) ? undefined : y; });
     on('check-remarried', 'change', el => { household().remarried = el.checked; });
+    on('select-joint-death-year', 'change', el => { household().jointReturnEntitledInDeathYear = el.value === '' ? undefined : el.value === 'yes'; });
+    on('input-home-cost-total', 'input', el => { const v = Number(el.value); household().homeCostTotal = el.value === '' || isNaN(v) ? undefined : Math.max(0, v); });
+    on('input-home-cost-paid', 'input', el => { const v = Number(el.value); household().homeCostYouPaid = el.value === '' || isNaN(v) ? undefined : Math.max(0, v); });
     on('check-taxpayer-nonresident', 'change', el => { filer('taxpayer').nonresidentAlienPartOfYear = el.checked; });
     on('check-spouse-nonresident', 'change', el => { filer('spouse').nonresidentAlienPartOfYear = el.checked; });
     on('check-taxpayer-covered-plan', 'change', el => { filer('taxpayer').coveredByRetirementPlan = el.checked; });
@@ -244,7 +262,9 @@ export function bindHouseholdPanel(getState, onChange) {
             rec[field] = el.checked;
         else if (field === 'monthsLivedWithYou')
             rec[field] = Math.max(0, Math.min(12, parseInt(el.value, 10) || 0));
-        else if (field === 'grossIncome')
+        else if (field === 'otherPersonMonthsWithChild')
+            rec[field] = Math.max(0, Math.min(12, parseInt(el.value, 10) || 0));
+        else if (field === 'grossIncome' || field === 'otherPersonAgi' || field === 'multipleSupportYourPercent' || field === 'multipleSupportGroupPercent')
             rec[field] = Number(el.value) || 0;
         else
             rec[field] = el.value || undefined;

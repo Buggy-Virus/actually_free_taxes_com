@@ -6,8 +6,10 @@ export const QUALIFYING_RELATIVE_GROSS_INCOME_LIMIT = {
 };
 /** Relationships that can make a qualifying child (Step 1). */
 const QUALIFYING_CHILD_RELATIONSHIPS = [
-    'son_daughter', 'stepchild', 'foster_child', 'sibling', 'step_sibling', 'grandchild', 'niece_nephew'
+    'son_daughter', 'stepchild', 'foster_child', 'sibling', 'step_sibling', 'grandchild', 'niece_nephew', 'sibling_descendant_other'
 ];
+/** Relationships that make a qualifying relative only by living with you all year as a member of your household. */
+const HOUSEHOLD_ONLY_RELATIONSHIPS = ['other', 'sibling_descendant_other'];
 /** Relationships that can make a qualifying relative without living with you all year (Step 4). */
 const QUALIFYING_RELATIVE_RELATIONSHIPS = [
     'son_daughter', 'stepchild', 'foster_child', 'grandchild', 'sibling', 'niece_nephew',
@@ -50,8 +52,55 @@ export function filerMeetsCtcSsnRule(year, joint, taxpayer, spouse) {
     }
     return hasTin(t) && (!joint || hasTin(s));
 }
+/**
+ * Tiebreaker rules for a child who is also the qualifying child of one other person (IRC 152(c)(4); Pub. 501 (2025),
+ * Qualifying Child of More Than One Person). "Parent" means a biological or adoptive parent, so only the relationship
+ * 'son_daughter' (which includes an adopted child) makes the filer a parent. filerAgi is this return's AGI (the joint
+ * AGI on a joint return); when it is not known yet the filer is assumed to keep the child. Returns the reason the
+ * filer loses the child, or null.
+ *
+ * - Only one of the two is a parent: the parent, if the parent claims the child. If the parent does not, the other
+ *   person can claim the child "only if that person's AGI is higher than the highest AGI of any of the child's parents
+ *   who can claim the child" (Examples 1-3).
+ * - Both are parents (not filing a joint return together) and both claim the child: the parent with whom the child
+ *   lived longer; the same time, the parent with the higher AGI (Examples 6-9). If only one claims, that one.
+ * - Neither is a parent ("no parent can claim the child"): the person with the highest AGI (Example 10).
+ * Equal AGIs, which the rules don't settle, are read against the filer.
+ */
+export function tieBreakerLoss(p, filerAgi) {
+    const other = p.otherQualifyingPerson || 'none';
+    if (other === 'none')
+        return null;
+    const youParent = p.relationship === 'son_daughter';
+    const otherParent = other === 'parent';
+    const otherAgi = Number(p.otherPersonAgi) || 0;
+    const agiHigher = filerAgi === undefined || filerAgi > otherAgi;
+    if (youParent && !otherParent)
+        return null;
+    if (!youParent && otherParent) {
+        if (p.otherPersonClaims)
+            return "Tie-breaker: the child's parent claims the child, so only the parent can treat the child as a qualifying child.";
+        return agiHigher ? null : "Tie-breaker: the child's parent can claim the child and your AGI is not higher than the parent's, so you can't treat the child as a qualifying child.";
+    }
+    if (youParent && otherParent) {
+        if (!p.otherPersonClaims)
+            return null;
+        const mine = Math.max(0, Math.min(12, Number(p.monthsLivedWithYou) || 0));
+        const theirs = Math.max(0, Math.min(12, Number(p.otherPersonMonthsWithChild) || 0));
+        if (mine > theirs)
+            return null;
+        if (mine < theirs)
+            return 'Tie-breaker: both parents claim the child, and the child lived longer with the other parent.';
+        return agiHigher ? null : "Tie-breaker: both parents claim the child, the child lived with each for the same time, and the other parent's AGI is not lower than yours.";
+    }
+    return agiHigher ? null : "Tie-breaker: no parent can claim the child, and the other person's AGI is not lower than yours.";
+}
+/** Multiple support agreement (Form 2120): you provided over 10% and the group that could claim the person over 50%. */
+function multipleSupportOk(p) {
+    return !!p.multipleSupportAgreement && (Number(p.multipleSupportYourPercent) || 0) > 10 && (Number(p.multipleSupportGroupPercent) || 0) > 50;
+}
 /** Apply the dependent tests to everyone in dependents.list, or fall back to the legacy counts. */
-export function determineDependents(state, year, filingStatus) {
+export function determineDependents(state, year, filingStatus, filerAgi) {
     const joint = filingStatus === 'married_joint';
     const tp = state.taxpayer || {};
     const sp = state.spouse || {};
@@ -78,7 +127,7 @@ export function determineDependents(state, year, filingStatus) {
         return {
             fromList: false, ctcChildren, odcDependents, eicChildren: children,
             careQualifyingPersons: Math.max(1, children + others), hohQualifyingPerson: children + others > 0,
-            qssQualifyingChild: children > 0, livedApartChild: children > 0, filerCtcSsnOk, filerOdcTinOk, filerEicSsnOk, people: [], notes
+            qssQualifyingChild: children > 0, livedApartChild: children > 0, filerCtcSsnOk, filerOdcTinOk, filerEicSsnOk, usesFilerAgi: false, people: [], notes
         };
     }
     const grossLimit = QUALIFYING_RELATIVE_GROSS_INCOME_LIMIT[year];
@@ -94,7 +143,10 @@ export function determineDependents(state, year, filingStatus) {
         const residesHalf = months > 6; // "more than half of the year"
         const received = p.form8332Release === 'received';
         const given = p.form8332Release === 'given';
-        const tieLost = !!p.claimedByOtherUnderTieBreaker;
+        // A noncustodial parent with a release takes the dependency and the child tax credits under the divorced-parents
+        // rules, not the tiebreaker; the custodial parent who gave the release still meets the tiebreaker for HOH and EIC.
+        const tieReason = received ? null : tieBreakerLoss(p, filerAgi);
+        const tieLost = !!p.claimedByOtherUnderTieBreaker || !!tieReason;
         const jointOk = f.ignoreJointReturn || !p.filesJointReturn;
         const relQc = QUALIFYING_CHILD_RELATIONSHIPS.includes(p.relationship);
         const ageQc = !!p.permanentlyDisabled || (age !== null && younger && (age < 19 || (age < 24 && !!p.fullTimeStudent)));
@@ -105,13 +157,16 @@ export function determineDependents(state, year, filingStatus) {
         const dependencyQc = baseQc && supportQc && (residesHalf || received) && !given && !tieLost;
         // Qualifying child for HOH and Form 2441: the custodial parent keeps these even after a release.
         const householdQc = baseQc && supportQc && residesHalf && !received && !tieLost;
-        const relQr = QUALIFYING_RELATIVE_RELATIONSHIPS.includes(p.relationship) || (p.relationship === 'other' && months === 12);
+        const relQr = QUALIFYING_RELATIVE_RELATIONSHIPS.includes(p.relationship) || (HOUSEHOLD_ONLY_RELATIONSHIPS.includes(p.relationship) && months === 12);
         const incomeOk = f.ignoreGrossIncome || (Number(p.grossIncome) || 0) < grossLimit;
+        // Support test: over half from you, a Form 8332 release, or a multiple support agreement (Form 2120), which is
+        // open for "someone related to you or for someone who lived with you all year" (relQr).
+        const msa = !p.youProvidedOverHalfSupport && !received && multipleSupportOk(p);
         const qualifyingRelative = !dependencyQc && !given && !tieLost && relQr && !p.qualifyingChildOfAnotherTaxpayer &&
-            incomeOk && (!!p.youProvidedOverHalfSupport || received);
+            incomeOk && (!!p.youProvidedOverHalfSupport || received || msa);
         const citizenshipOk = (p.citizenship || 'us') !== 'other';
         const dependent = (dependencyQc || qualifyingRelative) && citizenshipOk && jointOk && (f.ignoreFilerClaimable || !filerClaimable);
-        return { age, months, residesHalf, received, given, tieLost, baseQc, dependencyQc, householdQc, qualifyingRelative, dependent, citizenshipOk,
+        return { age, months, residesHalf, received, given, tieLost, tieReason, msa, baseQc, dependencyQc, householdQc, qualifyingRelative, dependent, citizenshipOk,
             younger, relQc, ageQc, supportQc, relQr, incomeOk };
     };
     const strict = { ignoreGrossIncome: false, ignoreJointReturn: false, ignoreFilerClaimable: false };
@@ -133,8 +188,16 @@ export function determineDependents(state, year, filingStatus) {
             n.push('Must be a U.S. citizen, U.S. national, U.S. resident alien, or a resident of Canada or Mexico.');
         if (p.filesJointReturn)
             n.push('Files a joint return, so can\'t be your dependent.');
-        if (r.tieLost)
-            n.push('Claimed by another person under the tie-breaker rules.');
+        if (r.tieReason)
+            n.push(r.tieReason);
+        else if (r.tieLost)
+            n.push('You let another person who can also claim this child take the child.');
+        if (p.multipleSupportAgreement && !r.msa && !p.youProvidedOverHalfSupport && !r.received) {
+            n.push('Multiple support agreement not met: you must provide over 10% of the support, and you and the others who could claim the person (but for the support test) over half.');
+        }
+        const msaDependent = r.dependent && r.qualifyingRelative && r.msa;
+        if (msaDependent)
+            n.push('Claimed under a multiple support agreement: attach Form 2120 and keep the signed statements. This person is not a qualifying person for head of household.');
         // Say which dependent test failed when none of the notes above already explains it.
         if (!r.dependent && r.citizenshipOk && !p.filesJointReturn && !r.tieLost && !filerClaimable) {
             if (r.given) {
@@ -159,8 +222,8 @@ export function determineDependents(state, year, filingStatus) {
                     qr.push('is the qualifying child of another taxpayer');
                 if (!r.incomeOk)
                     qr.push('gross income must be under $' + grossLimit.toLocaleString('en-US'));
-                if (!p.youProvidedOverHalfSupport && !r.received)
-                    qr.push('you must provide over half of their support');
+                if (!p.youProvidedOverHalfSupport && !r.received && !r.msa)
+                    qr.push('you must provide over half of their support (or claim them under a multiple support agreement)');
                 n.push('Not your dependent.' +
                     (qc.length ? ' Qualifying child test failed: ' + qc.join('; ') + '.' : '') +
                     (qr.length ? ' Qualifying relative test failed: ' + qr.join('; ') + '.' : ''));
@@ -202,8 +265,10 @@ export function determineDependents(state, year, filingStatus) {
             n.push('Turned 13 during the year: only care expenses before the 13th birthday count (Form 2441).');
         const careOther = !!p.incapableOfSelfCare && r.residesHalf && (r.dependent || x.dependent);
         // HOH Test 2 (person who lived with you more than half the year) and Test 1 (a parent you can claim).
-        const hohTest2 = r.residesHalf && ((r.dependent && !r.received && p.relationship !== 'other') || r.householdQc);
-        const hohTest1 = p.relationship === 'parent' && r.dependent && !!(state.household && state.household.paidOverHalfParentHomeCost);
+        // Not a qualifying person: a dependent only because they lived with you all year, or only because of a multiple
+        // support agreement (Pub. 501 Table 4 footnote 5).
+        const hohTest2 = r.residesHalf && ((r.dependent && !r.received && !msaDependent && !HOUSEHOLD_ONLY_RELATIONSHIPS.includes(p.relationship)) || r.householdQc);
+        const hohTest1 = p.relationship === 'parent' && r.dependent && !msaDependent && !!(state.household && state.household.paidOverHalfParentHomeCost);
         // QSS: a child or stepchild (not a foster child) who lived in your home all year, whom you can claim or could
         // claim but for the three exceptions.
         const qss = (p.relationship === 'son_daughter' || p.relationship === 'stepchild') && r.months === 12 && x.dependent;
@@ -225,6 +290,8 @@ export function determineDependents(state, year, filingStatus) {
             careQualifyingPerson: careChild || careOther,
             hohQualifyingPerson: hohTest2 || hohTest1,
             qssQualifyingChild: qss,
+            multipleSupportAgreement: msaDependent,
+            tieBreakerLost: r.tieLost,
             notes: n,
         };
     });
@@ -238,12 +305,31 @@ export function determineDependents(state, year, filingStatus) {
         hohQualifyingPerson: people.some(p => p.hohQualifyingPerson),
         qssQualifyingChild: people.some(p => p.qssQualifyingChild),
         livedApartChild,
-        filerCtcSsnOk, filerOdcTinOk, filerEicSsnOk, people, notes
+        filerCtcSsnOk, filerOdcTinOk, filerEicSsnOk,
+        usesFilerAgi: list.some(p => (p.otherQualifyingPerson || 'none') !== 'none' && p.form8332Release !== 'received'),
+        people, notes
     };
+}
+/**
+ * Paid more than half the cost of keeping up the home: Pub. 501 Worksheet 1, "If the total amount you paid is more than
+ * the amount others paid, you meet the requirement", when the total cost and the amount paid are entered; otherwise
+ * the yes/no answer. WP-F6b.
+ */
+export function paidOverHalfHomeCost(h) {
+    if (!h)
+        return undefined;
+    const total = Number(h.homeCostTotal);
+    const paid = Number(h.homeCostYouPaid);
+    if (total > 0 && h.homeCostYouPaid !== undefined && !isNaN(paid))
+        return paid > total - paid;
+    return h.paidOverHalfHomeCost;
 }
 /**
  * Does the filer meet the tests for the filing status chosen? Read from the 2025 Form 1040 instructions,
  * Filing Status. The engine still computes with the status chosen; this result is shown to the user.
+ * WP-F6b, from Pub. 501 (2025): a nonresident alien spouse (no joint return without the choice to be treated as
+ * residents; considered unmarried for HOH without it), QSS condition 1 (entitled to file jointly in the year of
+ * death), and the cost of keeping up a home from Worksheet 1.
  */
 export function checkFilingStatus(state, year, filingStatus, deps) {
     const h = state.household || {};
@@ -252,6 +338,9 @@ export function checkFilingStatus(state, year, filingStatus, deps) {
     const married = h.marriedAtYearEnd;
     const spouseDiedThisYear = h.spouseDeathYear === year;
     const fromList = deps.fromList;
+    const paidHalf = paidOverHalfHomeCost(h);
+    const spouseNra = !!(state.spouse && state.spouse.nonresidentAlienPartOfYear);
+    const taxpayerNra = !!(state.taxpayer && state.taxpayer.nonresidentAlienPartOfYear);
     if (filingStatus === 'single') {
         if (married === undefined)
             missing.push('Whether you were married at the end of the year');
@@ -263,6 +352,8 @@ export function checkFilingStatus(state, year, filingStatus, deps) {
             missing.push('Whether you were married at the end of the year');
         else if (married === false && !spouseDiedThisYear)
             problems.push('A joint return needs you to be married at the end of the year, or your spouse to have died during the year.');
+        if ((spouseNra || taxpayerNra) && !h.residentElection)
+            problems.push("A married couple can't file a joint return if either spouse was a nonresident alien at any time during the year, unless you choose to be treated as U.S. residents for the whole year (Pub. 519).");
     }
     else if (filingStatus === 'married_separate') {
         if (married === undefined)
@@ -271,21 +362,23 @@ export function checkFilingStatus(state, year, filingStatus, deps) {
             problems.push('Married filing separately needs you to be married at the end of the year.');
     }
     else if (filingStatus === 'head_of_household') {
-        if (h.paidOverHalfHomeCost === undefined && !h.paidOverHalfParentHomeCost)
+        if (paidHalf === undefined && !h.paidOverHalfParentHomeCost)
             missing.push('Whether you paid over half the cost of keeping up the home');
         if (!fromList)
             missing.push('The dependents list (names, ages, months lived with you)');
         if (married === undefined)
             missing.push('Whether you were married at the end of the year');
-        if (married) {
+        // A spouse who was a nonresident alien at any time during the year, without the choice to treat the spouse as a
+        // resident, leaves you considered unmarried for HOH (the spouse is not a qualifying person).
+        if (married && !(spouseNra && !h.residentElection)) {
             // Married persons who live apart are considered unmarried if all the conditions apply.
-            const considered = !!h.livedApartFromSpouseLast6Months && !!h.paidOverHalfHomeCost && deps.livedApartChild;
+            const considered = !!h.livedApartFromSpouseLast6Months && !!paidHalf && deps.livedApartChild;
             if (!considered)
                 problems.push('You were married at the end of the year. To be considered unmarried you must have lived apart from your spouse for the last 6 months, paid over half the cost of your home, and your home must have been the main home of your child, stepchild or foster child for more than half the year.');
         }
-        const test2 = !!h.paidOverHalfHomeCost && deps.hohQualifyingPerson && deps.people.some(p => p.hohQualifyingPerson);
+        const test2 = !!paidHalf && deps.hohQualifyingPerson && deps.people.some(p => p.hohQualifyingPerson);
         const test1 = !!h.paidOverHalfParentHomeCost && deps.hohQualifyingPerson;
-        if (fromList && h.paidOverHalfHomeCost !== undefined && !(test1 || test2)) {
+        if (fromList && paidHalf !== undefined && !(test1 || test2)) {
             problems.push('Head of household needs a qualifying person: a dependent or qualifying child who lived with you more than half the year in a home whose cost you paid over half of, or a parent you can claim whose home you paid over half the cost of.');
         }
     }
@@ -297,9 +390,11 @@ export function checkFilingStatus(state, year, filingStatus, deps) {
         }
         if (h.remarried)
             problems.push("You remarried before the end of the year, so you can't use qualifying surviving spouse.");
-        if (h.paidOverHalfHomeCost === undefined)
+        if (h.jointReturnEntitledInDeathYear === false)
+            problems.push('Qualifying surviving spouse needs you to have been entitled to file a joint return with your spouse for the year your spouse died.');
+        if (paidHalf === undefined)
             missing.push('Whether you paid over half the cost of keeping up the home');
-        else if (!h.paidOverHalfHomeCost)
+        else if (!paidHalf)
             problems.push('Qualifying surviving spouse needs you to have paid over half the cost of keeping up your home.');
         if (!fromList)
             missing.push('The dependents list (names, ages, months lived with you)');
