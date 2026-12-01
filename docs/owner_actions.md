@@ -21,40 +21,52 @@ Each item says what to do, why a session cannot, and what it unblocks.
 
 A session can read each authority's rules and record them, but it cannot register a business, sign an agreement or send a letter of intent. These steps decide whether a printed or e-filed return is accepted. None of them blocks the coding work; they block publishing with confidence.
 
-The full rule, source and date for each state are in [form_approval_requirements.md](./form_approval_requirements.md). Of the 23 states recorded so far, 21 require approval and 2 are unclear. Rows for the IRS and the remaining states are not filled in yet.
+The full rule, source and date for each state are in [form_approval_requirements.md](./form_approval_requirements.md). Of the 35 states recorded so far, 30 require approval and 5 are unclear (Arkansas, Georgia, Idaho, Louisiana, Maine). Rows for the IRS and the remaining states are not filled in yet.
 
 | State | Approval needed | First step | Timing noted on the state's site |
 | --- | --- | --- | --- |
 | AL | yes | Register in SAVI and submit a Letter of Intent (paper) | 2026-2027 form year closed; reopens about late July 2027 |
+| AR | unclear | Ask the Individual Income Tax Section whether a printed AR1000F needs a Software ID or approval |  |
 | AZ | yes | Email the Letter of Intent and the Forms Supported spreadsheet | |
 | CA | yes | Apply to the FTB Substitute Forms Program | |
 | CO | yes | Register as a substitute form developer and submit filled test copies | |
+| CT | yes | Complete the DRS Software Developers Registration Form (needs an NACTP vendor code) |  |
 | GA | unclear | Ask the Department of Revenue how a software provider is approved for Form 500 | |
+| HI | yes | Submit Form EF-6 with Publication EF-4, then test the forms with Form QA-1 | Before the filing season |
+| IA | yes | Register on iowaforms.gov for substitute forms and barcode approval | Every year |
+| ID | unclear | Ask the Substitute Forms Help Desk whether printed software forms need approval |  |
 | IL | yes | Submit Form IL-8633-SF each year | Accepted from September 1 |
 | IN | yes | Register on the MeF Vendor Portal and submit the annual Letter of Intent | |
+| KS | yes | Ask the Department of Revenue how to join the approved software vendor list |  |
 | KY | yes | Complete the Kentucky Letter of Intent on the State Exchange System | |
 | LA | unclear | Ask the Department of Revenue how a vendor joins the Approved Software Vendors list | |
 | MD | yes | Submit a signed Income Tax Letter of Intent, then sample forms | Letter of Intent by October 31 |
+| ME | unclear | Ask the e-file unit for the 2-D barcode specifications and whether a filled official Form 1040ME is accepted |  |
 | MI | yes | File Form 4430 | Tax year 2026 letters no longer accepted; next is tax year 2027 |
 | MN | yes | Submit a Letter of Intent through Software Provider e-Services | |
 | MO | yes | Register once with Form 4349, then submit Form 5529 each year | |
-| NJ | yes | Email Data Systems for the paper-form specifications | |
-| NY | yes | Get a vendor code, then file Form TR-376-IT | |
+| MS | yes | Call the Department to become an approved provider and submit each printed form for review | Each tax year |
 | NC | yes | Request State Exchange System access and submit a Letter of Intent | |
+| NE | yes | Submit the MeF Income Tax Letter of Intent, which also covers substitute forms |  |
+| NJ | yes | Email Data Systems for the paper-form specifications | |
+| NM | yes | Submit the annual Letter of Intent and non-disclosure agreement | When the Department announces it |
+| NY | yes | Get a vendor code, then file Form TR-376-IT | |
 | OH | yes | Ask for State Exchange System access to the specifications | |
 | OK | yes | Send the Letter of Intent to the e-file developers address | |
 | OR | yes | Email for the annual Letter of Intent and developer handbook | |
 | PA | yes | Sign agreement DAD-89 and email proposed forms | |
 | SC | yes | Email the Letter of Intent | 2026 season deadline was August 17, 2026 |
+| UT | yes | Submit each substitute form as a PDF with a TC-99 cover sheet |  |
 | VA | yes | Submit the Software Provider Letter of Intent | |
 | WI | yes | Ask for a vendor identification number, then submit the barcoded Form 1 set | |
+| WV | yes | Register on the MVP site and submit the Letter of Intent | Between September 4 and October 31 |
 
 Related items:
 
 | # | What to do | Why a session cannot | What it unblocks |
 | --- | --- | --- | --- |
 | C1 | Decide whether to pursue real e-file. It needs an authorized IRS e-file provider (EFIN and ETIN) and IRS software testing. This is decision D1 in the plan. | It is a business registration in the owner's name. | Electronic filing. Without it the app produces printable returns only. |
-| C2 | Where you register with a state, pass the test scenarios it releases to a session by saving them into `sources/XX/`. Thirteen states release test scenarios only to registered developers (AL, CA, IN, KY, MI, MN, NJ, NY, NC, OH, OK, PA, VA) and Oregon sends them on request. | The material sits behind a registration or an email request. | Official test cases for those states. Georgia currently has no official case at all. |
+| C2 | Where you register with a state, pass the test scenarios it releases to a session by saving them into `sources/XX/`. Nineteen states release test scenarios only to registered developers (AL, CA, CT, HI, IA, IN, KY, MI, MN, NC, NE, NJ, NM, NY, OH, OK, PA, VA, WV) and Oregon sends them on request. | The material sits behind a registration or an email request. | Official test cases for those states. Georgia, Idaho, Nebraska and Utah currently have no official case at all. |
 
 ## 4. Steps that need you at the desktop
 
