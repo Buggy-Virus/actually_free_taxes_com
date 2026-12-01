@@ -17,7 +17,9 @@
  * alimony, other); a net loss in a category is reported as nothing and cannot reduce another category. Social Security,
  * unemployment, U.S. obligation interest and military pensions are not taxed.
  *
- * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2: NJ-1040NR; the nonresident tax below is the
+ * Part-year residents (WP-M1): NJ-1040 for the resident period, `computeNjPartYear`.
+ *
+ * Left to other packages: nonresident returns (WP-M2: NJ-1040NR; the nonresident tax below is the
  * old approximation), the credit for taxes paid to other jurisdictions (WP-M2: line 44 uses the old generic formula),
  * excess UI/WF/SWF, DI and FLI contributions (WP-P1: lines 59-61), the return itself (WP-O3). No NJ city taxes income.
  */
@@ -25,6 +27,7 @@ import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { BracketDef } from '../types.js';
 import { bracketTax, dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import type { PartYearInfo } from './residency.js';
 
 const TAXATION = 'https://www.nj.gov/treasury/taxation/pdf';
 
@@ -166,7 +169,33 @@ export function njUseTaxChart(grossIncome: number, t: NjYearRules['useTax']): nu
   return row ? row.amount : Math.min(t.overMax, dollars(grossIncome * t.overShare));
 }
 
-function computeNj(ctx: StateContext, rules: NjYearRules): StateComputation {
+/**
+ * WP-M1: what a part-year NJ-1040 needs besides the residency split. New Jersey has no part-year form: a part-year
+ * resident files NJ-1040 for the period of residence ("Only report income you earned while a New Jersey resident") and
+ * NJ-1040NR for New Jersey-source income of the nonresident period (WP-M2).
+ */
+interface NjPartYear {
+  info: PartYearInfo;
+  /** Months of residence: "15 days or more is considered a month". */
+  months: number;
+  /** The return figured for the entire year: "income for the entire year" (lines 27, 29) and "taxable income for the entire year" (line 42). */
+  full: Record<string, number>;
+}
+
+/** Months of New Jersey residence: each month in which the periods cover 15 days or more (GIT-6: "January 27 to July 21" is six months). */
+export function njResidentMonths(periods: { startDay: number; endDay: number }[], year: number): number {
+  const dayNo = (m: number) => Math.round((Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / 86400000) + 1;
+  let months = 0;
+  for (let m = 0; m < 12; m++) {
+    const a = dayNo(m);
+    const b = dayNo(m + 1) - 1;
+    const days = periods.reduce((t, p) => t + Math.max(0, Math.min(b, p.endDay) - Math.max(a, p.startDay) + 1), 0);
+    if (days >= 15) months++;
+  }
+  return months;
+}
+
+function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): StateComputation {
   const fed = ctx.federal;
   const input = ctx.input;
   const year = ctx.year;
@@ -181,6 +210,24 @@ function computeNj(ctx: StateContext, rules: NjYearRules): StateComputation {
   const people: PersonRole[] = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
   const dobOf = (p: PersonRole) => (p === 'spouse' ? input.spouse?.dateOfBirth : input.taxpayer?.dateOfBirth);
   const ageAtLeast = (p: PersonRole, age: number) => { const b = birthYear(dobOf(p)); return b !== null && b <= year - age; };
+
+  // Part-year (WP-M1): the share of each federal line received while a New Jersey resident (the residency split), and the
+  // proration by months of residence.
+  const monthShare = py ? py.months / 12 : 1;
+  const resShare = (...keys: string[]) => {
+    if (!py) return 1;
+    const f = keys.reduce((t, k) => t + num(py.info.lines[k]?.federal), 0);
+    const r = keys.reduce((t, k) => t + num(py.info.lines[k]?.resident), 0);
+    return f ? Math.min(1, Math.max(0, r / f)) : py.info.dayShare;
+  };
+  const itemShare = (ref: string) => {
+    if (!py) return 1;
+    const it = py.info.items.find(x => x.ref === ref);
+    if (!it || !it.amount) return py.info.dayShare;
+    return Math.min(1, Math.max(0, it.parts.filter(p => p.periodState === 'NJ').reduce((t, p) => t + p.amount, 0) / it.amount));
+  };
+  const daysShare = py ? py.info.dayShare : 1;
+  let withheldOutside = 0;
 
   // ---- Lines 6-13: exemptions.
   const ex = panelRows(ctx, 'nj-exemptions')[0] || {};
@@ -203,12 +250,16 @@ function computeNj(ctx: StateContext, rules: NjYearRules): StateComputation {
   // ---- Lines 15-27: income by category. A category with a net loss is reported as nothing.
   const facts = panelRows(ctx, 'nj-income-facts')[0] || {};
   // Line 15: State wages (W-2 box 16) from all employment; a W-2 with no state line: box 1.
-  lines['15'] = dollars((input.w2s || []).reduce((s, w) => {
+  // Part-year: "Include from each W-2 only the 'State wages, tips, etc.' (box 16) that you earned while you were a New
+  // Jersey resident" (the W-2's share received in the New Jersey periods); New Jersey tax withheld follows the same share.
+  lines['15'] = dollars((input.w2s || []).reduce((s, w, i) => {
     const st = w.states || [];
     const nj = st.find(x => (x.state || '').toUpperCase().trim() === 'NJ');
-    if (nj) return s + num(nj.stateWages);
-    if (st.length) return s + num(st[0].stateWages);
-    return s + num(w.box1);
+    const share = itemShare(`w2:${w.id ?? i}`);
+    if (nj) withheldOutside += pos(nj.stateTaxWithheld) * (1 - share);
+    if (nj) return s + num(nj.stateWages) * share;
+    if (st.length) return s + num(st[0].stateWages) * share;
+    return s + num(w.box1) * share;
   }, 0));
   // Line 16a: taxable interest (box 1 less the early withdrawal penalty, plus tax-exempt interest from other states'
   // obligations); 16b: tax-exempt interest (NJ obligations, U.S. obligations in box 3).
@@ -221,8 +272,8 @@ function computeNj(ctx: StateContext, rules: NjYearRules): StateComputation {
   const njMuni = Math.min(pos(facts.njObligationInterest), sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.taxExemptInterest) : 0), 0));
   interest -= njMuni;
   exemptNj += njMuni;
-  lines['16a'] = Math.max(0, dollars(interest));
-  lines['16b'] = dollars(exemptNj);
+  lines['16a'] = Math.max(0, dollars(interest * resShare('2b')));
+  lines['16b'] = dollars(exemptNj * resShare('2b'));
   // Line 17: dividends (box 1a) less the part paid from U.S. obligations, plus exempt-interest dividends from funds not
   // holding NJ obligations (box 12 less the NJ part). Capital gain distributions are net gains (Schedule NJ-DOP line 2).
   let dividends = 0; let exemptDivs = 0; let cgDist = 0;
@@ -231,20 +282,20 @@ function computeNj(ctx: StateContext, rules: NjYearRules): StateComputation {
     exemptDivs += pos(s.exemptInterestDividends);
     cgDist += pos(s.capitalGainDistributions);
   });
-  lines['17'] = Math.max(0, dollars(dividends - pos(facts.usObligationDividends) + Math.max(0, exemptDivs - pos(facts.njExemptDividends))));
+  lines['17'] = Math.max(0, dollars((dividends - pos(facts.usObligationDividends) + Math.max(0, exemptDivs - pos(facts.njExemptDividends))) * resShare('3b')));
   // Typed income by NJ line (NJ K-1 amounts, estates and trusts, other income).
   const typed = panelRows(ctx, 'nj-income-by-line');
   const typedLine = (l: string) => typed.filter(r => String(r.line) === l).reduce((s, r) => s + num(r.amount), 0);
   const replaceK1 = typed.some(r => r.replacesFederalK1);
   // Line 18: net profits from business (Schedule NJ-BUS-1 Part I): Schedule C and F as figured federally.
   const s1 = fed.schedule1Lines || {};
-  lines['18'] = Math.max(0, dollars(num(s1['3']) + num(s1['6']) + typedLine('18')));
+  lines['18'] = Math.max(0, dollars((num(s1['3']) + num(s1['6'])) * resShare('s1-3', 's1-6') + typedLine('18') * daysShare));
   // Line 19: Schedule NJ-DOP: sales (no $3,000 limit, no carryover), capital gain distributions, other gains.
   let gains = cgDist;
   (input.otherIncome?.capitalSales || []).forEach(sale => { gains += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount) + pos(sale.washSaleLossDisallowed); });
   const cg = input.otherIncome?.capitalGains;
   if (cg) gains += num(cg.shortTerm) + num(cg.longTerm);
-  lines['DOP-4'] = dollars(gains + typedLine('19'));
+  lines['DOP-4'] = dollars(gains * resShare('7') + typedLine('19') * daysShare);
   lines['19'] = Math.max(0, lines['DOP-4']);
   // Lines 20a / 20b: pensions, annuities and IRA withdrawals: the federally taxable amount unless the NJ amount
   // (Worksheets A-C) is entered; military pensions are not taxable.
@@ -260,34 +311,43 @@ function computeNj(ctx: StateContext, rules: NjYearRules): StateComputation {
     pension[ownerOf(d)] += taxable;
     excludable += Math.max(0, gross - taxable);
   });
+  if (py) { const sh = resShare('4b', '5b'); pension.taxpayer *= sh; pension.spouse *= sh; excludable *= sh; }
   lines['20a'] = dollars(pension.taxpayer + pension.spouse);
   lines['20b'] = dollars(excludable);
   // Lines 21 and 22: partnership and S corporation income (federal K-1s go to line 21 unless NJ amounts replace them).
   const k1 = replaceK1 ? 0 : sources.filter(s => s.type === 'Schedule K-1').reduce((s, x) => s + num(x.amount), 0);
-  lines['21'] = Math.max(0, dollars(k1 + typedLine('21')));
-  lines['22'] = Math.max(0, dollars(typedLine('22')));
+  // Part-year: "Prorate your distributive share of partnership income based on the number of days in the partnership's
+  // fiscal year" you were a resident (a calendar fiscal year is read here: the days of residence).
+  lines['21'] = Math.max(0, dollars((k1 + typedLine('21')) * daysShare));
+  lines['22'] = Math.max(0, dollars(typedLine('22') * daysShare));
   // Line 23: rents and royalties, before the federal passive loss limit.
   const se = fed.scheduleECalc;
-  lines['23'] = Math.max(0, dollars((se && (se.grossRents || se.netBeforePal) ? num(se.netBeforePal) : 0) + typedLine('23')));
+  lines['23'] = Math.max(0, dollars((se && (se.grossRents || se.netBeforePal) ? num(se.netBeforePal) : 0) * itemShare('rental') + typedLine('23') * daysShare));
   // Line 24: gambling winnings less losses (NJ lottery prizes of $10,000 or less are not taxable: enter them under facts).
   const gambling = sources.filter(s => s.type === 'W-2G').reduce((s, x) => s + pos(x.amount), 0) - pos(facts.njLotteryUnder10k);
-  lines['24'] = Math.max(0, dollars(gambling - pos(input.itemizedDeductions?.gamblingLosses) + typedLine('24')));
+  lines['24'] = Math.max(0, dollars((gambling - pos(input.itemizedDeductions?.gamblingLosses)) * resShare('s1-8b') + typedLine('24') * daysShare));
   // Line 25: alimony received (all court-ordered alimony, whatever the date of the divorce).
-  lines['25'] = dollars(pos(input.otherIncome?.alimonyReceived) + pos(facts.alimonyNotFederal));
-  lines['26'] = Math.max(0, dollars(typedLine('26')));
+  lines['25'] = dollars(pos(input.otherIncome?.alimonyReceived) * resShare('s1-2a') + pos(facts.alimonyNotFederal) * daysShare);
+  lines['26'] = Math.max(0, dollars(typedLine('26') * daysShare));
   lines['27'] = ['15', '16a', '17', '18', '19', '20a', '21', '22', '23', '24', '25', '26'].reduce((s, k) => s + lines[k], 0);
 
   // ---- Lines 28a-28c: retirement exclusions.
   const pe = rules.pensionExclusion;
   const eligible = (p: PersonRole) => ageAtLeast(p, 62) || blindOrDisabled(p);
   const lineA = dollars(people.filter(eligible).reduce((s, p) => s + pension[p], 0));
-  const lineB = njPensionExclusionMax(lines['27'], lines['20a'], status.band, pe);
+  // Part-year: "Your income for the entire year must have been $150,000 or less ... If your income for the entire year is
+  // $0-$100,000, prorate the maximum exclusion amount ... based on the number of months you were a New Jersey resident".
+  const entire27 = py ? num(py.full['27']) : lines['27'];
+  const exclProrate = py && entire27 <= pe.full.income ? monthShare : 1;
+  const lineB = dollars(njPensionExclusionMax(entire27, lines['20a'], status.band, pe) * exclProrate);
   lines['28a'] = people.some(eligible) ? Math.min(lineA, lineB) : 0;
   // Worksheet D: 62 or older, line 27 not over $150,000, earned income (lines 15, 18, 21, 22) not over $3,000.
   let wsD = 0;
-  if (people.some(p => ageAtLeast(p, 62)) && lines['27'] <= pe.limit) {
-    const unused = Math.max(0, njPensionExclusionMax(lines['27'], lines['27'], status.band, pe) - lines['28a']);
-    const earned = lines['15'] + lines['18'] + lines['21'] + lines['22'];
+  // Part-year: Worksheet E instead (the maximum prorated as above; earned income for the entire year).
+  if (people.some(p => ageAtLeast(p, 62)) && entire27 <= pe.limit) {
+    const unused = Math.max(0, dollars(njPensionExclusionMax(entire27, lines['27'], status.band, pe) * exclProrate) - lines['28a']);
+    const src = py ? py.full : lines;
+    const earned = num(src['15']) + num(src['18']) + num(src['21']) + num(src['22']);
     if (unused > 0 && earned <= rules.otherRetirementEarnedLimit) wsD = unused;
   }
   const special = facts.specialExclusion ? (status.band === 'joint' || input.filingStatus === 'head_of_household' || input.filingStatus === 'qualifying_surviving_spouse' ? rules.specialExclusion.joint : rules.specialExclusion.single) : 0;
@@ -298,7 +358,8 @@ function computeNj(ctx: StateContext, rules: NjYearRules): StateComputation {
 
   // ---- Lines 30-39: exemptions and deductions.
   const ded = panelRows(ctx, 'nj-deductions')[0] || {};
-  lines['30'] = lines['13'];
+  // Part-year: "Prorate the total on line 13 for the time you were a New Jersey resident" (months / 12).
+  lines['30'] = py ? dollars(lines['13'] * monthShare) : lines['13'];
   const legacyMedical = panelItems(ctx, 'nj-medical-2pct').reduce((s, p) => s + (p.rows && p.rows.length ? 0 : pos(p.amount)), 0);
   const medical = pos(input.itemizedDeductions?.medicalExpenses) + legacyMedical;
   lines['F-3'] = Math.max(0, dollars(medical - lines['29'] * rules.medicalFloor));
@@ -331,10 +392,13 @@ function computeNj(ctx: StateContext, rules: NjYearRules): StateComputation {
   }
   lines['40a'] = dollars(sharedMfs ? paid / 2 : paid);
   const seniorOrDisabled = people.some(p => ageAtLeast(p, 65) || blindOrDisabled(p));
-  const overThreshold = lines['29'] > threshold;
+  // Part-year: the filing threshold is tested on "income for the entire year (not just your period of New Jersey residency)".
+  const overThreshold = (py ? num(py.full['29']) : lines['29']) > threshold;
   const ptEligible = lines['40a'] > 0 && (overThreshold || seniorOrDisabled);
   const capDed = sharedMfs ? rules.propertyTax.deductionCap / 2 : rules.propertyTax.deductionCap;
-  const credit = sharedMfs ? rules.propertyTax.credit / 2 : rules.propertyTax.credit;
+  // Part-year: "prorate the $50 ($25 ...) based on the number of months you occupied your New Jersey residence" (read here
+  // as the months of residence).
+  const credit = r2((sharedMfs ? rules.propertyTax.credit / 2 : rules.propertyTax.credit) * monthShare);
   lines['H-2'] = Math.min(lines['40a'], capDed);
   const taxWith = njTax(lines['39'] - lines['H-2'], status.schedule, rules);
   const taxWithout = njTax(lines['39'], status.schedule, rules);
@@ -344,7 +408,7 @@ function computeNj(ctx: StateContext, rules: NjYearRules): StateComputation {
   // the credit (Worksheet H line 8). Until WP-M2, the comparison ignores the credit for taxes paid to other jurisdictions.
   if (ptEligible) useDeduction = overThreshold && lines['H-7'] >= credit;
   lines['41'] = ptEligible && useDeduction ? lines['H-2'] : 0;
-  lines['56'] = ptEligible && !useDeduction ? credit : 0;
+  lines['56'] = ptEligible && !useDeduction ? dollars(credit) : 0;
   lines['42'] = lines['39'] - lines['41'];
   lines['43'] = njTax(lines['42'], status.schedule, rules);
   // Gross income at or under the filing threshold: "Do not complete lines 30 through 50. Continue completing the return
@@ -352,11 +416,12 @@ function computeNj(ctx: StateContext, rules: NjYearRules): StateComputation {
   if (!overThreshold) ['30', '31', '32', '33', '34', '35', '36', '37a', '37b', '37c', '38', '39', '41', '42', '43'].forEach(k => { lines[k] = 0; });
 
   // ---- Lines 44-54.
-  const osc = legacyOtherStateCredit(ctx, lines['43'], lines['29']);
+  // Part-year: Schedule NJ-COJ for income of the resident period taxed elsewhere is WP-M2.
+  const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['43'], lines['29']);
   lines['44'] = overThreshold ? Math.min(lines['43'], dollars(osc.total)) : 0;
   lines['45'] = lines['43'] - lines['44'];
   const cr = panelRows(ctx, 'nj-credits')[0] || {};
-  lines['46'] = dollars(pos(cr.shelteredWorkshop));
+  lines['46'] = dollars(pos(cr.shelteredWorkshop) * monthShare); // part-year: prorated by months of residence
   lines['47'] = dollars(pos(cr.goldStar));
   lines['48'] = dollars(pos(cr.organDonorEmployer));
   if (!overThreshold) { lines['46'] = 0; lines['47'] = 0; lines['48'] = 0; }
@@ -376,29 +441,33 @@ function computeNj(ctx: StateContext, rules: NjYearRules): StateComputation {
 
   // ---- Lines 55-65: withholding, payments and refundable credits.
   const wh = stateWithholding(ctx);
-  lines['55'] = dollars(wh.amount);
+  lines['55'] = dollars(wh.amount - withheldOutside);
   const other = paymentsFromPanel(ctx, { estimated: '57', priorYearOverpayment: '57', extension: '57' });
   lines['57'] = dollars(other.reduce((s, p) => s + p.amount, 0));
   // Line 58: NJEITC, 40% of the federal EIC; or the fixed amount for a filer who meets every federal requirement but age.
   const fedEic = pos(fed.creditsCalc.eitc);
   const mfsEicOk = !mfs || !!cr.mfsEicQualifies;
-  if (fedEic > 0 && mfsEicOk) lines['58'] = dollars(fedEic * rules.eitc.share);
-  else if (cr.eicAgeException && fed.dependentsCalc.eicChildren === 0 && !input.taxpayer?.canBeClaimedAsDependent) lines['58'] = rules.eitc.ageException;
+  // Part-year: "prorate your federal EIC amount by the number of months you were a New Jersey resident" (and the $260 / $253).
+  if (fedEic > 0 && mfsEicOk) lines['58'] = dollars(fedEic * monthShare * rules.eitc.share);
+  else if (cr.eicAgeException && fed.dependentsCalc.eicChildren === 0 && !input.taxpayer?.canBeClaimedAsDependent) lines['58'] = dollars(rules.eitc.ageException * monthShare);
   else lines['58'] = 0;
   lines['59'] = 0; lines['60'] = 0; lines['61'] = 0; // excess UI/WF/SWF, DI, FLI (Form NJ-2450): WP-P1
   lines['62'] = dollars(pos(cr.woundedWarrior));
   lines['63'] = dollars(pos(cr.baitCredit));
   // Line 64: Worksheet J.
-  const careRow = rules.careCredit.find(r => lines['42'] <= r.upTo);
+  // Part-year (lines 64, 65): "use your taxable income for the entire year when determining your eligibility. Prorate your
+  // credit based on the number of months you were a New Jersey resident."
+  const entire42 = py ? num(py.full['42']) : lines['42'];
+  const careRow = rules.careCredit.find(r => entire42 <= r.upTo);
   lines['J-3-pct'] = careRow ? Math.round(careRow.share * 100) : 0;
-  lines['64'] = careRow && (!mfs || !!cr.mfsCareQualifies) ? dollars(pos(fed.creditsCalc.childCareCredit) * careRow.share) : 0;
+  lines['64'] = careRow && (!mfs || !!cr.mfsCareQualifies) ? dollars(pos(fed.creditsCalc.childCareCredit) * careRow.share * monthShare) : 0;
   // Line 65: child tax credit for each dependent 5 or younger at year end, NJ taxable income $80,000 or less; not MFS.
   const young = fed.dependentsCalc.fromList
     ? depInfo.filter(d => (birthYear(d.dateOfBirth) ?? 0) >= year - 5).length
     : Math.floor(pos(ex.childrenFiveOrYounger));
-  const ctcRow = rules.childTaxCredit.find(r => lines['42'] <= r.upTo);
+  const ctcRow = rules.childTaxCredit.find(r => entire42 <= r.upTo);
   lines['65-count'] = young;
-  lines['65'] = !mfs && ctcRow ? young * ctcRow.amount : 0;
+  lines['65'] = !mfs && ctcRow ? dollars(young * ctcRow.amount * monthShare) : 0;
   lines['66'] = ['55', '56', '57', '58', '59', '60', '61', '62', '63', '64', '65'].reduce((s, k) => s + lines[k], 0);
   lines['67'] = Math.max(0, lines['54'] - lines['66']);
   lines['68'] = Math.max(0, lines['66'] - lines['54']);
@@ -409,10 +478,18 @@ function computeNj(ctx: StateContext, rules: NjYearRules): StateComputation {
   lines['79'] = lines['67'] > 0 ? lines['67'] + lines['78'] : 0;
   lines['80'] = lines['68'] > 0 ? Math.max(0, lines['68'] - lines['78']) : 0;
 
-  if (lines['29'] <= threshold && lines['55'] === 0 && lines['57'] === 0 && lines['58'] === 0 && lines['56'] === 0) notes.push(`New Jersey gross income is not more than $${threshold.toLocaleString('en-US')}: a return is not required (booklet p. 3).`);
+  if ((py ? num(py.full['29']) : lines['29']) <= threshold && lines['55'] === 0 && lines['57'] === 0 && lines['58'] === 0 && lines['56'] === 0) notes.push(`New Jersey gross income is not more than $${threshold.toLocaleString('en-US')}: a return is not required (booklet p. 3).`);
   if (lines['DOP-4'] < 0) notes.push('Net loss from the disposition of property: New Jersey reports nothing on line 19, and the loss cannot be carried to another year or category.');
   if (lines['70-77'] > 0 && lines['68'] === 0) notes.push('Charitable contributions on lines 70-77 increase your balance due.');
   rules.provisional.forEach(n => notes.push(n));
+  if (py) {
+    lines['PY-months'] = py.months;
+    notes.unshift(`Part-year resident (New Jersey ${py.info.label}): Form NJ-1040 reports the income you received while a New Jersey resident and prorates exemptions, the pension exclusion and credits by ${py.months} month${py.months === 1 ? '' : 's'} of residence (15 days or more count as a month).`);
+    if (num(py.info.lines['9']?.sourced) > 0) notes.push('Income from New Jersey sources while you were a nonresident goes on Form NJ-1040NR, which is not figured yet (WP-M2).');
+    if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for income taxes paid to other jurisdictions (line 44, Schedule NJ-COJ) on income of the resident period is not figured for a part-year resident yet (WP-M2).');
+    notes.push('Part-year: deductions on lines 31-37 and the property taxes or rent on line 40a are what you paid while a New Jersey resident; enter only those amounts.');
+    if (withheldOutside > 0.5) notes.push('New Jersey tax withheld from wages of your nonresident period is left for Form NJ-1040NR (each W-2\'s withholding follows its split of wages).');
+  }
 
   const credits: StateCredit[] = [
     { id: 'other_states', line: '44', label: 'Credit for income taxes paid to other jurisdictions (generic formula until WP-M2)', amount: lines['44'], refundable: false },
@@ -459,6 +536,18 @@ function computeNj(ctx: StateContext, rules: NjYearRules): StateComputation {
     notes,
     creditedStates: osc.credited,
   };
+}
+
+/**
+ * WP-M1: NJ-1040 for a part-year resident (method 'prorated_deductions'), read 2026-12-01 in the 2024 and 2025 NJ-1040
+ * instructions (p. 5 "Part-Year Residents", the part-year paragraphs of lines 15-26, 28a, 28b and Worksheet E, 30-37,
+ * 40a-41 and Worksheet H, 46, 55-58, 64, 65) and GIT-6 (May 2026). The return is figured twice: for the entire year (the
+ * income tests: lines 27, 29, 42) and for the resident period.
+ */
+function computeNjPartYear(ctx: StateContext, rules: NjYearRules): StateComputation {
+  const info = ctx.partYear!;
+  const full = computeNj(ctx, rules);
+  return computeNj(ctx, rules, { info, months: njResidentMonths(info.periods, ctx.year), full: full.lines });
 }
 
 const PANELS: StatePanelDef[] = [
@@ -589,6 +678,8 @@ export const NJ: StateModule<NjYearRules> = {
   forms: { resident: 'Form NJ-1040', nonresident: 'Form NJ-1040NR' },
   years: NJ_RULES,
   computeResident: computeNj,
+  // WP-M1: there is no part-year form; NJ-1040 for the resident period, exemptions and credits prorated by months.
+  partYear: { method: 'prorated_deductions', form: 'Form NJ-1040 (part-year resident)', compute: computeNjPartYear },
   // Pre-M2: NJ-source income less one $1,000 exemption per filer, at the schedule rates (the old table subtracted a
   // non-existent standard deduction).
   legacyNonresidentTax: (sourced, status, rules) => {

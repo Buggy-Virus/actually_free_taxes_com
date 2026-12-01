@@ -1925,6 +1925,271 @@
         "stateReturnsCalc.NJ.lines.42": 39875,
         "stateReturnsCalc.NJ.lines.43": 628
       }
+    },
+    {
+      "id": "NJ.2025.git6_patel_part_year_resident",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/pubs/tgi-ee/git6.pdf",
+      "sourceNote": "GIT-6 (May 2026), Sample Returns, Part-Year Resident/Part-Year Nonresident, Arnav and Kashvi Patel, 2025 Form NJ-1040 (pp. 35-37). Married filing jointly; two dependents (a 1-year-old child and Arnav's 67-year-old mother, entered with no gross income and over half her support provided); moved to New Jersey April 1 (resident 04/01/25 - 12/31/25: 9 months); rent $1,800 a month; Arnav's New Jersey wages for the year $97,000 (NJ-1040NR line 15 shows $24,250 for the nonresident period), Kashvi's $6,000 from September; interest $1,400 and dividends $480 for the year (NJ-1040NR: $350 and $120); stock sold March 1 for $3,500, bought for $2,800 (NJ-1040NR); NJ tax withheld $1,983 (Arnav) and $104 (Kashvi); estimated payments of $50 on June 15, September 15 and January 15 for the resident period. The sample's NJ-1040: line 13 = 5,000; line 30 = 3,750; line 15 = 78,750; 16a = 1,050; 17 = 360; 27 = 29 = 80,160; 38 = 3,750; 39 = 76,410; 41 = 2,916; 42 = 73,494; 43 = 1,417 = 45 = 50 = 54; 55 = 1,591; 57 = 150; 65 blank (taxable income for the entire year is over $80,000); 66 = 1,741; overpayment 324. Inputs: the pre-move period is entered as Texas (the sample names no state); the split of Arnav's W-2, the interest, the dividends and the stock sale is entered as the sample allocates it; the two lottery prizes ($75 New York lottery in February, $62 New Jersey lottery in July, not taxable by New Jersey) are left out because they change no NJ-1040 line.",
+      "covers": [
+        "NJ.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NJ",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-03-31"
+          },
+          {
+            "id": 2,
+            "state": "NJ",
+            "from": "2025-04-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kiran",
+              "dateOfBirth": "2024-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Lakshmi",
+              "dateOfBirth": "1958-06-01",
+              "relationship": "parent",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn",
+              "youProvidedOverHalfSupport": true,
+              "grossIncome": 0
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 97000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 97000,
+                "stateTaxWithheld": 1983
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 6000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 6000,
+                "stateTaxWithheld": 104
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 1400,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 480
+            }
+          ],
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "200 Shares ABC Corp.",
+              "proceeds": 3500,
+              "costBasis": 2800,
+              "term": "long"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1,
+            "amount": 24250
+          },
+          {
+            "id": 2,
+            "item": "w2:1",
+            "periodId": 2
+          },
+          {
+            "id": 3,
+            "item": "w2:2",
+            "periodId": 2
+          },
+          {
+            "id": 4,
+            "item": "interest",
+            "periodId": 1,
+            "amount": 350
+          },
+          {
+            "id": 5,
+            "item": "interest",
+            "periodId": 2
+          },
+          {
+            "id": 6,
+            "item": "source:1",
+            "periodId": 1,
+            "amount": 120
+          },
+          {
+            "id": 7,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 8,
+            "item": "capital",
+            "periodId": 1
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "credits",
+            "itemKey": "nj-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentPaid": 16200
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "NJ",
+            "section": "credits",
+            "itemKey": "nj-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 150
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.residentStatus": "part_year",
+        "stateReturnsCalc.NJ.lines.PY-months": 9,
+        "stateReturnsCalc.NJ.lines.13": 5000,
+        "stateReturnsCalc.NJ.lines.15": 78750,
+        "stateReturnsCalc.NJ.lines.16a": 1050,
+        "stateReturnsCalc.NJ.lines.17": 360,
+        "stateReturnsCalc.NJ.lines.19": 0,
+        "stateReturnsCalc.NJ.lines.27": 80160,
+        "stateReturnsCalc.NJ.lines.29": 80160,
+        "stateReturnsCalc.NJ.lines.30": 3750,
+        "stateReturnsCalc.NJ.lines.38": 3750,
+        "stateReturnsCalc.NJ.lines.39": 76410,
+        "stateReturnsCalc.NJ.lines.41": 2916,
+        "stateReturnsCalc.NJ.lines.42": 73494,
+        "stateReturnsCalc.NJ.lines.43": 1417,
+        "stateReturnsCalc.NJ.lines.50": 1417,
+        "stateReturnsCalc.NJ.lines.54": 1417,
+        "stateReturnsCalc.NJ.lines.55": 1591,
+        "stateReturnsCalc.NJ.lines.57": 150,
+        "stateReturnsCalc.NJ.lines.65": 0,
+        "stateReturnsCalc.NJ.lines.66": 1741,
+        "stateReturnsCalc.NJ.lines.68": 324,
+        "stateReturnsCalc.NJ.refund": 324
+      }
+    },
+    {
+      "id": "NJ.2024.part_year_single_senior_move_out_mid_month",
+      "jurisdiction": "NJ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040i.pdf",
+      "sourceNote": "2024 NJ-1040 instructions, part-year resident (p. 5: prorate exemptions, deductions, credits and the exclusions by months, 15 days or more is a month; you must file if income for the entire year is over the threshold). Single, born 1958-01-01 (65 or older), New Jersey January 1 - May 20, 2024 (141 of 366 days; May has 20 days, so 5 months), then Texas. Line 6 = 1,000, line 7 = 1,000, line 13 = 2,000. Income for the entire year 63,660 (wages 30,000 NJ + 30,000 TX, interest 3,660). Line 15 = 30,000 (the New Jersey W-2); line 16a = 3,660 x 141/366 = 1,410 (received while a resident, split by days); line 27 = 31,410. Line 28a = 0 (no pension). Worksheet E: income for the entire year 63,660 is not over $150,000; maximum exclusion 75,000 x 5/12 = 31,250, line 3 = 31,250; earned income for the entire year 60,000 is more than $3,000, so no line 28b. Line 29 = 31,410. Line 30 = 2,000 x 5/12 = 833. Lines 38 = 833, 39 = 42 = 30,577. Line 43 from the 2024 Tax Table, row 30,550-30,600, filing status 1: 465. Withholding 900: refund 435.",
+      "covers": [
+        "NJ.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "taxpayer": {
+          "dateOfBirth": "1958-01-01"
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "from": "2024-01-01",
+            "to": "2024-05-20"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-05-21",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 30000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.residentStatus": "part_year",
+        "stateReturnsCalc.NJ.lines.PY-months": 5,
+        "stateReturnsCalc.NJ.lines.13": 2000,
+        "stateReturnsCalc.NJ.lines.15": 30000,
+        "stateReturnsCalc.NJ.lines.16a": 1410,
+        "stateReturnsCalc.NJ.lines.27": 31410,
+        "stateReturnsCalc.NJ.lines.28b": 0,
+        "stateReturnsCalc.NJ.lines.29": 31410,
+        "stateReturnsCalc.NJ.lines.30": 833,
+        "stateReturnsCalc.NJ.lines.42": 30577,
+        "stateReturnsCalc.NJ.lines.43": 465,
+        "stateReturnsCalc.NJ.lines.55": 900,
+        "stateReturnsCalc.NJ.refund": 435
+      }
     }
   ]
 }

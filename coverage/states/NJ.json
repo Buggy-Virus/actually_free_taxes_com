@@ -47,7 +47,7 @@
       "form": "Form NJ-1040, lines 15-28; Schedule NJ-BUS",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "implemented",
-      "engineAnchor": "lines['16a'] = Math.max(0, dollars(interest));",
+      "engineAnchor": "lines['16a'] = Math.max(0, dollars(interest * resShare('2b')));",
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
@@ -216,7 +216,7 @@
       "form": "Form NJ-1040, lines 18, 21, 22; Schedule NJ-BUS-1",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "partial",
-      "engineAnchor": "lines['18'] = Math.max(0, dollars(num(s1['3']) + num(s1['6']) + typedLine('18')));",
+      "engineAnchor": "lines['18'] = Math.max(0, dollars((num(s1['3']) + num(s1['6'])) * resShare('s1-3', 's1-6') + typedLine('18') * daysShare));",
       "gap": "Line 18 uses the federal Schedule C and F results; federal K-1 amounts go to line 21 unless NJ K-1 amounts replace them (lines 21-22 by NJ line on the panel); rents use Schedule E before the passive limit. Not figured: NJ depreciation adjustments (GIT-DEP), NJ-BUS-1 per-entity netting and NJ-BUS-2 (needs Form 4562 and K-1 detail, WP-F8).",
       "verified": null,
       "engineFile": "src/state-rules/nj.ts"
@@ -240,7 +240,7 @@
       "form": "Schedule NJ-COJ; Form NJ-1040, line 44",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['43'], lines['29']);",
+      "engineAnchor": "legacyOtherStateCredit(ctx, lines['43'], lines['29']);",
       "gap": "Line 44 uses the old generic formula until WP-M2 implements Schedule NJ-COJ (and Worksheet I for the property tax choice with a COJ credit), including other jurisdictions' local income taxes.",
       "verified": null,
       "engineFile": "src/state-rules/nj.ts"
@@ -272,12 +272,20 @@
     {
       "id": "NJ.part_year",
       "category": "part_year",
-      "title": "Part-year residents file NJ-1040 and/or NJ-1040NR with prorated exemptions",
-      "form": "Form NJ-1040 (part-year), Form NJ-1040NR",
+      "title": "Part-year residents file NJ-1040 for the resident period with prorated exemptions, exclusions and credits",
+      "form": "Form NJ-1040 (part-year resident), Worksheet E; Form NJ-1040NR for the nonresident period",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "not_modeled",
-      "gap": "There are no move dates in the inputs. Part-year residents must prorate exemptions, the property tax deduction and the pension exclusion by months of residency; none is modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "NJ-1040 for part-year residents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; the 2026 NJ-1040 is not published): the return is figured for the entire year (income tests) and for the resident period; income lines 15-26 are the parts received while a New Jersey resident (each W-2's state wages by its residency split; other items by the split of their federal line, days of residence unless assigned; partnership and S corporation income and typed amounts by days of residence), NJ tax withheld follows each W-2's split; months of residence count 15 days or more; line 30 exemptions, the line 28a maximum exclusion and Worksheet E (income for the entire year up to $100,000), the property tax credit, the sheltered workshop credit, the NJEITC (and the age-exception amount), the child and dependent care credit and the child tax credit are prorated by months; the filing threshold and the line 64/65 eligibility use income for the entire year. Remaining: deductions on lines 31-37 and the property taxes or rent on line 40a are taken as entered (the user must enter the resident-period amounts); the property tax credit is prorated by months of residence, not by months the home was occupied; partnership income uses calendar-year days, not the partnership's fiscal year; the college affordability income limit uses the resident-period gross income; Schedule NJ-COJ (line 44) for part-year residents and the NJ-1040NR for the nonresident period are WP-M2; Schedule NJ-HCC (line 53c) is entered, not prorated.",
+      "verified": {
+        "date": "2026-12-01",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+        "finding": "2025 NJ-1040 instructions (and 2024, same part-year text) read 2026-12-01: p. 5 \"There is no part-year resident return\"; must file if income for the entire year is over the threshold; \"Only report income you earned while a New Jersey resident\"; prorate exemptions, deductions, credits and the retirement exclusions by months, 15 days or more is a month. Line 15 box 16 wages earned while a resident; lines 16a-26 amounts received while a resident; partnership and S corporation income prorated by days of the entity's fiscal year; line 28a and Worksheet E: income for the entire year $150,000 or less, the maximum prorated by months when it is $100,000 or less, Worksheet E earned income for the entire year; line 30 line 13 prorated by months; line 40a taxes or 18% of rent due and paid while a resident, the $50 property tax credit prorated by months occupied; line 46 prorated by months; line 55 withholding from wages earned while a resident; line 58 federal EIC (or $260 / $253) prorated by months; lines 64 and 65 eligibility on taxable income for the entire year, credit prorated by months. GIT-6 (May 2026): the same rules (\"January 27 to July 21\" is six months) and the Patel sample return (2025), reproduced as a case."
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "engineAnchor": "function computeNjPartYear(ctx: StateContext, rules: NjYearRules)",
+      "testFile": "coverage/cases/states/NJ.json",
+      "testAnchor": "NJ.2025.git6_patel_part_year_resident"
     },
     {
       "id": "NJ.eitc",
@@ -286,7 +294,7 @@
       "form": "Form NJ-1040, line 58",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "partial",
-      "engineAnchor": "lines['58'] = dollars(fedEic * rules.eitc.share);",
+      "engineAnchor": "lines['58'] = dollars(fedEic * monthShare * rules.eitc.share);",
       "gap": "40% of the federal EIC, refundable. The fixed amount for filers who meet every federal rule but age ($253 for 2024, $260 for 2025) and the MFS exception rely on the filer's answers on the panel. 2026: the age-exception amount is not published; $260 is carried.",
       "verified": {
         "date": "2026-11-30",
@@ -309,7 +317,7 @@
       "form": "Form NJ-1040, line 65",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "partial",
-      "engineAnchor": "lines['65'] = !mfs && ctcRow ? young * ctcRow.amount : 0;",
+      "engineAnchor": "lines['65'] = !mfs && ctcRow ? dollars(young * ctcRow.amount * monthShare) : 0;",
       "gap": "Figured per dependent 5 or younger from the dependent list, by NJ taxable income, not for MFS; refundable. 2026: the NJ-1040 is not published; the amounts are the 2025 ones (fixed in the Gross Income Tax Act, shown in a note on every 2026 return) until the 2026 booklet confirms them (WP-S1 follow-up).",
       "verified": {
         "date": "2026-11-30",
@@ -441,7 +449,7 @@
       "form": "Form NJ-1040, lines 52, 55, 57; Form NJ-2210",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
       "status": "partial",
-      "engineAnchor": "lines['55'] = dollars(wh.amount);",
+      "engineAnchor": "lines['55'] = dollars(wh.amount - withheldOutside);",
       "gap": "Line 55 (W-2, W-2G and 1099 NJ withholding) and 57 (estimated, extension, prior-year credit) are figured; NJ-2210 underpayment interest (line 52) is not; no package owns it yet.",
       "verified": {
         "date": "2026-11-30",
