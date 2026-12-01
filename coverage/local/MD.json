@@ -13,7 +13,7 @@
       "status": "partial",
       "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
       "engineFile": "src/state-rules/md.ts",
-      "engineAnchor": "const localLiability = hasLocalBox ? r2(taxable * 0.032) : 0;",
+      "engineAnchor": "const localLiability = hasLocalBox && !py ? r2(taxable * 0.032) : 0;",
       "testAnchor": null,
       "gap": "Engine applies a flat 3.20% to every Maryland resident. Correct only for counties at 3.20%. 2024: Allegany 3.03, Calvert 3.00, Carroll 3.03, Cecil 2.75, Charles 3.03, Garrett 2.65, Harford 3.06, St. Mary's 3.00, Talbot 2.40, Washington 2.95, Worcester 2.25. 2025: Calvert and St. Mary's rose to 3.20, Dorchester to 3.30, Cecil to 2.74. 2026: Allegany 3.20, Kent 3.30. Anne Arundel is graduated (2026: 2.70/2.94/3.20 at $50,000/$400,000 single, $75,000/$480,000 joint) and Frederick is graduated (2.25/2.75/2.96/3.20 at $25,000/$50,000/$150,000 single, $25,000/$100,000/$250,000 joint). Needs a county-of-residence input and a 24-row rate table per year (two of them bracketed).",
       "verified": { "date": "2026-11-22", "source": "https://dls.maryland.gov/pubs/prod/NoPblTabPDF/2026CountyLocalTaxRates.pdf", "finding": "DLS table gives CY2024-2026 rates for all 24 jurisdictions; 10 differ from 3.20% in 2026 (Anne Arundel and Frederick graduated, Carroll 3.03, Cecil 2.74, Charles 3.03, Dorchester 3.30, Garrett 2.65, Harford 3.06, Kent 3.30, Talbot 2.40, Washington 2.95, Worcester 2.25)." }

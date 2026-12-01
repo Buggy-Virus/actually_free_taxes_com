@@ -1,4 +1,5 @@
 import { dollars, legacyOtherStateCredit, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { ALLOCATION_LINES } from './residency.js';
 const COMP = 'https://www.marylandcomptroller.gov/content/dam/mdcomp/tax';
 // Rate schedules I and II under $100,000 / $150,000 are the same in 2024 and 2025 (booklet Instruction 17).
 const LOW = [{ over: 0, rate: 0.02 }, { over: 1000, rate: 0.03 }, { over: 2000, rate: 0.04 }, { over: 3000, rate: 0.0475 }];
@@ -212,6 +213,16 @@ function computeMd(ctx, rules) {
     const ownerOf = (o) => (mfj && o === 'spouse' ? 'spouse' : 'taxpayer');
     const ageOf = (who) => mdAge((who === 'spouse' ? ctx.input.spouse : ctx.input.taxpayer)?.dateOfBirth, year);
     const incomeLines = fed.incomeLines || {};
+    // WP-M1, part-year residents (Instruction 26): federal AGI for the whole year on line 1, income of the nonresident
+    // period subtracted on line 12 (its losses and adjustments added on line 5), deductions, exemptions and the earned
+    // income and poverty level credits prorated by the Maryland income factor (Worksheet 26A).
+    const py = ctx.residency === 'part_year' ? ctx.partYear : undefined;
+    const resShare = (...keys) => {
+        if (!py)
+            return 1;
+        const f = keys.reduce((t, k) => t + num(py.lines[k]?.federal), 0);
+        return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + num(py.lines[k]?.resident), 0) / f)) : py.dayShare;
+    };
     // ---- Lines 1-1d: federal AGI and its parts (Instruction 11), whole dollars.
     lines['1'] = dollars(num(fed.agiCalc.result));
     lines['1a'] = dollars(pos(incomeLines['1z']));
@@ -222,14 +233,29 @@ function computeMd(ctx, rules) {
     // ---- Additions. Line 2: tax-exempt interest from non-Maryland bonds (1099-INT box 8, 1099-DIV box 12, less the
     // Maryland part). Lines 3-5: typed.
     const exemptInterest = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);
-    lines['2'] = dollars(Math.max(0, exemptInterest - pos(facts.mdBondInterest)));
+    lines['2'] = dollars(Math.max(0, exemptInterest - pos(facts.mdBondInterest)) * resShare('2b'));
     lines['3'] = typedLine('A3');
     lines['4'] = typedLine('A4');
-    lines['5'] = typedLine('A5');
+    // Part-year: "write on Line 5 those loss or adjustment items that were realized or paid when you were not a resident".
+    let nonresLoss = 0;
+    let nonresIncome = 0;
+    if (py) {
+        ALLOCATION_LINES.forEach(l => {
+            const x = num(py.lines[l.key]?.federal) - num(py.lines[l.key]?.resident);
+            if (x > 0)
+                nonresIncome += x;
+            else
+                nonresLoss -= x;
+        });
+        nonresLoss += Math.max(0, num(py.lines['adj']?.federal) - num(py.lines['adj']?.resident));
+    }
+    if (py)
+        lines['PY-5'] = dollars(nonresLoss);
+    lines['5'] = typedLine('A5') + dollars(nonresLoss);
     lines['6'] = lines['2'] + lines['3'] + lines['4'] + lines['5'];
     lines['7'] = lines['1'] + lines['6'];
     // ---- Subtractions. Line 8: state and local income tax refunds in federal AGI.
-    lines['8'] = dollars(pos(fed.recoveries?.scheduleLine1));
+    lines['8'] = dollars(pos(fed.recoveries?.scheduleLine1) * resShare('s1-1'));
     // Line 9: child and dependent care expenses, Form 2441 line 6 up to $3,000 ($6,000 for two or more).
     const careLine6 = pos(fed.creditsCalc.form2441?.['6']);
     const carePersons = pos(fed.dependentsCalc.careQualifyingPersons);
@@ -275,6 +301,12 @@ function computeMd(ctx, rules) {
         W13[`${pref}3`] = dollars(ssBy(who) + rrbBy(who));
         W13[`${pref}4`] = Math.max(0, W13[`${pref}2`] - W13[`${pref}3`]);
         W13[`${pref}5`] = Math.min(W13[`${pref}1`], W13[`${pref}4`]);
+        // Part-year: "Prorate the amount on Line 5 by the number of months of Maryland residence divided by 12" (a month
+        // counts here when the residence covers 15 days or more of it: this module's reading).
+        if (py) {
+            W13[`${pref}5-full`] = W13[`${pref}5`];
+            W13[`${pref}5`] = dollars(W13[`${pref}5`] * mdResidentMonths(py.periods, year) / 12);
+        }
         line10a += W13[`${pref}5`];
         subBy[who] += W13[`${pref}5`];
     }
@@ -282,11 +314,12 @@ function computeMd(ctx, rules) {
     lines['10b'] = typedLine('L12');
     // Line 11: Social Security and railroad retirement benefits in federal AGI.
     const rrbTaxable = dists.filter(d => kindOf(d.id) === 'railroad').reduce((t, d) => t + pos(d.taxable), 0);
-    lines['11'] = dollars(pos(fed.socialSecurity?.taxable) + rrbTaxable);
-    lines['12'] = 0; // part-year residents (WP-M1)
+    lines['11'] = dollars((pos(fed.socialSecurity?.taxable) + rrbTaxable) * resShare('6b', '5b'));
+    // Line 12: income received when not a resident of Maryland (part-year residents).
+    lines['12'] = dollars(nonresIncome);
     // Line 13: Form 502SU.
     const treasury = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.treasuryInterest) : 0), 0);
-    SU['ab'] = dollars(treasury + pos(facts.usObligationDividends) + pos(panelSum(ctx, 'state-treasury-subtraction')));
+    SU['ab'] = dollars((treasury + pos(facts.usObligationDividends) + pos(panelSum(ctx, 'state-treasury-subtraction'))) * resShare('2b', '3b'));
     SU['u'] = dollars(codeU);
     SU['v'] = dollars(codeV);
     const savings = panelRows(ctx, 'md-529');
@@ -345,7 +378,12 @@ function computeMd(ctx, rules) {
     const itemize = fedItemized && (choice === 'itemized' || (choice !== 'standard' && itemized > standard));
     if (choice === 'itemized' && !fedItemized)
         notes.push('Maryland itemized deductions are allowed only if you itemized on your federal return: the standard deduction is used.');
-    lines['17'] = itemize ? itemized : standard;
+    // Part-year: Worksheet 26A, line 16 / line 1 to six places, between 0 and 1 (0 when line 16 is 0 or less, 1 when line 1
+    // is 0 or less and line 16 is not); deductions and exemptions are multiplied by it.
+    const factor = !py ? 1 : lines['16'] <= 0 ? 0 : lines['1'] <= 0 ? 1 : Math.min(1, Math.round((lines['16'] / lines['1']) * 1e6 + 1e-9) / 1e6);
+    if (py)
+        lines['26A-3-x1000000'] = Math.round(factor * 1e6);
+    lines['17'] = py ? dollars((itemize ? itemized : standard) * factor) : itemize ? itemized : standard;
     lines['17-itemized'] = itemize ? 1 : 0;
     lines['18'] = lines['16'] - lines['17'];
     // ---- Exemptions (Instruction 10, chart 10A, Form 502B).
@@ -356,7 +394,7 @@ function computeMd(ctx, rules) {
     lines['EX-B'] = (ageBoxes + blindBoxes) * rules.exemption.ageBlind;
     lines['EX-C'] = (depCount + dep65) * each;
     lines['EX-D'] = lines['EX-A'] + lines['EX-B'] + lines['EX-C'];
-    lines['19'] = lines['EX-D'];
+    lines['19'] = py ? dollars(lines['EX-D'] * factor) : lines['EX-D'];
     lines['20'] = lines['18'] - lines['19'];
     const taxable = Math.max(0, lines['20']);
     // ---- Line 20a / 21b: Form 502CG (2025 on).
@@ -369,7 +407,8 @@ function computeMd(ctx, rules) {
     lines['21b'] = cg ? dollars(lines['20a'] * cg.rate) : 0;
     const mdTaxTotal = lines['21'] + lines['21a'] + lines['21b'];
     // Line 22: earned income credit, 50% of the federal credit (100% for an unmarried filer without a qualifying child).
-    const fedEic = pos(fed.creditsCalc.eitc);
+    // Part-year: the federal earned income credit multiplied by the Maryland income factor (Instruction 26(o)).
+    const fedEic = py ? r2(pos(fed.creditsCalc.eitc) * factor) : pos(fed.creditsCalc.eitc);
     const withChildOrMarried = pos(fed.dependentsCalc.eicChildren) > 0 || mfj || mfs;
     lines['22'] = fedEic > 0 ? dollars(fedEic * (withChildOrMarried ? rules.eic.rate : rules.eic.rateNoChild)) : 0;
     // Line 23: poverty level credit (Worksheet 18B), when tax is more than the state EIC.
@@ -380,9 +419,10 @@ function computeMd(ctx, rules) {
     B18['3'] = mdPovertyLevel(persons, rules);
     B18['4'] = Math.max(B18['1'], B18['2']);
     const taxOverEic = withChildOrMarried ? mdTaxTotal - lines['22'] > 0 : mdTaxTotal - lines['22'] >= 0;
-    lines['23'] = !dependentTaxpayer && taxOverEic && B18['3'] > B18['4'] && B18['2'] > 0 ? dollars(B18['2'] * rules.poverty.rate) : 0;
+    B18['5'] = !dependentTaxpayer && taxOverEic && B18['3'] > B18['4'] && B18['2'] > 0 ? dollars(B18['2'] * rules.poverty.rate) : 0;
+    lines['23'] = py ? dollars(B18['5'] * factor) : B18['5'];
     // Line 24: Form 502CR Part AA.
-    const osc = legacyOtherStateCredit(ctx, mdTaxTotal, Math.max(0, lines['16']));
+    const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, mdTaxTotal, Math.max(0, lines['16']));
     const CR = {};
     CR['AA-1'] = dollars(osc.total);
     CR['B-1'] = lines['1'];
@@ -410,8 +450,9 @@ function computeMd(ctx, rules) {
     // ---- Lines 28-33: local tax (WP-L1). Kept as the old placeholder so totals do not change before WP-L1.
     const localWh = localWithholding(ctx);
     const hasLocalBox = ctx.documents.some(d => d.localWages > 0 || d.localTaxWithheld > 0);
-    const localLiability = hasLocalBox ? r2(taxable * 0.032) : 0;
-    notes.push('Maryland county / Baltimore City income tax (Form 502 lines 28-33) is not figured yet. Maryland W-2 box 17 usually includes the county tax withheld, so the State refund shown here is too high by your county tax.');
+    const localLiability = hasLocalBox && !py ? r2(taxable * 0.032) : 0;
+    if (!py)
+        notes.push('Maryland county / Baltimore City income tax (Form 502 lines 28-33) is not figured yet. Maryland W-2 box 17 usually includes the county tax withheld, so the State refund shown here is too high by your county tax.');
     // ---- Refundable credits: line for the refundable EIC (Worksheet 21A or 18A.1) and Part CC.
     const refundEic = fedEic <= 0 ? 0 : withChildOrMarried
         ? Math.max(0, dollars(fedEic * rules.eic.refundableRate) - mdTaxTotal)
@@ -458,6 +499,16 @@ function computeMd(ctx, rules) {
     if (dependentTaxpayer)
         notes.push('Filing status 6 (dependent taxpayer): no personal exemption and no poverty level credit.');
     rules.provisional.forEach(n => notes.push(n));
+    if (py) {
+        notes.unshift(`Part-year resident (Maryland ${py.label}): Form 502 subtracts the income you received while not a Maryland resident (line 12) and prorates deductions, exemptions and the earned income and poverty level credits by the Maryland income factor (${factor.toFixed(6)}).`);
+        notes.push(`Maryland county / Baltimore City income tax (Form 502 lines 28-33) is not figured yet (WP-L1): for a part-year resident it is the local rate of the county or city of your last day of Maryland residence on line 20, with the local earned income and poverty credits prorated by the income factor.${localWh ? ' Local tax withheld is not counted here.' : ''}`);
+        if (num(py.lines['9']?.sourced) > 0)
+            notes.push('Maryland-source income of your nonresident period goes on Form 505 (nonresident), which is not figured yet (WP-M2).');
+        if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
+            notes.push('Credit for tax paid to other states (Form 502CR Part A) on income of the resident period is not figured for a part-year resident yet (WP-M2).');
+        if (lines['13'] || lines['9'] || lines['14'])
+            notes.push('Part-year: only subtractions that apply to income subject to Maryland tax are allowed (Instruction 26(j)); the child care subtraction, the two-income subtraction and the 502SU subtractions other than U.S. obligation interest are taken as entered.');
+    }
     const otherTaxes = contributions ? [{ line: L.total, label: 'Contributions (Chesapeake Bay, Developmental Disabilities, Cancer, Fair Campaign, Veterans funds)', amount: contributions }] : [];
     const credits = [
         { id: 'eic', line: '22', label: 'Maryland earned income credit', amount: lines['22'], refundable: false },
@@ -501,8 +552,20 @@ function computeMd(ctx, rules) {
         steps,
         notes,
         creditedStates: osc.credited,
-        localTax: localLiability || localWh ? { liability: localLiability, withheld: localWh, label: 'MD county income tax (old flat 3.20% placeholder; Form 502 lines 28-33 are WP-L1)' } : undefined,
+        localTax: !py && (localLiability || localWh) ? { liability: localLiability, withheld: localWh, label: 'MD county income tax (old flat 3.20% placeholder; Form 502 lines 28-33 are WP-L1)' } : undefined,
     };
+}
+/** Months of Maryland residence for the pension exclusion (Instruction 13): a month counts when the periods cover 15 days or more of it. */
+export function mdResidentMonths(periods, year) {
+    const dayNo = (m) => Math.round((Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / 86400000) + 1;
+    let months = 0;
+    for (let m = 0; m < 12; m++) {
+        const a = dayNo(m);
+        const b = dayNo(m + 1) - 1;
+        if (periods.reduce((t, p) => t + Math.max(0, Math.min(b, p.endDay) - Math.max(a, p.startDay) + 1), 0) >= 15)
+            months++;
+    }
+    return months;
 }
 const PANELS = [
     {
@@ -602,6 +665,8 @@ export const MD = {
     forms: { resident: 'Form 502', nonresident: 'Form 505' },
     years: MD_RULES,
     computeResident: computeMd,
+    // WP-M1: Form 502 for a part-year resident (Instruction 26): computeMd reads ctx.partYear.
+    partYear: { method: 'prorated_deductions', form: 'Form 502 (part-year resident)', compute: computeMd },
     // Pre-M2: Maryland-source income less the year's standard deduction (the maximum, for 2024), on the year's schedule.
     legacyNonresidentTax: (sourced, status, rules) => {
         const joint = status === 'married_joint' || status === 'head_of_household' || status === 'qualifying_surviving_spouse';
