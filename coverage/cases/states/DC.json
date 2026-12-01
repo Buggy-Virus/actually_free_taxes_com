@@ -1,0 +1,1543 @@
+{
+  "jurisdiction": "DC",
+  "cases": [
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2024.single_50k_wages",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_021925.pdf",
+      "sourceNote": "2024 D-40, single: line 4 federal AGI 50,000; line 16 = 50,000; line 18 standard deduction 14600; line 19 = 35400; line 20 from the 2024 DC tax table row 35,400-35,449: 1926. Line 31 withholding 2,000; line 43 refund 74.",
+      "covers": [
+        "DC.rates_brackets",
+        "DC.standard_deduction",
+        "DC.starting_point",
+        "DC.filing_status_requirements",
+        "DC.withholding_payments"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.stateFilingStatus": "single",
+        "stateReturnsCalc.DC.lines.16": 50000,
+        "stateReturnsCalc.DC.lines.18": 14600,
+        "stateReturnsCalc.DC.lines.19": 35400,
+        "stateReturnsCalc.DC.lines.20": 1926,
+        "stateReturnsCalc.DC.lines.31": 2000,
+        "stateReturnsCalc.DC.refund": 74
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.single_50k_wages",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 D-40, single: line 4 federal AGI 50,000; line 16 = 50,000; line 18 standard deduction 15000; line 19 = 35000; line 20 from the 2025 DC tax table row 35,000-35,049: 1902. Line 31 withholding 2,000; line 43 refund 98.",
+      "covers": [
+        "DC.rates_brackets",
+        "DC.standard_deduction",
+        "DC.starting_point",
+        "DC.filing_status_requirements",
+        "DC.withholding_payments"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.stateFilingStatus": "single",
+        "stateReturnsCalc.DC.lines.16": 50000,
+        "stateReturnsCalc.DC.lines.18": 15000,
+        "stateReturnsCalc.DC.lines.19": 35000,
+        "stateReturnsCalc.DC.lines.20": 1902,
+        "stateReturnsCalc.DC.lines.31": 2000,
+        "stateReturnsCalc.DC.refund": 98
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2024.mfj_90k_wages",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_021925.pdf",
+      "sourceNote": "2024 D-40, married filing jointly, wages 60,000 + 30,000: line 18 standard deduction 29200; line 19 = 60800; line 20 from the tax table row 60,800-60,849, married filing jointly (one table for all statuses): 3569.",
+      "covers": [
+        "DC.rates_brackets",
+        "DC.standard_deduction",
+        "DC.starting_point",
+        "DC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.stateFilingStatus": "joint",
+        "stateReturnsCalc.DC.lines.18": 29200,
+        "stateReturnsCalc.DC.lines.19": 60800,
+        "stateReturnsCalc.DC.lines.20": 3569,
+        "stateReturnsCalc.DC.totalTax": 3569
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.mfj_90k_wages",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 D-40, married filing jointly, wages 60,000 + 30,000: line 18 standard deduction 30000; line 19 = 60000; line 20 from the tax table row 60,000-60,049, married filing jointly (one table for all statuses): 3501. The printed row is $1 below the rate schedule at the row midpoint ($3,502.13), as is every printed row from $60,000 to $99,999.",
+      "covers": [
+        "DC.rates_brackets",
+        "DC.standard_deduction",
+        "DC.starting_point",
+        "DC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.stateFilingStatus": "joint",
+        "stateReturnsCalc.DC.lines.18": 30000,
+        "stateReturnsCalc.DC.lines.19": 60000,
+        "stateReturnsCalc.DC.lines.20": 3501,
+        "stateReturnsCalc.DC.totalTax": 3501
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.hoh_70k_wages",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 D-40, head of household (no EITC child: a dependent parent is not entered, only the status): wages 70,000; line 18 standard deduction 22,500 (p. 13); line 19 = 47,500; line 20 tax table row 47,500-47,549: 2,689.",
+      "covers": [
+        "DC.rates_brackets",
+        "DC.standard_deduction",
+        "DC.starting_point",
+        "DC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.stateFilingStatus": "hoh",
+        "stateReturnsCalc.DC.lines.18": 22500,
+        "stateReturnsCalc.DC.lines.19": 47500,
+        "stateReturnsCalc.DC.lines.20": 2689
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2024.hoh_70k_wages",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_021925.pdf",
+      "sourceNote": "2024 D-40, head of household: wages 70,000; line 18 standard deduction 21,900 (p. 13); line 19 = 48,100; line 20: tax table row 48,100-48,149 = rate schedule at 48,125 (2,200 + 8,125 x 6.5% = 2,728.13) = 2,728.",
+      "covers": [
+        "DC.rates_brackets",
+        "DC.standard_deduction",
+        "DC.starting_point",
+        "DC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.stateFilingStatus": "hoh",
+        "stateReturnsCalc.DC.lines.18": 21900,
+        "stateReturnsCalc.DC.lines.19": 48100,
+        "stateReturnsCalc.DC.lines.20": 2728
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.mfj_529_two_owners",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 D-40, married filing jointly, wages 100,000. Schedule I Calculation B line 6: DC College Savings Plan $4,000 per account owner: taxpayer 5,000 (capped 4,000) + spouse 3,000 = 7,000; line 14 = 7,000; line 16 = 93,000; line 18 = 30,000; line 19 = 63,000; line 20 tax table row 63,000-63,049: 3,756.",
+      "covers": [
+        "DC.education_529",
+        "DC.additions_subtractions",
+        "DC.rates_brackets"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "DC",
+            "section": "adjustments",
+            "itemKey": "dc-modifications",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "529",
+                "owner": "taxpayer",
+                "amount": 5000
+              },
+              {
+                "id": 2,
+                "kind": "529",
+                "owner": "spouse",
+                "amount": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.B-6": 7000,
+        "stateReturnsCalc.DC.lines.16": 93000,
+        "stateReturnsCalc.DC.lines.19": 63000,
+        "stateReturnsCalc.DC.lines.20": 3756
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2024.subtractions_ui_treasury_muni",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_021925.pdf",
+      "sourceNote": "2024 D-40, single: wages 60,000, 1099-INT box 1 1,000, box 3 (Treasury) 2,000, box 8 (other state's bonds) 3,000, 1099-G unemployment 5,000: federal AGI 68,000. Line 6 (Schedule I Calculation A line 7): none (other states' bond interest became taxable only in 2025); line 7 = 68000. Line 13 unemployment 5,000 (p. 19); line 14 = Calculation B line 1 U.S. Treasury interest 2,000; line 15 = 7,000; line 16 = 61000; line 18 = 14600; line 19 = 46400; line 20 tax table row: 2618.",
+      "covers": [
+        "DC.additions_subtractions",
+        "DC.starting_point",
+        "DC.rates_brackets"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 3000
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "DOES",
+              "amount": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 68000,
+        "stateReturnsCalc.DC.lines.6": 0,
+        "stateReturnsCalc.DC.lines.13": 5000,
+        "stateReturnsCalc.DC.lines.14": 2000,
+        "stateReturnsCalc.DC.lines.16": 61000,
+        "stateReturnsCalc.DC.lines.19": 46400,
+        "stateReturnsCalc.DC.lines.20": 2618
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.subtractions_ui_treasury_muni",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 D-40, single: wages 60,000, 1099-INT box 1 1,000, box 3 (Treasury) 2,000, box 8 (other state's bonds) 3,000, 1099-G unemployment 5,000: federal AGI 68,000. Line 6 (Schedule I Calculation A line 7): other states' bond interest is taxable from 2025 (New for 2025, p. 4): 3,000; line 7 = 71000. Line 13 unemployment 5,000 (p. 19); line 14 = Calculation B line 1 U.S. Treasury interest 2,000; line 15 = 7,000; line 16 = 64000; line 18 = 15000; line 19 = 49000; line 20 tax table row: 2787.",
+      "covers": [
+        "DC.additions_subtractions",
+        "DC.starting_point",
+        "DC.rates_brackets"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 3000
+            },
+            {
+              "id": 2,
+              "type": "1099-G",
+              "payer": "DOES",
+              "amount": 5000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 68000,
+        "stateReturnsCalc.DC.lines.6": 3000,
+        "stateReturnsCalc.DC.lines.13": 5000,
+        "stateReturnsCalc.DC.lines.14": 2000,
+        "stateReturnsCalc.DC.lines.16": 64000,
+        "stateReturnsCalc.DC.lines.19": 49000,
+        "stateReturnsCalc.DC.lines.20": 2787
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.social_security_subtracted",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 D-40 line 10: taxable Social Security from Form 1040 is subtracted. Single, born 1955: pension 40,000 (1099-R code 7) and Social Security 30,000. Federal (Pub. 915 worksheet): provisional income 40,000 + 15,000 = 55,000; taxable = 4,500 + 85% x (55,000 - 34,000) = 22,350 (less than 25,500). AGI 62,350; line 10 = 22,350; line 16 = 40,000; line 18 = 15,000 + 2,000 = 17,000; line 19 = 23,000; table row 23,000-23,049: 1,182.",
+      "covers": [
+        "DC.retirement_income.social_security",
+        "DC.standard_deduction"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 40000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "agiCalc.result": 62350,
+        "stateReturnsCalc.DC.lines.10": 22350,
+        "stateReturnsCalc.DC.lines.16": 40000,
+        "stateReturnsCalc.DC.lines.19": 23000,
+        "stateReturnsCalc.DC.lines.20": 1182
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.single_65_additional_std",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 D-40, single, born 1955 (before January 2, 1961): Calculation G-1 a 15,000 + g 1 x 2,000 = 17,000 (p. 13); wages 40,000; line 19 = 23,000; line 20 tax table row 23,000-23,049: 1,182.",
+      "covers": [
+        "DC.standard_deduction",
+        "DC.rates_brackets"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.G-a": 15000,
+        "stateReturnsCalc.DC.lines.G-f": 1,
+        "stateReturnsCalc.DC.lines.18": 17000,
+        "stateReturnsCalc.DC.lines.19": 23000,
+        "stateReturnsCalc.DC.lines.20": 1182
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2024.mfj_both_65_one_blind",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_021925.pdf",
+      "sourceNote": "2024 D-40, married filing jointly, both born before January 2, 1960, taxpayer blind: Calculation G-1 boxes 3 x 1,550 = 4,650 + 29,200 = 33,850 (New for 2024, p. 3). Wages 80,000: line 19 = 46,150; line 20 tax table row 46,150-46,199 = rate schedule at 46,175 (2,200 + 6,175 x 6.5% = 2,601.38) = 2,601.",
+      "covers": [
+        "DC.standard_deduction",
+        "DC.rates_brackets"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1955-06-01",
+          "blind": true
+        },
+        "spouse": {
+          "dateOfBirth": "1957-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.G-f": 3,
+        "stateReturnsCalc.DC.lines.18": 33850,
+        "stateReturnsCalc.DC.lines.19": 46150,
+        "stateReturnsCalc.DC.lines.20": 2601
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2024.dependent_filer_worksheet",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_021925.pdf",
+      "sourceNote": "2024 Standard Deduction Worksheet for Dependent Filers (p. 20): earned income 8,000 is more than $850, so 8,000 + 450 = 8,450, smaller than 14,600. Wages 8,000 + interest 3,000: line 16 = 11,000; line 19 = 2,550; line 20 tax table row 2,550-2,599: 103. No DC EITC for a dependent filer (p. 13).",
+      "covers": [
+        "DC.standard_deduction",
+        "DC.filing_status_requirements",
+        "DC.eitc"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2005-06-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 8000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 8000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DC.stateFilingStatus": "dependent",
+        "stateReturnsCalc.DC.lines.18": 8450,
+        "stateReturnsCalc.DC.lines.19": 2550,
+        "stateReturnsCalc.DC.lines.20": 103,
+        "stateReturnsCalc.DC.lines.27": 0
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.dependent_filer_basic",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "New for 2025 (p. 4): the DC basic standard deduction is $15,000 for dependent filers. Wages 20,000: line 18 = 15,000; line 19 = 5,000; line 20 tax table row 5,000-5,049: 201.",
+      "covers": [
+        "DC.standard_deduction",
+        "DC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2005-06-01",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.stateFilingStatus": "dependent",
+        "stateReturnsCalc.DC.lines.18": 15000,
+        "stateReturnsCalc.DC.lines.19": 5000,
+        "stateReturnsCalc.DC.lines.20": 201
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.single_taxable_100k_calc_i",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 D-40 line 20 (p. 21): over $100,000 use Calculation I. Wages 115,000; line 19 = 100,000: the tables stop at 99,999, so Calculation I: 3,500 + 8.5% x 40,000 = 6,900.",
+      "covers": [
+        "DC.rates_brackets"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 115000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 115000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.19": 100000,
+        "stateReturnsCalc.DC.lines.20": 6900
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.single_top_bracket",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "Calculation I (p. 20): wages 1,215,000; line 19 = 1,200,000; over $1,000,000: 91,525 + 10.75% x 200,000 = 113,025.",
+      "covers": [
+        "DC.rates_brackets"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 1215000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 1215000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.19": 1200000,
+        "stateReturnsCalc.DC.lines.20": 113025
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2024.single_zero_taxable",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_021925.pdf",
+      "sourceNote": "2024 D-40, single, wages 10,000: line 18 = 14,600; line 19 = 0; line 20 = 0. DC EITC worksheet for filers without a qualifying child: earned income 10,000 >= 8,261, so 632; line 4 = 10,000 < 22,566: 632 on line 27e. Refund = 632 + 300 withheld.",
+      "covers": [
+        "DC.rates_brackets",
+        "DC.standard_deduction",
+        "DC.eitc"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 10000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.19": 0,
+        "stateReturnsCalc.DC.lines.20": 0,
+        "stateReturnsCalc.DC.lines.27e": 632,
+        "stateReturnsCalc.DC.refund": 932
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.itemized_calc_f_limitation",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 Calculation F (p. 20). Single, wages 250,000, DC tax withheld 14,000, real estate tax 12,000, mortgage interest 20,000, charity 10,000: federal Schedule A line 17 = line 7 taxes + 30,000 (itemizes federally, so DC must itemize: line 17 instructions). a - b = c = 30,000; d (line 5b) 12,000; e 0; f = 42,000. DC AGI 250,000 > 200,000: g (lines 4, 9, 15) 0; h 42,000; k = 50,000; l = 5% = 2,500; m = 39,500; n = 39,500 = line 18. Line 19 = 210,500; Calculation I: 3,500 + 8.5% x 150,500 = 16,292.50, 16,293.",
+      "covers": [
+        "DC.itemized_deductions",
+        "DC.rates_brackets"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 250000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 250000,
+                "stateTaxWithheld": 14000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 12000,
+          "mortgageInterest": 20000,
+          "charity": 10000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.17": 1,
+        "stateReturnsCalc.DC.lines.F-c": 30000,
+        "stateReturnsCalc.DC.lines.F-f": 42000,
+        "stateReturnsCalc.DC.lines.F-l": 2500,
+        "stateReturnsCalc.DC.lines.18": 39500,
+        "stateReturnsCalc.DC.lines.19": 210500,
+        "stateReturnsCalc.DC.lines.20": 16293
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.separate_same_return_calc_j",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 Schedule S Calculation J. Wages 120,000 (taxpayer) and 40,000 (spouse), filing separately on the same return: e = 120,000 / 40,000; standard deduction 30,000 (p. 13) allocated as the couple wishes (line f), all to the taxpayer: g = 90,000 / 40,000; h from the tax table: row 90,000-90,049 = 6,051, row 40,000-40,049 = 2,202; line 20 = 8,253 (jointly: 130,000 by Calculation I = 9,450).",
+      "covers": [
+        "DC.filing_status_requirements",
+        "DC.rates_brackets"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "DC",
+            "section": "adjustments",
+            "itemKey": "dc-filing",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "status": "same_return",
+                "spouseAgi": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.stateFilingStatus": "separate_same_return",
+        "stateReturnsCalc.DC.lines.J-f-you": 30000,
+        "stateReturnsCalc.DC.lines.J-h-you": 6051,
+        "stateReturnsCalc.DC.lines.J-h-spouse": 2202,
+        "stateReturnsCalc.DC.lines.20": 8253
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.child_care_credit_randall",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "D-40 line 21 (p. 21): federal Form 2441 line 9c x .32. Pub. 503 Randall example (federal case FED.2025.pub503_randall_cafeteria_plan): 6,000 expenses less 5,000 excluded benefits = 1,000 x 20% = 200 on line 9c; DC 64. Line 19 = 100,000 - 30,000 = 70,000; line 20 tax table row 70,000-70,049: 4,351; line 24 = 4,287.",
+      "covers": [
+        "DC.child_dependent_credits.child_care",
+        "DC.rates_brackets"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "box10": 5000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Anne",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Andy",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.21": 64,
+        "stateReturnsCalc.DC.lines.20": 4351,
+        "stateReturnsCalc.DC.lines.24": 4287
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2024.eitc_hoh_two_children_70pct",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_021925.pdf",
+      "sourceNote": "2024 D-40 line 27c x .70 (p. 13). Federal EIC from the 2024 EIC Table (case FED.2024.eic_table_hoh_2_22700): 6,960; line 27d = 4,872. Line 19 = 22,700 - 21,900 = 800; tax table row 800-849: 33. Refund = 4,872 - 33.",
+      "covers": [
+        "DC.eitc"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2017-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 22700,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 22700,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 6960,
+        "stateReturnsCalc.DC.lines.27a": 2,
+        "stateReturnsCalc.DC.lines.27d": 4872,
+        "stateReturnsCalc.DC.lines.20": 33,
+        "stateReturnsCalc.DC.refund": 4839
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.eitc_hoh_two_children_100pct",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 D-40 line 27c x 1.00 (New for 2025, p. 4). Federal EIC from the 2025 EIC Table (case FED.2025.eic_table_hoh_2_40000): 3,640 = line 27d. Line 19 = 40,000 - 22,500 = 17,500; tax table row 17,500-17,549: 852. Refund = 3,640 - 852 = 2,788.",
+      "covers": [
+        "DC.eitc",
+        "DC.rates_brackets"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 3640,
+        "stateReturnsCalc.DC.lines.27d": 3640,
+        "stateReturnsCalc.DC.lines.20": 852,
+        "stateReturnsCalc.DC.refund": 2788
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2026.eitc_hoh_one_child_85pct",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/release/notice-oct-1-2026-tax-changes",
+      "sourceNote": "OTR Oct. 1, 2026 notice: DC EITC 85% of the federal credit for 2026-2028. Federal EIC from the 2026 EIC Table (case FED.2026.eic_table_hoh_1_13000): 4,427 x .85 = 3,762.95, 3,763. Line 19 = 0 (standard deduction 22,500).",
+      "covers": [
+        "DC.eitc"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 13010,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 13010,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 4427,
+        "stateReturnsCalc.DC.lines.27d": 3763,
+        "stateReturnsCalc.DC.lines.19": 0,
+        "stateReturnsCalc.DC.refund": 3763
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2024.eitc_childless_worksheet",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_021925.pdf",
+      "sourceNote": "2024 DC EITC worksheet for filers without a qualifying child: federal EIC allowed (case FED.2024.eic_table_single_0_14200: 334), so Section B uses federal earned income 14,210; line 2: 14,210 >= 8,261, so 632; line 4 = 14,210 < 22,566: line 5 = 632 = line 27e. Line 19 = 0.",
+      "covers": [
+        "DC.eitc"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "w2s": [
+          {
+            "box1": 14210,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 14210,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 334,
+        "stateReturnsCalc.DC.lines.27e": 632,
+        "stateReturnsCalc.DC.lines.19": 0,
+        "stateReturnsCalc.DC.refund": 632
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.eitc_childless_mfj",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 DC EITC worksheet for filers without a qualifying child (pp. 24-26): married filing jointly, wages 20,000 (federal EIC 473, case FED.2025.eic_table_mfj_0_20000); line 2 = 649; line 4 = 20,000 < 23,288: 649 on line 27e. Line 19 = 0.",
+      "covers": [
+        "DC.eitc"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1988-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-09-09",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 473,
+        "stateReturnsCalc.DC.lines.27e": 649,
+        "stateReturnsCalc.DC.refund": 649
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.eitc_childless_phaseout_no_federal",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 DC EITC worksheet (pp. 24-26): single, age 35, wages 26,000: no federal EIC (above the federal limit), Section A met (age 25-64, no investment income, no Schedule E). Section C: line 2 = 649; line 4 = 26,000; line 6 = 2,712; line 7 = 2,712 x 0.0848 = 229.98, 230; line 8 = 419. Line 19 = 11,000; tax table row 11,000-11,049: 462; refund = 419 - 462 + 500 withheld = 457.",
+      "covers": [
+        "DC.eitc",
+        "DC.rates_brackets"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 26000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 26000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 0,
+        "stateReturnsCalc.DC.lines.EITC-6": 2712,
+        "stateReturnsCalc.DC.lines.EITC-7": 230,
+        "stateReturnsCalc.DC.lines.27e": 419,
+        "stateReturnsCalc.DC.lines.20": 462,
+        "stateReturnsCalc.DC.refund": 457
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2026.eitc_childless_carried",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2026: the childless worksheet amounts are not published; the 2025 ones are carried (max 649, phase-out from 23,288). Federal EIC allowed (case FED.2026.eic_table_single_0_16450: 234); earned 16,450: 649. Line 19 = 1,450; table row 1,450-1,499 (2025 table): 59.",
+      "covers": [
+        "DC.eitc"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "w2s": [
+          {
+            "box1": 16450,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 16450,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 234,
+        "stateReturnsCalc.DC.lines.27e": 649,
+        "stateReturnsCalc.DC.lines.20": 59
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.schedule_h_capped",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "New for 2025 (p. 5): Schedule H maximum credit $1,425; federal AGI limit $66,000 under 70. Renter, wages 40,000, worksheet credit entered 1,600: line 28 = 1,425 (refundable). Line 19 = 25,000; tax table row 25,000-25,049: 400 + 15,025 x 6% = 1,301.50, 1,302. Refund = 1,425 + 1,500 withheld - 1,302 = 1,623.",
+      "covers": [
+        "DC.property_rent_credits"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "DC",
+            "section": "credits",
+            "itemKey": "dc-schedule-h",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "credit": 1600
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.28": 1425,
+        "stateReturnsCalc.DC.lines.20": 1302,
+        "stateReturnsCalc.DC.refund": 1623
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.schedule_h_over_income_limit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "Schedule H Line 1 (p. 2 of the Schedule H instructions): federal AGI over $66,000 (under 70): not eligible. Wages 70,000, credit entered 500: line 28 = 0.",
+      "covers": [
+        "DC.property_rent_credits"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "DC",
+            "section": "credits",
+            "itemKey": "dc-schedule-h",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "credit": 500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.28": 0
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2026.single_50k_wages",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/release/notice-oct-1-2026-tax-changes",
+      "sourceNote": "OTR Oct. 1, 2026 notice: 2026 basic standard deduction $15,000 single; rate table unchanged (2026 D-40ES). Wages 50,000: line 19 = 35,000; tax by the 2025 table rule (row 35,000-35,049 = 1,902; the 2026 tables are not published).",
+      "covers": [
+        "DC.rates_brackets",
+        "DC.standard_deduction",
+        "DC.starting_point",
+        "DC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.18": 15000,
+        "stateReturnsCalc.DC.lines.19": 35000,
+        "stateReturnsCalc.DC.lines.20": 1902
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2026.mfj_160k_calc_i",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2026_D40ES_Book_wLinks04012026.pdf",
+      "sourceNote": "2026: standard deduction 30,000 jointly (Oct. 1, 2026 notice); rate schedule from the 2026 D-40ES. Wages 160,000: line 19 = 130,000; 3,500 + 8.5% x 70,000 = 9,450.",
+      "covers": [
+        "DC.rates_brackets",
+        "DC.standard_deduction",
+        "DC.starting_point",
+        "DC.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.18": 30000,
+        "stateReturnsCalc.DC.lines.19": 130000,
+        "stateReturnsCalc.DC.lines.20": 9450
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2026.hoh_65_additional",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2026_D40ES_Book_wLinks04012026.pdf",
+      "sourceNote": "2026: head of household 22,500 (Oct. 1, 2026 notice) + additional 2,050 for a filer born before January 2, 1962 (2026 D-40ES worksheet line h) = 24,550. The filer is 66, so the federal enhanced senior deduction (6,000; MAGI 60,000 under 75,000) is also a DC deduction from 2026 (notice: Senior Deduction), on line 14 until the 2026 form shows its line. Wages 60,000: line 16 = 54,000; line 19 = 29,450; row 29,450-29,499: 400 + 19,475 x 6% = 1,568.50, 1,569.",
+      "covers": [
+        "DC.standard_deduction",
+        "DC.rates_brackets",
+        "DC.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1960-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.B-1A": 6000,
+        "stateReturnsCalc.DC.lines.16": 54000,
+        "stateReturnsCalc.DC.lines.18": 24550,
+        "stateReturnsCalc.DC.lines.19": 29450,
+        "stateReturnsCalc.DC.lines.20": 1569
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.nonresident_pa_wages_not_taxed",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "Booklet p. 8: a nonresident with DC tax withheld files Form D-40B for a refund; DC does not tax nonresidents' wages (Home Rule Act). Pennsylvania resident, DC wages 80,000, DC withheld 3,000: DC tax 0, refund 3,000.",
+      "covers": [
+        "DC.nonresident_sourcing"
+      ],
+      "input": {
+        "residentState": "PA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.totalTax": 0,
+        "stateReturnsCalc.DC.refund": 3000
+      }
+    },
+    {
+      "jurisdiction": "DC",
+      "id": "DC.2025.nonresident_md_reciprocity",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "Booklet p. 8 (D-40B): a Maryland resident with DC wages owes DC no income tax; Maryland lists DC in its reciprocal agreements. DC wages 50,000, DC withheld 1,000: DC liability 0, the 1,000 comes back.",
+      "covers": [
+        "DC.reciprocity",
+        "DC.nonresident_sourcing"
+      ],
+      "input": {
+        "residentState": "MD",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.stateTaxLiability": 0,
+        "stateReturnsCalc.DC.reciprocityExemption": true,
+        "stateReturnsCalc.DC.netOutcome": 1000
+      }
+    }
+  ]
+}
