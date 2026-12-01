@@ -10,14 +10,17 @@
       "title": "MS filing requirement and filing status (joint, combined, separate)",
       "form": "Form 80-105, filing status",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-      "status": "partial",
-      "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
-      "gap": "Federal status is copied. Not modeled: the MS filing requirement (gross income over $8,300 single or $16,600 married plus $1,500 per dependent, or any MS withholding), the MS 'married filing combined' and 'married filing separate on the same return' options and the split of exemptions and deductions between spouses, and HOH requiring a qualifying dependent for the $8,000 exemption.",
+      "status": "implemented",
+      "engineAnchor": "export function msFilingStatus(status: FilingStatus): MsCode {",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-        "finding": "2024 instructions: residents must file if gross income exceeds $8,300 single or $16,600 married plus $1,500 per dependent, or if MS tax was withheld."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "Pp. 4-6: who must file ($8,300 single / $16,600 married + $1,500 per dependent, or Mississippi withholding); filing statuses, joint / combined / separate returns, exemptions and deductions \"may be divided between the spouses in any manner they choose\"; head of family needs a dependent in the home all year."
+      },
+      "testAnchor": "MS.2025.dor_example_john_mary_combined",
+      "notes": "Statuses 1-5 from the federal status (a qualifying surviving spouse files as head of family; head of family without a dependent falls back to single); a federal joint return is a combined return (two columns) when both spouses had income, else a joint return; \"spouse died\" is a panel choice; married filing separate halves line 12. The filing requirement is shown as a note.",
+      "engineFile": "src/state-rules/ms.ts",
+      "testFile": "coverage/cases/states/MS.json"
     },
     {
       "id": "MS.starting_point",
@@ -26,9 +29,16 @@
       "form": "Form 80-105, lines 1-13; Schedule N",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "MS builds gross income from its own lines (wages, interest, business, retirement, and so on) with MS adjustments, and federal law changes apply only where MS conforms. The engine starts from federal AGI, so retirement exemptions and MS-specific adjustments are missing.",
-      "verified": null
+      "engineAnchor": "const INCOME_LINES = ['38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48'];",
+      "gap": "Lines 38-66 are built from the federal figures (W-2 box 1, Schedules C, D, E, F, Schedule B lines, 1099-R, 1099-G, Schedule 1 other income) without exempt income. Not modeled: federal/state differences except as typed Schedule N items; line 38 uses W-2 box 1, not box 16; on a combined return the split of interest, dividends, business, farm, capital gains and unemployment between the spouses is estimated from the documents marked as each spouse's (rental income stays in column A).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "Pp. 10-14: lines 38-66 (income from the federal schedules with reconciliation on Schedule N; adjustments lines 50-64 only; no student loan interest or educator expense adjustment)."
+      },
+      "testAnchor": "MS.2025.single_50k_wages",
+      "engineFile": "src/state-rules/ms.ts",
+      "testFile": "coverage/cases/states/MS.json"
     },
     {
       "id": "MS.additions_subtractions",
@@ -36,11 +46,17 @@
       "title": "MS adjustments and exclusions",
       "form": "Form 80-105, adjustments; Schedule N",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction',",
-      "gap": "No automatic MS adjustments: other-state municipal interest (taxable), US obligation interest (exempt), National Guard/reserve pay exclusion, catastrophe savings account, MS 529 contributions and other Schedule N items must be typed into the generic panels.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/ms.ts",
+      "engineAnchor": "WHO.forEach(w => { L['55'][w] = Math.min(rules.nationalGuardCap, L['55'][w]); });",
+      "gap": "Figured: U.S. obligation interest left out and other states' bond interest added (Schedule B), Mississippi casino winnings left out, National Guard pay capped at $15,000 per taxpayer, IRA / SEP / early withdrawal penalty / alimony / moving / self-employed health insurance / HSA / half of self-employment tax from the federal return. Typed: catastrophe savings (its caps by insurance deductible are not checked), first-time home buyer, agricultural disaster, ABLE deposits and other Schedule N items.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "Pp. 11-14 and 16: Schedule B (\"Interest income from obligations of the U.S. Government, the State of Mississippi and subdivisions thereof is exempt\"; other states' obligations taxable), lines 50-64, Schedule N; p. 15: Mississippi casino winnings not included in income."
+      },
+      "testAnchor": "MS.2025.interest_us_and_other_state_bonds",
+      "testFile": "coverage/cases/states/MS.json"
     },
     {
       "id": "MS.retirement_income",
@@ -48,13 +64,17 @@
       "title": "Social Security, Railroad Retirement and qualified retirement income fully exempt",
       "form": "Form 80-105, retirement income line",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-      "status": "not_modeled",
-      "gap": "Social Security, Railroad Retirement and retirement income from federal, state and private plans (after meeting retirement age/service requirements) are exempt in total. The engine starts from federal AGI and taxes them.",
+      "status": "partial",
+      "gap": "Social Security, Railroad Retirement and retirement plan distributions are left out of income; a distribution with the federal 10% early distribution tax goes on line 46. Whether a distribution without that tax (code 2, deferred compensation, separation pay) is \"retirement income\" depends on retirement age and service, which the app does not know: the user marks such a 1099-R as taxable; by default it is exempt.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-        "finding": "2024: Social Security benefits, Railroad Retirement benefits and retirement income from federal, state and private retirement systems are exempt in total."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "P. 11 line 46: \"Pensions and annuities that are taxable as early or excess distributions under the Federal Internal Revenue Code ... do not qualify for exemption\"; \"Social Security benefits, Railroad Retirement benefits, and retirement income from federal, state, and private retirement systems are exempt in total\"."
+      },
+      "engineAnchor": "if (kind === 'taxable' || (kind === 'auto' && pos(d.additionalTax) > 0)) L['46'][w] += taxable;",
+      "testAnchor": "MS.2025.retiree_pension_social_security_exempt",
+      "engineFile": "src/state-rules/ms.ts",
+      "testFile": "coverage/cases/states/MS.json"
     },
     {
       "id": "MS.standard_deduction",
@@ -63,14 +83,21 @@
       "form": "Form 80-105, deductions line",
       "authority": "https://www.dor.ms.gov/individual/tax-rates",
       "status": "implemented",
-      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "implemented" },
-      "engineAnchor": "standardDeduction: { single: 2300, married_joint: 4600, married_separate: 2300, head_of_household: 3400 }",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "standardDeduction: { married: 4600, separate: 2300, headOfFamily: 3400, single: 2300 },",
       "notes": "Engine $2,300 single, $4,600 MFJ, $2,300 MFS, $3,400 HOH matches the official amounts, which are fixed in statute and not indexed, so the same values apply for 2024, 2025 and 2026. Itemized deductions are a separate entry.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.dor.ms.gov/individual/tax-rates",
-        "finding": "Standard deduction: MFJ/combined $4,600, MFS $2,300, head of family $3,400, single $2,300."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "P. 6 table: standard deduction $4,600 married joint or combined / spouse died, $2,300 separate, $3,400 head of family, $2,300 single (same in the 2024 booklet and on the DOR deductions chart, the statutory amounts for 2026)."
+      },
+      "testAnchor": "MS.2025.single_50k_wages",
+      "engineFile": "src/state-rules/ms.ts",
+      "testFile": "coverage/cases/states/MS.json"
     },
     {
       "id": "MS.itemized_deductions",
@@ -78,9 +105,17 @@
       "title": "MS itemized deductions (federal Schedule A less state income tax)",
       "form": "Form 80-108 (Schedule A)",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-      "status": "not_modeled",
-      "gap": "Filers may itemize in place of the small MS standard deduction, using federal Schedule A amounts less state and local income taxes, which helps most homeowners. The engine always takes the standard deduction for MS.",
-      "verified": null
+      "status": "partial",
+      "gap": "Form 80-108 Schedule A from the federal Schedule A lines: medical over 7.5% of federal AGI, taxes less state income taxes, interest, gifts, casualty, other deductions less Mississippi gaming losses. Line 3c is read as the real estate and personal property taxes within the federal limit (the form says \"less state income taxes\" without saying how the federal cap applies); Mississippi gaming losses are estimated from the share of winnings from Mississippi casinos unless typed.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80108258%201.pdf",
+        "finding": "Form 80-108 Part I lines 1-8; booklet p. 15: \"State income taxes paid ... are not deductible ... These amounts should be subtracted on line 3b\"; \"$40,000 limitation ($20,000 if married filing separately)\" for 2025, $10,000 / $5,000 in the 2024 booklet; \"Mississippi gaming losses are not deductible\"."
+      },
+      "engineAnchor": "A['8'] = A['2c'] + A['3c'] + A['4'] + A['5'] + A['6'] + A['7c'];",
+      "testAnchor": "MS.2025.itemized_schedule_a",
+      "engineFile": "src/state-rules/ms.ts",
+      "testFile": "coverage/cases/states/MS.json"
     },
     {
       "id": "MS.personal_exemptions",
@@ -88,15 +123,21 @@
       "title": "Personal, dependent, age 65+ and blind exemptions",
       "form": "Form 80-105, exemptions",
       "authority": "https://www.dor.ms.gov/individual/tax-rates",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "MD: 3200, ME: 5000, MI: 5600, MS: 6000, NJ: 1000, OH: 2400",
-      "gap": "Engine: $6,000 single, $12,000 MFJ, $6,000 MFS (correct), but $6,000 HOH vs official $8,000 (head of family). Missing for every year: $1,500 per dependent (MS is not in STATE_DEPENDENT_EXEMPTION) and $1,500 each for taxpayer/spouse age 65+ or blind. Amounts are fixed in statute, so 2026 is the same.",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "lines['10'] = lines['9'] * rules.additionalExemption;",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.dor.ms.gov/individual/tax-rates",
-        "finding": "Exemptions: MFJ $12,000, MFS $6,000, head of family $8,000, single $6,000, each dependent $1,500, over 65 or blind $1,500 each."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "Pp. 5-7: exemption $12,000 married (one-half each on separate returns), $8,000 head of family, $6,000 single; $1,500 per dependent and per age 65 or blind box (taxpayer and spouse only); DOR exemption chart (statutory, unchanged for 2026)."
+      },
+      "testAnchor": "MS.2025.head_of_family_one_child",
+      "engineFile": "src/state-rules/ms.ts",
+      "testFile": "coverage/cases/states/MS.json"
     },
     {
       "id": "MS.rates_brackets",
@@ -104,15 +145,21 @@
       "title": "0% on first $10,000, flat rate on the excess (4.7% 2024, 4.4% 2025, 4.0% 2026)",
       "form": "Form 80-105, tax line",
       "authority": "https://www.dor.ms.gov/individual/tax-rates",
-      "status": "partial",
-      "byYear": { "2024": "implemented", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.047, min: 10000, max: Infinity }",
-      "gap": "Engine taxes income over $10,000 at 4.7% in every year and for every status (same schedule for all statuses is correct). Official rate on the excess: 4.7% for 2024, 4.4% for 2025, 4.0% for 2026 (3.75% for 2027). 2025 and 2026 are overtaxed.",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "export function msTax(taxableA: number, taxableB: number, rules: MsYearRules): number {",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "source": "https://www.dor.ms.gov/individual/tax-rates",
-        "finding": "Rate on income above $10,000: 4.4% (2025), 4% (2026), 3.75% (2027); 2024 instructions show 'Excess of $10,000 @ 4.7%'."
-      }
+        "finding": "0% on the first $10,000 of each column's taxable income, then 4.7% (2024), 4.4% (2025), 4% (2026: \"Tax Year 2026 Excess of $10,000 of Taxable Income is taxed @ 4%\"); HB 531 (2022) in the 2024 booklet; worked example John $572, John and Mary $1,892; Schedule of Tax Computation, 2025 booklet p. 27 (a positive and a negative column are combined, p. 7)."
+      },
+      "testAnchor": "MS.2025.dor_example_john_single",
+      "engineFile": "src/state-rules/ms.ts",
+      "testFile": "coverage/cases/states/MS.json"
     },
     {
       "id": "MS.capital_gains",
@@ -121,9 +168,14 @@
       "form": "Form 80-105, capital gain line",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Gains flow in at ordinary rates through federal AGI (correct generally), but the exclusion of gain on the sale of stock or a partnership/LLC interest in a Mississippi-domiciled entity held more than one year is not modeled.",
-      "verified": null
+      "engineAnchor": "L['40'].taxpayer += fedCap - spouseCap;",
+      "gap": "Line 40 is the federal capital gain or loss (Form 1040 line 7, federal loss limits). The exclusion of gain on Mississippi business interests held over a year is a typed amount; on a combined return the spouse's part comes from the spouse's own sales.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "P. 11 line 40: \"Mississippi generally follows IRS rules concerning computation of capital gains and losses ... Mississippi does not have different tax rates for capital gains\"."
+      },
+      "engineFile": "src/state-rules/ms.ts"
     },
     {
       "id": "MS.surtaxes_amt_recapture",
@@ -140,9 +192,15 @@
       "title": "Business income and credit for tax paid by an electing pass-through entity",
       "form": "Form 80-105, business income line; line 26 (electing PTE credit)",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-      "status": "not_modeled",
-      "gap": "Business income comes only through federal AGI; MS depreciation differences and the credit for tax paid by an electing pass-through entity are not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Schedules C, E and F come from the federal return (lines 39, 41, 42); Mississippi depreciation or other differences go on Schedule N as typed items. The electing pass-through entity credit (line 26) is a typed payment.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "Pp. 10-11 lines 39, 41, 42 (federal amounts with reconciliation on Schedule N); p. 8 line 26 (Form 80-161)."
+      },
+      "engineAnchor": "split('39', num(s1['3']), se);",
+      "engineFile": "src/state-rules/ms.ts"
     },
     {
       "id": "MS.credit_other_states",
@@ -151,9 +209,14 @@
       "form": "Form 80-160",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Generic ratio limit. MS limits the credit to the MS tax on the income taxed by the other state; the other-state tax is the engine's rough nonresident figure and the denominator is federal-AGI based rather than MS gross income.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['17'], Math.max(0, agiA + agiB));",
+      "gap": "Line 18 uses the old generic ratio until WP-M2. Form 80-160 limits the credit to the Mississippi tax, the tax actually paid, and the other state's taxable income at the highest applicable Mississippi rate.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "P. 7 line 18: Miss. Code Ann. 27-7-77 three limitations; Form 80-160 and the other state's return must be attached."
+      },
+      "engineFile": "src/state-rules/ms.ts"
     },
     {
       "id": "MS.reciprocity",
@@ -171,9 +234,10 @@
       "form": "Form 80-205",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
       "gap": "On Form 80-205 nonresidents prorate the standard/itemized deduction and exemptions by the ratio of MS income to total income. The engine gives nonresidents the full standard deduction and no exemptions, and has no exemption proration.",
-      "verified": null
+      "verified": null,
+      "engineFile": "src/state-rules/ms.ts"
     },
     {
       "id": "MS.part_year",
@@ -200,13 +264,17 @@
       "title": "Dependent care credit (25% of federal credit, AGI up to $50,000)",
       "form": "Form 80-401 (credit code 44)",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-      "status": "not_modeled",
-      "gap": "Nonrefundable credit of 25% of the federal child and dependent care credit for filers with federal AGI up to $50,000 is not computed. MS has no child tax credit.",
+      "status": "implemented",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-        "finding": "2024: Dependent Care Credit equals 25% of the federal credit claimed, limited to tax, federal AGI not more than $50,000."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "P. 20: \"The credit is equal to twenty five percent (25%) of the amount of the federal income tax credit claimed ... must have a federal adjusted gross income of not more than fifty thousand dollars ($50,000)\"; same in the 2024 booklet."
+      },
+      "engineAnchor": "C['44'] = num(fed.agiCalc.result) <= rules.dependentCare.agiLimit ? dollars(fed2441 * rules.dependentCare.rate) : 0;",
+      "testAnchor": "MS.2025.dependent_care_credit",
+      "notes": "Credit code 44: 25% of the federal dependent care credit claimed (Form 2441 line 11), federal AGI not over $50,000, limited to the tax with the other nonrefundable credits. Mississippi has no child tax credit.",
+      "engineFile": "src/state-rules/ms.ts",
+      "testFile": "coverage/cases/states/MS.json"
     },
     {
       "id": "MS.property_rent_credits",
@@ -223,11 +291,17 @@
       "title": "MPACT/MACS 529 contribution deduction",
       "form": "Schedule N",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-529-general',",
-      "gap": "Contributions to MPACT/MACS are deductible up to $10,000 single, $20,000 MFJ; there is no MS panel, so the amount goes in the generic 529 panel with no cap.",
-      "verified": null
+      "status": "implemented",
+      "engineFile": "src/state-rules/ms.ts",
+      "engineAnchor": "L['57'].taxpayer += Math.min(macsCap, macs);",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "P. 13 lines 56-57: \"Under the MACS Program, the maximum annual contribution deductions are $20,000 for joint filers and $10,000 for single and other filers\"."
+      },
+      "testAnchor": "MS.2025.macs_contribution_cap",
+      "notes": "Line 56 MPACT payments and line 57 MACS contributions (capped at $10,000, $20,000 for joint filers) are entered as amounts paid.",
+      "testFile": "coverage/cases/states/MS.json"
     },
     {
       "id": "MS.other_credits",
@@ -235,11 +309,17 @@
       "title": "Adoption credit and charitable/business credits (Form 80-401)",
       "form": "Form 80-401",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general',",
-      "gap": "Child adoption credit (up to $10,000 per child, with carryforward), pregnancy resource center, foster care, food bank and education charitable credits and business pass-through credits can only be typed into the generic credit panel.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/ms.ts",
+      "engineAnchor": "C['27'] = panelRows(ctx, 'ms-long-term-care').reduce(",
+      "gap": "The long-term care credit (25% of premiums, $500 a policy) is figured. The adoption credit, the DOR-approved charitable contribution credits (in lieu of the deduction) and business credits are typed totals with no carryforward tracking.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "Pp. 17-20: credit descriptions and limits (long-term care, child adoption $5,000 / $10,000, charitable credits $1,200 / $2,400 and foster care $1,500 / $3,000); Form 80-401 codes."
+      },
+      "testAnchor": "MS.2025.long_term_care_credit",
+      "testFile": "coverage/cases/states/MS.json"
     },
     {
       "id": "MS.payroll_contributions",
@@ -266,9 +346,16 @@
       "form": "Form 80-105, payments; Form 80-106; Form 80-320",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "gap": "W-2 MS withholding is summed. 1099 and gambling withholding, estimated payments (Form 80-106 extension payment, declarations), and the underpayment interest are not modeled.",
-      "verified": null
+      "engineAnchor": "const wdocs = ctx.documents.filter(d => d.stateTaxWithheld > 0 && d.kind !== 'W-2G');",
+      "gap": "Withholding on W-2s and 1099s (not the non-refundable casino withholding on W-2Gs), estimated and extension payments and the electing pass-through entity credit are figured. Interest on underestimated tax and late payment (Form 80-320, lines 30 and 36) is not figured: a note says when it may apply.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "Pp. 8-10 lines 24-37; p. 22: estimated tax required when less than 80% is withheld and the tax is over $200."
+      },
+      "testAnchor": "MS.2025.single_50k_wages",
+      "engineFile": "src/state-rules/ms.ts",
+      "testFile": "coverage/cases/states/MS.json"
     },
     {
       "id": "MS.other_lines",
@@ -276,13 +363,17 @@
       "title": "Consumer use tax, voluntary contributions, refund applied to next year",
       "form": "Form 80-105, line 21 and contribution lines",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-      "status": "not_modeled",
-      "gap": "Consumer use tax on out-of-state purchases (7%, line 21), voluntary contribution check-offs and the refund credited to next year are not modeled.",
+      "status": "implemented",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-        "finding": "2024 line 21: Consumer Use Tax at 7% on items used, stored or consumed in Mississippi."
-      }
+        "date": "2026-11-30",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "P. 8 lines 21-22 (7%; 2.5% under Miss. Code Ann. 27-7-5); pp. 9-10 lines 32-34."
+      },
+      "engineAnchor": "lines['21'] = dollars(pos(other.useTaxPurchases) * rules.useTaxRate);",
+      "testAnchor": "MS.2025.consumer_use_tax",
+      "notes": "Line 21 consumer use tax at 7% of the purchases entered, line 22 catastrophe savings tax at 2.5% of the non-qualified withdrawal entered, line 32 overpayment applied to next year and line 33 voluntary contributions as entered.",
+      "engineFile": "src/state-rules/ms.ts",
+      "testFile": "coverage/cases/states/MS.json"
     },
     {
       "id": "MS.return_output",

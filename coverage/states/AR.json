@@ -11,9 +11,21 @@
       "form": "AR1000F, filing status boxes 1-6",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "Federal status is reused. Missing: status 4 'married filing separately on the same return' (columns A and B, each spouse taxed separately on one return), which usually lowers tax for two-earner couples; the AR gross-income filing thresholds by status and age; and the dependent filer rules.",
-      "verified": null
+      "engineAnchor": "export function arFilingStatus(status: FilingStatus): ArCode {",
+      "gap": "2026: the filing thresholds (who must file) are the 2025 figures until the 2026 booklet is published. Statuses 1-6 are mapped from the federal status; a federal joint return is figured as status 2 and as status 4 (separately on the same return) and the smaller net tax kept unless the user picks one; status 4 is refused when one spouse has a negative total income. The filing threshold is shown as a note.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+        "finding": "Pp. 10-12: who must file by gross income (2025: single $14,644; HOH/surviving spouse $20,821 / $24,819; MFJ $24,696 / $28,723; MFS $9,470; 2024: $14,266, $20,283 / $24,177, $24,058 / $28,954, $9,410); statuses 1-6; status 4 \"may reduce your tax liability if both spouses had income\"; \"IF ONE SPOUSE HAD A TOTAL NEGATIVE INCOME, YOU MUST FILE MARRIED FILING JOINTLY\"."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "testAnchor": "AR.2025.mfj_two_earners_status4",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.starting_point",
@@ -22,9 +34,16 @@
       "form": "AR1000F, lines 7-26",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "AR does not start from federal AGI; it builds AR income line by line under a fixed IRC conformity date. The engine uses the larger of state wages plus 1099s, federal AGI or federal wages, so AR exclusions and AR-specific adjustments are missed.",
-      "verified": null
+      "engineAnchor": "['8', '10', '11', '12', '13', '14', '15', '16', '19', '20', '21', '22'].forEach(l => { L[l] = both(); });",
+      "gap": "Lines 8-22 are built from the federal income lines (W-2 box 1, Form 1040 lines 2b and 3b, Schedule 1 lines 2a, 3, 5-8, Schedule D, each 1099-R), leaving out exempt income. Not modeled: line 15 (Form 4797 ordinary gains, which the federal engine does not hold), federal/state depreciation differences except as typed AR-OI or AR1000D adjustments, and for status 4 the split of interest, dividends, business, farm and unemployment between the spouses is estimated from the documents marked as each spouse's (rental income stays in column A).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+        "finding": "Pp. 12-14: lines 8-25 (wages, military pay on line 9, interest, dividends, alimony, Schedule C, AR1000D, Form 4797, IRA and annuities, military retirement, 18A/18B with the $6,000 exemption, Schedule E, Schedule F, unemployment, AR-OI); exempt income pp. 10-11."
+      },
+      "testAnchor": "AR.2025.single_50k_wages",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.additions_subtractions",
@@ -32,10 +51,17 @@
       "title": "AR income exclusions and adjustments (US obligation interest, military pay, scholarships, AR-specific adjustments)",
       "form": "AR1000F, lines 7-24; AR1000ADJ",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
-      "status": "passthrough",
-      "engineAnchor": "+ (Number(state.stateSpecific?.[residentState]?.adjustments) || 0);",
-      "gap": "US obligation interest, active-duty military pay exemption, and the AR1000ADJ adjustments must be typed into generic panels; none is computed.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "const ADJ_LINES = ['1', '2', '3', '4', '5', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18'];",
+      "gap": "Figured: U.S. obligation interest (1099-INT box 3) left out and other states' bond interest (box 8, 1099-DIV box 12) added, active duty military pay exempt, AR1000ADJ lines 3, 5, 9-12 from the federal entries, the Student Loan Interest Worksheet on Arkansas figures, and the caps of lines 2, 7, 13, 14 and 18. The IRA deduction is the federal one (Arkansas applies the federal limits to Arkansas AGI); the Texarkana exemption, MSA, moving, military reserve, reforestation and teacher expenses (AR1000CE) and the AR-OI lines the federal return does not hold are typed amounts; carryforwards of tuition and ABLE contributions over $5,000 are not tracked.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf",
+        "finding": "AR1000ADJ lines 1-19 (2024 and 2025): tuition savings $5,000 per taxpayer, $7,500 rollover, $3,000 other states' plans; intergenerational trust $4,000; $500 per individual with disabilities; organ donor $10,000; ABLE $5,000; student loan worksheet p. 19 of the booklet. AR4 Part I: interest on other states' obligations is fully taxable."
+      },
+      "testAnchor": "AR.2025.interest_us_and_other_state_bonds",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.retirement_income",
@@ -43,9 +69,17 @@
       "title": "Social Security exempt; military retirement exempt; first $6,000 of other retirement income exempt",
       "form": "AR1000F, line 18; AR1000F retirement instructions",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
-      "status": "not_modeled",
-      "gap": "Taxable Social Security and Railroad Retirement stay in income (both are exempt in AR); uniformed-services retirement is not exempted; the $6,000 per-person exemption for employer-plan and IRA distributions is not applied.",
-      "verified": { "date": "2026-11-23", "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf", "finding": "2025 instructions: first $6,000 of employer-sponsored retirement/IRA distributions exempt; military retirement exempt under Act 141 of 2017; Railroad Retirement benefits exempt." }
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+        "finding": "Pp. 10-11 items 8, 12, 13 and the note \"Total exemptions from all plans ... cannot exceed $6,000 per taxpayer\"; p. 13 lines 16-18 (\"If the military retirement exemption is less than $6,000, the remaining amount of the exemption may be taken\"); Act 141 of 2017 (p. 8)."
+      },
+      "engineAnchor": "const room = useLowTable ? 0 : Math.max(0, 6000 - facts.militaryRetirement[w]);",
+      "testAnchor": "AR.2025.military_retirement_and_ira",
+      "notes": "Social Security and Railroad Retirement Board benefits are not Arkansas income; uniformed services retirement (line 17) and RRB 1099-Rs are marked by the user on the Arkansas retirement panel; employer plans and IRA distributions with code 7, 3 or 4 get the $6,000 exemption per person less any military retirement exemption; other IRA distributions and nonqualified annuities go on line 16.",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.standard_deduction",
@@ -54,10 +88,21 @@
       "form": "AR1000F, line 27",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 2340, married_joint: 4680, married_separate: 2340, head_of_household: 2340 },",
-      "gap": "Engine uses $2,340 ($4,680 MFJ), the 2023 amount, for every year. Official: 2024 $2,410 ($4,820 MFJ); 2025 $2,470 ($4,940 MFJ; $2,470 each for MFS on the same return). 2026 is indexed and not yet published (unverified). The low income tax table, which has the standard deduction built in, is not available.",
-      "verified": { "date": "2026-11-23", "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf", "finding": "2025 standard deduction $2,470 (MFJ $4,940); 2024 instructions state $2,410." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "standardDeduction: 2470, // booklet p. 14",
+      "gap": "2026: $2,470 is the amount the 2026 AR1000ES worksheet states; the 2026 booklet is not published to confirm the indexed amount. Line 27 takes $2,410 (2024) / $2,470 (2025) per taxpayer ($4,820 / $4,940 for status 2, each column for status 4), limited to line 25; the Low Income Tax Tables (deduction built in) are figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+        "finding": "P. 14: standard deduction \"$2,470 $4,940 $2,470 $2,470 each $2,470 $2,470\" (2024 booklet: $2,410 / $4,820); \"If the amount on line 25 is less than the Standard Deduction, enter the amount from line 25\". 2026 AR1000ES worksheet line 2: \"the standard deduction of $2,470 per taxpayer\"."
+      },
+      "testAnchor": "AR.2025.single_50k_wages",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.itemized_deductions",
@@ -65,9 +110,17 @@
       "title": "AR itemized deductions (Form AR3)",
       "form": "AR3",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
-      "status": "not_modeled",
-      "gap": "AR is not in the engine's state-itemized list. AR3 allows medical, real estate and personal property taxes (not state income tax, no $10,000 cap), mortgage interest, charity and miscellaneous deductions, independent of the federal choice; MFS-on-same-return couples must prorate.",
-      "verified": null
+      "status": "partial",
+      "gap": "AR3 is built from the federal Schedule A entries (medical over 10% of Arkansas AGI, real estate and personal property taxes with no cap and no income tax, mortgage interest, points, investment interest, gifts, gambling losses) and typed Arkansas items; status 4 prorates by AGI (lines 31-35). Gifts are the federally allowed amount (federal AGI limits, not Arkansas AGI); casualty losses, the AR1075 tuition deduction and the 2% miscellaneous items are typed; status 5 proration with the other spouse's income is not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+        "finding": "Pp. 17-18: AR3 lines 1-35, medical floor 10% of AGI, taxes not deductible (Arkansas income tax, sales tax), 2% limit on lines 20-21, proration for status 4 and 5 by AGI rounded to a whole percent; p. 14: \"If you are filing status 4 or 5 and one spouse itemizes, then both spouses must itemize\"."
+      },
+      "engineAnchor": "A['30'] = A['4'] + A['7'] + A['12'] + A['17'] + A['18'] + A['19'] + A['25'] + A['29'];",
+      "testAnchor": "AR.2025.itemized_ar3",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.personal_exemptions",
@@ -75,11 +128,22 @@
       "title": "Personal tax credits ($29 each for filer, spouse, dependents, 65+, blind, deaf)",
       "form": "AR1000F, lines 6A-6D and 34",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "stateExemptionCredit = (taxPayerCount + totalDependents) * 29;",
-      "gap": "The $29 amount is right for 2024 and 2025 (statutory; assumed unchanged for 2026, unverified). Missing: the additional $29 credits for filers 65+, blind or deaf, and the extra $29 for a 65+ filer who does not claim the retirement exemption. HOH and single correctly get one credit.",
-      "verified": { "date": "2026-11-23", "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf", "finding": "Personal tax credit lines multiply each box checked by $29; 65+ filers not claiming the retirement exemption get an additional $29 per taxpayer." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "if (old && ex18[w] === 0) boxes += 1;",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+        "finding": "P. 12 lines 7A-7C: each box and each dependent x $29; \"Any taxpayer age 65 or over not claiming a retirement income exemption on line 18 is eligible for an additional $29\". 2026 AR1000ES: tax credits $29 each."
+      },
+      "testAnchor": "AR.2025.age65_special_credit",
+      "notes": "Line 7A boxes (yourself, spouse on status 2 or 4, 65 or over, 65 Special, blind, deaf, head of household, surviving spouse) and line 7B dependents at $29 each. Deafness is asked on the Arkansas facts panel.",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.rates_brackets",
@@ -88,10 +152,21 @@
       "form": "AR1000F, line 29; Regular, Low Income and high-income tax tables",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_TaxBrackets.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.02, min: 0, max: 5299 },",
-      "gap": "Engine: 2% to $5,299, 3% to $10,599, 3.4% to $15,099, 3.9% above, for all years, with HOH stretched 1.4x. Official 2024: 0% to $5,499, 2% to $10,899, 3% to $15,599, 3.4% to $25,699, 3.9% above; 2025: 0% to $5,599, 2% to $11,199, 3% to $15,999, 3.4% to $26,399, 3.9% above. The same brackets apply to every filing status (no HOH stretch). Above $92,300 (2024) / $94,700 (2025) the benefit of the lower brackets phases out, reaching $3,809 + 3.9% over $100,000 in 2025; not modeled. The low income tax table is not modeled. 2026 brackets are indexed and not yet published (unverified).",
-      "verified": { "date": "2026-11-23", "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_TaxBrackets.pdf", "finding": "2025: 0% $0-$5,599; 2% $5,600-$11,199; 3% $11,200-$15,999; 3.4% $16,000-$26,399; 3.9% $26,400-$94,700 then phase-out; $3,809 + 3.9% over $100,000. 2024 file: 0% to $5,499, 2% to $10,899, 3% to $15,599, 3.4% to $25,699, 3.9% to $92,300." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function arTableTax(netTaxable: number, rules: ArYearRules): number {",
+      "gap": "2026: no tax table is published; the tax uses the 2026 AR1000ES Tax Rate Schedule (3.7% top rate, 2025 bracket thresholds, its own table for $94,701-$97,600.99), and the 2025 Low Income Tax Tables are carried. 2024 and 2025: the Regular Tax Table is figured at each row's midpoint from the indexed brackets and minus adjustments (all 944 printed rows of each year match), over $100,000 by the booklet formula, and the five Low Income Tax Tables are stored as printed (all rows match).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_TaxBrackets.pdf",
+        "finding": "2025 brackets 0% to $5,599, 2% (minus $111.98), 3% ($223.97), 3.4% ($287.97), 3.9% to $94,700 ($419.96), phase-out rows $399.30 down by $10 to $89.30; \"For $100,001 and over, $3,809 + 3.9%\". 2024: $5,499 / $10,899 / $15,599 / $25,699 / $92,300, minus $109.98 / $218.97 / $281.37 / $409.86, phase-out $397.40 to $87.40, over $100,000 $3,811 + 3.9% (2024 booklet p. 30). Low Income Tax Tables booklet pp. 24-25. 2026 AR1000ES Tax Rate Schedule (R 5/6/2026)."
+      },
+      "testAnchor": "AR.2025.single_phaseout_band",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.capital_gains",
@@ -100,9 +175,16 @@
       "form": "AR1000F, line 13; AR1000D",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "else if (residentState === 'AR') stateLtcgExclusion = Math.round(netLtcg * 0.50 * 100) / 100;",
-      "gap": "50% of net long-term gain is excluded, which matches the general rule. Not modeled: the full exclusion of net capital gain above $10,000,000 from a single sale, AR capital loss limits and carryovers on AR1000D, and AR basis differences.",
-      "verified": null
+      "engineAnchor": "export function arCapitalGain(lt: number, st: number, lossLimit: number): Record<string, number> {",
+      "gap": "AR1000D is figured from federal Schedule D lines 7 and 15: 50% of net long-term gain, gain over $10,000,000 excluded, short-term gain in full, loss limited to $3,000 ($1,500 per column for status 4 and 5), with typed depreciation / pass-through adjustments. Carryovers are the federal ones; for status 4 each spouse's gain is figured from the sales and capital gain distributions marked as the spouse's.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000D_CapitalGains.pdf",
+        "finding": "AR1000D lines 1-12: \"only 50% of the net long-term capital gain is taxed. 100% of the short-term capital gain is taxed\"; line 7b $10,000,000; line 12 loss limited to $3,000, $1,500 per taxpayer for status 4 or 5."
+      },
+      "testAnchor": "AR.2025.capital_gains_half_long_term",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.surtaxes_amt_recapture",
@@ -120,9 +202,14 @@
       "form": "AR1000F, lines 14-16; AR1000ADJ; PTE credit",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income flows through AGI only. AR depreciation and Section 179 differences and the income/credit treatment for owners of an electing pass-through entity are not modeled.",
-      "verified": null
+      "engineAnchor": "split('13', num(s1['3']), seShare);",
+      "gap": "Schedule C, Schedule E and Schedule F profit come from the federal return (lines 13, 19, 20). Arkansas depreciation differences (no bonus depreciation, IRC 179 as of 2022), pass-through entity tax adjustments and NOLs are typed AR-OI lines; Form 4797 (line 15) is not read.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+        "finding": "P. 13: lines 13-15, 19-20; \"Arkansas did not adopt the federal bonus depreciation provision\"; AR-OI for depreciation differences and the pass-through entity tax adjustment."
+      },
+      "engineFile": "src/state-rules/ar.ts"
     },
     {
       "id": "AR.credit_other_states",
@@ -131,9 +218,14 @@
       "form": "AR1000TC",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Generic ratio credit. AR limits the credit to AR tax on the income taxed by the other state and requires a copy of the other return; local taxes do not qualify; the engine's ratio denominator is AGI-based rather than AR income.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['33'], Math.max(0, agi));",
+      "gap": "AR1000TC line 2 uses the old generic ratio until WP-M2. Arkansas allows the lesser of the other state's tax and the Arkansas tax on that income figured by recomputing the AR1000F without it (Steps 1-3); the Mississippi gambling winnings tax does not qualify.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TC_Instructions.pdf",
+        "finding": "AR1000TC line 2: lesser of the other state's actual tax and the other states' taxable income taxed at Arkansas rates, figured as the difference in line 33 with and without that income."
+      },
+      "engineFile": "src/state-rules/ar.ts"
     },
     {
       "id": "AR.reciprocity",
@@ -141,9 +233,15 @@
       "title": "No reciprocal agreements; Texarkana exemption",
       "form": "AR1000F, Texarkana exemption",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
-      "status": "not_modeled",
-      "gap": "AR has no reciprocal agreements (engine lists none, correct). The statutory Texarkana exemption (income of residents of Texarkana, AR, and wages earned in Texarkana, AR by residents of Texarkana, TX) is not modeled.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "Arkansas has no reciprocal agreements (none listed, correct). The Texarkana exemption (AR1000ADJ line 1) is a typed amount; the residence and work-location tests are not checked. Owner: WP-M2.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf",
+        "finding": "Line 1: residents of Texarkana, Arkansas are exempt; residents of Texarkana, Texas may deduct income earned in Texarkana, Arkansas."
+      },
+      "engineAnchor": "['1', '1 Texarkana / border city exemption']",
+      "engineFile": "src/state-rules/ar.ts"
     },
     {
       "id": "AR.nonresident_sourcing",
@@ -152,9 +250,14 @@
       "form": "AR1000NR, lines 38A-38D",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
       "gap": "AR1000NR computes tax on income from all sources and multiplies it by AR AGI / total AGI (line 38C). The engine taxes only AR-source income through the brackets, which understates AR tax for nonresidents with other income, and it omits the personal tax credits.",
-      "verified": { "date": "2026-11-23", "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf", "finding": "Lines 38A-38D: divide AR AGI by total AGI to get the apportionment percentage (max 100%) and multiply the tax by it." }
+      "verified": {
+        "date": "2026-11-23",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+        "finding": "Lines 38A-38D: divide AR AGI by total AGI to get the apportionment percentage (max 100%) and multiply the tax by it."
+      },
+      "engineFile": "src/state-rules/ar.ts"
     },
     {
       "id": "AR.part_year",
@@ -181,9 +284,17 @@
       "title": "Child care credit (20% of federal) and early childhood program credit",
       "form": "AR1000F, line 35",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
-      "status": "not_modeled",
-      "gap": "The AR child care credit (20% of the federal child and dependent care credit, or 20% of the federal credit allowable for approved early childhood programs) is not computed from childCareExpenses. Dependent personal credits are covered in AR.personal_exemptions.",
-      "verified": null
+      "status": "partial",
+      "gap": "2026: the AR2441 decimal table is the 2024-2025 one (.35 to .20); the 2026 AR2441 is not published. AR2441 line 10 is 20% of line 9 (federal line 6 expenses x the decimal for federal AGI), on line 35, or on line 43 (refundable) for the part the user marks as care at an approved early childhood program. Developmental disability ($500) is on AR1000TC.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR2441_Child_andDependentCareExpenses.pdf",
+        "finding": "AR2441 lines 3-10: line 8 decimal .35 for $0-$15,000 down to .20 over $43,000; line 10 \"Multiply line 9 by .20. Enter this amount on line 35 and/or line 43\". Booklet p. 15 line 43: early childhood program credit."
+      },
+      "engineAnchor": "C['10'] = dollars(C['9'] * 0.20);",
+      "testAnchor": "AR.2025.child_care_credit",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.property_rent_credits",
@@ -201,9 +312,16 @@
       "form": "AR1000ADJ",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "case 'ar-529-deduction':",
-      "gap": "Typed contributions are capped at $5,000 ($10,000 MFJ). The lower cap for contributions to other states' plans, rollover treatment, and recapture on nonqualified withdrawals are not modeled (caps from memory, not verified).",
-      "verified": null
+      "engineAnchor": "const t = Math.min(caps.tuitionAr, tuition.ar[who]) + Math.min(caps.tuitionOther, tuition.other[who]) + Math.min(caps.tuitionRollover, tuition.rollover[who]);",
+      "gap": "The AR1000ADJ line 2 caps per taxpayer are applied ($5,000 Arkansas plan, $3,000 another state's plan, $7,500 rollover). Not modeled: carrying contributions over $5,000 into the next 4 years (a note only) and recapture of nonqualified withdrawals.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000ADJ_AdjustmentsSchedule_Instructions.pdf",
+        "finding": "Line 2: \"cannot exceed $5,000 per taxpayer ... carry forward the amount over $5,000 to the next 4 succeeding tax years\"; rollover $7,500; other states' programs up to $3,000 (same in the 2024 instructions)."
+      },
+      "testAnchor": "AR.2025.tuition_savings_cap",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.other_credits.low_income",
@@ -211,9 +329,22 @@
       "title": "Additional tax credit for qualified individuals (net income up to $26,900 for 2024, $27,600 for 2025)",
       "form": "AR1000TC, line 6; worksheet in instructions",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
-      "status": "not_modeled",
-      "gap": "The low-income additional credit worksheet (credit by net-income range, doubled for MFJ) is not computed.",
-      "verified": { "date": "2026-11-23", "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf", "finding": "Additional tax credit for qualified individuals applies when net income on line 28 is $27,600 or less (2025); 2024 instructions use $26,900." }
+      "status": "partial",
+      "gap": "2026: the 2025 table ($60 through $26,500) is carried until the 2026 booklet is published. 2024 and 2025: the worksheet on line 28, doubled for status 2, per column for status 4, only on a timely return.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+        "finding": "P. 21: net income up to $27,600 (2025) / $26,900 (2024); table $0-$26,500 $60 (2024: $0-$25,800), $5 less per $100, $0 above; status 2 doubles the credit; status 4 one credit per spouse."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function arAdditionalCredit(netTaxable: number, rules: ArYearRules): number {",
+      "testAnchor": "AR.2025.mfj_low_income_two_children",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.other_credits.general",
@@ -221,10 +352,17 @@
       "title": "Other AR1000TC credits (adoption, phenylketonuria, business incentives and others)",
       "form": "AR1000TC",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
-      "status": "passthrough",
-      "engineAnchor": "const resSpCred = resSpList.filter(p => p.section === 'credits').reduce((s, p) => s + evalStatePanelAmt(p), 0)",
-      "gap": "Generic credit panel only.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "T['1'] = Math.min(married ? 100 : 50, dollars(pos(tax.politicalContributions)));",
+      "gap": "Figured: political contribution credit (limit $50 / $100), adoption credit as 20% of the typed federal credit, $500 per stillbirth and per dependent with developmental disabilities. The phenylketonuria credit and the business incentive credits are typed amounts; carryovers are not tracked.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TC_Instructions.pdf",
+        "finding": "AR1000TC lines 1-8: political $50 per taxpayer ($100 joint); adoption 20% of the federal credit; stillborn $500; additional credit worksheet; developmental disabilities $500 each; business credit codes."
+      },
+      "testAnchor": "AR.2025.political_contribution_credit",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.payroll_contributions",
@@ -251,9 +389,16 @@
       "form": "AR1000F, lines 39-42; AR1000ES; AR2210",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "gap": "Only W-2 Box 17 counts. AR withholding on 1099s, AR1000ES estimated payments, extension payments and the AR2210 underpayment penalty are not modeled.",
-      "verified": null
+      "engineAnchor": "lines['39A'] = dollars(w2wh);",
+      "gap": "Lines 39A (W-2, W-2G) and 39B (1099s), estimated payments and credit brought forward (line 40), extension payments (line 41) and the early childhood credit (line 43) are figured. The AR2210 / AR2210A underestimate penalty (lines 52A-52B) is not figured: a note says when it may apply.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+        "finding": "P. 15: lines 39A-46 and the note \"If your net tax is $1,000 or more ... a penalty of ten percent (10%)\"; p. 16 lines 47-52C."
+      },
+      "testAnchor": "AR.2025.single_50k_wages",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.other_lines",
@@ -261,9 +406,17 @@
       "title": "Voluntary check-off contributions and refund applied to next year",
       "form": "AR1000F, contribution lines",
       "authority": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
-      "status": "not_modeled",
-      "gap": "Voluntary check-off contributions, applying an overpayment to next year's estimate, and the lump-sum distribution averaging (AR1000TD) are not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Line 32 is 10% of the federal additional tax on early distributions (Form 5329 Part I from the 1099-Rs; Part II Coverdell typed); line 31 (AR1000TD lump-sum averaging) is a typed tax; lines 48 and 49 (overpayment applied to next year, AR1000CO contributions) are typed. The AR1000TD averaging itself is not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+        "finding": "P. 14 lines 31-33 (\"Enter ten percent (10%) of the federal amount from Part I of federal Form 5329\"); p. 16 lines 48-50."
+      },
+      "engineAnchor": "lines['32'] = dollars(fed5329 * 0.10);",
+      "testAnchor": "AR.2025.early_ira_distribution",
+      "engineFile": "src/state-rules/ar.ts",
+      "testFile": "coverage/cases/states/AR.json"
     },
     {
       "id": "AR.return_output",

@@ -4,6 +4,7 @@
  * through the legacy table (STATE_TAX_RULES in src/tax-engine.ts). See docs/state_module_guide.md.
  */
 export { AL } from './al.js';
+export { AR } from './ar.js';
 export { AZ } from './az.js';
 export { CA } from './ca.js';
 export { CO } from './co.js';
@@ -12,12 +13,14 @@ export { GA } from './ga.js';
 export { IA } from './ia.js';
 export { IL } from './il.js';
 export { IN } from './in.js';
+export { KS } from './ks.js';
 export { KY } from './ky.js';
 export { LA } from './la.js';
 export { MD } from './md.js';
 export { MI } from './mi.js';
 export { MN } from './mn.js';
 export { MO } from './mo.js';
+export { MS } from './ms.js';
 export { NC } from './nc.js';
 export { NJ } from './nj.js';
 export { NY } from './ny.js';
