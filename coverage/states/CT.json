@@ -11,9 +11,16 @@
       "form": "CT-1040, filing status; instructions 'Who must file'",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "Federal status is reused, which matches the general CT rule. Missing: the gross-income filing thresholds ($15,000 single, $24,000 MFJ, $12,000 MFS, $19,000 HOH), and the rule that spouses filing jointly federally must file CT MFS when one is a resident and the other a nonresident (unless they elect to file jointly as residents).",
-      "verified": null
+      "engineAnchor": "case 'qualifying_surviving_spouse': return { code: 'QSS'",
+      "gap": "Filing statuses are mapped (qualifying surviving spouse uses the married filing jointly column of every table). The gross income test is only a note, with gross income taken as federal gross income plus Schedule 1 lines 31-32. The special rules for married individuals (one spouse a nonresident or part-year resident files married filing separately unless they elect; recomputing federal AGI as if separate, also on Schedule CT-EITC lines 11-15) need residency inputs (WP-M1).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/drs/individuals/resident-income-tax/tax-information",
+        "finding": "Who Must File (2025): withholding, estimated or extension payments, PE tax credit, gross income test, federal AMT, or CT EITC. Gross income test: \"exceeds $12,000 ... married filing separately; $15,000 ... single; $19,000 ... head of household; or $24,000 ... married filing jointly or qualifying surviving spouse\". Instructions 2024-2026 p. 1: filing status must generally match the federal status; special rules for married individuals."
+      },
+      "testAnchor": "CT.2026.tax_table_qss_93020",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.starting_point",
@@ -21,10 +28,16 @@
       "title": "Federal AGI starting point (CT-1040 line 1); rolling IRC conformity",
       "form": "CT-1040, line 1",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "CT starts from federal AGI; the engine uses the larger of state wages plus 1099s, federal AGI or federal wages, which can overstate CT AGI. CT AGI drives the exemption, credit and phase-out tables, so any overstatement compounds. OBBBA Schedule 1-A deductions are below AGI and correctly do not reduce CT income.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "L['1'] = dollars(num(fed.agiCalc.result));",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Line 1: federal adjusted gross income from Form 1040 line 11a (2024-2026 instructions p. 2). Lines 2-5: additions (Schedule 1 line 38) and subtractions (line 50) give Connecticut AGI."
+      },
+      "testAnchor": "CT.2025.interest_modifications",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.additions_subtractions",
@@ -32,10 +45,17 @@
       "title": "Schedule 1 modifications (US obligation interest, non-CT muni interest, bonus depreciation addback, teachers' pension, ABLE, other)",
       "form": "CT-1040, Schedule 1, lines 31-50",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
-      "status": "passthrough",
-      "engineAnchor": "+ (Number(state.stateSpecific?.[residentState]?.adjustments) || 0);",
-      "gap": "No automatic subtraction of US government obligation interest or addition of non-CT municipal interest (1099-INT Box 8 is captured but unused); the 100% IRC 168(k) bonus depreciation addback and the 25%-per-year subtraction over four years, the 50% CT teachers' retirement subtraction, and the ABLE subtraction must be typed into generic panels.",
-      "verified": { "date": "2026-11-23", "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf", "finding": "Schedule 1 includes the 100% 168(k) bonus depreciation addback (line 32 area), 25% subtraction over the four following years (line 48a) and 50% teachers' retirement pay subtraction (line 45)." }
+      "status": "partial",
+      "engineAnchor": "L['31'] = dollars(Math.max(0, box8 - pos(interest.ctBondInterest)));",
+      "gap": "Figured: non-Connecticut municipal interest and exempt-interest dividends (lines 31-32, from 1099-INT box 8 and 1099-DIV box 12 less the Connecticut part the user enters), U.S. government interest (line 39, 1099-INT box 3), state income tax refunds (line 42, Schedule 1 line 1), 80% of Section 179 (line 36a), CHET and ABLE (lines 48, 48d). Typed as amounts: lines 33-37, 40, 46, 47, 48a, 48c, 49 (lump sums, fiduciary adjustments, Connecticut bond gains and losses, 168(k) and its 25% recovery, qualifying fund dividends, other items).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Schedule 1 lines 31-50 (pp. 7-11 of the 2025 instructions; the same lines in 2024 and 2026; 2026 line 44 also names the Commissioned Corps of the Public Health Service)."
+      },
+      "testAnchor": "CT.2025.interest_modifications",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.retirement_income.social_security",
@@ -43,19 +63,35 @@
       "title": "Social Security subtraction (full below $75,000 / $100,000 AGI, partial above)",
       "form": "CT-1040, Schedule 1, line 41; Social Security Benefit Adjustment Worksheet",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
-      "status": "not_modeled",
-      "gap": "Taxable Social Security is fully taxed. CT exempts all of it when AGI is under $75,000 (single/MFS) or $100,000 (MFJ/QSS/HOH), and above that caps the taxable portion at 25% of benefits via the worksheet.",
-      "verified": { "date": "2026-11-23", "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf", "finding": "Benefits fully exempt if CT-1040 line 1 is under $75,000 (single/MFS) or $100,000 (MFJ/QSS/HOH)." }
+      "status": "partial",
+      "gap": "The Social Security Benefit Adjustment Worksheet is figured from the federal worksheet (lines 1, 9, or 7 when married filing separately and living together, and 18). When the federal lump-sum election is used, the worksheet still reads the regular federal worksheet lines; that case is not checked against a source.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Line 41 (p. 8) and the worksheet (p. 24), the same in 2024-2026: fully exempt when federal AGI is less than $75,000 (single, MFS) or $100,000 (MFJ, QSS, HOH); otherwise F = taxable benefits less 25% of the lesser of benefits (line 1) and federal worksheet line 9 (line 7 for MFS living together)."
+      },
+      "engineAnchor": "L['SS-D'] = dollars(L['SS-C'] * 0.25);",
+      "testAnchor": "CT.2025.social_security_mfj_worksheet",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.retirement_income.pensions_ira",
       "category": "retirement_income",
-      "title": "Pension/annuity and IRA subtraction (AGI under $100,000 / $150,000), military and railroad retirement exemption",
+      "title": "Pension/annuity and IRA subtraction (federal AGI under $100,000 / $150,000), military and railroad retirement, 50% teachers' retirement",
       "form": "CT-1040, Schedule 1, lines 43, 44, 48b; Pension and Annuity Worksheet",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
-      "status": "not_modeled",
-      "gap": "Not modeled: the pension/annuity subtraction for AGI under $100,000 (single/MFS/HOH) or $150,000 (MFJ), with a phase-out above $75,000 / $100,000; the IRA portion (50% for 2024, 75% for 2025, 100% for 2026); and the full exemption of military retirement pay and Tier 1/Tier 2 railroad retirement.",
-      "verified": { "date": "2026-11-23", "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf", "finding": "Line 48b: eligible with federal AGI under $100,000 (single/MFS/HOH) or $150,000 (MFJ); add 75% of taxable IRA distributions for 2025; military and railroad retirement fully exempt." }
+      "status": "partial",
+      "gap": "Figured: the Pension and Annuity Worksheet with its phase-out table, the IRA share (50% 2024, 75% 2025, 100% 2026), railroad (line 43), military (line 44) and Connecticut Teachers' Retirement System pay (line 45 at 50%, or line 48b when the phase-out decimal is above .50), from 1099-Rs the user marks. Approximations: disability pensions are left out by 1099-R code 3 (the rule is \"received before the minimum retirement age\"), Roth IRA distributions by codes J, Q and T, corrective distributions by codes 8 and P; qualifying surviving spouse uses the single column because the worksheet names only married filing jointly for the higher one (my reading).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Line 48b (p. 10) and the Pension and Annuity Worksheet and Phase-Out Table (pp. 24-25): single/MFS/HOH 1 below $75,000 down to .025 at $95,000-$99,999, MFJ 1 below $100,000 down to .025 at $140,000-$149,999; IRA share 50% (2024), 75% (2025), 100% (2026); Examples 1 and 2 (teachers' pension). Lines 43-45 (p. 9)."
+      },
+      "engineAnchor": "L['PA-2'] = dollars(ira * rules.iraShare + pensions + (teachersOn48b ? teachers : 0));",
+      "testAnchor": "CT.2025.booklet_example_anna_teachers_pension",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.standard_deduction",
@@ -63,9 +99,17 @@
       "title": "Standard deduction",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
       "status": "not_applicable",
-      "byYear": { "2024": "not_applicable", "2025": "not_applicable", "2026": "not_applicable" },
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
+      },
       "notes": "Connecticut has no standard deduction; the tax is computed on CT AGI less the Table A personal exemption. The engine correctly uses $0.",
-      "verified": { "date": "2026-11-23", "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf", "finding": "Tax Calculation Schedule: line 1 CT AGI minus line 2 Table A exemption; no standard deduction line." }
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
+        "finding": "Connecticut has no standard deduction: the Tax Calculation Schedule goes from CT AGI to the Table A personal exemption (2024-2026)."
+      }
     },
     {
       "id": "CT.itemized_deductions",
@@ -74,31 +118,57 @@
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
       "status": "not_applicable",
       "notes": "Connecticut allows no itemized deductions; federal Schedule A has no effect on CT tax. The engine applies none.",
-      "verified": null
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Form CT-1040 2024-2026 has no itemized deduction: the tax is figured on CT AGI less the Table A exemption."
+      }
     },
     {
       "id": "CT.personal_exemptions",
       "category": "personal_exemptions",
       "title": "Table A personal exemption with $1,000-per-$1,000 phase-out",
       "form": "Tax Calculation Schedule, line 2; Table A",
-      "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "const ctBase = isMfj ? 24000 : 15000;",
+      "authority": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040-tcs_1226.pdf",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "export function ctExemption(",
       "gap": "Single ($15,000, phase-out from $30,000) and MFJ ($24,000 from $48,000) match. HOH should be $19,000 phased out from $38,000 (engine: $15,000 from $30,000) and MFS $12,000 from $24,000 (engine: $15,000 from $30,000). The engine reduces continuously instead of by $1,000 for each $1,000 or part of $1,000, so a filer $1 over a step gets $1,000 too much. Amounts are statutory and unchanged 2024-2026 (2026 assumed from statute).",
-      "verified": { "date": "2026-11-23", "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf", "finding": "Table A 2025: single $15,000 up to $30,000 AGI; MFJ $24,000 up to $48,000; MFS $12,000 up to $24,000; HOH $19,000 up to $38,000; $1,000 reduction per $1,000 band." }
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040-tcs_1226.pdf",
+        "finding": "Table A 2024, 2025 and 2026 (identical): $15,000 single to CT AGI $30,000, $24,000 MFJ/QSS to $48,000, $12,000 MFS to $24,000, $19,000 HOH to $38,000, then $1,000 less for each $1,000 or part of $1,000 (\"more than ... less than or equal to\" rows)."
+      },
+      "testAnchor": "CT.2025.table_a_s_30001",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.rates_brackets",
       "category": "rates_brackets",
       "title": "Table B rates (2% to 6.99%), Table C 2% phase-out add-back, Table D recapture",
       "form": "Tax Calculation Schedule, lines 4-6; Tables B, C, D",
-      "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
-      "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.0699, min: 500000, max: Infinity }",
+      "authority": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040-tcs_1226.pdf",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "export function ctIncomeTax(",
       "gap": "Table B for single/MFS ($10,000 / $50,000 / $100,000 / $200,000 / $250,000 / $500,000) and MFJ (doubled) match. HOH is wrong: law uses $16,000 / $80,000 / $160,000 / $320,000 / $400,000 / $800,000, the engine's 1.4x gives $14,000 / $70,000 / $140,000 / $280,000 / $350,000 / $700,000. Table C (2% rate phase-out add-back, starting at CT AGI $56,500 single / $100,500 MFJ / $50,250 MFS / $78,500 HOH) and Table D (benefit recapture for high incomes) are not modeled, so most middle- and high-income filers are undertaxed. Rates are statutory and unchanged 2024-2026.",
-      "verified": { "date": "2026-11-23", "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf", "finding": "Table B 2025: single 2% to $10,000 ... 6.99% over $500,000; MFJ 2% to $20,000 ... 6.99% over $1,000,000; HOH 2% to $16,000, 4.5% to $80,000, 5.5% to $160,000, 6% to $320,000, 6.5% to $400,000, 6.9% to $800,000." }
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/2026-income-tax-tables.pdf",
+        "finding": "Table B 2024-2026 (identical): 2% / 4.5% / 5.5% / 6% / 6.5% / 6.9% / 6.99% at $10,000 / $50,000 / $100,000 / $200,000 / $250,000 / $500,000 (single, MFS), double for MFJ/QSS, $16,000 / $80,000 / $160,000 / $320,000 / $400,000 / $800,000 HOH. The tax tables (CT AGI up to $102,000, \"all exemptions and credits are included\") equal the Tax Calculation Schedule at the midpoint of each $50 row, unrounded, rounded half up: all 7,200 cells of the 2026 table checked; 2024 and 2025 rows read from the scanned tables match."
+      },
+      "testAnchor": "CT.2026.tax_table_s_93020",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.capital_gains",
@@ -107,19 +177,33 @@
       "form": "CT-1040, line 1",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
       "status": "implemented",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
+      "engineAnchor": "L['1'] = dollars(num(fed.agiCalc.result));",
       "notes": "CT taxes gains through federal AGI at ordinary rates with no exclusion; the engine follows that. The CT AMT on preference items is covered separately.",
-      "verified": null
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Schedule 1 has no capital gain modification (only gains and losses on Connecticut state and local bonds, lines 35 and 47); gains are taxed in CT AGI at the Table B rates."
+      },
+      "testAnchor": "CT.2025.capital_gain_distribution_in_agi",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.surtaxes_amt_recapture.recapture",
       "category": "surtaxes_amt_recapture",
       "title": "2% bracket phase-out add-back and tax benefit recapture",
       "form": "Tax Calculation Schedule, Tables C and D",
-      "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
-      "status": "not_modeled",
-      "gap": "Neither the Table C add-back (up to $200 single / $400 MFJ) nor the Table D recapture of lower-bracket benefits for high-income filers is computed.",
-      "verified": { "date": "2026-11-23", "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf", "finding": "Table C add-back begins above CT AGI $56,500 single, $100,500 MFJ, $50,250 MFS, $78,500 HOH." }
+      "authority": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040-tcs_1226.pdf",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040-tcs_1226.pdf",
+        "finding": "Table C (2% rate phase-out add-back): $25 per $5,000 over $56,500 up to $250 single; $50 per $5,000 over $100,500 up to $500 MFJ; $25 per $2,500 over $50,250 up to $250 MFS; $40 per $4,000 over $78,500 up to $400 HOH. Table D (recapture): single/MFS $25 per $5,000 over $105,000 to $250, $90 per $5,000 over $200,000 to $2,950, $50 per $5,000 over $500,000 to $3,400; MFJ $50 / $180 / $100 per $10,000 over $210,000 / $400,000 / $1,000,000 to $500 / $5,900 / $6,800; HOH $40 / $140 / $80 per $8,000 over $168,000 / $320,000 / $800,000 to $400 / $4,600 / $5,320. Same in 2024, 2025, 2026."
+      },
+      "engineAnchor": "export function ctStepTable(",
+      "testAnchor": "CT.2026.tcs_hoh_345000",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.surtaxes_amt_recapture.amt",
@@ -128,8 +212,12 @@
       "form": "CT-6251",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
       "status": "not_modeled",
-      "gap": "CT AMT (lesser of 19% of federal tentative minimum tax or 5.5% of adjusted federal AMTI, owed when it exceeds regular CT tax) is not computed.",
-      "verified": null
+      "gap": "Form CT-6251 (line 9) is not figured; the return only notes that it is required when federal AMT is owed.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Line 9: a filer required to pay federal AMT must file Form CT-6251 and enter line 23 (2024-2026)."
+      }
     },
     {
       "id": "CT.business_income",
@@ -138,9 +226,14 @@
       "form": "CT-1040, Schedule 1; Schedule CT-PE",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income flows through AGI only. Not modeled: the 168(k) bonus depreciation addback and four-year 25% subtraction, the Schedule CT-PE credit for pass-through entity tax paid (87.5% of the member's share), and CT Section 179 differences.",
-      "verified": null
+      "engineAnchor": "L['36a'] = dollars(typedLine('36a-179') * 0.80);",
+      "gap": "Business income flows through federal AGI. The 168(k) addback (line 36) and its 25% recovery (line 48a), the Section 179 amount (line 36a, 80% added), the 25% Section 179 recovery (line 49) and Chapter 420f/420h expenses (line 48c) are typed; the pass-through entity tax credit (line 20c, Schedule CT-PE) is typed.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Lines 36, 36a (\"Enter 80% of the § 179 amount deducted\"), 48a, 48c and line 49 item 10; line 20c Schedule CT-PE (2025 instructions pp. 4, 7-10)."
+      },
+      "engineFile": "src/state-rules/ct.ts"
     },
     {
       "id": "CT.credit_other_states",
@@ -149,9 +242,14 @@
       "form": "CT-1040, Schedule 2, lines 51-58",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Generic ratio credit on the engine's income base. Schedule 2 computes per jurisdiction: non-CT income taxed there over CT AGI (max 1.0000), times CT tax after recapture; local income taxes of qualifying jurisdictions (for example NYC) also count, and the non-CT income must be modified (for example NY allocated wage income). Local taxes are not included in the engine.",
-      "verified": null
+      "engineAnchor": "legacyOtherStateCredit(ctx, Math.max(0, L['6'] - L['68']), agi)",
+      "gap": "Schedule 2 (line 7) uses the old generic ratio formula on CT AGI and line 6 less the property tax credit (line 55 is right, the ratio and income are not) until WP-M2: modified CT AGI (line 51), the per-jurisdiction worksheet, local taxes of qualifying jurisdictions, the employer compensation expense tax.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Schedule 2 lines 51-59 and the Schedule 2 Worksheet (pp. 11-13, 26): line 54 = line 53 / line 51 (four decimals, at most 1.0000), line 55 = line 6 less line 11, credit = lesser of line 56 and tax paid."
+      },
+      "engineFile": "src/state-rules/ct.ts"
     },
     {
       "id": "CT.reciprocity",
@@ -169,9 +267,10 @@
       "form": "CT-1040NR/PY, Schedule CT-SI",
       "authority": "https://portal.ct.gov/drs/individuals/nonresident-part-year/tax-information",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "CT-1040NR/PY computes tax on total CT AGI (with Tables A-E) and multiplies by CT-source income over CT AGI. The engine taxes only CT-source wages with no exemption, no phase-outs and no credits. CT's convenience-of-employer rule (CT-source treatment of remote days for employees of CT employers whose home state has a similar rule) is not modeled.",
-      "verified": null
+      "engineAnchor": "Table B on the income sourced to Connecticut",
+      "gap": "Until WP-M2 the nonresident tax is Table B on the income tagged to Connecticut (now with the right head of household schedule), with no exemption, phase-outs or credits. CT-1040NR/PY figures the tax on all income with Tables A-E and prorates it; the convenience-of-the-employer rule is not modeled.",
+      "verified": null,
+      "engineFile": "src/state-rules/ct.ts"
     },
     {
       "id": "CT.part_year",
@@ -189,31 +288,50 @@
       "title": "Connecticut EITC (40% of federal EITC plus $250 with a qualifying child, refundable)",
       "form": "Schedule CT-EITC; CT-1040, line 20a",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
-      "status": "partial",
-      "engineAnchor": "NY: 0.30, NJ: 0.40, DC: 0.70, MI: 0.30, IL: 0.20, MA: 0.40, CT: 0.40,",
-      "gap": "40% of federal EITC matches. Missing: the additional $250 for filers with at least one qualifying child; refundability (the engine floors net CT tax at zero, so the credit cannot produce a refund); and CT eligibility differences.",
-      "verified": { "date": "2026-11-23", "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf", "finding": "For 2025 the CT EITC is 40% of the federal EITC; if a qualifying child is listed, add $250." }
+      "status": "implemented",
+      "engineAnchor": "L['EITC-15a'] = L['EITC-8'] > 0 && kids > 0 ? rules.eitc.childAmount : 0;",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Schedule CT-EITC (pp. 16-17): 40% of the federal EIC (line 9) for 2024, 2025 and 2026; line 15a $250 with a qualifying child (2025 and 2026 instructions; What's New for 2025: \"applicable to taxable years commencing on or after January 1, 2025\"; the 2024 schedule has no line 15a); full-year residents; excess refunded (line 20a)."
+      },
+      "testAnchor": "CT.2025.eitc_hoh_one_child",
+      "notes": "Married couples who file jointly federally but must file separately for Connecticut recompute the credit on lines 11-15; that needs the residency inputs (see CT.filing_status_requirements).",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.child_dependent_credits",
       "category": "child_dependent_credits",
       "title": "Birth of a stillborn child credit (no general child or dependent care credit)",
       "form": "Schedule CT-IT Credit",
-      "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
-      "status": "not_modeled",
-      "gap": "CT has no general child tax credit or dependent care credit, but the birth of a stillborn child credit ($2,000, from statute; not verified) is not modeled.",
-      "verified": null
+      "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-it-credit_1225.pdf",
+      "status": "passthrough",
+      "gap": "Connecticut has no child tax credit or dependent care credit. The Birth of a Stillborn Child Tax Credit is on Schedule CT-IT Credit line 4; it is entered with the CT-IT total (line 13), not figured; its amount was not found in the instructions read.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/schedule-ct-it-credit_1225.pdf",
+        "finding": "Schedule CT-IT Credit (Rev. 12/25) Part 1: lines 2-9 (youth development, ABLE, stillborn child, employer CHET, angel investor, real estate conveyance, theater production, UConn, workforce housing, prior year minimum tax); total line 10 to CT-1040 line 13."
+      },
+      "engineAnchor": "L['13'] = Math.min(L['12'], dollars(pos(credits.ctItCredits)));",
+      "engineFile": "src/state-rules/ct.ts"
     },
     {
       "id": "CT.property_rent_credits",
       "category": "property_rent_credits",
-      "title": "Property tax credit on primary residence and motor vehicle (max $300)",
-      "form": "Schedule 3, lines 59-68",
+      "title": "Property tax credit on primary residence and motor vehicle (max $300, reduced by CT AGI)",
+      "form": "Schedule 3, lines 60-68",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
-      "status": "partial",
-      "engineAnchor": "case 'ct-property-tax-credit': return Math.min(300, amt);",
-      "gap": "The $300 cap is applied to typed property tax. Missing: the income phase-out (credit reduced by 15% per $10,000 of AGI over the threshold for each status) and the eligibility test for filers under 65 without dependents introduced when the credit was restricted. Real estate tax entered for federal itemizing is not reused.",
-      "verified": { "date": "2026-11-23", "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf", "finding": "Maximum property tax credit is $300 per return regardless of filing status (primary residence and up to two vehicles for MFJ)." }
+      "status": "implemented",
+      "engineAnchor": "L['67'] = dollars(L['65'] * propDecimal);",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Schedule 3 (pp. 14-15) and the Property Tax Credit Table (p. 27), the same in 2024-2026: $300 per return; one vehicle unless MFJ/QSS (two); decimal 0 up to CT AGI $49,500 single / $70,500 MFJ / $35,250 MFS / $54,500 HOH, then .15 for each $10,000 ($5,000 MFS) to 1.00. No age or dependent test in 2024-2026."
+      },
+      "testAnchor": "CT.2025.property_tax_credit_single_55000",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.education_529",
@@ -221,20 +339,34 @@
       "title": "CHET 529 contribution subtraction ($5,000 / $10,000 MFJ, five-year carryforward)",
       "form": "CT-1040, Schedule 1, line 47",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
-      "status": "partial",
-      "engineAnchor": "case 'ct-529-deduction':",
-      "gap": "Cap of $5,000 ($10,000 MFJ) is applied to the typed amount. The five-year carryforward of excess contributions and the addback of nonqualified withdrawals are not modeled.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "L['48'] = dollars(Math.min(chetLimit, chetThisYear + pos(plans.chetCarryforward)));",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Line 48 (p. 9): CHET contributions up to $5,000 per return ($10,000 MFJ/QSS), excess carried forward five years, current contributions used first; line 48d ABLE the same limits; line 49 item 5: CHET distributions in federal AGI are subtracted (typed)."
+      },
+      "testAnchor": "CT.2025.chet_able_mfj_limit",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.other_credits",
       "category": "other_credits",
       "title": "Personal tax credit (Table E) and other Schedule CT-IT credits",
       "form": "Tax Calculation Schedule, line 8; Table E; Schedule CT-IT",
-      "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf",
-      "status": "not_modeled",
-      "gap": "The Table E personal tax credit (75% down to 1% of tax for CT AGI from $15,000 single / $24,000 MFJ / $12,000 MFS / $19,000 HOH up to the table limit) is not computed, overstating tax for low and middle incomes. Other CT-IT credits (angel investor, employer CHET, and others) are only available through the generic credit panel.",
-      "verified": { "date": "2026-11-23", "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/ct-1040-tcs_1225.pdf", "finding": "Table E 2025: decimal .75 for CT AGI $15,000-$18,800 single, $24,000-$30,000 MFJ, $12,000-$15,000 MFS, declining in steps." }
+      "authority": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040-tcs_1226.pdf",
+      "status": "partial",
+      "gap": "The Table E personal tax credit is figured (in the tax tables and line 9 of the Tax Calculation Schedule). Schedule CT-IT credits (line 13), claim of right (20b), historic homes (20d) and the 2026 farm investment credit (20f) are typed totals; the 2026 family child care home credit (20e, $500) is figured from a yes/no input.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2026/income/ct-1040-tcs_1226.pdf",
+        "finding": "Table E 2024-2026 (identical): .75 from CT AGI over $15,000 / $24,000 / $12,000 / $19,000 down to .01 and .00 over $64,500 single / $100,500 MFJ / $52,500 MFS / $78,500 HOH. 2026 instructions line 20e: \"Enter $500 if you are an owner of a licensed family child care home\"; line 20f Form CT-FIP."
+      },
+      "engineAnchor": "export function ctPersonalCreditDecimal(",
+      "testAnchor": "CT.2026.tax_table_mfj_30020",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.payroll_contributions",
@@ -261,9 +393,16 @@
       "form": "CT-1040, lines 18-22; CT-1040ES; CT-1040 EXT; CT-2210",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "gap": "Only W-2 Box 17 counts. CT withholding on 1099-R/1099-G/W-2G and Schedule CT K-1, CT-1040ES estimates, extension payments and CT-2210 interest on underpayment are not modeled.",
-      "verified": null
+      "engineAnchor": "L['18'] = dollars(wh.amount);",
+      "gap": "Withholding from every W-2 and 1099 for Connecticut (line 18), estimated payments and prior-year overpayment (line 19) and extension payments (line 20) are figured. Interest on underpayment of estimated tax (Form CT-2210, line 29) and late payment penalty and interest (lines 27-28) are not.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Lines 18-21 and 26-30 (pp. 3-5 of the 2025 instructions)."
+      },
+      "testAnchor": "CT.2025.single_50000_withholding_estimates",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.other_lines",
@@ -271,9 +410,17 @@
       "title": "Individual use tax, voluntary contributions and refund applied to next year",
       "form": "CT-1040, use tax line and contributions schedule",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
-      "status": "not_modeled",
-      "gap": "Individual use tax (6.35% general, 7.75% luxury items and 2.99% vessels), voluntary contributions to designated charities and applying an overpayment to 2026 estimates are not modeled.",
-      "verified": { "date": "2026-11-23", "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf", "finding": "Use tax worksheet covers 6.35% and 7.75% rates; vessels and trailers at 2.99%." }
+      "status": "partial",
+      "gap": "Individual use tax (Schedule 4: 1%, 6.35%, 7.75%, 2.99%, less sales tax paid elsewhere) is figured. Lines 23, 24 and 24a (overpayment applied to next year, CHET contribution, charities) are figured on the form lines, but the refund the app shows is the whole overpayment.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
+        "finding": "Line 15 and Schedule 4 with the Connecticut Individual Use Tax Worksheet (pp. 15, 28): Section A 1%, B 6.35%, C 7.75%, D 2.99%; lines 23-25."
+      },
+      "engineAnchor": "cents[k] += Math.max(0, Math.round(pos(r.price) * Number(rate) * 100) / 100 - pos(r.taxPaid));",
+      "testAnchor": "CT.2025.use_tax",
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json"
     },
     {
       "id": "CT.return_output",

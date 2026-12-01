@@ -9,162 +9,219 @@
       "category": "filing_status_requirements",
       "title": "Filing requirement, low-income exemption and filing status",
       "form": "IA 1040, filing status; Who Must File",
-      "authority": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/who-must-file",
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "Engine maps the federal status. Missing: the low-income exemption (no Iowa tax if Iowa taxable income plus add-backs is $9,000 or less single, $13,500 or less MFJ/HOH/QSS; $24,000/$32,000 if 65+), the MFS combined $13,500 test, the dependent-filer $5,000 test, and the nonresident under-$1,000 Iowa-source exemption.",
+      "engineAnchor": "exempt = !dependentFiler && L['ALT-1g'] <= (anyone65",
+      "gap": "The low-income exemption is figured (single $9,000 / $24,000 at 65, other statuses $13,500 / $32,000, a dependent filer under $5,000, with the add-backs of lines 1d not over AGI, 1f, 1e, lump sums and the pre-2023 NOL). Married filing separately needs the spouse's Iowa net income typed. The filing requirement is only a note; the nonresident $1,000 Iowa-source rule is WP-M2.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.iowa.gov/media/4435/download?inline=",
-        "finding": "2025 expanded instructions: single exempt if Iowa taxable income is $9,000 or less ($24,000 if 65+); MFJ/HOH/QSS $13,500 or less ($32,000 if 65+); nonresidents with Iowa-source net income under $1,000 exempt."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Who Must File and Step 4 line 4 (2024 and 2025 expanded instructions, the same thresholds); 2026 IA 1040ES repeats the exemption thresholds. Filing status follows the federal return (statuses 1-5)."
+      },
+      "testAnchor": "IA.2025.low_income_exemption_single_65",
+      "engineFile": "src/state-rules/ia.ts",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.starting_point",
       "category": "starting_point",
       "title": "Starting point is federal taxable income (IA 1040 Line 2), rolling IRC conformity",
       "form": "IA 1040, Lines 1-4",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Since 2023 Iowa starts from federal taxable income (federal 1040 line 15), so the federal standard or itemized deduction, QBI deduction and Schedule 1-A deductions (tips, overtime, car loan interest, enhanced senior deduction) all flow in. The engine starts from max(state wages + 1099, AGI, federal wages) and subtracts its own 2024 standard deduction table, so it ignores federal itemizing, QBI and 1-A deductions and uses stale standard deductions for 2025-2026.",
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
+      "status": "implemented",
+      "engineAnchor": "L['2'] = federalTaxable > 0 ? federalTaxable : r2(L['1c'] - belowAgi);",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.iowa.gov/media/4435/download?inline=",
-        "finding": "Line 2: enter federal taxable income from federal 1040 line 15; Schedule 1 reports Iowa modifications to federal taxable income; 1-A deductions are already included in federal taxable income."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Line 2: federal taxable income (Form 1040 line 15); when it is zero, line 1c less lines 1d, 1e and line 13b, which may be negative (2024 and 2025 instructions). Line 4 = line 2 + Schedule 1 line 21."
+      },
+      "testAnchor": "IA.2024.low_income_exemption_dependent_filer",
+      "engineFile": "src/state-rules/ia.ts",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.additions_subtractions",
       "category": "additions_subtractions",
       "title": "Schedule 1 modifications to federal taxable income",
       "form": "IA 1040 Schedule 1",
-      "authority": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/ia-1040-schedule-1",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "No Iowa modification logic. Additions (other-state municipal interest, bonus depreciation differences) and subtractions (US obligation interest, retirement income, health insurance premiums, military pay, farm tenancy exclusion, NOL carryover) must be typed into the generic panels.",
-      "verified": null
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
+      "status": "partial",
+      "engineFile": "src/state-rules/ia.ts",
+      "engineAnchor": "S['1A'] = r2(Math.max(0, box8 - pos(facts.iowaExemptInterest)));",
+      "gap": "Figured: state and municipal interest and exempt-interest dividends (1A, 2A, less the Iowa-exempt part the user enters), U.S. government interest (1B), Social Security (5B), retirement exclusions (4B, 7B), the 529 deduction and the health insurance age and income test. Typed: lines 2B, 3, 6, 8, 9, 10, 11, the health insurance amount (the Schedule A ratio is the user's), 16-19.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "IA 1040 Schedule 1 lines 1-21 (2025 instructions pp. 64-78; 2024 the same, with lines 14 and 18 reserved and the 529 deduction on line 19 code g)."
+      },
+      "testAnchor": "IA.2025.interest_modifications",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.retirement_income",
       "category": "retirement_income",
       "title": "Retirement income exclusion (age 55+, disabled, or surviving spouse) and Social Security exemption",
       "form": "IA 1040 Schedule 1",
-      "authority": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/ia-1040-schedule-1",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "Since 2023 Iowa excludes all retirement income (pensions, IRAs, 401(k), annuities) for taxpayers 55 or older, disabled, or a qualifying surviving spouse, and fully exempts Social Security. The engine taxes these unless typed into a subtraction panel; no age test or 1099-R/SSA-1099 link. Military retirement is also excluded at any age.",
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
+      "status": "implemented",
+      "engineFile": "src/state-rules/ia.ts",
+      "engineAnchor": "if ((d.codes || []).some(c => String(c).toUpperCase() === 'D')) return s;",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.iowa.gov/media/4435/download?inline=",
-        "finding": "2025: lump-sum retirement distributions are not subject to Iowa lump-sum tax if the recipient is disabled, 55 or older, or a qualifying surviving spouse."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Schedule 1 line 4 military retirement (any age), line 5 Social Security from 1040 line 6b, line 7 IRA / pension / railroad: recipient 55 or older on December 31, disabled, or a surviving spouse / survivor; railroad at any age; nonqualified annuities (code D) and nonqualified deferred compensation excluded (2024, 2025)."
+      },
+      "testAnchor": "IA.2025.retirement_exclusion_age_55",
+      "notes": "Disability and survivor status are inputs; protection-occupation survivors use the survivor input.",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.standard_deduction",
       "category": "standard_deduction",
       "title": "Federal standard deduction (flows through federal taxable income)",
       "form": "IA 1040, Line 1d / Line 2",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "formResident: 'Form IA 1040', formNonResident: 'Form IA 1040 (Schedule IA 126)',",
-      "gap": "Engine: $14,600 single/MFS, $29,200 MFJ, $21,900 HOH every year (2024 federal basic amounts). Iowa uses the federal deduction actually claimed: 2024 basic amounts match but the federal 65+/blind additional amounts are missing; 2025 is $15,750/$31,500/$23,625 (engine short $1,150/$2,300/$1,725) plus additional amounts; 2026 follows the federal $16,100/$32,200/$24,150 under rolling conformity (unverified, 2026 instructions not published).",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "L['1d'] = r2(pos(dl['12e'] ?? fed.deductionCalc.result));",
+      "gap": "Iowa uses the federal standard deduction through federal taxable income (line 2). The 2026 IA 1040 instructions are not published (2026-11-30); only the 2026 IA 1040ES is.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.iowa.gov/media/4435/download?inline=",
-        "finding": "Line 1d: enter the standard or itemized deduction as reported on federal 1040 line 12e; Iowa taxable income starts from federal line 15."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Line 1d: the standard or itemized deduction from federal 1040 line 12e, already in federal taxable income (line 2); used again only for the add-backs of the low-income exemption, alternate tax, tax reduction and health insurance worksheets."
+      },
+      "testAnchor": "IA.2025.single_50000",
+      "engineFile": "src/state-rules/ia.ts",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.itemized_deductions",
       "category": "itemized_deductions",
       "title": "Federal itemized deductions (flow through federal taxable income)",
       "form": "IA 1040, Line 1d / Line 2",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
-      "status": "not_modeled",
-      "gap": "Because Iowa starts from federal taxable income, a federal itemizer's Schedule A total is the Iowa deduction. The engine never uses itemized deductions for IA and always subtracts its standard deduction table, so itemizers are overtaxed.",
-      "verified": null
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Federal itemized deductions reach Iowa through federal taxable income (line 2); there is no separate Iowa Schedule A from 2023."
+      },
+      "engineAnchor": "L['1d'] = r2(pos(dl['12e'] ?? fed.deductionCalc.result));",
+      "testAnchor": "IA.2025.married_joint_90000",
+      "engineFile": "src/state-rules/ia.ts",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.personal_exemptions",
       "category": "personal_exemptions",
       "title": "Exemption credits: $40 personal (2 for MFJ and HOH), $40 per dependent, $20 for 65+ and for blind",
       "form": "IA 1040, Step 3 and Line 8",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "stateExemptionCredit = (taxPayerCount + totalDependents) * 40;",
-      "gap": "Engine gives $40 per taxpayer (2 for MFJ) and per dependent. Head of household is entitled to 2 personal credits ($80) but the engine gives 1. The additional $20 credit for each taxpayer 65+ and for each blind taxpayer is missing. Amounts are unchanged for 2024-2026 under current law (2026 instructions not yet published).",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "L['3d'] = L['3a'] * rules.exemptionCredit.personal",
+      "gap": "Implemented for 2024 and 2025 ($40 personal, 2 for MFJ and HOH; $20 for each 65 or older or blind; $40 per dependent). The 2026 IA 1040 instructions are not published (2026-11-30); only the 2026 IA 1040ES is. The 2025 amounts are carried.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.iowa.gov/media/4435/download?inline=",
-        "finding": "Personal credit: 1 for single/MFS/QSS, 2 for MFJ or HOH, x $40; additional $20 for 65+ or blind; $40 per dependent."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Step 3 a-d (2024 and 2025 instructions): $40 x personal credits (1; 2 for status 2 or 4), $20 x 65-or-older (on or before January 1 of the next year) and blind, $40 x dependents."
+      },
+      "testAnchor": "IA.2025.exemption_credits_65_and_blind",
+      "engineFile": "src/state-rules/ia.ts",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.rates_brackets",
       "category": "rates_brackets",
       "title": "Tax rates: 2024 graduated (4.4%-5.7%), flat 3.8% from 2025",
       "form": "IA 1040, Line 5; Tax Calculation Worksheet 41-026",
-      "authority": "https://revenue.iowa.gov/taxes/tax-guidance/individual-income-tax/1040-expanded-instructions/iowa-tax",
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.0482, min: 6210, max: 31050 },",
-      "gap": "2024: single/MFS brackets ($6,210/$31,050) and MFJ ($12,420/$62,100) match, but makeBrackets gives HOH 1.4x single ($8,694/$43,470), which is not an Iowa schedule (Iowa's schedule does not scale HOH by 1.4). 2025 and 2026: resident pass uses the flat 3.8% override, which is correct, but the nonresident pass ignores the override and still applies the 2024 graduated brackets. The alternate tax computation (4.3% over $13,500, or $32,000 if 65+, for MFJ/HOH) and the low-income tax reduction are not modeled in any year.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function iaRateTax(",
+      "gap": "2024 schedule and 2025 flat 3.8% implemented with the Alternate Tax Worksheet (5.7% in 2024, 4.3% in 2025 over $13,500 / $32,000) and the Income Tax Reduction Worksheet. 2026: the 3.8% rate is confirmed by the 2026 IA 1040ES; the alternate tax rate is the 2025 figure. The 2026 IA 1040 instructions are not published (2026-11-30); only the 2026 IA 1040ES is.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.iowa.gov/media/4435/download?inline=",
-        "finding": "2025 What's New: Iowa now has a flat tax rate of 3.8% (Line 5). Alternate tax worksheet multiplies income over $13,500 ($32,000 if 65+) by 4.3%. 2024 bracket thresholds not read (published in separate worksheet 41-026)."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4093/download?inline",
+        "finding": "2024 Tax Calculation Worksheet: non-joint 4.40% to $6,210, 4.82% to $31,050, 5.70% above; joint $12,420 / $62,100; examples $25,000 -> $1,178.92 and $50,000 -> $2,357.84. 2025 line 5: flat 3.8%. 2026 IA 1040ES: 3.8%, example $24,000 -> $912.00. Alternate Tax Worksheet 41-145 (2024 5.7%, 2025 4.3%); Income Tax Reduction Worksheet 41-146 ($9,000 / $24,000)."
+      },
+      "testAnchor": "IA.2024.tax_calculation_worksheet_example_non_joint",
+      "engineFile": "src/state-rules/ia.ts",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.capital_gains",
       "category": "capital_gains",
       "title": "Iowa capital gain deduction (qualifying business real property, livestock, timber, employer stock)",
       "form": "IA 1040 Schedule 1, Line 14; IA 100A-F",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
-      "status": "not_modeled",
-      "gap": "Iowa allows a deduction for net capital gain from qualifying sales (real property used in a business held 10 years with 10 years of material participation, cattle/horses, timber, certain employer stock). Not modeled; all gains are taxed.",
-      "verified": null
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
+      "status": "partial",
+      "gap": "Capital gains are taxed in federal taxable income at the Iowa rate. The Iowa capital gain deduction (Schedule 1 line 16, IA 100A-H) is a typed amount; the qualification tests of each IA 100 are not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Schedule 1 line 16: capital gains deduction with the applicable IA 100."
+      },
+      "engineAnchor": "S['16'] = typedLine('16');",
+      "testAnchor": "IA.2025.capital_gain_in_federal_taxable_income",
+      "engineFile": "src/state-rules/ia.ts",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.surtaxes_amt_recapture",
       "category": "surtaxes_amt_recapture",
       "title": "Iowa lump-sum tax (25% of federal lump-sum tax) and credit recapture",
       "form": "IA 1040, Line 6",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
-      "status": "not_modeled",
-      "gap": "The Iowa lump-sum tax on federally separately taxed lump-sum distributions (Form 4972) for recipients under 55 and not disabled is not modeled. Iowa repealed its individual minimum tax from 2023, so there is no AMT.",
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
+      "status": "passthrough",
+      "gap": "The Iowa lump-sum tax (line 6: 25% of the federal Form 4972 tax, not for a recipient 55 or older, disabled or a survivor) is a typed amount. Iowa has no minimum tax from 2023.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.iowa.gov/media/4435/download?inline=",
-        "finding": "Line 6 lump-sum tax does not apply if the recipient is disabled, 55 or older, or a qualifying surviving spouse."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Line 6 (2025 instructions p. 13): 25% of the federal tax from Form 4972 for Iowa residents, with the 2025 exception for recipients 55 or older, disabled or survivors."
+      },
+      "engineAnchor": "L['6'] = r2(pos(facts.lumpSumTax));",
+      "engineFile": "src/state-rules/ia.ts"
     },
     {
       "id": "IA.business_income",
       "category": "business_income",
       "title": "Business income, QBI deduction, PTE tax credit, depreciation differences",
       "form": "IA 1040 Line 2; Schedule 1; IA 148",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income reaches Iowa through AGI, but the federal QBI deduction (which Iowa inherits through federal taxable income) is not subtracted. Iowa pass-through entity tax credits, bonus depreciation differences, and IA 148 business credits are not modeled.",
-      "verified": null
+      "engineAnchor": "L['1e'] = r2(pos(fed.qbiDeduction));",
+      "gap": "Business income and the federal QBI deduction reach Iowa through federal taxable income. Bonus depreciation / section 179 differences (Schedule 1 line 9, IA 4562A/B), the pre-2023 NOLs and the composite / PTET credit (line 27) are typed; IA 148 business credits are typed totals.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Lines 1e, 2, 27 and Schedule 1 lines 3, 9, 10, 17."
+      },
+      "engineFile": "src/state-rules/ia.ts"
     },
     {
       "id": "IA.credit_other_states",
       "category": "credit_other_states",
       "title": "Out-of-state tax credit (IA 130)",
       "form": "IA 130",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Engine uses Iowa tax x (other-state wages / resident income) against its own estimate of the other state's tax. IA 130 limits the credit to Iowa tax x (income taxed by the other state / total income) and uses the other state's actual tax; it also excludes the school district surtax.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, L['14'], Math.max(0, L['4']));",
+      "gap": "Line 15 (IA 130) uses the old generic ratio formula on Iowa taxable income until WP-M2; the school district surtax is not part of it (line 19 is after it, as on the form).",
+      "verified": null,
+      "engineFile": "src/state-rules/ia.ts"
     },
     {
       "id": "IA.reciprocity",
@@ -184,13 +241,14 @@
       "form": "IA 126",
       "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
       "status": "partial",
-      "engineAnchor": "const baseStdDed = rule.standardDeduction[effectiveStatus] || 0;",
-      "gap": "IA 126 computes tax on all income as if a resident, then gives a credit for the non-Iowa share (tax x non-Iowa income / total income). The engine taxes Iowa wages + 1099 + rental minus the full standard deduction, gives no exemption credits, and for 2025-2026 still uses the 2024 graduated brackets instead of 3.8%. The under-$1,000 Iowa-source exemption is missing.",
+      "engineAnchor": "return { taxable, tax: iaRateTax(taxable, status === 'married_joint', rules), deduction: 0 };",
+      "gap": "Until WP-M2 the nonresident tax is the year's schedule on the income tagged to Iowa, with no credits. IA 126 figures the tax on all income and credits the non-Iowa share; the $1,000 Iowa-source exemption is not applied.",
       "verified": {
         "date": "2026-11-23",
         "source": "https://revenue.iowa.gov/media/4435/download?inline=",
         "finding": "IA 126 line 27: if Iowa-source net income is under $1,000 (and no lump-sum tax), no Iowa return is required."
-      }
+      },
+      "engineFile": "src/state-rules/ia.ts"
     },
     {
       "id": "IA.part_year",
@@ -207,31 +265,34 @@
       "category": "eitc",
       "title": "Iowa earned income tax credit (15% of federal, refundable)",
       "form": "IA 1040, Line 25",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
-      "status": "partial",
-      "engineAnchor": "RI: 0.16, IA: 0.15",
-      "gap": "15% of the federal EITC is correct, but the credit is refundable and the engine subtracts it inside max(0, ...), so low-income filers lose the refund (including those filing only to claim it under the low-income exemption). Nonresident proration by the IA 126 percentage is not applied.",
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
+      "status": "implemented",
+      "engineAnchor": "L['25'] = r2(L['25-federal'] * rules.eitcRate);",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.iowa.gov/media/4435/download?inline=",
-        "finding": "Iowa EITC is refundable: federal EITC x 15% (.15), Line 25."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Line 25: 15% of the federal earned income credit, refundable (2024 and 2025 instructions; a filer under the low-income exemption files only for this credit). 2026: carried (the 2026 IA 1040ES names the credit)."
+      },
+      "testAnchor": "IA.2025.eitc_hoh_one_child",
+      "engineFile": "src/state-rules/ia.ts",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.child_dependent_credits",
       "category": "child_dependent_credits",
       "title": "Child and dependent care credit (30%-75% of federal, income under $90,000) or early childhood development credit",
       "form": "IA 1040, Line 24",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "Not computed. The refundable child and dependent care credit is the federal Form 2441 credit x a percentage set by Iowa taxable income (75% under $10,000 down to 30% for $40,000-$89,999, none at $90,000+); the alternative early childhood development credit is 25% of the first $1,000 of qualifying expenses per child aged 3-5. Only the generic credit panel can carry them, and the engine treats it as nonrefundable.",
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
+      "status": "implemented",
+      "engineFile": "src/state-rules/ia.ts",
+      "engineAnchor": "export function iaCarePercent(",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.iowa.gov/media/4435/download?inline=",
-        "finding": "Credit percentage table: under $10,000 75%, $10,000-$19,999 65%, $20,000-$24,999 55%, $25,000-$34,999 50%, $35,000-$39,999 40%, $40,000-$89,999 30%, $90,000+ 0%; ECD credit 25% of first $1,000 per dependent aged 3-5."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Line 24 (refundable, Iowa taxable income under $90,000): federal Form 2441 line 9c x 75% (under $10,000), 65%, 55%, 50%, 40%, 30% ($40,000-$89,999); or the early childhood development credit, 25% of the first $1,000 per dependent aged 3-5; only one of the two (the module takes the larger). Same in 2024 and 2025."
+      },
+      "testAnchor": "IA.2025.early_childhood_development_credit",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.property_rent_credits",
@@ -248,28 +309,35 @@
       "category": "education_529",
       "title": "College Savings Iowa / Iowa Advisor 529 deduction ($5,800 per beneficiary for 2025)",
       "form": "IA 1040 Schedule 1, Line 14",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-529-general'",
-      "gap": "IA has no specific 529 panel; the generic state 529 panel subtracts whatever is typed, with no per-beneficiary cap ($5,800 for 2025; indexed each year). The tuition and textbook credit (25% of the first $2,000 of K-12 expenses per dependent) is also not modeled.",
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
+      "status": "implemented",
+      "engineFile": "src/state-rules/ia.ts",
+      "engineAnchor": "const c529 = panelRows(ctx, 'ia-529')",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.iowa.gov/media/4435/download?inline=",
-        "finding": "Beginning 2025, contributions to College Savings Iowa or Iowa Advisor 529 up to $5,800 per beneficiary go on Schedule 1 line 14."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "529 deduction per beneficiary per participant: $5,500 (2024, Schedule 1 line 19 code g), $5,800 (2025, line 14). 2026 limit not published: the 2025 figure is carried. The tuition and textbook credit is under IA.other_credits."
+      },
+      "testAnchor": "IA.2025.iowa_529_per_beneficiary",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.other_credits",
       "category": "other_credits",
       "title": "Other credits (volunteer firefighter/EMS/reserve peace officer, IA 148 business credits, farm tenancy and food donation credits)",
       "form": "IA 1040 Lines 21-27; IA 148",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "No logic for the volunteer firefighter, EMS and reserve peace officer credit, the IA 148 tax credits schedule (beginning farmer, charitable conservation, endow Iowa, school tuition organization, etc.), or other credits. The user types the final amount into the generic credit panel.",
-      "verified": null
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
+      "status": "partial",
+      "engineFile": "src/state-rules/ia.ts",
+      "engineAnchor": "L['9'] = r2(panelRows(ctx, 'ia-tuition')",
+      "gap": "Figured: tuition and textbook credit (25% of the first $2,000 per dependent), volunteer firefighter / EMS / reserve peace officer credit by months (the printed table). Typed: IA 148 nonrefundable (line 17) and refundable (line 26) credits, fuel tax credit (line 23).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Lines 9, 10, 17, 23, 26 (2025 instructions pp. 14-17, 41, 43-46)."
+      },
+      "testAnchor": "IA.2025.tuition_textbook_example",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.payroll_contributions",
@@ -286,13 +354,13 @@
       "category": "local_income_taxes",
       "title": "School district income surtax and county EMS income surtax",
       "form": "IA 1040, Line 19; School District Surtax / EMS table (41-027)",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "authority": "https://revenue.iowa.gov/media/4382/download?inline",
       "status": "not_modeled",
-      "gap": "Iowa residents owe a surtax equal to Iowa tax (after credits) times the rate of the school district where they lived on December 31, plus an EMS surtax in a few counties. The engine has no school district input and does not compute the surtax; Iowa is also not in the Box 19 pass-through list.",
+      "gap": "The school district surtax and the county EMS surtax (line 19: line 18 x the rate of the school district of residence on December 31) are not figured; left to the local packages (WP-L3). The module puts 0 on line 19 and tells the user.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.iowa.gov/media/4435/download?inline=",
-        "finding": "Line 19: multiply line 18 by the school district surtax rate for the district of residence on 12/31/2025; EMS surtax currently only in Appanoose, Cass, Pocahontas, Sac, Shelby and Winnebago counties."
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4382/download?inline",
+        "finding": "Iowa Counties, School District Numbers, Surtax Rates for 2025 (41-027) and for 2024 (media/4094); line 19 instructions (2025 p. 42)."
       },
       "notes": "Details in coverage/local/IA.json (regime IA.surtaxes)."
     },
@@ -301,25 +369,34 @@
       "category": "withholding_payments",
       "title": "Withholding, estimated payments, extension payments, penalties",
       "form": "IA 1040 Lines 26-31; IA 2210",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
       "status": "partial",
-      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
-      "gap": "W-2 Box 17 Iowa withholding is credited. Not modeled: 1099 and PTE withholding, IA 1040ES estimated payments (threshold rises from $200 to $1,000 of tax starting 2026), extension payments (90% rule), IA 2210 underpayment penalty, and late filing/payment penalties.",
+      "engineAnchor": "L['28'] = r2(wh.amount);",
+      "gap": "Withholding from every W-2 and 1099 for Iowa (line 28) and estimated, extension and prior-year payments (line 29) are figured. The IA 2210 underpayment penalty and late penalties and interest (lines 35-36) are not.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.iowa.gov/media/4435/download?inline=",
-        "finding": "Starting with tax year 2026 the estimated-payment threshold rises from $200 to $1,000."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Lines 28-37 (2025 instructions); 2026 IA 1040ES: estimated payments required from $1,000 of tax."
+      },
+      "testAnchor": "IA.2025.withholding_and_estimates",
+      "engineFile": "src/state-rules/ia.ts",
+      "testFile": "coverage/cases/states/IA.json"
     },
     {
       "id": "IA.other_lines",
       "category": "other_lines",
       "title": "Use tax, fuel tax credit, contributions, refund applied to next year",
       "form": "IA 1040 Lines 33-37",
-      "authority": "https://revenue.iowa.gov/media/4435/download?inline=",
-      "status": "not_modeled",
-      "gap": "Iowa use tax due on out-of-state purchases, voluntary check-off contributions (Fish and Wildlife, State Fair, etc.), the motor fuel tax credit and applying an overpayment to next year's estimated tax are not modeled.",
-      "verified": null
+      "authority": "https://revenue.iowa.gov/media/4435/download?inline",
+      "status": "partial",
+      "gap": "Contributions (line 21) and the overpayment applied to next year (line 33, on the form lines only) are typed. Iowa use tax is not on the IA 1040 (it is reported separately) and is not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.iowa.gov/media/4435/download?inline",
+        "finding": "Lines 21, 31-33 (2025 instructions); Use Tax section (p. 97)."
+      },
+      "engineAnchor": "L['21'] = r2(pos(facts.contributions));",
+      "engineFile": "src/state-rules/ia.ts"
     },
     {
       "id": "IA.return_output",

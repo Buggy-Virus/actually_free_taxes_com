@@ -1,0 +1,1961 @@
+{
+  "jurisdiction": "IA",
+  "cases": [
+    {
+      "id": "IA.2024.tax_calculation_worksheet_example_non_joint",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://revenue.iowa.gov/media/4093/download?inline",
+      "sourceNote": "2024 Tax Calculation Worksheet (41-026a) example: IA 1040 line 4 $25,000.00 -> (25,000 - 6,210) x .0482 + 273.24 = $1,178.92. Single wages 39,600 less the standard deduction 14,600 = federal taxable income 25,000 = line 4.",
+      "covers": [
+        "IA.rates_brackets",
+        "IA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 39600,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 39600,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.4": 25000,
+        "stateReturnsCalc.IA.lines.5": 1178.92
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2024.tax_calculation_worksheet_example_joint",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://revenue.iowa.gov/media/4093/download?inline",
+      "sourceNote": "2024 Tax Calculation Worksheet (41-026b) example: line 4 $50,000.00 -> (50,000 - 12,420) x .0482 + 546.48 = $2,357.84. Married filing jointly wages 79,200 less 29,200. The alternate tax (5.7% of 79,200 - 13,500) is higher, so the rate tax stands.",
+      "covers": [
+        "IA.rates_brackets",
+        "IA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 79200,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 79200,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.4": 50000,
+        "stateReturnsCalc.IA.lines.5": 2357.84
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2026.ia1040es_example_flat_rate",
+      "jurisdiction": "IA",
+      "year": 2026,
+      "kind": "worked_example",
+      "source": "https://revenue.iowa.gov/media/2725/download?inline",
+      "sourceNote": "2026 IA 1040ES example: \"The taxable income of a single taxpayer is $24,000 ... $24,000 x 3.8% (.038) ... $912.00\". Single wages 40,100 less the 2026 standard deduction 16,100 = 24,000.",
+      "covers": [
+        "IA.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40100,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 40100,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.4": 24000,
+        "stateReturnsCalc.IA.lines.5": 912.0
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2024.single_50000",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4152/download?inline",
+      "sourceNote": "2024 IA 1040, single, wages 50000, 0 dependent(s): line 2 federal taxable income 50000 - 14600 = 35400 = line 4; line 5 2024 schedule = 1718.48; line 8 exemption credits 40 ($40 personal x 1, $40 per dependent); line 12 = 1678.48.",
+      "covers": [
+        "IA.starting_point",
+        "IA.standard_deduction",
+        "IA.rates_brackets",
+        "IA.personal_exemptions",
+        "IA.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 35400,
+        "stateReturnsCalc.IA.lines.4": 35400,
+        "stateReturnsCalc.IA.lines.5": 1718.48,
+        "stateReturnsCalc.IA.lines.8": 40,
+        "stateReturnsCalc.IA.lines.12": 1678.48,
+        "stateReturnsCalc.IA.stateFilingStatus": "1"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2024.married_joint_90000",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4152/download?inline",
+      "sourceNote": "2024 IA 1040, married_joint, wages 90000, 2 dependent(s): line 2 federal taxable income 90000 - 29200 = 60800 = line 4; line 5 2024 schedule = 2878.4; line 8 exemption credits 160 ($40 personal x 2, $40 per dependent); line 12 = 2718.4.",
+      "covers": [
+        "IA.starting_point",
+        "IA.standard_deduction",
+        "IA.rates_brackets",
+        "IA.personal_exemptions",
+        "IA.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2012-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 60800,
+        "stateReturnsCalc.IA.lines.4": 60800,
+        "stateReturnsCalc.IA.lines.5": 2878.4,
+        "stateReturnsCalc.IA.lines.8": 160,
+        "stateReturnsCalc.IA.lines.12": 2718.4,
+        "stateReturnsCalc.IA.stateFilingStatus": "2"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2024.married_separate_40000",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4152/download?inline",
+      "sourceNote": "2024 IA 1040, married_separate, wages 40000, 0 dependent(s): line 2 federal taxable income 40000 - 14600 = 25400 = line 4; line 5 2024 schedule = 1198.2; line 8 exemption credits 40 ($40 personal x 1, $40 per dependent); line 12 = 1158.2.",
+      "covers": [
+        "IA.starting_point",
+        "IA.standard_deduction",
+        "IA.rates_brackets",
+        "IA.personal_exemptions",
+        "IA.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 25400,
+        "stateReturnsCalc.IA.lines.4": 25400,
+        "stateReturnsCalc.IA.lines.5": 1198.2,
+        "stateReturnsCalc.IA.lines.8": 40,
+        "stateReturnsCalc.IA.lines.12": 1158.2,
+        "stateReturnsCalc.IA.stateFilingStatus": "3"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2024.head_of_household_45000",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4152/download?inline",
+      "sourceNote": "2024 IA 1040, head_of_household, wages 45000, 1 dependent(s): line 2 federal taxable income 45000 - 21900 = 23100 = line 4; line 5 2024 schedule = 1087.34; line 8 exemption credits 120 ($40 personal x 2, $40 per dependent); line 12 = 967.34.",
+      "covers": [
+        "IA.starting_point",
+        "IA.standard_deduction",
+        "IA.rates_brackets",
+        "IA.personal_exemptions",
+        "IA.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 45000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 23100,
+        "stateReturnsCalc.IA.lines.4": 23100,
+        "stateReturnsCalc.IA.lines.5": 1087.34,
+        "stateReturnsCalc.IA.lines.8": 120,
+        "stateReturnsCalc.IA.lines.12": 967.34,
+        "stateReturnsCalc.IA.stateFilingStatus": "4"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.single_50000",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "2025 IA 1040, single, wages 50000, 0 dependent(s): line 2 federal taxable income 50000 - 15750 = 34250 = line 4; line 5 3.8% = 1301.5; line 8 exemption credits 40 ($40 personal x 1, $40 per dependent); line 12 = 1261.5.",
+      "covers": [
+        "IA.starting_point",
+        "IA.standard_deduction",
+        "IA.rates_brackets",
+        "IA.personal_exemptions",
+        "IA.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 34250,
+        "stateReturnsCalc.IA.lines.4": 34250,
+        "stateReturnsCalc.IA.lines.5": 1301.5,
+        "stateReturnsCalc.IA.lines.8": 40,
+        "stateReturnsCalc.IA.lines.12": 1261.5,
+        "stateReturnsCalc.IA.stateFilingStatus": "1"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.married_joint_90000",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "2025 IA 1040, married_joint, wages 90000, 2 dependent(s): line 2 federal taxable income 90000 - 31500 = 58500 = line 4; line 5 3.8% = 2223.0; line 8 exemption credits 160 ($40 personal x 2, $40 per dependent); line 12 = 2063.0.",
+      "covers": [
+        "IA.starting_point",
+        "IA.standard_deduction",
+        "IA.rates_brackets",
+        "IA.personal_exemptions",
+        "IA.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2013-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 58500,
+        "stateReturnsCalc.IA.lines.4": 58500,
+        "stateReturnsCalc.IA.lines.5": 2223.0,
+        "stateReturnsCalc.IA.lines.8": 160,
+        "stateReturnsCalc.IA.lines.12": 2063.0,
+        "stateReturnsCalc.IA.stateFilingStatus": "2"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.married_separate_40000",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "2025 IA 1040, married_separate, wages 40000, 0 dependent(s): line 2 federal taxable income 40000 - 15750 = 24250 = line 4; line 5 3.8% = 921.5; line 8 exemption credits 40 ($40 personal x 1, $40 per dependent); line 12 = 881.5.",
+      "covers": [
+        "IA.starting_point",
+        "IA.standard_deduction",
+        "IA.rates_brackets",
+        "IA.personal_exemptions",
+        "IA.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 24250,
+        "stateReturnsCalc.IA.lines.4": 24250,
+        "stateReturnsCalc.IA.lines.5": 921.5,
+        "stateReturnsCalc.IA.lines.8": 40,
+        "stateReturnsCalc.IA.lines.12": 881.5,
+        "stateReturnsCalc.IA.stateFilingStatus": "3"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.head_of_household_45000",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "2025 IA 1040, head_of_household, wages 45000, 1 dependent(s): line 2 federal taxable income 45000 - 23625 = 21375 = line 4; line 5 3.8% = 812.25; line 8 exemption credits 120 ($40 personal x 2, $40 per dependent); line 12 = 692.25.",
+      "covers": [
+        "IA.starting_point",
+        "IA.standard_deduction",
+        "IA.rates_brackets",
+        "IA.personal_exemptions",
+        "IA.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 45000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 21375,
+        "stateReturnsCalc.IA.lines.4": 21375,
+        "stateReturnsCalc.IA.lines.5": 812.25,
+        "stateReturnsCalc.IA.lines.8": 120,
+        "stateReturnsCalc.IA.lines.12": 692.25,
+        "stateReturnsCalc.IA.stateFilingStatus": "4"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2026.single_50000",
+      "jurisdiction": "IA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/2725/download?inline",
+      "sourceNote": "2026 IA 1040, single, wages 50000, 0 dependent(s): line 2 federal taxable income 50000 - 16100 = 33900 = line 4; line 5 3.8% = 1288.2; line 8 exemption credits 40 ($40 personal x 1, $40 per dependent); line 12 = 1248.2.",
+      "covers": [
+        "IA.starting_point",
+        "IA.standard_deduction",
+        "IA.rates_brackets",
+        "IA.personal_exemptions",
+        "IA.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 33900,
+        "stateReturnsCalc.IA.lines.4": 33900,
+        "stateReturnsCalc.IA.lines.5": 1288.2,
+        "stateReturnsCalc.IA.lines.8": 40,
+        "stateReturnsCalc.IA.lines.12": 1248.2,
+        "stateReturnsCalc.IA.stateFilingStatus": "1"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2026.married_joint_90000",
+      "jurisdiction": "IA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/2725/download?inline",
+      "sourceNote": "2026 IA 1040, married_joint, wages 90000, 2 dependent(s): line 2 federal taxable income 90000 - 32200 = 57800 = line 4; line 5 3.8% = 2196.4; line 8 exemption credits 160 ($40 personal x 2, $40 per dependent); line 12 = 2036.4.",
+      "covers": [
+        "IA.starting_point",
+        "IA.standard_deduction",
+        "IA.rates_brackets",
+        "IA.personal_exemptions",
+        "IA.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2016-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 57800,
+        "stateReturnsCalc.IA.lines.4": 57800,
+        "stateReturnsCalc.IA.lines.5": 2196.4,
+        "stateReturnsCalc.IA.lines.8": 160,
+        "stateReturnsCalc.IA.lines.12": 2036.4,
+        "stateReturnsCalc.IA.stateFilingStatus": "2"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2026.married_separate_40000",
+      "jurisdiction": "IA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/2725/download?inline",
+      "sourceNote": "2026 IA 1040, married_separate, wages 40000, 0 dependent(s): line 2 federal taxable income 40000 - 16100 = 23900 = line 4; line 5 3.8% = 908.2; line 8 exemption credits 40 ($40 personal x 1, $40 per dependent); line 12 = 868.2.",
+      "covers": [
+        "IA.starting_point",
+        "IA.standard_deduction",
+        "IA.rates_brackets",
+        "IA.personal_exemptions",
+        "IA.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 23900,
+        "stateReturnsCalc.IA.lines.4": 23900,
+        "stateReturnsCalc.IA.lines.5": 908.2,
+        "stateReturnsCalc.IA.lines.8": 40,
+        "stateReturnsCalc.IA.lines.12": 868.2,
+        "stateReturnsCalc.IA.stateFilingStatus": "3"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2026.head_of_household_45000",
+      "jurisdiction": "IA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/2725/download?inline",
+      "sourceNote": "2026 IA 1040, head_of_household, wages 45000, 1 dependent(s): line 2 federal taxable income 45000 - 24150 = 20850 = line 4; line 5 3.8% = 792.3; line 8 exemption credits 120 ($40 personal x 2, $40 per dependent); line 12 = 672.3.",
+      "covers": [
+        "IA.starting_point",
+        "IA.standard_deduction",
+        "IA.rates_brackets",
+        "IA.personal_exemptions",
+        "IA.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 45000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2016-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": 20850,
+        "stateReturnsCalc.IA.lines.4": 20850,
+        "stateReturnsCalc.IA.lines.5": 792.3,
+        "stateReturnsCalc.IA.lines.8": 120,
+        "stateReturnsCalc.IA.lines.12": 672.3,
+        "stateReturnsCalc.IA.stateFilingStatus": "4"
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.low_income_exemption_single_65",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Single born 1955, wages 24,000. Federal: standard deduction 15,750 + 2,000 (65) = 17,750, senior deduction 6,000 -> taxable income 250 = line 4. Exemption test: 250 + 17,750 (line 1d) + 6,000 (line 1f) = 24,000, not over $24,000 (65 or older) -> exempt, line 5 = 0.",
+      "covers": [
+        "IA.filing_status_requirements",
+        "IA.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 24000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 24000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.4": 250,
+        "stateReturnsCalc.IA.lines.1f": 6000,
+        "stateReturnsCalc.IA.lines.ALT-1g": 24000,
+        "stateReturnsCalc.IA.lines.exempt": 1,
+        "stateReturnsCalc.IA.lines.5": 0
+      }
+    },
+    {
+      "id": "IA.2024.low_income_exemption_dependent_filer",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4152/download?inline",
+      "sourceNote": "Single, claimed as a dependent, wages 4,000: federal standard deduction 4,450 (earned income + 450) -> line 2 = 4,000 - 4,450 = -450 (negative allowed); line 4 under $5,000 -> exempt.",
+      "covers": [
+        "IA.filing_status_requirements",
+        "IA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "2008-05-05",
+          "canBeClaimedAsDependent": true
+        },
+        "w2s": [
+          {
+            "box1": 4000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 4000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.2": -450,
+        "stateReturnsCalc.IA.lines.exempt": 1,
+        "stateReturnsCalc.IA.lines.5": 0
+      }
+    },
+    {
+      "id": "IA.2026.zero_income",
+      "jurisdiction": "IA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/2725/download?inline",
+      "sourceNote": "No income: line 4 = -16,100 (federal taxable income zero: AGI 0 less the standard deduction), exempt; line 5 = 0.",
+      "covers": [
+        "IA.rates_brackets",
+        "IA.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.5": 0,
+        "stateReturnsCalc.IA.lines.22": 0,
+        "stateReturnsCalc.IA.lines.exempt": 1
+      }
+    },
+    {
+      "id": "IA.2024.tax_reduction_worksheet_single_65",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4099/download?inline",
+      "sourceNote": "2024 Income Tax Reduction Worksheet: single born 1955, wages 24,200; standard deduction 14,600 + 1,950 = 16,550; line 4 = 7,650; tax 342.65; credits $40 + $20 (65) = 60 -> line 12 282.65. Worksheet: line 1 = 7,650 + 16,550 = 24,200; line 2 $24,000; line 3 = 200, smaller -> line 12 = 200.",
+      "covers": [
+        "IA.rates_brackets",
+        "IA.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 24200,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 24200,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.4": 7650,
+        "stateReturnsCalc.IA.lines.5": 342.65,
+        "stateReturnsCalc.IA.lines.8": 60,
+        "stateReturnsCalc.IA.lines.RED-3": 200,
+        "stateReturnsCalc.IA.lines.12": 200
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.alternate_tax_not_lower_hoh",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4386/download?inline",
+      "sourceNote": "2025 Alternate Tax Worksheet, head of household, wages 30,000: line 1g = 6,375 + 23,625 = 30,000; line 3 = 30,000 - 13,500 = 16,500; line 4 = 4.3% = 709.50; line 5 = 3.8% x 6,375 = 242.25; the rate tax is smaller and stays on line 5.",
+      "covers": [
+        "IA.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2016-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.ALT-4": 709.5,
+        "stateReturnsCalc.IA.lines.ALT-5": 242.25,
+        "stateReturnsCalc.IA.lines.5": 242.25
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.exemption_credits_65_and_blind",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Step 3: married filing jointly, both born 1950, taxpayer blind: a. 2 x $40 = 80; b. 3 (two 65 or older, one blind) x $20 = 60; total 140 (line 8).",
+      "covers": [
+        "IA.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1950-01-10",
+          "blind": true
+        },
+        "spouse": {
+          "dateOfBirth": "1950-02-10"
+        },
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.3a": 2,
+        "stateReturnsCalc.IA.lines.3b": 3,
+        "stateReturnsCalc.IA.lines.8": 140
+      }
+    },
+    {
+      "id": "IA.2025.retirement_exclusion_age_55",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Schedule 1 line 7: single born 1965 (55 or older on 12/31/2025), pension 30,000, wages 20,000: line 2 = 50,000 - 15,750 = 34,250; line 7B 30,000; line 4 = 4,250.",
+      "covers": [
+        "IA.retirement_income",
+        "IA.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1965-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Plan",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            }
+          ]
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.S1-7B": 30000,
+        "stateReturnsCalc.IA.lines.4": 4250
+      }
+    },
+    {
+      "id": "IA.2025.retirement_exclusion_under_55",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Schedule 1 line 7: single born 1975 (50), IRA distribution 30,000, wages 20,000: not 55, not disabled -> no exclusion; line 4 = 34,250.",
+      "covers": [
+        "IA.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1975-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 20000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 20000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7",
+              "iraSepSimple": true
+            }
+          ]
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.S1-7B": 0,
+        "stateReturnsCalc.IA.lines.4": 34250
+      }
+    },
+    {
+      "id": "IA.2024.military_retirement_any_age",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4152/download?inline",
+      "sourceNote": "Schedule 1 line 4: military retirement 25,000 at age 45 (1099-R marked military) is excluded; wages 40,000: line 2 = 65,000 - 14,600 = 50,400; line 4 = 25,400.",
+      "covers": [
+        "IA.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1979-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 25000,
+              "grossDistribution": 25000,
+              "distributionCode": "7",
+              "iraSepSimple": false
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IA",
+            "section": "adjustments",
+            "itemKey": "ia-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.S1-4B": 25000,
+        "stateReturnsCalc.IA.lines.4": 25400
+      }
+    },
+    {
+      "id": "IA.2026.social_security_excluded",
+      "jurisdiction": "IA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Schedule 1 line 5: Social Security in federal taxable income is subtracted. Single born 1970, wages 60,000, benefits 20,000: federal taxable benefits 17,000 (85%), AGI 77,000; line 5B = 17,000. (2026 instructions are not published; the 2025 rule is carried.)",
+      "covers": [
+        "IA.retirement_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1970-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 5,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            }
+          ]
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.S1-5B": 17000,
+        "stateReturnsCalc.IA.lines.4": 43900
+      }
+    },
+    {
+      "id": "IA.2025.interest_modifications",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Schedule 1 line 1: 1099-INT box 1 1,000, box 3 2,000, box 8 1,500 of which 500 Iowa-exempt: 1A = 1,000, 1B = 2,000; line 2 = 53,000 - 15,750 = 37,250; line 4 = 36,250.",
+      "covers": [
+        "IA.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IA",
+            "section": "credits",
+            "itemKey": "ia-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "iowaExemptInterest": 500
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.S1-1A": 1000,
+        "stateReturnsCalc.IA.lines.S1-1B": 2000,
+        "stateReturnsCalc.IA.lines.4": 36250
+      }
+    },
+    {
+      "id": "IA.2025.capital_gain_in_federal_taxable_income",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Capital gains stay in federal taxable income (no Iowa capital gain deduction claimed): wages 50,000 + 1099-DIV box 2a 5,000 -> line 2 = 55,000 - 15,750 = 39,250 = line 4; line 5 = 3.8% = 1,491.50.",
+      "covers": [
+        "IA.capital_gains",
+        "IA.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 0,
+              "capitalGainDistributions": 5000
+            }
+          ]
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.4": 39250,
+        "stateReturnsCalc.IA.lines.5": 1491.5
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2024.iowa_529_per_beneficiary",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4152/download?inline",
+      "sourceNote": "Iowa 529 deduction (2024): two accounts, 7,000 and 3,000: 7,000 limited to $5,500 per beneficiary; deduction 8500 on Schedule 1 line 19.",
+      "covers": [
+        "IA.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IA",
+            "section": "adjustments",
+            "itemKey": "ia-529",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "contributions": 7000
+              },
+              {
+                "id": 2,
+                "contributions": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.S1-19": 8500,
+        "stateReturnsCalc.IA.lines.4": 62300
+      }
+    },
+    {
+      "id": "IA.2025.iowa_529_per_beneficiary",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Iowa 529 deduction (2025): two accounts, 7,000 and 3,000: 7,000 limited to $5,800 per beneficiary; deduction 8800 on Schedule 1 line 14.",
+      "covers": [
+        "IA.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IA",
+            "section": "adjustments",
+            "itemKey": "ia-529",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "contributions": 7000
+              },
+              {
+                "id": 2,
+                "contributions": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.S1-14": 8800,
+        "stateReturnsCalc.IA.lines.4": 59700
+      }
+    },
+    {
+      "id": "IA.2024.tuition_textbook_example",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://revenue.iowa.gov/media/4152/download?inline",
+      "sourceNote": "Line 9 example: Karlee $2,400 and Kurt $1,700 of qualifying expenses: 25% of $2,000 = $500 and 25% of $1,700 = $425, total $925.",
+      "covers": [
+        "IA.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2012-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IA",
+            "section": "credits",
+            "itemKey": "ia-tuition",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "student": "Karlee",
+                "expenses": 2400
+              },
+              {
+                "id": 2,
+                "student": "Kurt",
+                "expenses": 1700
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.9": 925
+      }
+    },
+    {
+      "id": "IA.2025.tuition_textbook_example",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Line 9 example: Karlee $2,400 and Kurt $1,700 of qualifying expenses: 25% of $2,000 = $500 and 25% of $1,700 = $425, total $925.",
+      "covers": [
+        "IA.other_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2013-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IA",
+            "section": "credits",
+            "itemKey": "ia-tuition",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "student": "Karlee",
+                "expenses": 2400
+              },
+              {
+                "id": 2,
+                "student": "Kurt",
+                "expenses": 1700
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.9": 925
+      }
+    },
+    {
+      "id": "IA.2025.volunteer_credit_7_months",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Volunteer firefighter / EMS / reserve peace officer credit table: 7 months of service -> $146.",
+      "covers": [
+        "IA.other_credits"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IA",
+            "section": "credits",
+            "itemKey": "ia-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "volunteerMonthsTaxpayer": 7
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.10": 146
+      }
+    },
+    {
+      "id": "IA.2025.early_childhood_development_credit",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Line 24 early childhood development credit: one dependent aged 4, qualifying expenses 1,500: 25% of the first $1,000 = 250 (Iowa taxable income under $90,000).",
+      "covers": [
+        "IA.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IA",
+            "section": "credits",
+            "itemKey": "ia-early-childhood",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "expenses": 1500
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.24-ecd": 250,
+        "stateReturnsCalc.IA.lines.24": 250
+      }
+    },
+    {
+      "id": "IA.2024.care_credit_percentage",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4152/download?inline",
+      "sourceNote": "Line 24 worksheet (2024): Iowa taxable income 30800 is in $25,000-$34,999 -> 50% of federal Form 2441 line 9c.",
+      "covers": [
+        "IA.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.4": 30800,
+        "stateReturnsCalc.IA.lines.24-care-pct": 50
+      }
+    },
+    {
+      "id": "IA.2025.care_credit_percentage",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Line 24 worksheet (2025): Iowa taxable income 28500 is in $25,000-$34,999 -> 50% of federal Form 2441 line 9c.",
+      "covers": [
+        "IA.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.4": 28500,
+        "stateReturnsCalc.IA.lines.24-care-pct": 50
+      }
+    },
+    {
+      "id": "IA.2024.eitc_hoh_one_child",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4152/download?inline",
+      "sourceNote": "Line 25: 15% of the federal EIC 4213 (one child, wages 12360; federal EIC Table as in FED.2024.eic_table_hoh_1_*) = 631.95; refundable. Low-income exemption: no tax. Refund 631.95.",
+      "covers": [
+        "IA.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12360,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 12360,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.25": 631.95,
+        "stateReturnsCalc.IA.lines.5": 0,
+        "stateReturnsCalc.IA.refund": 631.95
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.eitc_hoh_one_child",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Line 25: 15% of the federal EIC 4328 (one child, wages 12710; federal EIC Table as in FED.2025.eic_table_hoh_1_*) = 649.2; refundable. Low-income exemption: no tax. Refund 649.2.",
+      "covers": [
+        "IA.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12710,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 12710,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.25": 649.2,
+        "stateReturnsCalc.IA.lines.5": 0,
+        "stateReturnsCalc.IA.refund": 649.2
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2026.eitc_hoh_one_child",
+      "jurisdiction": "IA",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/2725/download?inline",
+      "sourceNote": "Line 25: 15% of the federal EIC 4427 (one child, wages 13010; federal EIC Table as in FED.2026.eic_table_hoh_1_*) = 664.05; refundable. Low-income exemption: no tax. Refund 664.05.",
+      "covers": [
+        "IA.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 13010,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 13010,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.25": 664.05,
+        "stateReturnsCalc.IA.lines.5": 0,
+        "stateReturnsCalc.IA.refund": 664.05
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.health_insurance_deduction_65",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Schedule 1 line 15: single born 1955, wages 40,000, post-tax health premiums 3,000; Health Insurance Taxable Income Worksheet well under $100,000 -> 3,000 subtracted.",
+      "covers": [
+        "IA.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IA",
+            "section": "adjustments",
+            "itemKey": "ia-schedule-1",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "line": "15",
+                "amount": 3000
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.S1-15": 3000
+      }
+    },
+    {
+      "id": "IA.2025.withholding_and_estimates",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline",
+      "sourceNote": "Single wages 50,000: line 12 = 1261.5; line 28 withholding 2,000; line 29 estimated 100; line 30 2,100; line 31a = 838.5.",
+      "covers": [
+        "IA.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 2,
+            "state": "IA",
+            "section": "credits",
+            "itemKey": "ia-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 100
+              }
+            ]
+          }
+        ],
+        "residentState": "IA"
+      },
+      "expect": {
+        "stateReturnsCalc.IA.lines.28": 2000,
+        "stateReturnsCalc.IA.lines.29": 100,
+        "stateReturnsCalc.IA.lines.30": 2100,
+        "stateReturnsCalc.IA.lines.31a": 838.5
+      },
+      "rounding": "cent"
+    }
+  ]
+}

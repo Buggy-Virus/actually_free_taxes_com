@@ -1,0 +1,2399 @@
+{
+  "jurisdiction": "UT",
+  "cases": [
+    {
+      "id": "UT.2024.s_50000",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "TC-40 2024, single, wages 50000, 0 dependent(s) age 10-12 (line 2a): Line 9 Utah taxable income 50000; line 10 = 50000 x 0.0455 = 2275; line 11 exemptions 0; line 12 federal deduction 14600; line 15 14600; line 16 = 6% = 876; line 17 base 17652; line 18 32348; line 19 = 1.3% = 421; line 20 credit 455; line 22 = 1820.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.personal_exemptions",
+        "UT.other_credits.taxpayer_credit",
+        "UT.starting_point",
+        "UT.filing_status_requirements",
+        "UT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.2d": 0,
+        "stateReturnsCalc.UT.lines.9": 50000,
+        "stateReturnsCalc.UT.lines.10": 2275,
+        "stateReturnsCalc.UT.lines.11": 0,
+        "stateReturnsCalc.UT.lines.12": 14600,
+        "stateReturnsCalc.UT.lines.16": 876,
+        "stateReturnsCalc.UT.lines.19": 421,
+        "stateReturnsCalc.UT.lines.20": 455,
+        "stateReturnsCalc.UT.lines.22": 1820,
+        "stateReturnsCalc.UT.stateFilingStatus": "1"
+      }
+    },
+    {
+      "id": "UT.2024.mfs_30000",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "TC-40 2024, married_separate, wages 30000, 0 dependent(s) age 10-12 (line 2a): Line 9 Utah taxable income 30000; line 10 = 30000 x 0.0455 = 1365; line 11 exemptions 0; line 12 federal deduction 14600; line 15 14600; line 16 = 6% = 876; line 17 base 17652; line 18 12348; line 19 = 1.3% = 161; line 20 credit 715; line 22 = 650.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.personal_exemptions",
+        "UT.other_credits.taxpayer_credit",
+        "UT.starting_point",
+        "UT.filing_status_requirements",
+        "UT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.2d": 0,
+        "stateReturnsCalc.UT.lines.9": 30000,
+        "stateReturnsCalc.UT.lines.10": 1365,
+        "stateReturnsCalc.UT.lines.11": 0,
+        "stateReturnsCalc.UT.lines.12": 14600,
+        "stateReturnsCalc.UT.lines.16": 876,
+        "stateReturnsCalc.UT.lines.19": 161,
+        "stateReturnsCalc.UT.lines.20": 715,
+        "stateReturnsCalc.UT.lines.22": 650,
+        "stateReturnsCalc.UT.stateFilingStatus": "3"
+      }
+    },
+    {
+      "id": "UT.2024.hoh_40000",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "TC-40 2024, head_of_household, wages 40000, 1 dependent(s) age 10-12 (line 2a): Line 9 Utah taxable income 40000; line 10 = 40000 x 0.0455 = 1820; line 11 exemptions 2046; line 12 federal deduction 21900; line 15 23946; line 16 = 6% = 1437; line 17 base 26478; line 18 13522; line 19 = 1.3% = 176; line 20 credit 1261; line 22 = 559.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.personal_exemptions",
+        "UT.other_credits.taxpayer_credit",
+        "UT.starting_point",
+        "UT.filing_status_requirements",
+        "UT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.2d": 1,
+        "stateReturnsCalc.UT.lines.9": 40000,
+        "stateReturnsCalc.UT.lines.10": 1820,
+        "stateReturnsCalc.UT.lines.11": 2046,
+        "stateReturnsCalc.UT.lines.12": 21900,
+        "stateReturnsCalc.UT.lines.16": 1437,
+        "stateReturnsCalc.UT.lines.19": 176,
+        "stateReturnsCalc.UT.lines.20": 1261,
+        "stateReturnsCalc.UT.lines.22": 559,
+        "stateReturnsCalc.UT.stateFilingStatus": "4"
+      }
+    },
+    {
+      "id": "UT.2024.mfj_90000",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "TC-40 2024, married_joint, wages 90000, 2 dependent(s) age 10-12 (line 2a): Line 9 Utah taxable income 90000; line 10 = 90000 x 0.0455 = 4095; line 11 exemptions 4092; line 12 federal deduction 29200; line 15 33292; line 16 = 6% = 1998; line 17 base 35304; line 18 54696; line 19 = 1.3% = 711; line 20 credit 1287; line 22 = 2808.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.personal_exemptions",
+        "UT.other_credits.taxpayer_credit",
+        "UT.starting_point",
+        "UT.filing_status_requirements",
+        "UT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2012-06-06",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.2d": 2,
+        "stateReturnsCalc.UT.lines.9": 90000,
+        "stateReturnsCalc.UT.lines.10": 4095,
+        "stateReturnsCalc.UT.lines.11": 4092,
+        "stateReturnsCalc.UT.lines.12": 29200,
+        "stateReturnsCalc.UT.lines.16": 1998,
+        "stateReturnsCalc.UT.lines.19": 711,
+        "stateReturnsCalc.UT.lines.20": 1287,
+        "stateReturnsCalc.UT.lines.22": 2808,
+        "stateReturnsCalc.UT.stateFilingStatus": "2"
+      }
+    },
+    {
+      "id": "UT.2025.s_50000",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "TC-40 2025, single, wages 50000, 0 dependent(s) age 10-12 (line 2a): Line 9 Utah taxable income 50000; line 10 = 50000 x 0.045 = 2250; line 11 exemptions 0; line 12 federal deduction 15750; line 15 15750; line 16 = 6% = 945; line 17 base 18213; line 18 31787; line 19 = 1.3% = 413; line 20 credit 532; line 22 = 1718.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.personal_exemptions",
+        "UT.other_credits.taxpayer_credit",
+        "UT.starting_point",
+        "UT.filing_status_requirements",
+        "UT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.2d": 0,
+        "stateReturnsCalc.UT.lines.9": 50000,
+        "stateReturnsCalc.UT.lines.10": 2250,
+        "stateReturnsCalc.UT.lines.11": 0,
+        "stateReturnsCalc.UT.lines.12": 15750,
+        "stateReturnsCalc.UT.lines.16": 945,
+        "stateReturnsCalc.UT.lines.19": 413,
+        "stateReturnsCalc.UT.lines.20": 532,
+        "stateReturnsCalc.UT.lines.22": 1718,
+        "stateReturnsCalc.UT.stateFilingStatus": "1"
+      }
+    },
+    {
+      "id": "UT.2025.mfs_30000",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "TC-40 2025, married_separate, wages 30000, 0 dependent(s) age 10-12 (line 2a): Line 9 Utah taxable income 30000; line 10 = 30000 x 0.045 = 1350; line 11 exemptions 0; line 12 federal deduction 15750; line 15 15750; line 16 = 6% = 945; line 17 base 18213; line 18 11787; line 19 = 1.3% = 153; line 20 credit 792; line 22 = 558.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.personal_exemptions",
+        "UT.other_credits.taxpayer_credit",
+        "UT.starting_point",
+        "UT.filing_status_requirements",
+        "UT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.2d": 0,
+        "stateReturnsCalc.UT.lines.9": 30000,
+        "stateReturnsCalc.UT.lines.10": 1350,
+        "stateReturnsCalc.UT.lines.11": 0,
+        "stateReturnsCalc.UT.lines.12": 15750,
+        "stateReturnsCalc.UT.lines.16": 945,
+        "stateReturnsCalc.UT.lines.19": 153,
+        "stateReturnsCalc.UT.lines.20": 792,
+        "stateReturnsCalc.UT.lines.22": 558,
+        "stateReturnsCalc.UT.stateFilingStatus": "3"
+      }
+    },
+    {
+      "id": "UT.2025.hoh_40000",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "TC-40 2025, head_of_household, wages 40000, 1 dependent(s) age 10-12 (line 2a): Line 9 Utah taxable income 40000; line 10 = 40000 x 0.045 = 1800; line 11 exemptions 2111; line 12 federal deduction 23625; line 15 25736; line 16 = 6% = 1544; line 17 base 27320; line 18 12680; line 19 = 1.3% = 165; line 20 credit 1379; line 22 = 421.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.personal_exemptions",
+        "UT.other_credits.taxpayer_credit",
+        "UT.starting_point",
+        "UT.filing_status_requirements",
+        "UT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.2d": 1,
+        "stateReturnsCalc.UT.lines.9": 40000,
+        "stateReturnsCalc.UT.lines.10": 1800,
+        "stateReturnsCalc.UT.lines.11": 2111,
+        "stateReturnsCalc.UT.lines.12": 23625,
+        "stateReturnsCalc.UT.lines.16": 1544,
+        "stateReturnsCalc.UT.lines.19": 165,
+        "stateReturnsCalc.UT.lines.20": 1379,
+        "stateReturnsCalc.UT.lines.22": 421,
+        "stateReturnsCalc.UT.stateFilingStatus": "4"
+      }
+    },
+    {
+      "id": "UT.2025.mfj_90000",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "TC-40 2025, married_joint, wages 90000, 2 dependent(s) age 10-12 (line 2a): Line 9 Utah taxable income 90000; line 10 = 90000 x 0.045 = 4050; line 11 exemptions 4222; line 12 federal deduction 31500; line 15 35722; line 16 = 6% = 2143; line 17 base 36426; line 18 53574; line 19 = 1.3% = 696; line 20 credit 1447; line 22 = 2603.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.personal_exemptions",
+        "UT.other_credits.taxpayer_credit",
+        "UT.starting_point",
+        "UT.filing_status_requirements",
+        "UT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2013-06-06",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.2d": 2,
+        "stateReturnsCalc.UT.lines.9": 90000,
+        "stateReturnsCalc.UT.lines.10": 4050,
+        "stateReturnsCalc.UT.lines.11": 4222,
+        "stateReturnsCalc.UT.lines.12": 31500,
+        "stateReturnsCalc.UT.lines.16": 2143,
+        "stateReturnsCalc.UT.lines.19": 696,
+        "stateReturnsCalc.UT.lines.20": 1447,
+        "stateReturnsCalc.UT.lines.22": 2603,
+        "stateReturnsCalc.UT.stateFilingStatus": "2"
+      }
+    },
+    {
+      "id": "UT.2026.s_50000",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+      "sourceNote": "TC-40 2026, single, wages 50000, 0 dependent(s) age 10-12 (line 2a): Line 9 Utah taxable income 50000; line 10 = 50000 x 0.0445 = 2225; line 11 exemptions 0; line 12 federal deduction 16100; line 15 16100; line 16 = 6% = 966; line 17 base 18696; line 18 31304; line 19 = 1.3% = 407; line 20 credit 559; line 22 = 1666.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.personal_exemptions",
+        "UT.other_credits.taxpayer_credit",
+        "UT.starting_point",
+        "UT.filing_status_requirements",
+        "UT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.1": 0,
+        "stateReturnsCalc.UT.lines.7": 50000,
+        "stateReturnsCalc.UT.lines.8": 2225,
+        "stateReturnsCalc.UT.lines.9": 0,
+        "stateReturnsCalc.UT.lines.10": 16100,
+        "stateReturnsCalc.UT.lines.14": 966,
+        "stateReturnsCalc.UT.lines.17": 407,
+        "stateReturnsCalc.UT.lines.18": 559,
+        "stateReturnsCalc.UT.lines.20": 1666,
+        "stateReturnsCalc.UT.stateFilingStatus": "1"
+      }
+    },
+    {
+      "id": "UT.2026.mfs_30000",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+      "sourceNote": "TC-40 2026, married_separate, wages 30000, 0 dependent(s) age 10-12 (line 2a): Line 9 Utah taxable income 30000; line 10 = 30000 x 0.0445 = 1335; line 11 exemptions 0; line 12 federal deduction 16100; line 15 16100; line 16 = 6% = 966; line 17 base 18696; line 18 11304; line 19 = 1.3% = 147; line 20 credit 819; line 22 = 516.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.personal_exemptions",
+        "UT.other_credits.taxpayer_credit",
+        "UT.starting_point",
+        "UT.filing_status_requirements",
+        "UT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.1": 0,
+        "stateReturnsCalc.UT.lines.7": 30000,
+        "stateReturnsCalc.UT.lines.8": 1335,
+        "stateReturnsCalc.UT.lines.9": 0,
+        "stateReturnsCalc.UT.lines.10": 16100,
+        "stateReturnsCalc.UT.lines.14": 966,
+        "stateReturnsCalc.UT.lines.17": 147,
+        "stateReturnsCalc.UT.lines.18": 819,
+        "stateReturnsCalc.UT.lines.20": 516,
+        "stateReturnsCalc.UT.stateFilingStatus": "3"
+      }
+    },
+    {
+      "id": "UT.2026.hoh_40000",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+      "sourceNote": "TC-40 2026, head_of_household, wages 40000, 1 dependent(s) age 10-12 (line 2a): Line 9 Utah taxable income 40000; line 10 = 40000 x 0.0445 = 1780; line 11 exemptions 2167; line 12 federal deduction 24150; line 15 26317; line 16 = 6% = 1579; line 17 base 28045; line 18 11955; line 19 = 1.3% = 155; line 20 credit 1424; line 22 = 356.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.personal_exemptions",
+        "UT.other_credits.taxpayer_credit",
+        "UT.starting_point",
+        "UT.filing_status_requirements",
+        "UT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2016-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.1": 1,
+        "stateReturnsCalc.UT.lines.7": 40000,
+        "stateReturnsCalc.UT.lines.8": 1780,
+        "stateReturnsCalc.UT.lines.9": 2167,
+        "stateReturnsCalc.UT.lines.10": 24150,
+        "stateReturnsCalc.UT.lines.14": 1579,
+        "stateReturnsCalc.UT.lines.17": 155,
+        "stateReturnsCalc.UT.lines.18": 1424,
+        "stateReturnsCalc.UT.lines.20": 356,
+        "stateReturnsCalc.UT.stateFilingStatus": "4"
+      }
+    },
+    {
+      "id": "UT.2026.mfj_90000",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+      "sourceNote": "TC-40 2026, married_joint, wages 90000, 2 dependent(s) age 10-12 (line 2a): Line 9 Utah taxable income 90000; line 10 = 90000 x 0.0445 = 4005; line 11 exemptions 4334; line 12 federal deduction 32200; line 15 36534; line 16 = 6% = 2192; line 17 base 37392; line 18 52608; line 19 = 1.3% = 684; line 20 credit 1508; line 22 = 2497.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.personal_exemptions",
+        "UT.other_credits.taxpayer_credit",
+        "UT.starting_point",
+        "UT.filing_status_requirements",
+        "UT.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2016-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2014-06-06",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.1": 2,
+        "stateReturnsCalc.UT.lines.7": 90000,
+        "stateReturnsCalc.UT.lines.8": 4005,
+        "stateReturnsCalc.UT.lines.9": 4334,
+        "stateReturnsCalc.UT.lines.10": 32200,
+        "stateReturnsCalc.UT.lines.14": 2192,
+        "stateReturnsCalc.UT.lines.17": 684,
+        "stateReturnsCalc.UT.lines.18": 1508,
+        "stateReturnsCalc.UT.lines.20": 2497,
+        "stateReturnsCalc.UT.stateFilingStatus": "2"
+      }
+    },
+    {
+      "id": "UT.2024.single_zero_income",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "No income: line 9 = 0, line 10 = 0; qualified exempt (worksheet line 5 = 0); line 22 = 0.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.9": 0,
+        "stateReturnsCalc.UT.lines.10": 0,
+        "stateReturnsCalc.UT.lines.21": 1,
+        "stateReturnsCalc.UT.lines.22": 0
+      }
+    },
+    {
+      "id": "UT.2024.qualified_exempt_at_standard_deduction",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "Qualified Exempt Taxpayer Worksheet (2024): single, wages 14600 = the standard deduction 14600 (no senior deduction): line 5 = 0, so line 21 is marked and line 22 = 0. One dollar more is not exempt.",
+      "covers": [
+        "UT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 14600,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 14600,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.21": 1,
+        "stateReturnsCalc.UT.lines.22": 0
+      }
+    },
+    {
+      "id": "UT.2024.not_qualified_exempt_one_dollar_over",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "Qualified Exempt Taxpayer Worksheet (2024): single, wages 14601: line 5 = 1, not exempt (line 21 blank).",
+      "covers": [
+        "UT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 14601,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 14601,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.21": 0
+      }
+    },
+    {
+      "id": "UT.2025.single_zero_income",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "No income: line 9 = 0, line 10 = 0; qualified exempt (worksheet line 5 = 0); line 22 = 0.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.9": 0,
+        "stateReturnsCalc.UT.lines.10": 0,
+        "stateReturnsCalc.UT.lines.21": 1,
+        "stateReturnsCalc.UT.lines.22": 0
+      }
+    },
+    {
+      "id": "UT.2025.qualified_exempt_at_standard_deduction",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Qualified Exempt Taxpayer Worksheet (2025): single, wages 15750 = the standard deduction 15750 (no senior deduction): line 5 = 0, so line 21 is marked and line 22 = 0. One dollar more is not exempt.",
+      "covers": [
+        "UT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15750,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 15750,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.21": 1,
+        "stateReturnsCalc.UT.lines.22": 0
+      }
+    },
+    {
+      "id": "UT.2025.not_qualified_exempt_one_dollar_over",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Qualified Exempt Taxpayer Worksheet (2025): single, wages 15751: line 5 = 1, not exempt (line 21 blank).",
+      "covers": [
+        "UT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 15751,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 15751,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.21": 0
+      }
+    },
+    {
+      "id": "UT.2026.single_zero_income",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+      "sourceNote": "No income: line 9 = 0, line 10 = 0; qualified exempt (worksheet line 5 = 0); line 22 = 0.",
+      "covers": [
+        "UT.rates_brackets",
+        "UT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.7": 0,
+        "stateReturnsCalc.UT.lines.8": 0,
+        "stateReturnsCalc.UT.lines.19": 1,
+        "stateReturnsCalc.UT.lines.20": 0
+      }
+    },
+    {
+      "id": "UT.2026.qualified_exempt_at_standard_deduction",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+      "sourceNote": "Qualified Exempt Taxpayer Worksheet (2026): single, wages 16100 = the standard deduction 16100 (no senior deduction): line 5 = 0, so line 21 is marked and line 22 = 0. One dollar more is not exempt.",
+      "covers": [
+        "UT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 16100,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 16100,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.19": 1,
+        "stateReturnsCalc.UT.lines.20": 0
+      }
+    },
+    {
+      "id": "UT.2026.not_qualified_exempt_one_dollar_over",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+      "sourceNote": "Qualified Exempt Taxpayer Worksheet (2026): single, wages 16101: line 5 = 1, not exempt (line 21 blank).",
+      "covers": [
+        "UT.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 16101,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 16101,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.19": 0
+      }
+    },
+    {
+      "id": "UT.2024.single_at_phaseout_base",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "Single, wages 17652 = the line 17 base: line 18 = 0, no phase-out; Line 9 Utah taxable income 17652; line 10 = 17652 x 0.0455 = 803; line 11 exemptions 0; line 12 federal deduction 14600; line 15 14600; line 16 = 6% = 876; line 17 base 17652; line 18 0; line 19 = 1.3% = 0; line 20 credit 876; line 22 = 0.",
+      "covers": [
+        "UT.other_credits.taxpayer_credit",
+        "UT.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 17652,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 17652,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.18": 0,
+        "stateReturnsCalc.UT.lines.20": 876,
+        "stateReturnsCalc.UT.lines.22": 0
+      }
+    },
+    {
+      "id": "UT.2025.single_at_phaseout_base",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Single, wages 18213 = the line 17 base: line 18 = 0, no phase-out; Line 9 Utah taxable income 18213; line 10 = 18213 x 0.045 = 820; line 11 exemptions 0; line 12 federal deduction 15750; line 15 15750; line 16 = 6% = 945; line 17 base 18213; line 18 0; line 19 = 1.3% = 0; line 20 credit 945; line 22 = 0.",
+      "covers": [
+        "UT.other_credits.taxpayer_credit",
+        "UT.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 18213,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 18213,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.18": 0,
+        "stateReturnsCalc.UT.lines.20": 945,
+        "stateReturnsCalc.UT.lines.22": 0
+      }
+    },
+    {
+      "id": "UT.2026.single_at_phaseout_base",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+      "sourceNote": "Single, wages 18696 = the line 17 base: line 18 = 0, no phase-out; Line 9 Utah taxable income 18696; line 10 = 18696 x 0.0445 = 832; line 11 exemptions 0; line 12 federal deduction 16100; line 15 16100; line 16 = 6% = 966; line 17 base 18696; line 18 0; line 19 = 1.3% = 0; line 20 credit 966; line 22 = 0.",
+      "covers": [
+        "UT.other_credits.taxpayer_credit",
+        "UT.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 18696,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 18696,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.16": 0,
+        "stateReturnsCalc.UT.lines.18": 966,
+        "stateReturnsCalc.UT.lines.20": 0
+      }
+    },
+    {
+      "id": "UT.2025.qss_60000",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Qualifying surviving spouse with one child age 8: base phase-out $36,426 (line 17), standard deduction 31,500. Line 9 Utah taxable income 60000; line 10 = 60000 x 0.045 = 2700; line 11 exemptions 2111; line 12 federal deduction 31500; line 15 33611; line 16 = 6% = 2017; line 17 base 36426; line 18 23574; line 19 = 1.3% = 306; line 20 credit 1711; line 22 = 989.",
+      "covers": [
+        "UT.filing_status_requirements",
+        "UT.other_credits.taxpayer_credit"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "household": {
+          "spouseDeathYear": 2024
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2017-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.17": 36426,
+        "stateReturnsCalc.UT.lines.20": 1711,
+        "stateReturnsCalc.UT.lines.22": 989,
+        "stateReturnsCalc.UT.stateFilingStatus": "5"
+      }
+    },
+    {
+      "id": "UT.2025.itemizer_state_income_tax_line14",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Married filing jointly, wages 150,000, Utah tax withheld 8,000, real estate tax 6,000, mortgage interest 20,000: Schedule A line 5a 8,000, 5b 6,000, 5e 14,000 (under the cap), itemized 34,000 > 31,500. Line 12 = 34,000; line 14 = 5e 14,000 - 5b 6,000 = 8,000; Line 9 Utah taxable income 150000; line 10 = 150000 x 0.045 = 6750; line 11 exemptions 0; line 12 federal deduction 34000; line 15 26000; line 16 = 6% = 1560; line 17 base 36426; line 18 113574; line 19 = 1.3% = 1476; line 20 credit 84; line 22 = 6666.",
+      "covers": [
+        "UT.itemized_deductions",
+        "UT.other_credits.taxpayer_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 150000,
+                "stateTaxWithheld": 8000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 6000,
+          "mortgageInterest": 20000,
+          "charity": 0
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.12": 34000,
+        "stateReturnsCalc.UT.lines.14": 8000,
+        "stateReturnsCalc.UT.lines.15": 26000,
+        "stateReturnsCalc.UT.lines.20": 84,
+        "stateReturnsCalc.UT.lines.22": 6666,
+        "stateReturnsCalc.UT.lines.33": 8000
+      }
+    },
+    {
+      "id": "UT.2025.interest_additions_subtractions",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "1099-INT box 1 1,000, box 3 (U.S. Treasury) 2,000, box 8 1,500 of which 500 is exempt in Utah: code 57 addition = 1,000; code 71 subtraction = 2,000; federal AGI 53,000; line 9 = 53,000 + 1,000 - 2,000 = 52,000.",
+      "covers": [
+        "UT.additions_subtractions",
+        "UT.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 1000,
+              "treasuryInterest": 2000,
+              "taxExemptInterest": 1500
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "UT",
+            "section": "credits",
+            "itemKey": "ut-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "utahExemptInterest": 500
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.4": 53000,
+        "stateReturnsCalc.UT.lines.5": 1000,
+        "stateReturnsCalc.UT.lines.A-57": 1000,
+        "stateReturnsCalc.UT.lines.A-71": 2000,
+        "stateReturnsCalc.UT.lines.9": 52000
+      }
+    },
+    {
+      "id": "UT.2024.capital_gain_in_federal_agi",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "Capital gains are in federal AGI and taxed at the flat rate: wages 50,000 + 1099-DIV box 2a capital gain distributions 5,000 (box 1a 0): line 9 = 55,000; line 10 = 55,000 x .0455 = 2,503 (2,502.5 rounded half up).",
+      "covers": [
+        "UT.capital_gains",
+        "UT.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 0,
+              "capitalGainDistributions": 5000
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.9": 55000,
+        "stateReturnsCalc.UT.lines.10": 2503
+      }
+    },
+    {
+      "id": "UT.2024.social_security_credit_single",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "Social Security credit worksheet (2024): single born 1954, Social Security 30,000 and pension 20,000. Federal taxable benefits: provisional income 15,000 + 20,000 = 35,000; 4,500 + 85% x 1,000 = 5,350 (line 6b). Credit 0.0455 x 5,350 = 243; MAGI 25,350 is under the single threshold, no reduction.",
+      "covers": [
+        "UT.retirement_income.social_security_credit"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1954-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 5,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            },
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.SS-1": 5350,
+        "stateReturnsCalc.UT.lines.SS-4": 243,
+        "stateReturnsCalc.UT.lines.A-AH": 243
+      }
+    },
+    {
+      "id": "UT.2024.social_security_credit_mfj_phaseout",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "Social Security credit worksheet (2024): married filing jointly (both born 1960), wages 70,000, benefits 40,000. Federal: provisional 20,000 + 70,000 = 90,000; 6,000 + 85% x 46,000 = 45,100, limited to 85% x 40,000 = 34,000 taxable; AGI 104,000. Credit 0.0455 x 34,000 = 1547; MAGI 104,000 less 75000 = 29000 x 2.5% = 725; credit 822.",
+      "covers": [
+        "UT.retirement_income.social_security_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1960-05-05"
+        },
+        "spouse": {
+          "dateOfBirth": "1960-06-06"
+        },
+        "w2s": [
+          {
+            "box1": 70000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 5,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 40000
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.SS-1": 34000,
+        "stateReturnsCalc.UT.lines.SS-4": 1547,
+        "stateReturnsCalc.UT.lines.SS-phase": 725,
+        "stateReturnsCalc.UT.lines.A-AH": 822
+      }
+    },
+    {
+      "id": "UT.2025.social_security_credit_single",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Social Security credit worksheet (2025): single born 1955, Social Security 30,000 and pension 20,000. Federal taxable benefits: provisional income 15,000 + 20,000 = 35,000; 4,500 + 85% x 1,000 = 5,350 (line 6b). Credit 0.045 x 5,350 = 241; MAGI 25,350 is under the single threshold, no reduction.",
+      "covers": [
+        "UT.retirement_income.social_security_credit"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 5,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            },
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.SS-1": 5350,
+        "stateReturnsCalc.UT.lines.SS-4": 241,
+        "stateReturnsCalc.UT.lines.A-AH": 241
+      }
+    },
+    {
+      "id": "UT.2025.social_security_credit_mfj_phaseout",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Social Security credit worksheet (2025): married filing jointly (both born 1960), wages 70,000, benefits 40,000. Federal: provisional 20,000 + 70,000 = 90,000; 6,000 + 85% x 46,000 = 45,100, limited to 85% x 40,000 = 34,000 taxable; AGI 104,000. Credit 0.045 x 34,000 = 1530; MAGI 104,000 less 90000 = 14000 x 2.5% = 350; credit 1180.",
+      "covers": [
+        "UT.retirement_income.social_security_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1960-05-05"
+        },
+        "spouse": {
+          "dateOfBirth": "1960-06-06"
+        },
+        "w2s": [
+          {
+            "box1": 70000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 5,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 40000
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.SS-1": 34000,
+        "stateReturnsCalc.UT.lines.SS-4": 1530,
+        "stateReturnsCalc.UT.lines.SS-phase": 350,
+        "stateReturnsCalc.UT.lines.A-AH": 1180
+      }
+    },
+    {
+      "id": "UT.2026.social_security_credit_single",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+      "sourceNote": "Social Security credit worksheet (2026): single born 1956, Social Security 30,000 and pension 20,000. Federal taxable benefits: provisional income 15,000 + 20,000 = 35,000; 4,500 + 85% x 1,000 = 5,350 (line 6b). Credit 0.0445 x 5,350 = 238; MAGI 25,350 is under the single threshold, no reduction.",
+      "covers": [
+        "UT.retirement_income.social_security_credit"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1956-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 5,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            },
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.SS-1": 5350,
+        "stateReturnsCalc.UT.lines.SS-4": 238,
+        "stateReturnsCalc.UT.lines.A-AH": 238
+      }
+    },
+    {
+      "id": "UT.2026.social_security_credit_mfj_phaseout",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+      "sourceNote": "Social Security credit worksheet (2026): married filing jointly (both born 1960), wages 70,000, benefits 40,000. Federal: provisional 20,000 + 70,000 = 90,000; 6,000 + 85% x 46,000 = 45,100, limited to 85% x 40,000 = 34,000 taxable; AGI 104,000. Credit 0.0445 x 34,000 = 1513; MAGI 104,000 less 90000 = 14000 x 2.5% = 350; credit 1163.",
+      "covers": [
+        "UT.retirement_income.social_security_credit"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1960-05-05"
+        },
+        "spouse": {
+          "dateOfBirth": "1960-06-06"
+        },
+        "w2s": [
+          {
+            "box1": 70000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 5,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 40000
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.SS-1": 34000,
+        "stateReturnsCalc.UT.lines.SS-4": 1513,
+        "stateReturnsCalc.UT.lines.SS-phase": 350,
+        "stateReturnsCalc.UT.lines.A-AH": 1163
+      }
+    },
+    {
+      "id": "UT.2025.retirement_credit_born_1950",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Retirement Credit Worksheet: single born 1950 (on or before Dec. 31, 1952), pension 20,000: line 1 = 450; MAGI 20,000 under $25,000; credit 450.",
+      "covers": [
+        "UT.retirement_income.retirement_and_military"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1950-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.A-18": 450
+      }
+    },
+    {
+      "id": "UT.2025.retirement_credit_beats_social_security",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Single born 1950, Social Security 30,000 and pension 20,000 (federal taxable benefits 5,350, total income 25,350). Retirement credit: 450 - 2.5% x (25,350 - 25,000) = 450 - 9 = 441. Social Security credit: 4.5% x 5,350 = 241. They cannot be combined: the retirement credit (441) is taken, code AH = 0.",
+      "covers": [
+        "UT.retirement_income.retirement_and_military",
+        "UT.retirement_income.social_security_credit"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1950-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 5,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            },
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.RET-10": 441,
+        "stateReturnsCalc.UT.lines.A-18": 441,
+        "stateReturnsCalc.UT.lines.A-AH": 0
+      }
+    },
+    {
+      "id": "UT.2024.military_retirement_credit",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "Military Retirement Credit Worksheet (2024): taxable military retirement pay 20,000 x 0.0455 = 910 (code AJ).",
+      "covers": [
+        "UT.retirement_income.retirement_and_military"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 2,
+            "state": "UT",
+            "section": "adjustments",
+            "itemKey": "ut-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.A-AJ": 910
+      }
+    },
+    {
+      "id": "UT.2025.military_retirement_credit",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Military Retirement Credit Worksheet (2025): taxable military retirement pay 20,000 x 0.045 = 900 (code AJ).",
+      "covers": [
+        "UT.retirement_income.retirement_and_military"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 2,
+            "state": "UT",
+            "section": "adjustments",
+            "itemKey": "ut-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.A-AJ": 900
+      }
+    },
+    {
+      "id": "UT.2026.military_retirement_credit",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+      "sourceNote": "Military Retirement Credit Worksheet (2026): taxable military retirement pay 20,000 x 0.0445 = 890 (code AJ).",
+      "covers": [
+        "UT.retirement_income.retirement_and_military"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 2,
+            "state": "UT",
+            "section": "adjustments",
+            "itemKey": "ut-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.A-AJ": 890
+      }
+    },
+    {
+      "id": "UT.2024.eitc_hoh_one_child",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "Earned Income Tax Credit Worksheet (2024): federal EIC 4213 (one child, wages 12360; federal EIC Table as in FED.2024.eic_table_hoh_1_*) x 0.2 = 843; Utah W-2 box 16 wages 12360; credit 843.",
+      "covers": [
+        "UT.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2020-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12360,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 12360,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.A-AM-1": 4213,
+        "stateReturnsCalc.UT.lines.A-AM": 843
+      }
+    },
+    {
+      "id": "UT.2025.eitc_hoh_one_child",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Earned Income Tax Credit Worksheet (2025): federal EIC 4328 (one child, wages 12710; federal EIC Table as in FED.2025.eic_table_hoh_1_*) x 0.2 = 866; Utah W-2 box 16 wages 12710; credit 866.",
+      "covers": [
+        "UT.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12710,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 12710,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.A-AM-1": 4328,
+        "stateReturnsCalc.UT.lines.A-AM": 866
+      }
+    },
+    {
+      "id": "UT.2026.eitc_hoh_one_child",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+      "sourceNote": "Earned Income Tax Credit Worksheet (2026): federal EIC 4427 (one child, wages 13010; federal EIC Table as in FED.2026.eic_table_hoh_1_*) x 0.2 = 885; Utah W-2 box 16 wages 13010; credit 885.",
+      "covers": [
+        "UT.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 13010,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 13010,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.A-AM-1": 4427,
+        "stateReturnsCalc.UT.lines.A-AM": 885
+      }
+    },
+    {
+      "id": "UT.2025.eitc_limited_to_utah_wages",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Earned Income Tax Credit Worksheet: federal EIC 4,328 x 0.2 = 866, but Utah wages on W-2 box 16 are 500: the credit is the lesser, 500.",
+      "covers": [
+        "UT.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 12710,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 500,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.A-AM": 500
+      }
+    },
+    {
+      "id": "UT.2024.child_tax_credit_mfj",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "Child Tax Credit Worksheet (2024): married filing jointly, wages 60,000, one child age 2 at year end (ages 1-3 in 2024) and one age 10 (does not count): line 2 = 1,000; MAGI 60,000 less 54000 -> 6000 x 10% = 600; credit 400.",
+      "covers": [
+        "UT.child_dependent_credits",
+        "UT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Young",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Older",
+              "dateOfBirth": "2014-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.A-AT-1": 1,
+        "stateReturnsCalc.UT.lines.A-AT": 400,
+        "stateReturnsCalc.UT.lines.2a": 2,
+        "stateReturnsCalc.UT.lines.2d": 2
+      }
+    },
+    {
+      "id": "UT.2025.child_tax_credit_mfj",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Child Tax Credit Worksheet (2025): married filing jointly, wages 60,000, one child age 4 at year end (five or younger) and one age 10 (does not count): line 2 = 1,000; MAGI 60,000 less 54000 -> 6000 x 10% = 600; credit 400.",
+      "covers": [
+        "UT.child_dependent_credits",
+        "UT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Young",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Older",
+              "dateOfBirth": "2015-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.A-AT-1": 1,
+        "stateReturnsCalc.UT.lines.A-AT": 400,
+        "stateReturnsCalc.UT.lines.2a": 2,
+        "stateReturnsCalc.UT.lines.2d": 2
+      }
+    },
+    {
+      "id": "UT.2026.child_tax_credit_mfj",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-150.pdf",
+      "sourceNote": "Child Tax Credit Worksheet (2026): married filing jointly, wages 60,000, one child age 4 at year end (five or younger) and one age 10 (does not count): line 2 = 1,000; MAGI 60,000 less 61000 -> 0 x 10% = 0; credit 1000.",
+      "covers": [
+        "UT.child_dependent_credits",
+        "UT.personal_exemptions"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 60000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Young",
+              "dateOfBirth": "2022-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Older",
+              "dateOfBirth": "2016-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.A-AT-1": 1,
+        "stateReturnsCalc.UT.lines.A-AT": 1000,
+        "stateReturnsCalc.UT.lines.1a": 2,
+        "stateReturnsCalc.UT.lines.1": 2
+      }
+    },
+    {
+      "id": "UT.2025.child_born_this_year_counts_twice",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Line 2: a dependent born in 2025 is counted on line 2a and again on line 2c: 2d = 2, exemption 2 x 2,111 = 4,222. The child is also five or younger for the child tax credit: wages 40,000 single-parent HOH, MAGI under $43,000: 1,000.",
+      "covers": [
+        "UT.personal_exemptions",
+        "UT.child_dependent_credits"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2025-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.2a": 1,
+        "stateReturnsCalc.UT.lines.2c": 1,
+        "stateReturnsCalc.UT.lines.2d": 2,
+        "stateReturnsCalc.UT.lines.11": 4222,
+        "stateReturnsCalc.UT.lines.A-AT": 1000
+      }
+    },
+    {
+      "id": "UT.2025.my529_credit_box_1b_joint",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "my529 credit (code 20): married filing jointly enter TC-675H box 1B: 230.",
+      "covers": [
+        "UT.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "UT",
+            "section": "credits",
+            "itemKey": "ut-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "my529Box1A": 115,
+                "my529Box1B": 230
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.A-20": 230
+      }
+    },
+    {
+      "id": "UT.2024.health_benefit_plan_credit",
+      "jurisdiction": "UT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "Health benefit plan credit worksheet (2024): net premiums 5,000 x 4.55% = 227.50 -> 228, under the $300 single maximum.",
+      "covers": [
+        "UT.other_credits.tc40a"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "UT",
+            "section": "credits",
+            "itemKey": "ut-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "healthPremiumsNet": 5000
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.A-23": 228
+      }
+    },
+    {
+      "id": "UT.2025.use_tax",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Use Tax Worksheet: purchases 1,000 at .0725 = 72.50; grocery food 100 x 3% = 3; total 75.50 -> line 31 = 76.",
+      "covers": [
+        "UT.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 3,
+            "state": "UT",
+            "section": "credits",
+            "itemKey": "ut-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "purchases": 1000,
+                "rate": 0.0725,
+                "grocery": 100
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.31": 76
+      }
+    },
+    {
+      "id": "UT.2025.withholding_and_prepayment",
+      "jurisdiction": "UT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "sourceNote": "Line 33 withholding 2,000 (W-2 box 17), line 34 prepayment 300; line 38 = 2,300; line 32 = line 22 1718; line 42 refund = 582.",
+      "covers": [
+        "UT.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 4,
+            "state": "UT",
+            "section": "credits",
+            "itemKey": "ut-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.33": 2000,
+        "stateReturnsCalc.UT.lines.34": 300,
+        "stateReturnsCalc.UT.lines.38": 2300,
+        "stateReturnsCalc.UT.lines.42": 582,
+        "stateReturnsCalc.UT.refund": 582
+      }
+    },
+    {
+      "id": "UT.2026.withholding_2026_line_numbers",
+      "jurisdiction": "UT",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/drafts/tc-40inst.pdf",
+      "sourceNote": "2026 numbering (draft TC-40): line 30 withholding 2,000; line 35 total; line 29 total tax 1666; line 39 refund 334.",
+      "covers": [
+        "UT.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "residentState": "UT"
+      },
+      "expect": {
+        "stateReturnsCalc.UT.lines.30": 2000,
+        "stateReturnsCalc.UT.lines.35": 2000,
+        "stateReturnsCalc.UT.lines.29": 1666,
+        "stateReturnsCalc.UT.lines.39": 334
+      }
+    }
+  ]
+}
