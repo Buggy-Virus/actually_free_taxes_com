@@ -15,9 +15,11 @@
  * (line 33). The tax for New York AGI over $107,650 comes from the tax computation worksheets, which recapture the
  * benefit of the lower brackets.
  *
+ * Part-year residents (WP-M1): Form IT-203 with the income percentage, `computeNyPartYear`.
+ *
  * Left to other packages: New York City and Yonkers (WP-L1: the old engine's NYC brackets and Yonkers surcharge are
- * kept as they were and reported as local tax, never in the state refund), part-year and nonresident IT-203 (WP-M1,
- * WP-M2: the nonresident tax is the old approximation), the resident credit (IT-112-R, WP-M2: line 41 uses the old
+ * kept as they were and reported as local tax, never in the state refund; part-year IT-360.1), nonresident IT-203
+ * (WP-M2: the nonresident tax is the old approximation), the resident credit (IT-112-R, WP-M2: line 41 uses the old
  * generic formula), MCTMT, the return itself (WP-O3).
  */
 import type { BracketDef, FilingStatus, TaxYear } from '../types.js';
