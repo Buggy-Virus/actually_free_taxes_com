@@ -11,6 +11,7 @@ export { CO } from './co.js';
 export { GA } from './ga.js';
 export { IL } from './il.js';
 export { IN } from './in.js';
+export { KS } from './ks.js';
 export { KY } from './ky.js';
 export { LA } from './la.js';
 export { MD } from './md.js';
