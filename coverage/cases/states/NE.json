@@ -1,0 +1,1211 @@
+{
+ "jurisdiction": "NE",
+ "cases": [
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2024.single_50k",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2024/2024_Tax_Calculation_Schedule.pdf",
+   "sourceNote": "Single, wages 50,000. Line 6 = 8,350; line 14 = 41,650; 2024 schedule, single over 37,670: 1,495.77 + 5.84% x 3,980 = 1,728.20 = 1,728; line 18 = 1 x 166; line 33 = 1,562. Withholding 2,000; refund 438.",
+   "covers": [
+    "NE.rates_brackets",
+    "NE.standard_deduction",
+    "NE.personal_exemptions",
+    "NE.starting_point",
+    "NE.withholding_payments"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 50000,
+        "stateTaxWithheld": 2000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.5": 50000,
+    "stateReturnsCalc.NE.lines.6": 8350,
+    "stateReturnsCalc.NE.lines.14": 41650,
+    "stateReturnsCalc.NE.lines.15": 1728,
+    "stateReturnsCalc.NE.lines.18": 166,
+    "stateReturnsCalc.NE.lines.33": 1562,
+    "stateReturnsCalc.NE.stateFilingStatus": "1",
+    "stateReturnsCalc.NE.refund": 438
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2024.mfj_90k_two_children",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2024/2024_Tax_Calculation_Schedule.pdf",
+   "sourceNote": "Joint, wages 90,000, two children. Line 6 = 16,700; line 14 = 73,300; joint over 46,760: 1,559.48 + 5.01% x 26,540 = 2,889.13 = 2,889; line 4 = 4; line 18 = 4 x 166 = 664; line 33 = 2,225.",
+   "covers": [
+    "NE.rates_brackets",
+    "NE.standard_deduction",
+    "NE.personal_exemptions"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 90000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 90000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2014-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Child2",
+       "dateOfBirth": "2016-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.4": 4,
+    "stateReturnsCalc.NE.lines.6": 16700,
+    "stateReturnsCalc.NE.lines.14": 73300,
+    "stateReturnsCalc.NE.lines.15": 2889,
+    "stateReturnsCalc.NE.lines.18": 664,
+    "stateReturnsCalc.NE.lines.33": 2225,
+    "stateReturnsCalc.NE.stateFilingStatus": "2"
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2024.hoh_45k_one_child_eic",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2024/2024_Tax_Calculation_Schedule.pdf",
+   "sourceNote": "Head of household, wages 45,000, one child (2015). Line 6 = 12,250; line 14 = 32,750; head of household over 7,270: 178.84 + 3.51% x 25,480 = 1,073.19 = 1,073; line 18 = 2 x 166 = 332; line 33 = 741. Federal EIC (2024, one child, row 45,000-45,050: 4,213 - 15.98% x (45,025 - 22,720) = 648.66) 649; line 42 = 10% = 64.90 = 65. Amount due 741 - 65 = 676.",
+   "covers": [
+    "NE.rates_brackets",
+    "NE.standard_deduction",
+    "NE.eitc",
+    "NE.filing_status_requirements"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 45000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 45000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2015-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.14": 32750,
+    "stateReturnsCalc.NE.lines.15": 1073,
+    "stateReturnsCalc.NE.lines.33": 741,
+    "stateReturnsCalc.NE.lines.42": 65,
+    "stateReturnsCalc.NE.stateFilingStatus": "4",
+    "creditsCalc.eitc": 649,
+    "stateReturnsCalc.NE.amountOwed": 676
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2024.mfs_40k",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2024/2024_Tax_Calculation_Schedule.pdf",
+   "sourceNote": "Married filing separately, wages 40,000. Line 6 = 8,350; line 14 = 31,650; separate over 23,370: 779.34 + 5.01% x 8,280 = 1,194.17 = 1,194; line 18 = 166; line 33 = 1,028.",
+   "covers": [
+    "NE.rates_brackets",
+    "NE.standard_deduction"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "married_separate",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.14": 31650,
+    "stateReturnsCalc.NE.lines.15": 1194,
+    "stateReturnsCalc.NE.lines.33": 1028,
+    "stateReturnsCalc.NE.stateFilingStatus": "3"
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2024.mfj_65_and_blind_chart",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2024/f_Individual_Income_Tax_Booklet.pdf",
+   "sourceNote": "Nebraska Standard Deduction Chart (2024): married filing jointly with 3 boxes checked on line 2a (both 65 or older, spouse blind): 21,500. Wages 60,000; line 14 = 38,500; joint over 7,790: 191.63 + 3.51% x 30,710 = 1,269.55 = 1,270; line 18 = 332; line 33 = 938.",
+   "covers": [
+    "NE.standard_deduction",
+    "NE.rates_brackets"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "married_joint",
+    "taxpayer": {
+     "dateOfBirth": "1958-05-01"
+    },
+    "spouse": {
+     "dateOfBirth": "1957-05-01",
+     "blind": true
+    },
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.6": 21500,
+    "stateReturnsCalc.NE.lines.14": 38500,
+    "stateReturnsCalc.NE.lines.15": 1270,
+    "stateReturnsCalc.NE.lines.33": 938,
+    "stateReturnsCalc.NE.lines.2a": 3
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2024.single_200k_top_rate",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2024/2024_Tax_Calculation_Schedule.pdf",
+   "sourceNote": "Single, wages 200,000: line 14 = 191,650; over 37,670: 1,495.77 + 5.84% x 153,980 = 10,488.20 = 10,488.",
+   "covers": [
+    "NE.rates_brackets"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 200000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 200000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.14": 191650,
+    "stateReturnsCalc.NE.lines.15": 10488
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.single_60k",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/2025_Tax_Calculation_Schedule.pdf",
+   "sourceNote": "Single, wages 60,000. Line 6 = 8,600; line 14 = 51,400; 2025 schedule, single over 38,870: 1,543.28 + 5.20% x 12,530 = 2,194.84 = 2,195; line 18 = 171; line 35 = 2,024 (federal tax is larger, no limit). Withholding 2,500; refund 476.",
+   "covers": [
+    "NE.rates_brackets",
+    "NE.standard_deduction",
+    "NE.personal_exemptions",
+    "NE.starting_point",
+    "NE.withholding_payments"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 60000,
+        "stateTaxWithheld": 2500
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.6": 8600,
+    "stateReturnsCalc.NE.lines.14": 51400,
+    "stateReturnsCalc.NE.lines.15": 2195,
+    "stateReturnsCalc.NE.lines.18": 171,
+    "stateReturnsCalc.NE.lines.35": 2024,
+    "stateReturnsCalc.NE.lines.36": 2500,
+    "stateReturnsCalc.NE.refund": 476
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.mfj_100k_two_children",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/2025_Tax_Calculation_Schedule.pdf",
+   "sourceNote": "Joint, wages 100,000, two children. Line 6 = 17,200; line 14 = 82,800; joint over 77,730: 3,086.10 + 5.20% x 5,070 = 3,349.74 = 3,350; line 18 = 4 x 171 = 684; line 35 = 2,666.",
+   "covers": [
+    "NE.rates_brackets",
+    "NE.standard_deduction",
+    "NE.personal_exemptions"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 100000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 100000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2014-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Child2",
+       "dateOfBirth": "2016-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.4": 4,
+    "stateReturnsCalc.NE.lines.14": 82800,
+    "stateReturnsCalc.NE.lines.15": 3350,
+    "stateReturnsCalc.NE.lines.18": 684,
+    "stateReturnsCalc.NE.lines.35": 2666
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.hoh_40k_one_child_eic",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/2025_Tax_Calculation_Schedule.pdf",
+   "sourceNote": "Head of household, wages 40,000, one child (2016). Line 6 = 12,600; line 14 = 27,400; head of household over 7,510: 184.75 + 3.51% x 19,890 = 882.89 = 883; line 18 = 342; line 35 = 541. Federal EIC (2025, one child, row 40,000-40,050: 4,328 - 15.98% x (40,025 - 23,350) = 1,663.33) 1,663; line 44 = 10% = 166.30 = 166. Amount due 541 - 166 = 375.",
+   "covers": [
+    "NE.rates_brackets",
+    "NE.standard_deduction",
+    "NE.eitc"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2016-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.14": 27400,
+    "stateReturnsCalc.NE.lines.15": 883,
+    "stateReturnsCalc.NE.lines.35": 541,
+    "stateReturnsCalc.NE.lines.44": 166,
+    "stateReturnsCalc.NE.lines.97": 1,
+    "stateReturnsCalc.NE.lines.98": 1663,
+    "creditsCalc.eitc": 1663,
+    "stateReturnsCalc.NE.amountOwed": 375
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.mfs_50k",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/2025_Tax_Calculation_Schedule.pdf",
+   "sourceNote": "Married filing separately, wages 50,000: line 6 = 8,600; line 14 = 41,400; separate over 38,870: 1,543.28 + 5.20% x 2,530 = 1,674.84 = 1,675; line 35 = 1,675 - 171 = 1,504.",
+   "covers": [
+    "NE.rates_brackets",
+    "NE.standard_deduction"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "married_separate",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.14": 41400,
+    "stateReturnsCalc.NE.lines.15": 1675,
+    "stateReturnsCalc.NE.lines.35": 1504
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.qss_70k_one_child",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/2025_Tax_Calculation_Schedule.pdf",
+   "sourceNote": "Qualifying surviving spouse, wages 70,000, one child: line 6 = 17,200; line 14 = 52,800; joint schedule (also qualifying surviving spouses) over 48,250: 1,609.15 + 5.01% x 4,550 = 1,837.11 = 1,837; line 4 = 2; line 35 = 1,837 - 342 = 1,495.",
+   "covers": [
+    "NE.rates_brackets",
+    "NE.filing_status_requirements"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "qualifying_surviving_spouse",
+    "w2s": [
+     {
+      "box1": 70000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 70000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2016-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.14": 52800,
+    "stateReturnsCalc.NE.lines.15": 1837,
+    "stateReturnsCalc.NE.lines.35": 1495,
+    "stateReturnsCalc.NE.stateFilingStatus": "5"
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.single_bracket_edge",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/2025_Tax_Calculation_Schedule.pdf",
+   "sourceNote": "Bracket edge: wages 32,720, line 14 = 24,120, the top of the 3.51% bracket: 99.14 + 3.51% x 20,090 = 804.30 = 804 (the next row starts at 804.30).",
+   "covers": [
+    "NE.rates_brackets"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 32720,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 32720,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.14": 24120,
+    "stateReturnsCalc.NE.lines.15": 804
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.zero_income",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+   "sourceNote": "No income: line 14 = 0, line 15 = 0, the personal exemption credit has no tax to reduce; nothing due or refunded.",
+   "covers": [
+    "NE.rates_brackets"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "single"
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.14": 0,
+    "stateReturnsCalc.NE.lines.15": 0,
+    "stateReturnsCalc.NE.lines.35": 0,
+    "stateReturnsCalc.NE.totalTax": 0,
+    "stateReturnsCalc.NE.refund": 0
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.federal_tax_limit_qualified_dividends",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+   "sourceNote": "Federal Tax Liability Worksheet: single, qualified dividends 40,000 only. Federal taxable income 24,250, all taxed at 0%: federal tax 0. Nebraska: line 14 = 31,400; 804.30 + 5.01% x 7,280 = 1,169.03 = 1,169; less 171 = 998. Net Schedule I adjustments 0 (under 5,000) and federal tax 0 is smaller: line 35 = 0.",
+   "covers": [
+    "NE.other_lines",
+    "NE.rates_brackets"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "single",
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-DIV",
+       "payer": "Fund",
+       "amount": 40000,
+       "qualifiedDividends": 40000
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.14": 31400,
+    "stateReturnsCalc.NE.lines.15": 1169,
+    "stateReturnsCalc.NE.lines.35": 0,
+    "stateReturnsCalc.NE.lines.W35-3": 0,
+    "stateReturnsCalc.NE.lines.W35-box": 1,
+    "stateReturnsCalc.NE.totalTax": 0
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.senior_social_security_pension",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+   "sourceNote": "Single, 70, Social Security 30,000 and a pension of 20,000. Federal taxable Social Security: provisional income 35,000; 0.85 x 1,000 + 4,500 = 5,350; AGI 25,350. Line 2a = 1 box: chart 10,600. Schedule I: Social Security in AGI 5,350 subtracted. Line 14 = 25,350 - 10,600 - 5,350 = 9,400; 99.14 + 3.51% x 5,370 = 287.63 = 288; line 35 = 288 - 171 = 117.",
+   "covers": [
+    "NE.retirement_income.social_security",
+    "NE.standard_deduction",
+    "NE.additions_subtractions"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "single",
+    "taxpayer": {
+     "dateOfBirth": "1955-03-01"
+    },
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "SSA-1099",
+       "payer": "SSA",
+       "amount": 30000
+      },
+      {
+       "id": 2,
+       "type": "1099-R",
+       "payer": "Pension",
+       "amount": 20000,
+       "grossDistribution": 20000,
+       "distributionCode": "7"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.5": 25350,
+    "stateReturnsCalc.NE.lines.6": 10600,
+    "stateReturnsCalc.NE.lines.13": 5350,
+    "stateReturnsCalc.NE.lines.14": 9400,
+    "stateReturnsCalc.NE.lines.15": 288,
+    "stateReturnsCalc.NE.lines.35": 117,
+    "stateReturnsCalc.NE.lines.2a": 1,
+    "stateReturnsCalc.NE.lines.SchI-socialSecurity": 5350
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.itemizer_less_state_income_tax",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+   "sourceNote": "Single, wages 150,000, Nebraska tax withheld 7,000, real estate tax 4,000, mortgage interest 20,000: federal itemized 31,000 (taxes 11,000 under the cap). Line 7 = 31,000; line 8 (Schedule A line 5a) = 7,000; line 9 = 24,000; line 10 = 24,000; line 14 = 126,000; 1,543.28 + 5.20% x 87,130 = 6,074.04 = 6,074; line 35 = 5,903; refund 7,000 - 5,903 = 1,097.",
+   "covers": [
+    "NE.itemized_deductions",
+    "NE.rates_brackets"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 150000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 150000,
+        "stateTaxWithheld": 7000
+       }
+      ]
+     }
+    ],
+    "itemizedDeductions": {
+     "realEstateTax": 4000,
+     "mortgageInterest": 20000
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.7": 31000,
+    "stateReturnsCalc.NE.lines.8": 7000,
+    "stateReturnsCalc.NE.lines.9": 24000,
+    "stateReturnsCalc.NE.lines.10": 24000,
+    "stateReturnsCalc.NE.lines.14": 126000,
+    "stateReturnsCalc.NE.lines.15": 6074,
+    "stateReturnsCalc.NE.lines.35": 5903,
+    "stateReturnsCalc.NE.refund": 1097
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.military_retirement",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+   "sourceNote": "Schedule I: military retirement benefits are subtracted in full. Wages 30,000 and a military pension of 40,000 (1099-R code 7, marked military): AGI 70,000; line 13 = 40,000; line 14 = 70,000 - 8,600 - 40,000 = 21,400; 99.14 + 3.51% x 17,370 = 708.83 = 709; line 35 = 538.",
+   "covers": [
+    "NE.retirement_income.military"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 30000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "DFAS",
+       "amount": 40000,
+       "grossDistribution": 40000,
+       "distributionCode": "7"
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NE",
+      "section": "adjustments",
+      "itemKey": "ne-retirement",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "sourceId": 1,
+        "kind": "military"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.13": 40000,
+    "stateReturnsCalc.NE.lines.14": 21400,
+    "stateReturnsCalc.NE.lines.15": 709,
+    "stateReturnsCalc.NE.lines.35": 538,
+    "stateReturnsCalc.NE.lines.SchI-military": 40000
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.nest_contribution_cap",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+   "sourceNote": "Schedule I: Nebraska College Savings Program contributions up to 10,000 per return. Joint, wages 80,000, contributions 12,000: 10,000 subtracted. Line 14 = 80,000 - 17,200 - 10,000 = 52,800; 1,837 (joint over 48,250); line 35 = 1,837 - 342 = 1,495.",
+   "covers": [
+    "NE.education_529",
+    "NE.additions_subtractions"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 80000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NE",
+      "section": "adjustments",
+      "itemKey": "ne-facts",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "nestContributions": 12000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.14": 52800,
+    "stateReturnsCalc.NE.lines.15": 1837,
+    "stateReturnsCalc.NE.lines.35": 1495,
+    "stateReturnsCalc.NE.lines.SchI-college": 10000
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.muni_and_treasury_interest",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+   "sourceNote": "Schedule I: other states' bond interest is added (1099-INT box 8: 1,000, of which Nebraska bonds 400: line 3 = 600); U.S. obligation interest is subtracted (box 3: 500). Wages 50,000, box 1 interest 0, box 3 500: AGI 50,500. Line 14 = 50,500 - 8,600 + 600 - 500 = 42,000; 1,543.28 + 5.20% x 3,130 = 1,706.04 = 1,706.",
+   "covers": [
+    "NE.additions_subtractions"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-INT",
+       "payer": "Broker",
+       "amount": 0,
+       "treasuryInterest": 500,
+       "taxExemptInterest": 1000
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NE",
+      "section": "adjustments",
+      "itemKey": "ne-facts",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "nebraskaBondInterest": 400
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.5": 50500,
+    "stateReturnsCalc.NE.lines.12": 600,
+    "stateReturnsCalc.NE.lines.14": 42000,
+    "stateReturnsCalc.NE.lines.15": 1706,
+    "stateReturnsCalc.NE.lines.SchI-3": 600,
+    "stateReturnsCalc.NE.lines.SchI-usObligations": 500
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.child_care_refundable_2441n",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_2441N.pdf",
+   "sourceNote": "Form 2441N: head of household, wages 25,000, one child (2021), care expenses 4,000. Line 3 = 3,000 (one person); line 6 = 3,000; line 7 AGI 25,000: federal decimal (23,000-25,000) .30, state decimal (24,000-25,000) .70; line 10 = 900; line 11 = 630 on Form 1040N line 42.",
+   "covers": [
+    "NE.child_dependent_credits"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 25000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 25000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2021-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ],
+     "childCareExpenses": 4000
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.42": 630,
+    "stateReturnsCalc.NE.lines.2441N-6": 3000,
+    "stateReturnsCalc.NE.lines.2441N-8": 30,
+    "stateReturnsCalc.NE.lines.2441N-9": 70,
+    "stateReturnsCalc.NE.lines.2441N-10": 900,
+    "stateReturnsCalc.NE.lines.2441N-11": 630
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.child_care_nonrefundable_25pct",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+   "sourceNote": "Line 23: AGI over 29,000, 25% of the federal credit (Schedule 3 line 2). Joint, wages 80,000, one child (2022), care expenses 3,000: federal credit 20% x 3,000 = 600; line 23 = 150.",
+   "covers": [
+    "NE.child_dependent_credits"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "owner": "taxpayer"
+     },
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 40000,
+        "stateTaxWithheld": 0
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2022-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ],
+     "childCareExpenses": 3000
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.23": 150
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.early_distribution_other_tax",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+   "sourceNote": "Line 16: 29.6% of the federal additional tax on early distributions. Wages 50,000 and an IRA distribution of 10,000 (code 1): federal 10% tax 1,000; line 16b = 1,000; line 16 = 296. Line 14 = 60,000 - 8,600 = 51,400; line 15 = 2,195; line 17 = 2,491; line 35 = 2,320.",
+   "covers": [
+    "NE.surtaxes_amt_recapture"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 50000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "IRA",
+       "amount": 10000,
+       "grossDistribution": 10000,
+       "distributionCode": "1",
+       "isIra": true
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.16": 296,
+    "stateReturnsCalc.NE.lines.17": 2491,
+    "stateReturnsCalc.NE.lines.35": 2320,
+    "stateReturnsCalc.NE.lines.16b": 1000
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2025.use_tax",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+   "sourceNote": "Line 58: purchases subject to state tax 1,000 x 5.5% = 55; purchases subject to local tax 1,000 x 1.5% = 15; use tax 70. Wages 60,000, tax 2,024, withholding 2,024: amount due 70.",
+   "covers": [
+    "NE.other_lines"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 60000,
+        "stateTaxWithheld": 2024
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "NE",
+      "section": "credits",
+      "itemKey": "ne-use-tax",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "statePurchases": 1000,
+        "localPurchases": 1000,
+        "localRate": 1.5
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.58": 70,
+    "stateReturnsCalc.NE.lines.59": 70,
+    "stateReturnsCalc.NE.lines.92": 55,
+    "stateReturnsCalc.NE.lines.94": 15
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2026.single_60k",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/2026_tax_calculation_schedule.pdf",
+   "sourceNote": "2026 schedule: single, wages 60,000; line 6 = 8,850; line 14 = 51,150; over 39,900: 1,514.58 + 4.55% x 11,250 = 2,026.46 = 2,026; line 18 = 176; line 35 = 1,850.",
+   "covers": [
+    "NE.rates_brackets",
+    "NE.standard_deduction",
+    "NE.personal_exemptions"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "single",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.6": 8850,
+    "stateReturnsCalc.NE.lines.14": 51150,
+    "stateReturnsCalc.NE.lines.15": 2026,
+    "stateReturnsCalc.NE.lines.18": 176,
+    "stateReturnsCalc.NE.lines.35": 1850
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2026.mfj_100k",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/2026_tax_calculation_schedule.pdf",
+   "sourceNote": "2026: joint, wages 100,000; line 6 = 17,700; line 14 = 82,300; over 79,800: 3,029.16 + 4.55% x 2,500 = 3,142.91 = 3,143; line 35 = 3,143 - 352 = 2,791.",
+   "covers": [
+    "NE.rates_brackets",
+    "NE.standard_deduction",
+    "NE.personal_exemptions"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "married_joint",
+    "w2s": [
+     {
+      "box1": 100000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 100000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.6": 17700,
+    "stateReturnsCalc.NE.lines.14": 82300,
+    "stateReturnsCalc.NE.lines.15": 3143,
+    "stateReturnsCalc.NE.lines.35": 2791
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2026.hoh_60k_one_child",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/2026_tax_calculation_schedule.pdf",
+   "sourceNote": "2026: head of household, wages 60,000, one child; line 6 = 12,950; line 14 = 47,050; over 39,620: 1,309.81 + 4.55% x 7,430 = 1,647.88 = 1,648; line 35 = 1,648 - 352 = 1,296.",
+   "covers": [
+    "NE.rates_brackets",
+    "NE.standard_deduction"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 60000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2016-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.6": 12950,
+    "stateReturnsCalc.NE.lines.14": 47050,
+    "stateReturnsCalc.NE.lines.15": 1648,
+    "stateReturnsCalc.NE.lines.35": 1296
+   }
+  },
+  {
+   "jurisdiction": "NE",
+   "id": "NE.2026.child_care_refundable_2441n",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2026/f_2441n.pdf",
+   "sourceNote": "2026 Form 2441N: head of household, wages 20,000, one child (2022), care expenses 3,000. Line 6 = 3,000; AGI 20,000: federal decimal (19,000-21,000) .47, state decimal 1.00; line 10 = 1,410; line 11 = 1,410.",
+   "covers": [
+    "NE.child_dependent_credits"
+   ],
+   "input": {
+    "residentState": "NE",
+    "filingStatus": "head_of_household",
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "NE",
+        "stateWages": 20000,
+        "stateTaxWithheld": 0
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Child1",
+       "dateOfBirth": "2022-01-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ],
+     "childCareExpenses": 3000
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NE.lines.42": 1410,
+    "stateReturnsCalc.NE.lines.2441N-6": 3000,
+    "stateReturnsCalc.NE.lines.2441N-8": 47,
+    "stateReturnsCalc.NE.lines.2441N-10": 1410,
+    "stateReturnsCalc.NE.lines.2441N-11": 1410
+   }
+  }
+ ]
+}
