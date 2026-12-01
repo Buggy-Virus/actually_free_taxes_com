@@ -10,11 +10,17 @@
       "title": "Filing requirement and Vermont filing statuses (including civil union statuses)",
       "form": "IN-111 instructions, Who Must File; filing status",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
-      "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "testAnchor": null,
-      "gap": "Engine reuses the federal filing status (Vermont adds civil-union equivalents) and applies no filing-requirement test. It cannot flag that a return (and Schedule HS-122 homestead declaration) is needed even with no tax, e.g. to claim refundable credits or the property tax credit.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf", "finding": "Filers must file to claim a refund of withholding or estimated payments; every resident with a homestead must file a homestead declaration." }
+      "status": "implemented",
+      "engineAnchor": "export function vtFilingStatus(status: FilingStatus): VtStatus {",
+      "testAnchor": "VT.2025.qw_joint_schedule",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+        "finding": "P. 3: a return is required if a federal return is required and Vermont income is over $100 (residents). P. 6: the Vermont filing status must be the federal one (civil union partners file as married with a recomputed federal return). A note says when no return is required."
+      },
+      "notes": "The homestead declaration (HS-122) and property tax / renter credit claims are separate filings (see VT.property_rent_credits).",
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.starting_point",
@@ -22,11 +28,16 @@
       "title": "Federal AGI starting point with Vermont modifications (Schedule IN-112)",
       "form": "IN-111 lines 1-3",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "testAnchor": null,
-      "gap": "Engine uses the larger of federal AGI, gross income or wages rather than federal AGI; Vermont income adjustments on Schedule IN-112 Part I (line 2) are not computed except the capital gain exclusion.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "lines['1'] = dollars(agi);",
+      "testAnchor": "VT.2025.single_mid_table",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+        "finding": "Line 1: federal AGI from Form 1040 line 11 (11a for 2025), may be negative; line 2: Schedule IN-112 Part I line 19 (2024: line 18); line 3 = lines 1 + 2."
+      },
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.additions_subtractions",
@@ -34,11 +45,17 @@
       "title": "Schedule IN-112 Part I adjustments (US obligation interest, other-state bond interest, student loan forgiveness, etc.)",
       "form": "Schedule IN-112 Part I",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
-      "status": "passthrough",
-      "engineAnchor": "const resSpOther = resSpList.filter(p => p.section === 'other-income')",
-      "testAnchor": null,
-      "gap": "No IN-112 adjustment is computed apart from the capital gain exclusion. US obligation interest, other-state municipal interest, bonus depreciation differences and the Vermont medical deduction must be entered in the generic panels.",
-      "verified": null
+      "status": "partial",
+      "engineAnchor": "P['7'] = dollars(usInt + pos(facts.usObligationOther));",
+      "testAnchor": "VT.2025.muni_and_treasury_interest",
+      "gap": "Figured: other states' bond interest (1099-INT box 8, 1099-DIV box 12, less the Vermont part typed), U.S. obligation interest (1099-INT box 3), taxable state refunds (Schedule 1 line 1), the medical deduction worksheet, student loan interest beyond the federal deduction. Typed with no logic: bonus depreciation add-back and prior-year adjustment (TB-44) and VSAC / Build America / Vermont Telecom / VPPSA bond interest. 2026: the 2026 Vermont forms are not published; the 2025 figures are carried (2026 marked partial).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+        "finding": "Schedule IN-112 Part I 2025 lines 1-19 (2024 lines 1-18): additions lines 1-6, subtractions 7-18, medical deduction worksheet (Schedule A line 4 less non-allowable fees less IN-111 line 6), student loan interest lines 16a-16c (AGI limits $200,000 joint / $120,000)."
+      },
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.retirement_income.social_security",
@@ -46,19 +63,45 @@
       "title": "Social Security exemption (full below an AGI threshold, phased out above)",
       "form": "Schedule IN-112 Part I",
       "authority": "https://tax.vermont.gov/individuals/personal-income-tax/taxable-income",
-      "status": "not_modeled",
-      "gap": "Not computed. For 2024 taxable Social Security is fully exempt for AGI up to $50,000 single / $65,000 MFJ and phases out by $60,000 / $75,000; later-year thresholds were not re-read in this audit.",
-      "verified": null
+      "status": "partial",
+      "gap": "2026: the income limits are the 2025 ones until the 2026 IN-112 is published. Tier 1 Railroad Retirement included in the Social Security entries is split off by gross benefits (typed) and goes to the Railroad Retirement line instead.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+        "finding": "Retirement Income Exemption Worksheet: taxable Social Security (Form 1040 line 6b) or up to $10,000 of an eligible public pension, one per year; full exemption with AGI under $55,000 ($70,000 joint), partial to $65,000 ($80,000), ratio (limit - AGI) / 10,000 rounded to two decimals. 2024: $50,000 / $65,000 full, $60,000 / $75,000 limit."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "R['exempt'] = dollars(R['base'] * R['8']);",
+      "testAnchor": "VT.2025.social_security_partial_exemption",
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.retirement_income.pension_military",
       "category": "retirement_income",
-      "title": "Military retirement, CSRS and other retirement income exclusions",
+      "title": "Military retirement, Railroad Retirement and public pension exemptions",
       "form": "Schedule IN-112 Part I",
       "authority": "https://tax.vermont.gov/individuals/personal-income-tax/taxable-income",
-      "status": "not_modeled",
-      "gap": "The income-tested exclusions for military retirement and survivor benefits, CSRS pensions and other retirement income (an alternative to the Social Security exemption) are not computed from 1099-R data.",
-      "verified": null
+      "status": "partial",
+      "gap": "The user marks each qualifying 1099-R (military / survivor benefit, Railroad Retirement tier 2, public pension not covered by Social Security). 2024 has no military line: military retirement counts toward the $10,000 public pension option. 2026: the 2026 Vermont forms are not published; the 2025 figures are carried (2026 marked partial).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+        "finding": "2025 IN-112 line 13 (Act 71): military retirement and survivor benefits fully exempt with AGI up to $125,000, phased out by (175,000 - AGI) / 50,000 to $175,000; line 14 Railroad Retirement tier 1 and tier 2 in AGI; line 12 the public pension option (lesser of the pension and $10,000)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "P[L.railroad] = dollars(tier1Taxable + markedBy('rrb'));",
+      "testAnchor": "VT.2025.military_retirement_partial",
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.standard_deduction",
@@ -67,21 +110,38 @@
       "form": "IN-111 line 4",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "standardDeduction: { single: 7000, married_joint: 14050, married_separate: 7000, head_of_household: 10550 }",
-      "testAnchor": null,
-      "gap": "Engine uses $7,000 / $14,050 / $7,000 / $10,550 (single/MFJ/MFS/HOH, older-year figures) for every year. Official: 2024 $7,400 / $14,850 / $7,400 / $11,100 plus $1,200 per age/blind box; 2025 $7,650 / $15,300 / $7,650 / $11,450 plus $1,250 per box. The age/blind addition is never applied. 2026 indexed amounts are unpublished and unverified.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf", "finding": "2025: $7,650 single/MFS, $15,300 MFJ, $11,450 HOH, +$1,250 per federal standard deduction box. 2024 instructions (IN-111-Instr-2024.pdf): $7,400 / $14,850 / $7,400 / $11,100, +$1,200." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "lines['4'] = rules.standardDeduction[sched] + boxes * rules.perBox;",
+      "testAnchor": "VT.2025.single_65_and_blind",
+      "gap": "2026: not published; the 2025 amounts ($7,650 / $15,300 / $7,650 / $11,450, $1,250 per box) are carried.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+        "finding": "Line 4 chart (p. 7): single $7,650, married filing jointly or qualifying widow(er) $15,300, separately $7,650, head of household $11,450, plus $1,250 per federal standard deduction box (born before Jan. 2, 1961, or blind). 2024: $7,400 / $14,850 / $7,400 / $11,100, $1,200 per box."
+      },
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.itemized_deductions",
       "category": "itemized_deductions",
-      "title": "No itemized deductions; Vermont medical deduction and charitable contribution credit instead",
+      "title": "Vermont medical expense deduction (Vermont has no itemized deductions)",
       "form": "IN-111 lines 10-13; Schedule IN-112",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
-      "status": "not_modeled",
-      "gap": "Vermont uses only its standard deduction. The Vermont medical deduction (for federal itemizers' medical expenses) and the 5% charitable contribution credit (5% of the first $20,000, max $1,000, available to non-itemizers too) are not computed.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf", "finding": "Charitable credit equals 5% of the first $20,000 of contributions; line 13 is the lesser of line 12 or $1,000." }
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+        "finding": "Medical Deduction Worksheet: federal Schedule A line 4 less retirement community fees, less IN-111 line 6; a positive result is IN-112 line 11. Vermont uses only its standard deduction; the charitable credit is VT.other_credits.charitable."
+      },
+      "engineAnchor": "P['11'] = Math.max(0, medical1c - lines['6']);",
+      "testAnchor": "VT.2025.minimum_tax_with_medical_deduction",
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.personal_exemptions",
@@ -90,11 +150,21 @@
       "form": "IN-111 lines 5-6",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
       "status": "partial",
-      "byYear": { "2024": "implemented", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "RI: 4900, VA: 930, VT: 5100",
-      "testAnchor": null,
-      "gap": "Engine uses $5,100 per exemption in every year, which is the 2024 amount. 2025 is $5,300; 2026 is unpublished and unverified. A filer claimable as a dependent gets no exemption.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf", "finding": "2025 line 6: multiply exemptions by $5,300; 2024 instructions use $5,100." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "lines['5e'] = lines['5d'] * rules.exemption;",
+      "testAnchor": "VT.2025.dependent_filer_no_exemption",
+      "gap": "2026: not published; the 2025 $5,300 is carried.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+        "finding": "Lines 5a-5e: 1 for yourself if no one can claim you, 1 for a joint spouse (not for QW or MFS), the dependents claimed federally; x $5,300 (2024: $5,100)."
+      },
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.rates_brackets",
@@ -103,23 +173,38 @@
       "form": "IN-111 line 8; Tax Rate Schedules",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/TaxRateSched-2025.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.0875, min: 229550, max: Infinity }",
-      "testAnchor": null,
-      "gap": "Engine single thresholds $45,400 / $110,050 / $229,550 are pre-2024; MFJ is 1.67x single, MFS equals single and HOH is 1.4x single. Official 2024: single 47,900 / 116,000 / 242,000; MFJ 79,950 / 193,300 / 294,600; MFS 39,975 / 96,650 / 147,300; HOH 64,200 / 165,700 / 268,300. Official 2025: single 49,400 / 119,700 / 249,700; MFJ 82,500 / 199,450 / 304,000; MFS 41,250 / 99,725 / 152,000; HOH 66,200 / 171,000 / 276,850. Every status is wrong in every year; 2026 schedules unpublished.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.vermont.gov/sites/tax/files/documents/TaxRateSched-2025.pdf", "finding": "2025 schedules as listed in gap; 2024 schedules read from tax.vermont.gov/sites/tax/files/documents/RateSched-2024.pdf." }
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function vtTax(taxable: number, schedule: VtSchedule, rules: VtYearRules): number {",
+      "testAnchor": "VT.2025.rate_schedule_example",
+      "gap": "2026: the schedules are the 2026 preliminary ones from the IN-114 instructions (single 50,750 / 122,850 / 256,300; joint 84,700 / 204,750 / 312,050; separate 42,350 / 102,375 / 156,025; head of household 68,000 / 175,500 / 284,150); the 2026 tax table is not published and is figured the way the 2024 and 2025 tables are.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/TaxRateSched-2025.pdf",
+        "finding": "2025 schedules: single 49,400 / 119,700 / 249,700, joint 82,500 / 199,450 / 304,000, separate 41,250 / 99,725 / 152,000, head of household 66,200 / 171,000 / 276,850 (3.35 / 6.6 / 7.6 / 8.75%), printed bases including the $75,000 rows; worked example MFJ 85,000 -> 2,929. 2024 (RateSched-2024.pdf) likewise, example 82,000 -> 2,813. Tax tables (IN-111 instructions pp. 14-18, $100 rows under $75,000): all 750 rows of each year are the schedule at the row midpoint, rounded, except the 0-100 row (0). 2026 preliminary schedules: IN-114-Instr-2026.pdf p. 2."
+      },
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.capital_gains",
       "category": "capital_gains",
       "title": "Capital gains exclusion (flat up to $5,000, or 40% of gains on assets held over 3 years) (IN-153)",
       "form": "Schedule IN-153",
-      "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
-      "status": "partial",
-      "engineAnchor": "else if (residentState === 'VT') stateLtcgExclusion = Math.min(5000, Math.round(netLtcg * 0.40 * 100) / 100);",
-      "testAnchor": null,
-      "gap": "Engine excludes min($5,000, 40% of net LTCG). Vermont lets the filer choose either a flat exclusion of up to $5,000 of adjusted net capital gain, or 40% of adjusted net capital gain from assets held more than three years (capped at $350,000 and at 40% of federal taxable income); the 40% option excludes stocks and bonds and is uncapped by $5,000. The engine's minimum shrinks small gains (a $5,000 gain gets $2,000 excluded instead of $5,000) and never applies the 40% option.",
-      "verified": null
+      "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-153-Instr-2025.pdf",
+      "status": "implemented",
+      "engineAnchor": "G['21'] = G['1'] > 0 ? Math.max(0, Math.min(G['19'], G['20'])) : 0;",
+      "testAnchor": "VT.2025.capital_gain_percentage_exclusion",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-153-Instr-2025.pdf",
+        "finding": "Schedule IN-153: flat exclusion = smaller of Schedule D lines 15 / 16 less lines 18 and 19 less the Form 4952 election, up to $5,000; percentage exclusion = 40% of eligible gain on assets held over 3 years (not homes, depreciable property or traded securities), up to $350,000; the greater, limited to 40% of federal taxable income; none with a net capital loss. Eligible gain and the Form 4952 amount are facts the user enters."
+      },
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.surtaxes_amt_recapture",
@@ -127,9 +212,16 @@
       "title": "Minimum tax: 3% of AGI when AGI exceeds $150,000",
       "form": "IN-111 line 8",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/TaxRateSched-2025.pdf",
-      "status": "not_modeled",
-      "gap": "For AGI over $150,000 Vermont tax is the greater of the schedule tax or 3% of AGI less US obligation interest; the engine never applies it, so high-AGI filers with large deductions or exclusions are undertaxed.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.vermont.gov/sites/tax/files/documents/TaxRateSched-2025.pdf", "finding": "For AGI exceeding $150,000, line 8 is the greater of 3% of AGI less interest from US obligations, or the rate schedule tax." }
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+        "finding": "Line 8: with federal AGI over $150,000, the greater of 3% of AGI less U.S. obligation interest and the rate schedule tax on line 7. IN-119 Part I (line 9): 24% of the federal tax on early distributions (figured from the 1099-Rs), HSA / MSA, investment credit recapture and Form 4972, less 24% of the elderly, investment and farm averaging credits (typed)."
+      },
+      "engineAnchor": "lines['8'] = Math.max(scheduleTax, lines['8-minimum']);",
+      "testAnchor": "VT.2025.minimum_tax_with_medical_deduction",
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.business_income",
@@ -137,9 +229,15 @@
       "title": "Business income, depreciation differences and pass-through entity tax credit",
       "form": "Schedule IN-112; BI-471",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
-      "status": "not_modeled",
-      "gap": "No Vermont business modifications (bonus depreciation decoupling) and no credit for Vermont pass-through entity tax paid; business income is taxed from federal AGI.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "Business income flows through federal AGI. The bonus depreciation add-back (IN-112 line 4) and prior-year adjustment (line 9) are typed amounts: no MACRS recomputation (TB-44).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+        "finding": "IN-112 lines 4 and 9: Vermont does not recognize federal bonus depreciation."
+      },
+      "engineAnchor": "P['4'] = dollars(pos(facts.bonusDepreciationAddBack));",
+      "engineFile": "src/state-rules/vt.ts"
     },
     {
       "id": "VT.credit_other_states",
@@ -148,10 +246,11 @@
       "form": "Schedule IN-117",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['16'], Math.max(0, lines['1']));",
       "testAnchor": null,
-      "gap": "Engine limits the credit with its own wage ratio and nonresident tax. IN-117 limits it to Vermont tax times income taxed by the other state over federal AGI, based on tax actually paid, and reduces it when the other state's taxable base differs.",
-      "verified": null
+      "gap": "Line 17 uses the old generic ratio until WP-M2 implements Schedule IN-117 (Vermont tax x income taxed by the other state / federal AGI, limited to tax paid).",
+      "verified": null,
+      "engineFile": "src/state-rules/vt.ts"
     },
     {
       "id": "VT.reciprocity",
@@ -169,10 +268,11 @@
       "form": "Schedule IN-113",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
       "status": "partial",
-      "engineAnchor": "const adjStateWages = Math.max(0, stateWages + spOther - spAdj);",
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
       "testAnchor": null,
-      "gap": "IN-113 computes tax on all income as a resident would and multiplies by Vermont income over total income. The engine taxes only Vermont-source amounts minus the full (stale) standard deduction with no exemptions and the wrong derived brackets.",
-      "verified": null
+      "gap": "Until WP-M2 the nonresident tax is Vermont-source income less the year's standard deduction (no exemptions) on the year's schedule. Schedule IN-113 taxes all income as a resident and multiplies by the Vermont share (line 15).",
+      "verified": null,
+      "engineFile": "src/state-rules/vt.ts"
     },
     {
       "id": "VT.part_year",
@@ -191,10 +291,21 @@
       "form": "Schedule IN-112 Part II",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
       "status": "partial",
-      "engineAnchor": "SC: 1.25, VT: 0.38",
-      "testAnchor": null,
-      "gap": "The 38% rate matches, but the credit is refundable and the engine floors tax at zero, so the refund beyond Vermont tax is lost. Part-year residents' proration is not applied.",
-      "verified": null
+      "engineAnchor": "P['II-7'] = dollars(P['II-6'] * (P['II-5'] > 0 ? rules.eitc.withChildren : rules.eitc.noChildren));",
+      "testAnchor": "VT.2025.eitc_no_child",
+      "gap": "Refundable (line 26c). 2026: the 2026 Vermont forms are not published; the 2025 figures are carried (2026 marked partial).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+        "finding": "2025 IN-112 Part II line 7: 38% of the federal EITC with a qualifying child, the whole federal credit with none; 2024: 38% for all."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.child_dependent_credits.child_tax_credit",
@@ -203,10 +314,21 @@
       "form": "Schedule IN-112 Part II",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
       "status": "partial",
-      "engineAnchor": "} else if (residentState === 'VT' && numChildrenDep > 0 && resAdjustedIncome <= 125000) {",
-      "testAnchor": null,
-      "gap": "Engine gives $1,000 for every child under 17 when income is at most $125,000 and nothing above it. Vermont limits the credit to children age 5 or younger, phases it out by $20 per $1,000 of AGI over $125,000 (not a cliff), and makes it refundable; the engine floors tax at zero so the refund is lost.",
-      "verified": null
+      "engineAnchor": "export function vtChildTaxCreditPerChild(agi: number, rules: VtYearRules): number {",
+      "testAnchor": "VT.2025.child_tax_credit_table_row",
+      "gap": "Refundable. Children born in the tax year or the 6 years before (2025: born 2019-2025) who are qualifying-child dependents; without a dependents list the count is typed. 2026: the 2026 Vermont forms are not published; the 2025 figures are carried (2026 marked partial).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+        "finding": "IN-112 line 3-4: $1,000 per qualifying child born 2019 through 2025; over $125,000 of AGI the table (125,001-126,000: $980 ... 174,001 and over: 0)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.child_dependent_credits.child_care",
@@ -214,9 +336,22 @@
       "title": "Child and dependent care credit and low-income child and dependent care credit",
       "form": "Schedule IN-112",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
-      "status": "not_modeled",
-      "gap": "Neither the nonrefundable credit based on the federal child and dependent care credit nor the refundable low-income version is derived from the federal childcare inputs.",
-      "verified": null
+      "status": "partial",
+      "gap": "Refundable, 72% of federal Form 2441 line 11. 2026: the 2026 Vermont forms are not published; the 2025 figures are carried (2026 marked partial).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+        "finding": "IN-112 Part II lines 1-2: federal Form 2441 line 11 x 72% (2024 and 2025)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "P['II-2'] = dollars(P['II-1'] * rules.childCareRate);",
+      "testAnchor": "VT.2025.child_care_credit",
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.property_rent_credits",
@@ -224,24 +359,36 @@
       "title": "Renter credit (RCC-146) and homestead property tax credit (HS-122 / HI-144)",
       "form": "Form RCC-146; Form HS-122; Schedule HI-144",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'vt-renter-rebate'",
-      "testAnchor": null,
-      "gap": "The renter credit can only be typed into a panel (no income or rent test) and is lost beyond tax because the engine floors at zero; the homestead property tax credit, which offsets the property tax bill rather than income tax, is not modeled at all.",
-      "verified": null
+      "status": "not_modeled",
+      "gap": "The homestead property tax credit (HS-122 / HI-144, household income up to $115,400 for 2025) and the renter credit (RCC-146) are separate claims, not lines of the IN-111; the module notes them. The old typed renter panel is no longer read for Vermont residents.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+        "finding": "Pp. 3-4: homestead declaration, property tax credit claim and renter credit claim, their requirements and due dates."
+      }
     },
     {
       "id": "VT.education_529",
       "category": "education_529",
       "title": "Vermont 529 (VHEIP) contribution credit (10% of first $2,500 per beneficiary, $5,000 MFJ)",
       "form": "Schedule IN-112",
-      "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
-      "status": "passthrough",
-      "engineAnchor": "const resSpCred = resSpList.filter(p => p.section === 'credits')",
-      "testAnchor": null,
-      "gap": "No Vermont 529 rule: the user must compute the 10% credit (max $250 per beneficiary, $500 MFJ) and enter it in the generic credit panel; entered in the generic 529 subtraction panel it would wrongly reduce income instead.",
-      "verified": null
+      "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-119-Instr-2025.pdf",
+      "status": "partial",
+      "engineAnchor": "const vheip = dollars(panelRows(ctx, 'vt-529')",
+      "testAnchor": "VT.2025.vheip_529_credit",
+      "gap": "Nonrefundable credit (IN-119 Part II line 1), one panel row per beneficiary. 2026: the 2026 Vermont forms are not published; the 2025 figures are carried (2026 marked partial).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-119-Instr-2025.pdf",
+        "finding": "IN-119 instructions, Part II line 1: 10% of the first $2,500 of contributions per beneficiary ($5,000 on a joint return) to the VSAC-administered plan; same in the 2024 instructions."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.other_credits.charitable",
@@ -249,9 +396,22 @@
       "title": "Charitable contribution credit (5% of first $20,000)",
       "form": "IN-111 lines 10-13",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
-      "status": "not_modeled",
-      "gap": "Not computed from the federal charity input.",
-      "verified": { "date": "2026-11-23", "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf", "finding": "Credit is 5% of the first $20,000 of charitable contributions, maximum $1,000, regardless of itemizing." }
+      "status": "partial",
+      "gap": "Contributions are the current-year amounts entered in the federal charitable fields (all filers). 2026: the 2026 Vermont forms are not published; the 2025 figures are carried (2026 marked partial).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+        "finding": "Lines 11-13: 5% of the first $20,000 of contributions allowed under IRC 170, at most $1,000, whether or not the filer itemizes."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "lines['13'] = Math.min(lines['12'], dollars(rules.charity.contributionCap * rules.charity.rate));",
+      "testAnchor": "VT.2025.charitable_credit_cap",
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.other_credits.in119",
@@ -260,19 +420,54 @@
       "form": "Schedule IN-119",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
       "status": "passthrough",
-      "engineAnchor": "const resSpCred = resSpList.filter(p => p.section === 'credits')",
-      "testAnchor": null,
-      "gap": "Only through the generic credit panel; carryovers and limits are not tracked.",
-      "verified": null
+      "engineAnchor": "lines['IN119-II-other'] = dollars(pos(cr.otherCredits));",
+      "gap": "IN-119 Part II business credits other than the 529 credit (charitable housing, mobile home park, R&D, affordable housing, historic rehabilitation, facade, code improvements) are one typed total, nonrefundable, with no limits or carryforwards of their own.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-119-2025.pdf",
+        "finding": "Schedule IN-119 2025 Part II lines 1-9."
+      },
+      "engineFile": "src/state-rules/vt.ts"
+    },
+    {
+      "id": "VT.other_credits.veteran",
+      "category": "other_credits",
+      "title": "Veteran tax credit (refundable, 2025 on)",
+      "form": "Schedule IN-112 Part II lines 8-12",
+      "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+      "status": "partial",
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "P['II-12'] = Math.max(0, P['II-9'] === 0 ? v.amount : v.amount - P['II-11']);",
+      "engineFile": "src/state-rules/vt.ts",
+      "testAnchor": "VT.2025.veteran_credit_phaseout",
+      "testFile": "coverage/cases/states/VT.json",
+      "gap": "The user checks that they have a discharge record. 2026: the 2025 figures are carried until the 2026 IN-112 is published.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2025.pdf",
+        "finding": "Act 71: $250 refundable credit for a veteran with AGI up to $25,000, less $5 per full $100 over $25,000, none from $30,000. Not on the 2024 schedule."
+      }
     },
     {
       "id": "VT.payroll_contributions",
       "category": "payroll_contributions",
       "title": "Employee payroll contributions",
       "authority": "https://tax.vermont.gov",
-      "status": "not_applicable",
-      "notes": "Vermont has no employee state disability or family leave contribution reconciled on the income tax return. The Child Care Contribution (from July 2024) is an employer payroll tax that employers may partly pass to employees, with no individual return reconciliation.",
-      "verified": null
+      "status": "implemented",
+      "notes": "The employee share of the child care contribution withheld by employers is not reconciled on the return; the self-employed contribution is IN-111 line 21. Vermont has no state disability or family leave contribution.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+        "finding": "Line 21: child care contribution of 0.11% of Schedule SE line 6 earned for work in Vermont (2024: only the half earned from July 1, 2024)."
+      },
+      "engineAnchor": "lines['21'] = dollars(C['5'] * rules.childCareContribution.rate);",
+      "testAnchor": "VT.2025.child_care_contribution_self_employed",
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.local_income_taxes",
@@ -290,10 +485,16 @@
       "form": "IN-111 lines 25-27; IN-152",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "testAnchor": null,
-      "gap": "Only W-2 box 17 withholding is credited. 1099 and pass-through withholding, IN-114 estimated payments, IN-151 extension payments, IN-152 underpayment penalty and late penalties and interest are not modeled.",
-      "verified": null
+      "engineAnchor": "lines['26a'] = dollars(wh.amount);",
+      "testAnchor": "VT.2025.payments_use_tax_and_contributions",
+      "gap": "Withholding, estimated and extension payments, last year's overpayment, refundable credits, real estate withholding (RW-171) and the refund credited forward or to the property tax bill are figured. IN-152 / IN-152A underpayment interest and penalty (line 31) are not: a note says when they may apply.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+        "finding": "Lines 26a-32 (pp. 8-10); underpayment charges unless the tax less withholding is under $500."
+      },
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.other_lines",
@@ -301,9 +502,16 @@
       "title": "Use tax, health coverage reporting, contributions, refund applied to next year",
       "form": "IN-111 lines 21-24, 29-31",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
-      "status": "not_modeled",
-      "gap": "Use tax, health care coverage reporting (no penalty in Vermont), check-off contributions, lump-sum distribution tax and applying an overpayment to next year are not available.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+        "finding": "Line 22 use tax worksheet (estimate table by AGI, or 6% of purchases, less other states' sales tax), lines 24a-24e voluntary contributions, 28a / 28b, IN-119 Part I on line 9. The healthcare coverage code is informational and carries no amount."
+      },
+      "engineAnchor": "lines['22'] = dollars(Math.max(0, useTax));",
+      "testAnchor": "VT.2025.payments_use_tax_and_contributions",
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.return_output",

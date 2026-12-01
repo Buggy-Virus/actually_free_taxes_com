@@ -1,0 +1,3035 @@
+{
+  "jurisdiction": "ND",
+  "cases": [
+    {
+      "id": "ND.2024.single_wages_mid_schedule",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2024), single, wages 68,860, ND withholding 500. Line 1a = 68,860; line 1b federal taxable income = 68,860 - federal standard deduction 14,600 = 54,260; no additions or subtractions; line 18 = 54,260; line 20: 2024 Tax Table row 54,250-54,300, single column: 139; line 25 = 139; line 26 = 500; line 29 overpayment = line 32 refund = 361.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 68860,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 68860,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "single",
+        "stateReturnsCalc.ND.lines.1b": 54260,
+        "stateReturnsCalc.ND.lines.18": 54260,
+        "stateReturnsCalc.ND.lines.20": 139,
+        "stateReturnsCalc.ND.lines.25": 139,
+        "stateReturnsCalc.ND.lines.32": 361,
+        "stateReturnsCalc.ND.refund": 361
+      }
+    },
+    {
+      "id": "ND.2024.mfj_wages_mid_schedule",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2024), married_joint, wages 114,220, ND withholding 300. Line 1a = 114,220; line 1b federal taxable income = 114,220 - federal standard deduction 29,200 = 85,020; no additions or subtractions; line 18 = 85,020; line 20: 2024 Tax Table row 85,000-85,050, joint column: 122; line 25 = 122; line 26 = 300; line 29 overpayment = line 32 refund = 178.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 114220,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 114220,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "joint",
+        "stateReturnsCalc.ND.lines.1b": 85020,
+        "stateReturnsCalc.ND.lines.18": 85020,
+        "stateReturnsCalc.ND.lines.20": 122,
+        "stateReturnsCalc.ND.lines.25": 122,
+        "stateReturnsCalc.ND.lines.32": 178,
+        "stateReturnsCalc.ND.refund": 178
+      }
+    },
+    {
+      "id": "ND.2024.mfs_wages_mid_schedule",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2024), married_separate, wages 55,620, ND withholding 0. Line 1a = 55,620; line 1b federal taxable income = 55,620 - federal standard deduction 14,600 = 41,020; no additions or subtractions; line 18 = 41,020; line 20: 2024 Tax Table row 41,000-41,050, separate column: 32; line 25 = 32; line 26 = 0; line 33 tax due = 32.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 55620,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 55620,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "separate",
+        "stateReturnsCalc.ND.lines.1b": 41020,
+        "stateReturnsCalc.ND.lines.18": 41020,
+        "stateReturnsCalc.ND.lines.20": 32,
+        "stateReturnsCalc.ND.lines.25": 32,
+        "stateReturnsCalc.ND.lines.33": 32,
+        "stateReturnsCalc.ND.amountOwed": 32
+      }
+    },
+    {
+      "id": "ND.2024.hoh_wages_mid_schedule",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2024), head_of_household, wages 96,910, ND withholding 200. Line 1a = 96,910; line 1b federal taxable income = 96,910 - federal standard deduction 21,900 = 75,010; no additions or subtractions; line 18 = 75,010; line 20: 2024 Tax Table row 75,000-75,050, hoh column: 231; line 25 = 231; line 26 = 200; line 33 tax due = 31.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 96910,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 96910,
+                "stateTaxWithheld": 200
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "hoh",
+        "stateReturnsCalc.ND.lines.1b": 75010,
+        "stateReturnsCalc.ND.lines.18": 75010,
+        "stateReturnsCalc.ND.lines.20": 231,
+        "stateReturnsCalc.ND.lines.25": 231,
+        "stateReturnsCalc.ND.lines.33": 31,
+        "stateReturnsCalc.ND.amountOwed": 31
+      }
+    },
+    {
+      "id": "ND.2024.qss_wages_joint_column",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2024), qualifying_surviving_spouse, wages 129,160, ND withholding 400. Line 1a = 129,160; line 1b federal taxable income = 129,160 - federal standard deduction 29,200 = 99,960; no additions or subtractions; line 18 = 99,960; line 20: 2024 Tax Table row 99,950-100,000, joint column: 413; line 25 = 413; line 26 = 400; line 33 tax due = 13.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "w2s": [
+          {
+            "box1": 129160,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 129160,
+                "stateTaxWithheld": 400
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "spouseDeathYear": 2023,
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "qss",
+        "stateReturnsCalc.ND.lines.1b": 99960,
+        "stateReturnsCalc.ND.lines.18": 99960,
+        "stateReturnsCalc.ND.lines.20": 413,
+        "stateReturnsCalc.ND.lines.25": 413,
+        "stateReturnsCalc.ND.lines.33": 13,
+        "stateReturnsCalc.ND.amountOwed": 13
+      }
+    },
+    {
+      "id": "ND.2024.single_first_taxed_row",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2024), single, wages 61,800, ND withholding 0. Line 1a = 61,800; line 1b federal taxable income = 61,800 - federal standard deduction 14,600 = 47,200; no additions or subtractions; line 18 = 47,200; line 20: 2024 Tax Table row 47,200-47,250, single column: 1; line 25 = 1; line 26 = 0; line 33 tax due = 1 (less than $5.00, so the line is 0).",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 61800,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 61800,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "single",
+        "stateReturnsCalc.ND.lines.1b": 47200,
+        "stateReturnsCalc.ND.lines.18": 47200,
+        "stateReturnsCalc.ND.lines.20": 1,
+        "stateReturnsCalc.ND.lines.25": 1,
+        "stateReturnsCalc.ND.lines.33": 0
+      }
+    },
+    {
+      "id": "ND.2024.single_row_at_zero_bracket_top",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2024), single, wages 61,750, ND withholding 0. Line 1a = 61,750; line 1b federal taxable income = 61,750 - federal standard deduction 14,600 = 47,150; no additions or subtractions; line 18 = 47,150; line 20: 2024 Tax Table row 47,150-47,200, single column: 0; line 25 = 0; line 26 = 0; line 33 tax due = 0.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 61750,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 61750,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "single",
+        "stateReturnsCalc.ND.lines.1b": 47150,
+        "stateReturnsCalc.ND.lines.18": 47150,
+        "stateReturnsCalc.ND.lines.20": 0,
+        "stateReturnsCalc.ND.lines.25": 0
+      }
+    },
+    {
+      "id": "ND.2024.single_top_bracket_schedule",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 300,000. Line 1b = 300,000 - 14,600 = 285,400; line 18 = 285,400 (100,000 or more, so the rate schedule): 2024 Tax Rate Schedule (single): 3725.48 + 2.5% x (285400 - 238200) = 4905.48, rounded 4905; line 20 = line 25 = 4905.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 300000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 300000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.18": 285400,
+        "stateReturnsCalc.ND.lines.20": 4905,
+        "stateReturnsCalc.ND.lines.25": 4905,
+        "stateReturnsCalc.ND.amountOwed": 4905
+      }
+    },
+    {
+      "id": "ND.2024.mfj_one_earner_schedule",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Married filing jointly, one earner with wages 250,000 (the spouse has no qualified income, so no marriage penalty credit). Line 1b = 250,000 - 29,200 = 220,800; line 20: 2024 Tax Rate Schedule (joint): 1.95% x (220800 - 78775) = 2769.49, rounded 2769; line 22 = 0; line 25 = 2769.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.other_credits.marriage_penalty"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 250000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 250000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.18": 220800,
+        "stateReturnsCalc.ND.lines.20": 2769,
+        "stateReturnsCalc.ND.lines.22": 0,
+        "stateReturnsCalc.ND.lines.25": 2769
+      }
+    },
+    {
+      "id": "ND.2024.zero_income_negative_1b",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, no income. Federal taxable income figures 0 - 14,600 = -14,600: the booklet (line 1b) says to enter the negative number; line 4b = -14,600; line 18 \"if less than zero, enter 0\" = 0; line 20 = 0; line 25 = 0.",
+      "covers": [
+        "ND.starting_point",
+        "ND.rates_brackets",
+        "ND.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.1b": -14600,
+        "stateReturnsCalc.ND.lines.4b": -14600,
+        "stateReturnsCalc.ND.lines.18": 0,
+        "stateReturnsCalc.ND.lines.20": 0,
+        "stateReturnsCalc.ND.lines.25": 0,
+        "stateReturnsCalc.ND.refund": 0,
+        "stateReturnsCalc.ND.amountOwed": 0
+      }
+    },
+    {
+      "id": "ND.2024.marriage_penalty_credit_two_earners",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Married filing jointly, wages 100,000 (taxpayer) and 100,000 (spouse). Line 18 = 200,000 - 29,200 = 170,800; line 20: 2024 Tax Rate Schedule (joint): 1.95% x (170800 - 78775) = 1794.49, rounded 1794. Marriage penalty credit worksheet (2024 booklet p. 14): line 1 = 170,800 > 78,836; lines 3a/3b qualified income = wages 100,000 / 100,000; line 4 = 100,000 > 46,275; line 5 = 14,600; line 6 = 85,400; line 7 single schedule on 85,400 = 745.875 -> 746; line 8 = 85,400; line 9 = 745.875 -> 746; line 10 joint schedule on 170,800 = 1794.487 -> 1794; line 11 = 1492; line 12 = 302; line 13 = 303; line 14 = line 22 = 302 (each tax line rounded to whole dollars, the form's rounding); line 25 = 1794 - 302 = 1492.",
+      "covers": [
+        "ND.other_credits.marriage_penalty",
+        "ND.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.MP-6": 85400,
+        "stateReturnsCalc.ND.lines.MP-7": 746,
+        "stateReturnsCalc.ND.lines.MP-9": 746,
+        "stateReturnsCalc.ND.lines.MP-10": 1794,
+        "stateReturnsCalc.ND.lines.MP-12": 302,
+        "stateReturnsCalc.ND.lines.22": 302,
+        "stateReturnsCalc.ND.lines.20": 1794,
+        "stateReturnsCalc.ND.lines.25": 1492
+      }
+    },
+    {
+      "id": "ND.2024.marriage_penalty_credit_capped",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Married filing jointly, wages 150,000 (taxpayer) and 150,000 (spouse). Line 18 = 300,000 - 29,200 = 270,800; line 20: 2024 Tax Rate Schedule (joint): 1.95% x (270800 - 78775) = 3744.49, rounded 3744. Marriage penalty credit worksheet (2024 booklet p. 14): line 1 = 270,800 > 78,836; lines 3a/3b qualified income = wages 150,000 / 150,000; line 4 = 150,000 > 46,275; line 5 = 14,600; line 6 = 135,400; line 7 single schedule on 135,400 = 1720.875 -> 1721; line 8 = 135,400; line 9 = 1720.875 -> 1721; line 10 joint schedule on 270,800 = 3744.488 -> 3744; line 11 = 3442; line 12 = 302; line 13 = 303; line 14 = line 22 = 302 (each tax line rounded to whole dollars, the form's rounding); line 25 = 3744 - 302 = 3442.",
+      "covers": [
+        "ND.other_credits.marriage_penalty",
+        "ND.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.MP-6": 135400,
+        "stateReturnsCalc.ND.lines.MP-7": 1721,
+        "stateReturnsCalc.ND.lines.MP-9": 1721,
+        "stateReturnsCalc.ND.lines.MP-10": 3744,
+        "stateReturnsCalc.ND.lines.MP-12": 302,
+        "stateReturnsCalc.ND.lines.22": 302,
+        "stateReturnsCalc.ND.lines.20": 3744,
+        "stateReturnsCalc.ND.lines.25": 3442
+      }
+    },
+    {
+      "id": "ND.2024.marriage_penalty_lower_spouse_under_test",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Married filing jointly, wages 150,000 and 40,000. Line 18 = 160,800 (over 78,836) but the smaller qualified income 40,000 is not more than 46,275: worksheet line 5 \"Stop\"; line 22 = 0; line 20: 2024 Tax Rate Schedule (joint): 1.95% x (160800 - 78775) = 1599.49, rounded 1599.",
+      "covers": [
+        "ND.other_credits.marriage_penalty"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.22": 0,
+        "stateReturnsCalc.ND.lines.25": 1599
+      }
+    },
+    {
+      "id": "ND.2025.single_wages_mid_schedule",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2025), single, wages 70,010, ND withholding 500. Line 1a = 70,010; line 1b federal taxable income = 70,010 - federal standard deduction 15,750 = 54,260; no additions or subtractions; line 18 = 54,260; line 20: 2025 Tax Table row 54,250-54,300, single column: 113; line 25 = 113; line 26 = 500; line 29 overpayment = line 32 refund = 387.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70010,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 70010,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "single",
+        "stateReturnsCalc.ND.lines.1b": 54260,
+        "stateReturnsCalc.ND.lines.18": 54260,
+        "stateReturnsCalc.ND.lines.20": 113,
+        "stateReturnsCalc.ND.lines.25": 113,
+        "stateReturnsCalc.ND.lines.32": 387,
+        "stateReturnsCalc.ND.refund": 387
+      }
+    },
+    {
+      "id": "ND.2025.mfj_wages_mid_schedule",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2025), married_joint, wages 116,520, ND withholding 300. Line 1a = 116,520; line 1b federal taxable income = 116,520 - federal standard deduction 31,500 = 85,020; no additions or subtractions; line 18 = 85,020; line 20: 2025 Tax Table row 85,000-85,050, joint column: 79; line 25 = 79; line 26 = 300; line 29 overpayment = line 32 refund = 221.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 116520,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 116520,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "joint",
+        "stateReturnsCalc.ND.lines.1b": 85020,
+        "stateReturnsCalc.ND.lines.18": 85020,
+        "stateReturnsCalc.ND.lines.20": 79,
+        "stateReturnsCalc.ND.lines.25": 79,
+        "stateReturnsCalc.ND.lines.32": 221,
+        "stateReturnsCalc.ND.refund": 221
+      }
+    },
+    {
+      "id": "ND.2025.mfs_wages_mid_schedule",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2025), married_separate, wages 56,770, ND withholding 0. Line 1a = 56,770; line 1b federal taxable income = 56,770 - federal standard deduction 15,750 = 41,020; no additions or subtractions; line 18 = 41,020; line 20: 2025 Tax Table row 41,000-41,050, separate column: 11; line 25 = 11; line 26 = 0; line 33 tax due = 11.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 56770,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 56770,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "separate",
+        "stateReturnsCalc.ND.lines.1b": 41020,
+        "stateReturnsCalc.ND.lines.18": 41020,
+        "stateReturnsCalc.ND.lines.20": 11,
+        "stateReturnsCalc.ND.lines.25": 11,
+        "stateReturnsCalc.ND.lines.33": 11,
+        "stateReturnsCalc.ND.amountOwed": 11
+      }
+    },
+    {
+      "id": "ND.2025.hoh_wages_mid_schedule",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2025), head_of_household, wages 98,635, ND withholding 200. Line 1a = 98,635; line 1b federal taxable income = 98,635 - federal standard deduction 23,625 = 75,010; no additions or subtractions; line 18 = 75,010; line 20: 2025 Tax Table row 75,000-75,050, hoh column: 196; line 25 = 196; line 26 = 200; line 29 overpayment = line 32 refund = 4 (less than $5.00, so the line is 0).",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 98635,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 98635,
+                "stateTaxWithheld": 200
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "hoh",
+        "stateReturnsCalc.ND.lines.1b": 75010,
+        "stateReturnsCalc.ND.lines.18": 75010,
+        "stateReturnsCalc.ND.lines.20": 196,
+        "stateReturnsCalc.ND.lines.25": 196,
+        "stateReturnsCalc.ND.lines.32": 0
+      }
+    },
+    {
+      "id": "ND.2025.qss_wages_joint_column",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2025), qualifying_surviving_spouse, wages 131,460, ND withholding 400. Line 1a = 131,460; line 1b federal taxable income = 131,460 - federal standard deduction 31,500 = 99,960; no additions or subtractions; line 18 = 99,960; line 20: 2025 Tax Table row 99,950-100,000, joint column: 371; line 25 = 371; line 26 = 400; line 29 overpayment = line 32 refund = 29.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "w2s": [
+          {
+            "box1": 131460,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 131460,
+                "stateTaxWithheld": 400
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "spouseDeathYear": 2024,
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "qss",
+        "stateReturnsCalc.ND.lines.1b": 99960,
+        "stateReturnsCalc.ND.lines.18": 99960,
+        "stateReturnsCalc.ND.lines.20": 371,
+        "stateReturnsCalc.ND.lines.25": 371,
+        "stateReturnsCalc.ND.lines.32": 29,
+        "stateReturnsCalc.ND.refund": 29
+      }
+    },
+    {
+      "id": "ND.2025.single_first_taxed_row",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2025), single, wages 64,250, ND withholding 0. Line 1a = 64,250; line 1b federal taxable income = 64,250 - federal standard deduction 15,750 = 48,500; no additions or subtractions; line 18 = 48,500; line 20: 2025 Tax Table row 48,500-48,550, single column: 1; line 25 = 1; line 26 = 0; line 33 tax due = 1 (less than $5.00, so the line is 0).",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 64250,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 64250,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "single",
+        "stateReturnsCalc.ND.lines.1b": 48500,
+        "stateReturnsCalc.ND.lines.18": 48500,
+        "stateReturnsCalc.ND.lines.20": 1,
+        "stateReturnsCalc.ND.lines.25": 1,
+        "stateReturnsCalc.ND.lines.33": 0
+      }
+    },
+    {
+      "id": "ND.2025.single_row_at_zero_bracket_top",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Form ND-1 (2025), single, wages 64,200, ND withholding 0. Line 1a = 64,200; line 1b federal taxable income = 64,200 - federal standard deduction 15,750 = 48,450; no additions or subtractions; line 18 = 48,450; line 20: 2025 Tax Table row 48,450-48,500, single column: 0; line 25 = 0; line 26 = 0; line 33 tax due = 0.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 64200,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 64200,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "single",
+        "stateReturnsCalc.ND.lines.1b": 48450,
+        "stateReturnsCalc.ND.lines.18": 48450,
+        "stateReturnsCalc.ND.lines.20": 0,
+        "stateReturnsCalc.ND.lines.25": 0
+      }
+    },
+    {
+      "id": "ND.2025.single_top_bracket_schedule",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 300,000. Line 1b = 300,000 - 15,750 = 284,250; line 18 = 284,250 (100,000 or more, so the rate schedule): 2025 Tax Rate Schedule (single): 3828.83 + 2.5% x (284250 - 244825) = 4814.45, rounded 4814; line 20 = line 25 = 4814.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 300000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 300000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.18": 284250,
+        "stateReturnsCalc.ND.lines.20": 4814,
+        "stateReturnsCalc.ND.lines.25": 4814,
+        "stateReturnsCalc.ND.amountOwed": 4814
+      }
+    },
+    {
+      "id": "ND.2025.mfj_one_earner_schedule",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Married filing jointly, one earner with wages 250,000 (the spouse has no qualified income, so no marriage penalty credit). Line 1b = 250,000 - 31,500 = 218,500; line 20: 2025 Tax Rate Schedule (joint): 1.95% x (218500 - 80975) = 2681.74, rounded 2682; line 22 = 0; line 25 = 2682.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.other_credits.marriage_penalty"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 250000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 250000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.18": 218500,
+        "stateReturnsCalc.ND.lines.20": 2682,
+        "stateReturnsCalc.ND.lines.22": 0,
+        "stateReturnsCalc.ND.lines.25": 2682
+      }
+    },
+    {
+      "id": "ND.2025.zero_income_negative_1b",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, no income. Federal taxable income figures 0 - 15,750 = -15,750: the booklet (line 1b) says to enter the negative number; line 4b = -15,750; line 18 \"if less than zero, enter 0\" = 0; line 20 = 0; line 25 = 0.",
+      "covers": [
+        "ND.starting_point",
+        "ND.rates_brackets",
+        "ND.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.1b": -15750,
+        "stateReturnsCalc.ND.lines.4b": -15750,
+        "stateReturnsCalc.ND.lines.18": 0,
+        "stateReturnsCalc.ND.lines.20": 0,
+        "stateReturnsCalc.ND.lines.25": 0,
+        "stateReturnsCalc.ND.refund": 0,
+        "stateReturnsCalc.ND.amountOwed": 0
+      }
+    },
+    {
+      "id": "ND.2025.marriage_penalty_credit_two_earners",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Married filing jointly, wages 100,000 (taxpayer) and 100,000 (spouse). Line 18 = 200,000 - 31,500 = 168,500; line 20: 2025 Tax Rate Schedule (joint): 1.95% x (168500 - 80975) = 1706.74, rounded 1707. Marriage penalty credit worksheet (2025 booklet p. 14): line 1 = 168,500 > 81,036; lines 3a/3b qualified income = wages 100,000 / 100,000; line 4 = 100,000 > 47,550; line 5 = 15,750; line 6 = 84,250; line 7 single schedule on 84,250 = 697.612 -> 698; line 8 = 84,250; line 9 = 697.612 -> 698; line 10 joint schedule on 168,500 = 1706.737 -> 1707; line 11 = 1396; line 12 = 311; line 13 = 312; line 14 = line 22 = 311 (each tax line rounded to whole dollars, the form's rounding); line 25 = 1707 - 311 = 1396.",
+      "covers": [
+        "ND.other_credits.marriage_penalty",
+        "ND.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.MP-6": 84250,
+        "stateReturnsCalc.ND.lines.MP-7": 698,
+        "stateReturnsCalc.ND.lines.MP-9": 698,
+        "stateReturnsCalc.ND.lines.MP-10": 1707,
+        "stateReturnsCalc.ND.lines.MP-12": 311,
+        "stateReturnsCalc.ND.lines.22": 311,
+        "stateReturnsCalc.ND.lines.20": 1707,
+        "stateReturnsCalc.ND.lines.25": 1396
+      }
+    },
+    {
+      "id": "ND.2025.marriage_penalty_credit_capped",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Married filing jointly, wages 150,000 (taxpayer) and 150,000 (spouse). Line 18 = 300,000 - 31,500 = 268,500; line 20: 2025 Tax Rate Schedule (joint): 1.95% x (268500 - 80975) = 3656.74, rounded 3657. Marriage penalty credit worksheet (2025 booklet p. 14): line 1 = 268,500 > 81,036; lines 3a/3b qualified income = wages 150,000 / 150,000; line 4 = 150,000 > 47,550; line 5 = 15,750; line 6 = 134,250; line 7 single schedule on 134,250 = 1672.612 -> 1673; line 8 = 134,250; line 9 = 1672.612 -> 1673; line 10 joint schedule on 268,500 = 3656.738 -> 3657; line 11 = 3346; line 12 = 311; line 13 = 312; line 14 = line 22 = 311 (each tax line rounded to whole dollars, the form's rounding); line 25 = 3657 - 311 = 3346.",
+      "covers": [
+        "ND.other_credits.marriage_penalty",
+        "ND.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.MP-6": 134250,
+        "stateReturnsCalc.ND.lines.MP-7": 1673,
+        "stateReturnsCalc.ND.lines.MP-9": 1673,
+        "stateReturnsCalc.ND.lines.MP-10": 3657,
+        "stateReturnsCalc.ND.lines.MP-12": 311,
+        "stateReturnsCalc.ND.lines.22": 311,
+        "stateReturnsCalc.ND.lines.20": 3657,
+        "stateReturnsCalc.ND.lines.25": 3346
+      }
+    },
+    {
+      "id": "ND.2025.marriage_penalty_lower_spouse_under_test",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Married filing jointly, wages 150,000 and 40,000. Line 18 = 158,500 (over 81,036) but the smaller qualified income 40,000 is not more than 47,550: worksheet line 5 \"Stop\"; line 22 = 0; line 20: 2025 Tax Rate Schedule (joint): 1.95% x (158500 - 80975) = 1511.74, rounded 1512.",
+      "covers": [
+        "ND.other_credits.marriage_penalty"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.22": 0,
+        "stateReturnsCalc.ND.lines.25": 1512
+      }
+    },
+    {
+      "id": "ND.2026.single_wages_mid_schedule",
+      "jurisdiction": "ND",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+      "sourceNote": "Form ND-1 (2026), single, wages 70,360, ND withholding 500. Line 1a = 70,360; line 1b federal taxable income = 70,360 - federal standard deduction 16,100 = 54,260; no additions or subtractions; line 18 = 54,260; line 20: 2026 Tax Table not published: the rate schedule at the midpoint 54,275 of row 54,250-54,300 = 91.6500, rounded 92; line 25 = 92; line 26 = 500; line 29 overpayment = line 32 refund = 408.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70360,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 70360,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "single",
+        "stateReturnsCalc.ND.lines.1b": 54260,
+        "stateReturnsCalc.ND.lines.18": 54260,
+        "stateReturnsCalc.ND.lines.20": 92,
+        "stateReturnsCalc.ND.lines.25": 92,
+        "stateReturnsCalc.ND.lines.32": 408,
+        "stateReturnsCalc.ND.refund": 408
+      }
+    },
+    {
+      "id": "ND.2026.mfj_wages_mid_schedule",
+      "jurisdiction": "ND",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+      "sourceNote": "Form ND-1 (2026), married_joint, wages 117,220, ND withholding 300. Line 1a = 117,220; line 1b federal taxable income = 117,220 - federal standard deduction 32,200 = 85,020; no additions or subtractions; line 18 = 85,020; line 20: 2026 Tax Table not published: the rate schedule at the midpoint 85,025 of row 85,000-85,050 = 43.3875, rounded 43; line 25 = 43; line 26 = 300; line 29 overpayment = line 32 refund = 257.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 117220,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 117220,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "joint",
+        "stateReturnsCalc.ND.lines.1b": 85020,
+        "stateReturnsCalc.ND.lines.18": 85020,
+        "stateReturnsCalc.ND.lines.20": 43,
+        "stateReturnsCalc.ND.lines.25": 43,
+        "stateReturnsCalc.ND.lines.32": 257,
+        "stateReturnsCalc.ND.refund": 257
+      }
+    },
+    {
+      "id": "ND.2026.mfs_wages_mid_schedule",
+      "jurisdiction": "ND",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+      "sourceNote": "Form ND-1 (2026), married_separate, wages 57,120, ND withholding 0. Line 1a = 57,120; line 1b federal taxable income = 57,120 - federal standard deduction 16,100 = 41,020; no additions or subtractions; line 18 = 41,020; line 20: 2026 Tax Table not published: the rate schedule at the midpoint 41,025 of row 41,000-41,050 = 0.0000, rounded 0; line 25 = 0; line 26 = 0; line 33 tax due = 0.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 57120,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 57120,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "separate",
+        "stateReturnsCalc.ND.lines.1b": 41020,
+        "stateReturnsCalc.ND.lines.18": 41020,
+        "stateReturnsCalc.ND.lines.20": 0,
+        "stateReturnsCalc.ND.lines.25": 0
+      }
+    },
+    {
+      "id": "ND.2026.hoh_wages_mid_schedule",
+      "jurisdiction": "ND",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+      "sourceNote": "Form ND-1 (2026), head_of_household, wages 99,160, ND withholding 200. Line 1a = 99,160; line 1b federal taxable income = 99,160 - federal standard deduction 24,150 = 75,010; no additions or subtractions; line 18 = 75,010; line 20: 2026 Tax Table not published: the rate schedule at the midpoint 75,025 of row 75,000-75,050 = 168.1875, rounded 168; line 25 = 168; line 26 = 200; line 29 overpayment = line 32 refund = 32.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.withholding_payments"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 99160,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 99160,
+                "stateTaxWithheld": 200
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid1",
+              "dateOfBirth": "2015-02-02",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "hoh",
+        "stateReturnsCalc.ND.lines.1b": 75010,
+        "stateReturnsCalc.ND.lines.18": 75010,
+        "stateReturnsCalc.ND.lines.20": 168,
+        "stateReturnsCalc.ND.lines.25": 168,
+        "stateReturnsCalc.ND.lines.32": 32,
+        "stateReturnsCalc.ND.refund": 32
+      }
+    },
+    {
+      "id": "ND.2026.single_first_taxed_row",
+      "jurisdiction": "ND",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+      "sourceNote": "Form ND-1 (2026), single, wages 65,700, ND withholding 0. Line 1a = 65,700; line 1b federal taxable income = 65,700 - federal standard deduction 16,100 = 49,600; no additions or subtractions; line 18 = 49,600; line 20: 2026 Tax Table not published: the rate schedule at the midpoint 49,625 of row 49,600-49,650 = 0.9750, rounded 1; line 25 = 1; line 26 = 0; line 33 tax due = 1 (less than $5.00, so the line is 0).",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 65700,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 65700,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "single",
+        "stateReturnsCalc.ND.lines.1b": 49600,
+        "stateReturnsCalc.ND.lines.18": 49600,
+        "stateReturnsCalc.ND.lines.20": 1,
+        "stateReturnsCalc.ND.lines.25": 1,
+        "stateReturnsCalc.ND.lines.33": 0
+      }
+    },
+    {
+      "id": "ND.2026.single_row_at_zero_bracket_top",
+      "jurisdiction": "ND",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+      "sourceNote": "Form ND-1 (2026), single, wages 65,650, ND withholding 0. Line 1a = 65,650; line 1b federal taxable income = 65,650 - federal standard deduction 16,100 = 49,550; no additions or subtractions; line 18 = 49,550; line 20: 2026 Tax Table not published: the rate schedule at the midpoint 49,575 of row 49,550-49,600 = 0.0000, rounded 0; line 25 = 0; line 26 = 0; line 33 tax due = 0.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 65650,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 65650,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.stateFilingStatus": "single",
+        "stateReturnsCalc.ND.lines.1b": 49550,
+        "stateReturnsCalc.ND.lines.18": 49550,
+        "stateReturnsCalc.ND.lines.20": 0,
+        "stateReturnsCalc.ND.lines.25": 0
+      }
+    },
+    {
+      "id": "ND.2026.single_top_bracket_schedule",
+      "jurisdiction": "ND",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+      "sourceNote": "Single, wages 300,000. Line 1b = 300,000 - 16,100 = 283,900; line 18 = 283,900 (100,000 or more, so the rate schedule): 2026 Tax Rate Schedule (single): 3916.09 + 2.5% x (283900 - 250400) = 4753.59, rounded 4754; line 20 = line 25 = 4754.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 300000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 300000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.18": 283900,
+        "stateReturnsCalc.ND.lines.20": 4754,
+        "stateReturnsCalc.ND.lines.25": 4754,
+        "stateReturnsCalc.ND.amountOwed": 4754
+      }
+    },
+    {
+      "id": "ND.2026.mfj_one_earner_schedule",
+      "jurisdiction": "ND",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+      "sourceNote": "Married filing jointly, one earner with wages 250,000 (the spouse has no qualified income, so no marriage penalty credit). Line 1b = 250,000 - 32,200 = 217,800; line 20: 2026 Tax Rate Schedule (joint): 1.95% x (217800 - 82800) = 2632.50, rounded 2633; line 22 = 0; line 25 = 2633.",
+      "covers": [
+        "ND.rates_brackets",
+        "ND.starting_point",
+        "ND.standard_deduction",
+        "ND.filing_status_requirements",
+        "ND.other_credits.marriage_penalty"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 250000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 250000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.18": 217800,
+        "stateReturnsCalc.ND.lines.20": 2633,
+        "stateReturnsCalc.ND.lines.22": 0,
+        "stateReturnsCalc.ND.lines.25": 2633
+      }
+    },
+    {
+      "id": "ND.2026.zero_income_negative_1b",
+      "jurisdiction": "ND",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+      "sourceNote": "Single, no income. Federal taxable income figures 0 - 16,100 = -16,100: the booklet (line 1b) says to enter the negative number; line 4b = -16,100; line 18 \"if less than zero, enter 0\" = 0; line 20 = 0; line 25 = 0.",
+      "covers": [
+        "ND.starting_point",
+        "ND.rates_brackets",
+        "ND.standard_deduction"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.1b": -16100,
+        "stateReturnsCalc.ND.lines.4b": -16100,
+        "stateReturnsCalc.ND.lines.18": 0,
+        "stateReturnsCalc.ND.lines.20": 0,
+        "stateReturnsCalc.ND.lines.25": 0,
+        "stateReturnsCalc.ND.refund": 0,
+        "stateReturnsCalc.ND.amountOwed": 0
+      }
+    },
+    {
+      "id": "ND.2026.marriage_penalty_credit_two_earners",
+      "jurisdiction": "ND",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+      "sourceNote": "Married filing jointly, wages 100,000 (taxpayer) and 100,000 (spouse). Line 18 = 200,000 - 32,200 = 167,800; line 20: 2026 Tax Rate Schedule (joint): 1.95% x (167800 - 82800) = 1657.50, rounded 1658. Marriage penalty credit worksheet (2025 figures carried to 2026): line 1 = 167,800 > 81,036; lines 3a/3b qualified income = wages 100,000 / 100,000; line 4 = 100,000 > 47,550; line 5 = 15,750; line 6 = 84,250; line 7 single schedule on 84,250 = 676.163 -> 676; line 8 = 83,550; line 9 = 662.513 -> 663; line 10 joint schedule on 167,800 = 1657.500 -> 1658; line 11 = 1339; line 12 = 319; line 13 = 312; line 14 = line 22 = 312 (each tax line rounded to whole dollars, the form's rounding); line 25 = 1658 - 312 = 1346.",
+      "covers": [
+        "ND.other_credits.marriage_penalty",
+        "ND.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.MP-6": 84250,
+        "stateReturnsCalc.ND.lines.MP-7": 676,
+        "stateReturnsCalc.ND.lines.MP-9": 663,
+        "stateReturnsCalc.ND.lines.MP-10": 1658,
+        "stateReturnsCalc.ND.lines.MP-12": 319,
+        "stateReturnsCalc.ND.lines.22": 312,
+        "stateReturnsCalc.ND.lines.20": 1658,
+        "stateReturnsCalc.ND.lines.25": 1346
+      }
+    },
+    {
+      "id": "ND.2026.marriage_penalty_credit_capped",
+      "jurisdiction": "ND",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+      "sourceNote": "Married filing jointly, wages 150,000 (taxpayer) and 150,000 (spouse). Line 18 = 300,000 - 32,200 = 267,800; line 20: 2026 Tax Rate Schedule (joint): 1.95% x (267800 - 82800) = 3607.50, rounded 3608. Marriage penalty credit worksheet (2025 figures carried to 2026): line 1 = 267,800 > 81,036; lines 3a/3b qualified income = wages 150,000 / 150,000; line 4 = 150,000 > 47,550; line 5 = 15,750; line 6 = 134,250; line 7 single schedule on 134,250 = 1651.162 -> 1651; line 8 = 133,550; line 9 = 1637.513 -> 1638; line 10 joint schedule on 267,800 = 3607.500 -> 3608; line 11 = 3289; line 12 = 319; line 13 = 312; line 14 = line 22 = 312 (each tax line rounded to whole dollars, the form's rounding); line 25 = 3608 - 312 = 3296.",
+      "covers": [
+        "ND.other_credits.marriage_penalty",
+        "ND.rates_brackets"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.MP-6": 134250,
+        "stateReturnsCalc.ND.lines.MP-7": 1651,
+        "stateReturnsCalc.ND.lines.MP-9": 1638,
+        "stateReturnsCalc.ND.lines.MP-10": 3608,
+        "stateReturnsCalc.ND.lines.MP-12": 319,
+        "stateReturnsCalc.ND.lines.22": 312,
+        "stateReturnsCalc.ND.lines.20": 3608,
+        "stateReturnsCalc.ND.lines.25": 3296
+      }
+    },
+    {
+      "id": "ND.2026.marriage_penalty_lower_spouse_under_test",
+      "jurisdiction": "ND",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28709-form-nd-1es-2026.pdf",
+      "sourceNote": "Married filing jointly, wages 150,000 and 40,000. Line 18 = 157,800 (over 81,036) but the smaller qualified income 40,000 is not more than 47,550: worksheet line 5 \"Stop\"; line 22 = 0; line 20: 2026 Tax Rate Schedule (joint): 1.95% x (157800 - 82800) = 1462.50, rounded 1463.",
+      "covers": [
+        "ND.other_credits.marriage_penalty"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.22": 0,
+        "stateReturnsCalc.ND.lines.25": 1463
+      }
+    },
+    {
+      "id": "ND.2024.ltcg_and_qualified_dividend_exclusions",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 60,000, qualified dividends 2,000 (1099-DIV boxes 1a and 1b), long-term gain 10,000 on a 1099-B sale. Line 1b = 72,000 - 14,600 = 57,400. Capital gain worksheet: Schedule D line 15 = 10,000, line 16 = 10,000, line 3 = line 5 = line 7 = 10,000, line 8 = 40% = 4,000 = ND-1 line 6. Line 13: 40% of Form 1040 line 3a 2,000 = 800. Line 17 = 4,800; line 18 = 52,600; line 20: 2024 Tax Table row 52,600-52,650, single column: 107.",
+      "covers": [
+        "ND.capital_gains",
+        "ND.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 2000,
+              "qualifiedDividends": 2000
+            }
+          ],
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "dateAcquired": "2021-01-10",
+              "dateSold": "2024-06-10",
+              "proceeds": 30000,
+              "costBasis": 20000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.1b": 57400,
+        "stateReturnsCalc.ND.lines.CG-3": 10000,
+        "stateReturnsCalc.ND.lines.6": 4000,
+        "stateReturnsCalc.ND.lines.13": 800,
+        "stateReturnsCalc.ND.lines.18": 52600,
+        "stateReturnsCalc.ND.lines.20": 107
+      }
+    },
+    {
+      "id": "ND.2024.ltcg_offset_by_short_term_loss",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 60,000, long-term gain 5,000 and short-term loss 8,000. Schedule D line 15 = 5,000, line 16 = -3,000: worksheet line 2 \"If zero or less, stop here; no exclusion is allowed\"; line 6 = 0.",
+      "covers": [
+        "ND.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "A",
+              "dateAcquired": "2021-01-10",
+              "dateSold": "2024-06-10",
+              "proceeds": 15000,
+              "costBasis": 10000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            },
+            {
+              "id": 2,
+              "description": "B",
+              "dateAcquired": "2024-01-10",
+              "dateSold": "2024-03-10",
+              "proceeds": 2000,
+              "costBasis": 10000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.CG-1": 5000,
+        "stateReturnsCalc.ND.lines.CG-2": -3000,
+        "stateReturnsCalc.ND.lines.6": 0
+      }
+    },
+    {
+      "id": "ND.2024.us_obligation_interest",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 70,000, 1099-INT box 3 (U.S. savings bonds and Treasury obligations) 3,000. Line 1b = 58,400; line 5 = 3,000; line 18 = 55,400; line 20: 2024 Tax Table row 55,400-55,450, single column: 161.",
+      "covers": [
+        "ND.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Treasury",
+              "amount": 0,
+              "treasuryInterest": 3000
+            }
+          ]
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.5": 3000,
+        "stateReturnsCalc.ND.lines.18": 55400,
+        "stateReturnsCalc.ND.lines.20": 161
+      }
+    },
+    {
+      "id": "ND.2024.military_retirement_and_pay",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 80,000 of which 5,000 is National Guard pay, and a military retirement 1099-R (DFAS) of 40,000 fully taxable. Line 1b = 120,000 - 14,600 = 105,400; line 11 military pay exclusion = 5,000; line 14 military retirement benefit exclusion = 40,000 (Form 1040 line 5b); line 18 = 60,400; line 20: 2024 Tax Table row 60,400-60,450, single column: 259.",
+      "covers": [
+        "ND.retirement_income.military_other",
+        "ND.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "adjustments",
+            "itemKey": "nd-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "ND",
+            "section": "adjustments",
+            "itemKey": "nd-income-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "militaryPay": 5000
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.11": 5000,
+        "stateReturnsCalc.ND.lines.14": 40000,
+        "stateReturnsCalc.ND.lines.18": 60400,
+        "stateReturnsCalc.ND.lines.20": 259
+      }
+    },
+    {
+      "id": "ND.2024.peace_officer_and_railroad_retirement",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 50,000, a licensed peace officer pension 1099-R of 30,000 and a Railroad Retirement Board RRB-1099-R of 20,000, both fully taxable. Line 1b = 100,000 - 14,600 = 85,400; line 8 = 20,000; line 9 = 30,000; line 18 = 35,400.",
+      "covers": [
+        "ND.retirement_income.military_other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "PERS",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "RRB",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "adjustments",
+            "itemKey": "nd-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "peace_officer"
+              },
+              {
+                "id": 2,
+                "sourceId": 2,
+                "kind": "rrb"
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.8": 20000,
+        "stateReturnsCalc.ND.lines.9": 30000,
+        "stateReturnsCalc.ND.lines.18": 35400
+      }
+    },
+    {
+      "id": "ND.2024.college_save_cap_single",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "single, wages 90,000, College SAVE contributions 7,000. Line 12: deduction up to $5,000 ($10,000 married filing jointly) = 5,000; line 18 = 75,400 - 5,000 = 70,400; line 20: 2024 Tax Table row 70,400-70,450, single column: 454.",
+      "covers": [
+        "ND.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "adjustments",
+            "itemKey": "nd-income-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "collegeSaveContributions": 7000
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.12": 5000,
+        "stateReturnsCalc.ND.lines.18": 70400,
+        "stateReturnsCalc.ND.lines.20": 454
+      }
+    },
+    {
+      "id": "ND.2024.college_save_cap_joint",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "married_joint, wages 150,000, College SAVE contributions 12,000. Line 12: deduction up to $5,000 ($10,000 married filing jointly) = 10,000; line 18 = 120,800 - 10,000 = 110,800; line 20: 2024 Tax Rate Schedule (joint): 1.95% x (110800 - 78775) = 624.49, rounded 624.",
+      "covers": [
+        "ND.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "adjustments",
+            "itemKey": "nd-income-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "collegeSaveContributions": 12000
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.12": 10000,
+        "stateReturnsCalc.ND.lines.18": 110800,
+        "stateReturnsCalc.ND.lines.20": 624
+      }
+    },
+    {
+      "id": "ND.2024.schedule_nd1sa_lump_sum_organ_donor_stillborn",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/28710-schedule-nd-1sa-2024.pdf",
+      "sourceNote": "Single, wages 90,000, other income 4,000 (Form 1040 line 8). Schedule ND-1SA: line 1 lump sum distribution (Form 4972 lines 6 + 10) 4,000 = line 3 = ND-1 line 3; line 6 organ donor expenses 12,000 limited to 10,000; line 8a one stillborn child = 5,088 (2024 ND-1SA instructions); line 11 = 15,088 = ND-1 line 16. Line 1b = 79,400; line 4b = 83,400; line 18 = 68,312; line 20: 2024 Tax Table row 68,300-68,350, single column: 413.",
+      "covers": [
+        "ND.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Other",
+              "amount": 4000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "adjustments",
+            "itemKey": "nd-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "lumpSum4972": 4000,
+                "organDonorExpenses": 12000,
+                "stillbornChildren": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.3": 4000,
+        "stateReturnsCalc.ND.lines.4a": 4000,
+        "stateReturnsCalc.ND.lines.SA-6": 10000,
+        "stateReturnsCalc.ND.lines.SA-8a": 5088,
+        "stateReturnsCalc.ND.lines.16": 15088,
+        "stateReturnsCalc.ND.lines.18": 68312,
+        "stateReturnsCalc.ND.lines.20": 413
+      }
+    },
+    {
+      "id": "ND.2024.federal_itemizer",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 120,000, federal Schedule A: mortgage interest 20,000 and real estate tax 6,000 = 26,000 (more than the 14,600 standard deduction). Line 1b is federal taxable income (Form 1040 line 15) = 120,000 - 26,000 = 94,000; line 18 = 94,000; line 20: 2024 Tax Table row 94,000-94,050, single column: 914.",
+      "covers": [
+        "ND.starting_point",
+        "ND.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "realEstateTax": 6000,
+          "mortgageInterest": 20000
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.1b": 94000,
+        "stateReturnsCalc.ND.lines.18": 94000,
+        "stateReturnsCalc.ND.lines.20": 914
+      }
+    },
+    {
+      "id": "ND.2024.estimated_payments_credit_forward",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 68,860: line 18 = 54,260, line 20 = line 25 = 139 (2024 Tax Table row 54,250-54,300, single column: 139). Withholding 100 (line 26), estimated payments 200 and last year's overpayment 50 (line 27 = 250); line 28 = 350; line 29 = 211; line 30 credit forward 20; line 31 contributions 10; line 32 refund = 181.",
+      "covers": [
+        "ND.withholding_payments",
+        "ND.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 68860,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 68860,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "credits",
+            "itemKey": "nd-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 200,
+                "priorYearOverpayment": 50,
+                "creditForward": 20,
+                "contributions": 10
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.27": 250,
+        "stateReturnsCalc.ND.lines.28": 350,
+        "stateReturnsCalc.ND.lines.29": 211,
+        "stateReturnsCalc.ND.lines.30": 20,
+        "stateReturnsCalc.ND.lines.31": 10,
+        "stateReturnsCalc.ND.lines.32": 181,
+        "stateReturnsCalc.ND.refund": 211
+      }
+    },
+    {
+      "id": "ND.2024.overpayment_under_5_dollars",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 68,860: line 25 = 139; withholding 142. Line 29: overpayment 3 is less than $5.00, enter 0; line 32 = 0.",
+      "covers": [
+        "ND.withholding_payments",
+        "ND.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 68860,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 68860,
+                "stateTaxWithheld": 142
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.25": 139,
+        "stateReturnsCalc.ND.lines.29": 0,
+        "stateReturnsCalc.ND.lines.32": 0
+      }
+    },
+    {
+      "id": "ND.2024.other_credits_nd1tc",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, line 20 = 139 (line 18 54,260); Schedule ND-1TC credits 50 on line 23; line 24 = 50; line 25 = 89.",
+      "covers": [
+        "ND.other_credits.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 68860,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 68860,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "credits",
+            "itemKey": "nd-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "otherCredits": 50
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.23": 50,
+        "stateReturnsCalc.ND.lines.25": 89
+      }
+    },
+    {
+      "id": "ND.2024.qbi_deduction_in_starting_point",
+      "jurisdiction": "ND",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2024-iit/2024-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, 1099-NEC self-employment income 120,000. Federal: Schedule SE 120,000 x 92.35% x 15.3% = 16,955.46, half deducted (Schedule 1 line 15) 8,477.73; AGI 111,522.27; less the 14,600 standard deduction = 96,922.27; QBI deduction = 20% of the smaller of QBI (120,000 - 8,477.73) and that taxable income = 19,384.45; Form 1040 line 15 = 77,538 = ND-1 line 1b.",
+      "covers": [
+        "ND.starting_point",
+        "ND.business_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 120000
+            }
+          ]
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.1b": 77538,
+        "taxableIncomeCalc.result": 77538
+      }
+    },
+    {
+      "id": "ND.2025.ltcg_and_qualified_dividend_exclusions",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 60,000, qualified dividends 2,000 (1099-DIV boxes 1a and 1b), long-term gain 10,000 on a 1099-B sale. Line 1b = 72,000 - 15,750 = 56,250. Capital gain worksheet: Schedule D line 15 = 10,000, line 16 = 10,000, line 3 = line 5 = line 7 = 10,000, line 8 = 40% = 4,000 = ND-1 line 6. Line 13: 40% of Form 1040 line 3a 2,000 = 800. Line 17 = 4,800; line 18 = 51,450; line 20: 2025 Tax Table row 51,450-51,500, single column: 59.",
+      "covers": [
+        "ND.capital_gains",
+        "ND.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 2000,
+              "qualifiedDividends": 2000
+            }
+          ],
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "dateAcquired": "2022-01-10",
+              "dateSold": "2025-06-10",
+              "proceeds": 30000,
+              "costBasis": 20000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.1b": 56250,
+        "stateReturnsCalc.ND.lines.CG-3": 10000,
+        "stateReturnsCalc.ND.lines.6": 4000,
+        "stateReturnsCalc.ND.lines.13": 800,
+        "stateReturnsCalc.ND.lines.18": 51450,
+        "stateReturnsCalc.ND.lines.20": 59
+      }
+    },
+    {
+      "id": "ND.2025.ltcg_offset_by_short_term_loss",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 60,000, long-term gain 5,000 and short-term loss 8,000. Schedule D line 15 = 5,000, line 16 = -3,000: worksheet line 2 \"If zero or less, stop here; no exclusion is allowed\"; line 6 = 0.",
+      "covers": [
+        "ND.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "A",
+              "dateAcquired": "2022-01-10",
+              "dateSold": "2025-06-10",
+              "proceeds": 15000,
+              "costBasis": 10000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            },
+            {
+              "id": 2,
+              "description": "B",
+              "dateAcquired": "2025-01-10",
+              "dateSold": "2025-03-10",
+              "proceeds": 2000,
+              "costBasis": 10000,
+              "reportedOn": "1099-B",
+              "basisReported": true
+            }
+          ]
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.CG-1": 5000,
+        "stateReturnsCalc.ND.lines.CG-2": -3000,
+        "stateReturnsCalc.ND.lines.6": 0
+      }
+    },
+    {
+      "id": "ND.2025.us_obligation_interest",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 70,000, 1099-INT box 3 (U.S. savings bonds and Treasury obligations) 3,000. Line 1b = 57,250; line 5 = 3,000; line 18 = 54,250; line 20: 2025 Tax Table row 54,250-54,300, single column: 113.",
+      "covers": [
+        "ND.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Treasury",
+              "amount": 0,
+              "treasuryInterest": 3000
+            }
+          ]
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.5": 3000,
+        "stateReturnsCalc.ND.lines.18": 54250,
+        "stateReturnsCalc.ND.lines.20": 113
+      }
+    },
+    {
+      "id": "ND.2025.military_retirement_and_pay",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 80,000 of which 5,000 is National Guard pay, and a military retirement 1099-R (DFAS) of 40,000 fully taxable. Line 1b = 120,000 - 15,750 = 104,250; line 11 military pay exclusion = 5,000; line 14 military retirement benefit exclusion = 40,000 (Form 1040 line 5b); line 18 = 59,250; line 20: 2025 Tax Table row 59,250-59,300, single column: 211.",
+      "covers": [
+        "ND.retirement_income.military_other",
+        "ND.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "adjustments",
+            "itemKey": "nd-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "ND",
+            "section": "adjustments",
+            "itemKey": "nd-income-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "militaryPay": 5000
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.11": 5000,
+        "stateReturnsCalc.ND.lines.14": 40000,
+        "stateReturnsCalc.ND.lines.18": 59250,
+        "stateReturnsCalc.ND.lines.20": 211
+      }
+    },
+    {
+      "id": "ND.2025.peace_officer_and_railroad_retirement",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 50,000, a licensed peace officer pension 1099-R of 30,000 and a Railroad Retirement Board RRB-1099-R of 20,000, both fully taxable. Line 1b = 100,000 - 15,750 = 84,250; line 8 = 20,000; line 9 = 30,000; line 18 = 34,250.",
+      "covers": [
+        "ND.retirement_income.military_other"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "PERS",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "RRB",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "adjustments",
+            "itemKey": "nd-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "peace_officer"
+              },
+              {
+                "id": 2,
+                "sourceId": 2,
+                "kind": "rrb"
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.8": 20000,
+        "stateReturnsCalc.ND.lines.9": 30000,
+        "stateReturnsCalc.ND.lines.18": 34250
+      }
+    },
+    {
+      "id": "ND.2025.college_save_cap_single",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "single, wages 90,000, College SAVE contributions 7,000. Line 12: deduction up to $5,000 ($10,000 married filing jointly) = 5,000; line 18 = 74,250 - 5,000 = 69,250; line 20: 2025 Tax Table row 69,250-69,300, single column: 406.",
+      "covers": [
+        "ND.education_529"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "adjustments",
+            "itemKey": "nd-income-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "collegeSaveContributions": 7000
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.12": 5000,
+        "stateReturnsCalc.ND.lines.18": 69250,
+        "stateReturnsCalc.ND.lines.20": 406
+      }
+    },
+    {
+      "id": "ND.2025.college_save_cap_joint",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "married_joint, wages 150,000, College SAVE contributions 12,000. Line 12: deduction up to $5,000 ($10,000 married filing jointly) = 10,000; line 18 = 118,500 - 10,000 = 108,500; line 20: 2025 Tax Rate Schedule (joint): 1.95% x (108500 - 80975) = 536.74, rounded 537.",
+      "covers": [
+        "ND.education_529"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "adjustments",
+            "itemKey": "nd-income-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "collegeSaveContributions": 12000
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.12": 10000,
+        "stateReturnsCalc.ND.lines.18": 108500,
+        "stateReturnsCalc.ND.lines.20": 537
+      }
+    },
+    {
+      "id": "ND.2025.schedule_nd1sa_lump_sum_organ_donor_stillborn",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28710-schedule-nd-1sa-2025.pdf",
+      "sourceNote": "Single, wages 90,000, other income 4,000 (Form 1040 line 8). Schedule ND-1SA: line 1 lump sum distribution (Form 4972 lines 6 + 10) 4,000 = line 3 = ND-1 line 3; line 6 organ donor expenses 12,000 limited to 10,000; line 8a one stillborn child = 5,241 (2025 ND-1SA instructions); line 11 = 15,241 = ND-1 line 16. Line 1b = 78,250; line 4b = 82,250; line 18 = 67,009; line 20: 2025 Tax Table row 67,000-67,050, single column: 362.",
+      "covers": [
+        "ND.additions_subtractions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "Other",
+              "payer": "Other",
+              "amount": 4000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "adjustments",
+            "itemKey": "nd-adjustments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "lumpSum4972": 4000,
+                "organDonorExpenses": 12000,
+                "stillbornChildren": 1
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.3": 4000,
+        "stateReturnsCalc.ND.lines.4a": 4000,
+        "stateReturnsCalc.ND.lines.SA-6": 10000,
+        "stateReturnsCalc.ND.lines.SA-8a": 5241,
+        "stateReturnsCalc.ND.lines.16": 15241,
+        "stateReturnsCalc.ND.lines.18": 67009,
+        "stateReturnsCalc.ND.lines.20": 362
+      }
+    },
+    {
+      "id": "ND.2025.federal_itemizer",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 120,000, federal Schedule A: mortgage interest 20,000 and real estate tax 6,000 = 26,000 (more than the 15,750 standard deduction). Line 1b is federal taxable income (Form 1040 line 15) = 120,000 - 26,000 = 94,000; line 18 = 94,000; line 20: 2025 Tax Table row 94,000-94,050, single column: 888.",
+      "covers": [
+        "ND.starting_point",
+        "ND.itemized_deductions"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 120000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 120000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "realEstateTax": 6000,
+          "mortgageInterest": 20000
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.1b": 94000,
+        "stateReturnsCalc.ND.lines.18": 94000,
+        "stateReturnsCalc.ND.lines.20": 888
+      }
+    },
+    {
+      "id": "ND.2025.estimated_payments_credit_forward",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 70,010: line 18 = 54,260, line 20 = line 25 = 113 (2025 Tax Table row 54,250-54,300, single column: 113). Withholding 100 (line 26), estimated payments 200 and last year's overpayment 50 (line 27 = 250); line 28 = 350; line 29 = 237; line 30 credit forward 20; line 31 contributions 10; line 32 refund = 207.",
+      "covers": [
+        "ND.withholding_payments",
+        "ND.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70010,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 70010,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "credits",
+            "itemKey": "nd-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 200,
+                "priorYearOverpayment": 50,
+                "creditForward": 20,
+                "contributions": 10
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.27": 250,
+        "stateReturnsCalc.ND.lines.28": 350,
+        "stateReturnsCalc.ND.lines.29": 237,
+        "stateReturnsCalc.ND.lines.30": 20,
+        "stateReturnsCalc.ND.lines.31": 10,
+        "stateReturnsCalc.ND.lines.32": 207,
+        "stateReturnsCalc.ND.refund": 237
+      }
+    },
+    {
+      "id": "ND.2025.overpayment_under_5_dollars",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 70,010: line 25 = 113; withholding 116. Line 29: overpayment 3 is less than $5.00, enter 0; line 32 = 0.",
+      "covers": [
+        "ND.withholding_payments",
+        "ND.other_lines"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70010,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 70010,
+                "stateTaxWithheld": 116
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.25": 113,
+        "stateReturnsCalc.ND.lines.29": 0,
+        "stateReturnsCalc.ND.lines.32": 0
+      }
+    },
+    {
+      "id": "ND.2025.other_credits_nd1tc",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, line 20 = 113 (line 18 54,260); Schedule ND-1TC credits 50 on line 23; line 24 = 50; line 25 = 63.",
+      "covers": [
+        "ND.other_credits.general"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 70010,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 70010,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "credits",
+            "itemKey": "nd-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "otherCredits": 50
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.23": 50,
+        "stateReturnsCalc.ND.lines.25": 63
+      }
+    },
+    {
+      "id": "ND.2025.qbi_deduction_in_starting_point",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, 1099-NEC self-employment income 120,000. Federal: Schedule SE 120,000 x 92.35% x 15.3% = 16,955.46, half deducted (Schedule 1 line 15) 8,477.73; AGI 111,522.27; less the 15,750 standard deduction = 95,772.27; QBI deduction = 20% of the smaller of QBI (120,000 - 8,477.73) and that taxable income = 19,154.45; Form 1040 line 15 = 76,618 = ND-1 line 1b.",
+      "covers": [
+        "ND.starting_point",
+        "ND.business_income"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 120000
+            }
+          ]
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.1b": 76618,
+        "taxableIncomeCalc.result": 76618
+      }
+    },
+    {
+      "id": "ND.2025.schedule_1a_deductions_in_starting_point",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, wages 90,000; federal Schedule 1-A: qualified tips 5,000, qualified overtime 3,000, passenger vehicle loan interest 2,000 (under the limits). Form 1040 line 15 = 90,000 - 15,750 - 10,000 = 64,250; 2025 booklet p. 2: ND \"perpetually conforms\" to federal taxable income, including the tip and overtime deductions. Line 1b = line 18 = 64,250; line 20: 2025 Tax Table row 64,250-64,300, single column: 308.",
+      "covers": [
+        "ND.starting_point"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "additionalDeductions": {
+          "qualifiedTips": 5000,
+          "qualifiedOvertime": 3000,
+          "carLoanInterest": 2000
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.1b": 64250,
+        "stateReturnsCalc.ND.lines.18": 64250,
+        "stateReturnsCalc.ND.lines.20": 308
+      }
+    },
+    {
+      "id": "ND.2025.social_security_exclusion",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, born 1955, pension 40,000 (1099-R) and SSA-1099 benefits 30,000. Federal taxable Social Security (Form 1040 line 6b): provisional income 40,000 + 15,000 = 55,000; 85% x (55,000 - 34,000) = 17,850 + 4,500 = 22,350 (less than 85% of 30,000). ND-1 line 15 = 22,350.",
+      "covers": [
+        "ND.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            }
+          ]
+        },
+        "residentState": "ND"
+      },
+      "expect": {
+        "socialSecurity.taxable": 22350,
+        "stateReturnsCalc.ND.lines.15": 22350,
+        "stateReturnsCalc.ND.lines.8": 0
+      }
+    },
+    {
+      "id": "ND.2025.railroad_tier1_split",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "Single, born 1955, pension 40,000 and benefits of 30,000 entered as SSA-1099s, of which 10,000 is RRB-1099 tier 1. Taxable benefits 22,350 (as in ND.2025.social_security_exclusion). Booklet line 15: split line 6b by gross benefits: line 8 = 22,350 x 10,000 / 30,000 = 7,450; line 15 = 22,350 x 20,000 / 30,000 = 14,900.",
+      "covers": [
+        "ND.retirement_income.social_security"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 40000,
+              "grossDistribution": 40000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 20000
+            },
+            {
+              "id": 3,
+              "type": "SSA-1099",
+              "payer": "RRB",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ND",
+            "section": "adjustments",
+            "itemKey": "nd-income-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rrbTier1Benefits": 10000
+              }
+            ]
+          }
+        ],
+        "residentState": "ND"
+      },
+      "expect": {
+        "stateReturnsCalc.ND.lines.8": 7450,
+        "stateReturnsCalc.ND.lines.15": 14900
+      }
+    }
+  ]
+}
