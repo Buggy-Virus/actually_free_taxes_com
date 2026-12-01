@@ -1,0 +1,654 @@
+/**
+ * District of Columbia (WP-S4, batch O): resident Form D-40 for tax years 2024, 2025 and 2026, line by line, with
+ * Schedule I (additions and subtractions), Schedule S Calculations F (itemized deductions), G-1 (standard deduction),
+ * I (tax over $100,000) and J (married filing separately on the same return), the DC EITC (line 27, with the worksheet
+ * for filers without a qualifying child) and the refundable Schedule H credit as the user figures it.
+ *
+ * Sources, read 2026-11-30 on otr.cfo.dc.gov (publication attachments):
+ * - 2024 D-40 booklet (2024_D40_Booklet_021925.pdf): New for 2024 (standard deduction $14,600 / $21,900 / $29,200,
+ *   additional $1,550 / $1,950, childless EITC maximum $632), the D-40 form, line instructions (pp. 19-22), the
+ *   Standard Deduction Worksheet for Dependent Filers, the childless EITC worksheet ($8,261 / $22,566 / $30,019) and the
+ *   tax tables.
+ * - 2025 D-40 booklet (2025_D40_Book_082026_v1.pdf): New for 2025 (DC's own standard deduction $15,000 / $22,500 /
+ *   $30,000, additional $1,600 / $2,000 for people born before January 2, 1961 or blind, EITC 100% of federal, other
+ *   states' municipal bond interest taxable, filing threshold), the D-40 form, line instructions (pp. 19-22), Calculation
+ *   F (p. 20), Calculation I (p. 20), Schedule S Calculations G-1 and J, Schedule I, the childless EITC worksheet (pp.
+ *   24-26: $8,484 / $23,288 / $30,941, maximum $649) and the tax tables (pp. 93-102).
+ * - 2026: OTR "Notice of Oct. 1, 2026, Tax Changes" (otr.cfo.dc.gov/release/notice-oct-1-2026-tax-changes: standard
+ *   deduction $15,000 / $22,500 / $30,000, EITC 85% for 2026-2028, Schedule H maximum $1,475 with income limits
+ *   $67,600 / $92,100, Schedule 1-A deductions allowed from 2026, franchise tax income exclusion ended from 2026) and
+ *   the 2026 D-40ES (2026_D40ES_Book_wLinks04012026.pdf: the rate table, the additional standard deduction $1,650 /
+ *   $2,050). See `provisional` for what is carried.
+ *
+ * The tax table. Every printed row of the 2024 and 2025 tables (1,999 rows each, $50 wide to $99,999) is the rate
+ * schedule at the row's midpoint rounded half up, except the first row ($0-$49: $0) and every row from $60,000 to
+ * $99,999, which is $1 less than that (for example $60,000-$60,049: schedule $3,502.13, table $3,501). `dcTax` follows
+ * the table as printed; line 20 says to use it up to $100,000.
+ *
+ * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2; the nonresident return below taxes no wages
+ * and keeps the old D-30 approximation for DC rentals and business income), the credit for taxes paid to other states
+ * (WP-M2: Schedule U line 2 uses the old generic formula), Schedule HSR (typed amount), Schedule H and Schedule ELC
+ * (typed credits), the D-2210 interest and the return itself (WP-O3).
+ */
+import type { FilingStatus, TaxYear } from '../types.js';
+import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+
+const OTR = 'https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments';
+const BOOK_2024 = `${OTR}/2024_D40_Booklet_021925.pdf`;
+const BOOK_2025 = `${OTR}/2025_D40_Book_082026_v1.pdf`;
+const ES_2026 = `${OTR}/2026_D40ES_Book_wLinks04012026.pdf`;
+const NOTICE_2026 = 'https://otr.cfo.dc.gov/release/notice-oct-1-2026-tax-changes';
+
+/** DC filing statuses (D-40 front): the last two have no federal equivalent. */
+export type DcStatus = 'single' | 'joint' | 'separate' | 'separate_same_return' | 'hoh' | 'qw' | 'dependent';
+
+export interface DcYearRules extends StateYearRulesBase {
+  /** Basic standard deduction: single, dependent and married filing separately; head of household; joint, QW and filing separately on the same return. */
+  standardDeduction: { single: number; hoh: number; joint: number };
+  /** Additional standard deduction per box (65 or older, blind): married and QW / unmarried. Age: born before January 2 of `bornBeforeYear`. */
+  additional: { married: number; unmarried: number; bornBeforeYear: number };
+  /** 2024 Standard Deduction Worksheet for Dependent Filers: the larger of `min` or earned income plus `plus`. Null: dependents get the basic amount. */
+  dependentWorksheet: { min: number; plus: number } | null;
+  /** Line 27d: the federal EIC times this rate (filers with a qualifying child). */
+  eitcRate: number;
+  /** DC EITC worksheet for filers without a qualifying child (Section C) and the investment income test (Section A 3d). */
+  childless: { phaseInEnd: number; phaseInRate: number; max: number; phaseOutStart: number; phaseOutRate: number; limit: number; investmentLimit: number };
+  /** Schedule H: maximum credit, federal AGI limit under 70 / 70 or older. */
+  scheduleH: { max: number; agiLimit: number; agiLimit70: number };
+  /** From 2025 interest on other states' bonds is added (Schedule I Calculation A line 7). */
+  addOtherStateBondInterest: boolean;
+  /** Line 11: income taxed on a DC franchise or fiduciary return is subtracted (ended for 2026). */
+  franchiseIncomeSubtraction: boolean;
+  /** From 2026 DC allows the federal tips, overtime, car loan interest and senior deductions (Schedule 1-A). */
+  allowsSchedule1A: boolean;
+  provisional: string[];
+}
+
+/** Calculation I / Tax Rate Schedule (2024 and 2025 booklets p. 20; 2026 D-40ES): one table for every status. */
+export const DC_BRACKETS: { min: number; max: number; rate: number }[] = [
+  { min: 0, max: 10000, rate: 0.04 },
+  { min: 10000, max: 40000, rate: 0.06 },
+  { min: 40000, max: 60000, rate: 0.065 },
+  { min: 60000, max: 250000, rate: 0.085 },
+  { min: 250000, max: 500000, rate: 0.0925 },
+  { min: 500000, max: 1000000, rate: 0.0975 },
+  { min: 1000000, max: Infinity, rate: 0.1075 },
+];
+
+// Childless EITC worksheet: 7.65% phase-in, 8.48% phase-out (both years' worksheets).
+const CHILDLESS_RATES = { phaseInRate: 0.0765, phaseOutRate: 0.0848 };
+
+export const DC_RULES: Partial<Record<TaxYear, DcYearRules>> = {
+  2024: {
+    sources: [BOOK_2024],
+    // 2024 booklet p. 3 and p. 13: $14,600 / $21,900 / $29,200; additional $1,550 ($1,950 single or head of household)
+    // if born before January 2, 1960, or blind; dependents: worksheet (larger of $1,300 or earned income + $450).
+    standardDeduction: { single: 14600, hoh: 21900, joint: 29200 },
+    additional: { married: 1550, unmarried: 1950, bornBeforeYear: 1960 },
+    dependentWorksheet: { min: 1300, plus: 450 },
+    eitcRate: 0.70, // D-40 line 27c: "X .70"
+    // Childless worksheet: under $8,261 x 0.0765, else $632; phase-out from $22,566 to $30,019; investment income $11,600.
+    childless: { ...CHILDLESS_RATES, phaseInEnd: 8261, max: 632, phaseOutStart: 22566, limit: 30019, investmentLimit: 11600 },
+    scheduleH: { max: 1375, agiLimit: 63900, agiLimit70: 87100 }, // New for 2024, Schedule H
+    addOtherStateBondInterest: false,
+    franchiseIncomeSubtraction: true,
+    allowsSchedule1A: false,
+    provisional: [],
+  },
+  2025: {
+    sources: [BOOK_2025],
+    // 2025 booklet p. 4 and p. 13: DC's own amounts; additional $1,600 ($2,000 single, head of household or unmarried
+    // dependent) if born before January 2, 1961, or blind; dependent filers $15,000.
+    standardDeduction: { single: 15000, hoh: 22500, joint: 30000 },
+    additional: { married: 1600, unmarried: 2000, bornBeforeYear: 1961 },
+    dependentWorksheet: null,
+    eitcRate: 1.00, // D-40 line 27c: "X 1.00"
+    childless: { ...CHILDLESS_RATES, phaseInEnd: 8484, max: 649, phaseOutStart: 23288, limit: 30941, investmentLimit: 11950 },
+    scheduleH: { max: 1425, agiLimit: 66000, agiLimit70: 90000 }, // New for 2025, Schedule H
+    addOtherStateBondInterest: true,
+    franchiseIncomeSubtraction: true,
+    allowsSchedule1A: false,
+    provisional: [],
+  },
+  2026: {
+    sources: [NOTICE_2026, ES_2026, BOOK_2025],
+    standardDeduction: { single: 15000, hoh: 22500, joint: 30000 }, // Oct. 1, 2026 notice
+    additional: { married: 1650, unmarried: 2050, bornBeforeYear: 1962 }, // 2026 D-40ES worksheet line h
+    dependentWorksheet: null,
+    eitcRate: 0.85, // Oct. 1, 2026 notice: 85% for tax years 2026-2028
+    childless: { ...CHILDLESS_RATES, phaseInEnd: 8484, max: 649, phaseOutStart: 23288, limit: 30941, investmentLimit: 11950 },
+    scheduleH: { max: 1475, agiLimit: 67600, agiLimit70: 92100 }, // Oct. 1, 2026 notice
+    addOtherStateBondInterest: true,
+    franchiseIncomeSubtraction: false, // Oct. 1, 2026 notice: "Franchise Tax Income Exclusion" ends for 2026
+    allowsSchedule1A: true, // Oct. 1, 2026 notice: tips, overtime, car loan interest, senior deduction
+    provisional: [
+      'The 2026 D-40 is not published yet: the standard deduction, EITC rate and Schedule H limits are from OTR\'s Oct. 1, 2026 notice and the additional standard deduction for age or blindness from the 2026 D-40ES; the childless EITC worksheet amounts, the dependent rules and the form lines are the 2025 ones, and the Schedule 1-A deductions DC allows from 2026 are subtracted on line 14 until the form shows their line.',
+    ],
+  },
+};
+
+/** The rate schedule (Calculation I). */
+export function dcScheduleTax(taxable: number): number {
+  if (taxable <= 0) return 0;
+  return DC_BRACKETS.reduce((t, b) => t + (taxable > b.min ? (Math.min(taxable, b.max) - b.min) * b.rate : 0), 0);
+}
+
+/**
+ * Line 20: the tax table to $99,999 ($50 rows; the schedule at the row midpoint rounded half up; $0 for $0-$49; $1 less
+ * on every row from $60,000, as printed in the 2024 and 2025 booklets), Calculation I from $100,000.
+ */
+export function dcTax(taxable: number): number {
+  const x = Math.max(0, Math.round(taxable));
+  if (x >= 100000) return dollars(dcScheduleTax(x));
+  if (x < 50) return 0;
+  const lo = Math.floor(x / 50) * 50;
+  return dollars(dcScheduleTax(lo + 25)) - (lo >= 60000 ? 1 : 0);
+}
+
+const STATUS_LABEL: Record<DcStatus, string> = {
+  single: 'Single', joint: 'Married/registered domestic partners filing jointly', separate: 'Married/registered domestic partners filing separately',
+  separate_same_return: 'Married/registered domestic partners filing separately on the same return', hoh: 'Head of household',
+  qw: 'Qualifying widow(er) with dependent child', dependent: 'Dependent claimed by someone else',
+};
+
+/** The D-40 status: the federal one, a dependent filer's own status, or filing separately on the same return (a choice for a federal joint return). */
+export function dcFilingStatus(status: FilingStatus, dependent: boolean, sameReturn: boolean): DcStatus {
+  if (dependent) return 'dependent';
+  if (status === 'married_joint') return sameReturn ? 'separate_same_return' : 'joint';
+  if (status === 'married_separate') return 'separate';
+  if (status === 'head_of_household') return 'hoh';
+  if (status === 'qualifying_surviving_spouse') return 'qw';
+  return 'single';
+}
+
+/** Basic standard deduction for the status (2024 dependents: the worksheet). */
+export function dcBasicStandardDeduction(status: DcStatus, rules: DcYearRules, dependentEarned = 0): number {
+  const s = rules.standardDeduction;
+  if (status === 'hoh') return s.hoh;
+  if (status === 'joint' || status === 'qw' || status === 'separate_same_return') return s.joint;
+  if (status === 'dependent' && rules.dependentWorksheet) {
+    return Math.min(s.single, Math.max(rules.dependentWorksheet.min, dollars(dependentEarned) + rules.dependentWorksheet.plus));
+  }
+  return s.single;
+}
+
+/** Calculation F: DC itemized deductions from federal Schedule A, with the 5% reduction over $200,000 ($100,000 separate). */
+export function dcItemized(sa: Record<string, number>, dcAgi: number, separate: boolean): Record<string, number> {
+  const F: Record<string, number> = {};
+  F.a = dollars(pos(sa['17']));
+  F.b = dollars(pos(sa['7']));
+  F.c = F.a - F.b;
+  F.d = dollars(pos(sa['5b']));
+  F.e = dollars(pos(sa['6']));
+  F.f = F.c + F.d + F.e;
+  const threshold = separate ? 100000 : 200000;
+  if (dcAgi <= threshold) { F.n = F.f; return F; }
+  F.g = dollars(pos(sa['4']) + pos(sa['9']) + pos(sa['15']));
+  F.h = F.f - F.g;
+  F.i = dcAgi;
+  F.j = threshold;
+  F.k = F.i - F.j;
+  F.l = dollars(F.k * 0.05);
+  F.m = Math.max(0, F.h - F.l);
+  F.n = F.g + F.m;
+  return F;
+}
+
+/** DC EITC worksheet for filers without a qualifying child, Section C (lines 1-8). */
+export function dcChildlessEitc(earned: number, agi: number, rules: DcYearRules): Record<string, number> {
+  const c = rules.childless;
+  const W: Record<string, number> = {};
+  W['1'] = dollars(Math.max(0, earned));
+  W['3'] = dollars(agi);
+  W['4'] = Math.max(W['1'], W['3']);
+  if (W['1'] <= 0 || W['4'] > c.limit) { W['2'] = 0; W.credit = 0; return W; }
+  W['2'] = W['1'] < c.phaseInEnd ? dollars(W['1'] * c.phaseInRate) : c.max;
+  if (W['4'] < c.phaseOutStart) { W['5'] = W['2']; W.credit = W['5']; return W; }
+  W['6'] = W['4'] - c.phaseOutStart;
+  W['7'] = dollars(W['6'] * c.phaseOutRate);
+  W['8'] = Math.max(0, W['2'] - W['7']);
+  W.credit = W['8'];
+  return W;
+}
+
+/**
+ * Calculation J: each spouse's DC adjusted gross income less a share of the deduction, taxed separately. The deduction
+ * may be split as the couple wishes (line f); the split that gives the lowest total is found among the points where
+ * either spouse's taxable income meets a rate or table edge.
+ */
+export function dcSeparateSameReturn(agiYou: number, agiSpouse: number, deduction: number): { you: number; spouse: number; dedYou: number; taxYou: number; taxSpouse: number } {
+  const edges = [0, 10000, 40000, 60000, 100000, 250000, 500000, 1000000];
+  const cands = new Set<number>([0, deduction]);
+  edges.forEach(e => { cands.add(agiYou - e); cands.add(deduction - (agiSpouse - e)); });
+  let best = { you: 0, spouse: 0, dedYou: 0, taxYou: 0, taxSpouse: 0 };
+  let bestTotal = Infinity;
+  Array.from(cands).map(a => Math.min(deduction, Math.max(0, Math.round(a)))).sort((x, y) => x - y).forEach(a => {
+    const you = Math.max(0, agiYou - a);
+    const spouse = Math.max(0, agiSpouse - (deduction - a));
+    const taxYou = dcTax(you);
+    const taxSpouse = dcTax(spouse);
+    if (taxYou + taxSpouse < bestTotal) { bestTotal = taxYou + taxSpouse; best = { you, spouse, dedYou: a, taxYou, taxSpouse }; }
+  });
+  return best;
+}
+
+/** Born before January 2 of `year`: 65 or older at the end of the tax year (Calculation G-1). */
+function bornBefore(dateOfBirth: string | undefined, year: number): boolean {
+  return !!dateOfBirth && dateOfBirth < `${year}-01-02`;
+}
+
+/** Age at the end of the tax year, or null when the date of birth is not given. */
+function ageAt(dateOfBirth: string | undefined, year: number): number | null {
+  if (!dateOfBirth || !/^\d{4}-\d{2}-\d{2}$/.test(dateOfBirth)) return null;
+  return year - Number(dateOfBirth.slice(0, 4));
+}
+
+function computeDc(ctx: StateContext, rules: DcYearRules): StateComputation {
+  const fed = ctx.federal;
+  const input = ctx.input;
+  const year = ctx.year;
+  const notes: string[] = [];
+  const lines: Record<string, number> = {};
+  const sources = input.otherIncome?.sources || [];
+  const filing = panelRows(ctx, 'dc-filing')[0] || {};
+  const dependentFiler = !!input.taxpayer?.canBeClaimedAsDependent;
+  const sameReturn = input.filingStatus === 'married_joint' && String(filing.status || '') === 'same_return';
+  const status = dcFilingStatus(input.filingStatus, dependentFiler, sameReturn);
+  const married = status === 'joint' || status === 'separate_same_return' || status === 'separate';
+  const twoPeople = status === 'joint' || status === 'separate_same_return';
+  const info = (w: 'taxpayer' | 'spouse') => (w === 'spouse' ? input.spouse : input.taxpayer) || {};
+  const mods = panelRows(ctx, 'dc-modifications');
+  const modSum = (kind: string) => dollars(mods.filter(r => String(r.kind) === kind).reduce((s, r) => s + pos(r.amount), 0));
+  const modSpouse = (kind: string) => dollars(mods.filter(r => String(r.kind) === kind && r.owner === 'spouse').reduce((s, r) => s + pos(r.amount), 0));
+
+  // ---- Lines 4-7: federal AGI, franchise tax deducted, Schedule I Calculation A.
+  lines['4'] = dollars(num(fed.agiCalc.result));
+  lines['5'] = modSum('franchise_tax');
+  // Calculation A line 7 (from 2025): interest on other states' and their localities' bonds (1099-INT box 8 less box
+  // 13, 1099-DIV box 12), less the part from DC, U.S. territories, DC Water, WMATA and DCHFA bonds, which stays exempt.
+  let muni = 0;
+  if (rules.addOtherStateBondInterest) {
+    sources.forEach(s => {
+      if (s.type === '1099-INT') muni += Math.max(0, pos(s.taxExemptInterest) - pos(s.taxExemptBondPremium));
+      if (s.type === '1099-DIV') muni += pos(s.exemptInterestDividends);
+    });
+    muni = Math.max(0, dollars(muni) - modSum('dc_bond_interest'));
+  }
+  lines['A-7-muni'] = muni;
+  lines['A-7'] = muni + modSum('other_add');
+  lines['A-9'] = lines['A-7'];
+  lines['6'] = lines['A-9'];
+  lines['7'] = lines['4'] + lines['5'] + lines['6'];
+
+  // ---- Lines 8-15: subtractions.
+  const s1 = fed.schedule1Lines || {};
+  lines['8'] = 0; // part-year residents (WP-M1)
+  lines['9'] = dollars(pos(s1['1']));
+  lines['10'] = dollars(pos(fed.socialSecurity?.taxable));
+  lines['11'] = rules.franchiseIncomeSubtraction ? modSum('franchise_income') : 0;
+  if (!rules.franchiseIncomeSubtraction && modSum('franchise_income') > 0) notes.push('From 2026 income taxed on a DC franchise or fiduciary return is no longer subtracted on line 11; DC allows a nonrefundable credit for your share of the franchise tax paid instead (enter it as a Schedule U credit).');
+  // Line 12: DC and federal government survivor benefits of an annuitant's survivor 62 or older by December 31.
+  let survivor = 0;
+  mods.filter(r => String(r.kind) === 'survivor').forEach(r => {
+    const age = ageAt(info(r.owner === 'spouse' ? 'spouse' : 'taxpayer').dateOfBirth, year);
+    if (age === null || age >= 62) survivor += pos(r.amount);
+    if (age === null) notes.push('Line 12 survivor benefits are subtracted only by a survivor 62 or older at the end of the year: enter a date of birth to have this checked.');
+  });
+  lines['12'] = dollars(survivor);
+  lines['13'] = dollars(pos(s1['7'])); // all unemployment compensation in federal AGI
+  // Schedule I Calculation B.
+  const B: Record<string, number> = {};
+  let usInt = 0;
+  sources.forEach(s => { if (s.type === '1099-INT') usInt += Math.max(0, pos(s.treasuryInterest) - pos(s.treasuryBondPremium)); });
+  B['1'] = dollars(usInt) + modSum('us_obligation');
+  // Line 6: DC College Savings Plan, up to $4,000 per account owner ($8,000 joint if each spouse is an owner). A one-amount
+  // panel saved before this module is the couple's total, capped at $4,000 ($8,000 joint).
+  const owners = (k: string, cap: number) => {
+    const rows = mods.filter(r => String(r.kind) === k);
+    const by = (w: string) => Math.min(cap, rows.filter(r => (r.owner === 'spouse' ? 'spouse' : 'taxpayer') === w).reduce((s, r) => s + pos(r.amount), 0));
+    return dollars(by('taxpayer') + (twoPeople ? by('spouse') : 0));
+  };
+  const legacy529 = panelItems(ctx, 'dc-529-deduction').filter(p => !(p.rows && p.rows.length)).reduce((s, p) => s + pos(p.amount), 0);
+  B['6'] = owners('529', 4000) + Math.min(twoPeople ? 8000 : 4000, dollars(legacy529));
+  // Line 7a: up to $10,000 for a resident certified disabled by the Social Security Administration with household
+  // adjusted gross income under $100,000 (line 7b).
+  const dis = mods.filter(r => String(r.kind) === 'disability');
+  const household = dis.reduce((m, r) => Math.max(m, pos(r.householdIncome)), 0);
+  B['7a'] = household < 100000 ? dollars(dis.reduce((s, r) => s + Math.min(10000, pos(r.amount)), 0)) : 0;
+  if (dis.length) B['7b'] = dollars(household);
+  B['8'] = owners('teacher_materials', 500); // $500 per person
+  B['9'] = owners('teacher_tuition', 1500); // $1,500 per person
+  B['13'] = modSum('other_sub');
+  // 2026: the federal Schedule 1-A deductions DC now allows (tips, overtime, car loan interest, senior deduction).
+  const a1 = fed.additionalDeductionsCalc;
+  B['1A'] = rules.allowsSchedule1A && a1 ? dollars(pos(a1.tipsDeduction) + pos(a1.overtimeDeduction) + pos(a1.carLoanInterestDeduction) + pos(a1.seniorDeduction)) : 0;
+  B['16'] = B['1'] + B['6'] + B['7a'] + B['8'] + B['9'] + B['13'] + B['1A'];
+  lines['14'] = B['16'];
+  lines['15'] = lines['8'] + lines['9'] + lines['10'] + lines['11'] + lines['12'] + lines['13'] + lines['14'];
+  lines['16'] = lines['7'] - lines['15'];
+
+  // ---- Lines 17-19: deduction. DC requires the same type as the federal return (D.C. Code 47-1803.04(b)).
+  const fedItemized = fed.itemizedCalc.chosenMethod === 'itemized';
+  const spouseItemizes = status === 'separate' && !!filing.spouseItemizes;
+  const itemize = fedItemized || spouseItemizes;
+  let G: Record<string, number> = {};
+  let F: Record<string, number> = {};
+  if (itemize) {
+    F = dcItemized(fed.itemizedCalc.scheduleALines || {}, lines['16'], status === 'separate');
+    lines['18'] = F.n;
+    if (spouseItemizes && !fedItemized) notes.push('Your spouse itemizes on a separate return, so neither of you may take the DC standard deduction (D.C. Code 47-1803.04(b)).');
+  } else {
+    const earned = pos(fed.itemizedCalc.dependentEarnedIncome) || pos(fed.personIncome?.taxpayer?.earnedIncome);
+    G.a = dcBasicStandardDeduction(status, rules, earned);
+    G.b = bornBefore(info('taxpayer').dateOfBirth, rules.additional.bornBeforeYear) ? 1 : 0;
+    G.c = info('taxpayer').blind ? 1 : 0;
+    G.d = twoPeople && bornBefore(info('spouse').dateOfBirth, rules.additional.bornBeforeYear) ? 1 : 0;
+    G.e = twoPeople && info('spouse').blind ? 1 : 0;
+    // Married filing separately: the spouse's boxes count only if the spouse had no gross income, is not filing and
+    // cannot be claimed as a dependent.
+    if (status === 'separate' && filing.spouseNoIncome) {
+      G.d = bornBefore(info('spouse').dateOfBirth, rules.additional.bornBeforeYear) ? 1 : 0;
+      G.e = info('spouse').blind ? 1 : 0;
+    }
+    G.f = G.b + G.c + G.d + G.e;
+    const unmarried = status === 'single' || status === 'hoh' || (status === 'dependent' && input.filingStatus !== 'married_separate' && input.filingStatus !== 'married_joint');
+    G.g = G.f * (unmarried ? rules.additional.unmarried : rules.additional.married);
+    G.h = G.a + G.g;
+    lines['18'] = G.h;
+  }
+  lines['17'] = itemize ? 1 : 0; // 1 = itemized, 0 = standard
+  lines['19'] = Math.max(0, lines['16'] - lines['18']);
+
+  // ---- Line 20: tax (Calculation J for filing separately on the same return).
+  const J: Record<string, number> = {};
+  if (status === 'separate_same_return') {
+    const spouseAgi = dollars(num(filing.spouseAgi));
+    J['a-spouse'] = spouseAgi;
+    J['a-you'] = lines['4'] - spouseAgi;
+    J['b-spouse'] = Math.min(lines['5'] + lines['6'], dollars(pos(filing.spouseAdditions)) + modSpouse('franchise_tax') + modSpouse('other_add'));
+    J['b-you'] = lines['5'] + lines['6'] - J['b-spouse'];
+    J['d-spouse'] = Math.min(lines['15'], dollars(pos(filing.spouseSubtractions)));
+    J['d-you'] = lines['15'] - J['d-spouse'];
+    J['e-you'] = J['a-you'] + J['b-you'] - J['d-you'];
+    J['e-spouse'] = J['a-spouse'] + J['b-spouse'] - J['d-spouse'];
+    const best = dcSeparateSameReturn(J['e-you'], J['e-spouse'], lines['18']);
+    J['f-you'] = best.dedYou;
+    J['f-spouse'] = lines['18'] - best.dedYou;
+    J['g-you'] = best.you;
+    J['g-spouse'] = best.spouse;
+    J['h-you'] = best.taxYou;
+    J['h-spouse'] = best.taxSpouse;
+    J.i = best.taxYou + best.taxSpouse;
+    lines['20'] = J.i;
+    if (!filing.spouseAgi) notes.push('Filing separately on the same return: enter your spouse\'s share of federal AGI, additions and subtractions (Calculation J); none was entered, so all income is figured as yours.');
+    notes.push('Calculation J: the deduction is split between you and your spouse in the way that gives the lowest total tax (line f may be allocated as you wish).');
+  } else {
+    lines['20'] = dcTax(lines['19']);
+  }
+
+  // ---- Lines 21-26: nonrefundable credits, tax.
+  lines['21'] = dollars(pos((fed.creditsCalc.form2441 || {})['9c']) * 0.32);
+  const cr = panelRows(ctx, 'dc-credits')[0] || {};
+  const osc = legacyOtherStateCredit(ctx, lines['20'], Math.max(0, lines['16']));
+  lines['U-2'] = dollars(osc.total);
+  lines['U-other'] = dollars(pos(cr.nonrefundable));
+  lines['22'] = lines['U-2'] + lines['U-other'];
+  lines['23'] = lines['21'] + lines['22'];
+  lines['24'] = Math.max(0, lines['20'] - lines['23']);
+  lines['25'] = dollars(pos(cr.healthResponsibility));
+  lines['26'] = lines['24'] + lines['25'];
+
+  // ---- Line 27: DC EITC. With a qualifying child: the federal EIC times the year's rate. Without: the DC worksheet.
+  const eic = fed.creditsCalc.eic;
+  const fedEic = pos(fed.creditsCalc.eitc);
+  const children = eic ? eic.childrenColumn : 0;
+  lines['27a'] = fedEic > 0 ? children : 0;
+  lines['27b'] = dollars(eic ? eic.earnedIncome : pos(fed.personIncome?.taxpayer?.earnedIncome) + pos(fed.personIncome?.spouse?.earnedIncome));
+  lines['27c'] = 0; lines['27d'] = 0; lines['27e'] = 0;
+  let W: Record<string, number> = {};
+  if (status !== 'dependent') {
+    if (fedEic > 0 && children > 0) {
+      lines['27c'] = dollars(fedEic);
+      lines['27d'] = dollars(fedEic * rules.eitcRate);
+    } else {
+      // Section A when the federal credit was not allowed: age 25 to 64, investment income, no Schedule E.
+      const fedQualified = fedEic > 0;
+      const dobs = [info('taxpayer').dateOfBirth].concat(twoPeople ? [info('spouse').dateOfBirth] : []);
+      const ages = dobs.map(d => ageAt(d, year)).filter((a): a is number => a !== null);
+      const ageOk = ages.length === 0 || ages.some(a => a >= 25 && a < 65);
+      const investment = eic ? eic.investmentIncome : 0;
+      const rental = pos(fed.scheduleECalc?.grossRents) > 0;
+      if (fedQualified || (ageOk && investment <= rules.childless.investmentLimit && !rental)) {
+        W = dcChildlessEitc(lines['27b'], lines['4'], rules);
+        lines['27e'] = W.credit;
+        if (!fedQualified && ages.length === 0 && W.credit > 0) notes.push('DC EITC without a qualifying child: you (or your spouse) must be at least 25 and under 65 at the end of the year; enter dates of birth to have this checked.');
+      }
+    }
+  }
+  lines['27'] = lines['27d'] + lines['27e'];
+  if (lines['27'] >= 1200) notes.push('A DC EITC of $1,200 or more may be received in 12 monthly payments instead of one (D-40 line 27 oval).');
+
+  // ---- Line 28: Schedule H (the credit from the Schedule H worksheet), capped and tested against the income limit.
+  const h = panelRows(ctx, 'dc-schedule-h')[0] || {};
+  const legacyH = panelItems(ctx, 'dc-schedule-h').filter(p => !(p.rows && p.rows.length)).reduce((s, p) => s + pos(p.amount), 0);
+  const hCredit = pos(h.credit) + legacyH;
+  const old70 = [info('taxpayer').dateOfBirth].concat(twoPeople ? [info('spouse').dateOfBirth] : []).some(d => (ageAt(d, year) ?? 0) >= 70);
+  const hLimit = old70 ? rules.scheduleH.agiLimit70 : rules.scheduleH.agiLimit;
+  const hAgi = lines['4'] + dollars(pos(h.otherHouseholdAgi));
+  lines['28'] = hCredit > 0 && hAgi <= hLimit ? Math.min(rules.scheduleH.max, dollars(hCredit)) : 0;
+  if (hCredit > 0 && hAgi > hLimit) notes.push(`Schedule H: the tax filing unit's federal AGI ($${hAgi.toLocaleString('en-US')}) is over $${hLimit.toLocaleString('en-US')}, so no property tax credit is allowed.`);
+  if (hCredit > rules.scheduleH.max) notes.push(`Schedule H: the credit is limited to $${rules.scheduleH.max.toLocaleString('en-US')}.`);
+  lines['29'] = dollars(pos(cr.refundable));
+  lines['30'] = lines['27'] + lines['28'] + lines['29'];
+
+  // ---- Lines 31-43: payments, tax due or refund.
+  const wh = stateWithholding(ctx);
+  lines['31'] = dollars(wh.amount);
+  const paid = paymentsFromPanel(ctx, { estimated: '32', priorYearOverpayment: '32', extension: '33' });
+  lines['32'] = dollars(paid.filter(p => p.id !== 'extension').reduce((s, p) => s + p.amount, 0));
+  lines['33'] = dollars(paid.filter(p => p.id === 'extension').reduce((s, p) => s + p.amount, 0));
+  lines['36'] = lines['30'] + lines['31'] + lines['32'] + lines['33'];
+  lines['37'] = Math.max(0, lines['26'] - lines['36']);
+  lines['38'] = Math.max(0, lines['36'] - lines['26']);
+  const pay = panelRows(ctx, 'dc-payments')[0] || {};
+  let left = lines['38'];
+  const take = (v: unknown) => { const x = Math.min(left, dollars(pos(v))); left -= x; return x; };
+  lines['39'] = take(pay.creditForward);
+  lines['41'] = take(pay.contributions);
+  lines['43'] = lines['38'] - lines['39'] - lines['41'];
+  lines['42'] = lines['37'];
+
+  // ---- Notes.
+  const basic = dcBasicStandardDeduction(status === 'dependent' ? 'single' : status, rules);
+  if (year >= 2025 && lines['4'] < basic && lines['31'] === 0 && lines['30'] === 0) notes.push(`A D-40 is required when gross income is at least the DC basic standard deduction ($${basic.toLocaleString('en-US')} for your status), even with no federal filing requirement.`);
+  if (lines['25'] === 0) notes.push('Line 25: if anyone on the return lacked health coverage for any month, figure the shared responsibility payment on Schedule HSR and enter it (DC credits panel).');
+  if (input.filingStatus === 'married_joint' && status === 'joint' && pos(fed.personIncome?.spouse?.earnedIncome) > 0 && pos(fed.personIncome?.taxpayer?.earnedIncome) > 0) notes.push('Both spouses have income: filing separately on the same return (Calculation J) may give a lower DC tax. Choose it in the DC filing panel.');
+  rules.provisional.forEach(n => notes.push(n));
+
+  const nonref = (id: string, line: string, label: string, amount: number): StateCredit => ({ id, line, label, amount, refundable: false });
+  const refd = (id: string, line: string, label: string, amount: number): StateCredit => ({ id, line, label, amount, refundable: true });
+  const credits: StateCredit[] = [
+    nonref('child_care', '21', 'Credit for child and dependent care expenses (32% of federal)', lines['21']),
+    nonref('other_states', '22', 'Credit for income tax paid to other states (Schedule U line 2; generic formula until WP-M2)', lines['U-2']),
+    nonref('schedule_u', '22', 'Other nonrefundable credits (Schedule U Part 1a)', lines['U-other']),
+    refd('eitc', '27', 'DC earned income tax credit', lines['27']),
+    refd('property_tax', '28', 'Homeowner and renter property tax credit (Schedule H)', lines['28']),
+    refd('schedule_u_refundable', '29', 'Refundable credits (Schedule U Part 1b: Keep Child Care Affordable, non-custodial parent EITC)', lines['29']),
+  ].filter(c => c.amount > 0);
+  const otherTaxes: StateLine[] = lines['25'] > 0 ? [{ line: '25', label: 'DC Health Care Shared Responsibility payment', amount: lines['25'] }] : [];
+  const payments: StatePayment[] = [];
+  if (lines['31'] > 0) payments.push({ id: 'withholding', line: '31', label: 'DC income tax withheld', amount: lines['31'], sourceIds: wh.sourceIds });
+  paid.forEach(p => payments.push({ ...p, amount: dollars(p.amount) }));
+
+  const step = (line: string, label: string): StateLine => ({ line, label, amount: lines[line] || 0 });
+  const steps: StateLine[] = [
+    step('4', 'Federal adjusted gross income'), step('5', 'Franchise tax deducted'), step('6', 'Other additions (Schedule I)'),
+    step('15', 'Total subtractions'), step('16', 'DC adjusted gross income'),
+    step('18', itemize ? 'DC itemized deductions (Calculation F)' : 'Standard deduction'), step('19', 'DC taxable income'),
+    step('20', status === 'separate_same_return' ? 'Tax (Calculation J)' : 'Tax'), step('21', 'Child and dependent care credit'),
+    step('22', 'Schedule U nonrefundable credits'), step('24', 'Tax after nonrefundable credits'), step('25', 'Health care shared responsibility'),
+    step('26', 'Total tax'), step('27', 'DC earned income tax credit'), step('28', 'Property tax credit'), step('29', 'Schedule U refundable credits'),
+    step('36', 'Total payments and refundable credits'), step('37', 'Tax due'), step('43', 'Net refund'),
+  ];
+
+  const prefixed = (p: string, o: Record<string, number>) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`${p}-${k}`, v]));
+  return {
+    filingStatus: status,
+    filingStatusLabel: STATUS_LABEL[status],
+    startingPoint: { label: 'D-40 line 4: federal adjusted gross income', amount: lines['4'] },
+    stateIncome: lines['16'],
+    deductions: lines['18'],
+    exemptions: 0,
+    taxableIncome: lines['19'],
+    taxBeforeCredits: lines['20'],
+    credits,
+    otherTaxes,
+    payments,
+    lines: Object.assign(lines, prefixed('B', B), prefixed('F', F), prefixed('G', G), prefixed('J', J), prefixed('EITC', W)),
+    steps,
+    notes,
+    creditedStates: osc.credited,
+  };
+}
+
+/**
+ * Nonresident return until WP-M2. Under the Home Rule Act DC cannot tax a nonresident's wages (any DC withholding is
+ * refunded on Form D-40B), so wages are not taxed here. DC rental and business income of a nonresident is subject to the
+ * unincorporated business franchise tax (Form D-30) when gross income is over $12,000: the old approximation is kept
+ * (net less a 30% salary allowance and the $5,000 exemption, at 8.25%, minimum $250), to be replaced in WP-M2.
+ */
+function computeDcNonresident(ctx: StateContext, rules: DcYearRules): StateComputation {
+  void rules;
+  const fed = ctx.federal;
+  const lines: Record<string, number> = {};
+  const notes: string[] = [];
+  const se = fed.scheduleECalc;
+  const rentalHere = se && (se.propertyState || '').toUpperCase() === 'DC';
+  const business = (ctx.input.otherIncome?.sources || []).filter(s => (s.state || '').toUpperCase().trim() === 'DC' && (s.type === '1099-NEC' || s.type === '1099-MISC' || s.type === '1099-K'));
+  const bizGross = business.reduce((s, x) => s + pos(x.amount), 0);
+  lines['W'] = dollars(ctx.documents.filter(d => d.kind === 'W-2').reduce((s, d) => s + pos(d.stateIncome), 0));
+  lines['D30-gross'] = dollars((rentalHere ? pos(se.grossRents) : 0) + bizGross);
+  lines['D30-net'] = dollars((rentalHere ? Math.max(0, num(se.allowableNet)) : 0) + bizGross);
+  lines['D30-salary'] = dollars(lines['D30-net'] * 0.30);
+  lines['D30-exemption'] = 5000;
+  lines['D30-taxable'] = Math.max(0, lines['D30-net'] - lines['D30-salary'] - lines['D30-exemption']);
+  const raw = Math.round(lines['D30-taxable'] * 0.0825 * 100) / 100;
+  const tax = lines['D30-gross'] > 12000 ? Math.max(250, raw) : 0;
+  lines['D30-tax'] = tax;
+  const wh = stateWithholding(ctx);
+  lines['D40B'] = dollars(wh.amount);
+  if (lines['W'] > 0) notes.push('DC does not tax a nonresident\'s wages: DC tax withheld is refunded on Form D-40B (Nonresident Request for Refund).');
+  if (tax > 0) notes.push('DC rental or business income over $12,000 gross: the unincorporated business franchise tax (Form D-30) is approximated until nonresident returns are implemented (WP-M2).');
+  const payments: StatePayment[] = wh.amount > 0 ? [{ id: 'withholding', label: 'DC income tax withheld', amount: wh.amount, sourceIds: wh.sourceIds }] : [];
+  const step = (line: string, label: string): StateLine => ({ line, label, amount: lines[line] || 0 });
+  return {
+    filingStatus: 'nonresident',
+    filingStatusLabel: 'Nonresident',
+    startingPoint: { label: 'DC rental and business income (Form D-30)', amount: lines['D30-net'] },
+    stateIncome: lines['D30-net'],
+    deductions: lines['D30-salary'] + lines['D30-exemption'],
+    exemptions: 0,
+    taxableIncome: lines['D30-taxable'],
+    taxBeforeCredits: tax,
+    credits: [],
+    otherTaxes: [],
+    payments,
+    lines,
+    steps: [step('W', 'DC wages (not taxed for a nonresident)'), step('D30-gross', 'D-30 gross income'), step('D30-net', 'D-30 net income'),
+      step('D30-salary', 'Salary allowance (30%)'), step('D30-exemption', 'Exemption'), step('D30-taxable', 'D-30 taxable income'), step('D30-tax', 'D-30 tax (8.25%, minimum $250)')],
+    notes,
+  };
+}
+
+const OWNER: [string, string][] = [['taxpayer', 'You'], ['spouse', 'Spouse']];
+
+const PANELS: StatePanelDef[] = [
+  {
+    key: 'dc-filing', section: 'adjustments', title: 'DC filing status and deduction facts',
+    officialTitle: 'Form D-40 filing status • Schedule S Calculation J',
+    shortExplanation: 'A married couple filing jointly federally may file separately on the same DC return (Calculation J): each spouse is taxed on their own DC income, which can lower the tax when both have income. Enter your spouse\'s share of the amounts.',
+    ratingKey: 'credits-other-dependents', size: 'lg',
+    fields: [
+      { key: 'status', label: 'DC filing status (federal joint return)', kind: 'select', options: [['joint', 'Filing jointly'], ['same_return', 'Filing separately on the same return (Calculation J)']] },
+      { key: 'spouseAgi', label: 'Calculation J: spouse\'s share of federal AGI', kind: 'signed' },
+      { key: 'spouseAdditions', label: 'Calculation J: spouse\'s share of DC additions', kind: 'money' },
+      { key: 'spouseSubtractions', label: 'Calculation J: spouse\'s share of DC subtractions', kind: 'money' },
+      { key: 'spouseItemizes', label: 'Married filing separately: my spouse itemizes', kind: 'check' },
+      { key: 'spouseNoIncome', label: 'Married filing separately: my spouse had no gross income, is not filing and cannot be claimed as a dependent', kind: 'check' },
+    ],
+  },
+  {
+    key: 'dc-modifications', section: 'adjustments', title: 'DC additions and subtractions (Schedule I)',
+    officialTitle: 'Form D-40 lines 5, 11, 12 • Schedule I Calculations A and B',
+    shortExplanation: 'Taxable Social Security, state refunds, unemployment compensation and U.S. Treasury interest (1099-INT box 3) are subtracted for you; from 2025 other states\' bond interest (1099-INT box 8, 1099-DIV box 12) is added for you. Add one row per other item.',
+    ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add item',
+    fields: [
+      { key: 'kind', label: 'Item', kind: 'select', options: [
+        ['529', 'DC College Savings Plan contributions (up to $4,000 per account owner)'],
+        ['dc_bond_interest', 'Part of box 8 / box 12 interest from DC, U.S. territory, DC Water, WMATA or DCHFA bonds (stays exempt)'],
+        ['us_obligation', 'Other U.S. government interest in federal AGI (Calculation B line 1)'],
+        ['disability', 'Disability income exclusion, certified by SSA (Calculation B line 7a, up to $10,000)'],
+        ['teacher_materials', 'DC teacher classroom materials (up to $500 per person)'],
+        ['teacher_tuition', 'DC teacher tuition and fees (up to $1,500 per person)'],
+        ['survivor', 'DC or federal government survivor benefits, survivor 62 or older (line 12)'],
+        ['franchise_income', 'Income taxed on a DC franchise or fiduciary return (line 11, through 2025)'],
+        ['franchise_tax', 'Franchise tax deducted on a federal business return (line 5)'],
+        ['other_add', 'Other additions (Calculation A: excluded QSBS gain, business interest limit, lump-sum distributions, ...)'],
+        ['other_sub', 'Other subtractions (Calculation B: health-care professional loan repayment awards, poverty lawyer assistance, ...)'],
+      ] },
+      { key: 'owner', label: 'Whose', kind: 'select', options: OWNER },
+      { key: 'amount', label: 'Amount', kind: 'money' },
+      { key: 'householdIncome', label: 'Disability exclusion: household adjusted gross income (line 7b)', kind: 'money' },
+    ],
+  },
+  {
+    key: 'dc-529-deduction', section: 'adjustments', title: 'DC College Savings Plan deduction (earlier entries)',
+    officialTitle: 'Schedule I Calculation B line 6',
+    shortExplanation: 'Amounts entered here before DC had its own module. New contributions go in the DC additions and subtractions panel, one row per account owner.',
+    ratingKey: 'adj-ira', size: 'sm',
+  },
+  {
+    key: 'dc-schedule-h', section: 'credits', title: 'DC property tax credit (Schedule H)',
+    officialTitle: 'Schedule H • Form D-40 line 28',
+    shortExplanation: 'Refundable credit for DC homeowners and renters with federal AGI of the tax filing unit up to the year\'s limit. Enter the credit from the Schedule H worksheet; the maximum and the income limit are applied for you.',
+    ratingKey: 'itemized-salt', size: 'sm',
+    fields: [
+      { key: 'credit', label: 'Property tax credit from the Schedule H worksheet', kind: 'money' },
+      { key: 'otherHouseholdAgi', label: 'Federal AGI of other members of the tax filing unit not on this return', kind: 'money' },
+    ],
+  },
+  {
+    key: 'dc-credits', section: 'credits', title: 'DC other credits and taxes',
+    officialTitle: 'Form D-40 lines 22, 25, 29 • Schedules U, ELC, N, HSR',
+    shortExplanation: 'The child care credit (32% of federal) and the DC EITC are figured for you. Enter Schedule U credits, the Keep Child Care Affordable credit (Schedule ELC) and the health care shared responsibility payment (Schedule HSR) if anyone lacked coverage.',
+    ratingKey: 'credits-other-dependents', size: 'lg',
+    fields: [
+      { key: 'nonrefundable', label: 'Line 22: other nonrefundable credits (Schedule U Part 1a, other than tax paid to other states)', kind: 'money' },
+      { key: 'refundable', label: 'Line 29: refundable credits (Schedule U Part 1b: Schedule ELC, Schedule N)', kind: 'money' },
+      { key: 'healthResponsibility', label: 'Line 25: health care shared responsibility payment (Schedule HSR)', kind: 'money' },
+    ],
+  },
+  {
+    ...paymentsPanel('DC'),
+    title: 'DC estimated and other payments',
+    officialTitle: 'Form D-40 lines 32, 33, 39, 41',
+    fields: [
+      ...(paymentsPanel('DC').fields || []),
+      { key: 'creditForward', label: 'Part of the overpayment to apply to next year\'s estimated tax (line 39)', kind: 'money' },
+      { key: 'contributions', label: 'Contributions from the overpayment (Schedule U Part II, line 41)', kind: 'money' },
+    ],
+  },
+];
+
+export const DC: StateModule<DcYearRules> = {
+  code: 'DC',
+  name: 'District of Columbia',
+  forms: { resident: 'Form D-40', nonresident: 'Form D-40B / Form D-30' },
+  years: DC_RULES,
+  computeResident: computeDc,
+  computeNonresident: computeDcNonresident,
+  // Maryland and Virginia list DC in their reciprocal agreements; DC taxes no nonresident's wages at all (see above).
+  reciprocalWith: ['MD', 'VA'],
+  panels: PANELS,
+};

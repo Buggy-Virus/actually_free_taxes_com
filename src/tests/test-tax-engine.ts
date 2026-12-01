@@ -1040,10 +1040,11 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
   const dcSummary = calculateTaxes(dcState);
   const dcReturn = dcSummary.stateReturnsCalc.find(r => r.state === 'DC')!;
   const dcBlocks = buildStateCalcBlocks(dcReturn, dcSummary.stateReturnsCalc);
+  // DC module (src/state-rules/dc.ts): the nonresident D-30 approximation is figured by the module, with its lines.
   assert.strictEqual(dcBlocks.length, 2, 'DC Form D-30 splits into 2 FormulaNode panels');
-  assert(dcBlocks[0].lines.some(l => l.id === 'line-dc-d30-salary'), 'DC D-30 30% Salary Allowance line generated');
-  assert(dcBlocks[0].lines.some(l => l.id === 'line-dc-d30-taxable'), 'DC D-30 Taxable UBT line generated');
-  assert(dcBlocks[1].lines.some(l => l.id === 'line-dc-d30-raw-tax'), 'DC D-30 8.25% Raw UBT Tax line generated');
+  assert.strictEqual(dcReturn.lines?.['D30-salary'], 4440, 'DC D-30 30% Salary Allowance line generated');
+  assert.strictEqual(dcReturn.lines?.['D30-taxable'], 5360, 'DC D-30 Taxable UBT line generated');
+  assert.strictEqual(dcReturn.lines?.['D30-tax'], 442.2, 'DC D-30 8.25% tax line generated');
 
   const autoPanels = buildAutoPanels(state, summary);
   assert(autoPanels.federal.some(p => p.id === 'auto-fed-std-deduction'), 'Federal Standard Deduction auto panel generated');
