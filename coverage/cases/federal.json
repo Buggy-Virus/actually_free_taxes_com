@@ -15791,6 +15791,160 @@
         "filingStatusCheck.eligible": false,
         "dependentsCalc.qssQualifyingChild": true
       }
+    },
+    {
+      "id": "FED.2025.i2441_worksheet_a_example_600_paid_late",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/i2441.pdf",
+      "sourceNote": "2025 Instructions for Form 2441, Line 9b example ('In 2024, you had childcare expenses of $2,600 for your 4-year-old child. Of the $2,600, you paid $2,000 in 2024 and $600 in 2025') worked on Worksheet A. Assumed 2024 figures (not in the example): 2024 Form 2441 line 3 = 2,000 and line 6 = 2,000, earned income and AGI 30,000, unmarried, no benefits. Worksheet A: 1) 2,000; 2) 600; 3) 2,600; 4) 3,000 (one qualifying person); 5) 0; 6) 3,000; 7) 30,000; 8) smallest of 2,600, 3,000, 30,000 = 2,600; 9) 2,000; 10) 600; 11) 30,000; 12) 'Over 29,000 but not over 31,000' = 0.27; 13) 600 x 0.27 = 162 = line 9b. 2025: no 2025 expenses (line 9a 0), single, wages 30,000; line 10 (tax) is above 162, so line 11 = 162.",
+      "covers": [
+        "FED.sch3.2"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 30000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 0,
+          "priorYearCareExpenses": {
+            "paidThisYear": 600,
+            "priorLine3": 2000,
+            "qualifyingPersons": 1,
+            "priorBenefits": 0,
+            "priorEarnedIncome": 30000,
+            "priorLine6": 2000,
+            "priorAgi": 30000
+          },
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2020-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441WorksheetA.12": 0.27,
+        "creditsCalc.form2441.9b": 162,
+        "creditsCalc.form2441.9c": 162,
+        "creditsCalc.form2441.11": 162,
+        "creditsCalc.childCareCredit": 162
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2026.i2441_worksheet_a_two_persons_benefits",
+      "jurisdiction": "FED",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-dft/i2441--dft.pdf",
+      "sourceNote": "2026 draft Instructions for Form 2441, Worksheet A (Worksheet for 2025 Expenses Paid in 2026). Married filing jointly; 2025: two qualifying persons, Form 2441 line 3 = 4,000, line 6 = 4,000, benefits on lines 24 and 25 = 1,000, earned income 50,000 and 20,000, AGI 70,000; 2025 expenses paid in 2026 = 3,000. 1) 4,000; 2) 3,000; 3) 7,000; 4) 6,000; 5) 1,000; 6) 5,000; 7) smaller of 50,000 and 20,000 = 20,000; 8) 5,000; 9) 4,000; 10) 1,000; 11) 70,000; 12) '43,000 - No limit' = 0.20; 13) 200 = line 9b. No 2026 expenses, so line 9c = 200.",
+      "covers": [
+        "FED.sch3.2"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 50000
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 0,
+          "priorYearCareExpenses": {
+            "paidThisYear": 3000,
+            "priorLine3": 4000,
+            "qualifyingPersons": 2,
+            "priorBenefits": 1000,
+            "priorEarnedIncome": 50000,
+            "priorSpouseEarnedIncome": 20000,
+            "priorLine6": 4000,
+            "priorAgi": 70000
+          },
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2019-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            },
+            {
+              "id": 2,
+              "name": "Child 2",
+              "dateOfBirth": "2021-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441WorksheetA.8": 5000,
+        "creditsCalc.form2441WorksheetA.10": 1000,
+        "creditsCalc.form2441.9b": 200,
+        "creditsCalc.form2441.9c": 200
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "FED.2024.i2441_worksheet_a_no_increase",
+      "jurisdiction": "FED",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-prior/i2441--2024.pdf",
+      "sourceNote": "2024 Instructions for Form 2441, Worksheet A (Worksheet for 2023 Expenses Paid in 2024): line 10 'If zero or less, stop here. You can't increase your 2024 credit by any previous year's expenses.' 2023: one qualifying person, line 3 = 3,000 and line 6 = 3,000 (the limit was already used), earned income 40,000, AGI 40,000; 2023 expenses paid in 2024 = 500. 3) 3,500; 6) 3,000; 8) 3,000; 9) 3,000; 10) 0: line 9b = 0. 2024 expenses 2,000 with wages 40,000 (single): line 9a = 2,000 x 0.22 = 440, line 9c = 440.",
+      "covers": [
+        "FED.sch3.2"
+      ],
+      "input": {
+        "w2s": [
+          {
+            "box1": 40000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "childCareExpenses": 2000,
+          "priorYearCareExpenses": {
+            "paidThisYear": 500,
+            "priorLine3": 3000,
+            "qualifyingPersons": 1,
+            "priorEarnedIncome": 40000,
+            "priorLine6": 3000,
+            "priorAgi": 40000
+          },
+          "list": [
+            {
+              "id": 1,
+              "name": "Child",
+              "dateOfBirth": "2019-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "creditsCalc.form2441WorksheetA.10": 0,
+        "creditsCalc.form2441.9b": 0,
+        "creditsCalc.form2441.9a": 440,
+        "creditsCalc.form2441.9c": 440
+      },
+      "rounding": "cent"
     }
   ]
 }

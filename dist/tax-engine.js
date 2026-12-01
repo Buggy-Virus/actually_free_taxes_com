@@ -1454,6 +1454,13 @@ export function computeLine16Tax(i) {
     };
 }
 /**
+ * Form 2441 line 8 decimal under the 2018-2025 schedule (and Worksheet A line 12 in 2024-2026): 0.35 for AGI up to
+ * $15,000, one point less for each $2,000 or part over that, not below 0.20.
+ */
+function tcjaCareDecimal(agi) {
+    return Math.round((agi <= 15000 ? 0.35 : Math.max(0.20, 0.35 - Math.ceil((agi - 15000) / 2000) * 0.01)) * 100) / 100;
+}
+/**
  * Perform complete tax calculation with fully annotated general & plugged-in equations.
  *
  * Some rules need a figure from the finished return. The dependents tiebreaker compares this return's AGI with
@@ -2859,7 +2866,7 @@ function computeReturn(state, opts) {
     // either students or disabled, only one of you can be treated as having earned income in that month": the months that
     // must overlap (both counts less 12) go to whichever spouse gives the larger credit. Married filing separately: the
     // credit only when treated as unmarried (lived apart the last 6 months, paid over half the cost of the home that was
-    // the qualifying person's main home for over half the year). Line 9b (prior-year expenses, Worksheet A) has no input.
+    // the qualifying person's main home for over half the year). Line 9b: Worksheet A (below).
     const rawCareExpenses = Math.max(0, Number(state.dependents?.childCareExpenses) || 0);
     const carePersons = dependentsCalc.careQualifyingPersons;
     const careCap = carePersons >= 2 ? 6000 : (carePersons === 1 ? 3000 : 0);
@@ -2885,13 +2892,39 @@ function computeReturn(state, opts) {
         careRate = Math.max(0.20, firstStep - Math.ceil(Math.max(0, agi - secondStart) / secondStepSize) * 0.01);
     }
     else {
-        careRate = agi <= 15000 ? 0.35 : Math.max(0.20, 0.35 - Math.ceil((agi - 15000) / 2000) * 0.01);
+        careRate = tcjaCareDecimal(agi);
     }
     careRate = Math.round(careRate * 100) / 100;
     form2441['8'] = careRate;
     const careAllowed = effectiveStatus !== 'married_separate' || careTreatedUnmarried;
     form2441['9a'] = careAllowed ? Math.round(eligibleCareExpenses * careRate * 100) / 100 : 0;
-    form2441['9c'] = form2441['9a'];
+    // Line 9b, Worksheet A (2024, 2025 and 2026 instructions, the same 13 lines): last year's expenses paid this year,
+    // limited by last year's dollar limit less benefits, the smaller earned income and what last year's line 6 already
+    // used, times the decimal for last year's AGI. Each year's worksheet prints the 35%-20% table (last year was 2023,
+    // 2024 or 2025, all under that schedule). The married-filing-separately bar on the credit applies to it too.
+    const priorCare = state.dependents?.priorYearCareExpenses;
+    let form2441WorksheetA;
+    form2441['9b'] = 0;
+    if (priorCare && (Number(priorCare.paidThisYear) || 0) > 0) {
+        const n = (v) => Math.max(0, Number(v) || 0);
+        const A = {};
+        A['1'] = n(priorCare.priorLine3);
+        A['2'] = n(priorCare.paidThisYear);
+        A['3'] = r2(A['1'] + A['2']);
+        A['4'] = (Number(priorCare.qualifyingPersons) || 1) >= 2 ? 6000 : 3000;
+        A['5'] = n(priorCare.priorBenefits);
+        A['6'] = Math.max(0, r2(A['4'] - A['5']));
+        A['7'] = priorCare.priorSpouseEarnedIncome === undefined ? n(priorCare.priorEarnedIncome) : Math.min(n(priorCare.priorEarnedIncome), n(priorCare.priorSpouseEarnedIncome));
+        A['8'] = Math.min(A['3'], A['6'], A['7']);
+        A['9'] = n(priorCare.priorLine6);
+        A['10'] = Math.max(0, r2(A['8'] - A['9']));
+        A['11'] = Number(priorCare.priorAgi) || 0;
+        A['12'] = A['10'] > 0 ? tcjaCareDecimal(A['11']) : 0;
+        A['13'] = r2(A['10'] * A['12']);
+        form2441WorksheetA = A;
+        form2441['9b'] = careAllowed ? A['13'] : 0;
+    }
+    form2441['9c'] = r2(form2441['9a'] + form2441['9b']);
     // Line 10, Credit Limit Worksheet: Form 1040 line 18 less Schedule 3 line 1 (and line 6l, Form 8978, no input).
     form2441['10'] = r2(Math.max(0, form1040Line18 - foreignTaxCreditRaw));
     form2441['11'] = Math.min(form2441['9c'], form2441['10']);
@@ -3035,6 +3068,7 @@ function computeReturn(state, opts) {
         eitc,
         childCareCredit: childCareCreditRaw,
         form2441,
+        form2441WorksheetA,
         educationCreditNonRefundable: educationCreditNonRefundableRaw,
         educationCreditRefundable,
         form8863,

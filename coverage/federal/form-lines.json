@@ -4106,12 +4106,12 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "form2441['11'] = Math.min(form2441['9c'], form2441['10']);",
-      "testAnchor": "FED.2025.pub503_remarried_earned_income_limit",
-      "gap": "Form 2441 Part II is figured line by line (creditsCalc.form2441): line 3 with the $3,000 / $6,000 limit or Part III line 31, lines 4-5 each spouse's earned income with nontaxable combat pay and deemed income for a student or disabled spouse, line 8 by year (2026 two-column schedule, QSS in the \"any other filing status\" column), the married-filing-separately unmarried test, and line 10 (Form 1040 line 18 less Schedule 3 line 1). Open: line 9b (Worksheet A, last year's expenses paid this year) has no input (WP-F7); deemed income without monthly earnings takes the larger of the deemed total or actual earnings (FED.f2441.expense_limits).",
+      "testAnchor": "FED.2025.i2441_worksheet_a_example_600_paid_late",
+      "gap": "Form 2441 Part II is figured line by line (creditsCalc.form2441): line 3 with the $3,000 / $6,000 limit or Part III line 31, lines 4-5 each spouse's earned income with nontaxable combat pay and deemed income for a student or disabled spouse, line 8 by year (2026 two-column schedule, QSS in the \"any other filing status\" column), the married-filing-separately unmarried test, line 9b from Worksheet A (last year's expenses paid this year, with last year's line 3, line 6, benefits, earned income and AGI entered; creditsCalc.form2441WorksheetA; WP-F6b), and line 10 (Form 1040 line 18 less Schedule 3 line 1). Open: deemed income without monthly earnings takes the larger of the deemed total or actual earnings (FED.f2441.expense_limits).",
       "verified": {
-        "date": "2026-11-29",
-        "source": "https://www.irs.gov/pub/irs-prior/i2441--2025.pdf",
-        "finding": "Form 2441 and instructions for 2024, 2025 and 2026 (draft): Part II lines 2-11, lines 4 and 5 (earned income; If You or Your Spouse Was a Student or Disabled, $250 / $500 a month, only one spouse in the same month), Married Persons Filing Separately (three tests), line 8 tables (2026: married filing jointly column 50%-35%, then 1 point per $4,000 over $150,000; any other filing status 1 point per $2,000 over $75,000; floor 20%), line 10 Credit Limit Worksheet (line 18 less Schedule 3 lines 1 and 6l). Pub. 503 (2025) Earned Income Limit examples (remarried; Jim and Sharon; Karen and Mark)."
+        "date": "2026-12-01",
+        "source": "https://www.irs.gov/pub/irs-pdf/i2441.pdf",
+        "finding": "Form 2441 instructions for 2024 (i2441--2024), 2025 (i2441) and 2026 (draft i2441--dft): Line 9b and Worksheet A, lines 1-13, the same in all three (line 4 $3,000 / $6,000; line 5 last year's lines 24 and 25; line 7 the smaller of your and your spouse's earned income; line 10 'If zero or less, stop here'; line 12 decimal 0.35 up to $15,000, one point less per $2,000, 0.20 over $43,000). Pub. 503 (2025), Payments for prior-year expenses. Lines 2-11 read 2026-11-29 (WP-F6)."
       },
       "testFile": "coverage/cases/federal.json"
     },

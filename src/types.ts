@@ -751,6 +751,8 @@ export interface Dependents {
   otherDependentsCount?: number; // Legacy count of ODC dependents, used only when list is absent
   age65OrBlindCount?: number; // Number of Age 65+ or Blind boxes checked on Form 1040 (0 to 4)
   childCareExpenses?: number; // Form 2441 qualifying child/dependent care expenses
+  /** Form 2441 line 9b: last year's qualified care expenses paid this year (Worksheet A). WP-F6b. */
+  priorYearCareExpenses?: PriorYearCareExpenses;
   educationExpensesAotc?: number; // Form 8863 American Opportunity Tax Credit qualified tuition
   educationExpensesLlc?: number; // Form 8863 Lifetime Learning Credit qualified tuition
   /** Form 8863 Part III, one row per student (WP-F6). When present it replaces the two amounts above. */
@@ -885,6 +887,29 @@ export interface TaxBeforeCreditsResult extends CalculationResult {
   capitalGainRateTax?: number;
 }
 
+/**
+ * Form 2441 Worksheet A (Worksheet for [last year's] Expenses Paid in [this year]): the figures from last year's
+ * return and the expenses for last year paid this year. Line numbers are the worksheet's.
+ */
+export interface PriorYearCareExpenses {
+  /** Line 2: last year's qualified expenses paid this year. */
+  paidThisYear: number;
+  /** Line 1: last year's Form 2441 line 3. */
+  priorLine3?: number;
+  /** Line 4: qualifying persons last year (1 gives $3,000, 2 or more $6,000). Default 1. */
+  qualifyingPersons?: number;
+  /** Line 5: dependent care benefits for last year deducted or excluded (last year's Form 2441 lines 24 and 25). */
+  priorBenefits?: number;
+  /** Line 7: your earned income last year. */
+  priorEarnedIncome?: number;
+  /** Line 7: your spouse's earned income last year, if you were married then (empty: not used). */
+  priorSpouseEarnedIncome?: number;
+  /** Line 9: the amount the credit was figured on last year (last year's Form 2441 line 6). */
+  priorLine6?: number;
+  /** Line 11: last year's AGI. */
+  priorAgi?: number;
+}
+
 export interface CreditsCalculation extends CalculationResult {
   childTaxCredit: number;
   additionalChildTaxCredit: number; // Schedule 8812 refundable ACTC
@@ -893,6 +918,8 @@ export interface CreditsCalculation extends CalculationResult {
   childCareCredit: number; // Form 2441
   /** Form 2441 Part II lines 3-11 by number (WP-F6). */
   form2441?: Record<string, number>;
+  /** Form 2441 Worksheet A lines 1-13 by number, when last year's expenses were paid this year (WP-F6b). */
+  form2441WorksheetA?: Record<string, number>;
   /** Form 8863 lines, Credit Limit Worksheet and students (WP-F6). */
   form8863?: import('./credits.js').Form8863Result;
   /** Schedule 3 Part I credits as allowed in form order (lines 1, 2, 3, 4, 5a, 5b with 6f, 6c, 6d, and 8). WP-F6. */
