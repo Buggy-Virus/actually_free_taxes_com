@@ -1,6 +1,6 @@
 # Owner Actions
 
-Work that only the owner can do: things a Claude session cannot do, or must not do without the owner. Sessions add a row here when they hit such a step, and move it to "Done" when the owner has finished it. Last updated 2026-11-30.
+Work that only the owner can do: things a Claude session cannot do, or must not do without the owner. Sessions add a row here when they hit such a step, and move it to "Done" when the owner has finished it. Last updated 2026-12-01.
 
 Each item says what to do, why a session cannot, and what it unblocks.
 
@@ -21,7 +21,7 @@ Each item says what to do, why a session cannot, and what it unblocks.
 
 A session can read each authority's rules and record them, but it cannot register a business, sign an agreement or send a letter of intent. These steps decide whether a printed or e-filed return is accepted. None of them blocks the coding work; they block publishing with confidence.
 
-The full rule, source and date for each state are in [form_approval_requirements.md](./form_approval_requirements.md). Of the 35 states recorded so far, 30 require approval and 5 are unclear (Arkansas, Georgia, Idaho, Louisiana, Maine). Rows for the IRS and the remaining states are not filled in yet.
+The full rule, source and date for each state are in [form_approval_requirements.md](./form_approval_requirements.md). Of the 42 jurisdictions recorded so far, 36 require approval, 5 are unclear (Arkansas, Georgia, Idaho, Louisiana, Maine) and Washington needs none. Rows for the IRS, Massachusetts and the local tax regimes are not filled in yet.
 
 | State | Approval needed | First step | Timing noted on the state's site |
 | --- | --- | --- | --- |
@@ -31,6 +31,8 @@ The full rule, source and date for each state are in [form_approval_requirements
 | CA | yes | Apply to the FTB Substitute Forms Program | |
 | CO | yes | Register as a substitute form developer and submit filled test copies | |
 | CT | yes | Complete the DRS Software Developers Registration Form (needs an NACTP vendor code) |  |
+| DC | yes | Submit the New Tax Software Developer Participation Form, then the annual Letter of Intent | Closed for processing year 2027 (deadline was October 15, 2026); from next year the deadline is August 31 |
+| DE | yes | Email for the Letter of Intent, then submit samples of each form | At the start of the design year |
 | GA | unclear | Ask the Department of Revenue how a software provider is approved for Form 500 | |
 | HI | yes | Submit Form EF-6 with Publication EF-4, then test the forms with Form QA-1 | Before the filing season |
 | IA | yes | Register on iowaforms.gov for substitute forms and barcode approval | Every year |
@@ -46,7 +48,9 @@ The full rule, source and date for each state are in [form_approval_requirements
 | MN | yes | Submit a Letter of Intent through Software Provider e-Services | |
 | MO | yes | Register once with Form 4349, then submit Form 5529 each year | |
 | MS | yes | Call the Department to become an approved provider and submit each printed form for review | Each tax year |
+| MT | yes | Ask the Department of Revenue how a new vendor gets its Form 2 tested and listed |  |
 | NC | yes | Request State Exchange System access and submit a Letter of Intent | |
+| ND | yes | Send each year's generated forms to the Office of State Tax Commissioner for approval | Every year |
 | NE | yes | Submit the MeF Income Tax Letter of Intent, which also covers substitute forms |  |
 | NJ | yes | Email Data Systems for the paper-form specifications | |
 | NM | yes | Submit the annual Letter of Intent and non-disclosure agreement | When the Department announces it |
@@ -55,9 +59,12 @@ The full rule, source and date for each state are in [form_approval_requirements
 | OK | yes | Send the Letter of Intent to the e-file developers address | |
 | OR | yes | Email for the annual Letter of Intent and developer handbook | |
 | PA | yes | Sign agreement DAD-89 and email proposed forms | |
+| RI | yes | Complete the MeF and Substitute Paper Income Tax Letter of Intent and register as a forms vendor | Suggested by November 16, 2026 |
 | SC | yes | Email the Letter of Intent | 2026 season deadline was August 17, 2026 |
 | UT | yes | Submit each substitute form as a PDF with a TC-99 cover sheet |  |
 | VA | yes | Submit the Software Provider Letter of Intent | |
+| VT | yes | Send the Request for Participation (needs a 4-digit NACTP ID) | Every year |
+| WA | no | Nothing to approve: the user files on the state's My DOR site using the app's worksheet. Transmitting from software would need coordination with the Department of Revenue |  |
 | WI | yes | Ask for a vendor identification number, then submit the barcoded Form 1 set | |
 | WV | yes | Register on the MVP site and submit the Letter of Intent | Between September 4 and October 31 |
 
@@ -66,7 +73,7 @@ Related items:
 | # | What to do | Why a session cannot | What it unblocks |
 | --- | --- | --- | --- |
 | C1 | Decide whether to pursue real e-file. It needs an authorized IRS e-file provider (EFIN and ETIN) and IRS software testing. This is decision D1 in the plan. | It is a business registration in the owner's name. | Electronic filing. Without it the app produces printable returns only. |
-| C2 | Where you register with a state, pass the test scenarios it releases to a session by saving them into `sources/XX/`. Nineteen states release test scenarios only to registered developers (AL, CA, CT, HI, IA, IN, KY, MI, MN, NC, NE, NJ, NM, NY, OH, OK, PA, VA, WV) and Oregon sends them on request. | The material sits behind a registration or an email request. | Official test cases for those states. Georgia, Idaho, Nebraska and Utah currently have no official case at all. |
+| C2 | Where you register with a state, pass the test scenarios it releases to a session by saving them into `sources/XX/`. Twenty-three jurisdictions release test scenarios only to registered developers (AL, CA, CT, DC, DE, HI, IA, IN, KY, MI, MN, NC, ND, NE, NJ, NM, NY, OH, OK, PA, VA, VT, WV) and Oregon sends them on request. | The material sits behind a registration or an email request. | Official test cases for those states. Georgia, Idaho, Nebraska, Utah and Washington currently have no official case at all. |
 
 ## 4. Steps that need you at the desktop
 
