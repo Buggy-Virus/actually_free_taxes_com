@@ -11,13 +11,16 @@
       "form": "Form 40, filing status; instructions page 2",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "partial",
-      "engineAnchor": "const effectiveStatus = normalizeFilingStatus(filingStatus);",
-      "gap": "Engine maps the federal status (Idaho must match it). It does not test the Idaho gross-income filing requirement (tied to the federal standard deduction, $15,750 single for 2025) or tell non-filers they can still claim the food tax credit refund on Form 24.",
+      "engineAnchor": "export function idFilingStatus(status: FilingStatus)",
+      "gap": "Form 40 status follows the federal one; head of household and surviving spouse use the joint zero-tax amount. The filing requirement is approximated as gross income of at least the federal standard deduction for the return ($5 separate); the dependent rows of the General Information table are not applied separately, and Form 24 (food credit refund for non-filers 65 or older) is not produced.",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-        "finding": "2025 instructions filing requirement table uses thresholds such as over $15,750 single, $31,500 joint, $23,625 HOH."
-      }
+        "finding": "Who Must File and the gross income table (2025: single 15,750 / 17,750 at 65, joint 31,500 / 33,100, head of household 23,625 / 25,625, separate $5)."
+      },
+      "testAnchor": "ID.2025.qss_70k_one_child",
+      "engineFile": "src/state-rules/id.ts",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.starting_point",
@@ -25,14 +28,16 @@
       "title": "Starting point is federal AGI; Idaho conforms to the IRC including OBBBA for 2025",
       "form": "Form 40, Line 7",
       "authority": "https://tax.idaho.gov/pressrelease/whats-new-for-2025-income-tax-returns/",
-      "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Engine uses max(state wages + 1099, AGI, federal wages), which can exceed AGI. Idaho taxable income also subtracts the federal QBI deduction and the federal Schedule 1-A deductions (tips, overtime, car loan interest, enhanced senior deduction) on Form 40 Line 18; the engine subtracts neither, so Idaho filers with QBI or 1-A deductions are overtaxed.",
+      "status": "implemented",
+      "engineAnchor": "lines['7'] = dollars(num(fed.agiCalc.result));",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-        "finding": "Line 18: add federal Form 1040 lines 13a and 13b (QBI and Schedule 1-A deductions). DOR What's New: Idaho conforms, allowing the senior, tips, car-loan and overtime deductions."
-      }
+        "finding": "Line 7: federal AGI (Form 1040 line 11); line 18 subtracts Form 1040 lines 13a and 13b (QBI and Schedule 1-A deductions)."
+      },
+      "testAnchor": "ID.2025.single_60k",
+      "engineFile": "src/state-rules/id.ts",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.additions_subtractions",
@@ -40,11 +45,17 @@
       "title": "Form 39R additions and subtractions",
       "form": "Form 39R Parts A and B",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "No Idaho modification logic. Additions (other-state municipal interest, state income tax deducted for business, bonus depreciation) and subtractions (US obligation interest, Social Security, retirement benefits, Idaho college savings, health insurance premiums, technological equipment donations, etc.) must be typed into the generic panels.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/id.ts",
+      "engineAnchor": "B['24'] = B['1'] + B['2'] + B['3']",
+      "gap": "Figured: Part A line 3 (1099-INT box 8 / 1099-DIV box 12 less Idaho bonds entered), Part B line 2 (state refund, itemizers), 3 (1099-INT box 3), 6 (child care worksheet from the federal Form 2441 facts), 7, 8, 10 (60% of the qualified Idaho gain entered, limited to Schedule D line 16), 11, 14 (6,000 / 12,000), 18 (health insurance premiums entered, less the federal medical deduction when Idaho itemizes). Typed amounts with no logic: Part A 1, 2, 4-6 and Part B 1, 4, 5, 9, 12, 13, 15-17, 19-23.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+        "finding": "Form 39R Parts A and B and their instructions (2025); the same lines in the 2024 booklet."
+      },
+      "testAnchor": "ID.2025.muni_and_treasury_interest",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.retirement_income.social_security",
@@ -52,11 +63,16 @@
       "title": "Social Security and railroad retirement subtracted",
       "form": "Form 39R Part B",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "Taxable Social Security in AGI is taxed by the engine unless the user types it into a subtraction panel.",
-      "verified": null
+      "status": "implemented",
+      "engineFile": "src/state-rules/id.ts",
+      "engineAnchor": "B['7'] = dollars(pos(fed.socialSecurity?.taxable) + pos(facts.railroadBenefitsTaxable));",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+        "finding": "Form 39R line 7: the taxable Social Security (Form 1040 line 6b) and railroad benefits are subtracted."
+      },
+      "testAnchor": "ID.2025.senior_ss_schedule_1a",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.retirement_income.retirement_benefits",
@@ -64,11 +80,17 @@
       "title": "Retirement benefits deduction (civil service, military, Idaho police/fire; age 65+ or disabled 62+)",
       "form": "Form 39R Part B, retirement benefits worksheet",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction'",
-      "gap": "No logic for the deduction (qualifying government/military pensions, capped at the annual maximum less Social Security received; military retirees qualify at any age). Other pensions and IRAs remain taxable, which the engine gets right by default.",
-      "verified": null
+      "status": "partial",
+      "engineFile": "src/state-rules/id.ts",
+      "engineAnchor": "B['8f'] = Math.min(B['8d'], B['8e']);",
+      "gap": "Line 8 is figured from 1099-Rs the user marks (CSRS, Idaho firefighter or police funds, military), the age / disability rules (65, or 62 and disabled; retired service members 62, disabled, or under 62 and working from 2025) and Social Security received. Not checked: the CSRS pre-1984 eligibility and CSRS/FERS split (the user marks the CSRS amount), unremarried survivors. 2026 uses the 2025 maximums ($48,216 / $72,324): The 2026 Idaho booklet is not published.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+        "finding": "Form 39R line 8a-8f; 2025 maximums 48,216 / 72,324; 2024 maximums 45,864 / 68,796 (2024 booklet), service members under the general age test in 2024."
+      },
+      "testAnchor": "ID.2025.retirement_benefits_csrs",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.standard_deduction",
@@ -77,14 +99,21 @@
       "form": "Form 40, Line 16; Standard Deduction Worksheet",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "formResident: 'Form 40', formNonResident: 'Form 43',",
-      "gap": "Engine: $14,600 single/MFS, $29,200 MFJ, $21,900 HOH every year (the 2024 federal amounts, right for 2024). 2025: $15,750 single/MFS, $31,500 MFJ, $23,625 HOH (engine short by $1,150/$2,300/$1,725). 2026: Idaho follows the federal amount ($16,100/$32,200/$24,150 if Idaho conforms for 2026; unverified, 2026 instructions not published). Every year is missing the additional amount for 65+ or blind ($1,600 married, $2,000 single/HOH for 2025) and the dependent-filer limit.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "lines['16'] = dollars(pos(fed.itemizedCalc.standardDeduction));",
+      "gap": "Line 16 is the federal standard deduction (worksheet: basic amount, 65 or older / blind boxes, dependent limit). 2026 uses the 2026 federal amounts on the assumption that Idaho conforms: The 2026 Idaho booklet is not published.",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-        "finding": "2025 worksheet: $15,750 single/MFS, $31,500 MFJ/QSS, $23,625 HOH; plus $1,600 ($2,000 single/HOH) per box for born before Jan 2, 1961 or blind."
-      }
+        "finding": "Standard Deduction Worksheet: 15,750 / 31,500 / 23,625; boxes x 1,600 (2,000 single or head of household); dependents 1,350 or earned income + 450. 2024: 14,600 / 29,200 / 21,900."
+      },
+      "testAnchor": "ID.2025.single_60k",
+      "engineFile": "src/state-rules/id.ts",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.itemized_deductions",
@@ -92,13 +121,22 @@
       "title": "Idaho itemized deductions (federal Schedule A less state income or sales taxes)",
       "form": "Form 40, Line 16; Itemized deduction worksheet",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-      "status": "not_modeled",
-      "gap": "Idaho allows the federal itemized deductions, removing state and local income or general sales taxes (keeping property tax within the $40,000 federal SALT limit for 2025), and adds back the federal foreign tax credit as a deduction. The engine never carries itemized deductions for ID and always uses its stale standard deduction.",
+      "status": "partial",
+      "gap": "Lines 13-15 (federal itemized deductions less state and local income or sales taxes, plus the federal foreign tax credit) are figured. 2026 uses the 2025 $40,000 test: The 2026 Idaho booklet is not published.",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-        "finding": "If Schedule A line 5d is $40,000 or less, use line 5a; otherwise subtract 5b and 5c from 5e. Federal foreign tax credit amount is allowed as an Idaho deduction."
-      }
+        "finding": "Line 14: Schedule A line 5d up to 40,000 (20,000 separate): line 5a; otherwise 5e - 5b - 5c (2024: 10,000 / 5,000)."
+      },
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "lines['14'] = pos(sa['5d']) <= threshold",
+      "testAnchor": "ID.2025.itemizer_salt_under_40k",
+      "engineFile": "src/state-rules/id.ts",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.personal_exemptions",
@@ -107,7 +145,11 @@
       "form": "Form 40",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "not_applicable",
-      "byYear": { "2024": "not_applicable", "2025": "not_applicable", "2026": "not_applicable" },
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
+      },
       "verified": null,
       "notes": "Idaho conforms to the federal zero personal exemption (suspended 2018-2025, made permanent by OBBBA); dependent relief is the $205 child tax credit. The engine correctly has no ID exemption amount."
     },
@@ -118,14 +160,21 @@
       "form": "Form 40, Line 20 worksheet",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "isFlat: true, flatRate: 0.05695,",
-      "gap": "Engine taxes all taxable income at 5.695% every year. Idaho taxes only income above a zero-tax amount: 2025 $4,811 single/MFS, $9,622 MFJ/HOH/QSS at 5.3% (engine overtaxes a $50,000 single filer by about $470). 2024: 5.695% above $4,673 single / $9,346 joint and HOH (unverified, from memory); engine misses the zero amount. 2026: rate 5.3% under current law with an inflation-adjusted zero amount; 2026 figures unpublished and unverified.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "export function idTax(taxable: number, jointRates: boolean, rules: IdYearRules)",
+      "gap": "2026: rate 5.3% (Idaho Code 63-3024); the inflation-adjusted zero-tax amounts for 2026 are not published, the 2025 ones (4,811 / 9,622) are used.",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-        "finding": "2025 Line 20 worksheet: subtract $4,811 (single/MFS) or $9,622 (MFJ/HOH/QSS) from Idaho taxable income and multiply by 5.3%. DOR What's New: rate fell from 5.69% to 5.3% effective Jan 1, 2025."
-      }
+        "finding": "Line 20 worksheet: (taxable income - 4,811 single / separate, 9,622 joint, head of household, surviving spouse) x 5.3% (2025); 2024: 4,673 / 9,346 x 5.695%. Idaho Code 63-3024 (2025 amendment): 5.3% over 2,500 / 5,000 indexed."
+      },
+      "testAnchor": "ID.2025.single_60k",
+      "engineFile": "src/state-rules/id.ts",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.capital_gains",
@@ -133,9 +182,17 @@
       "title": "Capital gains deduction for Idaho property (60% of qualifying gain)",
       "form": "Form CG; Form 39R",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-      "status": "not_modeled",
-      "gap": "Idaho allows a deduction of 60% of net capital gain from qualifying Idaho property (real property held 12+ months, certain livestock, timber, tangible business property). Not modeled; gains are fully taxed.",
-      "verified": null
+      "status": "partial",
+      "gap": "60% of the qualified Idaho property gain the user enters, limited to the Schedule D gain. Form CG itself (holding periods, property types, the netting of losses on qualified property) is not modeled.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+        "finding": "Form 39R line 10: 60% of capital gain net income from qualified Idaho property (real property 12 months, business tangible property, cattle and horses 24 months, timber 24 months); Form CG."
+      },
+      "engineAnchor": "B['10'] = dollars(Math.min(pos(facts.idahoPropertyGain), gainNet) * 0.6);",
+      "testAnchor": "ID.2025.idaho_capital_gains_60pct",
+      "engineFile": "src/state-rules/id.ts",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.surtaxes_amt_recapture.building_fund",
@@ -143,9 +200,16 @@
       "title": "Permanent building fund tax ($10)",
       "form": "Form 40, Line 29",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-      "status": "not_modeled",
-      "gap": "Every filer required to file must pay the $10 permanent building fund tax unless they received public assistance or are blind. Not added by the engine.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+        "finding": "Line 31: $10 if Idaho requires a return, not if gross income is under the filing requirement, on Idaho public assistance at year end, or legally blind."
+      },
+      "engineAnchor": "lines[L.pbf] = mustFile && !filers.some(blind) && !facts.publicAssistance",
+      "testAnchor": "ID.2025.use_tax_and_blind_no_pbf",
+      "engineFile": "src/state-rules/id.ts",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.surtaxes_amt_recapture.recapture",
@@ -153,9 +217,11 @@
       "title": "Credit recapture (Form 44) and AMT",
       "form": "Form 44",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-      "status": "not_modeled",
-      "gap": "Recapture of the investment tax credit and other Form 44 business credits is not modeled. Idaho has no individual AMT.",
-      "verified": null
+      "status": "passthrough",
+      "gap": "Recapture of Form 44 credits (line 29) and of the qualified investment exemption (line 30) are typed amounts.",
+      "verified": null,
+      "engineAnchor": "lines[L.recapture] = typedSum('recapture');",
+      "engineFile": "src/state-rules/id.ts"
     },
     {
       "id": "ID.business_income",
@@ -164,9 +230,12 @@
       "form": "Form 40 Line 18; Form 39R; Form 44",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Business income reaches Idaho through AGI, but the federal QBI deduction that Idaho allows (Line 18) is not subtracted, the Idaho bonus depreciation addback is not applied, and the credit for Idaho affected business entity (PTE) tax paid is not modeled.",
-      "verified": null
+      "engineAnchor": "lines['18'] = dollars(pos(dl['13a']) + pos(dl['13b']));",
+      "gap": "Line 18 subtracts the federal QBI and Schedule 1-A deductions. Bonus depreciation add-back and subtraction, Idaho NOLs and the PTE / ABE tax (line 48) are typed amounts.",
+      "verified": null,
+      "testAnchor": "ID.2025.senior_ss_schedule_1a",
+      "engineFile": "src/state-rules/id.ts",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.credit_other_states",
@@ -175,9 +244,10 @@
       "form": "Form 40 Line 21; Form 39R",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Engine uses Idaho tax x (other-state wages / resident income) against its own estimate of the other state's tax. Form 39R limits the credit by the ratio of double-taxed income to Idaho income and uses the other state's actual tax; credits for PTE tax paid to another state on the owner's behalf are not modeled.",
-      "verified": null
+      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['20'],",
+      "gap": "Line 21 uses the generic pre-M2 formula; Form 39R Part C (credit limited by the ratio of income taxed by both states) is WP-M2.",
+      "verified": null,
+      "engineFile": "src/state-rules/id.ts"
     },
     {
       "id": "ID.reciprocity",
@@ -186,7 +256,11 @@
       "form": "None",
       "authority": "https://tax.idaho.gov",
       "status": "not_applicable",
-      "verified": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+        "finding": "No reciprocal agreement; residents working in Oregon or Utah claim the credit for tax paid to other states."
+      },
       "notes": "Idaho has no reciprocal wage agreement with any state; residents working in Oregon or Utah claim the other-state credit. The engine has no reciprocalWith entry for ID."
     },
     {
@@ -196,13 +270,14 @@
       "form": "Form 43",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "partial",
-      "engineAnchor": "const baseStdDed = rule.standardDeduction[effectiveStatus] || 0;",
+      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
       "gap": "Form 43 computes tax on total income and multiplies by Idaho income / total income (and prorates the child credit). The engine taxes Idaho wages + 1099 + rental minus the full unprorated 2024 standard deduction at 5.695%, with no zero-tax amount, no proration, and no $10 building fund tax. Nonresidents with Idaho gross income of $2,500 or more must file; that test is missing.",
       "verified": {
         "date": "2026-11-23",
         "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
         "finding": "Form 43 worksheet also subtracts $4,811/$9,622 and multiplies by 5.3% before applying the Idaho percentage (Form 43 line 42)."
-      }
+      },
+      "engineFile": "src/state-rules/id.ts"
     },
     {
       "id": "ID.part_year",
@@ -221,7 +296,11 @@
       "form": "None",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "not_applicable",
-      "verified": null,
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+        "finding": "Form 40 has no earned income credit line."
+      },
       "notes": "Idaho has no state earned income tax credit; the engine has no ID entry in STATE_EITC_MULTIPLIERS."
     },
     {
@@ -231,14 +310,16 @@
       "form": "Form 40, Line 24",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "implemented",
-      "engineAnchor": "stateExemptionCredit = (taxPayerCount + totalDependents) * 120 + numChildrenDep * 205;",
-      "gap": null,
+      "engineAnchor": "lines['W-ctc-2'] = ctcChildren * rules.childCredit;",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-        "finding": "Child Tax Credit Worksheet: qualifying children age 16 or under x $205, limited to tax after the other-state and Form 39R/44 credits."
+        "date": "2026-11-30",
+        "source": "https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3029l/",
+        "finding": "Idaho Code 63-3029L: $205 credit for taxable years beginning on or after January 1, 2018 and before January 1, 2026; Tax Commission notice of July 31, 2026: the credit has sunset."
       },
-      "notes": "Relies on the app's childrenCount meaning qualifying children under 17. Idaho has no dependent care credit (dependent care is a federal-conforming item only)."
+      "notes": "$205 per qualifying child under 17, limited to the tax after lines 21-23 (2024: 22-24); none for 2026 (Idaho Code 63-3029L, taxable years before January 1, 2026). Idaho has no dependent care credit; the Form 39R line 6 deduction is under additions_subtractions.",
+      "testAnchor": "ID.2026.mfj_100k_two_children_no_ctc",
+      "engineFile": "src/state-rules/id.ts",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.property_rent_credits",
@@ -257,10 +338,16 @@
       "form": "Form 39R Part B",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "implemented",
-      "engineAnchor": "case 'id-529-deduction': return Math.min(isMfj ? 12000 : 6000, amt);",
-      "gap": null,
-      "verified": null,
-      "notes": "Cap applied as in the engine. Recapture of nonqualified withdrawals (addition) is not modeled."
+      "engineAnchor": "B['14'] = Math.min(joint ? rules.collegeCap.joint : rules.collegeCap.single",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+        "finding": "Form 39R line 14: up to $6,000 ($12,000 joint) of IDeal contributions."
+      },
+      "notes": "A nonqualified withdrawal (Part A line 4) is entered as an amount.",
+      "testAnchor": "ID.2025.college_savings_cap",
+      "engineFile": "src/state-rules/id.ts",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.other_credits.food_tax",
@@ -269,14 +356,21 @@
       "form": "Form 40, Line 43; Form 24 for non-filers",
       "authority": "https://tax.idaho.gov/taxes/income-tax/individual-income/popular-credits-and-deductions/idaho-grocery-credit/",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "stateExemptionCredit = (taxPayerCount + totalDependents) * 120 + numChildrenDep * 205;",
-      "gap": "Engine gives $120 per person every year and subtracts it inside max(0, ...), so it is never refunded. Official: refundable; 2024 $120 per person ($140 for 65+); 2025 $155 per person, or up to $250 with food sales tax receipts; 2026 assumed $155 (unverified). Missing: the 65+ amount (2024), proration by months of Idaho residence, and exclusion of months of incarceration or illegal residence.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineAnchor": "lines['43'] = facts.donateFoodCredit ? 0 : dollars(foodCredit);",
+      "gap": "Refundable credit per person with months entered for anyone who did not qualify all year (2024: $120, $140 at 65 or older; 2025 on: $155, $12.92 a month). Not done: the 2025-on option to claim the actual sales tax on food receipts (up to $250 a person). 2026: $155 per Idaho Code 63-3024A; The 2026 Idaho booklet is not published.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://tax.idaho.gov/pressrelease/whats-new-for-2025-income-tax-returns/",
-        "finding": "2025: food tax credit (formerly grocery credit) is $155 per person; receipts for food sales tax can support a credit up to $250."
-      }
+        "date": "2026-11-30",
+        "source": "https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3024a/",
+        "finding": "Idaho Code 63-3024A: $120 for 2023 and 2024, $155 for 2025 and each year after, prorated by months; 2024 booklet worksheet $10 / $11.67 a month and $140 at 65; 2025 booklet $12.92 a month."
+      },
+      "testAnchor": "ID.2025.single_60k",
+      "engineFile": "src/state-rules/id.ts",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.other_credits.other",
@@ -285,9 +379,9 @@
       "form": "Form 39R Part D; Form 44",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general'",
-      "gap": "No logic for the credit for contributions to Idaho educational entities, centers for independent living, youth/rehab facilities and substance abuse centers, the live organ donation credit, or Form 44 business credits. The user types the final amount into the generic credit panel.",
+      "engineFile": "src/state-rules/id.ts",
+      "engineAnchor": "const partD = typedSum('partD');",
+      "gap": "Form 39R Part D credits (educational entities, centers for independent living, youth and rehabilitation facilities, substance abuse centers, organ donation), Form 44 credits, the Parental Choice Tax Credit (2025 on), fuels tax refund and the tax reimbursement / claim of right credits are typed amounts. Line 44 ($100 per family member, at most $300) is figured from the number entered.",
       "verified": {
         "date": "2026-11-23",
         "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
@@ -321,13 +415,16 @@
       "form": "Form 40 Lines 46-50; Form 51",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "partial",
-      "engineAnchor": "item.w2Withheld += Number(s.stateTaxWithheld) || 0;",
-      "gap": "W-2 Box 17 Idaho withholding is credited. Not modeled: 1099 and PTE withholding, Form 51 estimated and extension payments (extension needs 80% of current tax or 100% of prior-year tax paid), Form 43 penalty and interest, and the 10% extension penalty.",
+      "engineAnchor": "lines['46'] = dollars(wh.amount);",
+      "gap": "Line 46 sums Idaho withholding on W-2s and 1099s; line 47 estimated, extension and prior-year payments; line 48 typed. Penalty and interest (line 52) and the extension penalty are not figured.",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-        "finding": "Extension requires paying 80% of current-year tax or 100% of prior-year tax; otherwise a penalty applies."
-      }
+        "finding": "Lines 46-56."
+      },
+      "testAnchor": "ID.2025.single_60k",
+      "engineFile": "src/state-rules/id.ts",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.other_lines",
@@ -335,9 +432,17 @@
       "title": "Use tax, fuels tax, voluntary donations, refund to next year",
       "form": "Form 40 Lines 27-35",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-      "status": "not_modeled",
-      "gap": "Idaho use tax on out-of-state purchases, fuels tax due, Idaho donation check-offs, and applying an overpayment to next year's estimated tax are not modeled.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+        "finding": "Line 28: purchases x 6%; lines 33-40 donations; line 56 apply to 2026."
+      },
+      "engineAnchor": "lines[L.useTax] = dollars(pos(facts.untaxedPurchases) * rules.useTaxRate);",
+      "testAnchor": "ID.2025.use_tax_and_blind_no_pbf",
+      "notes": "Use tax (6% of untaxed purchases), donations (one total for lines 33-40), overpayment applied to next year. Fuels use tax is a typed amount.",
+      "engineFile": "src/state-rules/id.ts",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.return_output",
