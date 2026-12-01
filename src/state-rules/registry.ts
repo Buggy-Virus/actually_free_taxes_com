@@ -8,6 +8,7 @@ export { AZ } from './az.js';
 export { CA } from './ca.js';
 export { CO } from './co.js';
 export { GA } from './ga.js';
+export { HI } from './hi.js';
 export { IL } from './il.js';
 export { IN } from './in.js';
 export { KY } from './ky.js';
