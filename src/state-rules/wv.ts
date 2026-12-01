@@ -1,0 +1,649 @@
+/**
+ * West Virginia (WP-S4): resident Form IT-140 for tax years 2024, 2025 and 2026, line by line, with Schedule M, the
+ * low-income earned income exclusion worksheet, the tax table and rate schedules, the Tax Credit Recap (Family Tax
+ * Credit, child and dependent care credit), Schedule HEPTC-1 and Schedule UT.
+ *
+ * Sources, read 2026-11-30 on tax.wv.gov:
+ * - 2024 and 2025 "Personal Income Tax Forms & Instructions" (Documents/PIT/<year>/it140.PersonalIncomeTaxFormsAndInstructions.<year>.pdf):
+ *   Form IT-140 lines 1-28 and the exemption boxes (a)-(e), Schedule M (2024 lines 29-61, 2025 lines 29-59), the Tax
+ *   Credit Recap, Schedule HEPTC-1, Schedule FTC-1 and the Family Tax Credit Tables, Schedule E, the low-income earned
+ *   income exclusion worksheet, the tax rate schedules and the tax table (1,702 rows each year), Schedule UT.
+ * - 2026: "2026 Income Tax Rate Cut" (Individuals/Pages/PersonalIncomeTaxReductionBill.aspx): SB 392, signed March 31,
+ *   2026, W. Va. Code 11-21-4j, a 5% cut retroactive to January 1, 2026 (2.11% / 2.81% / 3.16% / 4.22% / 4.58%), and
+ *   the March 2026 withholding tables (Documents/Withholding/it100.2a.pdf), which use the same rates; "Social Security
+ *   Modification" (Individuals/SeniorCitizens/Pages/SeniorCitizenSocialSecurityModification.aspx): 35% (2024), 65%
+ *   (2025), 100% (2026) of benefits above the AGI limits. The 2026 IT-140 booklet is not published: the tax table, the
+ *   Family Tax Credit Tables, the HEPTC income guidelines and the Schedule M line numbers are carried from 2025 (each
+ *   listed in `provisional`).
+ *
+ * West Virginia starts from federal AGI, adds and subtracts Schedule M modifications (subtractions per person in
+ * columns A and B), subtracts the low-income earned income exclusion and $2,000 per exemption ($500 with none), and
+ * reads the tax from the tax table (taxable income under $100,000, every status but married filing separately) or the
+ * rate schedules (Schedule I; Schedule II for married filing separately). There is no standard deduction and no
+ * itemized deduction.
+ *
+ * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2: Schedule A; the nonresident tax below is
+ * an approximation), the credit for tax paid to another state (WP-M2: Recap line 1 uses the old generic formula), the
+ * municipal city service fees (WP-L3; they are not income taxes and never reach the IT-140) and the return itself
+ * (WP-O3).
+ */
+import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
+import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { bracketTax, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+
+const WVD = 'https://tax.wv.gov/Documents';
+
+/** Schedule M lines whose number changed between years, by what they are. */
+type MLine = 'usObligations' | 'fedLawEnforcement' | 'wvPolice' | 'military' | 'otherRetirement' | 'socialSecurity'
+  | 'sCorpBank' | 'activeDuty' | 'militarySeparation' | 'refunds' | 'plan529' | 'railroad' | 'longTermCare' | 'irc1341'
+  | 'autism' | 'able' | 'jumpstart' | 'pbgc' | 'qoz' | 'gambling' | 'senior' | 'survivingSpouse' | 'columnTotal'
+  | 'totalSubtractions' | 'add_fedObligations' | 'add_otherStateBonds' | 'add_bondInterest' | 'add_lumpSum'
+  | 'add_other' | 'add_529' | 'add_able' | 'add_jumpstart' | 'totalAdditions';
+
+export interface WvYearRules extends StateYearRulesBase {
+  /** Rate Schedule I (single, head of household, joint, widow(er)) and II (married filing separately). */
+  scheduleI: BracketDef[];
+  scheduleII: BracketDef[];
+  /** Tax table: below `tableLimit`, rows of `width` from `from` to `to` (tax at the row midpoint, whole dollars). */
+  tableLimit: number;
+  tableRows: { from: number; to: number; width: number }[];
+  /** Line 6: per exemption, and the amount when box (e) is zero. */
+  exemption: number;
+  zeroExemption: number;
+  /** Line 5 worksheet: federal AGI limit and maximum exclusion (married filing separately, other statuses). */
+  lowIncome: { other: number; mfs: number };
+  /** Schedule M Social Security: 100% at or below the AGI limit, `pctAbove` above it. */
+  socialSecurity: { limitJoint: number; limitOther: number; pctAbove: number };
+  /** Schedule M other retirement (33a + 33b) per person, senior / disability / surviving spouse modification. */
+  otherRetirementMax: number;
+  seniorMax: number;
+  /** Family Tax Credit Tables: first 100% limit for a family of 1, increase per member, row step (Table 1; Table 2 MFS). */
+  familyCredit: { table1: { base: number; perMember: number; step: number }; table2: { base: number; perMember: number; step: number } };
+  /** Schedule HEPTC-1: federal AGI limit for one person and per additional person, 4%, $1,000. */
+  heptc: { base: number; perPerson: number; rate: number; max: number };
+  /** Recap line 18: share of the federal Form 2441 credit. */
+  childCareShare: number;
+  /** Schedule UT line 2. */
+  useTaxRate: number;
+  /** Schedule M line numbers this year. */
+  m: Partial<Record<MLine, string>>;
+  provisional: string[];
+}
+
+const sched = (rates: number[], step: number[]): BracketDef[] => [
+  { rate: rates[0], min: 0, max: step[0] },
+  { rate: rates[1], min: step[0], max: step[1] },
+  { rate: rates[2], min: step[1], max: step[2] },
+  { rate: rates[3], min: step[2], max: step[3] },
+  { rate: rates[4], min: step[3], max: Infinity },
+];
+const I = [10000, 25000, 40000, 60000];
+const II = [5000, 12500, 20000, 30000];
+const RATES_2024 = [0.0236, 0.0315, 0.0354, 0.0472, 0.0512]; // 2024 Tax Rate Schedules, page 35
+const RATES_2025 = [0.0222, 0.0296, 0.0333, 0.0444, 0.0482]; // 2025 Tax Rate Schedules, page 35
+const RATES_2026 = [0.0211, 0.0281, 0.0316, 0.0422, 0.0458]; // 2026 Income Tax Rate Cut page (SB 392)
+
+/** Tax table rows as printed in 2024 and 2025 (pages 36-42): $25 rows to $100, $100 to $25,000, $60 to $40,000, $50 to $100,000. */
+const TABLE_ROWS = [
+  { from: 25, to: 100, width: 25 }, { from: 100, to: 25000, width: 100 },
+  { from: 25000, to: 40000, width: 60 }, { from: 40000, to: 100000, width: 50 },
+];
+
+const M_2024: WvYearRules['m'] = {
+  usObligations: '29', fedLawEnforcement: '30', wvPolice: '31', military: '32', otherRetirement: '33', socialSecurity: '34',
+  sCorpBank: '35', activeDuty: '36', militarySeparation: '37', refunds: '38', plan529: '39', railroad: '40', longTermCare: '41',
+  irc1341: '42', autism: '43', able: '44', jumpstart: '45', pbgc: '46', qoz: '47', gambling: '48', senior: '49',
+  survivingSpouse: '50', columnTotal: '51', totalSubtractions: '52', add_fedObligations: '53', add_otherStateBonds: '54',
+  add_bondInterest: '55', add_lumpSum: '56', add_other: '57', add_529: '58', add_able: '59', add_jumpstart: '60', totalAdditions: '61',
+};
+const M_2025: WvYearRules['m'] = {
+  usObligations: '29', fedLawEnforcement: '30', wvPolice: '31', military: '32', otherRetirement: '33', socialSecurity: '34',
+  sCorpBank: '35', activeDuty: '36', militarySeparation: '37', refunds: '38', plan529: '39', railroad: '40', longTermCare: '41',
+  irc1341: '42', able: '43', jumpstart: '44', pbgc: '45', gambling: '46', senior: '47', survivingSpouse: '48',
+  columnTotal: '49', totalSubtractions: '50', add_fedObligations: '51', add_otherStateBonds: '52', add_bondInterest: '53',
+  add_lumpSum: '54', add_other: '55', add_529: '56', add_able: '57', add_jumpstart: '58', totalAdditions: '59',
+};
+
+const COMMON = {
+  tableLimit: 100000, // Line 8: "taxable income is less than $100,000 ... Tax Table"
+  tableRows: TABLE_ROWS,
+  exemption: 2000, // Line 6: "x $2,000"
+  zeroExemption: 500, // "If box e is zero, enter $500 on line 6"
+  lowIncome: { other: 10000, mfs: 5000 }, // Low-income earned income exclusion worksheet, lines A and C
+  otherRetirementMax: 2000, // Schedule M line 33: "If that sum is greater than $2,000, enter $2,000"
+  seniorMax: 8000, // Schedule M senior citizen or disability deduction, "(NOT TO EXCEED $8000)"
+  childCareShare: 0.5, // Important Information: "50% of the credit taken on Form 2441"
+  useTaxRate: 0.06, // Schedule UT line 2
+};
+
+export const WV_RULES: Partial<Record<TaxYear, WvYearRules>> = {
+  2024: {
+    sources: [`${WVD}/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf`, `${WVD}/PIT/2024/it140.TaxRateSchedules.2024.pdf`],
+    scheduleI: sched(RATES_2024, I), scheduleII: sched(RATES_2024, II),
+    ...COMMON,
+    socialSecurity: { limitJoint: 100000, limitOther: 50000, pctAbove: 0.35 }, // Schedule M line 34: "Multiply 34(c) by 0.35"
+    // 2024 Family Tax Credit Tables (page 12): 100% to $15,060 for one, +$5,380 a member, 10% less every $300; MFS half.
+    familyCredit: { table1: { base: 15060, perMember: 5380, step: 300 }, table2: { base: 7530, perMember: 2690, step: 150 } },
+    heptc: { base: 45180, perPerson: 16140, rate: 0.04, max: 1000 }, // Schedule HEPTC-1 Part I and line 9
+    m: M_2024,
+    provisional: [],
+  },
+  2025: {
+    sources: [`${WVD}/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf`, `${WVD}/PIT/2025/it140.TaxRateSchedules.2025.pdf`],
+    scheduleI: sched(RATES_2025, I), scheduleII: sched(RATES_2025, II),
+    ...COMMON,
+    socialSecurity: { limitJoint: 100000, limitOther: 50000, pctAbove: 0.65 }, // Schedule M line 34: "Multiply 34(c) by 0.65"
+    // 2025 Family Tax Credit Tables (page 12): 100% to $15,650 for one, +$5,500 a member, 10% less every $300; MFS half.
+    familyCredit: { table1: { base: 15650, perMember: 5500, step: 300 }, table2: { base: 7825, perMember: 2750, step: 150 } },
+    heptc: { base: 46950, perPerson: 16500, rate: 0.04, max: 1000 },
+    m: M_2025,
+    provisional: [],
+  },
+  2026: {
+    sources: ['https://tax.wv.gov/Individuals/Pages/PersonalIncomeTaxReductionBill.aspx', `${WVD}/Withholding/it100.2a.pdf`,
+      'https://tax.wv.gov/Individuals/SeniorCitizens/Pages/SeniorCitizenSocialSecurityModification.aspx'],
+    scheduleI: sched(RATES_2026, I), scheduleII: sched(RATES_2026, II),
+    ...COMMON,
+    socialSecurity: { limitJoint: 100000, limitOther: 50000, pctAbove: 1 }, // "In Tax Year 2026, it will become a 100% decreasing modification"
+    familyCredit: { table1: { base: 15650, perMember: 5500, step: 300 }, table2: { base: 7825, perMember: 2750, step: 150 } },
+    heptc: { base: 46950, perPerson: 16500, rate: 0.04, max: 1000 },
+    m: M_2025,
+    provisional: [
+      'The 2026 West Virginia booklet is not published yet: the tax table is built as in 2024 and 2025 from the 2026 rates, and the Family Tax Credit Tables, the Homestead Excess Property Tax Credit income limits and the Schedule M line numbers are the 2025 ones.',
+    ],
+  },
+};
+
+/** IT-140 filing status and the rate schedule. */
+export function wvFilingStatus(status: FilingStatus): { code: string; label: string; mfs: boolean; joint: boolean } {
+  switch (status) {
+    case 'married_joint': return { code: '3', label: 'Married, filing joint', mfs: false, joint: true };
+    case 'married_separate': return { code: '4', label: 'Married, filing separate', mfs: true, joint: false };
+    case 'head_of_household': return { code: '2', label: 'Head of household', mfs: false, joint: false };
+    case 'qualifying_surviving_spouse': return { code: '5', label: 'Widow(er) with dependent child', mfs: false, joint: false };
+    default: return { code: '1', label: 'Single', mfs: false, joint: false };
+  }
+}
+
+/**
+ * Line 8 (residents): the tax table for taxable income under $100,000 (rows as printed, tax at the row midpoint
+ * rounded to whole dollars; no row below $25, so $0), otherwise Rate Schedule I; Rate Schedule II for married filing
+ * separately at any income. Every printed row of the 2024 and 2025 tables matches this rule.
+ */
+export function wvTax(taxable: number, mfs: boolean, rules: WvYearRules): number {
+  const x = Math.max(0, taxable);
+  if (mfs) return dollars(bracketTax(x, rules.scheduleII));
+  if (x < rules.tableLimit) {
+    const seg = rules.tableRows.find(s => x >= s.from && x < s.to);
+    if (!seg) return 0;
+    const lo = seg.from + Math.floor((x - seg.from) / seg.width) * seg.width;
+    return dollars(bracketTax(lo + seg.width / 2, rules.scheduleI));
+  }
+  return dollars(bracketTax(x, rules.scheduleI));
+}
+
+/**
+ * Family Tax Credit percentage (Family Tax Credit Tables): 100% when modified federal AGI is not over the family-size
+ * limit, then 10 points less for each row ("greater than ... equal to or less than"), 0% after ten rows. Table 2 is for
+ * married filing separately. Family size above 8 uses 8.
+ */
+export function wvFamilyCreditPct(modifiedAgi: number, familySize: number, mfs: boolean, rules: WvYearRules): number {
+  if (familySize <= 0) return 0;
+  const t = mfs ? rules.familyCredit.table2 : rules.familyCredit.table1;
+  const limit = t.base + t.perMember * (Math.min(8, familySize) - 1);
+  if (modifiedAgi <= limit) return 100;
+  const rows = Math.ceil((modifiedAgi - limit) / t.step - 1e-9);
+  return Math.max(0, 100 - 10 * rows);
+}
+
+/** Schedule M line 33 and the other per-1099-R retirement lines: kinds a 1099-R can be marked with. */
+type RetireKind = 'other' | 'military' | 'wvPolice' | 'fedLawEnforcement' | 'wvPers' | 'federal' | 'railroad';
+
+function computeWv(ctx: StateContext, rules: WvYearRules): StateComputation {
+  const fed = ctx.federal;
+  const year = ctx.year;
+  const st = wvFilingStatus(ctx.input.filingStatus);
+  const notes: string[] = [];
+  const lines: Record<string, number> = {};
+  const M: Record<string, number> = {};
+  const m = rules.m;
+  const sources = ctx.input.otherIncome?.sources || [];
+  const facts = panelRows(ctx, 'wv-facts')[0] || {};
+  const person = (who: PersonRole) => (who === 'spouse' ? ctx.input.spouse : ctx.input.taxpayer) || {};
+  const people: PersonRole[] = st.joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
+  const ownerOf = (x: { owner?: unknown }): PersonRole => (st.joint && x.owner === 'spouse' ? 'spouse' : 'taxpayer');
+  const claimable = (who: PersonRole) => !!(person(who).canBeClaimedAsDependent || person(who).claimedAsDependent);
+  const is65 = (who: PersonRole) => { const dob = person(who).dateOfBirth; return !!dob && dob <= `${year - 64}-01-01`; };
+  const personFacts = (who: PersonRole) => panelRows(ctx, 'wv-person-facts').find(r => (r.owner === 'spouse' ? 'spouse' : 'taxpayer') === who) || {};
+  const typed = panelRows(ctx, 'wv-modifications');
+  const typedSum = (key: string, who?: PersonRole) => dollars(typed.filter(r => String(r.line) === key && (!who || ownerOf(r) === who)).reduce((s, r) => s + pos(r.amount), 0));
+
+  // ---- Exemptions (a)-(e).
+  lines['Ea'] = claimable('taxpayer') ? 0 : 1;
+  lines['Eb'] = st.joint && !claimable('spouse') ? 1 : 0;
+  const depCalc = fed.dependentsCalc;
+  const deps = depCalc.fromList ? depCalc.people.filter(p => p.dependent).length : pos(ctx.input.dependents?.childrenCount) + pos(ctx.input.dependents?.otherDependentsCount);
+  lines['Ec'] = claimable('taxpayer') ? 0 : deps;
+  const died = Math.floor(pos(facts.spouseDiedYear));
+  lines['Ed'] = died >= year - 2 && died <= year - 1 && !facts.remarried ? 1 : 0;
+  lines['Ee'] = lines['Ea'] + lines['Eb'] + lines['Ec'] + lines['Ed'];
+
+  lines['1'] = dollars(num(fed.agiCalc.result));
+
+  // ---- Schedule M, modifications decreasing federal AGI (column A you, column B spouse).
+  const col = (who: PersonRole) => (who === 'spouse' ? 'B' : 'A');
+  const setM = (key: MLine, who: PersonRole, v: number) => { const n = m[key]; if (n) M[`${n}${col(who)}`] = (M[`${n}${col(who)}`] || 0) + v; };
+  const getM = (key: MLine, who: PersonRole) => { const n = m[key]; return n ? M[`${n}${col(who)}`] || 0 : 0; };
+  const interestFacts = panelRows(ctx, 'wv-interest-facts');
+  // Line 29: U.S. obligation interest (1099-INT box 3 less its premium) and other U.S. or West Virginia obligation income.
+  people.forEach(w => {
+    setM('usObligations', w, dollars(sources.reduce((s, src) => s + (src.type === '1099-INT' && ownerOf(src) === w ? pos(src.treasuryInterest) - pos(src.treasuryBondPremium) : 0), 0)
+      + interestFacts.filter(r => ownerOf(r) === w).reduce((s, r) => s + pos(r.usObligationOther), 0)));
+  });
+  // Lines 30-33 and 40: each 1099-R by payer type and person.
+  const retire = panelRows(ctx, 'wv-retirement');
+  const byKind: Record<RetireKind, Record<PersonRole, number>> = {
+    other: { taxpayer: 0, spouse: 0 }, military: { taxpayer: 0, spouse: 0 }, wvPolice: { taxpayer: 0, spouse: 0 },
+    fedLawEnforcement: { taxpayer: 0, spouse: 0 }, wvPers: { taxpayer: 0, spouse: 0 }, federal: { taxpayer: 0, spouse: 0 },
+    railroad: { taxpayer: 0, spouse: 0 },
+  };
+  (fed.retirementDistributions || []).forEach(d => {
+    if (d.line === 'none') return;
+    const kind = String((retire.find(r => String(r.sourceId) === String(d.id)) || {}).kind || 'other') as RetireKind;
+    if (byKind[kind]) byKind[kind][ownerOf(d)] += pos(d.taxable);
+  });
+  // Line 34: taxable Social Security, split between the columns by each person's share of the benefits.
+  const ssGross = (w: PersonRole) => sources.reduce((s, src) => s + (src.type === 'SSA-1099' && ownerOf(src) === w ? pos(src.amount) : 0), 0);
+  const ssTotal = ssGross('taxpayer') + ssGross('spouse');
+  const ssTaxable = pos(fed.socialSecurity?.taxable);
+  const ssLimit = st.joint ? rules.socialSecurity.limitJoint : rules.socialSecurity.limitOther;
+  const ssPct = lines['1'] <= ssLimit ? 1 : rules.socialSecurity.pctAbove;
+  lines['SS-pct'] = Math.round(ssPct * 100);
+  people.forEach(w => {
+    setM('fedLawEnforcement', w, dollars(byKind.fedLawEnforcement[w]));
+    setM('wvPolice', w, dollars(byKind.wvPolice[w]));
+    setM('military', w, dollars(byKind.military[w]));
+    setM('otherRetirement', w, Math.min(rules.otherRetirementMax, dollars(byKind.wvPers[w] + byKind.federal[w])));
+    const share = ssTotal > 0 ? ssGross(w) / ssTotal : (w === 'taxpayer' ? 1 : 0);
+    M[`34c${col(w)}`] = dollars(ssTaxable * share);
+    setM('socialSecurity', w, dollars(ssTaxable * share * ssPct));
+    setM('railroad', w, dollars(byKind.railroad[w]));
+  });
+  // Line 38: state and local income tax refunds included in federal AGI (Schedule 1 line 1), the taxpayer's column.
+  setM('refunds', 'taxpayer', dollars(pos(fed.recoveries?.scheduleLine1)));
+  // Line 39: contributions to West Virginia's prepaid tuition / SMART529 plans.
+  people.forEach(w => setM('plan529', w, dollars(pos(personFacts(w).plan529Contributions))));
+  // Typed lines (35-37, 41-46 in 2025; also autism and QOZ in 2024).
+  const TYPED_SUB: MLine[] = ['sCorpBank', 'activeDuty', 'militarySeparation', 'longTermCare', 'irc1341', 'autism', 'able', 'jumpstart', 'pbgc', 'qoz', 'gambling'];
+  people.forEach(w => TYPED_SUB.forEach(k => { if (m[k]) setM(k, w, typedSum(k, w)); }));
+  // Senior citizen or disability deduction: (c) income not on lines 35-46, at most $8,000, less (d) lines 29-34.
+  const seniorPanelIncome = (w: PersonRole) => personFacts(w).income;
+  const sourceIncome = (w: PersonRole) => sources.reduce((s, src) => {
+    if (ownerOf(src) !== w) return s;
+    if (src.type === '1099-INT') return s + pos(src.amount) + pos(src.treasuryInterest);
+    if (['1099-DIV', '1099-G', '1099-MISC', 'W-2G', 'Other', 'Schedule K-1'].includes(src.type)) return s + num(src.amount);
+    return s;
+  }, 0);
+  const totalIncome = num(fed.incomeLines?.['9'] ?? fed.grossIncomeCalc.result);
+  const identifiable = (w: PersonRole) => pos(fed.personIncome?.[w]?.wages) + num(fed.personIncome?.[w]?.selfEmploymentProfit) + sourceIncome(w)
+    + (fed.retirementDistributions || []).filter(d => d.line !== 'none' && ownerOf(d) === w).reduce((s, d) => s + pos(d.taxable), 0) + (M[`34c${col(w)}`] || 0);
+  const income = (w: PersonRole): number => {
+    const typedIncome = seniorPanelIncome(w);
+    if (typedIncome !== undefined && typedIncome !== '' && typedIncome !== null) return pos(typedIncome);
+    if (!st.joint) return Math.max(0, totalIncome);
+    return w === 'spouse' ? Math.max(0, identifiable('spouse')) : Math.max(0, totalIncome - Math.max(0, identifiable('spouse')));
+  };
+  const lines29to34 = (w: PersonRole) => (['usObligations', 'fedLawEnforcement', 'wvPolice', 'military', 'otherRetirement', 'socialSecurity'] as MLine[]).reduce((s, k) => s + getM(k, w), 0);
+  const lines35on = (w: PersonRole) => (['sCorpBank', 'activeDuty', 'militarySeparation', 'refunds', 'plan529', 'railroad', 'longTermCare', 'irc1341', 'autism', 'able', 'jumpstart', 'pbgc', 'qoz', 'gambling'] as MLine[]).reduce((s, k) => s + getM(k, w), 0);
+  people.forEach(w => {
+    const eligible = is65(w) || !!personFacts(w).disabled;
+    if (!eligible) return;
+    const c = Math.min(rules.seniorMax, dollars(Math.max(0, income(w) - lines35on(w))));
+    const d = lines29to34(w);
+    M[`senior-c${col(w)}`] = c;
+    M[`senior-d${col(w)}`] = d;
+    setM('senior', w, Math.max(0, c - d));
+  });
+  // Surviving spouse deduction: the year after the spouse's death, if the spouse was 65 or older or disabled, $8,000
+  // less lines 29-34 and the senior line of the survivor's column (never below zero).
+  if (died === year - 1 && !facts.remarried && facts.decedentSeniorOrDisabled) {
+    setM('survivingSpouse', 'taxpayer', Math.max(0, rules.seniorMax - lines29to34('taxpayer') - getM('senior', 'taxpayer')));
+  }
+  const colTotal = (w: PersonRole) => lines29to34(w) + lines35on(w) + getM('senior', w) + getM('survivingSpouse', w);
+  people.forEach(w => { M[`${m.columnTotal}${col(w)}`] = colTotal(w); });
+  M[m.totalSubtractions!] = people.reduce((s, w) => s + colTotal(w), 0);
+
+  // ---- Schedule M, modifications increasing federal AGI.
+  const muni = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) - pos(src.taxExemptBondPremium) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);
+  M[m.add_otherStateBonds!] = dollars(Math.max(0, muni - interestFacts.reduce((s, r) => s + pos(r.wvBondInterest), 0)) + interestFacts.reduce((s, r) => s + pos(r.otherStateInterestNotOn1099), 0));
+  (['add_fedObligations', 'add_bondInterest', 'add_lumpSum', 'add_other', 'add_529', 'add_able', 'add_jumpstart'] as MLine[]).forEach(k => { M[m[k]!] = typedSum(k); });
+  M[m.totalAdditions!] = (['add_fedObligations', 'add_otherStateBonds', 'add_bondInterest', 'add_lumpSum', 'add_other', 'add_529', 'add_able', 'add_jumpstart'] as MLine[]).reduce((s, k) => s + (M[m[k]!] || 0), 0);
+
+  lines['2'] = M[m.totalAdditions!];
+  lines['3'] = M[m.totalSubtractions!];
+  lines['4'] = lines['1'] + lines['2'] - lines['3'];
+
+  // ---- Line 5: low-income earned income exclusion worksheet.
+  const LI: Record<string, number> = {};
+  LI['A'] = lines['1'];
+  const cap = st.mfs ? rules.lowIncome.mfs : rules.lowIncome.other;
+  if (LI['A'] <= cap) {
+    LI['B'] = dollars(pos(fed.personIncome?.taxpayer?.earnedIncome) + pos(fed.personIncome?.spouse?.earnedIncome));
+    LI['C'] = cap;
+    LI['D'] = Math.max(0, Math.min(LI['A'], LI['B'], LI['C']));
+  }
+  lines['5'] = LI['D'] || 0;
+  lines['6'] = lines['Ee'] > 0 ? lines['Ee'] * rules.exemption : rules.zeroExemption;
+  lines['7'] = Math.max(0, lines['4'] - lines['5'] - lines['6']);
+  lines['8'] = wvTax(lines['7'], st.mfs, rules);
+
+  // ---- Tax Credit Recap.
+  const FTC: Record<string, number> = {};
+  const amt = pos(fed.otherTaxesCalc?.amt) > 0;
+  FTC['1'] = lines['1'];
+  FTC['2'] = lines['2'];
+  const fedExempt = num(fed.incomeLines?.['2a'] ?? sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0));
+  FTC['3'] = dollars(Math.max(0, fedExempt - M[m.add_otherStateBonds!]));
+  FTC['4'] = FTC['1'] + FTC['2'] + FTC['3'];
+  FTC['5'] = lines['Ea'] + lines['Eb'] + lines['Ec'];
+  FTC['6'] = amt || lines['Ee'] === 0 ? 0 : wvFamilyCreditPct(FTC['4'], FTC['5'], st.mfs, rules);
+  FTC['7'] = lines['8'];
+  FTC['8'] = dollars(FTC['7'] * FTC['6'] / 100);
+  if (amt && FTC['5'] > 0) notes.push('No Family Tax Credit: filers who pay the federal alternative minimum tax are not eligible.');
+  const R: Record<string, number> = {};
+  R['2'] = FTC['8'];
+  // Recap line 18: 50% of the credit on federal Form 2441.
+  const fed2441 = pos((fed.creditsCalc.form2441 || {})['11'] ?? fed.creditsCalc.childCareCredit);
+  R['18'] = dollars(fed2441 * rules.childCareShare);
+  const recapTyped = panelRows(ctx, 'wv-recap');
+  const recapOther = dollars(recapTyped.reduce((s, r) => s + pos(r.amount), 0));
+  R['other'] = recapOther;
+  // Recap line 1 (Schedule E): the old generic formula until WP-M2; Schedule E line 9 limits it to the tax left after
+  // recap lines 2-26, so it is applied last.
+  const osc = legacyOtherStateCredit(ctx, lines['8'], Math.max(0, lines['4']));
+  let left = lines['8'];
+  const takeCredit = (v: number) => { const x = Math.min(left, v); left -= x; return x; };
+  const allowed2 = takeCredit(R['2']);
+  const allowed18 = takeCredit(R['18']);
+  const allowedOther = takeCredit(recapOther);
+  R['1'] = takeCredit(dollars(osc.total));
+  R['27'] = allowed2 + allowed18 + allowedOther + R['1'];
+  lines['9'] = R['27'];
+  lines['10'] = Math.max(0, lines['8'] - lines['9']);
+  lines['11'] = 0; // amended returns only
+  lines['12'] = 0; // IT-210 underpayment penalty: not figured
+
+  // ---- Line 13: Schedule UT.
+  const ut = panelRows(ctx, 'wv-use-tax');
+  const UT: Record<string, number> = {};
+  UT['1'] = dollars(ut.reduce((s, r) => s + pos(r.statePurchases), 0));
+  UT['3'] = dollars(UT['1'] * rules.useTaxRate);
+  UT['8'] = dollars(ut.reduce((s, r) => s + pos(r.municipalPurchases) * pos(r.municipalRate), 0));
+  UT['11'] = UT['3'] + UT['8'];
+  lines['13'] = UT['11'];
+  lines['14'] = lines['10'] + lines['11'] + lines['12'] + lines['13'];
+
+  // ---- Payments and refundable credits, lines 15-23.
+  const wh = stateWithholding(ctx);
+  lines['15'] = dollars(wh.amount);
+  const other = paymentsFromPanel(ctx, { estimated: '16', priorYearOverpayment: '16', extension: '16' });
+  lines['16'] = dollars(other.reduce((s, p) => s + p.amount, 0));
+  const refundable = panelRows(ctx, 'wv-refundable')[0] || {};
+  lines['17'] = dollars(pos(refundable.nonFamilyAdoption));
+  lines['18'] = dollars(pos(refundable.seniorCitizenCredit));
+  // Line 19: Schedule HEPTC-1.
+  const H: Record<string, number> = {};
+  const heptc = panelRows(ctx, 'wv-heptc')[0];
+  if (heptc && pos(heptc.propertyTax) > 0) {
+    const household = Math.max(1, Math.floor(pos(heptc.householdSize)) || (lines['Ea'] + lines['Eb'] + lines['Ec'] || 1));
+    H['limit'] = rules.heptc.base + rules.heptc.perPerson * (household - 1);
+    if (lines['1'] <= H['limit'] && !heptc.disabledVeteranCredit) {
+      H['1'] = dollars(pos(heptc.propertyTax));
+      H['2'] = lines['18'];
+      H['3'] = Math.max(0, H['1'] - H['2']);
+      H['4'] = lines['1'];
+      H['4a'] = lines['2'];
+      H['4b'] = dollars(fedExempt);
+      H['4c'] = dollars(pos(heptc.workersComp));
+      H['4d'] = dollars(Math.max(0, ssTotal - ssTaxable));
+      H['4e'] = dollars(pos(heptc.otherHouseholdIncome));
+      H['5'] = H['4a'] + H['4b'] + H['4c'] + H['4d'] + H['4e'];
+      H['6'] = H['4'] + H['5'];
+      H['7'] = dollars(H['6'] * rules.heptc.rate);
+      H['9'] = H['3'] > H['7'] ? Math.min(rules.heptc.max, H['3'] - H['7']) : 0;
+    } else if (!heptc.disabledVeteranCredit) {
+      notes.push(`Homestead Excess Property Tax Credit: federal AGI $${lines['1']} is over the $${H['limit']} limit for a household of ${household}.`);
+    }
+  }
+  lines['19'] = H['9'] || 0;
+  lines['20'] = dollars(pos(refundable.buildWv));
+  lines['21A'] = dollars(pos(refundable.motorVehicle));
+  lines['21B'] = dollars(pos(refundable.disabledVeteran));
+  lines['21C'] = dollars(pos(refundable.smallBusiness));
+  lines['21'] = lines['21A'] + lines['21B'] + lines['21C'];
+  lines['22'] = 0; // amended returns only
+  lines['23'] = ['15', '16', '17', '18', '19', '20', '21', '22'].reduce((s, l) => s + lines[l], 0);
+  lines['24'] = Math.max(0, lines['14'] - lines['23']);
+  lines['25'] = Math.max(0, lines['23'] - lines['14']);
+  const pay = panelRows(ctx, 'wv-payments')[0] || {};
+  let over = lines['25'];
+  const take = (v: unknown) => { const x = Math.min(over, dollars(pos(v))); over -= x; return x; };
+  lines['26'] = take(pay.donations);
+  lines['27'] = take(pay.applyToNextYear);
+  lines['28'] = lines['25'] - lines['26'] - lines['27'];
+  if (lines['26'] + lines['27'] > 0) notes.push(`Of your $${lines['25']} overpayment, $${lines['26'] + lines['27']} is donated or credited to next year's estimated tax (lines 26-27); $${lines['28']} is refunded.`);
+
+  // ---- Filing requirement (Who Must File).
+  if (lines['4'] <= lines['6'] && lines['23'] === 0) notes.push(`West Virginia AGI is not over your exemption allowance ($${lines['6']}): a return is not required unless you are due a refund or claim a property tax credit.`);
+  rules.provisional.forEach(n => notes.push(n));
+
+  const nonref = (id: string, line: string, label: string, amount: number): StateCredit => ({ id, line, label, amount, refundable: false });
+  const refund = (id: string, line: string, label: string, amount: number): StateCredit => ({ id, line, label, amount, refundable: true });
+  const credits: StateCredit[] = [
+    nonref('family_tax_credit', 'R-2', `Family Tax Credit (${FTC['6']}% of the tax)`, allowed2),
+    nonref('child_care', 'R-18', 'Child and dependent care credit (50% of the federal credit)', allowed18),
+    nonref('recap_other', 'R', 'Other Tax Credit Recap credits', allowedOther),
+    nonref('other_states', 'R-1', 'Credit for income tax paid to another state (Schedule E; generic formula until WP-M2)', R['1']),
+    refund('non_family_adoption', '17', 'Non-family adoption tax credit (Schedule NFA-1)', lines['17']),
+    refund('senior_citizen', '18', 'Senior citizen tax credit (Form SCTC-A)', lines['18']),
+    refund('heptc', '19', 'Homestead excess property tax credit (Schedule HEPTC-1)', lines['19']),
+    refund('build_wv', '20', 'Build WV property value adjustment refundable credit', lines['20']),
+    refund('property_tax_adjustment', '21', 'WV property tax adjustment credits (motor vehicle, disabled veteran, small business)', lines['21']),
+  ].filter(c => c.amount > 0);
+  const payments: StatePayment[] = [];
+  if (lines['15'] > 0) payments.push({ id: 'withholding', line: '15', label: 'West Virginia income tax withheld', amount: lines['15'], sourceIds: wh.sourceIds });
+  other.forEach(p => payments.push({ ...p, amount: dollars(p.amount), line: '16' }));
+  const otherTaxes: StateLine[] = lines['13'] ? [{ line: '13', label: 'West Virginia use tax (Schedule UT)', amount: lines['13'] }] : [];
+
+  const step = (line: string, label: string): StateLine => ({ line, label, amount: lines[line] || 0 });
+  const steps: StateLine[] = [
+    step('1', 'Federal adjusted gross income'), step('2', 'Additions (Schedule M)'), step('3', 'Subtractions (Schedule M)'),
+    step('4', 'West Virginia adjusted gross income'), step('5', 'Low-income earned income exclusion'),
+    step('6', `Exemptions (${lines['Ee']} x $${rules.exemption}${lines['Ee'] === 0 ? '; none claimed: $500' : ''})`),
+    step('7', 'West Virginia taxable income'), step('8', `Income tax (${st.mfs ? 'Rate Schedule II' : lines['7'] < rules.tableLimit ? 'tax table' : 'Rate Schedule I'})`),
+    step('9', 'Credits (Tax Credit Recap)'), step('10', 'Total income tax due'), step('13', 'Use tax'), step('14', 'Total amount due'),
+    step('15', 'West Virginia income tax withheld'), step('16', 'Estimated and extension payments'), step('19', 'Homestead excess property tax credit'),
+    step('23', 'Payments and refundable credits'), step('24', 'Balance due'), step('28', 'Refund'),
+  ];
+
+  return {
+    filingStatus: st.code,
+    filingStatusLabel: st.label,
+    startingPoint: { label: 'Form IT-140 line 1: federal adjusted gross income', amount: lines['1'] },
+    stateIncome: lines['4'],
+    deductions: lines['5'],
+    exemptions: lines['6'],
+    taxableIncome: lines['7'],
+    taxBeforeCredits: lines['8'],
+    credits,
+    otherTaxes,
+    payments,
+    lines: Object.assign(lines,
+      Object.fromEntries(Object.entries(M).map(([k, v]) => [`M-${k}`, v])),
+      Object.fromEntries(Object.entries(LI).map(([k, v]) => [`LI-${k}`, v])),
+      Object.fromEntries(Object.entries(FTC).map(([k, v]) => [`FTC-${k}`, v])),
+      Object.fromEntries(Object.entries(R).map(([k, v]) => [`R-${k}`, v])),
+      Object.fromEntries(Object.entries(H).map(([k, v]) => [`H-${k}`, v])),
+      Object.fromEntries(Object.entries(UT).map(([k, v]) => [`UT-${k}`, v]))),
+    steps,
+    notes,
+    creditedStates: osc.credited,
+  };
+}
+
+const TYPED_LINES: [string, string][] = [
+  ['sCorpBank', 'Schedule M: certain assets held by an S corporation bank'],
+  ['activeDuty', 'Schedule M: certain active duty military pay'],
+  ['militarySeparation', 'Schedule M: active military separation'],
+  ['longTermCare', 'Schedule M: long-term care insurance premiums'],
+  ['irc1341', 'Schedule M: IRC 1341 repayments'],
+  ['autism', 'Schedule M (2024 only): autism modification'],
+  ['able', 'Schedule M: ABLE account contributions'],
+  ['jumpstart', 'Schedule M: West Virginia Jumpstart Savings Program deposits (up to $25,000)'],
+  ['pbgc', 'Schedule M: PBGC modification'],
+  ['qoz', 'Schedule M (2024 only): qualified opportunity zone business income'],
+  ['gambling', 'Schedule M: West Virginia gambling losses (up to winnings; federal itemizers)'],
+  ['add_fedObligations', 'Schedule M addition: federal obligation interest exempt from federal tax'],
+  ['add_bondInterest', 'Schedule M addition: interest on money borrowed to buy exempt bonds'],
+  ['add_lumpSum', 'Schedule M addition: 402(e) lump-sum distribution taxed on Form 4972'],
+  ['add_other', 'Schedule M addition: other income deducted federally but taxed by West Virginia'],
+  ['add_529', 'Schedule M addition: prepaid tuition / SMART529 withdrawals not used for qualified expenses'],
+  ['add_able', 'Schedule M addition: ABLE withdrawals not used for qualified expenses'],
+  ['add_jumpstart', 'Schedule M addition: Jumpstart withdrawals not used for qualified expenses'],
+];
+
+const PANELS: StatePanelDef[] = [
+  {
+    key: 'wv-retirement', section: 'adjustments', title: 'West Virginia retirement modifications (Schedule M)',
+    officialTitle: 'Schedule M lines 30-33 and 40',
+    shortExplanation: 'Military retirement, West Virginia police, deputy sheriff and fire pensions, federal law enforcement retirement and railroad retirement are subtracted in full; West Virginia teachers\' / PERS and federal retirement up to $2,000 a person. Mark each 1099-R; unmarked ones are taxable.',
+    ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add 1099-R',
+    fields: [
+      { key: 'sourceId', label: '1099-R (its number in the income list)', kind: 'number' },
+      { key: 'kind', label: 'Payer', kind: 'select', options: [['other', 'Other pension, 401(k), 403(b), 457 or IRA'], ['military', 'Military retirement'], ['wvPolice', 'West Virginia state or local police, deputy sheriffs\' or firemen\'s retirement'], ['fedLawEnforcement', 'Federal law enforcement or fire retirement'], ['wvPers', 'West Virginia Teachers\' or Public Employees\' Retirement System'], ['federal', 'Federal civil service retirement'], ['railroad', 'Railroad Retirement Board']] },
+    ],
+  },
+  {
+    key: 'wv-person-facts', section: 'adjustments', title: 'West Virginia facts per person',
+    officialTitle: 'Schedule M lines 39 and the senior citizen or disability deduction',
+    shortExplanation: 'SMART529 / prepaid tuition contributions, a physician-certified permanent and total disability (Schedule H), and, if the app\'s split is wrong, the person\'s total income for the senior citizen deduction.',
+    ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add person',
+    fields: [
+      { key: 'owner', label: 'Who', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },
+      { key: 'plan529Contributions', label: 'Contributions to the WV Prepaid Tuition / SMART529 Savings Plan', kind: 'money' },
+      { key: 'disabled', label: 'Certified permanently and totally disabled (Schedule H)', kind: 'check' },
+      { key: 'income', label: 'Senior / disability deduction: this person\'s total income (leave empty to let the app split it)', kind: 'money' },
+    ],
+  },
+  {
+    key: 'wv-facts', section: 'adjustments', title: 'West Virginia surviving spouse',
+    officialTitle: 'Exemption box (d) and Schedule M surviving spouse deduction',
+    shortExplanation: 'A surviving spouse who has not remarried gets an extra exemption for the two years after the spouse\'s death, and the year after the death a deduction of up to $8,000 if the spouse was 65 or older or disabled.',
+    ratingKey: 'credits-other-dependents', size: 'sm',
+    fields: [
+      { key: 'spouseDiedYear', label: 'Year your spouse died', kind: 'number' },
+      { key: 'remarried', label: 'You remarried before the end of this year', kind: 'check' },
+      { key: 'decedentSeniorOrDisabled', label: 'Your spouse was 65 or older, or certified disabled, before death', kind: 'check' },
+    ],
+  },
+  {
+    key: 'wv-interest-facts', section: 'adjustments', title: 'West Virginia interest facts',
+    officialTitle: 'Schedule M lines 29 and 52',
+    shortExplanation: 'West Virginia exempts U.S. government interest (1099-INT box 3 is subtracted for you) and taxes other states\' bond interest (1099-INT box 8 and 1099-DIV box 12 are added for you). Enter what your forms do not show.',
+    ratingKey: 'income-1099-misc', size: 'lg', repeatable: true, addLabel: '+ Add',
+    fields: [
+      { key: 'owner', label: 'Whose', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },
+      { key: 'wvBondInterest', label: 'Part of box 8 / box 12 interest from West Virginia bonds', kind: 'money' },
+      { key: 'otherStateInterestNotOn1099', label: 'Other states\' bond interest not on a 1099', kind: 'money' },
+      { key: 'usObligationOther', label: 'Other U.S. or West Virginia obligation income in federal AGI (e.g. Treasury part of fund dividends)', kind: 'money' },
+    ],
+  },
+  {
+    key: 'wv-modifications', section: 'adjustments', title: 'Other West Virginia modifications',
+    officialTitle: 'Schedule M',
+    shortExplanation: 'Schedule M items the federal return does not hold, one row per line and person.',
+    ratingKey: 'adj-ira', size: 'lg', repeatable: true, addLabel: '+ Add line',
+    fields: [
+      { key: 'line', label: 'Line', kind: 'select', options: TYPED_LINES },
+      { key: 'owner', label: 'Whose', kind: 'select', options: [['taxpayer', 'You'], ['spouse', 'Spouse']] },
+      { key: 'amount', label: 'Amount', kind: 'money' },
+    ],
+  },
+  {
+    key: 'wv-recap', section: 'credits', title: 'Other West Virginia tax credits (Tax Credit Recap)',
+    officialTitle: 'Tax Credit Recap Schedule lines 3-17, 19-26',
+    shortExplanation: 'Nonrefundable credits figured on their own schedules (economic opportunity, neighborhood investment, historic rehabilitation, apprenticeship, film, volunteer firefighter, EK-1 pass-through entity credit and the rest). The Family Tax Credit and the child care credit are figured for you.',
+    ratingKey: 'credits-other-dependents', size: 'lg', repeatable: true, addLabel: '+ Add credit',
+    fields: [
+      { key: 'name', label: 'Credit (Recap line)', kind: 'text' },
+      { key: 'amount', label: 'Credit amount', kind: 'money' },
+    ],
+  },
+  {
+    key: 'wv-refundable', section: 'credits', title: 'West Virginia refundable credits',
+    officialTitle: 'Form IT-140 lines 17, 18, 20 and 21',
+    shortExplanation: 'Refundable credits figured on their own forms: non-family adoption (NFA-1), senior citizen tax credit (the SCTC-A mailed to you), Build WV (PVA-2) and the property tax adjustment credits.',
+    ratingKey: 'credits-other-dependents', size: 'lg',
+    fields: [
+      { key: 'nonFamilyAdoption', label: 'Line 17: non-family adoption tax credit (Schedule NFA-1)', kind: 'money' },
+      { key: 'seniorCitizenCredit', label: 'Line 18: senior citizen tax credit (Form SCTC-A line 2, Part III)', kind: 'money' },
+      { key: 'buildWv', label: 'Line 20: Build WV property value adjustment refundable credit (Schedule PVA-2)', kind: 'money' },
+      { key: 'motorVehicle', label: 'Line 21A: motor vehicle property tax adjustment credit', kind: 'money' },
+      { key: 'disabledVeteran', label: 'Line 21B: disabled veteran real property tax credit', kind: 'money' },
+      { key: 'smallBusiness', label: 'Line 21C: small business property tax credit', kind: 'money' },
+    ],
+  },
+  {
+    key: 'wv-heptc', section: 'credits', title: 'West Virginia Homestead Excess Property Tax Credit',
+    officialTitle: 'Schedule HEPTC-1',
+    shortExplanation: 'A refundable credit of up to $1,000 for low-income owners whose property tax on the home they live in is more than 4% of household income.',
+    ratingKey: 'credits-other-dependents', size: 'lg',
+    fields: [
+      { key: 'propertyTax', label: 'Line 1: West Virginia property tax paid on your owner-occupied home (after discount, before interest)', kind: 'money' },
+      { key: 'householdSize', label: 'Number of people living in your home (empty: you, your spouse and dependents)', kind: 'number' },
+      { key: 'workersComp', label: 'Line 4c: workers\' compensation received', kind: 'money' },
+      { key: 'otherHouseholdIncome', label: 'Line 4e: income of others in the household who file their own return', kind: 'money' },
+      { key: 'disabledVeteranCredit', label: 'You claim the disabled veterans property tax credit (not eligible for this credit)', kind: 'check' },
+    ],
+  },
+  {
+    key: 'wv-use-tax', section: 'credits', title: 'West Virginia use tax',
+    officialTitle: 'Schedule UT',
+    shortExplanation: 'Use tax on items bought without West Virginia sales tax: 6% state use tax, plus municipal use tax where your city imposes one (net of tax paid to another state or city).',
+    ratingKey: 'credits-other-dependents', size: 'lg', repeatable: true, addLabel: '+ Add',
+    fields: [
+      { key: 'statePurchases', label: 'Part I: purchases subject to the 6% state use tax', kind: 'money' },
+      { key: 'city', label: 'Part II: city or town', kind: 'text' },
+      { key: 'municipalPurchases', label: 'Part II: purchases subject to that city\'s use tax', kind: 'money' },
+      { key: 'municipalRate', label: 'Part II: city rate as a decimal (1% = 0.01)', kind: 'number' },
+    ],
+  },
+  {
+    ...paymentsPanel('WV'),
+    title: 'West Virginia estimated and other payments',
+    officialTitle: 'Form IT-140 lines 16, 26 and 27',
+    fields: [
+      ...(paymentsPanel('WV').fields || []),
+      { key: 'donations', label: 'Line 26: donations from the refund', kind: 'money' },
+      { key: 'applyToNextYear', label: 'Line 27: overpayment to credit to next year\'s estimated tax', kind: 'money' },
+    ],
+  },
+];
+
+export const WV: StateModule<WvYearRules> = {
+  code: 'WV',
+  name: 'West Virginia',
+  forms: { resident: 'Form IT-140', nonresident: 'Form IT-140 (Schedule A)' },
+  years: WV_RULES,
+  computeResident: computeWv,
+  // Pre-M2: West Virginia-source income less one $2,000 exemption per filer, at the year's rates (the old table used the
+  // 2024 rates for every year and a $2,000 / $4,000 "standard deduction" West Virginia does not have).
+  legacyNonresidentTax: (sourced, status, rules) => {
+    const st = wvFilingStatus(status);
+    const deduction = (st.joint ? 2 : 1) * rules.exemption;
+    const taxable = Math.max(0, sourced - deduction);
+    return { taxable, tax: wvTax(taxable, st.mfs, rules), deduction };
+  },
+  reciprocalWith: ['KY', 'MD', 'OH', 'PA', 'VA'], // Schedule A Part II
+  panels: PANELS,
+};
