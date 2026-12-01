@@ -15528,6 +15528,269 @@
         "dependentsCalc.people.1.dependent": true,
         "dependentsCalc.odcDependents": 1
       }
+    },
+    {
+      "id": "FED.2025.pub501_home_cost_worksheet_over_half",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025) Worksheet 1, Cost of Keeping Up a Home: Totals less the total amount you paid = amount others paid; 'If the total amount you paid is more than the amount others paid, you meet the requirement.' Total cost 24,000, you paid 12,500, others 11,500: met. Unmarried filer, 6-year-old daughter lived in the home all year, filing head of household (the yes/no box is left unanswered): eligible.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": false,
+          "homeCostTotal": 24000,
+          "homeCostYouPaid": 12500
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Daughter",
+              "dateOfBirth": "2019-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": true
+      }
+    },
+    {
+      "id": "FED.2025.pub501_home_cost_worksheet_exactly_half",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025) Worksheet 1: the same facts as FED.2025.pub501_home_cost_worksheet_over_half except you paid 12,000 of the 24,000; others paid 12,000, and 12,000 is not more than 12,000, so the requirement ('pay more than half') is not met and the filer does not qualify for head of household, although the yes/no box says yes (the worksheet amounts decide).",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true,
+          "homeCostTotal": 24000,
+          "homeCostYouPaid": 12000
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Daughter",
+              "dateOfBirth": "2019-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": false
+      }
+    },
+    {
+      "id": "FED.2025.pub501_hoh_nonresident_alien_spouse",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Head of Household, Nonresident alien spouse: 'You are considered unmarried for head of household purposes if your spouse was a nonresident alien at any time during the year and you don't choose to treat your nonresident spouse as a resident alien. However, your spouse isn't a qualifying person.' Married on December 31, did not live apart from the spouse, spouse a nonresident alien for part of the year, no election; paid over half the cost of the home; son, 10, lived there all year: eligible for head of household.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": true,
+          "paidOverHalfHomeCost": true
+        },
+        "spouse": {
+          "nonresidentAlienPartOfYear": true
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2015-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": true
+      }
+    },
+    {
+      "id": "FED.2025.pub501_hoh_nonresident_spouse_treated_as_resident",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Head of Household, Choice to treat spouse as resident: 'You are considered married if you choose to treat your spouse as a resident alien.' The facts of FED.2025.pub501_hoh_nonresident_alien_spouse with the choice made and no living apart: not considered unmarried, so not eligible for head of household.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "marriedAtYearEnd": true,
+          "paidOverHalfHomeCost": true,
+          "residentElection": true
+        },
+        "spouse": {
+          "nonresidentAlienPartOfYear": true
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Son",
+              "dateOfBirth": "2015-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": false
+      }
+    },
+    {
+      "id": "FED.2025.pub501_mfj_nonresident_spouse_no_election",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Married Filing Jointly, Nonresident alien or dual-status alien: 'Generally, a married couple can't file a joint return if either spouse is a nonresident alien at any time during the year. However, you and your spouse can choose to be treated as U.S. residents for the entire year.' Married couple filing jointly, spouse a nonresident alien for part of the year, no choice made: not eligible.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true
+        },
+        "spouse": {
+          "nonresidentAlienPartOfYear": true
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ]
+      },
+      "expect": {
+        "filingStatusCheck.eligible": false
+      }
+    },
+    {
+      "id": "FED.2025.pub501_mfj_nonresident_spouse_election",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Married Filing Jointly, Nonresident alien or dual-status alien: the facts of FED.2025.pub501_mfj_nonresident_spouse_no_election with the choice to be treated as U.S. residents for the entire year: the joint return is allowed.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "household": {
+          "marriedAtYearEnd": true,
+          "residentElection": true
+        },
+        "spouse": {
+          "nonresidentAlienPartOfYear": true
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ]
+      },
+      "expect": {
+        "filingStatusCheck.eligible": true
+      }
+    },
+    {
+      "id": "FED.2025.pub501_qss_not_entitled_to_joint_return",
+      "jurisdiction": "FED",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+      "sourceNote": "Pub. 501 (2025), Qualifying Surviving Spouse, Eligibility rules: '1. You were entitled to file a joint return with your spouse for the year your spouse died. It doesn't matter whether you actually filed a joint return.' The facts of FED.2025.qss_eligibility_spouse_died_2023 (spouse died 2023, daughter in the home all year, over half the cost paid) except the filer was not entitled to file jointly for 2023: not eligible.",
+      "covers": [
+        "FED.cross_cutting.filing_status_tests",
+        "FED.f1040.filing_status"
+      ],
+      "input": {
+        "filingStatus": "qualifying_surviving_spouse",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "spouseDeathYear": 2023,
+          "jointReturnEntitledInDeathYear": false
+        },
+        "w2s": [
+          {
+            "box1": 50000
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Daughter",
+              "dateOfBirth": "2015-09-09",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12
+            }
+          ]
+        }
+      },
+      "expect": {
+        "filingStatusCheck.eligible": false,
+        "dependentsCalc.qssQualifyingChild": true
+      }
     }
   ]
 }

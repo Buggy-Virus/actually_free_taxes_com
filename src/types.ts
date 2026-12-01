@@ -82,6 +82,13 @@ export type CreditDisallowanceStatus = 'none' | 'form8862' | 'banned';
 export interface HouseholdInfo {
   /** Paid over half the cost of keeping up the home (HOH Test 2, QSS, married persons who live apart). */
   paidOverHalfHomeCost?: boolean;
+  /**
+   * Pub. 501 Worksheet 1, Cost of Keeping Up a Home: the total cost for the year (rent, mortgage interest, real estate
+   * taxes, home insurance, repairs, utilities, food eaten in the home, other household expenses) and the part you paid.
+   * When both are entered they decide paidOverHalfHomeCost. WP-F6b.
+   */
+  homeCostTotal?: number;
+  homeCostYouPaid?: number;
   /** HOH Test 1: paid over half the cost of keeping up a parent's main home for the whole year. */
   paidOverHalfParentHomeCost?: boolean;
   /** Married at the end of the year and not legally separated (decree of divorce or separate maintenance). */
@@ -94,6 +101,8 @@ export interface HouseholdInfo {
   livedApartFromSpouseAllYear?: boolean;
   /** Year the spouse died (QSS: the 2 years before the tax year). */
   spouseDeathYear?: number;
+  /** QSS condition 1: you were entitled to file a joint return with your spouse for the year your spouse died. WP-F6b. */
+  jointReturnEntitledInDeathYear?: boolean;
   /** Remarried before the end of the tax year (ends QSS). */
   remarried?: boolean;
   /** Married filing separately and the spouse itemizes deductions on their own return (Form 1040 line 12b). */

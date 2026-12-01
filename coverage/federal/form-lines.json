@@ -12,7 +12,7 @@
       "status": "partial",
       "tier": "core",
       "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
-      "gap": "QSS now gets the joint figure only where the law gives it to a surviving spouse; see FED.cross_cutting.qss_mapping for the two 2026 rules still open and for state returns. Whether the filer qualifies for the status chosen is reported by checkFilingStatus (FED.cross_cutting.filing_status_tests), which has its own remaining gaps.",
+      "gap": "QSS now gets the joint figure only where the law gives it to a surviving spouse; see FED.cross_cutting.qss_mapping for the two 2026 rules still open and for state returns. Whether the filer qualifies for the status chosen is reported by checkFilingStatus (FED.cross_cutting.filing_status_tests), whose remaining gap is the kidnapped-child exception.",
       "verified": {
         "date": "2026-11-24",
         "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",

@@ -2051,12 +2051,12 @@
       "engineFile": "src/household.ts",
       "engineAnchor": "export function checkFilingStatus(",
       "testFile": "coverage/cases/federal.json",
-      "testAnchor": "FED.2025.hoh_without_qualifying_person",
-      "gap": "The engine checks the status chosen and reports problems and missing facts (filingStatusCheck): marital status at year end for single, MFJ and MFS; HOH Tests 1 and 2 with the person exclusions and the married-persons-who-live-apart rule; QSS spouse death year, remarriage, home cost and a child or stepchild who lived there all year. It does not change the status or the tax. Remaining: nonresident-alien spouse rules (considered unmarried; the election to file jointly), the QSS condition that a joint return could have been filed in the year of death, HOH via a multiple support agreement, and the cost-of-keeping-up-a-home computation are not modeled.",
+      "testAnchor": "FED.2025.pub501_hoh_nonresident_alien_spouse",
+      "gap": "The engine checks the status chosen and reports problems and missing facts (filingStatusCheck): marital status at year end for single, MFJ and MFS; a joint return with a spouse who was a nonresident alien during the year only with the choice to be treated as residents; HOH Tests 1 and 2 with the person exclusions (a dependent only by living with you all year, or only by a multiple support agreement), the married-persons-who-live-apart rule and a nonresident alien spouse (considered unmarried without the choice); QSS spouse death year, entitlement to a joint return for the year of death, remarriage, home cost and a child or stepchild who lived there all year; the cost of keeping up a home from Pub. 501 Worksheet 1 when the total and the amount paid are entered (WP-F6b). It does not change the status or the tax. Remaining: the kidnapped-child exception for HOH and QSS is not modeled, and births, deaths, adoptions and temporary absences rely on the months entered for each person.",
       "verified": {
-        "date": "2026-11-24",
-        "source": "https://www.irs.gov/pub/irs-pdf/i1040gi.pdf",
-        "finding": "2025 Form 1040 instructions, Filing Status: Single, MFJ, MFS, HOH (considered unmarried, Test 1, Test 2 and its exclusions, married persons who live apart), QSS (conditions 1-5)."
+        "date": "2026-12-01",
+        "source": "https://www.irs.gov/pub/irs-pdf/p501.pdf",
+        "finding": "Pub. 501 (2025): Married Filing Jointly (Nonresident alien or dual-status alien, choice to be treated as residents), Head of Household (Considered Unmarried tests 1-5; Nonresident alien spouse; Choice to treat spouse as resident; Keeping Up a Home and Worksheet 1, 'If the total amount you paid is more than the amount others paid'; Table 4 and footnotes 1-6), Qualifying Surviving Spouse eligibility rules 1-5 (1: entitled to file a joint return for the year of death). The 2025 Form 1040 instructions, Filing Status, were read 2026-11-24."
       }
     },
     {

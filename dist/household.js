@@ -311,8 +311,25 @@ export function determineDependents(state, year, filingStatus, filerAgi) {
     };
 }
 /**
+ * Paid more than half the cost of keeping up the home: Pub. 501 Worksheet 1, "If the total amount you paid is more than
+ * the amount others paid, you meet the requirement", when the total cost and the amount paid are entered; otherwise
+ * the yes/no answer. WP-F6b.
+ */
+export function paidOverHalfHomeCost(h) {
+    if (!h)
+        return undefined;
+    const total = Number(h.homeCostTotal);
+    const paid = Number(h.homeCostYouPaid);
+    if (total > 0 && h.homeCostYouPaid !== undefined && !isNaN(paid))
+        return paid > total - paid;
+    return h.paidOverHalfHomeCost;
+}
+/**
  * Does the filer meet the tests for the filing status chosen? Read from the 2025 Form 1040 instructions,
  * Filing Status. The engine still computes with the status chosen; this result is shown to the user.
+ * WP-F6b, from Pub. 501 (2025): a nonresident alien spouse (no joint return without the choice to be treated as
+ * residents; considered unmarried for HOH without it), QSS condition 1 (entitled to file jointly in the year of
+ * death), and the cost of keeping up a home from Worksheet 1.
  */
 export function checkFilingStatus(state, year, filingStatus, deps) {
     const h = state.household || {};
@@ -321,6 +338,9 @@ export function checkFilingStatus(state, year, filingStatus, deps) {
     const married = h.marriedAtYearEnd;
     const spouseDiedThisYear = h.spouseDeathYear === year;
     const fromList = deps.fromList;
+    const paidHalf = paidOverHalfHomeCost(h);
+    const spouseNra = !!(state.spouse && state.spouse.nonresidentAlienPartOfYear);
+    const taxpayerNra = !!(state.taxpayer && state.taxpayer.nonresidentAlienPartOfYear);
     if (filingStatus === 'single') {
         if (married === undefined)
             missing.push('Whether you were married at the end of the year');
@@ -332,6 +352,8 @@ export function checkFilingStatus(state, year, filingStatus, deps) {
             missing.push('Whether you were married at the end of the year');
         else if (married === false && !spouseDiedThisYear)
             problems.push('A joint return needs you to be married at the end of the year, or your spouse to have died during the year.');
+        if ((spouseNra || taxpayerNra) && !h.residentElection)
+            problems.push("A married couple can't file a joint return if either spouse was a nonresident alien at any time during the year, unless you choose to be treated as U.S. residents for the whole year (Pub. 519).");
     }
     else if (filingStatus === 'married_separate') {
         if (married === undefined)
@@ -340,21 +362,23 @@ export function checkFilingStatus(state, year, filingStatus, deps) {
             problems.push('Married filing separately needs you to be married at the end of the year.');
     }
     else if (filingStatus === 'head_of_household') {
-        if (h.paidOverHalfHomeCost === undefined && !h.paidOverHalfParentHomeCost)
+        if (paidHalf === undefined && !h.paidOverHalfParentHomeCost)
             missing.push('Whether you paid over half the cost of keeping up the home');
         if (!fromList)
             missing.push('The dependents list (names, ages, months lived with you)');
         if (married === undefined)
             missing.push('Whether you were married at the end of the year');
-        if (married) {
+        // A spouse who was a nonresident alien at any time during the year, without the choice to treat the spouse as a
+        // resident, leaves you considered unmarried for HOH (the spouse is not a qualifying person).
+        if (married && !(spouseNra && !h.residentElection)) {
             // Married persons who live apart are considered unmarried if all the conditions apply.
-            const considered = !!h.livedApartFromSpouseLast6Months && !!h.paidOverHalfHomeCost && deps.livedApartChild;
+            const considered = !!h.livedApartFromSpouseLast6Months && !!paidHalf && deps.livedApartChild;
             if (!considered)
                 problems.push('You were married at the end of the year. To be considered unmarried you must have lived apart from your spouse for the last 6 months, paid over half the cost of your home, and your home must have been the main home of your child, stepchild or foster child for more than half the year.');
         }
-        const test2 = !!h.paidOverHalfHomeCost && deps.hohQualifyingPerson && deps.people.some(p => p.hohQualifyingPerson);
+        const test2 = !!paidHalf && deps.hohQualifyingPerson && deps.people.some(p => p.hohQualifyingPerson);
         const test1 = !!h.paidOverHalfParentHomeCost && deps.hohQualifyingPerson;
-        if (fromList && h.paidOverHalfHomeCost !== undefined && !(test1 || test2)) {
+        if (fromList && paidHalf !== undefined && !(test1 || test2)) {
             problems.push('Head of household needs a qualifying person: a dependent or qualifying child who lived with you more than half the year in a home whose cost you paid over half of, or a parent you can claim whose home you paid over half the cost of.');
         }
     }
@@ -366,9 +390,11 @@ export function checkFilingStatus(state, year, filingStatus, deps) {
         }
         if (h.remarried)
             problems.push("You remarried before the end of the year, so you can't use qualifying surviving spouse.");
-        if (h.paidOverHalfHomeCost === undefined)
+        if (h.jointReturnEntitledInDeathYear === false)
+            problems.push('Qualifying surviving spouse needs you to have been entitled to file a joint return with your spouse for the year your spouse died.');
+        if (paidHalf === undefined)
             missing.push('Whether you paid over half the cost of keeping up the home');
-        else if (!h.paidOverHalfHomeCost)
+        else if (!paidHalf)
             problems.push('Qualifying surviving spouse needs you to have paid over half the cost of keeping up your home.');
         if (!fromList)
             missing.push('The dependents list (names, ages, months lived with you)');

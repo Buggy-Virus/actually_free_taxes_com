@@ -3,7 +3,7 @@
  * Supports 2024, 2025 & 2026 IRS federal tax rules (2025+ per the One, Big, Beautiful Bill Act), brackets, and transparent formula builders.
  */
 import { inputNode, constNode, opNode, bracketsNode, compileFormulaToLines, extractSourceIds } from './formula-graph.js';
-import { determineDependents, checkFilingStatus, ageAtEndOfYear } from './household.js';
+import { determineDependents, checkFilingStatus, ageAtEndOfYear, paidOverHalfHomeCost } from './household.js';
 import { getStateModule } from './state-rules/index.js';
 import { runModuleReturn, legacyModuleNonresidentReturn, rulesForYear, buildModuleStateCalcBlocks } from './state-rules/engine.js';
 import { collectStateDocuments, stateWithholding } from './state-rules/common.js';
@@ -1856,7 +1856,7 @@ function computeReturn(state, opts) {
     // qualifying person's main home for over half the year and you paid over half the cost of keeping it up. Otherwise
     // line 19 is the spouse's earned income and the line 21 exclusion is halved (IRC 129(a)(2)).
     const careTreatedUnmarried = effectiveStatus === 'married_separate' && !!state.household?.livedApartFromSpouseLast6Months
-        && !!state.household?.paidOverHalfHomeCost && careQualifying > 0;
+        && !!paidOverHalfHomeCost(state.household) && careQualifying > 0;
     const mfsNotUnmarried = effectiveStatus === 'married_separate' && !careTreatedUnmarried;
     const form2441PartIII = dcBenefitsTotal > 0
         ? computeForm2441PartIII({

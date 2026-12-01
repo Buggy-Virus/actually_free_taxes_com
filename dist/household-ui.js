@@ -124,6 +124,9 @@ export function syncHouseholdInputs(state) {
     setc('check-lived-apart-all-year', h.livedApartFromSpouseAllYear);
     setv('input-spouse-death-year', h.spouseDeathYear ? String(h.spouseDeathYear) : '');
     setc('check-remarried', h.remarried);
+    setv('select-joint-death-year', h.jointReturnEntitledInDeathYear === undefined ? '' : (h.jointReturnEntitledInDeathYear ? 'yes' : 'no'));
+    setv('input-home-cost-total', h.homeCostTotal ? String(h.homeCostTotal) : '');
+    setv('input-home-cost-paid', h.homeCostYouPaid !== undefined ? String(h.homeCostYouPaid) : '');
     setc('check-taxpayer-nonresident', t.nonresidentAlienPartOfYear);
     setc('check-spouse-nonresident', sp.nonresidentAlienPartOfYear);
     setc('check-taxpayer-covered-plan', t.coveredByRetirementPlan);
@@ -185,6 +188,9 @@ export function bindHouseholdPanel(getState, onChange) {
     on('check-lived-apart-all-year', 'change', el => { household().livedApartFromSpouseAllYear = el.checked; });
     on('input-spouse-death-year', 'change', el => { const y = parseInt(el.value, 10); household().spouseDeathYear = isNaN(y) ? undefined : y; });
     on('check-remarried', 'change', el => { household().remarried = el.checked; });
+    on('select-joint-death-year', 'change', el => { household().jointReturnEntitledInDeathYear = el.value === '' ? undefined : el.value === 'yes'; });
+    on('input-home-cost-total', 'input', el => { const v = Number(el.value); household().homeCostTotal = el.value === '' || isNaN(v) ? undefined : Math.max(0, v); });
+    on('input-home-cost-paid', 'input', el => { const v = Number(el.value); household().homeCostYouPaid = el.value === '' || isNaN(v) ? undefined : Math.max(0, v); });
     on('check-taxpayer-nonresident', 'change', el => { filer('taxpayer').nonresidentAlienPartOfYear = el.checked; });
     on('check-spouse-nonresident', 'change', el => { filer('spouse').nonresidentAlienPartOfYear = el.checked; });
     on('check-taxpayer-covered-plan', 'change', el => { filer('taxpayer').coveredByRetirementPlan = el.checked; });
