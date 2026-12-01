@@ -295,12 +295,20 @@
     {
       "id": "NY.part_year",
       "category": "part_year",
-      "title": "Part-year resident return (IT-203 with accruals)",
-      "form": "Form IT-203; Form IT-360.1",
-      "authority": "https://www.tax.ny.gov/forms/current-forms/it/it203i.htm",
-      "status": "not_modeled",
-      "gap": "No move dates in inputs; part-year residents cannot be modeled, including the accrual rule on leaving NY and NYC part-year tax (IT-360.1).",
-      "verified": null
+      "title": "Part-year resident return (IT-203 income percentage, with accruals)",
+      "form": "Form IT-203 lines 1-66, IT-203-ATT, IT-215 lines 18-26, IT-216 lines 15-22; Form IT-360.1 (NYC)",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "status": "partial",
+      "gap": "Form IT-203 for part-year residents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; the 2026 IT-203 is not published): Federal and New York State amount columns of lines 1-19 from the residency split (W-2 state lines; other items by days unless assigned), lines 32-44 as a full-year resident (deduction and dependent exemptions in full, household credit, IT-216 child care credit as entered, IT-215 earned income credit), line 45 income percentage (four places, may exceed 1), line 46 allocated tax, IT-203-ATT lines 20-33, and the refundable excess child care and earned income credits (IT-216 lines 15-22, IT-215 lines 18-26) by Column D line 19 over federal AGI. Remaining: the New York State column of additions and subtractions (lines 20-29) follows the split of the income line each relates to, and typed totals (other IT-225 modifications, 529) are split by days; the special accrual rules on moving in or out are not applied (the user must assign accrued items to a period); IT-203-B wage allocation for a nonresident period (WP-M2); the resident credit (IT-112-R, IT-203-ATT line 1) for part-year residents is WP-M2; New York City and Yonkers part-year taxes (IT-360.1, lines 51-55), the NYC school tax credit and NYC and Yonkers withholding are WP-L1; the Empire State child credit is not allowed (full-year residents only, IT-213-I 2024 and 2025).",
+      "verified": {
+        "date": "2026-12-01",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+        "finding": "IT-203 (2024 and 2025, same line numbers) and IT-203-I read 2026-12-01: Part-year resident income allocation worksheet (Column D received during the resident period, Column C New York-source income of the nonresident period, Column E = C + D to the New York State amount column; accrual for the period before the change of residence); lines 33-37 the full standard deduction and dependent exemptions; line 38 tax on line 37 with New York AGI = line 32; line 39 household credit (federal AGI); lines 41 IT-216 and 43 IT-215 before the base tax (line 44); line 45 = line 31 NYS / line 31 Federal rounded to four places, may exceed 100%, 0 when either is zero or less (skip lines 32-44); line 46 = line 44 x line 45; line 47 IT-203-ATT line 8. IT-203-ATT (2025) lines 9, 10, 20-33. IT-215 (2025) lines 18-26 and IT-216 (2025) lines 15-22: excess credit less IT-203-ATT line 31 / line 29, times Column D line 19 over federal AGI (four places, at most 1). IT-213-I 2024 and 2025: the Empire State child credit is available to full-year residents."
+      },
+      "engineFile": "src/state-rules/ny.ts",
+      "engineAnchor": "function computeNyPartYear(ctx: StateContext, rules: NyYearRules)",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.part_year_single_move_out"
     },
     {
       "id": "NY.eitc",

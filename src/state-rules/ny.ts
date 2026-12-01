@@ -418,6 +418,182 @@ function computeNy(ctx: StateContext, rules: NyYearRules): StateComputation {
   };
 }
 
+/**
+ * WP-M1: Form IT-203 for a part-year resident (method 'income_ratio'), read 2026-12-01 in the IT-203 forms and
+ * IT-203-I instructions for 2024 and 2025 (pdf/<year>/inc/it203_<year>_fill_in.pdf, it203i_<year>.pdf), Form IT-203-ATT,
+ * and the part-year lines of IT-215 (lines 18-26), IT-216 (lines 15-22) and IT-213 ("available to full-year residents").
+ *
+ * Lines 1-31 have a Federal amount column (keys '1'...'31', as on IT-201 lines 1-33) and a New York State amount column
+ * (keys 'NYS-1'...'NYS-31'): the part received while a New York resident plus New York-source income while not (the
+ * residency split; the Part-year resident income allocation worksheet, columns A-E). Lines 32-44 are a full-year resident's
+ * figures: the deduction and exemptions in full, line 38 the tax on all income, less the household credit (39), the
+ * child and dependent care credit (41) and the NYS earned income credit (43) to line 44, the base tax. Line 45 is the
+ * income percentage (NYS line 31 / Federal line 31, four places, may exceed 1), line 46 = line 44 x line 45. The excess
+ * child care and earned income credits are refundable in the ratio of the resident period's federal AGI (Column D line
+ * 19) to federal AGI (IT-216 line 21, IT-215 line 25), through IT-203-ATT lines 9 and 10.
+ */
+function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputation {
+  const py = ctx.partYear!;
+  const full = computeNy(ctx, rules);
+  const F = full.lines;
+  const L: Record<string, number> = {};
+  const notes = full.notes.filter(n => !/IT-216|you may not have to file/.test(n));
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+  // The New York State part of a modification follows the line it relates to (or, for typed totals, days of residence).
+  const share = (...keys: string[]) => {
+    const fedT = keys.reduce((t, k) => t + col(k).federal, 0);
+    return fedT ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / fedT)) : py.dayShare;
+  };
+
+  // ---- Lines 1-19: federal income in both columns.
+  const incomeMap: [string, string[]][] = [
+    ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-1']], ['5', ['s1-2a']], ['6', ['s1-3']], ['7', ['7']], ['8', ['s1-4']],
+    ['9', ['4b']], ['10', ['5b']], ['11', ['s1-5']], ['13', ['s1-6']], ['14', ['s1-7']], ['15', ['6b']], ['16', ['s1-8b', 's1-8z']],
+  ];
+  incomeMap.forEach(([line, keys]) => {
+    L[line] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));
+    L[`NYS-${line}`] = dollars(keys.reduce((t, k) => t + col(k).state, 0));
+  });
+  L['17'] = incomeMap.reduce((t, [line]) => t + L[line], 0);
+  L['NYS-17'] = incomeMap.reduce((t, [line]) => t + L[`NYS-${line}`], 0);
+  L['19'] = F['19'];
+  L['18'] = L['17'] - L['19'];
+  L['NYS-18'] = dollars(col('adj').state);
+  L['NYS-19'] = L['NYS-17'] - L['NYS-18'];
+
+  // ---- Lines 20-31: additions and subtractions. Federal column: as on IT-201 (computeNy). NYS column: "the portion of
+  // any of the additions and subtractions that relate to your New York State resident period" (IT-203-I, Part-year
+  // residents), read here as the federal amount times the New York share of the income line it relates to.
+  L['20'] = F['20']; L['NYS-20'] = dollars(F['20'] * share('2b'));
+  L['21'] = F['21']; L['NYS-21'] = dollars(F['21'] * share('1z'));
+  L['22'] = F['22'] + F['23']; L['NYS-22'] = dollars(L['22'] * py.dayShare);
+  L['23'] = F['24']; L['NYS-23'] = L['NYS-19'] + L['NYS-20'] + L['NYS-21'] + L['NYS-22'];
+  L['24'] = F['25']; L['NYS-24'] = Math.min(L['24'], Math.max(0, L['NYS-4'])); // "(from line 4)"
+  L['25'] = F['26']; L['NYS-25'] = dollars(F['26'] * share('4b', '5b'));
+  L['26'] = F['27']; L['NYS-26'] = Math.min(L['26'], Math.max(0, L['NYS-15'])); // "(from line 15)"
+  L['27'] = F['28']; L['NYS-27'] = dollars(F['28'] * share('2b'));
+  L['28'] = F['29']; L['NYS-28'] = dollars(F['29'] * share('4b', '5b'));
+  L['29'] = F['30'] + F['31']; L['NYS-29'] = dollars(L['29'] * py.dayShare);
+  L['30'] = F['32'];
+  L['NYS-30'] = L['NYS-24'] + L['NYS-25'] + L['NYS-26'] + L['NYS-27'] + L['NYS-28'] + L['NYS-29'];
+  L['31'] = F['33'];
+  L['NYS-31'] = L['NYS-23'] - L['NYS-30'];
+
+  // ---- Lines 32-44: as a full-year resident. "If the amount on line 31 in either the Federal amount column or the New
+  // York State amount column is zero or less, skip lines 32 through 44; enter 0 on line 45; and continue on line 47."
+  const skip = L['31'] <= 0 || L['NYS-31'] <= 0;
+  L['32'] = F['33'];
+  L['33'] = F['34'];
+  L['34'] = F['35'];
+  L['35'] = F['36'];
+  L['36'] = F['37'];
+  L['37'] = F['38'];
+  L['38'] = skip ? 0 : F['39'];
+  L['39'] = skip ? 0 : F['40'];
+  L['40'] = Math.max(0, L['38'] - L['39']);
+  // Line 41: the amount from Form IT-216 (entered; IT-216 line 14).
+  L['41'] = skip ? 0 : F['64'];
+  L['42'] = Math.max(0, L['40'] - L['41']);
+  // Line 43: IT-215 line 16, with Worksheet B line 5 = line 38 (the resident credit, IT-112-R, is WP-M2).
+  L['IT215-12'] = F['IT215-12'] || 0;
+  L['IT215-16'] = L['IT215-12'] > 0 ? Math.max(0, L['IT215-12'] - Math.min(L['38'], L['39'])) : 0;
+  L['43'] = skip ? 0 : L['IT215-16'];
+  L['44'] = Math.max(0, L['42'] - L['43']);
+  // Line 45: "Round the result to the fourth decimal place"; more than 1 when the NYS column is larger.
+  const pct = skip ? 0 : round4(L['NYS-31'] / L['31']);
+  L['45-x10000'] = Math.round(pct * 10000);
+  L['46'] = dollars(L['44'] * pct);
+  L['47'] = F['42'];
+  L['48'] = Math.max(0, L['46'] - L['47']);
+
+  // ---- IT-203-ATT Part 2: net other New York State taxes (line 49), with the excess credits set against them.
+  L['ATT-20'] = F['45'];
+  L['ATT-21'] = L['47'];
+  L['ATT-22'] = L['46'];
+  L['ATT-23'] = Math.max(0, L['ATT-21'] - L['ATT-22']);
+  L['ATT-24'] = Math.max(0, L['ATT-20'] - L['ATT-23']);
+  L['ATT-29'] = L['ATT-24'];
+  L['ATT-30'] = Math.max(0, L['41'] - L['40']); // IT-216 line 16
+  L['ATT-31'] = Math.max(0, L['ATT-29'] - L['ATT-30']);
+  L['ATT-32'] = Math.max(0, L['43'] - L['42']); // IT-215 line 20
+  L['ATT-33'] = Math.max(0, L['ATT-31'] - L['ATT-32']);
+  L['49'] = L['ATT-33'];
+  L['50'] = L['48'] + L['49'];
+
+  // ---- Refundable parts (IT-216 lines 16-22, IT-215 lines 20-26): the excess left after the other taxes, times Column
+  // D line 19 (federal AGI of the resident period) over federal AGI, four places, at most 1.
+  const colD = dollars(col('11').resident);
+  const fagi = L['19'];
+  const pctD = colD <= 0 ? 0 : fagi <= 0 ? 1 : Math.min(1, round4(colD / fagi));
+  L['IT216-18'] = Math.max(0, L['ATT-30'] - L['ATT-29']);
+  L['IT216-21-x10000'] = Math.round(pctD * 10000);
+  L['ATT-9'] = dollars(L['IT216-18'] * pctD);
+  L['IT215-22'] = Math.max(0, L['ATT-32'] - L['ATT-31']);
+  L['IT215-25-x10000'] = Math.round(pctD * 10000);
+  L['ATT-10'] = dollars(L['IT215-22'] * pctD);
+  L['ATT-12'] = F['71'];
+  L['ATT-17'] = L['ATT-9'] + L['ATT-10'] + L['ATT-12'];
+
+  // ---- Lines 51-58: New York City and Yonkers part-year taxes are WP-L1 (IT-360.1, Y-203, IT-360.1 Yonkers surcharge).
+  L['55'] = 0;
+  L['56'] = F['59'];
+  L['57'] = F['60'];
+  L['58'] = L['50'] + L['55'] + L['56'] + L['57'];
+  L['59'] = L['58'];
+  L['61'] = L['ATT-17'];
+  L['62'] = F['72'];
+  L['65'] = F['75'];
+  L['66'] = L['61'] + L['62'] + L['65'];
+
+  // ---- Notes.
+  notes.unshift(`Part-year resident (New York ${py.label}): Form IT-203 figures the tax on all your income as if you were a full-year resident (line 44, ${L['44'].toLocaleString('en-US')}) and keeps the part your New York income is of it (line 45, ${pct.toFixed(4)}).`);
+  if (F['63']) notes.push('Empire State child credit (IT-213): only full-year New York residents can claim it, so a part-year return has none.');
+  if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Resident credit for tax paid to another state (IT-112-R, IT-203-ATT line 1) on income of the New York resident period is not figured for a part-year resident yet (WP-M2).');
+  if (L['NYS-20'] || L['NYS-21'] || L['NYS-22'] || L['NYS-25'] || L['NYS-27'] || L['NYS-28'] || L['NYS-29']) notes.push('New York additions and subtractions (lines 20-29) are split to the New York State column in the proportion of the income line they relate to (typed totals by days of residence). Check them against the items you received while a New York resident.');
+  notes.push('Moving out of New York: income and deductions accrued before the move (for example a bonus earned but paid later) belong to the resident period (IT-203-I, special accruals). Assign such items to your New York period.');
+  if (full.localTax) notes.push('New York City or Yonkers part-year tax (IT-360.1, lines 51-55) and the NYC school tax credit (line 60) are not figured yet (WP-L1); NYC and Yonkers tax withheld (lines 63-64) is not counted.');
+  if (F['64']) notes.push('Child and dependent care credit: line 41 is the amount you entered from Form IT-216; the refundable part is figured by IT-216 lines 15-22.');
+
+  const credits: StateCredit[] = [
+    { id: 'other_nonrefundable', line: '47', label: 'NYS nonrefundable credits (IT-203-ATT line 8)', amount: L['47'], refundable: false },
+    { id: 'child_care', line: 'ATT-9', label: 'Part-year resident refundable NYS child and dependent care credit (IT-216 line 22)', amount: L['ATT-9'], refundable: true },
+    { id: 'eic', line: 'ATT-10', label: 'Part-year resident refundable NYS earned income credit (IT-215 line 26)', amount: L['ATT-10'], refundable: true },
+    { id: 'other_refundable', line: 'ATT-12', label: 'Other NYS refundable credits (IT-203-ATT line 12)', amount: L['ATT-12'], refundable: true },
+  ].filter(c => c.amount > 0);
+  const otherTaxes: StateLine[] = [];
+  if (L['49']) otherTaxes.push({ line: '49', label: 'Net other NYS taxes (IT-203-ATT line 33)', amount: L['49'] });
+  if (L['56']) otherTaxes.push({ line: '56', label: 'Sales or use tax', amount: L['56'] });
+  if (L['57']) otherTaxes.push({ line: '57', label: 'Voluntary contributions', amount: L['57'] });
+  const payments: StatePayment[] = full.payments.map(p => ({ ...p, line: p.line === '72' ? '62' : p.line === '75' ? '65' : p.line }));
+
+  const step = (line: string, label: string): StateLine => ({ line, label, amount: L[line] || 0 });
+  const steps: StateLine[] = [
+    step('19', 'Federal adjusted gross income'), step('31', 'New York AGI (Federal amount column)'),
+    step('NYS-31', 'New York AGI (New York State amount column)'), step('33', 'Standard or itemized deduction'),
+    step('35', 'Dependent exemptions'), step('37', 'Taxable income (all income)'), step('38', 'NYS tax on all income'),
+    step('39', 'Household credit'), step('41', 'Child and dependent care credit (IT-216)'), step('43', 'NYS earned income credit'),
+    step('44', 'Base tax'), step('45-x10000', 'Income percentage (x 10,000)'), step('46', 'Allocated NYS tax'),
+    step('47', 'NYS nonrefundable credits'), step('50', 'Total NYS taxes'), step('61', 'Refundable credits (IT-203-ATT)'),
+    step('62', 'NYS tax withheld'), step('65', 'Estimated tax payments'),
+  ];
+  return {
+    filingStatus: full.filingStatus,
+    filingStatusLabel: full.filingStatusLabel,
+    startingPoint: { label: 'IT-203 line 19: federal AGI', amount: L['19'] },
+    stateIncome: L['NYS-31'],
+    deductions: L['33'],
+    exemptions: L['35'],
+    taxableIncome: L['37'],
+    taxBeforeCredits: L['46'],
+    credits,
+    otherTaxes,
+    payments,
+    lines: L,
+    steps,
+    notes,
+  };
+}
+
 const PANELS: StatePanelDef[] = [
   {
     key: 'ny-interest-facts', section: 'other-income', title: 'NY facts about interest',
@@ -493,6 +669,8 @@ export const NY: StateModule<NyYearRules> = {
   forms: { resident: 'Form IT-201', nonresident: 'Form IT-203' },
   years: NY_RULES,
   computeResident: computeNy,
+  // WP-M1: Form IT-203 for a part-year resident (income percentage, line 45).
+  partYear: { method: 'income_ratio', form: 'Form IT-203 (part-year resident)', compute: computeNyPartYear },
   // Pre-M2: the old table's nonresident approximation (NY-source income less the standard deduction through the brackets).
   legacyNonresidentTax: (sourced, status, rules) => {
     const st = nyFilingStatus(status);
