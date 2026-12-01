@@ -11,14 +11,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 413 | 0 | 138 | 42 | 233 | 116 | 9 |
-| States + DC | 2142 | 21 | 152 | 402 | 1567 | 253 | 13 |
+| States + DC | 2151 | 21 | 152 | 402 | 1576 | 253 | 13 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 2555 | 21 | 290 | 444 | 1800 | 372 | 25 |
+| All | 2564 | 21 | 290 | 444 | 1809 | 372 | 25 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 783 | 6 | 95 | 193 | 489 |
-| 2025 | 1247 | 7 | 159 | 206 | 875 |
+| 2024 | 786 | 6 | 95 | 193 | 492 |
+| 2025 | 1253 | 7 | 159 | 206 | 881 |
 | 2026 | 525 | 8 | 36 | 45 | 436 |
 
 ## By jurisdiction
@@ -32,7 +32,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 33 | 0 | 3 | 3 | 27 | 7 | 0 |
 | Arkansas (AR) | 60 | 0 | 6 | 18 | 36 | 2 | 0 |
-| California (CA) | 69 | 0 | 3 | 24 | 42 | 3 | 0 |
+| California (CA) | 72 | 0 | 3 | 24 | 45 | 3 | 0 |
 | Colorado (CO) | 56 | 0 | 0 | 10 | 46 | 5 | 0 |
 | Connecticut (CT) | 78 | 0 | 15 | 20 | 43 | 8 | 0 |
 | Delaware (DE) | 33 | 0 | 4 | 4 | 25 | 8 | 0 |
@@ -41,7 +41,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Georgia (GA) | 48 | 0 | 0 | 0 | 48 | 5 | 0 |
 | Hawaii (HI) | 50 | 0 | 2 | 8 | 40 | 3 | 0 |
 | Idaho (ID) | 27 | 0 | 0 | 0 | 27 | 6 | 0 |
-| Illinois (IL) | 73 | 19 | 0 | 0 | 54 | 5 | 0 |
+| Illinois (IL) | 76 | 19 | 0 | 0 | 57 | 5 | 0 |
 | Indiana (IN) | 70 | 0 | 18 | 8 | 44 | 4 | 0 |
 | Iowa (IA) | 40 | 0 | 5 | 1 | 34 | 6 | 1 |
 | Kansas (KS) | 41 | 0 | 2 | 18 | 21 | 11 | 0 |
@@ -66,7 +66,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Ohio (OH) | 59 | 0 | 11 | 0 | 48 | 2 | 0 |
 | Oklahoma (OK) | 40 | 0 | 3 | 12 | 25 | 6 | 0 |
 | Oregon (OR) | 46 | 0 | 6 | 9 | 31 | 2 | 0 |
-| Pennsylvania (PA) | 87 | 0 | 4 | 20 | 63 | 3 | 0 |
+| Pennsylvania (PA) | 90 | 0 | 4 | 20 | 66 | 3 | 0 |
 | Rhode Island (RI) | 38 | 0 | 2 | 13 | 23 | 6 | 0 |
 | South Carolina (SC) | 67 | 2 | 18 | 23 | 24 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |

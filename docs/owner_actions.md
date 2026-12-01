@@ -16,6 +16,7 @@ Each item says what to do, why a session cannot, and what it unblocks.
 | --- | --- | --- | --- |
 | B1 | Some federal rules are marked `implemented` although a few rare inputs are missing (Form 4563, Puerto Rico income, qualified conservation contributions, the SALT cap precedent). Should they go back to `partial`? | They stay `implemented`, with the missing input named in the entry. | An honest count of finished federal rules. |
 | B2 | Rare forms (for example Form 1040-NR, 8621, 3520, 8990, 6781): implement them, or detect the situation and tell the user the app cannot prepare their return? This is decision D3 in [implementation_plan.md](./implementation_plan.md). | Nothing is built. WP-F9 does not start. | WP-F9. |
+| B3 | Part-year returns split income that nobody assigned to a state by days of residence in each state. This is a session's own default, not a rule read from every state. Is it acceptable as the default? | It stays, and each return names the items split this way. | Confidence in the part-year returns of all states, which build on this split. |
 
 ## 3. Applications to tax authorities
 
