@@ -238,6 +238,7 @@
       "form": "Form NR-2 (ND residents), ND Form NDW-R",
       "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
       "status": "partial",
+      "engineFile": "src/state-rules/mt.ts",
       "engineAnchor": "reciprocalWith: ['ND'],",
       "gap": "ND is correctly the only reciprocal state. The engine exempts all non-rental ND-sourced income, but the agreement covers only wages and salaries.",
       "verified": null

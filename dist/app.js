@@ -7,7 +7,7 @@ import { bindHouseholdPanel, renderHouseholdResults, syncHouseholdInputs } from 
 import { escapeHtml, renderW2Box14Items, bindW2Box14Items, renderW2ScheduleOneA, bindW2ScheduleOneA, renderSourceBoxFields, SOURCE_AMOUNT_LABEL, renderDocList, bindDocList, SALE_FIELDS, LUMP_SUM_FIELDS, BUSINESS_FIELDS, BUSINESS_EXPENSE_FIELDS, PRIOR_YEAR_FIELDS, FORM_1098_FIELDS, SALT_DETAIL_FIELDS, CHARITY_FIELDS, EDUCATION_STUDENT_FIELDS, IRA_FIELDS, HSA_FIELDS, SE_PLAN_FIELDS, VEHICLE_LOAN_FIELDS } from './income-docs-ui.js';
 import { renderRatingPill, renderRatingCardHtml, renderRatingCircles, renderW2HeaderCircles, renderFieldExplanationDrawer, renderExplainToggleBtn } from './field-ratings.js';
 import { PANEL_CATALOG, getPanelCatalogEntry } from './panel-catalog.js';
-import { getStateCatalogForSection, getStateCatalogEntry } from './state-panel-catalog.js';
+import { getStateCatalogForSection, getStateCatalogEntry, savedPanelFallbackEntry } from './state-panel-catalog.js';
 export const US_STATES = [
     { code: 'AL', name: 'Alabama', noIncomeTax: false },
     { code: 'AK', name: 'Alaska', noIncomeTax: true },
@@ -3825,6 +3825,9 @@ class TaxApp {
             else if (!sr.hasIncomeTax) {
                 extraBadge = `<span class="state-status-badge badge-no-tax">0% Wage Tax State</span>`;
             }
+            else if (sr.noWageTaxLabel) {
+                extraBadge = `<span class="state-status-badge badge-no-tax">No wage tax • ${sr.noWageTaxLabel}</span>`;
+            }
             card.innerHTML = `
         <div class="calc-card-header">
           <div>
@@ -5102,9 +5105,8 @@ class TaxApp {
                 const items = statePanels.filter(p => p.state.toUpperCase() === code && p.section === sub.cat);
                 const autoItems = stateAutos.filter(p => p.section === sub.cat);
                 const userCardsHtml = items.map(item => {
-                    const entry = getStateCatalogEntry(item.itemKey);
-                    if (!entry)
-                        return '';
+                    // A key no longer offered (saved before the state's module existed) is still shown, since a module may read it.
+                    const entry = getStateCatalogEntry(item.itemKey) || savedPanelFallbackEntry(item.itemKey, code, item.section);
                     if (entry.fields && entry.fields.length) {
                         // WP-S0 module panel: rows of fields (one row unless the panel is repeatable).
                         if (!item.rows || !item.rows.length)
@@ -5174,7 +5176,8 @@ class TaxApp {
                 const extraBadges = [
                     sr.creditForOtherStates > 0 ? `<span class="state-status-badge badge-shield" id="calc-state-${code.toLowerCase()}-ostc">OSTC Credit Applied (-${formatCurrency(sr.creditForOtherStates)})</span>` : '',
                     sr.reciprocityExemption ? `<span class="state-status-badge badge-reciprocal">Reciprocal Exemption</span>` : '',
-                    !sr.hasIncomeTax ? `<span class="state-status-badge badge-no-tax">0% Wage Tax State</span>` : ''
+                    !sr.hasIncomeTax ? `<span class="state-status-badge badge-no-tax">0% Wage Tax State</span>` : '',
+                    sr.hasIncomeTax && sr.noWageTaxLabel ? `<span class="state-status-badge badge-no-tax">No wage tax • ${sr.noWageTaxLabel}</span>` : ''
                 ].filter(Boolean).join('');
                 const headerRight = `<span class="irs-line-tag">${sr.isRefund ? `Refund +${formatCurrencyExact(sr.netOutcome)}` : `Owed -${formatCurrencyExact(sr.netOutcome)}`}</span>`;
                 const cardsHtml = stateBlocks.map((sb, idx) => {

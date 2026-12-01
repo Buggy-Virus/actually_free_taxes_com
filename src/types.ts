@@ -988,7 +988,10 @@ export interface StateReturnCalculation extends CalculationResult {
   stateName: string;
   residentStatus: 'resident' | 'non_resident';
   formName: string;
+  /** False only for a legacy no-income-tax return (nothing figured). A module return is always true. */
   hasIncomeTax: boolean;
+  /** For a state with no tax on wages whose module figures another tax (Washington): that tax's name, for labels. */
+  noWageTaxLabel?: string;
   stateWages: number;
   stateStandardDeduction: number;
   stateTaxableIncome: number;

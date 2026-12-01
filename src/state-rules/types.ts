@@ -167,6 +167,13 @@ export interface StateModule<R extends StateYearRulesBase = StateYearRulesBase> 
   legacyNonresidentTax?(sourcedIncome: number, federalStatus: FilingStatus, rules: R): { taxable: number; tax: number; deduction: number };
   /** States whose residents' wages this state does not tax (until WP-M2 reworks reciprocity). */
   reciprocalWith: string[];
+  /**
+   * Optional. Set by a state that does not tax wages but whose module figures another tax (Washington: its excise tax on
+   * long-term capital gains): the name of that tax, as the return shows it. The return is then labelled as "no wage tax"
+   * plus this tax instead of as an income tax return. Labels only: nothing figured changes, and the return still counts
+   * as a tax the resident credit for other states can look at (`hasIncomeTax` on the return stays true).
+   */
+  noWageTax?: string;
   /** Input panels, in the order they are offered. */
   panels: StatePanelDef[];
 }

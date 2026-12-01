@@ -230,6 +230,7 @@
       "form": "Form 44-016 (employee certificate)",
       "authority": "https://revenue.iowa.gov/taxes/tax-guidance/withholding-tax/iowa-withholding-tax-information",
       "status": "partial",
+      "engineFile": "src/state-rules/ia.ts",
       "engineAnchor": "reciprocalWith: ['IL'],",
       "gap": "Iowa's only reciprocal agreement is with Illinois, as coded (IL also lists IA). When it applies the engine zeros the whole nonresident return including non-wage income; reciprocity covers only wages and salaries.",
       "verified": null
