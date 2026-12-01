@@ -186,7 +186,7 @@
       "authority": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
       "status": "implemented",
       "engineAnchor": "export function riScheduleTax",
-      "testAnchor": "RI.2024.computation_worksheet_single_200000",
+      "testAnchor": "RI.2025.capital_gain_distributions",
       "notes": "Rhode Island has no capital gain exclusion or separate rate for individuals; gains flow through federal AGI and the engine taxes them at the regular (stale) schedule.",
       "verified": {
         "date": "2026-11-30",

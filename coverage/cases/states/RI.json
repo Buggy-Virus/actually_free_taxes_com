@@ -1297,6 +1297,55 @@
     },
     {
       "jurisdiction": "RI",
+      "id": "RI.2025.capital_gain_distributions",
+      "year": 2025,
+      "kind": "tax_table_row",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2026-01/2025%20RI%20Tax%20Tables_Full.pdf",
+      "sourceNote": "Rhode Island taxes capital gains in federal AGI on the uniform schedule (no Schedule M modification). Single wages 40,000 and 1099-DIV box 2a 5,000: line 1 = 45,000; line 7 = 45,000 - 10,900 - 5,100 = 29,000; 2025 RI Tax Table row 29,000-29,050 (29,025 x 3.75% = 1,088.44): 1,088.",
+      "covers": [
+        "RI.starting_point",
+        "RI.standard_deduction",
+        "RI.personal_exemptions",
+        "RI.rates_brackets",
+        "RI.filing_status_requirements",
+        "RI.capital_gains"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 0,
+              "capitalGainDistributions": 5000
+            }
+          ]
+        },
+        "residentState": "RI"
+      },
+      "expect": {
+        "stateReturnsCalc.RI.lines.1": 45000,
+        "stateReturnsCalc.RI.lines.2": 0,
+        "stateReturnsCalc.RI.lines.7": 29000,
+        "stateReturnsCalc.RI.lines.8": 1088
+      }
+    },
+    {
+      "jurisdiction": "RI",
       "id": "RI.2026.single_mid_80000",
       "year": 2026,
       "kind": "hand_calculation",
