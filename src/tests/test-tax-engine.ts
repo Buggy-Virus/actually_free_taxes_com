@@ -1147,7 +1147,9 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
   };
   const waLowRes = calculateTaxes(waLowState);
   const waLowRet = waLowRes.stateReturnsCalc.find(r => r.state === 'WA')!;
-  assert.strictEqual(waLowRet.stateExemptionCredit, 650, 'WA grants $650 Working Families Tax Credit for 1-child EITC filer');
+  // WA module (src/state-rules/wa.ts): the Working Families Tax Credit is a sales-tax refund by separate application, not
+  // part of the capital gains return; the return points an EITC filer to it instead of estimating it.
+  assert.ok(waLowRet.notes?.some(n => n.includes('Working Families Tax Credit')), 'WA points a federal EITC filer to the Working Families Tax Credit');
 
   console.log("✓ TS Test 18: Phase 2-4 State Rules (AZ LTCG, MA Rent Cap, WA WFTC) verified!");
 }

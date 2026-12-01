@@ -1,0 +1,723 @@
+{
+  "jurisdiction": "WA",
+  "cases": [
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2024.single_370k_ltcg_short_loss_not_netted",
+      "year": 2024,
+      "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/frequently-asked-questions-about-washingtons-capital-gains-tax",
+      "sourceNote": "DOR FAQ: short-term losses do not offset long-term gains. RCW 82.87.020(1),(3): federal net long-term capital gain 370,000 (Schedule D line 15; the 50,000 short-term loss stays out). Standard deduction 2024: 270,000 (DOR yearly table). Washington capital gains 100,000 x 7% = 7,000.",
+      "covers": [
+        "WA.starting_point",
+        "WA.standard_deduction",
+        "WA.rates_brackets",
+        "WA.capital_gains"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "WA",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": -50000,
+            "longTerm": 370000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.A": 370000,
+        "stateReturnsCalc.WA.lines.D-standard": 270000,
+        "stateReturnsCalc.WA.lines.E": 100000,
+        "stateReturnsCalc.WA.lines.F": 7000,
+        "stateReturnsCalc.WA.totalTax": 7000,
+        "stateReturnsCalc.WA.amountOwed": 7000
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.mfj_1_5m_tiered",
+      "year": 2025,
+      "source": "https://dor.wa.gov/forms-publications/publications-subject/special-notices/new-tiered-rates-washingtons-capital-gains-tax",
+      "sourceNote": "DOR special notice (June 30, 2025): from 2025 7% on the first $1,000,000 of taxable Washington capital gains, 9.9% above. Joint, long-term gains 1,500,000; standard deduction 278,000 (one per couple, RCW 82.87.060(1)); Washington capital gains 1,222,000; 7% = 85,540; 2.9% x 222,000 = 6,438; tax 91,978.",
+      "covers": [
+        "WA.starting_point",
+        "WA.standard_deduction",
+        "WA.rates_brackets",
+        "WA.capital_gains",
+        "WA.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "WA",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 1500000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WA.stateFilingStatus": "joint",
+        "stateReturnsCalc.WA.lines.E": 1222000,
+        "stateReturnsCalc.WA.lines.F-7pct": 85540,
+        "stateReturnsCalc.WA.lines.F-additional": 6438,
+        "stateReturnsCalc.WA.lines.F": 91978
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.single_exactly_1m_taxable",
+      "year": 2025,
+      "source": "https://dor.wa.gov/forms-publications/publications-subject/special-notices/new-tiered-rates-washingtons-capital-gains-tax",
+      "sourceNote": "Tier edge: long-term gains 1,278,000 - 278,000 = 1,000,000 of Washington capital gains, all in the 7% tier: 70,000; no additional tax.",
+      "covers": [
+        "WA.rates_brackets",
+        "WA.standard_deduction"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 1278000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.E": 1000000,
+        "stateReturnsCalc.WA.lines.F-additional": 0,
+        "stateReturnsCalc.WA.lines.F": 70000
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.below_standard_deduction",
+      "year": 2025,
+      "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/frequently-asked-questions-about-washingtons-capital-gains-tax",
+      "sourceNote": "DOR FAQ: no return is required when net long-term gains are below the standard deduction. Long-term gains 250,000 < 278,000: Washington capital gains 0, tax 0.",
+      "covers": [
+        "WA.standard_deduction",
+        "WA.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 250000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.D-standard": 250000,
+        "stateReturnsCalc.WA.lines.E": 0,
+        "stateReturnsCalc.WA.lines.F": 0,
+        "stateReturnsCalc.WA.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2026.single_400k",
+      "year": 2026,
+      "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/do-you-owe-capital-gains-tax",
+      "sourceNote": "DOR yearly table: 2026 standard deduction 290,000. Long-term gains 400,000: Washington capital gains 110,000 x 7% = 7,700. Prepayment of 8,000 (allowed from tax year 2026): refund 300.",
+      "covers": [
+        "WA.starting_point",
+        "WA.standard_deduction",
+        "WA.rates_brackets",
+        "WA.capital_gains",
+        "WA.withholding_payments"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 400000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WA",
+            "section": "credits",
+            "itemKey": "wa-payments",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "estimated": 8000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.D-standard": 290000,
+        "stateReturnsCalc.WA.lines.E": 110000,
+        "stateReturnsCalc.WA.lines.F": 7700,
+        "stateReturnsCalc.WA.refund": 300
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2026.mfj_2m_tiered",
+      "year": 2026,
+      "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/do-you-owe-capital-gains-tax",
+      "sourceNote": "2026: standard deduction 290,000; Washington capital gains 2,000,000 - 290,000 = 1,710,000; 7% = 119,700; 2.9% x 710,000 = 20,590; tax 140,290.",
+      "covers": [
+        "WA.rates_brackets",
+        "WA.standard_deduction"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 2000000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.E": 1710000,
+        "stateReturnsCalc.WA.lines.F": 140290
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2024.over_1m_no_additional",
+      "year": 2024,
+      "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+      "sourceNote": "RCW 82.87.040(1)(b): the additional 2.9% applies beginning January 1, 2025. 2024: long-term gains 1,500,000 - 270,000 = 1,230,000 x 7% = 86,100.",
+      "covers": [
+        "WA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 1500000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.E": 1230000,
+        "stateReturnsCalc.WA.lines.F-additional": 0,
+        "stateReturnsCalc.WA.lines.F": 86100
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.real_estate_exempt_8949",
+      "year": 2025,
+      "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+      "sourceNote": "RCW 82.87.050(1) and 82.87.020(1)(h): a long-term gain on real estate is subtracted. Form 8949: house 900,000 - 300,000 = 600,000 and stock 700,000 - 200,000 = 500,000, both long-term; Schedule D line 15 = 1,100,000; less the real estate gain: adjusted capital gain 500,000; less 278,000 = 222,000 x 7% = 15,540.",
+      "covers": [
+        "WA.additions_subtractions",
+        "WA.capital_gains",
+        "WA.starting_point"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Rental house",
+              "dateAcquired": "2010-01-01",
+              "dateSold": "2025-06-01",
+              "proceeds": 900000,
+              "costBasis": 300000
+            },
+            {
+              "id": 2,
+              "description": "Stock",
+              "dateAcquired": "2015-01-01",
+              "dateSold": "2025-06-01",
+              "proceeds": 700000,
+              "costBasis": 200000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WA",
+            "section": "adjustments",
+            "itemKey": "wa-exempt-sales",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "real_estate",
+                "saleId": 1
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "scheduleD.lines.15": 1100000,
+        "stateReturnsCalc.WA.lines.B-subtract": 600000,
+        "stateReturnsCalc.WA.lines.C": 500000,
+        "stateReturnsCalc.WA.lines.E": 222000,
+        "stateReturnsCalc.WA.lines.F": 15540
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2024.non_washington_loss_added_back",
+      "year": 2024,
+      "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+      "sourceNote": "RCW 82.87.020(1)(b): a long-term loss from a sale not allocated to Washington is added back. Federal net long-term gain 400,000 includes a 50,000 loss on tangible property located outside Washington; adjusted capital gain 450,000; less 270,000 = 180,000 x 7% = 12,600.",
+      "covers": [
+        "WA.additions_subtractions",
+        "WA.capital_gains"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 400000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WA",
+            "section": "adjustments",
+            "itemKey": "wa-exempt-sales",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "not_allocated",
+                "amount": -50000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.B-add": 50000,
+        "stateReturnsCalc.WA.lines.C": 450000,
+        "stateReturnsCalc.WA.lines.E": 180000,
+        "stateReturnsCalc.WA.lines.F": 12600
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.capital_gain_distributions",
+      "year": 2025,
+      "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/frequently-asked-questions-about-washingtons-capital-gains-tax",
+      "sourceNote": "DOR FAQ: mutual fund capital gain distributions are on Schedule D and are included. 1099-DIV box 2a 400,000 (Schedule D line 13); Washington capital gains 400,000 - 278,000 = 122,000 x 7% = 8,540.",
+      "covers": [
+        "WA.starting_point",
+        "WA.capital_gains"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 0,
+              "capitalGainDistributions": 400000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.A": 400000,
+        "stateReturnsCalc.WA.lines.E": 122000,
+        "stateReturnsCalc.WA.lines.F": 8540
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.charitable_capped",
+      "year": 2025,
+      "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/do-you-owe-capital-gains-tax",
+      "sourceNote": "RCW 82.87.080 and the DOR yearly table (2025: threshold 278,000, maximum 111,000). Donations to Washington-managed charities 450,000: 450,000 - 278,000 = 172,000, limited to 111,000. Long-term gains 800,000 - 278,000 - 111,000 = 411,000 x 7% = 28,770.",
+      "covers": [
+        "WA.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 800000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WA",
+            "section": "itemized",
+            "itemKey": "wa-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "washingtonDonations": 450000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.D-charitable": 111000,
+        "stateReturnsCalc.WA.lines.E": 411000,
+        "stateReturnsCalc.WA.lines.F": 28770
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2024.charitable_under_cap",
+      "year": 2024,
+      "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/do-you-owe-capital-gains-tax",
+      "sourceNote": "RCW 82.87.080; 2024 threshold 270,000, maximum 108,000. Donations 300,000: deduction 30,000. Long-term gains 500,000 - 270,000 - 30,000 = 200,000 x 7% = 14,000.",
+      "covers": [
+        "WA.itemized_deductions"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 500000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WA",
+            "section": "itemized",
+            "itemKey": "wa-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "washingtonDonations": 300000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.D-charitable": 30000,
+        "stateReturnsCalc.WA.lines.E": 200000,
+        "stateReturnsCalc.WA.lines.F": 14000
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.mfs_shared_standard_deduction",
+      "year": 2025,
+      "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+      "sourceNote": "RCW 82.87.060(1): spouses' combined standard deduction is limited to one amount whether they file jointly or separately. Married filing separately with no split entered: half of 278,000 = 139,000 (the module's default; the couple may split it otherwise). Long-term gains 400,000 - 139,000 = 261,000 x 7% = 18,270.",
+      "covers": [
+        "WA.filing_status_requirements",
+        "WA.standard_deduction"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "married_separate",
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 400000
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WA.stateFilingStatus": "separate",
+        "stateReturnsCalc.WA.lines.D-standard": 139000,
+        "stateReturnsCalc.WA.lines.E": 261000,
+        "stateReturnsCalc.WA.lines.F": 18270
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.family_business_deduction",
+      "year": 2025,
+      "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/do-you-owe-capital-gains-tax",
+      "sourceNote": "RCW 82.87.070; DOR yearly table: 2025 revenue limit 11,095,000. Long-term gains 2,000,000, of which 1,500,000 from selling a qualifying family-owned business with revenue 5,000,000: deducted. 2,000,000 - 278,000 - 1,500,000 = 222,000 x 7% = 15,540.",
+      "covers": [
+        "WA.business_income"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 2000000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WA",
+            "section": "adjustments",
+            "itemKey": "wa-qfosb",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "gain": 1500000,
+                "revenue": 5000000,
+                "qualifies": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.D-qfosb": 1500000,
+        "stateReturnsCalc.WA.lines.E": 222000,
+        "stateReturnsCalc.WA.lines.F": 15540
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.family_business_over_revenue_limit",
+      "year": 2025,
+      "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/do-you-owe-capital-gains-tax",
+      "sourceNote": "Same sale with worldwide gross revenue 12,000,000, over the 2025 limit of 11,095,000: no deduction. 2,000,000 - 278,000 = 1,722,000; 70,000 + 7% x 722,000 = 120,540; plus 2.9% x 722,000 = 20,938; tax 141,478.",
+      "covers": [
+        "WA.business_income",
+        "WA.rates_brackets"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 2000000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WA",
+            "section": "adjustments",
+            "itemKey": "wa-qfosb",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "gain": 1500000,
+                "revenue": 12000000,
+                "qualifies": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.D-qfosb": 0,
+        "stateReturnsCalc.WA.lines.E": 1722000,
+        "stateReturnsCalc.WA.lines.F": 141478
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.credit_other_jurisdiction",
+      "year": 2025,
+      "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+      "sourceNote": "RCW 82.87.100(2): credit = lesser of the Washington tax derived from the gains taxed elsewhere and the tax paid there. Long-term gains 500,000 (Washington capital gains 222,000, tax 15,540); 100,000 of the gain taxed by another state, 5,000 paid. Washington tax on that gain, by its share of the adjusted capital gain (100,000 / 500,000 = 20%): 3,108 (the module's reading of \"tax derived from such capital assets\"). Credit 3,108; tax 12,432.",
+      "covers": [
+        "WA.credit_other_states"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 500000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WA",
+            "section": "credits",
+            "itemKey": "wa-credits-other",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "gain": 100000,
+                "taxPaid": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.F": 15540,
+        "stateReturnsCalc.WA.lines.G-other": 3108,
+        "stateReturnsCalc.WA.totalTax": 12432
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.bo_credit",
+      "year": 2025,
+      "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
+      "sourceNote": "DOR capital gains page: from 2025 a capital gains tax credit equal to B&O tax paid on a sale also subject to the tax. Long-term gains 400,000: tax 8,540; B&O paid 1,000; tax 7,540.",
+      "covers": [
+        "WA.other_credits"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 400000
+          }
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WA",
+            "section": "itemized",
+            "itemKey": "wa-deductions",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "boTaxCredit": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.F": 8540,
+        "stateReturnsCalc.WA.lines.G-bo": 1000,
+        "stateReturnsCalc.WA.totalTax": 7540
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.wages_only_no_tax",
+      "year": 2025,
+      "source": "https://dor.wa.gov/taxes-rates/income-tax",
+      "sourceNote": "DOR \"Income tax\": Washington does not currently have an individual income tax. Wages 150,000, no capital gains: tax 0.",
+      "covers": [
+        "WA.starting_point"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "WA",
+                "stateWages": 150000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WA.lines.A": 0,
+        "stateReturnsCalc.WA.totalTax": 0
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.nonresident_wages_no_tax",
+      "year": 2025,
+      "source": "https://dor.wa.gov/taxes-rates/income-tax",
+      "sourceNote": "Oregon resident with Washington wages 80,000: Washington has no income tax; WA liability 0.",
+      "covers": [
+        "WA.nonresident_sourcing"
+      ],
+      "input": {
+        "residentState": "OR",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "WA",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WA.totalTax": 0
+      }
+    }
+  ]
+}

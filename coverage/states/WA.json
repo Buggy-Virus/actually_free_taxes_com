@@ -11,10 +11,16 @@
       "form": "Capital Gains Tax Return (My DOR)",
       "authority": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
       "status": "partial",
-      "engineAnchor": "if (residentState === 'WA' && netLtcg > waLtcgThreshold) {",
-      "testAnchor": "WA 7% LTCG Excise Tax",
-      "gap": "Engine computes the excise only when its net LTCG exceeds the standard deduction. It does not flag the separate filing requirement for taxpayers with Washington capital gains above the deduction before exclusions, and gives each filer the full deduction even though the deduction is one amount per individual, married couple or domestic partnership (MFS spouses share it). Washington has no wage income tax return, so there is no other filing status mapping.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax", "finding": "Standard deduction is per individual, married couple, or domestic partnership: $270,000 for 2024, $278,000 for 2025." }
+      "engineAnchor": "export function waFilingStatus",
+      "testAnchor": "WA.2025.mfs_shared_standard_deduction",
+      "gap": "Individual, joint and separate returns are figured, with one standard deduction for spouses or domestic partners even on separate returns (half by default; the part claimed can be entered). The filing requirement (only individuals who owe the tax, or who made a payment or requested an extension, must file) is a note. Not modeled: residency for part of the year and the 183-day test for a non-domiciled resident (WP-M1).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/frequently-asked-questions-about-washingtons-capital-gains-tax",
+        "finding": "FAQ: no return is required if net long-term gains are exempt or below the standard deduction; capital gains page: only individuals owing the tax must file, and anyone who requested an extension or made a payment must file; RCW 82.87.060(1): spouses' combined standard deduction is limited to one amount whether they file joint or separate returns."
+      },
+      "engineFile": "src/state-rules/wa.ts",
+      "testFile": "coverage/cases/states/WA.json"
     },
     {
       "id": "WA.starting_point",
@@ -22,11 +28,17 @@
       "title": "Starting point: federal net long-term capital gain",
       "form": "Capital Gains Tax Return",
       "authority": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
-      "status": "partial",
-      "engineAnchor": "const netLtcg = Math.max(0, ltGain + Math.min(0, stGain));",
-      "testAnchor": null,
-      "gap": "Washington starts from federal net long-term capital gain (long-term gains less long-term losses, RCW 82.87.020). The engine also nets short-term losses against long-term gains, which understates the tax base, and does not apply Washington's own loss carryover.",
-      "verified": null
+      "status": "implemented",
+      "engineAnchor": "lines['A'] = r2(num(sd['15']));",
+      "testAnchor": "WA.2024.single_370k_ltcg_short_loss_not_netted",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+        "finding": "RCW 82.87.020(1),(3): adjusted capital gain starts from federal net long-term capital gain; FAQ: short-term losses cannot offset long-term gains; capital gain distributions on Schedule D are included."
+      },
+      "notes": "Federal net long-term capital gain is Schedule D line 15 (Form 8949 long-term sales, capital gain distributions, long-term carryover); short-term losses do not offset it. Washington ignores the federal QOF deferral and section 1256 rules (RCW 82.87.020(3)); those are not in the app's inputs.",
+      "engineFile": "src/state-rules/wa.ts",
+      "testFile": "coverage/cases/states/WA.json"
     },
     {
       "id": "WA.additions_subtractions",
@@ -34,9 +46,17 @@
       "title": "Capital gains tax exemptions (real estate, retirement accounts, depreciable business assets, timber, livestock, fishing privileges, condemned assets)",
       "form": "Capital Gains Tax Return, deductions/exemptions",
       "authority": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
-      "status": "not_modeled",
-      "gap": "None of the exemptions is applied: a large federal LTCG from selling real estate or depreciable business property is taxed by the engine although Washington exempts it. There is no input to mark gains as exempt.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax", "finding": "Exempt: real estate, assets in certain retirement accounts, condemned assets, certain livestock, timber and timberlands, commercial fishing privileges, certain depreciable business assets." }
+      "status": "partial",
+      "gap": "Exempt and non-Washington long-term sales are marked by the user in the exemptions panel (tied to a Form 8949 sale or as an amount): gains are subtracted, losses and excluded carryovers added back (RCW 82.87.020(1)). The app cannot tell by itself that a sale was real estate, depreciable property or not allocated to Washington, and the entity real-estate exemption needs the user's own computation (.050(2)(b)). Section 1256 contracts (.020(1)(f)) are not modeled. Gains inside retirement accounts never reach Schedule D, so they are excluded automatically.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+        "finding": "RCW 82.87.050 exemptions (1)-(9); .020(1)(a)-(h) add-backs and subtractions; DOR capital gains page list of exemptions."
+      },
+      "engineAnchor": "lines['B-subtract'] = r2(subtract);",
+      "testAnchor": "WA.2025.real_estate_exempt_8949",
+      "engineFile": "src/state-rules/wa.ts",
+      "testFile": "coverage/cases/states/WA.json"
     },
     {
       "id": "WA.retirement_income",
@@ -53,12 +73,22 @@
       "title": "Capital gains tax standard deduction (inflation-indexed)",
       "form": "Capital Gains Tax Return",
       "authority": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
-      "status": "partial",
-      "byYear": { "2024": "implemented", "2025": "implemented", "2026": "partial" },
-      "engineAnchor": "const waLtcgThreshold = year === 2024 ? 270000 : 278000;",
-      "testAnchor": null,
-      "gap": "2024 ($270,000) and 2025 ($278,000) match. For 2026 the engine carries $278,000 forward; the 2026 inflation-adjusted amount is unpublished on the DOR page and unverified. The MFS sharing rule is in WA.filing_status_requirements.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax", "finding": "$270,000 for 2024; $278,000 for 2025; no 2026 amount listed (indexed annually)." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "standardDeduction: 290000,",
+      "testAnchor": "WA.2026.single_400k",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/do-you-owe-capital-gains-tax",
+        "finding": "DOR yearly table: standard deduction 270,000 (2024), 278,000 (2025), 290,000 (2026)."
+      },
+      "notes": "One deduction per individual, married couple or domestic partnership (shared on separate returns: see WA.filing_status_requirements).",
+      "engineFile": "src/state-rules/wa.ts",
+      "testFile": "coverage/cases/states/WA.json"
     },
     {
       "id": "WA.itemized_deductions",
@@ -66,9 +96,17 @@
       "title": "Capital gains tax charitable donation deduction",
       "form": "Capital Gains Tax Return",
       "authority": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
-      "status": "not_modeled",
-      "gap": "Charitable donations above the standard deduction amount ($270,000 in 2024, $278,000 in 2025) are deductible up to $108,000 (2024) / $111,000 (2025); the engine ignores charitable contributions for the capital gains tax.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax", "finding": "2025: donations above $278,000 deductible up to $111,000 per individual; 2024: above $270,000 up to $108,000." }
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/do-you-owe-capital-gains-tax",
+        "finding": "DOR yearly table: charitable donation threshold 270,000 / 278,000 / 290,000; maximum deduction 108,000 / 111,000 / 116,000 (2024-2026); RCW 82.87.080."
+      },
+      "engineAnchor": "export function waCharitableDeduction",
+      "testAnchor": "WA.2025.charitable_capped",
+      "notes": "Donations to qualified organizations principally directed and managed in Washington (entered by the user: federal Schedule A charity is not necessarily Washington-managed) above the threshold (270,000 / 278,000 / 290,000), up to 108,000 / 111,000 / 116,000; no carryover.",
+      "engineFile": "src/state-rules/wa.ts",
+      "testFile": "coverage/cases/states/WA.json"
     },
     {
       "id": "WA.personal_exemptions",
@@ -76,7 +114,11 @@
       "title": "Personal and dependent exemptions",
       "authority": "https://dor.wa.gov/taxes-rates/income-tax",
       "status": "not_applicable",
-      "byYear": { "2024": "not_applicable", "2025": "not_applicable", "2026": "not_applicable" },
+      "byYear": {
+        "2024": "not_applicable",
+        "2025": "not_applicable",
+        "2026": "not_applicable"
+      },
       "notes": "The capital gains excise tax has no personal or dependent exemptions; Washington has no broad income tax in 2024-2026.",
       "verified": null
     },
@@ -86,12 +128,22 @@
       "title": "Capital gains tax rate: 7%, plus 2.9% on taxable gains over $1 million from 2025",
       "form": "Capital Gains Tax Return",
       "authority": "https://dor.wa.gov/forms-publications/publications-subject/special-notices/new-tiered-rates-washingtons-capital-gains-tax",
-      "status": "partial",
-      "byYear": { "2024": "implemented", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "const waExciseTax = Math.round(waTaxableLtcg * 0.07 * 100) / 100;",
-      "testAnchor": "WA 7% LTCG Excise Tax",
-      "gap": "Engine applies a flat 7% in every year. Beginning with tax year 2025 taxable Washington capital gains above $1,000,000 are taxed at 9.9% (7% + 2.9%); the engine undertaxes by 2.9% of taxable gains over $1 million for 2025 and 2026. The return label still says 'over $270k'.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.wa.gov/forms-publications/publications-subject/special-notices/new-tiered-rates-washingtons-capital-gains-tax", "finding": "Beginning tax year 2025: 7% on taxable gains up to $1,000,000, 9.9% (7% + 2.9%) above." }
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineAnchor": "export function waCapitalGainsTax",
+      "testAnchor": "WA.2025.mfj_1_5m_tiered",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.wa.gov/forms-publications/publications-subject/special-notices/new-tiered-rates-washingtons-capital-gains-tax",
+        "finding": "Special notice (June 30, 2025): from tax year 2025, first $1 million of taxable Washington capital gains at 7%, the excess at 7% + 2.9%; RCW 82.87.040(1)(a)-(b)."
+      },
+      "notes": "7% of Washington capital gains; from tax year 2025 plus 2.9% of the part over $1,000,000 (9.9% in all). Before the module the engine applied a flat 7% in every year.",
+      "engineFile": "src/state-rules/wa.ts",
+      "testFile": "coverage/cases/states/WA.json"
     },
     {
       "id": "WA.capital_gains",
@@ -100,10 +152,16 @@
       "form": "Capital Gains Tax Return",
       "authority": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
       "status": "partial",
-      "engineAnchor": "const waTaxableLtcg = netLtcg - waLtcgThreshold;",
-      "testAnchor": "WA 7% LTCG Excise Tax",
-      "gap": "Computed as (net LTCG minus deduction) x 7% for residents only. Missing: the 9.9% tier, exemptions, charitable deduction, Washington capital loss carryforward, allocation of gains on tangible property located in Washington, and the base error from netting short-term losses (see WA.starting_point).",
-      "verified": null
+      "engineAnchor": "lines['E'] = Math.max(0, r2(lines['C'] - lines['D']));",
+      "testAnchor": "WA.2024.non_washington_loss_added_back",
+      "gap": "Adjusted capital gain, deductions, the 7% / 9.9% tax and the no-carryover rule for a negative amount (RCW 82.87.040(3)) are figured. Not modeled: allocation of gains on tangible property (located in Washington at sale or during the year; RCW 82.87.100(1)(a)) beyond what the user marks, installment sales of pre-2022 sales (reported as received, not taxed; FAQ), and the Form 2439 retained gain (it reaches Schedule D only if entered as a distribution).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+        "finding": "RCW 82.87.020, .040, .060, .100; FAQ on installment sales and Form 2439."
+      },
+      "engineFile": "src/state-rules/wa.ts",
+      "testFile": "coverage/cases/states/WA.json"
     },
     {
       "id": "WA.surtaxes_amt_recapture",
@@ -111,11 +169,11 @@
       "title": "Surtaxes and minimum taxes",
       "authority": "https://dor.wa.gov/taxes-rates/income-tax",
       "status": "not_applicable",
-      "notes": "No AMT or separate surtax for 2024-2026; the 2.9% additional capital gains rate is recorded under WA.rates_brackets. The 9.9% income tax on adjusted gross income over $1 million (SB 6346, Chapter 238, Laws of 2026, signed March 30, 2026) starts January 1, 2028, with first returns due April 2029: outside the supported years. Add it as new entries when tax year 2028 is supported; DOR has not yet published who must file, the income base or forms.",
+      "notes": "No AMT or separate surtax for 2024-2026; the 2.9% additional capital gains rate is under WA.rates_brackets. The 9.9% income tax on adjusted gross income over $1 million (SB 6346, 2026 Legislature; signed March 30, 2026 per the earlier audit, Chapter 238, Laws of 2026) starts January 1, 2028, first returns due April 2029: outside the supported years. Add it as new entries when tax year 2028 is supported.",
       "verified": {
-        "date": "2026-11-24",
-        "source": "https://dor.wa.gov/taxes-rates/income-tax/frequently-asked-questions-about-income-tax",
-        "finding": "DOR: Washington does not currently have an individual income tax; a new 9.9% tax on individuals and married couples filing jointly with adjusted gross income over $1 million takes effect January 1, 2028, first returns due April 2029. Bill history (app.leg.wa.gov, SB 6346, 2025-26): governor signed March 30, 2026, Chapter 238, 2026 Laws. No AMT or surtax applies for 2024-2026."
+        "date": "2026-11-30",
+        "source": "https://dor.wa.gov/taxes-rates/income-tax",
+        "finding": "DOR income tax page: Washington does not currently have an individual income tax; a 9.9% tax on individuals and couples filing jointly with annual adjusted gross income over $1 million takes effect Jan. 1, 2028, first returns due April 2029, established by Senate Bill 6346 (2026 Legislature)."
       }
     },
     {
@@ -124,9 +182,17 @@
       "title": "Qualified family-owned small business deduction",
       "form": "Capital Gains Tax Return",
       "authority": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
-      "status": "not_modeled",
-      "gap": "Gain from selling all or substantially all of a qualified family-owned small business is deductible; the engine has no input or rule for it. Business income itself is subject to B&O tax, not an income tax.",
-      "verified": { "date": "2026-11-23", "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax", "finding": "Long-term capital gain from selling all or substantially all of a qualified family-owned small business is deductible." }
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax/do-you-owe-capital-gains-tax",
+        "finding": "DOR yearly table: QFOSB max income 10,790,000 (2024), 11,095,000 (2025), 11,578,000 (2026); RCW 82.87.070."
+      },
+      "engineAnchor": "lines['D-qfosb'] = Math.min(r2(qfosb)",
+      "testAnchor": "WA.2025.family_business_deduction",
+      "notes": "The family-owned small business deduction: the gain from selling at least 90% of a business held 5 years with family material participation in 5 of 10 years and worldwide revenue under the year's limit (10,790,000 / 11,095,000 / 11,578,000). The user confirms the holding and participation tests. Business income itself is under the B&O tax, not this return.",
+      "engineFile": "src/state-rules/wa.ts",
+      "testFile": "coverage/cases/states/WA.json"
     },
     {
       "id": "WA.credit_other_states",
@@ -134,9 +200,17 @@
       "title": "Credit for income tax paid to another state on the same capital gains",
       "form": "Capital Gains Tax Return, credits",
       "authority": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
-      "status": "not_modeled",
-      "gap": "Washington residents may credit tax paid to another state on capital gains also taxed by Washington (RCW 82.87.100); the engine's WA branch computes no credit.",
-      "verified": null
+      "status": "partial",
+      "gap": "The credit is the lesser of the tax paid to the other jurisdiction and the Washington tax on the gains taxed there, nonrefundable and without carryover (RCW 82.87.100(2)); the user enters the gain and the tax paid. The Washington tax \"derived from such capital assets\" is taken as the tax times the gain's share of the adjusted capital gain (a session's reading; DOR's interim guidance on the credit calculation was not read). Not linked to the other state's return figured by the app.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+        "finding": "RCW 82.87.100(2)(a)-(b): lesser of Washington tax derived from the assets and tax paid elsewhere; nonrefundable; taxing jurisdiction includes other states, DC, territories, foreign countries."
+      },
+      "engineAnchor": "lines['G-other'] = r2(otherCredit);",
+      "testAnchor": "WA.2025.credit_other_jurisdiction",
+      "engineFile": "src/state-rules/wa.ts",
+      "testFile": "coverage/cases/states/WA.json"
     },
     {
       "id": "WA.reciprocity",
@@ -153,9 +227,17 @@
       "title": "Capital gains tax for nonresidents (gains on tangible personal property located in Washington)",
       "form": "Capital Gains Tax Return",
       "authority": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
-      "status": "not_modeled",
-      "gap": "Nonresidents owe the tax on gains from tangible personal property located in Washington; the engine treats any non-resident WA return as a 0% wage state. Wages of nonresidents correctly owe nothing.",
-      "verified": null
+      "status": "partial",
+      "gap": "A nonresident's wages and income owe nothing (figured). A nonresident's long-term gains on tangible personal property located in Washington at the sale (RCW 82.87.100(1)(a)) are taxable and are not figured: WP-M2.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+        "finding": "RCW 82.87.100(1): tangible property gains allocated to Washington if located there at the time of sale; intangible gains only if domiciled in Washington."
+      },
+      "engineAnchor": "function computeWaNonresident",
+      "testAnchor": "WA.2025.nonresident_wages_no_tax",
+      "engineFile": "src/state-rules/wa.ts",
+      "testFile": "coverage/cases/states/WA.json"
     },
     {
       "id": "WA.part_year",
@@ -164,19 +246,25 @@
       "authority": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
       "status": "not_modeled",
       "gap": "Gains on intangibles are allocated to Washington if the taxpayer was domiciled there at the time of sale; with no move dates the engine cannot allocate, and taxes all gains of a WA resident.",
-      "verified": null
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+        "finding": "RCW 82.87.020(11)(c): a resident is a resident for the part of the year domiciled or maintaining an abode in Washington; .100(1)(b): intangible gains allocated by domicile at the time of sale."
+      }
     },
     {
       "id": "WA.eitc",
       "category": "eitc",
       "title": "Working Families Tax Credit (refund by application)",
       "form": "WFTC application",
-      "authority": "https://workingfamiliescredit.wa.gov/eligibility",
-      "status": "partial",
-      "engineAnchor": "? Math.min(1290, 325 + (Number(state.dependents?.childrenCount) || 0) * 325)",
-      "testAnchor": "WA grants $650 Working Families Tax Credit",
-      "gap": "Engine gives $325 + $325 per child, capped at $1,290, to anyone with federal EITC, in every year, with no phase-out. 2025 maximums are $335 / $660 / $995 / $1,330 for 0 / 1 / 2 / 3+ children (2024 maximums, from memory and unverified, were $325 / $640 / $965 / $1,290, so 1 and 2 children are off by $10 in 2024). The phase-out near the income limits (2025: $19,104 to $61,555 single, $26,214 to $68,675 MFJ by child count), the $50 minimum, the 183-day residency and age 25-64 rules for childless filers, and ITIN filers are not modeled. 2026 amounts unpublished.",
-      "verified": { "date": "2026-11-23", "source": "https://workingfamiliescredit.wa.gov/eligibility", "finding": "2025 maximum credit: $335 (0 children), $660 (1), $995 (2), $1,330 (3+); minimum $50; reduced near income limits like the federal EITC." }
+      "authority": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.08.0206",
+      "status": "not_modeled",
+      "gap": "The Working Families Tax Credit is a refund of sales tax by separate application to DOR (workingfamiliescredit.wa.gov), not part of any return. The module notes it for anyone with a federal EITC but does not figure it: the base amounts are indexed yearly and the phase-out percentages are set each year by DOR (RCW 82.08.0206(3)(d),(f)), and those yearly figures were not read. Before the module the legacy table gave $325 + $325 per child to any EITC filer, with no phase-out (wrong).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.08.0206",
+        "finding": "RCW 82.08.0206: refundable credit by application for EITC-eligible residents (183 days), $300 / $600 / $900 / $1,200 for 2023 indexed yearly, reduced from $2,500 ($5,000 with children) below the federal phase-out income at rates DOR adjusts yearly, minimum $50."
+      }
     },
     {
       "id": "WA.child_dependent_credits",
@@ -211,9 +299,17 @@
       "title": "Credit for B&O tax paid on the same sale",
       "form": "Capital Gains Tax Return, credits",
       "authority": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
-      "status": "not_modeled",
-      "gap": "The credit against capital gains tax for business and occupation tax paid on the same transaction is not modeled.",
-      "verified": null
+      "status": "implemented",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
+        "finding": "Capital gains page: B&O tax credit for B&O due on the same sale (2022-2024, expired Dec. 31, 2025); from 2025 a capital gains tax credit equal to B&O tax paid on the same sale."
+      },
+      "engineAnchor": "lines['G-bo'] = r2(pos(d.boTaxCredit));",
+      "testAnchor": "WA.2025.bo_credit",
+      "notes": "B&O tax on a sale also subject to the capital gains tax: a B&O tax credit for 2022-2024, and from 2025 a capital gains tax credit equal to the B&O tax paid. Either way the amount reduces the capital gains tax here (the user enters it).",
+      "engineFile": "src/state-rules/wa.ts",
+      "testFile": "coverage/cases/states/WA.json"
     },
     {
       "id": "WA.payroll_contributions",
@@ -239,10 +335,16 @@
       "title": "Capital gains tax payment, extension, voluntary prepayment (from 2026), penalties and interest",
       "authority": "https://dor.wa.gov/forms-publications/publications-subject/special-notices/prepayment-capital-gains-tax",
       "status": "partial",
-      "engineAnchor": "const waNetDiff = resWithholding - waExciseTax;",
-      "testAnchor": null,
-      "gap": "Engine nets W-2 box 17 'withholding' against the excise, though Washington has no withholding. Extension payments (federal extension honored, payment still due April 15), voluntary prepayments allowed from tax year 2026, late-payment penalties and interest are not modeled.",
-      "verified": null
+      "engineAnchor": "const paid = paymentsFromPanel(ctx, { estimated: 'payments'",
+      "testAnchor": "WA.2026.single_400k",
+      "gap": "Estimated payments, prepayments (allowed from tax year 2026, up to six months early) and the extension payment are credited; W-2 or 1099 state withholding is not (Washington has no withholding). Not modeled: late-payment and substantial-underpayment penalties (under 80% paid by the due date) and interest.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
+        "finding": "Payments due April 15; prepayment allowed from tax year 2026; extension does not extend payment; substantial underpayment = less than 80% of the tax; electronic payment required."
+      },
+      "engineFile": "src/state-rules/wa.ts",
+      "testFile": "coverage/cases/states/WA.json"
     },
     {
       "id": "WA.other_lines",
@@ -260,7 +362,7 @@
       "form": "Capital Gains Tax Return; WFTC application",
       "authority": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
       "status": "not_modeled",
-      "gap": "The app prints a summary worksheet only. The capital gains tax return must be filed electronically through My DOR (SecureAccess Washington) with a copy of the federal return; the Working Families Tax Credit is a separate application filed online at workingfamiliescredit.wa.gov or on paper. The app produces neither.",
+      "gap": "The app prints a summary worksheet only. The capital gains tax return must be filed electronically on My DOR (or with listed tax software) with a copy of the federal return; the Working Families Tax Credit is a separate application. The app produces neither.",
       "verified": null
     }
   ]
