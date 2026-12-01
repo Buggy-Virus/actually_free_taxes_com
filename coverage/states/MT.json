@@ -9,116 +9,186 @@
       "category": "filing_status_requirements",
       "title": "MT filing requirement and filing status",
       "form": "Form 2, filing status",
-      "authority": "https://revenue.mt.gov/taxes/tax-tables-and-deductions/",
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "export function normalizeFilingStatus(status: FilingStatus): CoreFilingStatus {",
-      "gap": "Since 2024 MT filing status must match the federal one, which the engine copies. The MT filing requirement (residents required to file federally, or with MT-source income above the federal filing threshold) is not checked.",
-      "verified": null
+      "engineAnchor": "export function mtFilingStatus",
+      "gap": "Form 2 uses the federal filing status (qualifying surviving spouse on the joint schedule), as figured. The filing requirement (a federal filing requirement, or any Montana addition or subtraction) is only a note: the app does not decide the federal requirement. Mixed residency (a resident filing jointly with a nonresident or part-year spouse, Schedule II) is WP-M1.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "Page 1 Federal Filing Status boxes; instructions p. 1: residents with a federal filing requirement, or with a Montana addition or subtraction, must file."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2024.mfj_bracket_edge_41000"
     },
     {
       "id": "MT.starting_point",
       "category": "starting_point",
       "title": "Federal taxable income starting point (from 2024)",
       "form": "Form 2, line 1",
-      "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "let residentTotalWages = Math.max(resRaw.w2Wages + resRaw.other1099, agi > 0 ? agi : grossIncome, totalFederalWages);",
-      "gap": "Since 2024 MT starts from federal taxable income (after the federal standard or itemized deduction and QBI deduction). The engine starts from federal AGI and subtracts its own fixed 2024 federal standard deduction table, so itemizers, QBI deduction claimants, the federal 65+/blind additions and every 2025/2026 filer get the wrong starting figure. Montana's treatment of the 2025 federal deductions for tips, overtime and seniors was not verified.",
-      "verified": null
+      "engineAnchor": "const line2Base = dollars(allDeductions - qbi);",
+      "gap": "2024 and 2025 are figured as the forms say: line 1 federal AGI, line 2 the federal standard or itemized deduction (2025: Form 1040 lines 12e and 13b, the Schedule 1-A deductions) without the QBI deduction. 2026: the 2026 Form 2 is not published; line 2 assumes the 2026 Form 1040 deductions other than QBI (12e, 12f and the Schedule 1-A deductions).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "Line 1 Form 1040 line 11b; line 2 'Report the total of Form 1040, lines 12e and 13b'; 'Do not include the federal qualified business income deduction'. 2024 instructions p. 7: line 2 federal standard deduction or Worksheet A."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2025.qbi_deduction_not_allowed",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      }
     },
     {
       "id": "MT.additions_subtractions",
       "category": "additions_subtractions",
       "title": "Form 2 additions and subtractions",
       "form": "Form 2, Schedule I / additions and subtractions",
-      "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
-      "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-treasury-subtraction',",
-      "gap": "No automatic modifications. Additions (other-state municipal interest, state income tax deducted on federal Schedule A) and subtractions (US obligation interest, MT 529 and MSA contributions, tribal income, military pay, unemployment and others) must be typed into generic panels.",
-      "verified": null
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "status": "partial",
+      "engineFile": "src/state-rules/mt.ts",
+      "engineAnchor": "put(SI.usInt, dollars(usInt));",
+      "gap": "Figured: other states' bond interest, U.S. obligation interest, state income tax refunds, the itemized state income tax addition (2025), 529 / ABLE / MSA, Railroad Retirement Tier I and II, Form WMRE. Typed: the Montana-bond part of box 8, active-duty pay, tribal income (Form ETM), recoveries, credit expenses, business items and other coded additions / subtractions, the 2024 transition adjustments. Tier I is the share of Form 1040 line 6b from RRB-1099s by benefit amount. The 2026 volunteer firefighter subtraction (HB 129, $3,000) has no published line or inflation amount.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "Schedule I Part I lines 1-24 and Part II (MSA), instructions pp. 15-23; 2024 Schedule I lines 1-27."
+      },
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2024.us_and_other_state_bond_interest"
     },
     {
       "id": "MT.retirement_income",
       "category": "retirement_income",
       "title": "Retirement income taxed as federally; age 65+ subtraction",
       "form": "Form 2, subtractions",
-      "authority": "https://revenue.mt.gov/taxes/tax-tables-and-deductions/2025",
-      "status": "not_modeled",
-      "gap": "Social Security and pensions are taxed as included in federal taxable income (the engine follows this through AGI), but the subtraction for taxpayers age 65 or older ($5,660 per taxpayer for 2025; $5,500 for 2024) is not computed (see MT.personal_exemptions). Military retirement pay subtraction (50% from 2023) is also missing.",
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "status": "partial",
+      "gap": "Pensions, IRAs and Social Security are taxed as in federal taxable income. Figured: the 65-or-older subtraction (line 6), Railroad Retirement Tier I and II (Schedule I), Form WMRE (50% of military retirement up to Montana wages and business income; 50% of survivor benefits) with eligibility attested by a checkbox. A resident's Schedule C income is treated as Montana business income for WMRE; the 2026 65-or-older amount is carried from 2025.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.mt.gov/taxes/tax-tables-and-deductions/2025",
-        "finding": "2025 deductions: 65 and over exemption $5,660."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "Schedule I lines 13 (Form WMRE), 22-23 (Railroad Retirement); line 6 $5,660."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "engineAnchor": "const wmreRetiree = Math.min(militaryRetire * 0.5",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2025.military_retirement_wmre"
     },
     {
       "id": "MT.standard_deduction",
       "category": "standard_deduction",
       "title": "Federal standard deduction (embedded in federal taxable income)",
       "form": "Form 2, line 1 (federal taxable income)",
-      "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "formNonResident: 'Form 2 (Nonresident Schedule)',\n    standardDeduction: { single: 14600, married_joint: 29200, married_separate: 14600, head_of_household: 21900 }",
-      "gap": "MT has no separate standard deduction since 2024; federal taxable income already reflects the federal standard deduction. The engine's table ($14,600 single/MFS, $29,200 MFJ, $21,900 HOH) equals the 2024 federal base amounts but is used every year; 2025 should be $15,750/$31,500/$23,625 and 2026 $16,100/$32,200/$24,150. Federal age 65+/blind additions and the limited dependent standard deduction are missing in all years, and federal itemizers should use federal itemized deductions.",
-      "verified": null
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "lines['2'] = rules.itemizedOnLine2 ? line2Base - stateTaxInItemized : line2Base;",
+      "gap": "Montana has no deduction of its own: line 2 takes the federal standard deduction (with the 65 / blind additions and the dependent limit as the federal return figures them). 2026 is partial only because the 2026 Form 2 is not published.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "Line 2: the federal standard or itemized deduction from Form 1040 line 12e plus line 13b; 2024 instructions: 'enter the amount from your Form 1040, line 12'."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2025.worked_example_tax_on_50000"
     },
     {
       "id": "MT.itemized_deductions",
       "category": "itemized_deductions",
       "title": "Federal itemized deductions with state income tax add-back",
       "form": "Form 2, additions",
-      "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
-      "status": "not_modeled",
-      "gap": "Itemizers' MT starting point is federal taxable income after federal itemized deductions, with an addition for state income tax deducted. The engine always uses its standard deduction table for MT.",
-      "verified": null
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "status": "partial",
+      "gap": "Federal itemizers use federal itemized deductions less the state income tax in them, after the other taxes under the SALT cap and only down to the federal standard deduction (2024 revised Worksheet A on line 2; 2025 Worksheet B as a Schedule I line 4 addition). Local income tax paid other than W-2 box 19 is a typed amount. 2026 assumes the 2025 Worksheet B.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/Forms/SALT-Cap-Instructions.pdf",
+        "finding": "Revised 2024 Worksheet A (lines 1-10: 5e less local income tax, 5b, 5c; limited to itemized less standard deduction; $0 standard deduction for a separate filer whose spouse itemizes). 2025 instructions p. 16 Worksheet B lines 1-11."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "engineAnchor": "const w5 = Math.max(0, pos(schA['5e']) - localWithheld",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2024.itemized_worksheet_a",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      }
     },
     {
       "id": "MT.personal_exemptions",
       "category": "personal_exemptions",
       "title": "No personal exemptions since 2024; age 65+ exemption",
       "form": "Form 2, subtractions",
-      "authority": "https://revenue.mt.gov/taxes/tax-tables-and-deductions/2025",
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "AL: 1500, CT: 15000, HI: 1144",
-      "gap": "Engine correctly gives no personal or dependent exemption (MT is absent from both exemption tables, matching the 2024 switch to federal taxable income) for all filing statuses. Missing in every year: the age 65+ exemption per taxpayer ($5,500 for 2024, $5,660 for 2025; 2026 amount unpublished and unverified).",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "lines['6'] = over65 * rules.over65;",
+      "gap": "No personal or dependent exemptions since 2024. Line 6: $5,500 (2024) / $5,660 (2025) per taxpayer 65 or older (age by the federal rule). The 2026 amount (inflation-adjusted) is not published: $5,660 is carried.",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-11-30",
         "source": "https://revenue.mt.gov/taxes/tax-tables-and-deductions/2025",
-        "finding": "2025 page lists no standard deduction or personal exemption, only the 65 and over exemption of $5,660."
-      }
+        "finding": "2025: '65 and over exemption $5,660'; 2024 page: $5,500; Form 2 line 6 ($11,320 / $11,000 when both spouses are 65)."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2024.mfj_both_65"
     },
     {
       "id": "MT.rates_brackets",
       "category": "rates_brackets",
       "title": "MT ordinary income rates (4.7% and 5.9%, 5.65% from 2026)",
       "form": "Form 2, tax computation",
-      "authority": "https://revenue.mt.gov/taxes/tax-tables-and-deductions/2025",
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
       "status": "partial",
-      "byYear": { "2024": "partial", "2025": "partial", "2026": "partial" },
-      "engineAnchor": "{ rate: 0.059, min: 20500, max: Infinity }",
-      "gap": "Engine: 4.7% to $20,500 single/MFS, $41,000 MFJ (x2), $28,700 HOH (x1.4), 5.9% above, every year. 2024 official: $20,500 / $41,000 / $30,750 HOH, so only HOH is wrong. 2025 official: $21,100 single/MFS, $42,200 MFJ/QSS, $31,700 HOH. 2026 (HB 337): 4.7% to $47,500 single/MFS, $95,000 MFJ, $71,250 HOH, and 5.65% above (not 5.9%).",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      },
+      "engineAnchor": "if (rules.less && x >= top) return dollars(x * rules.highRate - rules.less[s]);",
+      "gap": "2024 and 2025 use the printed rate tables with their 'Less' amounts. 2026 (HB 337: 4.7% to $47,500 / $95,000 / $71,250, 5.65% above) is figured bracket by bracket: the 2026 table's 'Less' amounts are not printed yet, so a 2026 result may differ by $1 from the official table.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.mt.gov/news/recent-news/HB-337",
-        "finding": "2025 tables: 4.7% to $21,100/$42,200/$31,700 then 5.9%; HB 337 for 2026: 4.7% to $47,500/$95,000/$71,250 then 5.65%."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "2025 rates p. 12: 4.7% to $21,100 / $42,200 / $31,700, 5.9% less $253 / $506 / $380; p. 42 2026 Tax Tables: $47,500 / $95,000 / $71,250, 4.7% and 5.65%. 2024 instructions p. 14: $20,500 / $41,000 / $30,750, less $246 / $492 / $369."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2025.mfj_bracket_edge_42200"
     },
     {
       "id": "MT.capital_gains",
       "category": "capital_gains",
       "title": "Net long-term capital gains taxed at 3.0% and 4.1%",
       "form": "Form 2, capital gains tax computation",
-      "authority": "https://revenue.mt.gov/taxes/tax-tables-and-deductions/2025",
-      "status": "not_modeled",
-      "gap": "Since 2024 net long-term capital gains are taxed separately at 3.0% on the part that fits under the first bracket after ordinary income (2025: $21,100 single/MFS, $42,200 MFJ, $31,700 HOH) and 4.1% above. The engine taxes gains at the ordinary 4.7%/5.9% rates.",
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "status": "implemented",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.mt.gov/taxes/tax-tables-and-deductions/2025",
-        "finding": "2025 net long-term capital gains: 3.0% on the first $21,100 (single) minus MT ordinary income, 4.1% above."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2025_Montana_Individual_Income_Tax_Return_Form_2.pdf",
+        "finding": "Page 2 lines 1-13: net long-term capital gains taxed 3% up to the filing status amount less ordinary income, 4.1% above; 2026 thresholds $47,500 / $95,000 / $71,250 (instructions p. 42). Net gain = lesser of Schedule D lines 15 and 16, or Form 1040 line 7."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "engineAnchor": "export function mtTaxWorksheet",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2024.capital_gain_distributions_single"
     },
     {
       "id": "MT.surtaxes_amt_recapture",
@@ -134,10 +204,16 @@
       "category": "business_income",
       "title": "Business income and PTE elective tax credit",
       "form": "Form 2; Schedule K-1 (MT)",
-      "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
-      "status": "not_modeled",
-      "gap": "Business income comes only through federal AGI. The credit for MT elective pass-through entity tax and pass-through withholding is not modeled.",
-      "verified": null
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "status": "partial",
+      "gap": "Business income comes through federal taxable income. The pass-through entity tax credit (11c), Schedule K-1 withholding (11d), loan-out withholding (11e) and the business subtractions (recycled material, federal-credit expenses, cannabis 280E, coded sales) are typed amounts; the PTE state tax addition is typed. Sourcing for nonresidents is WP-M2.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "Lines 11c-11e; Schedule I lines 4, 18-21."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "engineAnchor": "lines['11c'] = dollars(pos(tx.pteCredit));"
     },
     {
       "id": "MT.credit_other_states",
@@ -146,9 +222,14 @@
       "form": "Form 2, Schedule (credit for tax paid to other states)",
       "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
       "status": "partial",
-      "engineAnchor": "const ratio = residentTotalWages > 0 ? Math.min(1.0, nr.stateWages / residentTotalWages) : 0;",
-      "gap": "Generic ratio limit. MT's limit uses MT tax x other-state income / MT income with federal-taxable-income-based amounts; the other-state tax is the engine's rough nonresident figure.",
-      "verified": null
+      "engineAnchor": "legacyOtherStateCredit(ctx, lines['8']",
+      "gap": "Schedule III line 1 uses the old generic formula until WP-M2. Montana's Part II computes the credit separately for ordinary income tax (lines 1-10) and net long-term capital gains tax (lines 11-20).",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2025_Montana_Individual_Income_Tax_Return_Form_2.pdf",
+        "finding": "Schedule III Part II lines 1-21 read."
+      },
+      "engineFile": "src/state-rules/mt.ts"
     },
     {
       "id": "MT.reciprocity",
@@ -187,14 +268,18 @@
       "category": "eitc",
       "title": "Montana earned income tax credit (10% of federal; 20% from 2026)",
       "form": "Form 2, credits",
-      "authority": "https://revenue.mt.gov/news/recent-news/HB-337",
-      "status": "not_modeled",
-      "gap": "MT is missing from STATE_EITC_MULTIPLIERS. The refundable MT EITC is 10% of the federal EITC for 2024-2025 and 20% from tax year 2026.",
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "status": "partial",
+      "gap": "10% of the federal EITC (2024, 2025) and 20% from 2026, refundable; Worksheet A prorates it for a resident active-duty servicemember. Enrolled tribal members living on their reservation and 501(d) members are not prorated (a note says so); part-year proration is WP-M1.",
       "verified": {
-        "date": "2026-11-23",
-        "source": "https://revenue.mt.gov/news/recent-news/HB-337",
-        "finding": "HB 337: Montana EITC increases to 20% of the federal EITC effective tax year 2026."
-      }
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "Line 15: 'Montana earned income tax credit (EITC) of 10 percent of the federal EITC'; Worksheet A and Examples 1-4; p. i: 20% from tax year 2026 (HB 337)."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "engineAnchor": "lines['EITC-2'] = dollars(lines['EITC-1'] * rules.eitcRate);",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2025.eitc_worksheet_a_active_duty"
     },
     {
       "id": "MT.child_dependent_credits",
@@ -202,43 +287,66 @@
       "title": "Montana child tax credit for children under 6 (from 2024)",
       "form": "Form 2, credits",
       "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
-      "status": "not_modeled",
-      "gap": "Refundable credit of $1,200 per child age 5 or under, phased out above $50,000 of AGI and limited by earned income, is not computed.",
-      "verified": null
+      "status": "not_applicable",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "Schedule III Part I lines 1-17 and the carryforward codes (DCAC repealed beginning 2022); no child tax credit on Form 2."
+      },
+      "notes": "Montana Form 2 for 2024 and 2025 has no child or dependent credit: Schedule III lists only the credits on lines 1-16, and the dependent care assistance credit was repealed from 2022 (carryforward only, code DCAC)."
     },
     {
       "id": "MT.property_rent_credits",
       "category": "property_rent_credits",
       "title": "Elderly homeowner/renter credit (Form 2EC)",
       "form": "Form 2EC",
-      "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
-      "status": "passthrough",
-      "engineAnchor": "case 'mt-elderly-homeowner-credit': return Math.min(1150, amt);",
-      "gap": "User types the credit; the engine only caps it at $1,150. Age 62+, household income limits, the property tax/rent-equivalent computation and the sliding percentage are not applied, and the refundable part is lost to the max(0, ...) floor. The separate one-time property tax rebates are claimed outside Form 2.",
-      "verified": null
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "status": "partial",
+      "engineAnchor": "export function mtHouseholdMultiplier",
+      "gap": "Schedule 2EC lines 18-30 are figured (exclusion $12,600, Household Income Reduction Table, 15% of rent, $1,150 cap, Credit Multiplier Table, age 62 from the date of birth). Gross household income (lines 1-17, every household member, taxable or not) is a typed total, and the long-term care facility rent worksheet is not modeled.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "Schedule 2EC instructions pp. 38-41: eligibility, lines 1-30, Household Income Reduction Table, Credit Multiplier Table; same tables in the 2024 instructions."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2024.elderly_homeowner_credit_cap"
     },
     {
       "id": "MT.education_529",
       "category": "education_529",
       "title": "MT 529 (Achieve Montana) contribution subtraction ($3,000 / $6,000)",
       "form": "Form 2, subtractions",
-      "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
-      "status": "implemented",
-      "engineAnchor": "case 'mt-529-deduction': return Math.min(isMfj ? 6000 : 3000, amt);",
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "status": "partial",
+      "engineAnchor": "const s529 = c529.perPerson !== null",
       "notes": "Cap of $3,000 per taxpayer ($6,000 MFJ) for contributions to Montana 529 plans matches. Nonqualified withdrawal recapture is not modeled.",
-      "verified": null
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "Schedule I line 16: 'up to $4,500 ($9,000 if married filing jointly)'; line 17 ABLE $3,000 ($6,000 joint); 2024 line 18 $3,000 per taxpayer."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "gap": "529 deposits: $3,000 per taxpayer (2024), $4,500 per return / $9,000 joint (2025); ABLE $3,000 per taxpayer. The 2026 529 cap is inflation-adjusted (HB 845) and not published: the 2025 cap is carried. Recapture tax on nonqualified withdrawals is a typed Schedule IV amount.",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2024.mfj_529_per_taxpayer"
     },
     {
       "id": "MT.other_credits",
       "category": "other_credits",
       "title": "Other MT credits (Form 2 credit schedule)",
       "form": "Form 2, credit schedule",
-      "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
       "status": "passthrough",
-      "engineFile": "src/state-panel-catalog.ts",
-      "engineAnchor": "key: 'state-credit-general',",
-      "gap": "Credits such as the qualified endowment credit, adoption, trades education and the remaining business credits can only be typed into the generic credit panel.",
-      "verified": null
+      "engineFile": "src/state-rules/mt.ts",
+      "engineAnchor": "lines['SIII-2-13'] = dollars(pos(tx.nonrefundableCredits));",
+      "gap": "Schedule III lines 2-13 (qualified endowment, recycle, apprenticeship, trades education, educational program, scholarship, contractor's gross receipts, historic property, infrastructure, MEDIA, jobs growth, carryforwards) and the refundable lines 15-16 (adoption, unlocking public lands) are typed totals.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2025_Montana_Individual_Income_Tax_Return_Form_2.pdf",
+        "finding": "Schedule III Part I lines 1-17."
+      }
     },
     {
       "id": "MT.payroll_contributions",
@@ -263,21 +371,34 @@
       "category": "withholding_payments",
       "title": "MT withholding, estimated payments, extension and penalties",
       "form": "Form 2, payments; Form 2ES",
-      "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "const resWithholding = resRaw.w2Withheld;",
-      "gap": "W-2 MT withholding is summed. 1099 and pass-through withholding, estimated payments, extension payments and the underpayment interest are not modeled.",
-      "verified": null
+      "engineAnchor": "lines['11a'] = dollars(ctx.documents.filter(d => d.kind === 'W-2')",
+      "gap": "Withholding from W-2s and 1099s (11a, 11b), estimated payments, last year's overpayment and extension payments (lines 12-14) are figured; 11c-11e are typed. Interest on underpaid estimated tax (Form EST-I) is not figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "Lines 11a-14 and 21-26."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2024.zero_income"
     },
     {
       "id": "MT.other_lines",
       "category": "other_lines",
       "title": "Voluntary check-offs and refund applied to next year",
       "form": "Form 2, contributions",
-      "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
-      "status": "not_modeled",
-      "gap": "No inputs for the voluntary contribution check-offs (nongame wildlife and others) or for applying the overpayment to next year. Montana has no sales/use tax or individual mandate line.",
-      "verified": null
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "status": "partial",
+      "gap": "Line 19 (Schedule IV voluntary contributions, penalties, interest and recapture taxes) is a typed total; lines 24-26 (applied to next year, 529 / 529A deposit, refund) are figured.",
+      "verified": {
+        "date": "2026-11-30",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "Lines 19, 24-26; Schedule IV instructions."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "engineAnchor": "lines['24'] = take(tx.applyToNextYear);"
     },
     {
       "id": "MT.return_output",
