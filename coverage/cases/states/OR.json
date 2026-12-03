@@ -1899,6 +1899,185 @@
       "expect": {
         "stateReturnsCalc.OR.refundableCredits": 0
       }
+    },
+    {
+      "id": "OR.2025.booklet_emily_part_year",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
+      "sourceNote": "2025 Form OR-40-N and Form OR-40-P Instructions, line 45 example: Emily, single, became an Oregon resident in April; taxable income on line 43 $41,100, Oregon percentage 65 percent; Chart S: $661 + 8.75% x (41,100 - 11,100) = $661 + $2,625 = $3,286 on line 44; line 45 $2,136 ($3,286 x 65%). Return built to those figures: Texas January 1 - March 31, Oregon April 1 - December 31, 2025; Texas W-2 16,628 and Oregon W-2 30,882 (line 35 = 30,882 / 47,510 = 0.650); line 43 = 47,510 - 2,835 standard deduction - 3,575 federal tax liability subtraction = 41,100.",
+      "covers": [
+        "OR.part_year"
+      ],
+      "input": {
+        "residentState": "OR",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-03-31"
+          },
+          {
+            "id": 2,
+            "state": "OR",
+            "from": "2025-04-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 16628,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 16628
+              }
+            ]
+          },
+          {
+            "box1": 30882,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 30882
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OR.residentStatus": "part_year",
+        "stateReturnsCalc.OR.lines.43": 41100,
+        "stateReturnsCalc.OR.lines.35-x1000": 650,
+        "stateReturnsCalc.OR.lines.44": 3286,
+        "stateReturnsCalc.OR.lines.45": 2136
+      }
+    },
+    {
+      "id": "OR.2024.booklet_emily_part_year_chart",
+      "jurisdiction": "OR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2024.pdf",
+      "sourceNote": "2024 Form OR-40-N and Form OR-40-P Instructions (Rev. 10-16-24), line 45 example: Emily, single, became an Oregon resident in April, taxable income $40,000, Oregon percentage 65 percent. The example prints '$40,000 - 10,750 = $29,750', '$2,603', line 44 $3,242 and line 45 $2,107; 40,000 - 10,750 is 29,250, so the example disagrees with its own Chart S ('$639 plus 8.75% of excess over $10,750'). This case uses the chart: 639 + 29,250 x 8.75% = 639 + 2,559.38 = 3,198 on line 44; line 45 = 3,198 x 65% = 2,078.70 -> 2,079. Line 50 exemption credit: 1 x $249 x 0.650 = 161.85 -> 162. Return built to the example's taxable income: Texas January 1 - March 31, Oregon April 1 - December 31, 2024; Texas W-2 16,212 and Oregon W-2 30,108 (line 35 = 30,108 / 46,320 = 0.650); line 43 = 46,320 - 2,745 standard deduction - 3,575 federal tax liability subtraction = 40,000. Line 55 = 2,079 - 162 = 1,917, no withholding: 1,917 to pay.",
+      "covers": [
+        "OR.part_year"
+      ],
+      "input": {
+        "residentState": "OR",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "OR",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 16212,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 16212
+              }
+            ]
+          },
+          {
+            "box1": 30108,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 30108
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OR.residentStatus": "part_year",
+        "stateReturnsCalc.OR.lines.43": 40000,
+        "stateReturnsCalc.OR.lines.35-x1000": 650,
+        "stateReturnsCalc.OR.lines.44": 3198,
+        "stateReturnsCalc.OR.lines.45": 2079,
+        "stateReturnsCalc.OR.lines.50": 162,
+        "stateReturnsCalc.OR.totalTax": 1917
+      }
+    },
+    {
+      "id": "OR.2025.part_year_mfj_move_out",
+      "jurisdiction": "OR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
+      "sourceNote": "2025 Form OR-40-P and its instructions. Married filing jointly; Oregon January 1 - June 30 (181 days), Washington July 1 - December 31, 2025. Oregon W-2 50,000 (Oregon tax withheld 2,500), Washington W-2 40,000, interest 3,650 split by days: Oregon 181 x 10 = 1,810. Line 34F = 93,650, line 34S = 51,810; line 35 = 51,810 / 93,650 = 0.553224 -> 55.3%. Federal tax: taxable 93,650 - 31,500 = 62,150, 2025 federal tax table row 62,150-62,200: 6,984 (line 40, under the $8,500 limit of Table 6). Line 38 standard deduction joint 5,670; line 42 = 12,654; line 43 = 80,996. Line 44 Chart J: 1,323 + 8.75% x (80,996 - 22,200) = 1,323 + 5,144.65 = 6,467.65 -> 6,468. Line 45 = 6,468 x 0.553 = 3,576.80 -> 3,577. Line 50 exemption credit: 2 x $256 x 0.553 = 283.14 -> 283. Line 55 = 3,294; withheld 2,500 (line 57): 794 to pay.",
+      "covers": [
+        "OR.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "WA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "OR",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "WA",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.residentStatus": "part_year",
+        "stateReturnsCalc.OR.lines.34F": 93650,
+        "stateReturnsCalc.OR.lines.34S": 51810,
+        "stateReturnsCalc.OR.lines.35-x1000": 553,
+        "stateReturnsCalc.OR.lines.40": 6984,
+        "stateReturnsCalc.OR.lines.43": 80996,
+        "stateReturnsCalc.OR.lines.44": 6468,
+        "stateReturnsCalc.OR.lines.45": 3577,
+        "stateReturnsCalc.OR.lines.50": 283,
+        "stateReturnsCalc.OR.lines.55": 3294,
+        "stateReturnsCalc.OR.lines.57": 2500,
+        "stateReturnsCalc.OR.amountOwed": 794
+      }
     }
   ]
 }

@@ -305,12 +305,20 @@
     {
       "id": "OR.part_year",
       "category": "part_year",
-      "title": "Part-year resident return OR-40-P",
+      "title": "Part-year resident Form OR-40-P (tax on all income x Oregon percentage)",
       "form": "Form OR-40-P",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
-      "status": "not_modeled",
-      "gap": "No move dates; part-year residents cannot be modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Form OR-40-P is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; no 2026 form is published): lines 7-20 F and S columns from the residency split (W-2 state lines; other items by days unless assigned); line 35 (three places, Table 4 rules, at most 100%); lines 36-44 as a full-year resident with line 44 from the rate chart formula; line 45 = line 44 x line 35; the exemption credit, political contribution (809) and retirement income (811) credits, earned income credit, Kids Credit and 529 / ABLE credits (896, 897) prorated; the kicker in full. Remaining: the Oregon column of the adjustments (21S-28S) uses the residency split of the adjustments, not the per-adjustment formulas; additions and subtractions tied to income follow the Oregon share of their income line; typed additions, subtractions, modifications (line 41) and typed credits are taken as entered; Schedules OR-FIA-40-P and OR-PTE-PY are not offered; the credit for income taxes paid to another state is WP-M2; transit and Portland-area local taxes are WP-L3.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
+        "finding": "2025 (Rev. 12-30-25) and 2024 (Rev. 10-16-24) Form OR-40-N and OR-40-P instructions and Forms OR-40-P (form-or-40-p_101-055_<year>.pdf) read 2026-12-02: line 35 = 34S / 34F, three decimal places, not more than 100% or less than 0, Table 4 rules for zero and negative amounts; line 44 'Calculate your tax using the applicable formula in the tax rate chart'; line 45 = line 44 x line 35 (Emily example: 2025 $3,286 x 65% = $2,136; the 2024 example subtracts 40,000 - 10,750 as 29,750 and prints $3,242 / $2,107, the chart gives $3,198 / $2,079); exemption credit x Oregon percentage ($249 in 2024, $256 in 2025); earned income credit worksheet line 4 Oregon percentage; Kids Credit worksheet line 12 Oregon percentage; kicker 9.863% of the 2024 liability, not prorated; 2025 lines 56 kicker, 57 withholding ... 61 EIC, 62 Kids Credit; 2024 lines 56 withholding ... 60 EIC, 61 Kids Credit. Publication OR-CODES 2025: credits 809, 811, 895-898, 901 marked PR (prorated)."
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "engineAnchor": "partYear: { method: 'income_ratio', form: 'Form OR-40-P (part-year resident)', compute: computeOrPartYear }",
+      "testFile": "coverage/cases/states/OR.json",
+      "testAnchor": "OR.2025.booklet_emily_part_year"
     },
     {
       "id": "OR.eitc",
