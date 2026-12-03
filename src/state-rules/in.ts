@@ -22,12 +22,18 @@
  *
  * Left to other packages: county tax (Schedule CT-40, IT-40 line 9) and the county offset credits (Schedule 6 lines
  * 1-3) are WP-L2 (county withholding is copied as the county liability in `localTax`, kept out of the state refund);
- * the credit for tax paid to other states (Schedule 6 line 5) uses the generic pre-M2 formula; part-year and
- * nonresident returns (IT-40PNR, IT-40RNR) are WP-M1 / WP-M2; penalties and interest (lines 20, 24, 25) are not figured.
+ * the credit for tax paid to other states (Schedule 6 line 5) uses the generic pre-M2 formula; nonresident returns
+ * (IT-40PNR for full-year nonresidents, IT-40RNR) are WP-M2; penalties and interest (lines 20, 24, 25) are not figured.
+ *
+ * Part-year residents (WP-M1): Form IT-40PNR, `inScheduleA` and the `py` branch of `computeIn`. The IT-40PNR line numbers
+ * on the front match the IT-40; its Schedules B, C, D, F and G are the IT-40 Schedules 1, 2, 3, 5 and 6 (kept under
+ * the S1-S6 keys), with Schedule A (SA-*) and the prorated exemptions (D-7 to D-9) and earned income credit (F-6A).
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { dollars, legacyOtherStateCredit, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { formRatio } from './residency.js';
+import type { PartYearInfo } from './residency.js';
 
 const FORMS = 'https://forms.in.gov/Download.aspx?id=';
 
@@ -257,7 +263,64 @@ const TYPED_LINES: [string, string][] = [
   ['S2-11', 'Schedule 2 line 11: other deduction (codes 601-649 not asked elsewhere, e.g. 603 enterprise zone, 605 human services, 630 repayment)'],
 ];
 
-function computeIn(ctx: StateContext, rules: InYearRules): StateComputation {
+/**
+ * WP-M1: IT-40PNR Schedule A for a part-year resident, read 2026-12-02 in the 2024 and 2025 IT-40PNR booklets
+ * (forms.in.gov ids 16380 and 16921, "Schedule A Sections 1, 2 and 3", pp. 12-16) and forms (ids 16346, 16919).
+ * Column A is the federal amount, Column B "income received while you were an Indiana resident, and/or income from
+ * Indiana sources received while you were not an Indiana resident" (the residency split's state column). Box 21D is
+ * line 21B / line 21A rounded to three decimals (0 when 21B is a loss, 1 when 21A is a loss and 21B is positive).
+ */
+function inScheduleA(ctx: StateContext, py: PartYearInfo): { A: Record<string, number>; ratio: number; share: (...keys: string[]) => number } {
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+  const fedOf = (...keys: string[]) => keys.reduce((t, k) => t + col(k).federal, 0);
+  const stateOf = (...keys: string[]) => keys.reduce((t, k) => t + col(k).state, 0);
+  const share = (...keys: string[]) => { const f = fedOf(...keys); return f ? Math.min(1, Math.max(0, stateOf(...keys) / f)) : py.dayShare; };
+  const inPart = (it: { parts: { periodState: string; sourceState: string; amount: number }[] }) =>
+    it.parts.reduce((u, p) => u + (p.periodState === py.code || p.sourceState === py.code ? p.amount : 0), 0);
+  const A: Record<string, number> = {};
+  const both = (line: string, fed: number, st: number) => { A[`${line}A`] = dollars(fed); A[`${line}B`] = dollars(st); };
+  // Lines 1 and 2: wages of the taxpayer and of the spouse (by W-2 owner); wages no W-2 carries stay on line 1.
+  const w2s = ctx.input.w2s || [];
+  const owner = (ref: string) => { const w = w2s.find((x, i) => `w2:${x.id ?? i}` === ref); return w && w.owner === 'spouse' && ctx.input.filingStatus === 'married_joint' ? 'spouse' : 'taxpayer'; };
+  const w2Items = py.items.filter(i => i.line === '1z');
+  const spouseItems = w2Items.filter(i => owner(i.ref) === 'spouse');
+  const spFed = spouseItems.reduce((t, i) => t + i.amount, 0);
+  const spIn = spouseItems.reduce((t, i) => t + inPart(i), 0);
+  both('2', spFed, spIn);
+  both('1', fedOf('1z') - A['2A'], stateOf('1z') - A['2B']);
+  both('3', fedOf('2b'), stateOf('2b'));
+  both('4', fedOf('3b'), stateOf('3b'));
+  both('5', fedOf('s1-1'), stateOf('s1-1'));
+  both('6', fedOf('s1-2a'), stateOf('s1-2a'));
+  both('7', fedOf('s1-3'), stateOf('s1-3'));
+  both('8', fedOf('7'), stateOf('7'));
+  both('9', fedOf('s1-4'), stateOf('s1-4'));
+  both('10', fedOf('4b'), stateOf('4b'));
+  both('11', fedOf('5b'), stateOf('5b'));
+  // Line 12: rents and royalties (the Schedule E rental); lines 13-15: partnership, trust and S corporation income (K-1s).
+  const rental = py.items.filter(i => i.line === 's1-5' && !i.ref.startsWith('source:'));
+  const rentFed = rental.reduce((t, i) => t + i.amount, 0);
+  const rentIn = rental.reduce((t, i) => t + inPart(i), 0);
+  both('12', rentFed, rentIn);
+  both('13', fedOf('s1-5') - A['12A'], stateOf('s1-5') - A['12B']);
+  both('16', fedOf('s1-6'), stateOf('s1-6'));
+  both('17', fedOf('s1-7'), stateOf('s1-7'));
+  both('18', fedOf('6b'), stateOf('6b'));
+  both('20', fedOf('s1-8b', 's1-8z'), stateOf('s1-8b', 's1-8z'));
+  const sec1 = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '16', '17', '18', '20'];
+  A['21A'] = sec1.reduce((t, k) => t + A[`${k}A`], 0);
+  A['21B'] = sec1.reduce((t, k) => t + A[`${k}B`], 0);
+  // Proration section, Box 21D.
+  const ratio = A['21B'] <= 0 ? 0 : A['21A'] <= 0 ? 1 : formRatio(A['21B'], A['21A'], 3);
+  A['21D-x1000'] = Math.round(ratio * 1000);
+  // Section 2: adjustments (lines 22-34), total line 35; Section 3 line 36 = line 21 - line 35.
+  both('35', fedOf('adj'), stateOf('adj'));
+  A['36A'] = A['21A'] - A['35A'];
+  A['36B'] = A['21B'] - A['35B'];
+  return { A, ratio, share };
+}
+
+function computeIn(ctx: StateContext, rules: InYearRules, py?: PartYearInfo): StateComputation {
   const fed = ctx.federal;
   const year = ctx.year;
   const fs = ctx.input.filingStatus;
@@ -278,8 +341,14 @@ function computeIn(ctx: StateContext, rules: InYearRules): StateComputation {
   const typedLine = (line: string, signed = false) => dollars(typed.filter(r => String(r.line) === line).reduce((s, r) => s + (signed ? num(r.amount) : pos(r.amount)), 0));
   const mfsApart = mfs && !!ded.mfsLivedApart;
 
-  // ---- Line 1: federal adjusted gross income (booklet p. 8), whole dollars (p. 5).
-  lines['1'] = dollars(num(fed.agiCalc.result));
+  // ---- Line 1: federal adjusted gross income (booklet p. 8), whole dollars (p. 5). Part-year (IT-40PNR): Schedule A
+  // line 36B, the Indiana income; the federal AGI (line 36A) still sets the income tests.
+  const fedAgi = dollars(num(fed.agiCalc.result));
+  const SA = py ? inScheduleA(ctx, py) : null;
+  const share = SA ? SA.share : () => 1;
+  const ratio = SA ? SA.ratio : 1;
+  const dayShare = py ? py.dayShare : 1;
+  lines['1'] = SA ? SA.A['36B'] : fedAgi;
 
   // ---- Schedule 1: add-backs.
   S1['1'] = typedLine('S1-1');
@@ -287,7 +356,8 @@ function computeIn(ctx: StateContext, rules: InYearRules): StateComputation {
   // Line 3: interest on obligations of other states acquired after 2011 (not in federal AGI): 1099-INT box 8 and
   // 1099-DIV box 12, less the part from Indiana obligations or obligations acquired before 2012.
   const exemptInterest = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.taxExemptInterest) : 0) + (src.type === '1099-DIV' ? pos(src.exemptInterestDividends) : 0), 0);
-  S1['3'] = dollars(Math.max(0, exemptInterest - pos(ded.exemptInterestNotAddedBack)));
+  // Part-year: only interest received while an Indiana resident (the share of interest the split gives Indiana).
+  S1['3'] = dollars(Math.max(0, exemptInterest - pos(ded.exemptInterestNotAddedBack)) * share('2b', '3b'));
   S1['4'] = typedLine('S1-4', true);
   S1['5'] = typedLine('S1-5');
   S1['6'] = typedLine('S1-6', true);
@@ -305,20 +375,21 @@ function computeIn(ctx: StateContext, rules: InYearRules): StateComputation {
   const homeTax = dollars(Math.max(0, pos(home.propertyTaxPaid) - pos(home.deductedOnBusiness)));
   S2['2'] = Math.min(homeTax, mfs ? rules.homeownerMax.mfs : rules.homeownerMax.other);
   // Line 3: state tax refund reported on federal Schedule 1 line 1.
-  S2['3'] = dollars(pos(fed.recoveries?.scheduleLine1));
+  S2['3'] = SA ? Math.min(dollars(pos(fed.recoveries?.scheduleLine1)), Math.max(0, SA.A['5B'])) : dollars(pos(fed.recoveries?.scheduleLine1));
   // Line 4: interest on U.S. government obligations in federal AGI: 1099-INT box 3 and the fund part of dividends.
   const treasury = sources.reduce((s, src) => s + (src.type === '1099-INT' ? pos(src.treasuryInterest) : 0), 0);
-  S2['4'] = dollars(treasury + pos(ded.usObligationDividends) + pos(panelSum(ctx, 'state-treasury-subtraction')));
+  S2['4'] = dollars((treasury + pos(ded.usObligationDividends) + pos(panelSum(ctx, 'state-treasury-subtraction'))) * share('2b', '3b'));
   // Line 5: taxable Social Security (Form 1040 line 6b). Line 6: railroad retirement on line 5b (1099-Rs marked below).
   const retire = panelRows(ctx, 'in-retirement');
   const distributions = fed.retirementDistributions || [];
   const distOf = (sourceId: unknown) => distributions.find(d => String(d.id) === String(sourceId));
   const byKind = (kind: string, who?: PersonRole) => retire.filter(r => String(r.kind) === kind)
     .reduce((s, r) => { const d = distOf(r.sourceId); return s + (d && (!who || d.owner === who) ? pos(d.taxable) : 0); }, 0);
-  S2['5'] = dollars(pos(fed.socialSecurity?.taxable));
-  S2['6'] = dollars(byKind('railroad'));
+  // Part-year: the amounts in Schedule A line 18 Column B (Schedule C lines 5 and 6).
+  S2['5'] = SA ? Math.max(0, SA.A['18B']) : dollars(pos(fed.socialSecurity?.taxable));
+  S2['6'] = dollars(byKind('railroad') * share('4b', '5b'));
   // Line 7: active duty military pay included in federal AGI (full amount from 2024).
-  S2['7'] = dollars(pos(ded.activeMilitaryPay) + (joint ? pos(ded.spouseActiveMilitaryPay) : 0));
+  S2['7'] = dollars((pos(ded.activeMilitaryPay) + (joint ? pos(ded.spouseActiveMilitaryPay) : 0)) * share('1z'));
   // Line 8: $1,000 per dependent child with private school / homeschool expenditures (at most the dependents claimed).
   const deps = inDependents(ctx);
   const schoolKids = Math.min(Math.floor(pos(ded.privateSchoolChildren)), deps.dependents);
@@ -326,7 +397,8 @@ function computeIn(ctx: StateContext, rules: InYearRules): StateComputation {
   S2['9'] = typedLine('S2-9');
   // Line 10: Unemployment Compensation Worksheet (booklet p. 19).
   const unempBase = joint ? rules.unemploymentBase.joint : mfs ? (mfsApart ? rules.unemploymentBase.mfsApart : 0) : rules.unemploymentBase.single;
-  const unemp = inUnemploymentDeduction(pos(fed.schedule1Lines?.['7']), lines['1'], unempBase);
+  // Worksheet line 1: unemployment in Schedule A line 17B (part-year); line 2: federal AGI.
+  const unemp = inUnemploymentDeduction(SA ? Math.max(0, SA.A['17B']) : pos(fed.schedule1Lines?.['7']), fedAgi, unempBase);
   S2['10'] = unemp.deduction;
   // Line 11: other deductions.
   const other: { code: string; label: string; amount: number }[] = [];
@@ -348,16 +420,18 @@ function computeIn(ctx: StateContext, rules: InYearRules): StateComputation {
     }
     civil += inCivilServiceDeduction(annuity, ssReceived(who) + rrbReceived(who), rules.civilServiceMax);
   }
-  addOther('601', 'Civil service annuity deduction', civil);
-  addOther('602', 'Disability retirement deduction (Schedule IT-2440)', Math.min(pos(ded.disabilityRetirement), rules.disabilityRetirementMax * people.length));
-  addOther('608', 'Indiana partnership long-term care policy premiums', pos(ded.ltcPremiums));
-  addOther('621', 'National Guard and reserve component members deduction', pos(ded.guardReservePay));
-  addOther('632', 'Military retirement income and survivor\'s benefits deduction', byKind('military'));
+  // Part-year: 601 is multiplied by the ratio of the annuity taxable to Indiana (booklet code 601); the others follow
+  // the Indiana share of the income they relate to, or the days of residence.
+  addOther('601', 'Civil service annuity deduction', civil * share('4b', '5b'));
+  addOther('602', 'Disability retirement deduction (Schedule IT-2440)', Math.min(pos(ded.disabilityRetirement), rules.disabilityRetirementMax * people.length) * share('4b', '5b'));
+  addOther('608', 'Indiana partnership long-term care policy premiums', pos(ded.ltcPremiums) * dayShare);
+  addOther('621', 'National Guard and reserve component members deduction', pos(ded.guardReservePay) * share('1z'));
+  addOther('632', 'Military retirement income and survivor\'s benefits deduction', byKind('military') * share('4b', '5b'));
   if (rules.obbbaDeductions) {
     const add = fed.additionalDeductionsCalc;
-    if (!mfs) addOther('647', 'Qualified overtime compensation deduction', pos(add?.overtimeDeduction));
-    addOther('648', 'Qualified passenger vehicle loan interest deduction', pos(add?.carLoanInterestDeduction));
-    addOther('649', 'Qualified tips deduction', pos(add?.tipsDeduction));
+    if (!mfs) addOther('647', 'Qualified overtime compensation deduction', pos(add?.overtimeDeduction) * share('1z'));
+    addOther('648', 'Qualified passenger vehicle loan interest deduction', pos(add?.carLoanInterestDeduction) * dayShare);
+    addOther('649', 'Qualified tips deduction', pos(add?.tipsDeduction) * share('1z'));
   }
   const typedOther = typedLine('S2-11');
   if (typedOther > 0) other.push({ code: 'other', label: 'Other deductions entered', amount: typedOther });
@@ -379,9 +453,15 @@ function computeIn(ctx: StateContext, rules: InYearRules): StateComputation {
   }
   S3['4'] = boxes * rules.exemptions.age65OrBlind;
   const lowLimit = mfs ? rules.exemptions.age65LowLimitMfs : rules.exemptions.age65LowLimit;
-  S3['5'] = lines['1'] < lowLimit ? ((tp65 ? 1 : 0) + (joint && sp65 ? 1 : 0)) * rules.exemptions.age65Low : 0;
+  S3['5'] = fedAgi < lowLimit ? ((tp65 ? 1 : 0) + (joint && sp65 ? 1 : 0)) * rules.exemptions.age65Low : 0;
   S3['6'] = deps.adopted * rules.exemptions.adoptedChild;
   S3['7'] = S3['1'] + S3['2'] + S3['3'] + S3['4'] + S3['5'] + S3['6'];
+  // Part-year (IT-40PNR Schedule D lines 7-9): the total times Box 21D.
+  if (SA) {
+    lines['D-7'] = S3['7'];
+    lines['D-8-x1000'] = SA.A['21D-x1000'];
+    lines['D-9'] = dollars(S3['7'] * ratio);
+  }
   deps.notes.forEach(n => notes.push(n));
 
   // Lake County residential income tax credit replaces the homeowner's deduction (booklet p. 31, Final Step).
@@ -389,7 +469,7 @@ function computeIn(ctx: StateContext, rules: InYearRules): StateComputation {
   S2['12'] = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11'].reduce((s, k) => s + S2[k], 0);
   lines['4'] = S2['12'];
   lines['5'] = lines['3'] - lines['4'];
-  lines['6'] = S3['7'];
+  lines['6'] = SA ? lines['D-9'] : S3['7'];
   lines['7'] = lines['5'] - lines['6'];
   let lakeCredit = 0;
   if (lake) {
@@ -431,11 +511,16 @@ function computeIn(ctx: StateContext, rules: InYearRules): StateComputation {
   const pays = paymentsFromPanel(ctx, { estimated: 'S5-4', priorYearOverpayment: 'S5-4', extension: 'S5-4' });
   S5['4'] = dollars(pays.reduce((s, p) => s + p.amount, 0));
   // Line 5: unified tax credit for the elderly. Married and living together must file jointly; MFS only if apart.
-  const elderlyOk = (tp65 || sp65) && (!mfs || mfsApart) && !ded.notEligibleElderly;
-  S5['5'] = elderlyOk ? inElderlyCredit(lines['1'], joint && tp65 && sp65, rules.elderly) : 0;
+  // Part-year: an Indiana resident for at least six months (read as half the year's days).
+  const sixMonths = !py || py.residentDays * 2 >= py.yearDays;
+  const elderlyOk = (tp65 || sp65) && (!mfs || mfsApart) && !ded.notEligibleElderly && sixMonths;
+  S5['5'] = elderlyOk ? inElderlyCredit(fedAgi, joint && tp65 && sp65, rules.elderly) : 0;
+  if ((tp65 || sp65) && !sixMonths) notes.push('Unified tax credit for the elderly: you must have been an Indiana resident for at least six months of the year (IT-40PNR Schedule F line 5).');
   // Line 6: Indiana EIC, 10% of the federal EIC when line 1 is under the limit (Schedule IN-EIC A-1 to A-3).
   const fedEic = pos(fed.creditsCalc.eitc);
-  S5['6'] = fedEic > 0 && lines['1'] < rules.eic.incomeLimit ? dollars(fedEic * rules.eic.rate) : 0;
+  S5['6'] = fedEic > 0 && fedAgi < rules.eic.incomeLimit ? dollars(fedEic * rules.eic.rate) : 0;
+  // Part-year (IT-40PNR Schedule F line 6): Box A is 10% of the federal credit, line 6 Box A times Box 21D.
+  if (SA) { lines['F-6A'] = S5['6']; S5['6'] = dollars(S5['6'] * ratio); }
   S5['7'] = lakeCredit;
   S5['8'] = dollars(pos(oc.businessRefundable)); // lines 8-10: EDGE, EDGE-R, headquarters relocation (refundable part)
   // Line 11: adoption credit, per child the lesser of 20% of the federal credit or $2,500 less earlier Indiana credits.
@@ -452,7 +537,7 @@ function computeIn(ctx: StateContext, rules: InYearRules): StateComputation {
   const contribAble = ed.reduce((s, r) => s + pos(r.able), 0);
   const contribCollege = ed.reduce((s, r) => s + pos(r.college), 0);
   S6['4'] = cap(Math.min(dollars(contribCollege * rules.college.rate), joint ? rules.college.maxJoint : rules.college.max));
-  const osc = legacyOtherStateCredit(ctx, lines['8'], Math.max(0, lines['7']));
+  const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['8'], Math.max(0, lines['7']));
   S6['5'] = cap(dollars(osc.total));
   S6['6-837'] = cap(Math.min(dollars(contrib529 * rules.in529.rate), mfs ? rules.in529.maxMfs : rules.in529.max));
   S6['6-872'] = cap(Math.min(dollars(contribAble * rules.able.rate), rules.able.max));
@@ -484,6 +569,14 @@ function computeIn(ctx: StateContext, rules: InYearRules): StateComputation {
   if (local > 0) notes.push('Indiana county tax (Schedule CT-40, IT-40 line 9) is not figured yet: the county tax withheld (W-2 box 19) is shown as the county tax, outside the state refund.');
   if (retire.some(r => !distOf(r.sourceId))) notes.push('An Indiana retirement row names a 1099-R that is not in the income list: it was ignored.');
   rules.provisional.forEach(n => notes.push(n));
+  if (SA && py) {
+    notes.unshift(`Part-year resident (Indiana ${py.label}): Form IT-40PNR taxes the income in Schedule A Column B (received while an Indiana resident, or from Indiana sources) and prorates exemptions and the earned income credit by the Box 21D ratio (${ratio.toFixed(3)}).`);
+    notes.push('IT-40PNR Schedule A Section 2: each adjustment\'s Column B is the part the residency split gives Indiana; the booklet figures some by their own ratios (IRA by Indiana compensation, self-employment tax and health insurance by Indiana self-employment income). Schedule C deductions other than those tied to an income line are counted by days of residence.');
+    if (num(py.lines['9']?.sourced) > 0) notes.push('Indiana-source income of your nonresident period is in Column B; wages earned while a resident of a reciprocal state (Kentucky, Michigan, Ohio, Pennsylvania, Wisconsin) do not belong there, which is not figured yet (WP-M2).');
+    if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for taxes paid to other states on income of your Indiana resident period (Schedule G line 5) is not figured for a part-year resident yet (WP-M2).');
+    notes.push('County tax (Schedule CT-40PNR: the county where you lived or worked on January 1, with prorated exemptions) is not figured yet (WP-L2).');
+  }
+  if (SA) Object.entries(SA.A).forEach(([k, v]) => { lines[`SA-${k}`] = v; });
 
   const otherCredits: StateCredit[] = [
     { id: 'college', line: 'S6-4', label: 'College credit (Schedule CC-40)', amount: S6['4'], refundable: false },
@@ -517,7 +610,7 @@ function computeIn(ctx: StateContext, rules: InYearRules): StateComputation {
   return {
     filingStatus: status.code,
     filingStatusLabel: status.label,
-    startingPoint: { label: 'IT-40 line 1: federal adjusted gross income', amount: lines['1'] },
+    startingPoint: SA ? { label: 'IT-40PNR line 1: Indiana income (Schedule A line 36B)', amount: lines['1'] } : { label: 'IT-40 line 1: federal adjusted gross income', amount: lines['1'] },
     stateIncome: lines['5'],
     deductions: lines['4'],
     exemptions: lines['6'],
@@ -533,6 +626,11 @@ function computeIn(ctx: StateContext, rules: InYearRules): StateComputation {
     creditedStates: osc.credited,
     localTax: local > 0 ? { liability: local, withheld: local, label: 'Indiana county tax (copied from W-2 box 19; Schedule CT-40 is WP-L2)' } : undefined,
   };
+}
+
+/** WP-M1: Form IT-40PNR for a part-year resident (method 'prorated_deductions'). */
+function computeInPartYear(ctx: StateContext, rules: InYearRules): StateComputation {
+  return computeIn(ctx, rules, ctx.partYear!);
 }
 
 const PANELS: StatePanelDef[] = [
@@ -675,6 +773,7 @@ export const IN: StateModule<InYearRules> = {
   forms: { resident: 'Form IT-40', nonresident: 'Form IT-40PNR' },
   years: IN_RULES,
   computeResident: computeIn,
+  partYear: { method: 'prorated_deductions', form: 'Form IT-40PNR (part-year resident)', compute: computeInPartYear },
   // Pre-M2: Indiana-source income less $1,000 ($2,000 joint), at the year's rate (the old table did the same at 3.05% for
   // every year).
   legacyNonresidentTax: (sourced, status, rules) => {

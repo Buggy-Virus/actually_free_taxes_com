@@ -29,7 +29,7 @@
       "form": "Form IT-40, Line 1",
       "authority": "https://www.in.gov/dor/files/tax-chapter.pdf",
       "status": "partial",
-      "engineAnchor": "lines['1'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "const fedAgi = dollars(num(fed.agiCalc.result));",
       "gap": "Line 1 is federal AGI as the federal return figures it; the federal engine floors AGI at zero (src/tax-engine.ts), so a net loss never reaches line 1 (WP-F6b). The 2025 conformity add-backs (codes 120 / 147) and the qualified production property add-back (code 157) are typed amounts on the other add-backs panel.",
       "verified": {
         "date": "2026-11-30",
@@ -53,7 +53,7 @@
       "authority": "https://forms.in.gov/Download.aspx?id=16915",
       "status": "partial",
       "engineFile": "src/state-rules/in.ts",
-      "engineAnchor": "S1['3'] = dollars(Math.max(0, exemptInterest - pos(ded.exemptInterestNotAddedBack)));",
+      "engineAnchor": "Math.max(0, exemptInterest - pos(ded.exemptInterestNotAddedBack))",
       "gap": "Figured: Schedule 1 line 3 (other-state bond interest less the part the user marks as Indiana or pre-2012), Schedule 2 lines 3, 4, 7, 8, 10 and codes 602 (capped at $5,200), 608, 621, 647-649 (2026). Typed amounts with no logic (passthrough): Schedule 1 lines 1, 2, 4, 5 and other add-backs (line 6, incl. the wagering tax share), Schedule 2 line 9 (IT-40NOL) and the other line 11 codes. 2026: no IT-40 is published; amounts are carried from 2025 (the module notes it on every 2026 return).",
       "verified": {
         "date": "2026-11-30",
@@ -76,7 +76,7 @@
       "authority": "https://forms.in.gov/Download.aspx?id=16915",
       "status": "implemented",
       "engineFile": "src/state-rules/in.ts",
-      "engineAnchor": "S2['5'] = dollars(pos(fed.socialSecurity?.taxable));",
+      "engineAnchor": "dollars(pos(fed.socialSecurity?.taxable))",
       "gap": null,
       "verified": {
         "date": "2026-11-30",
@@ -200,7 +200,7 @@
       "form": "Form IT-40, Line 1",
       "authority": "https://forms.in.gov/Download.aspx?id=16915",
       "status": "implemented",
-      "engineAnchor": "lines['1'] = dollars(num(fed.agiCalc.result));",
+      "engineAnchor": "const fedAgi = dollars(num(fed.agiCalc.result));",
       "gap": null,
       "verified": {
         "date": "2026-11-30",
@@ -252,7 +252,7 @@
       "form": "IT-40 Schedule 6 / Group A worksheet",
       "authority": "https://forms.in.gov/Download.aspx?id=16915",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['8'], Math.max(0, lines['7']));",
+      "engineAnchor": "legacyOtherStateCredit(ctx, lines['8'], Math.max(0, lines['7']))",
       "gap": "Schedule 6 line 5 uses the generic pre-M2 formula (Indiana tax x other-state wages / income, capped at the other state's tax), not the Group A worksheet (lesser of the other state's tax, other-state income x the Indiana rate, or line 8). WP-M2.",
       "verified": {
         "date": "2026-11-30",
@@ -292,12 +292,20 @@
     {
       "id": "IN.part_year",
       "category": "part_year",
-      "title": "Part-year resident return (IT-40PNR)",
-      "form": "Form IT-40PNR",
+      "title": "Part-year resident return (IT-40PNR, Schedule A proration)",
+      "form": "Form IT-40PNR lines 1-26; Schedule A Sections 1-3 and Proration (Box 21D); Schedule D lines 7-9; Schedule F line 6",
       "authority": "https://forms.in.gov/Download.aspx?id=16921",
-      "status": "not_modeled",
-      "gap": "No move dates; income allocation by residency period, exemption proration and the January 1 county rule for part-year residents are not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Form IT-40PNR for part-year residents is figured for 2024 and 2025 (2026 with the module's provisional 2026 figures; the 2026 IT-40PNR is not published): Schedule A Column B from the residency split (W-2 state lines; other items by days unless assigned), Box 21D = 21B / 21A to three places (0 for a 21B loss, 1 for a 21A loss), line 1 = 36B, Schedule D exemptions times Box 21D, Schedule F line 6 earned income credit times Box 21D, the elderly credit only after six months of residence, the unemployment worksheet on line 17B, Schedule C lines 3-7 and code 601 from the Indiana share of their income lines. Remaining: Schedule A Section 2 Column B follows the residency split of the adjustments rather than each line's own ratio (IRA by Indiana compensation, self-employment tax and health insurance by Indiana self-employment income); Schedule B add-backs entered by line and Schedule C deductions not tied to an income line (608, 648) are used as entered or counted by days of residence; IT-40PNRA apportionment of business income and Schedule IN K-1 amounts are not modeled; wages earned while a resident of a reciprocal state and the credit for taxes paid to other states (Schedule G line 5) are WP-M2; county tax (Schedule CT-40PNR, January 1 county, prorated exemptions) is WP-L2.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://forms.in.gov/Download.aspx?id=16921",
+        "finding": "IT-40PNR booklets 2024 (id 16380) and 2025 (id 16921) and forms (ids 16346, 16919) read 2026-12-02: part-year residents report in Column B income received while an Indiana resident and Indiana-source income of the nonresident period (Schedule A, pp. 12-15); Proration 'divide the amount on line 21B by the amount on line 21A ... round your answer to a decimal followed by three numbers' (0 if 21B is a loss; 1.00 if 21A is a loss and 21B positive); Schedule D line 8 = Box 21D, line 9 = line 7 x line 8; Schedule F line 6 Indiana EIC = 10% of the federal EIC (Box A) times Box 21D; Schedule F line 5 elderly credit requires six months of Indiana residence and uses line 36A; unemployment worksheet line 1 = Schedule A line 17B, line 2 federal AGI; code 601 multiplied by the Indiana share of the annuity; line 8 rate 3.05% (2024) and 3% (2025). CT-40PNR Example 3 (Sam and Molly, both years): exemptions $4,500 x .75 and line 7 $88,125. The 2025 booklets print the EIC limit as $68,650 (the module keeps the Schedule IN-EIC $68,675, see IN.eitc)."
+      },
+      "engineFile": "src/state-rules/in.ts",
+      "engineAnchor": "function inScheduleA(ctx: StateContext, py: PartYearInfo)",
+      "testFile": "coverage/cases/states/IN.json",
+      "testAnchor": "IN.2025.part_year_sam_molly_ct40pnr_example3"
     },
     {
       "id": "IN.eitc",
@@ -306,7 +314,7 @@
       "form": "IT-40 Schedule 5 Line 6; Schedule IN-EIC",
       "authority": "https://forms.in.gov/Download.aspx?id=16915",
       "status": "partial",
-      "engineAnchor": "S5['6'] = fedEic > 0 && lines['1'] < rules.eic.incomeLimit ? dollars(fedEic * rules.eic.rate) : 0;",
+      "engineAnchor": "S5['6'] = fedEic > 0 && fedAgi < rules.eic.incomeLimit ? dollars(fedEic * rules.eic.rate) : 0;",
       "gap": "2025: the IN-EIC instructions say line 1 must be less than $68,675 and the IT-40 booklet (p. 31) says $68,650; the module uses the schedule's $68,675. 2026: limit carried from 2025.",
       "verified": {
         "date": "2026-11-30",

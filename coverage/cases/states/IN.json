@@ -3569,6 +3569,349 @@
         "stateReturnsCalc.IN.refund": 0,
         "stateReturnsCalc.IN.amountOwed": 0
       }
+    },
+    {
+      "jurisdiction": "IN",
+      "id": "IN.2025.part_year_sam_molly_ct40pnr_example3",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16921",
+      "sourceNote": "IT-40PNR Booklet 2025, Schedule CT-40PNR instructions, Example 3 (Sam and Molly): married filing jointly, one dependent son aged five claimed as a dependent and as an additional dependent child; 'Their total exemptions before proration are $4,500 ($1,000 each for Sam and Molly, $1,000 for Sebastian, plus the $1,500 additional dependent exemption for Sebastian)'; Indiana wages $49,000 (Sam) and $45,000 (Molly); a $2,500 homeowner's property tax deduction; they moved to Minnesota in November and earned $31,333 after moving; 'Their proration amount is 75% (.75)'; '$88,125 state taxable income reported on line 7 of their Form IT-40PNR'; prorated exemptions $750 + $2,625 = $3,375. Inputs: Indiana January 1 - October 31, Minnesota from November 1; the $31,333 is a Minnesota W-2. Check: Box 21D = 94,000 / 125,333 = 0.74999 -> .750 (three places); Schedule D line 9 = 4,500 x .750 = 3,375; line 7 = 94,000 - 2,500 - 3,375 = 88,125. Line 8 is the form's multiplication, not printed in the example: 88,125 x 3% = 2,643.75 -> 2,644.",
+      "covers": [
+        "IN.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MN",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1991-06-01"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Sebastian",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "IN",
+            "from": "2025-01-01",
+            "to": "2025-10-31"
+          },
+          {
+            "id": 2,
+            "state": "MN",
+            "from": "2025-11-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 49000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 49000
+              }
+            ]
+          },
+          {
+            "box1": 45000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 45000
+              }
+            ]
+          },
+          {
+            "box1": 31333,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 31333
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-homeowner",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxPaid": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IN.residentStatus": "part_year",
+        "stateReturnsCalc.IN.lines.SA-21A": 125333,
+        "stateReturnsCalc.IN.lines.SA-21B": 94000,
+        "stateReturnsCalc.IN.lines.SA-21D-x1000": 750,
+        "stateReturnsCalc.IN.lines.1": 94000,
+        "stateReturnsCalc.IN.lines.4": 2500,
+        "stateReturnsCalc.IN.lines.D-7": 4500,
+        "stateReturnsCalc.IN.lines.6": 3375,
+        "stateReturnsCalc.IN.lines.7": 88125,
+        "stateReturnsCalc.IN.lines.8": 2644
+      }
+    },
+    {
+      "jurisdiction": "IN",
+      "id": "IN.2024.part_year_sam_molly_ct40pnr_example3",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16380",
+      "sourceNote": "IT-40PNR Booklet 2024, Schedule CT-40PNR instructions, Example 3 (Sam and Molly): married filing jointly, one dependent son aged five claimed as a dependent and as an additional dependent child; 'Their total exemptions before proration are $4,500 ($1,000 each for Sam and Molly, $1,000 for Sebastian, plus the $1,500 additional dependent exemption for Sebastian)'; Indiana wages $49,000 (Sam) and $45,000 (Molly); a $2,500 homeowner's property tax deduction; they moved to Minnesota in November and earned $31,333 after moving; 'Their proration amount is 75% (.75)'; '$88,125 state taxable income reported on line 7 of their Form IT-40PNR'; prorated exemptions $750 + $2,625 = $3,375. Inputs: Indiana January 1 - October 31, Minnesota from November 1; the $31,333 is a Minnesota W-2. Check: Box 21D = 94,000 / 125,333 = 0.74999 -> .750 (three places); Schedule D line 9 = 4,500 x .750 = 3,375; line 7 = 94,000 - 2,500 - 3,375 = 88,125. Line 8 is the form's multiplication, not printed in the example: 88,125 x 3.05% = 2,687.81 -> 2,688.",
+      "covers": [
+        "IN.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MN",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1991-06-01"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Sebastian",
+              "dateOfBirth": "2019-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "IN",
+            "from": "2024-01-01",
+            "to": "2024-10-31"
+          },
+          {
+            "id": 2,
+            "state": "MN",
+            "from": "2024-11-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 49000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 49000
+              }
+            ]
+          },
+          {
+            "box1": 45000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 45000
+              }
+            ]
+          },
+          {
+            "box1": 31333,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 31333
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-homeowner",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxPaid": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IN.residentStatus": "part_year",
+        "stateReturnsCalc.IN.lines.SA-21A": 125333,
+        "stateReturnsCalc.IN.lines.SA-21B": 94000,
+        "stateReturnsCalc.IN.lines.SA-21D-x1000": 750,
+        "stateReturnsCalc.IN.lines.1": 94000,
+        "stateReturnsCalc.IN.lines.4": 2500,
+        "stateReturnsCalc.IN.lines.D-7": 4500,
+        "stateReturnsCalc.IN.lines.6": 3375,
+        "stateReturnsCalc.IN.lines.7": 88125,
+        "stateReturnsCalc.IN.lines.8": 2688
+      }
+    },
+    {
+      "jurisdiction": "IN",
+      "id": "IN.2025.part_year_single_prorated_eic",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16921",
+      "sourceNote": "IT-40PNR 2025 and booklet: single, age 40, no dependents, Indiana January 1 - June 30, then Texas. W-2s 6,000 Indiana (withholding 200) and 3,000 Texas; federal AGI and earned income 9,000, so the federal EIC with no qualifying children is the maximum $649 (earned income at least $8,490, AGI under the $10,620 phase-out start; IRS 2025 figures). Schedule A: 21A = 9,000, 21B = 6,000 (Indiana W-2); Box 21D = 6,000 / 9,000 = .6667 -> .667. Schedule D: line 7 = 1,000, line 9 = 1,000 x .667 = 667. Line 1 = 6,000; line 7 = 5,333; line 8 = 5,333 x 3% = 159.99 -> 160. Schedule F line 6: Box A = 649 x 10% = 64.9 -> 65; line 6 = 65 x .667 = 43.36 -> 43 (federal AGI 9,000 is under the limit). Withholding 200 + EIC 43 - tax 160 = refund 83.",
+      "covers": [
+        "IN.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "taxpayer": {
+          "dateOfBirth": "1985-04-01"
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "IN",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 6000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 6000,
+                "stateTaxWithheld": 200
+              }
+            ]
+          },
+          {
+            "box1": 3000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IN.residentStatus": "part_year",
+        "stateReturnsCalc.IN.lines.SA-21D-x1000": 667,
+        "stateReturnsCalc.IN.lines.6": 667,
+        "stateReturnsCalc.IN.lines.7": 5333,
+        "stateReturnsCalc.IN.lines.8": 160,
+        "stateReturnsCalc.IN.lines.F-6A": 65,
+        "stateReturnsCalc.IN.lines.S5-6": 43,
+        "stateReturnsCalc.IN.totalTax": 160,
+        "stateReturnsCalc.IN.refund": 83
+      }
+    },
+    {
+      "jurisdiction": "IN",
+      "id": "IN.2024.part_year_single_move_in",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16380",
+      "sourceNote": "IT-40PNR 2024 and booklet: single, Texas January 1 - March 31 (91 days), Indiana April 1 - December 31 (275 of 366 days). W-2s 20,000 Texas and 40,000 Indiana (withholding 1,100); interest 3,660. Schedule A: line 1 A 60,000 / B 40,000; line 3 A 3,660 / B 3,660 x 275/366 = 2,750 (received while a resident, split by days); 21A = 63,660, 21B = 42,750; Box 21D = 42,750 / 63,660 = .67154 -> .672. Line 1 = 36B = 42,750; Schedule D line 9 = 1,000 x .672 = 672; line 7 = 42,078; line 8 = 42,078 x 3.05% = 1,283.38 -> 1,283. Withholding 1,100: amount due 183.",
+      "covers": [
+        "IN.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IN",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "IN",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1100
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IN.residentStatus": "part_year",
+        "stateReturnsCalc.IN.lines.SA-1B": 40000,
+        "stateReturnsCalc.IN.lines.SA-3B": 2750,
+        "stateReturnsCalc.IN.lines.SA-21A": 63660,
+        "stateReturnsCalc.IN.lines.SA-21D-x1000": 672,
+        "stateReturnsCalc.IN.lines.1": 42750,
+        "stateReturnsCalc.IN.lines.6": 672,
+        "stateReturnsCalc.IN.lines.7": 42078,
+        "stateReturnsCalc.IN.lines.8": 1283,
+        "stateReturnsCalc.IN.amountOwed": 183
+      }
     }
   ]
 }
