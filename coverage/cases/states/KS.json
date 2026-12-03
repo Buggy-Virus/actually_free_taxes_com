@@ -1852,6 +1852,213 @@
         "stateReturnsCalc.KS.lines.34": 100,
         "stateReturnsCalc.KS.lines.43": 730
       }
+    },
+    {
+      "id": "KS.2025.part_year_single_move_out",
+      "jurisdiction": "KS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "sourceNote": "Form K-40 2025 with Schedule S Part B, part-year resident. Kansas January 1 - June 30 (181 of 365 days), then Texas. Line 1 = line 3 = 73,650 (W-2s 40,000 Kansas + 30,000 Texas, interest 3,650). Line 4 standard deduction single 3,605; line 5 exemption 9,160; line 7 = 60,885; line 8 from the 2025 Tax Table row 60,851-60,900 (single): 23,000 x 5.2% + (60,875.50 - 23,000) x 5.58% = 1,196 + 2,113.45 = 3,309. Schedule S Part B: B1 = 70,000 / 40,000 (Kansas: wages while a Kansas resident), B2 = 3,650 / 1,810 (interest received while a resident, split by days), B12 = 73,650 / 41,810; no adjustments or modifications; B21 = 41,810; B22 = 73,650; B23 = 56.7685% (four decimals). Line 10 = 3,309 x 56.7685% = 1,878.47 = 1,878 = line 12 = line 18. Withholding 1,500: owe 378.",
+      "covers": [
+        "KS.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "KS",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.KS.residentStatus": "part_year",
+        "stateReturnsCalc.KS.lines.7": 60885,
+        "stateReturnsCalc.KS.lines.8": 3309,
+        "stateReturnsCalc.KS.lines.B12K": 41810,
+        "stateReturnsCalc.KS.lines.B21": 41810,
+        "stateReturnsCalc.KS.lines.9-x1000000": 567685,
+        "stateReturnsCalc.KS.lines.10": 1878,
+        "stateReturnsCalc.KS.lines.12": 1878,
+        "stateReturnsCalc.KS.totalTax": 1878,
+        "stateReturnsCalc.KS.amountOwed": 378
+      }
+    },
+    {
+      "id": "KS.2024.part_year_mfj_move_in",
+      "jurisdiction": "KS",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ksrevenue.gov/pdf/ip24.pdf",
+      "sourceNote": "Form K-40 2024 with Schedule S Part B, married filing jointly, part-year residents. Texas January 1 - June 30, Kansas July 1 - December 31 (184 of 366 days). Line 3 = 98,660 (W-2s 50,000 Texas + 45,000 Kansas, interest 3,660); line 4 = 8,240; line 5 = 18,320; line 7 = 72,100; line 8 from the 2024 Tax Table row 72,051-72,100 (joint): 46,000 x 5.2% + (72,075.50 - 46,000) x 5.58% = 2,392 + 1,455.01 = 3,847. Schedule S Part B: B1 Kansas 45,000, B2 Kansas 3,660 x 184/366 = 1,840, B12 = B21 = 46,840; B22 = 98,660; B23 = 47.4762%. Line 10 = 3,847 x 47.4762% = 1,826.41 = 1,826 = line 12 = line 19. Withholding 1,500: owe 326.",
+      "covers": [
+        "KS.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "KS",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "KS",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 45000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.KS.residentStatus": "part_year",
+        "stateReturnsCalc.KS.lines.8": 3847,
+        "stateReturnsCalc.KS.lines.B21": 46840,
+        "stateReturnsCalc.KS.lines.9-x1000000": 474762,
+        "stateReturnsCalc.KS.lines.10": 1826,
+        "stateReturnsCalc.KS.totalTax": 1826,
+        "stateReturnsCalc.KS.amountOwed": 326
+      }
+    },
+    {
+      "id": "KS.2025.part_year_hoh_no_eitc",
+      "jurisdiction": "KS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "sourceNote": "2025 booklet, line 17: the Kansas EITC 'is for residents only - not part-year residents or nonresidents'. Head of household with one child (born 2020), Kansas January 1 - September 30, then Texas; W-2s 15,000 Kansas (100 withheld) + 5,000 Texas; federal EITC 4,328 (a full-year resident would get 17% = 736). Line 3 = 20,000; line 4 = 6,180; line 5 = 9,160 + 2,320 + 2,320 = 13,800; line 7 = 20; line 8 = 0 (Tax Table: 0 up to 25). Part B: B21 = 15,000, B23 = 75.0000%; line 10 = 0. Line 17 = 0 (part-year resident). Refund of the 100 withheld.",
+      "covers": [
+        "KS.part_year"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "KS",
+            "from": "2025-01-01",
+            "to": "2025-09-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-10-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 15000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 15000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          },
+          {
+            "box1": 5000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.KS.residentStatus": "part_year",
+        "creditsCalc.eitc": 4328,
+        "stateReturnsCalc.KS.lines.7": 20,
+        "stateReturnsCalc.KS.lines.9-x1000000": 750000,
+        "stateReturnsCalc.KS.lines.17": 0,
+        "stateReturnsCalc.KS.lines.22": 0,
+        "stateReturnsCalc.KS.totalTax": 0,
+        "stateReturnsCalc.KS.refund": 100
+      }
     }
   ]
 }

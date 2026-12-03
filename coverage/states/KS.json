@@ -258,12 +258,20 @@
     {
       "id": "KS.part_year",
       "category": "part_year",
-      "title": "Part-year resident Schedule S Part B",
-      "form": "Schedule S Part B",
+      "title": "Part-year resident (K-40 with Schedule S Part B nonresident percentage)",
+      "form": "Form K-40 lines 9-18; Schedule S Part B lines B1-B23",
       "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
-      "status": "not_modeled",
-      "gap": "No move dates; part-year residents cannot be modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Schedule S Part B is figured for part-year residents for 2024, 2025 and 2026 (2026 with the 2025 booklet and the module's provisional 2026 figures): the K-40 tax on all income (line 8), B1-B11 federal and Kansas columns from the residency split (W-2 state lines; other items by days unless assigned), B13-B17 adjustments (IRA and HSA by earned income, self-employment lines by self-employment income, student loan interest by days, the rest by the B12 ratio), B20 the Part A modifications in the share of the income they relate to (typed ones by days), B23 = B21 / B22 as a percentage to four decimal places, line 10 = line 8 x line 9 = line 12; no lump sum tax, child care credit, EITC or (2024) food sales tax credit (residents only). Remaining: B23 is read as a percentage to four decimals ('100.0000'), my reading of 'round the result to the fourth decimal place'; B14-B16 (penalty, alimony paid by the payer's Kansas ratio, moving into Kansas in full) are not separated from the other adjustments; typed modifications by days; other credits (line 15) taken as entered; the credit for taxes paid to other states by part-year residents filing as nonresidents is WP-M2; the local intangibles tax is WP-L3.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+        "finding": "2025 and 2024 Kansas Individual Income Tax booklets (ip25.pdf, ip24.pdf) read 2026-12-02: part-year residents enter their dates and complete Schedule S Part B; line 9 'Nonresident percentage (from Schedule S, line B23; or if 100%, enter 100.0000)', line 10 = line 8 x line 9, line 11 lump sum tax residents only, line 12 = line 10 for nonresidents; line 14 child care credit and line 17 EITC 'residents only - not part-year residents or nonresidents'; 2024 food sales tax credit for full-year residents. Schedule S Part B (same lines both years): B1-B11 federal and Kansas-source columns; 'A part-year resident electing to file as a nonresident must include ... any items of income, gain or loss, or deduction received while a Kansas resident ... and any income derived from Kansas sources while a nonresident'; B13-B17 adjustments as they apply to Kansas income (B14 penalties during Kansas residency, B15 alimony by the payer's Kansas ratio, B16 moving into Kansas, B17 others incl. student loan interest paid while a Kansas resident); B20 Part A modifications applicable to Kansas source income; B23 = B21 / B22 'Round the result to the fourth decimal place; not to exceed 100.0000'. Worksheet for part-year residents filing as nonresidents (other-state credit). No official worked example."
+      },
+      "engineFile": "src/state-rules/ks.ts",
+      "engineAnchor": "function computeKsPartYear(ctx: StateContext, rules: KsYearRules)",
+      "testFile": "coverage/cases/states/KS.json",
+      "testAnchor": "KS.2025.part_year_single_move_out"
     },
     {
       "id": "KS.eitc",

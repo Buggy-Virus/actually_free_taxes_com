@@ -1,4 +1,5 @@
 import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { formRatio } from './residency.js';
 const KDOR = 'https://www.ksrevenue.gov/pdf';
 const LINES_2024 = {
     food: '18', balance: '19', withheld: '20', estimated: '21', extension: '22', eitcRefund: '23', otherRefund: '24', pte: '26',
@@ -329,6 +330,146 @@ function computeKs(ctx, rules) {
         creditedStates: osc.credited,
     };
 }
+/**
+ * Part-year resident (WP-M1): Form K-40 with Schedule S Part B. Sources, read 2026-12-02 on ksrevenue.gov: the 2025 and
+ * 2024 Kansas Individual Income Tax booklets (pdf/ip25.pdf, pdf/ip24.pdf): who must file (part-year residents complete
+ * Schedule S Part B), lines 8-17 (line 9 "Nonresident percentage (from Schedule S, line B23; or if 100%, enter
+ * 100.0000)", line 10 = line 8 x line 9, line 11 residents only, line 12 = line 10, line 14 child care and line 17 EITC
+ * residents only), Schedule S Part B lines B1-B23 and their instructions (the same lines both years), and the 2024 food
+ * sales tax credit (Kansas residents all year). 2026 uses the 2025 booklet.
+ *
+ * The K-40 figures the tax on all income (lines 1-8). Part B: the federal and Kansas-source columns of lines B1-B11
+ * (for a part-year resident "any items of income, gain or loss, or deduction received while a Kansas resident", plus
+ * Kansas-source income while not), the federal adjustments B13-B17, the Part A modifications applicable to Kansas source
+ * income (B20), B21 over Kansas AGI (B22) to B23, read as a percentage to four decimal places (100.0000 at most).
+ */
+function computeKsPartYear(ctx, rules) {
+    const py = ctx.partYear;
+    const fed = ctx.federal;
+    const input = ctx.input;
+    const LN = rules.lines;
+    const full = computeKs(ctx, rules);
+    const F = full.lines;
+    const lines = { ...F };
+    const notes = full.notes.filter(n => !/estimated tax penalty|not more than the standard deduction/.test(n));
+    const col = (k) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' };
+    const share = (...keys) => {
+        const fedT = keys.reduce((t, k) => t + col(k).federal, 0);
+        return fedT ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / fedT)) : py.dayShare;
+    };
+    const B = {};
+    const income = [
+        ['1', ['1z']], ['2', ['2b', '3b']], ['3', ['4b', '5b']], ['4', ['s1-1']], ['5', ['s1-2a']], ['6', ['s1-3']], ['7', ['7']],
+        ['8', ['s1-4']], ['9', ['s1-5']], ['10', ['s1-6']], ['11', ['s1-7', '6b', 's1-8b', 's1-8z']],
+    ];
+    income.forEach(([l, keys]) => {
+        B[`${l}F`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));
+        B[`${l}K`] = dollars(keys.reduce((t, k) => t + col(k).state, 0));
+    });
+    B['12F'] = income.reduce((t, [l]) => t + B[`${l}F`], 0);
+    B['12K'] = income.reduce((t, [l]) => t + B[`${l}K`], 0);
+    // ---- B13-B17: federal adjustments, Kansas column "only as they apply to income related to Kansas".
+    const sa = fed.schedule1Adjustments;
+    let restF = dollars(num(col('adj').federal));
+    const takeF = (v) => { const x = Math.min(Math.max(0, restF), dollars(pos(v))); restF -= x; return x; };
+    const earned = share('1z', 's1-3', 's1-6');
+    const se = share('s1-3', 's1-6');
+    const ira = takeF((sa?.ira?.persons || []).reduce((t, p) => t + pos(p?.deduction), 0));
+    B['13F'] = ira;
+    B['13K'] = dollars(ira * earned);
+    B['14F'] = 0;
+    B['14K'] = 0;
+    B['15F'] = 0;
+    B['15K'] = 0;
+    B['16F'] = 0;
+    B['16K'] = 0;
+    // B17: half of SE tax, SE health insurance and SE retirement by the Kansas share of self-employment income; HSA by
+    // earned income; student loan interest "made while a Kansas resident" (by days); the rest (educator, penalty, alimony
+    // paid, moving) by the B12 ratio.
+    const seTax = takeF(pos(fed.otherTaxesCalc?.selfEmploymentTax) / 2);
+    const seHealth = takeF(pos(input.adjustments?.seHealthInsurance));
+    const seRet = takeF(num(sa?.seRetirement?.deduction));
+    const hsa = takeF(num(sa?.hsa?.deduction));
+    const sli = takeF(num(sa?.studentLoanInterest));
+    const rest = Math.max(0, restF);
+    const ratio12 = B['12F'] > 0 ? Math.min(1, Math.max(0, B['12K'] / B['12F'])) : py.dayShare;
+    B['17F'] = seTax + seHealth + seRet + hsa + sli + rest;
+    B['17K'] = dollars((seTax + seHealth + seRet) * se + hsa * earned + sli * py.dayShare + rest * ratio12);
+    B['18K'] = ['13', '14', '15', '16', '17'].reduce((t, l) => t + B[`${l}K`], 0);
+    B['19'] = B['12K'] - B['18K'];
+    // ---- B20: the Part A modifications applicable to Kansas source income, each in the share of its income line (typed
+    // lines by days of residence).
+    const s = (key) => { const ln = LN.S[key]; return ln ? num(F[`S-${ln}`]) : 0; };
+    const addK = s('muni') * share('2b', '3b') + (s('kpers') + s('otherAdd')) * py.dayShare;
+    const subK = s('ss') * share('6b') + s('usInt') * share('2b', '3b') + s('refund') * share('s1-1') + s('retire') * share('4b', '5b')
+        + (s('kpersLump') + s('s529') + s('able') + s('fthb') + s('adoption') + s('otherSub')) * py.dayShare;
+    B['20'] = dollars(addK - subK);
+    B['21'] = B['19'] + B['20'];
+    B['22'] = num(F['3']);
+    // B23: "Round the result to the fourth decimal place; not to exceed 100.0000" (a percentage, as K-40 line 9 shows).
+    const pct = B['22'] > 0 ? formRatio(B['21'], B['22'], 6) : (B['21'] > 0 ? 1 : 0);
+    B['23-x1000000'] = Math.round(pct * 1000000);
+    // ---- K-40 lines 9-18.
+    lines['9-x1000000'] = B['23-x1000000'];
+    lines['10'] = dollars(num(F['8']) * pct);
+    lines['11'] = 0;
+    lines['12'] = lines['10'];
+    lines['13'] = 0;
+    lines['14'] = 0;
+    lines['15'] = Math.min(lines['12'], num(F['15']));
+    lines['16'] = Math.max(0, lines['12'] - lines['13'] - lines['14'] - lines['15']);
+    lines['EITC-2'] = 0;
+    lines['17'] = 0;
+    lines[LN.eitcRefund] = 0;
+    if (LN.food)
+        lines[LN.food] = 0;
+    lines[LN.balance] = lines['16'];
+    lines[LN.totalRefundable] = num(F[LN.withheld]) + num(F[LN.estimated]) + num(F[LN.extension]) + num(F[LN.otherRefund]) + num(F[LN.pte]);
+    lines[LN.underpayment] = Math.max(0, lines[LN.balance] - lines[LN.totalRefundable]);
+    lines[LN.owe] = lines[LN.underpayment];
+    lines[LN.overpayment] = Math.max(0, lines[LN.totalRefundable] - lines[LN.balance]);
+    const pay = panelRows(ctx, 'ks-payments')[0] || {};
+    let left = lines[LN.overpayment];
+    const take = (v) => { const x = Math.min(left, dollars(pos(v))); left -= x; return x; };
+    lines[LN.forward] = take(pay.creditForward);
+    lines['contributions'] = take(pay.contributions);
+    lines[LN.refund] = lines[LN.overpayment] - lines[LN.forward] - lines['contributions'];
+    Object.entries(B).forEach(([k, v]) => { lines[`B${k}`] = v; });
+    // ---- Notes.
+    notes.unshift(`Part-year resident (Kansas ${py.label}): Form K-40 figures the tax on all your income (line 8) and Schedule S Part B keeps the part from Kansas sources and received while a Kansas resident (line 9, ${(pct * 100).toFixed(4)}%).`);
+    notes.push('Kansas taxes items "received while a Kansas resident" (Schedule S Part B). Items without a W-2 state line were split by days of residence: assign interest, dividends, gains and other items to the period in which you received them.');
+    if (B['20'])
+        notes.push('Schedule S line B20: the Part A modifications are split to Kansas source income in the share of the income they relate to (typed modifications by days of residence). Enter your own if they differ.');
+    if (B['17F'] || B['13F'])
+        notes.push('Schedule S lines B13-B17: the federal adjustments are split to Kansas by the share of the income they relate to (student loan interest by days of residence; educator expenses, the early withdrawal penalty, alimony paid and moving by the share of Kansas income). Moving expenses for a move into Kansas count in full: adjust if that applies.');
+    if (num(F['14']) || num(F['EITC-2']) || num(F[LN.food || '']))
+        notes.push('Kansas child and dependent care credit, earned income tax credit and the 2024 food sales tax credit are for full-year residents only: a part-year resident filing Schedule S Part B has none.');
+    if (num(F['11']))
+        notes.push('Kansas tax on lump sum distributions (line 11) is for residents only and is left out of a part-year return.');
+    if (num(F['15']))
+        notes.push('Other credits (line 15) are taken as entered: some Kansas credits are prorated for nonresidents and part-year residents on their own schedules.');
+    if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
+        notes.push('Credit for taxes paid to other states by part-year residents filing as nonresidents (worksheet, line 13) is not figured yet (WP-M2).');
+    const credits = [];
+    if (lines['15'] > 0)
+        credits.push({ id: 'other_credits', line: '15', label: 'Other credits (schedules K-24 to K-94)', amount: lines['15'], refundable: false });
+    if (num(F[LN.otherRefund]) > 0)
+        credits.push({ id: 'refundable_credits', line: LN.otherRefund, label: 'Refundable part of other tax credits', amount: num(F[LN.otherRefund]), refundable: true });
+    const step = (line, label) => ({ line, label, amount: lines[line] || 0 });
+    return {
+        ...full,
+        stateIncome: B['21'],
+        taxBeforeCredits: lines['12'],
+        credits,
+        lines,
+        steps: [step('1', 'Federal adjusted gross income'), step('3', 'Kansas adjusted gross income (all income)'), step('7', 'Taxable income'),
+            step('8', 'Tax on all income'), step('B12K', 'Kansas-source income (B12)'), step('B21', 'Modified Kansas source income (B21)'),
+            step('9-x1000000', 'Nonresident percentage (x 1,000,000)'), step('10', 'Nonresident tax'), step('15', 'Other credits'),
+            step(LN.balance, 'Total tax balance'), step(LN.totalRefundable, 'Withholding and payments'), step(LN.owe, 'Amount you owe'), step(LN.refund, 'Refund')],
+        notes,
+        creditedStates: undefined,
+    };
+}
 const PANELS = [
     {
         key: 'ks-facts', section: 'adjustments', title: 'Kansas exemptions and facts',
@@ -413,6 +554,7 @@ export const KS = {
     forms: { resident: 'Form K-40', nonresident: 'Form K-40 with Schedule S Part B' },
     years: KS_RULES,
     computeResident: computeKs,
+    partYear: { method: 'income_ratio', form: 'Form K-40 with Schedule S Part B (part-year resident)', compute: computeKsPartYear },
     // Pre-M2: Kansas-source income less the standard deduction (no exemption allowance, as the old table), on the rate
     // schedule for the status.
     legacyNonresidentTax: (sourced, status, rules) => {
