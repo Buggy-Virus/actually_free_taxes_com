@@ -22,8 +22,8 @@
  * dependent after the first (line 13), the low- and middle-income exemption (line 14) and the PIT-ADJ deductions and
  * exemptions (line 15), and reads the tax from the rate table (line 18; $100 rows up to $100,000, a computation above).
  *
- * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2: Schedule PIT-B; the nonresident tax below is
- * the old approximation), the credit for tax paid to another state (WP-M2: line 20 uses the old generic formula) and the
+ * Part-year and first-year residents file PIT-1 with Schedule PIT-B (WP-M1, computeNmPartYear below). Left to other
+ * packages: nonresident returns (WP-M2: Schedule PIT-B; the nonresident tax below is the old approximation), the credit for tax paid to another state (WP-M2: line 20 uses the old generic formula) and the
  * return itself (WP-O3). New Mexico has no local income tax.
  */
 import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
@@ -693,12 +693,125 @@ const PANELS: StatePanelDef[] = [
 /** The old table's standard deduction, kept only for the pre-M2 nonresident approximation. */
 const LEGACY_NR_DEDUCTION: Record<NmKey, number> = { single: 14600, joint: 29200, mfs: 14600, hoh: 21900, qss: 29200 };
 
+/**
+ * Part-year and first-year resident return (WP-M1): Form PIT-1 with Schedule PIT-B, Allocation and Apportionment of
+ * Income.
+ *
+ * Sources, read 2026-12-02: 2025 PIT-B and its instructions (realfile.tax.newmexico.gov/2025pit-b.pdf,
+ * 2025pit-b-ins.pdf), 2025 PIT-1 instructions (2025pit-1-ins.pdf) and the 2024 PIT packet (PITbook2024.pdf: the same
+ * PIT-B lines and rules). PIT-1 is completed through line 17 on all income; PIT-B column 1 holds the federal income and
+ * column 2 the New Mexico part (for a part-year or first-year resident, income received while a resident plus New
+ * Mexico-source income received while a nonresident: Tables B-1 to B-7). Line 10, column 2 is the federal adjustments
+ * times line 9, column 2 over column 1 (a percentage rounded to four decimals); line 12 is line 11, column 2 over
+ * column 1 as a percentage rounded to four decimals, not below zero or above 100; line 13 is the tax on PIT-1 line 17
+ * plus line 19; line 14 = line 12 x line 13 goes to PIT-1 line 18, and line 22 then subtracts lines 20 and 21 from
+ * line 18 alone. The rebates and credits of Schedule PIT-RC still need six months of physical presence (the resident
+ * return's check box), and the working families tax credit is allowed in full to a resident "during any part" of the year.
+ */
+function computeNmPartYear(ctx: StateContext, rules: NmYearRules): StateComputation {
+  const R = computeNm(ctx, rules);
+  const py = ctx.partYear;
+  if (!py) return R;
+  const r = R.lines;
+  const notes: string[] = [];
+  const B: Record<string, number> = {}; // Schedule PIT-B: column 1 'n-1', column 2 'n-2'
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+  const sumOf = (keys: string[], part: 'federal' | 'resident' | 'state') => keys.reduce((s, k) => s + col(k)[part], 0);
+  // Percentages rounded to four decimals, kept as a fraction (0.266270 for 26.6270%).
+  const pct4 = (a: number, b: number) => (b > 0 ? Math.max(0, Math.min(1, Math.round(a / b * 1000000) / 1000000)) : (a > 0 ? 1 : 0));
+  const typed = panelRows(ctx, 'nm-schedules');
+  const typedSum = (line: string) => dollars(typed.filter(t => String(t.line) === line).reduce((s, t) => s + pos(t.amount), 0));
+
+  // ---- Lines 1-8. Interest, dividends and pensions (lines 2 and 3) are New Mexico's only when received while a
+  // resident (Tables B-2 and B-3: a nonresident enters zero); the other lines take New Mexico-source income as well.
+  const muni = Math.max(0, (r['ADJ-1'] || 0) - (r['ADJ-7'] || 0));
+  const intFed = sumOf(['2b', '3b'], 'federal');
+  const muniShare = intFed ? Math.min(1, Math.max(0, sumOf(['2b', '3b'], 'resident') / intFed)) : py.dayShare;
+  const rows: [string, string[], 'resident' | 'state'][] = [
+    ['1', ['1z'], 'state'], ['2', ['2b', '3b'], 'resident'], ['3', ['4b', '5b', '6b'], 'resident'], ['4', ['s1-5'], 'state'],
+    ['5', ['7', 's1-4'], 'state'], ['6', [], 'state'], ['7', ['s1-1', 's1-2a', 's1-7', 's1-8b', 's1-8z'], 'state'], ['8', ['s1-3', 's1-6'], 'state'],
+  ];
+  rows.forEach(([l, keys, part]) => { B[`${l}-1`] = dollars(sumOf(keys, 'federal')); B[`${l}-2`] = dollars(sumOf(keys, part)); });
+  B['2-1'] += muni;
+  B['2-2'] += dollars(muni * muniShare);
+  B['9-1'] = rows.reduce((s, [l]) => s + B[`${l}-1`], 0);
+  B['9-2'] = rows.reduce((s, [l]) => s + B[`${l}-2`], 0);
+  // ---- Line 10: federal adjustments; column 2 by the Line 10, Column 2 Worksheet.
+  B['10-1'] = dollars(col('adj').federal);
+  B['W10-5-x1000000'] = Math.round(pct4(B['9-2'], B['9-1']) * 1000000);
+  B['10-2'] = dollars(B['10-1'] * B['W10-5-x1000000'] / 1000000);
+  B['11-1'] = B['9-1'] - B['10-1'];
+  B['11-2'] = B['9-2'] - B['10-2'];
+  // ---- Lines 12-14.
+  const share = pct4(B['11-2'], B['11-1']);
+  B['12-x1000000'] = Math.round(share * 1000000);
+  B['13'] = r['18'] + r['19'];
+  B['14'] = dollars(B['13'] * share);
+
+  // ---- PIT-1 lines 18-23 and the balance.
+  const lines: Record<string, number> = { ...r };
+  lines['18-rate-table'] = r['18'];
+  lines['18'] = B['14'];
+  lines['20'] = 0;
+  lines['21'] = Math.min(typedSum('21'), lines['18']);
+  lines['22'] = Math.max(0, lines['18'] - lines['20'] - lines['21']);
+  lines['23'] = lines['22'];
+  lines['33'] = Math.max(0, lines['23'] - lines['32']);
+  lines['38'] = lines['33'];
+  lines['39'] = Math.max(0, lines['32'] - lines['23']);
+  const pay = panelRows(ctx, 'nm-payments')[0] || {};
+  let left = lines['39'];
+  const take = (v: unknown) => { const x = Math.min(left, dollars(pos(v))); left -= x; return x; };
+  lines['40'] = take(pay.donations);
+  lines['41'] = take(pay.applyToNextYear);
+  lines['42'] = lines['39'] - lines['40'] - lines['41'];
+  Object.entries(B).forEach(([k, v]) => { lines[`B-${k}`] = v; });
+
+  notes.push(`Part-year resident (${py.label}): PIT-1 with Schedule PIT-B. The tax on all income ($${B['13']}) is multiplied by New Mexico income over total income (PIT-B line 12: ${(share * 100).toFixed(4)}%), giving line 18 ($${B['14']}).`);
+  notes.push('New Mexico taxes the income you received while a resident and New Mexico-source income received while a nonresident. Income without its own state was split by days of residence, which is only an approximation: assign each income item to the period it was received in for PIT-B column 2. Interest, dividends and pensions count only for the time you were a resident.');
+  if (col('s1-5').federal) notes.push('Schedule 1 line 5 income is shown on PIT-B line 4 (rents and royalties); income from pass-through entities belongs on line 6 with the share the entity allocates to New Mexico.');
+  if (col('s1-3').federal || col('s1-6').federal) notes.push('Business and farm income (PIT-B line 8) follows the residency split; the three-factor apportionment worksheet (PIT-B page 2) for a business in and outside New Mexico is not figured.');
+  if (r['19'] > 0) notes.push('PIT-B line 13 includes the line 19 tax on the lump-sum distribution, so line 22 subtracts the credits from line 18 alone.');
+  notes.push('The credit for tax paid to another state (line 20) is not figured yet (WP-M2).');
+  notes.push('The rebates and credits on Schedule PIT-RC need six months of physical presence in New Mexico during the year: if you were not present that long, mark that on the New Mexico facts panel. The working families tax credit (line 25) is allowed in full to a resident during any part of the year.');
+  R.notes.filter(n => !n.startsWith('Of your $')).forEach(n => notes.push(n));
+  if (lines['40'] + lines['41'] > 0) notes.push(`Of your $${lines['39']} overpayment, $${lines['40'] + lines['41']} is donated (PIT-D) or applied to next year's estimated tax (lines 40-41); $${lines['42']} is refunded.`);
+
+  const credits: StateCredit[] = R.credits
+    .filter(c => c.id !== 'other_states')
+    .map(c => (c.id === 'business_credits' ? { ...c, amount: lines['21'] } : c))
+    .filter(c => c.amount > 0);
+  const step = (line: string, label: string): StateLine => ({ line, label, amount: lines[line] || 0 });
+  const steps: StateLine[] = [
+    step('9', 'Federal adjusted gross income'), step('17', 'New Mexico taxable income (all income)'),
+    { line: 'B-11', label: 'PIT-B line 11: total income, New Mexico column', amount: B['11-2'] },
+    { line: 'B-11', label: 'PIT-B line 11: total income, federal column', amount: B['11-1'] },
+    { line: 'B-12', label: 'PIT-B line 12: New Mexico percentage (%)', amount: Math.round(share * 1000000) / 10000 },
+    { line: 'B-13', label: 'PIT-B line 13: tax on all income', amount: B['13'] },
+    step('18', 'New Mexico tax (PIT-B line 14)'), step('22', 'Net New Mexico income tax'),
+    step('24', 'Rebates and credits (PIT-RC line 26)'), step('25', 'Working families tax credit'), step('27', 'New Mexico income tax withheld'),
+    step('32', 'Total payments and credits'), step('33', 'Tax due'), step('39', 'Overpayment'), step('42', 'Refund'),
+  ];
+
+  return {
+    ...R,
+    startingPoint: { label: 'PIT-1 line 9: federal adjusted gross income', amount: r['9'] },
+    taxBeforeCredits: lines['18'],
+    credits,
+    lines,
+    steps,
+    notes,
+    creditedStates: undefined,
+  };
+}
+
 export const NM: StateModule<NmYearRules> = {
   code: 'NM',
   name: 'New Mexico',
   forms: { resident: 'Form PIT-1', nonresident: 'Form PIT-1 (Schedule PIT-B)' },
   years: NM_RULES,
   computeResident: computeNm,
+  partYear: { method: 'income_ratio', form: 'Form PIT-1 with Schedule PIT-B (part-year resident)', compute: computeNmPartYear },
   // Pre-M2: New Mexico-source income less the old table's standard deduction, taxed from the year's rate table.
   legacyNonresidentTax: (sourced, status, rules) => {
     const st = nmFilingStatus(status);
