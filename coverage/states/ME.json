@@ -244,17 +244,19 @@
       "id": "ME.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to other jurisdictions",
-      "form": "Form 1040ME, Schedule A",
-      "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "form": "Credit for Income Tax Paid to Other Jurisdiction worksheet lines 1-5 and the Worksheet to Prorate the Tax Paid (one per state); Form 1040ME Schedule A line 14 (2024: line 13)",
+      "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_cred_tax_pd_othr_juris_fillable.pdf",
       "status": "partial",
-      "engineAnchor": ": legacyOtherStateCredit(ctx, lines['22'], Math.max(0, lines['16']));",
-      "gap": "Schedule A line 14 uses the old generic formula until WP-M2; Maine's worksheet for the credit for income tax paid to other jurisdictions is not implemented.",
+      "engineAnchor": "function meOtherStateCredit(ctx: StateContext, _rules: MeYearRules, home: OtherStateCreditHome): OtherStateCreditResult {",
+      "gap": "The worksheet is figured for 2024 and 2025 (2026 not published; the 2025 lines are used) for residents and part-year residents, one per state: line 1 Maine AGI (part-year: line 16 less Schedule NR line 6), line 2a the income sourced to and taxed by the other state (part-year: received while a Maine resident), at most Form 1040ME line 14, line 3 four places at most 1.0000, line 4a = line 20 (part-year: line 20 - line 21) x line 3, line 4b the other state's tax, prorated by the Worksheet to Prorate the Tax Paid (2d over the other state's income, four places) when that state taxed more, line 5 the lesser, Schedule A line 14 the total (limited with the other nonrefundable credits to line 22); nonresidents none. Remaining: lines 2b and 2c (Maine modifications attributable to that income) are 0; the other state's income and tax are its return as this app figures it; the part-year rule that prorates tax paid on income of both periods is applied through the same proration; Canadian provinces, local taxes and the dual resident credit (36 M.R.S. 5128) are not figured.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
-        "finding": "Schedule A line 14: amount from the Credit for Income Tax Paid to Other Jurisdictions worksheet."
+        "date": "2026-12-03",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_cred_tax_pd_othr_juris_fillable.pdf",
+        "finding": "2024 and 2025 Credit for Income Tax Paid to Other Jurisdiction worksheets and instructions (36 M.R.S. 5217-A): resident individuals (not safe harbor residents) for tax paid to another state, D.C. or a Canadian province on income derived from sources there (income from work in Maine, including telework from Maine, is Maine-source); one worksheet per jurisdiction, line 5 added on Schedule A line 14 (2024: 13); line 1 Maine AGI (Form 1040ME line 16); line 2a income on line 14 sourced to the other jurisdiction (determined as a Maine nonresident's Maine-source income; interest, dividends, pensions of a resident are Maine-source), 2b and 2c the attributable modifications, 2d; line 3 = 2d / 1, four places, at most 1.0000; line 4a = line 20 x line 3; line 4b the tax paid on the line 2d income less credits, prorated by the Worksheet to Prorate (line 4 = 2d / the other jurisdiction's adjusted gross income) when the other state taxed more; line 5 the lesser. Part-year residents: line 1 = line 16 - Schedule NR line 6, line 2a only income of the resident period, line 4a = (line 20 - line 21) x line 3."
       },
-      "engineFile": "src/state-rules/me.ts"
+      "engineFile": "src/state-rules/me.ts",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.resident_ny_wages_other_jurisdiction_credit"
     },
     {
       "id": "ME.reciprocity",
@@ -263,27 +265,29 @@
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
       "status": "not_applicable",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
-        "finding": "Maine has no reciprocal agreement; nonresidents and safe harbor residents file Schedule NR or NRH."
+        "date": "2026-12-03",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_nr_fillable.pdf",
+        "finding": "The 2025 Schedule NR instructions and Form 1040ME instructions name no reciprocal agreement: a nonresident is taxed on income derived from Maine sources, with only the 12-day / $3,000 threshold and the military spouse and disaster relief exceptions (36 M.R.S. 5142(8-B), 5220(2))."
       },
-      "notes": "Maine has no reciprocal wage agreements; no STATE_TAX_RULES entry lists ME."
+      "notes": "Maine has no income tax reciprocal agreement: Schedule NR taxes every nonresident on Maine-source income with no exception by home state, and the engine lists none (reciprocalWith: [])."
     },
     {
       "id": "ME.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident: tax on all income, then nonresident credit (Schedule NR / NRH)",
-      "form": "Schedule NR, Schedule NRH",
-      "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
+      "title": "Nonresident Form 1040ME with Schedule NR (tax as a full-year resident less the nonresident credit)",
+      "form": "Form 1040ME lines 1-24 and line 21; Schedule NR lines 1-9 (Worksheet B column E); Schedule A lines 10, 11 and 13",
+      "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_nr_fillable.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "Until WP-M2 a nonresident return is approximated as tax on Maine-source income less the base standard deduction. Maine computes tax on all income as a resident and allows a nonresident credit (Schedule NR line 9 / NRH line 11).",
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form 1040ME with Schedule NR (nonresident)', compute: computeMePartYear },",
+      "gap": "Form 1040ME with Schedule NR for a nonresident is figured for 2024 and 2025 (2026 carries the 2025 form) with the part-year computation: lines 1-20 on total federal AGI as a full-year resident, Schedule NR line 1b the Maine-source income of the residency split (wages the W-2 Maine wages, box 16; business, rental and gains on Maine property; interest, dividends and pensions only when assigned to Maine), line 3 adjustments times line 2, line 5 modifications split like their income, line 7 four places, line 9 on line 21; Schedule A personal credits prorated by the Maine share, the dependent exemption and earned income credits nonrefundable (lines 10 and 13; 2024: 9 and 12) and the whole child care credit nonrefundable (line 11); no property or sales tax fairness credit and no credit for tax paid to other jurisdictions. Remaining: days worked in Maine are not asked for, so the 12-day / $3,000 personal services threshold (36 M.R.S. 5142(8-B)) is only a note and the user enters the Maine wages on the W-2 state line; Schedule NRH (a married couple filing jointly where only one has Maine-source income may elect single) and safe harbor residents are not figured; Schedule A lines are numbered as in 2025 for 2024 too.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_gen_instr_w_cover_pg.pdf",
-        "finding": "Line 21: nonresident credit from Schedule NR or NRH, for part-year residents, nonresidents and safe harbor residents."
+        "date": "2026-12-03",
+        "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_nr_fillable.pdf",
+        "finding": "2025 Schedule NR and instructions (and 2024 Schedule NR, same lines): part-year residents, nonresidents and safe harbor residents compute the tax as a full-year resident on all federal AGI and subtract the nonresident credit (line 9 = line 8 tax x line 7, on Form 1040ME line 21); a nonresident is taxed on income derived from Maine sources (MRS Rule 806); a nonresident employee working in Maine 12 days or less with no more than $3,000 of Maine-source income owes no Maine tax on it (36 M.R.S. 5142(8-B)). 2025 Form 1040ME instructions, Schedule A: nonresidents' personal credits (lines 1-5, 10-14, 20) are limited to the residency period or prorated by Maine income over total income; line 10 nonrefundable dependent exemption credit and line 13 nonrefundable earned income credit for nonresidents only; lines 2 and 4 (refundable child care and earned income credits) for residents and part-year residents only (2024 instructions: lines 9 and 12). Line A: property and sales tax fairness credits for Maine residents and part-year residents only."
       },
-      "engineFile": "src/state-rules/me.ts"
+      "engineFile": "src/state-rules/me.ts",
+      "testFile": "coverage/cases/states/ME.json",
+      "testAnchor": "ME.2025.nonresident_nh_wages_schedule_nr"
     },
     {
       "id": "ME.part_year",
@@ -292,7 +296,7 @@
       "form": "Form 1040ME line 21 / Schedule NR lines 1-9 (Worksheet B); credit worksheets' Maine-source proration",
       "authority": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_nr_fillable.pdf",
       "status": "partial",
-      "gap": "Schedule NR for part-year residents is figured for 2024 and 2025 (2026 carries the 2025 form): Form 1040ME lines 1-20 on total federal AGI; Worksheet B / Schedule NR line 1 from the residency split (all income of the Maine period plus Maine-source income of the rest of the year), line 2 ratio (four places, 0 / 1 rules), line 3 federal adjustments times line 2, line 5 modifications of the nonresident period, line 7 ratio of non-Maine to Maine AGI, line 9 credit on line 21; the dependent exemption, child care (refundable and nonrefundable), earned income and sales tax fairness credits are multiplied by the Maine-source ratio (1.0000 minus line 7). Remaining: income not assigned to a period is split by days of residence, while Maine allows a 12-month split for intangible income; line 3 always uses the line 2 ratio (the guide allows the actual non-Maine adjustments); line 5 splits each modification like its income and the rest by line 2 (our reading); typed Schedule A personal credits (adult dependent care, student loan) are taken as entered (the user enters them prorated); the property tax fairness credit relies on the user entering only tax and rent of the resident period; Schedule NRH (married couple electing single), the credit for tax paid to other jurisdictions (Schedule A line 14), nonresidents and safe harbor residents are WP-M2.",
+      "gap": "Schedule NR for part-year residents is figured for 2024 and 2025 (2026 carries the 2025 form): Form 1040ME lines 1-20 on total federal AGI; Worksheet B / Schedule NR line 1 from the residency split (all income of the Maine period plus Maine-source income of the rest of the year), line 2 ratio (four places, 0 / 1 rules), line 3 federal adjustments times line 2, line 5 modifications of the nonresident period, line 7 ratio of non-Maine to Maine AGI, line 9 credit on line 21; the dependent exemption, child care (refundable and nonrefundable), earned income and sales tax fairness credits are multiplied by the Maine-source ratio (1.0000 minus line 7); Schedule A line 14, the credit for tax paid to another state on income of the Maine residency period (see ME.credit_other_states). Remaining: income not assigned to a period is split by days of residence, while Maine allows a 12-month split for intangible income; line 3 always uses the line 2 ratio (the guide allows the actual non-Maine adjustments); line 5 splits each modification like its income and the rest by line 2 (our reading); typed Schedule A personal credits (adult dependent care, student loan) are taken as entered (the user enters them prorated); the property tax fairness credit relies on the user entering only tax and rent of the resident period; Schedule NRH (married couple electing single) and safe harbor residents are not figured.",
       "verified": {
         "date": "2026-12-03",
         "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/sched_nr_guide_TY2025.pdf",

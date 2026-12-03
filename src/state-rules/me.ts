@@ -23,13 +23,23 @@
  * exemption (phased out too), and reads the tax from the tax table below $100,000 or the rate schedules. Dependents get
  * a refundable credit instead of an exemption.
  *
- * Left to other packages: part-year and nonresident returns (Schedules NR and NRH; WP-M1, WP-M2), the credit for tax
- * paid to other jurisdictions (WP-M2: Schedule A line 14 uses the old generic formula) and the return itself (WP-O3).
- * Maine has no local income tax.
+ * Part-year residents (WP-M1) and nonresidents (WP-M2): Form 1040ME with Schedule NR, `computeMePartYear`.
+ *
+ * WP-M2, read 2026-12-03 on maine.gov/revenue (inline-files): the Credit for Income Tax Paid to Other Jurisdiction
+ * worksheets 2024 and 2025 (24_cred_tax_pd_othr_juris_ff_1.pdf, 25_cred_tax_pd_othr_juris_fillable.pdf: lines 1-5, the
+ * Worksheet to Prorate the Tax Paid to Other Jurisdiction, the special instructions for part-year residents; 2026 not
+ * published), Schedule NR 2025 and its instructions (25_1040me_sch_nr_fillable.pdf: nonresidents use the same lines),
+ * the 2024 and 2025 Form 1040ME instructions (Schedule A: nonresidents' personal credits prorated, the dependent
+ * exemption and earned income credits nonrefundable on lines 10 and 13 (2024: 9 and 12), line 14 the credit for tax
+ * paid to other jurisdictions; line A: the property and sales tax fairness credits for residents and part-year residents
+ * only). Schedule A line 14 is `meOtherStateCredit`. Maine has no reciprocal agreement.
+ *
+ * Left to other packages: Schedule NRH (the single election of a married couple with different residency) and the
+ * return itself (WP-O3). Maine has no local income tax.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { formRatio } from './residency.js';
 import type { PartYearInfo } from './residency.js';
 
@@ -224,6 +234,7 @@ function computeMe(ctx: StateContext, rules: MeYearRules, py?: PartYearInfo): St
   const year = ctx.year;
   const st = meFilingStatus(ctx.input.filingStatus);
   const joint = st.key === 'joint' && ctx.input.filingStatus === 'married_joint';
+  const nr = !!py && ctx.residency === 'nonresident';
   const notes: string[] = [];
   const lines: Record<string, number> = {};
   const A1: Record<string, number> = {};
@@ -352,8 +363,8 @@ function computeMe(ctx: StateContext, rules: MeYearRules, py?: PartYearInfo): St
   lines['20-surcharge'] = meSurcharge(lines['19'], st.key, rules);
   lines['20'] = lines['20-schedule'] + lines['20-surcharge'];
   lines['20a'] = typedSum('20a');
-  // ---- Line 21: Schedule NR nonresident credit (part-year residents; nonresidents are WP-M2). Lines 1-20 are figured
-  // as if a full-year resident; the credit is the tax times the non-Maine share of Maine AGI.
+  // ---- Line 21: Schedule NR nonresident credit (part-year residents and nonresidents). Lines 1-20 are figured as if a
+  // full-year resident; the credit is the tax times the non-Maine share of Maine AGI.
   const NR: Record<string, number> = {};
   let share = 1; // Maine-source share (1.0000 minus Schedule NR line 7): the credit worksheets prorate by it
   lines['21'] = 0;
@@ -387,12 +398,18 @@ function computeMe(ctx: StateContext, rules: MeYearRules, py?: PartYearInfo): St
     lines['21'] = NR['9'];
     share = (10000 - NR['7-x10000']) / 10000;
     NR['share-x10000'] = 10000 - NR['7-x10000'];
+    if (nr) {
+      notes.push(`Nonresident: Form 1040ME with Schedule NR. Lines 1-20 are figured as if you lived in Maine all year; the nonresident credit on line 21 is that tax times the non-Maine share of your Maine adjusted gross income (Schedule NR line 7, ${(r7).toFixed(4)}). The dependent exemption, child care and earned income credits are multiplied by the Maine share (${share.toFixed(4)}) and are nonrefundable for a nonresident (Schedule A lines 10, 11 and 13).`);
+      notes.push('Maine taxes a nonresident on income from Maine sources (Worksheet B column E): wages for work done in Maine, including telework from Maine (W-2 box 16 for ME), Maine business, rental and real estate income; interest, dividends and pensions are generally not Maine income for a nonresident (36 M.R.S. § 5142, MRS Rule 806). Enter the Maine wages on each W-2 state line. A nonresident employee working in Maine 12 days or less with no more than $3,000 of Maine-source income owes no Maine tax on that pay (36 M.R.S. § 5142(8-B)); days worked are not asked for here.');
+      notes.push('Schedule NR line 5: each modification is split like the income it comes from and the other modifications by the line 2 ratio (our reading). The property tax and sales tax fairness credits are for Maine residents and part-year residents only, and a nonresident takes no credit for tax paid to other jurisdictions.');
+      if (joint) notes.push('Married filing jointly: if only one of you has Maine-source income, Maine lets you elect to file single on Schedule NRH; that election is not figured here.');
+    } else {
     notes.push(`Part-year Maine resident (${py.label}): Form 1040ME with Schedule NR. Lines 1-20 are figured as if you lived in Maine all year; the nonresident credit on line 21 is that tax times the non-Maine share of your Maine adjusted gross income (Schedule NR line 7, ${(r7).toFixed(4)}). The dependent exemption, child care and earned income credits and the sales tax fairness credit are multiplied by the Maine share (${share.toFixed(4)}).`);
     notes.push('Maine taxes all income received while you were a resident and Maine-source income of the rest of the year (Worksheet B): assign each income item to the period it was received; an amount not assigned is split by days of residence. Maine also allows a month-based split (total / 12 x months of residence) for interest, dividends, pensions and other intangible income when the exact amount is not known.');
     notes.push('Schedule NR line 5: each modification is split like the income it comes from, the pension deduction by the share of pension income received as a nonresident, state tax refunds are not included, and the other modifications by the line 2 ratio (our reading: the instructions ask for the amounts of the nonresident period). Enter typed Schedule A credits (adult dependent care, student loan and other personal credits) already prorated.');
     if (joint) notes.push('Married filing jointly: if your spouse\'s residency differs from yours, Maine lets you elect to file single on Schedule NRH; that election is not figured here.');
     if (panelRows(ctx, 'me-ptfc')[0]) notes.push('Property tax fairness credit: enter only the property tax and rent paid on your Maine home while you were a Maine resident.');
-    if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('The Schedule A credit for income tax paid to other jurisdictions on income of your Maine resident period is not figured for part-year residents yet (WP-M2).');
+    }
   }
   lines['22'] = lines['20'] + lines['20a'] - lines['21'];
 
@@ -404,8 +421,13 @@ function computeMe(ctx: StateContext, rules: MeYearRules, py?: PartYearInfo): St
   SA['11'] = Math.max(0, careCredit - SA['2']);
   if (py && careCredit > 0) { SA['CC-5'] = SA['2']; SA['CC-6'] = SA['11']; SA['2'] = dollars(SA['2'] * share); SA['11'] = dollars(SA['11'] * share); }
   SA['12'] = typedSum('A-12');
-  const osc: ReturnType<typeof legacyOtherStateCredit> = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['22'], Math.max(0, lines['16']));
-  SA['14'] = dollars(osc.total);
+  // Line 14: one Credit for Income Tax Paid to Other Jurisdiction worksheet per state (residents; part-year residents on the
+  // income of the resident period, worksheet line 1 = line 16 - Schedule NR line 6, line 4a on line 20 - line 21).
+  const osc = nr ? { total: 0, credited: [], lines: {}, notes: [] } as OtherStateCreditResult
+    : meOtherStateCredit(ctx, rules, py ? { income: lines['16'] - NR['6'], tax: lines['20'] - lines['21'] } : { income: lines['16'], tax: lines['20'] });
+  SA['14'] = osc.total;
+  Object.assign(lines, osc.lines);
+  osc.notes.forEach(n => notes.push(n));
   ['15', '16', '17', '18', '19', '20'].forEach(l => { SA[l] = typedSum(`A-${l}`); });
   SA['21'] = ['11', '12', '14', '15', '16', '17', '18', '19', '20'].reduce((s, l) => s + SA[l], 0);
   SA['22'] = lines['22'];
@@ -431,6 +453,19 @@ function computeMe(ctx: StateContext, rules: MeYearRules, py?: PartYearInfo): St
   if (py && SA['4'] > 0) { SA['EIC-2-3'] = SA['4']; SA['4'] = dollars(SA['4'] * share); }
   ['5', '6', '7', '8'].forEach(l => { SA[l] = typedSum(`A-${l}`); });
   SA['9'] = ['1', '2', '3', '4', '5', '6', '7', '8'].reduce((s, l) => s + SA[l], 0);
+  // Nonresidents: the dependent exemption and earned income credits are nonrefundable (lines 10 and 13; 2024: 9 and
+  // 12), and the child care credit has no refundable part (line 2 is for residents and part-year residents), all
+  // prorated; Schedule A line 23 is figured again with them.
+  if (nr) {
+    SA['10'] = SA['1']; SA['1'] = 0;
+    SA['13'] = SA['4']; SA['4'] = 0;
+    SA['11'] += SA['2']; SA['2'] = 0;
+    SA['9'] = ['1', '2', '3', '4', '5', '6', '7', '8'].reduce((s, l) => s + SA[l], 0);
+    SA['21'] = ['10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '20'].reduce((s, l) => s + (SA[l] || 0), 0);
+    SA['23'] = Math.min(SA['21'], Math.max(0, SA['22']));
+    lines['23'] = SA['23'];
+    lines['24'] = lines['22'] - lines['23'];
+  }
 
   // ---- Schedule PTFC/STFC.
   const il = fed.incomeLines || {};
@@ -466,7 +501,8 @@ function computeMe(ctx: StateContext, rules: MeYearRules, py?: PartYearInfo): St
       notes.push(`Property tax fairness credit: total income $${PT['3']} is not less than the $${limit} limit.`);
     }
   }
-  PT['17'] = facts.notMaineResident || claimable('taxpayer') ? 0 : meStfc(PT['3'], st.key, lines['13a'], rules);
+  PT['17'] = nr || facts.notMaineResident || claimable('taxpayer') ? 0 : meStfc(PT['3'], st.key, lines['13a'], rules);
+  if (nr) delete PT['16']; // the property tax fairness credit: Maine residents and part-year residents only
   lines['25a'] = dollars(stateWithholding(ctx).amount);
   const other = paymentsFromPanel(ctx, { estimated: '25b', priorYearOverpayment: '25b', extension: '25b' });
   lines['25b'] = dollars(other.reduce((s, p) => s + p.amount, 0));
@@ -508,7 +544,9 @@ function computeMe(ctx: StateContext, rules: MeYearRules, py?: PartYearInfo): St
   const credits: StateCredit[] = [
     nonref('child_care_nonrefundable', 'A-11', 'Child care credit, nonrefundable part', SA['11']),
     nonref('adult_dependent_care_nonrefundable', 'A-12', 'Adult dependent care credit, nonrefundable part', SA['12']),
-    nonref('other_states', 'A-14', 'Credit for income tax paid to other jurisdictions (generic formula until WP-M2)', SA['14']),
+    nonref('dependent_exemption_nonrefundable', 'A-10', 'Dependent exemption tax credit, nonrefundable (nonresidents)', SA['10'] || 0),
+    nonref('eitc_nonrefundable', 'A-13', 'Earned income tax credit, nonrefundable (nonresidents)', SA['13'] || 0),
+    nonref('other_states', 'A-14', 'Credit for income tax paid to other jurisdictions (worksheet, Schedule A line 14)', SA['14']),
     nonref('business_credits', 'A-15', 'Other nonrefundable credits (Schedule A lines 15-20)', ['15', '16', '17', '18', '19', '20'].reduce((s, l) => s + SA[l], 0)),
     refund('dependent_exemption', 'A-1', 'Dependent exemption tax credit', SA['1']),
     refund('child_care', 'A-2', 'Child care credit, refundable part (up to $500)', SA['2']),
@@ -560,12 +598,52 @@ function computeMe(ctx: StateContext, rules: MeYearRules, py?: PartYearInfo): St
     steps,
     notes,
     creditedStates: osc.credited,
+    // The income Maine taxes (Maine AGI less the Schedule NR non-Maine AGI) and the tax after credits.
+    creditBase: { income: py ? lines['16'] - (NR['6'] || 0) : lines['16'], tax: lines['24'] },
   };
 }
 
-/** Part-year resident: Form 1040ME with Schedule NR (the nonresident credit on line 21). */
+/** Part-year resident or nonresident: Form 1040ME with Schedule NR (the nonresident credit on line 21). */
 function computeMePartYear(ctx: StateContext, rules: MeYearRules): StateComputation {
-  return computeMe(ctx, rules, ctx.partYear!);
+  return computeMe(ctx, rules, (ctx.residency === 'nonresident' ? ctx.nonresident : ctx.partYear)!);
+}
+
+/**
+ * WP-M2: Credit for Income Tax Paid to Other Jurisdiction worksheet (2024 and 2025, 36 M.R.S. 5217-A), one per state, for
+ * residents and part-year residents (nonresidents none). Line 1 Maine AGI (`home.income`; part-year: line 16 less
+ * Schedule NR line 6); line 2a the income sourced to and taxed by the other state (part-year: received while a Maine
+ * resident), at most Form 1040ME line 14; lines 2b and 2c (modifications attributable to it) 0; line 3 = 2d / 1, four
+ * places, at most 1.0000; line 4a = Form 1040ME line 20 (part-year: line 20 - line 21; `home.tax`) x line 3; line 4b the
+ * other state's tax, prorated by the Worksheet to Prorate the Tax Paid (line 4 = 2d / the other state's adjusted gross
+ * income, four places) when that state taxed more than line 2d; line 5 the lesser. Whole dollars.
+ */
+function meOtherStateCredit(ctx: StateContext, _rules: MeYearRules, home: OtherStateCreditHome): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (ctx.residency === 'nonresident') return out;
+  const py = ctx.residency === 'part_year';
+  const line14 = dollars(num(ctx.federal.agiCalc.result));
+  const r4 = (n: number) => Math.round(n * 10000 + 1e-9) / 10000;
+  creditableReturns(ctx).forEach(r => {
+    const base = otherStateBase(r);
+    const L2a = Math.max(0, Math.min(dollars(sourcedWhileResident(ctx, r)['11'] || 0), line14));
+    const L2d = L2a;
+    if (L2d <= 0 || home.income <= 0) return;
+    const L3 = L2d >= home.income ? 1 : r4(L2d / home.income);
+    const L4a = dollars(Math.max(0, home.tax) * L3);
+    const P4 = base.income > L2d ? r4(L2d / base.income) : 1;
+    const L4b = dollars(base.tax * P4);
+    const L5 = Math.max(0, Math.min(L4a, L4b));
+    const k = `OJ-${r.state}-`;
+    Object.assign(out.lines, { [`${k}1`]: home.income, [`${k}2a`]: L2a, [`${k}2d`]: L2d, [`${k}3-x10000`]: Math.round(L3 * 10000), [`${k}4a`]: L4a, [`${k}4b`]: L4b, [`${k}5`]: L5 });
+    if (P4 < 1) Object.assign(out.lines, { [`${k}P3`]: dollars(base.income), [`${k}P4-x10000`]: Math.round(P4 * 10000), [`${k}P5`]: dollars(base.tax) });
+    out.credited.push({ fromState: r.state, sourceTaxPaid: L4b, homeAttributableTax: L4a, creditAllowed: L5 });
+    out.total += L5;
+  });
+  if (out.credited.length) {
+    out.lines['OJ-total'] = out.total;
+    out.notes.push(`Credit for income tax paid to other jurisdictions (Schedule A line 14): line 2a is the income ${py ? 'you received while a Maine resident that is ' : ''}sourced to and taxed by the other state (wages for work done there; not income from work in Maine, including telework from Maine), and line 4b is that state's tax as this app figures it, prorated when it taxed more than line 2d. Modifications attributable to that income (lines 2b and 2c), local taxes and Canadian provinces are not figured. Enclose a copy of the other state's return.`);
+  }
+  return out;
 }
 
 const TYPED_LINES: [string, string][] = [
@@ -702,10 +780,12 @@ const PANELS: StatePanelDef[] = [
 export const ME: StateModule<MeYearRules> = {
   code: 'ME',
   name: 'Maine',
-  forms: { resident: 'Form 1040ME', nonresident: 'Form 1040ME (Schedule NR)' },
+  forms: { resident: 'Form 1040ME', nonresident: 'Form 1040ME with Schedule NR (nonresident)' },
   years: ME_RULES,
   computeResident: computeMe,
   partYear: { method: 'income_ratio', form: 'Form 1040ME with Schedule NR (part-year resident)', compute: computeMePartYear },
+  nonresident: { method: 'income_ratio', form: 'Form 1040ME with Schedule NR (nonresident)', compute: computeMePartYear },
+  otherStateCredit: { form: 'Credit for Income Tax Paid to Other Jurisdiction worksheet (Form 1040ME Schedule A line 14)', compute: meOtherStateCredit },
   // Pre-M2: Maine-source income less the base standard deduction, from the year's table (the old table used the 2024
   // single brackets for every status, doubled for joint filers).
   legacyNonresidentTax: (sourced, status, rules) => {

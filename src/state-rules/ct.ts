@@ -26,12 +26,24 @@
  *
  * Part-year residents (WP-M1): Form CT-1040NR/PY with Schedules CT-SI and CT-1040AW, `computeCtPartYear`.
  *
- * Left to other packages: nonresident Form CT-1040NR/PY (WP-M2; the nonresident tax below is the old approximation), the credit for income taxes paid to qualifying jurisdictions (Schedule 2; WP-M2 uses the old
- * generic formula until then), the return itself (WP-O3). Connecticut has no local income tax.
+ * Nonresidents and the credit for income taxes paid to qualifying jurisdictions (WP-M2), read 2026-12-03 on portal.ct.gov:
+ * - Form CT-1040NR/PY instructions 2024 (Rev. 12/24), 2025 (Rev. 12/25) and 2026 (Rev. 12/26): lines 5-12 ("Nonresidents
+ *   or part-year residents must calculate the tax in the same manner as resident individuals. Then ... prorate the
+ *   tax"), Schedule CT-SI for nonresidents (line 1 wages for services performed in Connecticut; interest and dividends
+ *   only from a business carried on in Connecticut), the Employee Apportionment Worksheet, and Schedule 2 lines 53-61
+ *   (part-year residents only: "Nonresidents may not claim a credit for income taxes paid to other jurisdictions").
+ * - Form CT-1040 instructions 2024, 2025 and 2026: Schedule 2 lines 51-59 and the Schedule 2 Worksheet.
+ * - Conn. Gen. Stat. 12-711(b)(2) (cga.ct.gov, chapter 229): the 15-day rule for nonresident employees and the
+ *   convenience-of-the-employer test for residents of a state that uses a similar test. Neither is on the form's lines and
+ *   the app has no days input, so wages are the W-2 Connecticut wages (box 16); the return says so in a note.
+ * Connecticut has no reciprocal agreement: no form or page read lists one, and the nonresident return taxes all
+ * Connecticut-source wages whatever the home state.
+ *
+ * Left to other packages: the return itself (WP-O3). Connecticut has no local income tax.
  */
 import type { BracketDef, FilingStatus, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { bracketTax, dollars, legacyOtherStateCredit, num, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 
 const CTDRS = 'https://portal.ct.gov/-/media/drs/forms';
 const SRC = (year: number, file: string) => `${CTDRS}/${year}/income/${file}`;
@@ -401,8 +413,14 @@ function computeCt(ctx: StateContext, rules: CtYearRules): StateComputation {
   L['67'] = dollars(L['65'] * propDecimal);
   L['68'] = L['65'] - L['67'];
 
-  // ---- Line 7: credit for income taxes paid to qualifying jurisdictions (old generic formula until WP-M2).
-  const osc = legacyOtherStateCredit(ctx, Math.max(0, L['6'] - L['68']), agi);
+  // ---- Line 7: Schedule 2, credit for income taxes paid to qualifying jurisdictions (residents only: a part-year or
+  // nonresident return that uses this computation as its base takes its own Schedule 2, or none). Line 51 is line 5,
+  // line 55 is line 6 less line 11 (the property tax credit, figured first).
+  const osc = ctx.residency === 'resident'
+    ? ctOtherStateCredit(ctx, rules, { tax: Math.max(0, L['6'] - Math.min(L['68'], L['6'])), income: L['5'] })
+    : { total: 0, credited: [], lines: {}, notes: [] } as OtherStateCreditResult;
+  Object.assign(L, osc.lines);
+  notes.push(...osc.notes);
   L['7'] = Math.min(L['6'], dollars(osc.total));
   L['8'] = Math.max(0, L['6'] - L['7']);
   // Line 9: Connecticut alternative minimum tax (Form CT-6251), not figured.
@@ -467,7 +485,7 @@ function computeCt(ctx: StateContext, rules: CtYearRules): StateComputation {
   }
 
   const cr: StateCredit[] = [
-    { id: 'other_states', line: '7', label: 'Credit for income taxes paid to qualifying jurisdictions (Schedule 2; generic formula until WP-M2)', amount: L['7'], refundable: false },
+    { id: 'other_states', line: '7', label: 'Credit for income taxes paid to qualifying jurisdictions (Schedule 2)', amount: L['7'], refundable: false },
     { id: 'property_tax', line: '11', label: 'Property tax credit (Schedule 3)', amount: L['68'], refundable: false },
     { id: 'ct_it', line: '13', label: 'Schedule CT-IT Credit allowable credits', amount: L['13'], refundable: false },
     { id: 'eitc', line: '20a', label: 'Connecticut earned income tax credit (Schedule CT-EITC)', amount: L['20a'], refundable: true },
@@ -508,7 +526,50 @@ function computeCt(ctx: StateContext, rules: CtYearRules): StateComputation {
     steps,
     notes,
     creditedStates: osc.credited,
+    // What another state's credit reads: Connecticut AGI and the income tax after credits (line 14, without use tax).
+    creditBase: { income: L['5'], tax: L['14'] },
   };
+}
+
+/**
+ * Schedule 2, credit for income taxes paid to qualifying jurisdictions, one column per state (lines prefixed `S2-<state>-`).
+ * Resident (Form CT-1040, lines 51-59): line 51 = `home.income` (Connecticut AGI, line 5); line 53 = the Schedule 2
+ * Worksheet line 20 column 2, the income sourced to and taxed by the other state (by the income split, limited to the
+ * income that state taxed); line 54 = 53 / 51, four places, at most 1.0000; line 55 = `home.tax` (line 6 less line 11);
+ * line 56 = 54 x 55; line 57 the tax paid (the other return's tax after its credits); line 58 the lesser of 56 and 57;
+ * line 59 the total.
+ * Part-year resident (Form CT-1040NR/PY, lines 53-61): line 53 = `home.income` (Schedule CT-1040AW line 30 column B);
+ * line 55 = the income of the residency period sourced to and taxed by the other state; line 56 = 55 / 53; line 57 =
+ * `home.tax` (Worksheet line 30 column 1 / line 6 x line 10, figured by the caller); line 58 = 56 x 57; line 59 the tax
+ * paid, prorated by the residency-period income over all the income that state taxed when its return also covers the
+ * nonresident period; line 60 the lesser of 58 and 59; line 61 the total. Nonresidents get no credit.
+ * The total is limited to `home.tax` (the instructions' limit "the amount on line 6" / "line 10").
+ */
+function ctOtherStateCredit(ctx: StateContext, _rules: CtYearRules, home: OtherStateCreditHome): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (ctx.residency === 'nonresident') return out;
+  const py = ctx.residency === 'part_year';
+  const [lIncome, lDouble, lRatio, lTax, lShare, lPaid, lAllowed, lTotal] = py
+    ? ['53', '55', '56', '57', '58', '59', '60', '61'] : ['51', '53', '54', '55', '56', '57', '58', '59'];
+  creditableReturns(ctx).forEach(r => {
+    const base = otherStateBase(r);
+    const doubled = Math.max(0, Math.min(dollars(sourcedWhileResident(ctx, r)['11'] || 0), dollars(base.income)));
+    if (doubled <= 0 || home.income <= 0) return;
+    const ratio = Math.min(1, Math.round((doubled / home.income) * 10000 + 1e-9) / 10000);
+    const share = dollars(home.tax * ratio);
+    const paid = py && base.income > doubled ? dollars(base.tax * doubled / base.income) : dollars(base.tax);
+    const allowed = Math.max(0, Math.min(share, paid));
+    const k = `S2-${r.state}-`;
+    Object.assign(out.lines, { [`${k}${lIncome}`]: home.income, [`${k}${lDouble}`]: doubled, [`${k}${lRatio}-x10000`]: Math.round(ratio * 10000), [`${k}${lTax}`]: home.tax, [`${k}${lShare}`]: share, [`${k}${lPaid}`]: paid, [`${k}${lAllowed}`]: allowed });
+    out.credited.push({ fromState: r.state, sourceTaxPaid: paid, homeAttributableTax: share, creditAllowed: allowed });
+    out.total += allowed;
+  });
+  out.total = Math.min(out.total, home.tax);
+  if (out.credited.length) {
+    out.lines[`S2-${lTotal}`] = out.total;
+    out.notes.push(`Schedule 2: the non-Connecticut income (line ${lDouble}) is the income ${py ? 'of your Connecticut residency period ' : ''}sourced to and taxed by the other state (wages where you worked, property where it is; interest and dividends only from a business there), and the tax paid (line ${lPaid}) is that state's tax as this app figures it. Net losses from a qualifying jurisdiction that line ${lIncome} adds back, the Connecticut modifications related to that income, local taxes and the employer compensation expense tax are not figured. Check the figures against the returns you file.`);
+  }
+  return out;
 }
 
 /**
@@ -519,9 +580,13 @@ function computeCt(ctx: StateContext, rules: CtYearRules): StateComputation {
  * modified by Schedule 1. Line 7 is the greater of lines 5 and 6, line 8 the tax on line 7 (tax tables or Tax Calculation
  * Schedule; nothing at or under $12,000 / $15,000 / $19,000 / $24,000), line 9 = line 6 / line 5 (four places, between 0
  * and 1; 1.0000 when line 6 is not less than line 5), line 10 = line 9 x line 8.
+ *
+ * WP-M2: the same form for a nonresident (Schedule CT-SI Part 1 is the Connecticut-source income only: the residency split
+ * with nothing received as a resident), and line 11, Schedule 2, for a part-year resident (`ctOtherStateCredit`).
  */
 function computeCtPartYear(ctx: StateContext, rules: CtYearRules): StateComputation {
-  const py = ctx.partYear!;
+  const nr = ctx.residency === 'nonresident';
+  const py = (nr ? ctx.nonresident : ctx.partYear)!;
   const full = computeCt(ctx, rules);
   const F = full.lines;
   const col = ctFilingStatus(ctx.input.filingStatus).column;
@@ -532,6 +597,12 @@ function computeCtPartYear(ctx: StateContext, rules: CtYearRules): StateComputat
     const f = keys.reduce((t, k) => t + pl(k).federal, 0);
     return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + pl(k).state, 0) / f)) : py.dayShare;
   };
+  // Schedule CT-1040AW Column B (the residency period), for Schedule 2 line 53 and line 57.
+  const residentShare = (...keys: string[]) => {
+    const f = keys.reduce((t, k) => t + pl(k).federal, 0);
+    return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + pl(k).resident, 0) / f)) : py.dayShare;
+  };
+  let colB30 = 0;
   // Schedule 1 lines (CT-1040 numbering in computeCt) are the CT-1040NR/PY Schedule 1 lines (33-52 on this form).
   ['31', '32', '33', '34', '35', '36', '36a', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48', '48a', '48b', '48c', '48d', '49', '50'].forEach(k => { if (F[k] !== undefined) L[`S1-${k}`] = F[k]; });
   ['1', '2', '3', '4', '5'].forEach(k => { L[k] = F[k]; });
@@ -559,6 +630,7 @@ function computeCtPartYear(ctx: StateContext, rules: CtYearRules): StateComputat
     if (line === '8' || line === '9') a -= fed89 ? pensionSub * pl(line === '8' ? '4b' : '5b').federal / fed89 : (line === '9' ? pensionSub : 0);
     L[`AW-${line}A`] = dollars(a);
     L[`SI-${line}`] = dollars(a * share(...keys));
+    colB30 += dollars(a * residentShare(...keys));
     colA15 += L[`AW-${line}A`];
     si15 += L[`SI-${line}`];
   });
@@ -572,6 +644,8 @@ function computeCtPartYear(ctx: StateContext, rules: CtYearRules): StateComputat
   L['SI-15'] = si15;
   L['AW-29A'] = dollars(pl('adj').federal);
   L['SI-29'] = dollars(pl('adj').federal * share('adj'));
+  colB30 += dollars(otherMods * py.dayShare) - dollars(pl('adj').federal * residentShare('adj'));
+  if (!nr) L['AW-30B'] = colB30;
   L['AW-30A'] = L['AW-15A'] - L['AW-29A'];
   L['SI-30'] = L['SI-15'] - L['SI-29'];
   // "Line 30, Column A, must equal the amount on Form CT-1040NR/PY, Line 5": rounding by line can leave a dollar or two.
@@ -585,7 +659,15 @@ function computeCtPartYear(ctx: StateContext, rules: CtYearRules): StateComputat
   const pct = L['6'] >= L['5'] ? 1 : L['5'] > 0 ? Math.min(1, Math.max(0, Math.round((L['6'] / L['5']) * 10000 + 1e-9) / 10000)) : 0;
   L['9-x10000'] = Math.round(pct * 10000);
   L['10'] = L['7'] <= 0 ? 0 : dollars(L['8'] * pct);
-  L['11'] = 0; // Schedule 2 for the resident period: WP-M2
+  // Line 11: Schedule 2, part-year residents only. Line 57 = Worksheet line 30 column 1 (Column B line 30) / line 6, four
+  // places, at most 1.0000, times line 10.
+  let osc: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (!nr && L['10'] > 0 && L['6'] > 0) {
+    const r57 = Math.min(1, Math.max(0, Math.round((colB30 / L['6']) * 10000 + 1e-9) / 10000));
+    osc = ctOtherStateCredit(ctx, rules, { tax: dollars(L['10'] * r57), income: Math.max(0, colB30) });
+    Object.assign(L, osc.lines);
+  }
+  L['11'] = Math.min(L['10'], dollars(osc.total));
   L['12'] = Math.max(0, L['10'] - L['11']);
   L['13'] = 0; // Form CT-6251: not figured
   L['14'] = L['12'] + L['13'];
@@ -604,14 +686,22 @@ function computeCtPartYear(ctx: StateContext, rules: CtYearRules): StateComputat
   L['24'] = Math.max(0, L['23'] - L['19']);
   L['28'] = Math.max(0, L['19'] - L['23']);
 
-  notes.unshift(`Part-year resident (Connecticut ${py.label}): Form CT-1040NR/PY taxes your income as a resident (line 7, ${L['7'].toLocaleString('en-US')}) and keeps the share from Connecticut sources (line 9, ${pct.toFixed(4)}).`);
-  if (num(F['68']) || num(F['20a'])) notes.push('The property tax credit (Schedule 3) and the Connecticut earned income tax credit are claimed on Form CT-1040 only: Form CT-1040NR/PY has no line for them, so a part-year resident gets neither.');
-  if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for income taxes paid to qualifying jurisdictions during the resident period (line 11, Schedule 2) is not figured for a part-year resident yet (WP-M2).');
+  notes.unshift(nr
+    ? `Nonresident: Form CT-1040NR/PY taxes your income as a resident (line 7, ${L['7'].toLocaleString('en-US')}) and keeps the share from Connecticut sources (line 9, ${pct.toFixed(4)}).`
+    : `Part-year resident (Connecticut ${py.label}): Form CT-1040NR/PY taxes your income as a resident (line 7, ${L['7'].toLocaleString('en-US')}) and keeps the share from Connecticut sources (line 9, ${pct.toFixed(4)}).`);
+  if (num(F['68']) || num(F['20a'])) notes.push(`The property tax credit (Schedule 3) and the Connecticut earned income tax credit are claimed on Form CT-1040 only: Form CT-1040NR/PY has no line for them, so a ${nr ? 'nonresident' : 'part-year resident'} gets neither.`);
+  notes.push(...osc.notes);
   if (pos(ctx.federal.otherTaxesCalc.amt) > 0) notes.push('You owe federal alternative minimum tax: Connecticut AMT (Form CT-6251, line 13) is not figured.');
-  notes.push('Special accrual: income you had a fixed right to before you moved (for example a bonus earned but paid later) belongs to the period before the move (Schedule CT-1040AW Column B if you moved out, Column C if you moved in). Assign such items to that period.');
+  if (nr) {
+    notes.push('Schedule CT-SI line 1 is your W-2 Connecticut wages (box 16). If you worked in and outside Connecticut and your W-2 does not show the Connecticut part, apportion the wages on the Employee Apportionment Worksheet (Connecticut working days over all working days) and enter that W-2 state line. Days you worked outside Connecticut for your own convenience count as Connecticut days when your home state uses a similar convenience test, and an employee present in Connecticut 15 days or fewer in the year has no Connecticut-source wages (Conn. Gen. Stat. 12-711(b)(2)). Neither rule is figured here.');
+    notes.push('Nonresidents may not claim the credit for income taxes paid to other jurisdictions (Schedule 2 is for part-year residents only).');
+  } else {
+    notes.push('Special accrual: income you had a fixed right to before you moved (for example a bonus earned but paid later) belongs to the period before the move (Schedule CT-1040AW Column B if you moved out, Column C if you moved in). Assign such items to that period.');
+  }
   if (L['S1-38'] || L['S1-50']) notes.push('Schedule CT-SI: Schedule 1 modifications are split with the income line they modify; the others (CHET, ABLE, fiduciary and other modifications) by days of residence.');
 
   const cr: StateCredit[] = [
+    { id: 'other_states', line: '11', label: 'Credit for income taxes paid to qualifying jurisdictions (Schedule 2)', amount: L['11'], refundable: false },
     { id: 'ct_it', line: '15', label: 'Schedule CT-IT Credit allowable credits', amount: L['15'], refundable: false },
     { id: 'claim_of_right', line: '22a', label: 'Claim of right credit (Form CT-1040 CRC)', amount: L['22a'], refundable: true },
     { id: 'pe_tax', line: '22b', label: 'Pass-through entity tax credit (Schedule CT-PE)', amount: L['22b'], refundable: true },
@@ -624,7 +714,7 @@ function computeCtPartYear(ctx: StateContext, rules: CtYearRules): StateComputat
     step('1', 'Federal adjusted gross income'), step('5', 'Connecticut adjusted gross income'),
     step('6', 'Income from Connecticut sources (Schedule CT-SI)'), step('7', 'Greater of line 5 or line 6'),
     step('8', 'Income tax on line 7'), step('9-x10000', 'Line 6 / line 5 (x 10,000)'), step('10', 'Connecticut tax (line 8 x line 9)'),
-    step('15', 'Schedule CT-IT credits'), step('16', 'Connecticut income tax'), step('17', 'Individual use tax'), step('19', 'Total tax'),
+    step('11', 'Credit for income taxes paid to qualifying jurisdictions (Schedule 2)'), step('15', 'Schedule CT-IT credits'), step('16', 'Connecticut income tax'), step('17', 'Individual use tax'), step('19', 'Total tax'),
     step('23', 'Payments and refundable credits'), step('24', 'Overpayment'), step('28', 'Tax due'),
   ];
   return {
@@ -632,6 +722,9 @@ function computeCtPartYear(ctx: StateContext, rules: CtYearRules): StateComputat
     filingStatusLabel: full.filingStatusLabel,
     startingPoint: { label: 'Form CT-1040NR/PY line 1: federal adjusted gross income', amount: L['1'] },
     stateIncome: L['6'],
+    creditedStates: osc.credited,
+    // What another state's credit reads: income from Connecticut sources (line 6) and the income tax after credits (line 16).
+    creditBase: { income: L['6'], tax: L['16'] },
     deductions: 0,
     exemptions: 0,
     taxableIncome: L['7'],
@@ -743,8 +836,11 @@ export const CT: StateModule<CtYearRules> = {
   computeResident: computeCt,
   // WP-M1: Form CT-1040NR/PY for a part-year resident (tax on all income times the Connecticut-source share, line 9).
   partYear: { method: 'income_ratio', form: 'Form CT-1040NR/PY (part-year resident)', compute: computeCtPartYear },
-  // Pre-M2: Table B on the income sourced to Connecticut, no exemption (the old table did the same, with a head of
-  // household schedule derived by a multiplier).
+  // WP-M2: the same form for a nonresident (Schedule CT-SI) and Schedule 2 on CT-1040 and CT-1040NR/PY.
+  nonresident: { method: 'income_ratio', form: 'Form CT-1040NR/PY (nonresident)', compute: computeCtPartYear },
+  otherStateCredit: { form: 'Schedule 2 (Form CT-1040, Form CT-1040NR/PY)', compute: ctOtherStateCredit },
+  // The old table's nonresident approximation. Not used while `nonresident` is set: Table B on the income sourced to
+  // Connecticut, no exemption.
   legacyNonresidentTax: (sourced, status, rules) => {
     const taxable = Math.max(0, sourced);
     return { taxable, tax: bracketTax(taxable, rules.brackets[ctFilingStatus(status).column]), deduction: 0 };

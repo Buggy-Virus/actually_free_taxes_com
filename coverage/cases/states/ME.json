@@ -2688,6 +2688,236 @@
         "stateReturnsCalc.ME.lines.25a": 600,
         "stateReturnsCalc.ME.lines.35": 31
       }
+    },
+    {
+      "id": "ME.2025.nonresident_nh_wages_schedule_nr",
+      "jurisdiction": "ME",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_nr_fillable.pdf",
+      "sourceNote": "2025 Schedule NR and instructions (nonresidents: Form 1040ME lines 1-20 on total federal AGI as a full-year resident; line 1b Maine-source income, 1c non-Maine income; line 2 = 1c / 1a; line 6 non-Maine AGI; line 7 = line 6 / Form 1040ME line 16, four places; line 9 = line 20 x line 7 = line 21); 2025 Form 1040ME instructions (standard deduction 15,000 single, phased out by (line 16 - 100,000) / 75,000; exemption 5,150; Schedule A: the property and sales tax fairness credits for residents and part-year residents only); 2025 rate schedule (single over 63,450: 4,028 plus 7.15%). Single New Hampshire resident: Maine W-2 50,000 (withholding 2,000), New Hampshire W-2 80,000. Line 14 = line 16 = 130,000; line 17 = 15,000 - 15,000 x .4000 = 9,000; line 18 = 5,150; line 19 = 115,850; line 20 = 4,028 + 52,400 x 7.15% = 7,774.60 = 7,775; Schedule NR: 1a 130,000, 1b 50,000, 1c 80,000, line 2 .6154, line 4 = line 6 = 80,000, line 7 = 80,000 / 130,000 = .6154, line 9 = 7,775 x .6154 = 4,784.74 = 4,785 = line 21; line 22 = 2,990 = line 24; amount due 2,990 - 2,000 = 990.",
+      "covers": [
+        "ME.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NH",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NH",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ME.residentStatus": "non_resident",
+        "stateReturnsCalc.ME.lines.16": 130000,
+        "stateReturnsCalc.ME.lines.19": 115850,
+        "stateReturnsCalc.ME.lines.20": 7775,
+        "stateReturnsCalc.ME.lines.NR-1b": 50000,
+        "stateReturnsCalc.ME.lines.NR-6": 80000,
+        "stateReturnsCalc.ME.lines.NR-7-x10000": 6154,
+        "stateReturnsCalc.ME.lines.NR-9": 4785,
+        "stateReturnsCalc.ME.lines.21": 4785,
+        "stateReturnsCalc.ME.lines.24": 2990,
+        "stateReturnsCalc.ME.lines.25e": 0,
+        "stateReturnsCalc.ME.totalTax": 2990,
+        "stateReturnsCalc.ME.amountOwed": 990
+      }
+    },
+    {
+      "id": "ME.2024.nonresident_nh_wages_schedule_nr",
+      "jurisdiction": "ME",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_sch_nr_fillable_0.pdf",
+      "sourceNote": "2024 Schedule NR (the same lines as 2025) and 2024 Form 1040ME instructions (standard deduction 14,600 single, phased out by (line 16 - 97,150) / 75,000; exemption 5,000); 2024 rate schedule (single over 61,600: 3,911 plus 7.15%). Single New Hampshire resident: Maine W-2 50,000 (withholding 2,000), New Hampshire W-2 80,000. Line 17 = 14,600 - 14,600 x .4380 = 14,600 - 6,395 = 8,205; line 19 = 130,000 - 8,205 - 5,000 = 116,795; line 20 = 3,911 + 55,195 x 7.15% = 7,857.44 = 7,857; Schedule NR line 7 = 80,000 / 130,000 = .6154; line 9 = 7,857 x .6154 = 4,835.20 = 4,835 = line 21; line 24 = 3,022; amount due 1,022.",
+      "covers": [
+        "ME.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NH",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NH",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ME.residentStatus": "non_resident",
+        "stateReturnsCalc.ME.lines.17": 8205,
+        "stateReturnsCalc.ME.lines.19": 116795,
+        "stateReturnsCalc.ME.lines.20": 7857,
+        "stateReturnsCalc.ME.lines.NR-7-x10000": 6154,
+        "stateReturnsCalc.ME.lines.21": 4835,
+        "stateReturnsCalc.ME.lines.24": 3022,
+        "stateReturnsCalc.ME.totalTax": 3022,
+        "stateReturnsCalc.ME.amountOwed": 1022
+      }
+    },
+    {
+      "id": "ME.2025.resident_ny_wages_other_jurisdiction_credit",
+      "jurisdiction": "ME",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_cred_tax_pd_othr_juris_fillable.pdf",
+      "sourceNote": "Two-state case. 2025 Credit for Income Tax Paid to Other Jurisdiction worksheet (line 1 Form 1040ME line 16; line 2a the income sourced to and taxed by the other jurisdiction; line 2d = 2a + 2b - 2c; line 3 = 2d / 1, four places; line 4a = Form 1040ME line 20 x line 3; line 4b the income tax paid to the other jurisdiction on the line 2d income; line 5 the lesser, to Schedule A line 14); 2025 New York IT-203 (the pilot's figure: 7,006 x .3846 = 2,695). Single Maine resident: Maine W-2 80,000 (withholding 3,000), New York W-2 50,000. Form 1040ME line 16 = 130,000, line 20 = 7,775 (as the nonresident case); worksheet: line 1 = 130,000, 2a = 2d = 50,000, line 3 = .3846, 4a = 7,775 x .3846 = 2,990.27 = 2,990, 4b = 2,695 (New York taxed only the 50,000), line 5 = 2,695 = Schedule A line 14 = line 23; line 24 = 7,775 - 2,695 = 5,080; amount due 5,080 - 3,000 = 2,080.",
+      "covers": [
+        "ME.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ME",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.totalTax": 2695,
+        "stateReturnsCalc.ME.lines.20": 7775,
+        "stateReturnsCalc.ME.lines.OJ-NY-1": 130000,
+        "stateReturnsCalc.ME.lines.OJ-NY-2d": 50000,
+        "stateReturnsCalc.ME.lines.OJ-NY-3-x10000": 3846,
+        "stateReturnsCalc.ME.lines.OJ-NY-4a": 2990,
+        "stateReturnsCalc.ME.lines.OJ-NY-4b": 2695,
+        "stateReturnsCalc.ME.lines.OJ-NY-5": 2695,
+        "stateReturnsCalc.ME.lines.A-14": 2695,
+        "stateReturnsCalc.ME.creditForOtherStates": 2695,
+        "stateReturnsCalc.ME.lines.24": 5080,
+        "stateReturnsCalc.ME.totalTax": 5080,
+        "stateReturnsCalc.ME.amountOwed": 2080
+      }
+    },
+    {
+      "id": "ME.2025.part_year_ny_wages_other_jurisdiction_credit",
+      "jurisdiction": "ME",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_cred_tax_pd_othr_juris_fillable.pdf",
+      "sourceNote": "Two-state case. 2025 Credit for Income Tax Paid to Other Jurisdiction worksheet with its special instructions for part-year residents (line 1 = Form 1040ME line 16 - Schedule NR line 6; line 2a only income of the Maine residency period sourced to and taxed by the other jurisdiction; line 4a = (line 20 - line 21) x line 3; line 4b prorated by the Worksheet to Prorate the Tax Paid: line 4 = page 1 line 2d / the other jurisdiction's adjusted gross income, four places, line 6 = tax x line 4); 2025 Schedule NR; 2025 New York IT-203 (the pilot's figure: 7,470 x .2674 = 1,997). Single, Maine resident January 1 to June 30, 2025 (181 of 365 days), Texas from July 1. W-2s: Maine 25,000 (Maine period, withholding 1,000), New York 36,500 (worked in New York all year, split by days: 18,100 in the Maine period), Texas 75,000. Form 1040ME line 16 = 136,500; line 17 = 15,000 - 15,000 x .4867 = 7,699; line 19 = 136,500 - 7,699 - 5,150 = 123,651; line 20 = 4,028 + 60,201 x 7.15% = 8,332.37 = 8,332; Schedule NR: 1b = 43,100, 1c = line 6 = 93,400, line 7 = .6842, line 9 = 8,332 x .6842 = 5,700.75 = 5,701 = line 21; line 22 = 2,631; worksheet: line 1 = 136,500 - 93,400 = 43,100, 2a = 2d = 18,100, line 3 = .4200, 4a = 2,631 x .4200 = 1,105.02 = 1,105; proration: other state AGI 36,500, line 4 = 18,100 / 36,500 = .4959, line 6 = 1,997 x .4959 = 990.31 = 990 = 4b; line 5 = 990 = Schedule A line 14; line 24 = 2,631 - 990 = 1,641; amount due 641.",
+      "covers": [
+        "ME.credit_other_states",
+        "ME.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "ME",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 25000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 36500,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 36500,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 75000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 75000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.totalTax": 1997,
+        "stateReturnsCalc.ME.residentStatus": "part_year",
+        "stateReturnsCalc.ME.lines.20": 8332,
+        "stateReturnsCalc.ME.lines.NR-6": 93400,
+        "stateReturnsCalc.ME.lines.21": 5701,
+        "stateReturnsCalc.ME.lines.22": 2631,
+        "stateReturnsCalc.ME.lines.OJ-NY-1": 43100,
+        "stateReturnsCalc.ME.lines.OJ-NY-2d": 18100,
+        "stateReturnsCalc.ME.lines.OJ-NY-3-x10000": 4200,
+        "stateReturnsCalc.ME.lines.OJ-NY-4a": 1105,
+        "stateReturnsCalc.ME.lines.OJ-NY-P4-x10000": 4959,
+        "stateReturnsCalc.ME.lines.OJ-NY-4b": 990,
+        "stateReturnsCalc.ME.lines.OJ-NY-5": 990,
+        "stateReturnsCalc.ME.lines.A-14": 990,
+        "stateReturnsCalc.ME.lines.24": 1641,
+        "stateReturnsCalc.ME.totalTax": 1641,
+        "stateReturnsCalc.ME.amountOwed": 641
+      }
     }
   ]
 }

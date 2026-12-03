@@ -2289,6 +2289,232 @@
         "stateReturnsCalc.RI.lines.39": 490,
         "stateReturnsCalc.RI.refund": 590
       }
+    },
+    {
+      "id": "RI.2025.nonresident_nv_wages_schedule_ii",
+      "jurisdiction": "RI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/2025%201040NR%20Instructions_d.pdf",
+      "sourceNote": "2025 RI-1040NR instructions: lines 1-10 as a resident; line 11 'If you are a NONRESIDENT with income from outside Rhode Island, complete ... RI Schedule II'; Schedule II Part 1 column A Rhode Island sources (line 1 wages 'received for services performed in Rhode Island'), column B the federal amounts, line 13 = 12A / 12B (four places, 1.0000 at most, 0.0000 if zero or less), line 14 = line 10, line 15 = line 14 x line 13 (whole dollars, as vendor test 1 in 2025_1040NR_Tests.pdf prints: 12A 167,230 / 12B 196,490 = .8511, 6,672 x .8511 = 5,679); 2025 Tax Rate and Worksheets (standard deduction 10,900, exemption 5,100, Tax Computation Worksheet for taxable income of $100,000 or more: x 4.75% less 799.00). Single Nevada resident: Rhode Island W-2 50,000 (withholding 2,000), Nevada W-2 80,000. Line 1 = line 3 = 130,000; line 7 = 130,000 - 10,900 - 5,100 = 114,000; line 8 = 114,000 x 4.75% - 799.00 = 4,616.00; line 10 = 4,616; Schedule II: 12A = 50,000, 12B = 130,000, line 13 = .3846, line 15 = 4,616 x .3846 = 1,775.31 = 1,775 = line 11; total tax 1,775; refund 225.",
+      "covers": [
+        "RI.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.RI.residentStatus": "non_resident",
+        "stateReturnsCalc.RI.lines.7": 114000,
+        "stateReturnsCalc.RI.lines.10": 4616,
+        "stateReturnsCalc.RI.lines.II-12A": 50000,
+        "stateReturnsCalc.RI.lines.II-12B": 130000,
+        "stateReturnsCalc.RI.lines.II-13-x10000": 3846,
+        "stateReturnsCalc.RI.lines.II-15": 1775,
+        "stateReturnsCalc.RI.lines.11": 1775,
+        "stateReturnsCalc.RI.totalTax": 1775,
+        "stateReturnsCalc.RI.refund": 225
+      }
+    },
+    {
+      "id": "RI.2024.nonresident_nv_wages_schedule_ii",
+      "jurisdiction": "RI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%20NR%20Instructions%20-%20Updated%2012092024.pdf",
+      "sourceNote": "2024 RI-1040NR instructions (Schedule II Part 1 the same as 2025: line 13 = 12A / 12B four places, line 15 = line 14 x line 13); 2024 Tax Rate and Worksheets (standard deduction 10,550, exemption 4,950, Tax Computation Worksheet x 4.75% less 774.50). Single Nevada resident: Rhode Island W-2 50,000, Nevada W-2 80,000. Line 7 = 130,000 - 10,550 - 4,950 = 114,500; line 8 = 114,500 x 4.75% - 774.50 = 4,664.25 = line 10; line 13 = 50,000 / 130,000 = .3846; line 15 = 4,664.25 x .3846 = 1,793.87, whole dollars 1,794 (as vendor test 1 rounds) = line 11.",
+      "covers": [
+        "RI.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.RI.residentStatus": "non_resident",
+        "stateReturnsCalc.RI.lines.10": 4664.25,
+        "stateReturnsCalc.RI.lines.II-13-x10000": 3846,
+        "stateReturnsCalc.RI.lines.II-15": 1794,
+        "stateReturnsCalc.RI.totalTax": 1794
+      }
+    },
+    {
+      "id": "RI.2025.resident_ny_wages_schedule_ii",
+      "jurisdiction": "RI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-12/2025%201040R%20Instructions%20122025.pdf",
+      "sourceNote": "Two-state case. 2025 RI-1040 instructions, RI Schedule II (line 23 = line 8 less Schedule I; line 24 the income derived from the other state, 'the net amounts of income that appear on the face of the other state's return'; line 25 = line 3; line 26 = 24 / 25, at most 1.0000; line 27 = 23 x 26; line 28 the tax due and paid; line 29 the smallest of 23, 27 and 28); 2025 Tax Computation Worksheet; 2025 New York IT-203 (the pilot's figure: 7,006 x .3846 = 2,695). Single Rhode Island resident: Rhode Island W-2 80,000 (withholding 3,000), New York W-2 50,000. Line 3 = 130,000; line 7 = 114,000; line 8 = 4,616.00; Schedule I 0; line 23 = 4,616.00; line 24 = 50,000; line 25 = 130,000; line 26 = .3846 (four places, this session's reading, as Schedule III); line 27 = 1,775.31; line 28 = 2,695; line 29 = 1,775.31 = line 9b; line 10a = 2,840.69; refund 159.31.",
+      "covers": [
+        "RI.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "RI",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.totalTax": 2695,
+        "stateReturnsCalc.RI.lines.23": 4616,
+        "stateReturnsCalc.RI.lines.24": 50000,
+        "stateReturnsCalc.RI.lines.25": 130000,
+        "stateReturnsCalc.RI.lines.26-x10000": 3846,
+        "stateReturnsCalc.RI.lines.27": 1775.31,
+        "stateReturnsCalc.RI.lines.28": 2695,
+        "stateReturnsCalc.RI.lines.29": 1775.31,
+        "stateReturnsCalc.RI.lines.9b": 1775.31,
+        "stateReturnsCalc.RI.lines.10a": 2840.69,
+        "stateReturnsCalc.RI.creditForOtherStates": 1775.31,
+        "stateReturnsCalc.RI.totalTax": 2840.69,
+        "stateReturnsCalc.RI.refund": 159.31
+      }
+    },
+    {
+      "id": "RI.2025.part_year_ny_wages_schedule_iii_part_2",
+      "jurisdiction": "RI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "rounding": "cent",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/2025%201040NR%20Instructions_d.pdf",
+      "sourceNote": "Two-state case. 2025 RI-1040NR instructions, RI Schedule III Part 1 (lines 12-16) and Part 2 (line 17 = Part 1 line 16; line 18 the income taxed by another state while a Rhode Island resident; line 19 = line 13; line 20 = 18 / 19 at most 1.0000; line 21 = 17 x 20; line 22 the tax due and paid; line 23 = line 18; line 24 the other state's adjusted gross income; line 25 = 23 / 24; line 26 = 22 x 25; line 27 the smallest of 17, 21 and 26; line 28 = 17 - 27 = line 11); four-place ratios as vendor test 3 prints line 20 (35,000 / 42,143 = .8305); whole dollars as test 3 prints line 16; 2025 New York IT-203 (the pilot's figure: 7,470 x .2674 = 1,997). Single, Rhode Island resident January 1 to June 30, 2025 (181 of 365 days), Texas from July 1. W-2s: Rhode Island 25,000 (Rhode Island period, withholding 1,000), New York 36,500 (worked in New York all year, split by days: 18,100 in the Rhode Island period), Texas 75,000. Line 3 = 136,500; line 7 = 136,500 - 10,900 - 5,100 = 120,500; line 8 = 120,500 x 4.75% - 799.00 = 4,924.75 = line 10; Schedule III: 12A = 136,500, 12B = 43,100, 12D = 0, line 13 = 43,100, line 14 = .3158, line 16 = 4,924.75 x .3158 = 1,555.24 = 1,555; Part 2: 17 = 1,555, 18 = 18,100, 19 = 43,100, 20 = .4200, 21 = 653.10 = 653, 22 = 1,997, 23 = 18,100, 24 = 36,500 (the income on the New York return; this session's reading of 'total adjusted gross income reported on the income tax return filed with the other state'), 25 = .4959, 26 = 990.31 = 990, 27 = 653, 28 = 902 = line 11; refund 98.",
+      "covers": [
+        "RI.credit_other_states",
+        "RI.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "RI",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 25000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 36500,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 36500,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 75000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 75000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.totalTax": 1997,
+        "stateReturnsCalc.RI.residentStatus": "part_year",
+        "stateReturnsCalc.RI.lines.10": 4924.75,
+        "stateReturnsCalc.RI.lines.S3-13": 43100,
+        "stateReturnsCalc.RI.lines.S3-14-x10000": 3158,
+        "stateReturnsCalc.RI.lines.S3-16": 1555,
+        "stateReturnsCalc.RI.lines.III-NY-18": 18100,
+        "stateReturnsCalc.RI.lines.III-NY-20-x10000": 4200,
+        "stateReturnsCalc.RI.lines.III-NY-21": 653,
+        "stateReturnsCalc.RI.lines.III-NY-24": 36500,
+        "stateReturnsCalc.RI.lines.III-NY-25-x10000": 4959,
+        "stateReturnsCalc.RI.lines.III-NY-26": 990,
+        "stateReturnsCalc.RI.lines.S3-27": 653,
+        "stateReturnsCalc.RI.lines.S3-28": 902,
+        "stateReturnsCalc.RI.lines.11": 902,
+        "stateReturnsCalc.RI.totalTax": 902,
+        "stateReturnsCalc.RI.refund": 98
+      }
     }
   ]
 }

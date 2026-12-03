@@ -2056,6 +2056,231 @@
         "stateReturnsCalc.DE.lines.48": 1425,
         "stateReturnsCalc.DE.amountOwed": 525
       }
+    },
+    {
+      "id": "DE.2025.nonresident_nv_wages_pit_non",
+      "jurisdiction": "DE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-NON_Instructions_2025-01.pdf",
+      "sourceNote": "2025 PIT-NON instructions: Column A the federal return, Column B Delaware-source income (line 1: wages 'reported as Delaware income on your W-2'); line 30a / 30b, line 38, line 42; the tax rate schedule for taxable income of $60,000 or more ($2,943.50 plus 6.6% over $60,000); line 43 proration decimal four places ('0.41666 rounded off equals 0.4167'), 'multiply this amount by your proration decimal'; line 44a 'Multiply the total personal credit by your proration decimal'. Single Nevada resident: Delaware W-2 40,000 (withholding 2,000), Nevada W-2 60,000. Column A line 17 = 100,000, column B = 40,000; 30a = 40,000, 30b = line 38 = 100,000; standard deduction 3,250 (line 41); line 42 = 96,750; tax = 2,943.50 + 36,750 x 6.6% (2,425.50) = 5,369.00; decimal = 40,000 / 100,000 = .4000; line 43 = 5,369 x .4000 = 2,147.60 = 2,148; line 44a = 110 x .4000 = 44; line 45 = 0 (part-year residents only); line 48 = 2,104; line 49 withholding 2,000; line 55 balance due 104.",
+      "covers": [
+        "DE.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 40000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DE.residentStatus": "non_resident",
+        "stateReturnsCalc.DE.lines.A-17": 100000,
+        "stateReturnsCalc.DE.lines.30a": 40000,
+        "stateReturnsCalc.DE.lines.30b": 100000,
+        "stateReturnsCalc.DE.lines.42": 96750,
+        "stateReturnsCalc.DE.lines.43-tax": 5369,
+        "stateReturnsCalc.DE.lines.43-x10000": 4000,
+        "stateReturnsCalc.DE.lines.43": 2148,
+        "stateReturnsCalc.DE.lines.44a": 44,
+        "stateReturnsCalc.DE.lines.45": 0,
+        "stateReturnsCalc.DE.lines.48": 2104,
+        "stateReturnsCalc.DE.totalTax": 2104,
+        "stateReturnsCalc.DE.amountOwed": 104
+      }
+    },
+    {
+      "id": "DE.2024.nonresident_nv_wages_pit_non",
+      "jurisdiction": "DE",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/PIT_Instructions/PIT-NON_TY24_2024-01_Instructions.pdf",
+      "sourceNote": "2024 PIT-NON instructions (the same lines and rules as 2025: line 1 column B the Delaware wages on the W-2, line 43 proration decimal four places, line 44a prorated; rate schedule $2,943.50 plus 6.6% over $60,000, standard deduction 3,250). Single Nevada resident, Delaware W-2 40,000, Nevada W-2 60,000: 30a 40,000, 30b 100,000, line 42 96,750, tax 5,369.00, decimal .4000, line 43 2,148, line 44a 44, line 48 2,104.",
+      "covers": [
+        "DE.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 40000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DE.residentStatus": "non_resident",
+        "stateReturnsCalc.DE.lines.43-x10000": 4000,
+        "stateReturnsCalc.DE.lines.43": 2148,
+        "stateReturnsCalc.DE.lines.48": 2104,
+        "stateReturnsCalc.DE.totalTax": 2104
+      }
+    },
+    {
+      "id": "DE.2025.resident_pa_wages_line_28",
+      "jurisdiction": "DE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
+      "sourceNote": "Two-state case. 2025 PIT-RES instructions, Line 28 Other State Tax Credit and the Line 28 Worksheet (1 the AGI from the other state return, 2 Delaware AGI line 12, 3 = 1 / 2 or 100%, 4 line 24, 5 = 3 x 4, 6 taxes paid to the other state net of credits, 7 the smaller of 5 and 6); rate schedule; Pennsylvania PA-40 nonresident (the pilot's figure: 40,000 x 3.07% = 1,228). Single Delaware resident: Delaware W-2 60,000 (withholding 3,000), Pennsylvania W-2 40,000. PIT-RES: line 12 = 100,000; standard deduction 3,250; line 23 = 96,750; line 24 = 2,943.50 + 36,750 x 6.6% = 5,369; worksheet: line 1 = 40,000; line 2 = 100,000; line 3 = .4000; line 4 = 5,369; line 5 = 2,147.60 = 2,148; line 6 = 1,228; line 7 = 1,228 = line 28; line 27a = 110; line 32 = 1,338; line 33 = 4,031; withholding 3,000; balance due 1,031.",
+      "covers": [
+        "DE.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DE",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1228
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 1228,
+        "stateReturnsCalc.DE.lines.24": 5369,
+        "stateReturnsCalc.DE.lines.28W-PA-1": 40000,
+        "stateReturnsCalc.DE.lines.28W-PA-2": 100000,
+        "stateReturnsCalc.DE.lines.28W-PA-3-x10000": 4000,
+        "stateReturnsCalc.DE.lines.28W-PA-5": 2148,
+        "stateReturnsCalc.DE.lines.28W-PA-6": 1228,
+        "stateReturnsCalc.DE.lines.28W-PA-7": 1228,
+        "stateReturnsCalc.DE.lines.28": 1228,
+        "stateReturnsCalc.DE.lines.33": 4031,
+        "stateReturnsCalc.DE.creditForOtherStates": 1228,
+        "stateReturnsCalc.DE.totalTax": 4031,
+        "stateReturnsCalc.DE.amountOwed": 1031
+      }
+    },
+    {
+      "id": "DE.2025.part_year_pa_wages_line_45",
+      "jurisdiction": "DE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-NON_Instructions_2025-01.pdf",
+      "sourceNote": "Two-state case. 2025 PIT-NON instructions: Column B, lines 30a, 30b, 38, 42, 43, 44a, and Line 45 Other State Tax Credit (Part-year Residents Only) with the Line 45 Worksheet (1 the other state's AGI, 2 line 38, 3 the income from the other state while a Delaware resident, 4 the total income from the other state, 5 line 43, 6 the other state's tax net of credits, 7 = 1 / 2, 8 = 7 x 5, 9 = 3 / 4, 10 = 9 x 6, 11 the lesser of 5, 8 and 10; ratios to four places, this session's reading, as the form rounds its proration decimal); Pennsylvania PA-40 nonresident (the pilot's figure: 36,500 x 3.07% = 1,120.55 = 1,121). Single, Delaware resident January 1 to June 30, 2025 (181 of 365 days), Texas from July 1. W-2s: Delaware 30,000 (Delaware period, withholding 1,500), Pennsylvania 36,500 (worked in Pennsylvania all year, split by days: 18,100 in the Delaware period), Texas 50,000. Column A = 116,500; column B = 30,000 + 18,100 = 48,100; 30a 48,100, 30b = line 38 = 116,500; line 42 = 113,250; tax = 2,943.50 + 53,250 x 6.6% (3,514.50) = 6,458; decimal = 48,100 / 116,500 = .4129; line 43 = 6,458 x .4129 = 2,666.51 = 2,667; line 44a = 110 x .4129 = 45; worksheet: 1 = 36,500, 2 = 116,500, 3 = 18,100, 4 = 36,500, 5 = 2,667, 6 = 1,121, 7 = .3133, 8 = 835.57 = 836, 9 = .4959, 10 = 555.90 = 556, 11 = 556 = line 45; line 47 = 601; line 48 = 2,066; withholding 1,500; balance due 566.",
+      "covers": [
+        "DE.credit_other_states",
+        "DE.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "DE",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 36500,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 36500,
+                "stateTaxWithheld": 1100
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 1121,
+        "stateReturnsCalc.DE.residentStatus": "part_year",
+        "stateReturnsCalc.DE.lines.30a": 48100,
+        "stateReturnsCalc.DE.lines.43-x10000": 4129,
+        "stateReturnsCalc.DE.lines.43": 2667,
+        "stateReturnsCalc.DE.lines.44a": 45,
+        "stateReturnsCalc.DE.lines.45W-PA-3": 18100,
+        "stateReturnsCalc.DE.lines.45W-PA-7-x10000": 3133,
+        "stateReturnsCalc.DE.lines.45W-PA-8": 836,
+        "stateReturnsCalc.DE.lines.45W-PA-9-x10000": 4959,
+        "stateReturnsCalc.DE.lines.45W-PA-10": 556,
+        "stateReturnsCalc.DE.lines.45W-PA-11": 556,
+        "stateReturnsCalc.DE.lines.45": 556,
+        "stateReturnsCalc.DE.lines.48": 2066,
+        "stateReturnsCalc.DE.totalTax": 2066,
+        "stateReturnsCalc.DE.amountOwed": 566
+      }
     }
   ]
 }
