@@ -2253,6 +2253,388 @@
         "stateReturnsCalc.HI.lines.27": 88,
         "stateReturnsCalc.HI.lines.34": -2043
       }
+    },
+    {
+      "id": "HI.2025.part_year_ratio_example",
+      "jurisdiction": "HI",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
+      "sourceNote": "2025 N-15 instructions, Line 37 Ratio of Hawaii AGI to Total AGI: \"line 35, Column A is $90,000; and line 35, Column B is $60,000. The ratio of Hawaii AGI to total AGI is 0.67 (60,000/90,000 = 0.666 rounded to 0.67)\" (computed to three places, then rounded to two). Inputs that give those lines: single; Texas January 1 - June 30, 2025, Hawaii July 1 - December 31; W-2 of $30,000 with Texas wages and W-2 of $60,000 with Hawaii wages (Hawaii period): column A line 35 = 90,000, column B line 35 = 60,000.",
+      "covers": [
+        "HI.part_year"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "HI",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.residentStatus": "part_year",
+        "stateReturnsCalc.HI.lines.A-35": 90000,
+        "stateReturnsCalc.HI.lines.B-35": 60000,
+        "stateReturnsCalc.HI.lines.37-x100": 67
+      }
+    },
+    {
+      "id": "HI.2024.part_year_ratio_example",
+      "jurisdiction": "HI",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n15ins.pdf",
+      "sourceNote": "2024 N-15 instructions, Line 37 Ratio of Hawaii AGI to Total AGI: \"line 35, Column A is $90,000; and line 35, Column B is $60,000. The ratio of Hawaii AGI to total AGI is 0.67 (60,000/90,000 = 0.666 rounded to 0.67)\" (computed to three places, then rounded to two). Inputs that give those lines: single; Texas January 1 - June 30, 2024, Hawaii July 1 - December 31; W-2 of $30,000 with Texas wages and W-2 of $60,000 with Hawaii wages (Hawaii period): column A line 35 = 90,000, column B line 35 = 60,000.",
+      "covers": [
+        "HI.part_year"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "HI",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.residentStatus": "part_year",
+        "stateReturnsCalc.HI.lines.A-35": 90000,
+        "stateReturnsCalc.HI.lines.B-35": 60000,
+        "stateReturnsCalc.HI.lines.37-x100": 67
+      }
+    },
+    {
+      "id": "HI.2025.part_year_income_example",
+      "jurisdiction": "HI",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
+      "sourceNote": "2025 N-15 instructions p. 11, \"Example: Hawaii Income of a Part-Year Resident\": T, unmarried, resident of Arizona on January 1, moved to Hawaii on April 1, 2025. (1) $20,000 gain on Arizona real property sold March 20: none in Column B; (2) $25,000 commissions for policies sold after April 1: all in Column B; (3) $12,000 commissions for policies sold before April 1, $4,000 earned before April 1: $8,000 in Column B; (4) $1,200 consulting for an Arizona client throughout the year: \"9/12 x $1,200, or $900, shall be reported in Column B\". Column B income = 25,000 + 8,000 + 900 = 33,900. Inputs: periods Arizona January 1 - March 31 and Hawaii April 1 - December 31; the gain as a long-term sale assigned to the Arizona period; the commissions as three 1099-NEC forms, assigned as the example allocates them ($4,000 and $300 to the Arizona period, the rest to Hawaii; the framework's day split would give $904 for item 4, so the example's 9/12 is entered). Only column B income (the federal lines' Hawaii part, before adjustments) is checked: the self-employment tax adjustment is outside the example.",
+      "covers": [
+        "HI.part_year"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "from": "2025-01-01",
+            "to": "2025-03-31"
+          },
+          {
+            "id": 2,
+            "state": "HI",
+            "from": "2025-04-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Policies after April 1",
+              "amount": 25000
+            },
+            {
+              "id": 2,
+              "type": "1099-NEC",
+              "payer": "Policies before April 1",
+              "amount": 12000
+            },
+            {
+              "id": 3,
+              "type": "1099-NEC",
+              "payer": "Arizona consulting client",
+              "amount": 1200
+            }
+          ],
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Arizona land",
+              "proceeds": 120000,
+              "costBasis": 100000,
+              "term": "long"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 2,
+            "item": "source:2",
+            "periodId": 1,
+            "amount": 4000
+          },
+          {
+            "id": 3,
+            "item": "source:2",
+            "periodId": 2
+          },
+          {
+            "id": 4,
+            "item": "source:3",
+            "periodId": 1,
+            "amount": 300
+          },
+          {
+            "id": 5,
+            "item": "source:3",
+            "periodId": 2
+          },
+          {
+            "id": 6,
+            "item": "capital",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.residentStatus": "part_year",
+        "stateReturnsCalc.HI.lines.B-income": 33900
+      }
+    },
+    {
+      "id": "HI.2025.part_year_move_in_july",
+      "jurisdiction": "HI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
+      "sourceNote": "Hand calculation on the 2025 N-15 (instructions pp. 11-28). Single; Texas January 1 - June 30, Hawaii July 1 - December 31, 2025 (184 days). W-2 $30,000 with Texas wages, W-2 $36,000 with Hawaii wages (withheld $1,500), interest $3,650 split by days (184 x $10 = $1,840 in the Hawaii period). Column A line 35 = 69,650; column B line 35 = 36,000 + 1,840 = 37,840. Line 37: 37,840 / 69,650 = 0.5432..., three places 0.543, two places 0.54. Line 40a $4,400, line 40b = 4,400 x 0.54 = 2,376. Line 41 = 35,464. Line 42a $1,144, line 42b = 1,144 x 0.54 = 617.76, $618. Line 43 = 34,846. Line 44 from the 2025 tax table row $34,800-$34,849 (single): the schedule at $34,825 = 859 + 6.8% x 10,825 = 1,595.10, $1,595. No food/excise credit (federal AGI $40,000 or more, single; and fewer than nine months in Hawaii). Line 54 = 1,500; line 65 owed 95.",
+      "covers": [
+        "HI.part_year",
+        "HI.rates_brackets",
+        "HI.standard_deduction",
+        "HI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "HI",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "HI",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 36000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 36000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.residentStatus": "part_year",
+        "stateReturnsCalc.HI.lines.A-35": 69650,
+        "stateReturnsCalc.HI.lines.B-35": 37840,
+        "stateReturnsCalc.HI.lines.37-x100": 54,
+        "stateReturnsCalc.HI.lines.40b": 2376,
+        "stateReturnsCalc.HI.lines.41": 35464,
+        "stateReturnsCalc.HI.lines.42b": 618,
+        "stateReturnsCalc.HI.lines.43": 34846,
+        "stateReturnsCalc.HI.lines.44": 1595,
+        "stateReturnsCalc.HI.lines.54": 1500,
+        "stateReturnsCalc.HI.amountOwed": 95
+      }
+    },
+    {
+      "id": "HI.2024.part_year_move_out_mfj_credits",
+      "jurisdiction": "HI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n15ins.pdf",
+      "sourceNote": "Hand calculation from the 2024 Form N-15 instructions. Married filing jointly, two children, Hawaii residents Jan 1 – Oct 31 2024 (305 days, more than nine months), then Texas. Federal AGI 30,000 (line 36 and Column A line 35); Column B line 35 = the 25,000 Hawaii wages. Line 37 ratio 25,000/30,000 = 0.8333, truncated to 0.833 and rounded to 0.83. Standard deduction 8,800 x 0.83 = 7,304 (line 40b); line 41 = 17,696. Exemptions 4 x 1,144 = 4,576 x 0.83 = 3,798 (line 42b); taxable income 13,898; tax from the 2024 tax table, married joint = 456. Food/excise credit (N-311, more than nine months in Hawaii, AGI 30,000-<40,000 row) 4 x 110 = 440 (line 45). Hawaii EITC (N-356) 40% of the federal EITC 6,879 = 2,752 (N-356 line 3), times the Column B line 35 / line 36 ratio 0.83 = 2,284 (line 49). Refundable credits 2,724 exceed tax 456 by 2,268; plus 500 withheld, refund 2,768. The nine-month test is approximated here by resident days; N-311 counts physical presence in Hawaii.",
+      "covers": [
+        "HI.part_year",
+        "HI.eitc",
+        "HI.other_credits.food_excise",
+        "HI.rates_brackets",
+        "HI.standard_deduction",
+        "HI.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "TX",
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1988-02-02",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1989-03-03",
+          "idType": "ssn"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Leilani",
+              "dateOfBirth": "2016-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kai",
+              "dateOfBirth": "2019-07-07",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "HI",
+            "from": "2024-01-01",
+            "to": "2024-10-31"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-11-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 25000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          },
+          {
+            "box1": 5000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.residentStatus": "part_year",
+        "stateReturnsCalc.HI.lines.36": 30000,
+        "stateReturnsCalc.HI.lines.B-35": 25000,
+        "stateReturnsCalc.HI.lines.37-x100": 83,
+        "stateReturnsCalc.HI.lines.40b": 7304,
+        "stateReturnsCalc.HI.lines.41": 17696,
+        "stateReturnsCalc.HI.lines.42b": 3798,
+        "stateReturnsCalc.HI.lines.43": 13898,
+        "stateReturnsCalc.HI.lines.44": 456,
+        "stateReturnsCalc.HI.lines.PY-nine-months": 1,
+        "stateReturnsCalc.HI.lines.45": 440,
+        "stateReturnsCalc.HI.lines.N356-3": 2752,
+        "stateReturnsCalc.HI.lines.N356-6-x100": 83,
+        "stateReturnsCalc.HI.lines.N356-7": 2284,
+        "stateReturnsCalc.HI.lines.54": 500,
+        "stateReturnsCalc.HI.lines.64a": 2768
+      }
     }
   ]
 }
