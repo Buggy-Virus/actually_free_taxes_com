@@ -285,12 +285,20 @@
     {
       "id": "AZ.part_year",
       "category": "part_year",
-      "title": "Part-year resident Form 140PY",
+      "title": "Part-year resident Form 140PY (Arizona column, income ratio for exemptions and the dependent credit)",
       "form": "Form 140PY",
       "authority": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PYi.pdf",
-      "status": "not_modeled",
-      "gap": "No residency dates in the inputs; Form 140PY allocation and proration are not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Form 140PY is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures): lines 15-26 FEDERAL and ARIZONA columns from the residency split (W-2 state lines; other items by days unless assigned); line 27 ratio (three places, the instructions' zero and negative rules); exemptions prorated (line 51); standard deduction in full; the dependent tax credit prorated (Table I line 4) and reduced on line 25; the family income and increased excise tax credits as on Form 140. Remaining: itemized deductions (Schedule A(PY) / A(PYN)) and the page 3 charitable gifts are taken by days of residence, not by when they were paid; additions and subtractions typed in panels are taken as entered, and the automatic ones (non-Arizona municipal interest, U.S. obligation interest, Social Security, military pay, the post-2011 capital gain subtraction) follow the Arizona share of their income line; box 13 (active duty military, no proration) is not offered; Form 140PY-SBI is not offered; the excise credit counts all dependents (only Arizona residents count); the credit for taxes paid to other states (Form 309, line 61) and Arizona-source income of the nonresident period beyond the W-2 state lines are WP-M2.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PYi.pdf",
+        "finding": "2025 and 2024 Form 140PY and instructions read 2026-12-02 (FORMS_INDIVIDUAL_<year>_140PY_f.pdf, 140PYi.pdf; same part-year rules both years): ARIZONA column = income received while a resident plus Arizona-source income while a nonresident (lines 15-24); line 27 = line 26 / line 25 rounded to three decimal places, not over 1.000, with rules for zero and negative amounts, and three examples (.547, .279, 1.000); line 51 = line 50 x line 27 (not for active duty military, box 13); line 53 Tax Tip 'The standard deduction is not prorated', itemized deductions on Schedule A(PY) or A(PYN); line 59 'Part-year residents are required to apportion their Dependent Tax Credit by the Arizona income tax ratio' (Table I line 4), reduction on line 25 over $200,000 / $400,000; line 60 Worksheet I = line 52 + line 51 + line 28; line 66 excise credit on line 25 ($25,000 / $12,500), dependents who are Arizona residents; Form 140PY has no property tax credit line."
+      },
+      "engineFile": "src/state-rules/az.ts",
+      "engineAnchor": "partYear: { method: 'prorated_deductions', form: 'Form 140PY (part-year resident)', compute: computeAzPartYear }",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.part_year_mfj_move_out_dependents"
     },
     {
       "id": "AZ.eitc",
