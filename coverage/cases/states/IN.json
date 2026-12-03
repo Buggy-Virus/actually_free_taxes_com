@@ -3912,6 +3912,240 @@
         "stateReturnsCalc.IN.lines.8": 1283,
         "stateReturnsCalc.IN.amountOwed": 183
       }
+    },
+    {
+      "id": "IN.2025.nonresident_nv_wages",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16921",
+      "sourceNote": "2025 IT-40PNR booklet (Schedule A, Proration, Schedule D, line 8 at 3%). Single, Nevada resident all year: W-2 50,000 for work in Indiana (Indiana withheld 1,500), W-2 50,000 in Nevada. Schedule A line 1: Column A 100,000, Column B 50,000; line 21A 100,000, 21B 50,000; Box 21D = 50,000 / 100,000 = .500; line 36B = 50,000 = IT-40PNR line 1. Schedule D: line 7 = 1,000 (filer), line 9 = 1,000 x .500 = 500 = line 6. Line 7 = 50,000 - 500 = 49,500; line 8 = 49,500 x 3% = 1,485. Withheld 1,500; overpayment 15.",
+      "covers": [
+        "IN.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IN.residentStatus": "non_resident",
+        "stateReturnsCalc.IN.lines.SA-1B": 50000,
+        "stateReturnsCalc.IN.lines.SA-21D-x1000": 500,
+        "stateReturnsCalc.IN.lines.1": 50000,
+        "stateReturnsCalc.IN.lines.D-9": 500,
+        "stateReturnsCalc.IN.lines.7": 49500,
+        "stateReturnsCalc.IN.lines.8": 1485,
+        "stateReturnsCalc.IN.totalTax": 1485,
+        "stateReturnsCalc.IN.refund": 15
+      }
+    },
+    {
+      "id": "IN.2024.nonresident_pa_reciprocity_rent",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16380",
+      "sourceNote": "2024 IT-40PNR booklet: Group B reciprocal agreement (Pennsylvania) covers wages, salaries, tips and commissions only; a resident of a reciprocal state with other Indiana income files the IT-40PNR; Schedule A lines 1-2 leave out Indiana wages earned as a resident of a reciprocal state; line 12 rents from Indiana property. Single, Pennsylvania resident: W-2 40,000 for work in Indiana, rental property in Indiana: rents 18,000 less expenses 5,000 and depreciation 3,000 = 10,000. Schedule A: line 1B = 0, line 12B = 10,000; 21A = 50,000, 21B = 10,000; Box 21D = .200; line 36B = 10,000 = line 1. Schedule D line 9 = 1,000 x .200 = 200. Line 7 = 9,800; line 8 = 9,800 x 3.05% = 298.90 -> 299. Owed 299 (county tax not figured).",
+      "covers": [
+        "IN.nonresident_sourcing",
+        "IN.reciprocity"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 18000,
+            "expenses": 5000,
+            "depreciation": 3000,
+            "propertyState": "IN"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IN.residentStatus": "non_resident",
+        "stateReturnsCalc.IN.lines.SA-1B": 0,
+        "stateReturnsCalc.IN.lines.SA-12B": 10000,
+        "stateReturnsCalc.IN.lines.SA-21D-x1000": 200,
+        "stateReturnsCalc.IN.lines.D-9": 200,
+        "stateReturnsCalc.IN.lines.8": 299,
+        "stateReturnsCalc.IN.totalTax": 299,
+        "stateReturnsCalc.IN.amountOwed": 299
+      }
+    },
+    {
+      "id": "IN.2025.resident_ny_wages_group_a",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "Two-state case (Indiana resident credit for New York tax). 2025 IT-40 booklet, Schedule 6 line 5, Group A Worksheet; 2025 IT-203. Single, Indiana resident: W-2 60,000 for work in New York (NY withheld 3,000), W-2 40,000 in Indiana (Indiana withheld 1,200). IT-203: tax on 92,000 (100,000 - 8,000) = 4,952; income percentage 60,000 / 100,000 = .6000; New York tax 4,952 x .6 = 2,971.20 -> 2,971. IT-40: line 1 = 100,000; line 6 = 1,000; line 7 = 99,000; line 8 = 99,000 x 3% = 2,970. Group A Worksheet: A = 2,971; B = 60,000 x 3% = 1,800; C = 2,970; credit = least = 1,800 = Schedule 6 line 5 = line 8 (offset credits). Tax 2,970 - 1,800 = 1,170; withheld 1,200; overpayment 30.",
+      "covers": [
+        "IN.credit_other_states",
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IN",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.totalTax": 2971,
+        "stateReturnsCalc.IN.lines.8": 2970,
+        "stateReturnsCalc.IN.lines.S6-5-NY-A": 2971,
+        "stateReturnsCalc.IN.lines.S6-5-NY-B": 1800,
+        "stateReturnsCalc.IN.lines.S6-5-NY-C": 2970,
+        "stateReturnsCalc.IN.lines.S6-5": 1800,
+        "stateReturnsCalc.IN.lines.13": 1800,
+        "stateReturnsCalc.IN.refund": 30
+      }
+    },
+    {
+      "id": "IN.2024.resident_pa_rent_group_a",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16379",
+      "sourceNote": "Two-state case: Pennsylvania is a reciprocal state for wages only, so rent from Pennsylvania property goes through the Group A Worksheet (2024 IT-40 booklet, Group B). Single, Indiana resident: W-2 50,000 in Indiana (withheld 1,500); rental property in Pennsylvania: 18,000 - 5,000 - 3,000 = 10,000. PA-40 (nonresident): 10,000 x 3.07% = 307. IT-40: line 1 = 60,000; line 7 = 59,000; line 8 = 59,000 x 3.05% = 1,799.50 -> 1,800. Group A Worksheet: A = 307; B = 10,000 x 3.05% = 305; C = 1,800; credit 305. Tax 1,495; withheld 1,500; overpayment 5.",
+      "covers": [
+        "IN.credit_other_states",
+        "IN.reciprocity",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IN",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 18000,
+            "expenses": 5000,
+            "depreciation": 3000,
+            "propertyState": "PA"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 307,
+        "stateReturnsCalc.IN.lines.8": 1800,
+        "stateReturnsCalc.IN.lines.S6-5-PA-A": 307,
+        "stateReturnsCalc.IN.lines.S6-5-PA-B": 305,
+        "stateReturnsCalc.IN.lines.S6-5": 305,
+        "stateReturnsCalc.IN.refund": 5
+      }
+    },
+    {
+      "id": "IN.2025.nonresident_az_reverse_credit",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.in.gov/dor/files/reference/ib28.pdf",
+      "sourceNote": "Reverse credit (Group C). IB #28 (December 2024): a resident of Arizona, Oregon or DC with Indiana income files the IT-40PNR and claims a credit for taxes paid to the state of residence for the Indiana source income; the credit is the least of that tax, the Indiana rate times the income taxed by both, and the Indiana tax; 2025 IT-40PNR booklet Schedule G line 5. Single, Arizona resident: W-2 50,000 in Arizona, W-2 50,000 for work in Indiana (Indiana withheld 1,500). Arizona Form 140: 100,000 - 15,750 standard deduction = 84,250 x 2.5% = 2,106 (no Form 309 credit for Indiana tax: Arizona's list of states that credit Arizona residents themselves). IT-40PNR: Box 21D = .500, line 1 = 50,000, line 6 = 500, line 7 = 49,500, line 8 = 1,485. Schedule G line 5: income taxed by both = 50,000; A = Arizona tax on the Indiana-source income = 2,106 x 50,000 / 100,000 = 1,053 (the session's reading: the home tax in the share the Indiana income is of the income Arizona taxed); B = 50,000 x 3% = 1,500; C = 1,485; credit 1,053. Indiana tax 1,485 - 1,053 = 432; withheld 1,500; overpayment 1,068.",
+      "covers": [
+        "IN.credit_other_states",
+        "IN.nonresident_sourcing",
+        "AZ.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.totalTax": 2106,
+        "stateReturnsCalc.IN.residentStatus": "non_resident",
+        "stateReturnsCalc.IN.lines.8": 1485,
+        "stateReturnsCalc.IN.lines.S6-5-AZ-A": 1053,
+        "stateReturnsCalc.IN.lines.S6-5-AZ-B": 1500,
+        "stateReturnsCalc.IN.lines.S6-5": 1053,
+        "stateReturnsCalc.IN.totalTax": 432,
+        "stateReturnsCalc.IN.refund": 1068
+      }
     }
   ]
 }
