@@ -1,4 +1,5 @@
 import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { formRatio } from './residency.js';
 const OTR = 'https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments';
 const BOOK_2024 = `${OTR}/2024_D40_Booklet_021925.pdf`;
 const BOOK_2025 = `${OTR}/2025_D40_Book_082026_v1.pdf`;
@@ -138,6 +139,36 @@ export function dcItemized(sa, dcAgi, separate) {
     F.n = F.g + F.m;
     return F;
 }
+/**
+ * Calculation D (part-year residents): DC itemized deductions of the resident period, with the 5% reduction over
+ * $200,000 ($100,000 separate). Line b ("portion of Line a that applies to the time you were a DC resident") and the
+ * tax lines c, e, f and h are the Schedule A amounts times `share` (the days ratio unless the user gives the resident
+ * part), since the federal return does not say when each expense was paid.
+ */
+export function dcPartYearItemized(sa, share, dcAgi, separate) {
+    const D = {};
+    D.a = dollars(pos(sa['17']));
+    D.b = dollars(D.a * share);
+    D.c = Math.min(D.b, dollars(pos(sa['7']) * share));
+    D.d = D.b - D.c;
+    D.e = dollars(pos(sa['5b']) * share);
+    D.f = dollars(pos(sa['6']) * share);
+    D.g = D.d + D.e + D.f;
+    const threshold = separate ? 100000 : 200000;
+    if (dcAgi <= threshold) {
+        D.o = D.g;
+        return D;
+    }
+    D.h = dollars((pos(sa['4']) + pos(sa['9']) + pos(sa['15'])) * share);
+    D.i = D.g - D.h;
+    D.j = dcAgi;
+    D.k = threshold;
+    D.l = D.j - D.k;
+    D.m = dollars(D.l * 0.05);
+    D.n = Math.max(0, D.i - D.m);
+    D.o = D.h + D.n;
+    return D;
+}
 /** DC EITC worksheet for filers without a qualifying child, Section C (lines 1-8). */
 export function dcChildlessEitc(earned, agi, rules) {
     const c = rules.childless;
@@ -195,7 +226,7 @@ function ageAt(dateOfBirth, year) {
         return null;
     return year - Number(dateOfBirth.slice(0, 4));
 }
-function computeDc(ctx, rules) {
+function computeDc(ctx, rules, py) {
     const fed = ctx.federal;
     const input = ctx.input;
     const year = ctx.year;
@@ -227,16 +258,28 @@ function computeDc(ctx, rules) {
         });
         muni = Math.max(0, dollars(muni) - modSum('dc_bond_interest'));
     }
+    // Part-year: "Lines 2 - 7 below include only the amounts related to the time you resided in DC"; interest read from the
+    // 1099s is prorated by the days ratio ("additions or subtractions amounts not previously prorated"). Line 1: "the
+    // portion of adjustments (from Federal Form 1040 ...) that relate to the time you resided outside DC", added back
+    // because line 8 takes out the whole of the nonresident period's income.
+    if (py)
+        muni = dollars(muni * py.ratio);
+    lines['A-1'] = py ? dollars(num(py.info.lines['adj']?.federal) - num(py.info.lines['adj']?.resident)) : 0;
     lines['A-7-muni'] = muni;
     lines['A-7'] = muni + modSum('other_add');
-    lines['A-9'] = lines['A-7'];
+    lines['A-9'] = lines['A-1'] + lines['A-7'];
     lines['6'] = lines['A-9'];
     lines['7'] = lines['4'] + lines['5'] + lines['6'];
     // ---- Lines 8-15: subtractions.
     const s1 = fed.schedule1Lines || {};
-    lines['8'] = 0; // part-year residents (WP-M1)
-    lines['9'] = dollars(pos(s1['1']));
-    lines['10'] = dollars(pos(fed.socialSecurity?.taxable));
+    // Line 8 (part-year): "For each type of income reported on your federal 1040 ... determine the amount you received when
+    // you were domiciled in DC. Subtract that amount from your total income", leaving out unemployment benefits, which
+    // line 13 subtracts in full. Lines 9 and 10 then subtract only the resident period's part of the refund and of Social
+    // Security (the rest is already in line 8).
+    const pyLine = (k) => (py ? py.info.lines[k] : undefined);
+    lines['8'] = py ? dollars((num(pyLine('9')?.federal) - num(pyLine('9')?.resident)) - (num(pyLine('s1-7')?.federal) - num(pyLine('s1-7')?.resident))) : 0;
+    lines['9'] = py ? dollars(Math.max(0, num(pyLine('s1-1')?.resident))) : dollars(pos(s1['1']));
+    lines['10'] = py ? dollars(Math.min(pos(fed.socialSecurity?.taxable), Math.max(0, num(pyLine('6b')?.resident)))) : dollars(pos(fed.socialSecurity?.taxable));
     lines['11'] = rules.franchiseIncomeSubtraction ? modSum('franchise_income') : 0;
     if (!rules.franchiseIncomeSubtraction && modSum('franchise_income') > 0)
         notes.push('From 2026 income taxed on a DC franchise or fiduciary return is no longer subtracted on line 11; DC allows a nonrefundable credit for your share of the franchise tax paid instead (enter it as a Schedule U credit).');
@@ -256,7 +299,7 @@ function computeDc(ctx, rules) {
     let usInt = 0;
     sources.forEach(s => { if (s.type === '1099-INT')
         usInt += Math.max(0, pos(s.treasuryInterest) - pos(s.treasuryBondPremium)); });
-    B['1'] = dollars(usInt) + modSum('us_obligation');
+    B['1'] = dollars(py ? dollars(usInt) * py.ratio : usInt) + modSum('us_obligation');
     // Line 6: DC College Savings Plan, up to $4,000 per account owner ($8,000 joint if each spouse is an owner). A one-amount
     // panel saved before this module is the couple's total, capped at $4,000 ($8,000 joint).
     const owners = (k, cap) => {
@@ -278,7 +321,7 @@ function computeDc(ctx, rules) {
     B['13'] = modSum('other_sub');
     // 2026: the federal Schedule 1-A deductions DC now allows (tips, overtime, car loan interest, senior deduction).
     const a1 = fed.additionalDeductionsCalc;
-    B['1A'] = rules.allowsSchedule1A && a1 ? dollars(pos(a1.tipsDeduction) + pos(a1.overtimeDeduction) + pos(a1.carLoanInterestDeduction) + pos(a1.seniorDeduction)) : 0;
+    B['1A'] = rules.allowsSchedule1A && a1 ? dollars((pos(a1.tipsDeduction) + pos(a1.overtimeDeduction) + pos(a1.carLoanInterestDeduction) + pos(a1.seniorDeduction)) * (py ? py.ratio : 1)) : 0;
     B['16'] = B['1'] + B['6'] + B['7a'] + B['8'] + B['9'] + B['13'] + B['1A'];
     lines['14'] = B['16'];
     lines['15'] = lines['8'] + lines['9'] + lines['10'] + lines['11'] + lines['12'] + lines['13'] + lines['14'];
@@ -289,7 +332,15 @@ function computeDc(ctx, rules) {
     const itemize = fedItemized || spouseItemizes;
     let G = {};
     let F = {};
-    if (itemize) {
+    const C = {};
+    let D = {};
+    if (itemize && py) {
+        // Calculation D: the resident period's itemized deductions.
+        D = dcPartYearItemized(fed.itemizedCalc.scheduleALines || {}, py.ratio, lines['16'], status === 'separate');
+        lines['18'] = D.o;
+        notes.push('Calculation D: DC allows only the itemized deductions paid while you were domiciled in DC (and, of state and local taxes, only the real estate and other taxes paid to DC). Your federal Schedule A amounts are prorated here by days of DC residence; replace them with the actual amounts on your D-40.');
+    }
+    else if (itemize) {
         F = dcItemized(fed.itemizedCalc.scheduleALines || {}, lines['16'], status === 'separate');
         lines['18'] = F.n;
         if (spouseItemizes && !fedItemized)
@@ -313,6 +364,14 @@ function computeDc(ctx, rules) {
         G.g = G.f * (unmarried ? rules.additional.unmarried : rules.additional.married);
         G.h = G.a + G.g;
         lines['18'] = G.h;
+        if (py) {
+            // Calculation C: the standard deduction times the days in DC over 365 (366), four places.
+            C.a = G.h;
+            C.b = py.info.residentDays;
+            C['c-x10000'] = Math.round(py.ratio * 10000);
+            C.d = dollars(C.a * py.ratio);
+            lines['18'] = C.d;
+        }
     }
     lines['17'] = itemize ? 1 : 0; // 1 = itemized, 0 = standard
     lines['19'] = Math.max(0, lines['16'] - lines['18']);
@@ -345,9 +404,30 @@ function computeDc(ctx, rules) {
         lines['20'] = dcTax(lines['19']);
     }
     // ---- Lines 21-26: nonrefundable credits, tax.
-    lines['21'] = dollars(pos((fed.creditsCalc.form2441 || {})['9c']) * 0.32);
     const cr = panelRows(ctx, 'dc-credits')[0] || {};
-    const osc = legacyOtherStateCredit(ctx, lines['20'], Math.max(0, lines['16']));
+    const f2441 = fed.creditsCalc.form2441 || {};
+    const K = {};
+    if (py && pos(f2441['9c']) > 0) {
+        // Form D-2441 (part-year residents): the full-year credit (federal line 9c x .32) times expenses paid while a DC
+        // resident over the year's expenses (federal Form 2441 line 3).
+        K['1'] = dollars(pos(f2441['3']));
+        const given = cr.careExpensesWhileResident !== undefined && cr.careExpensesWhileResident !== null && String(cr.careExpensesWhileResident) !== '';
+        K['2'] = given ? Math.min(K['1'], dollars(pos(cr.careExpensesWhileResident))) : dollars(K['1'] * py.ratio);
+        const k3 = given ? formRatio(K['2'], K['1'], 4) : py.ratio;
+        K['3-x10000'] = Math.round(k3 * 10000);
+        K['4'] = dollars(pos(f2441['9c']) * 0.32);
+        K['5'] = dollars(K['4'] * k3);
+        lines['21'] = K['5'];
+        if (!given)
+            notes.push('Form D-2441 line 2: enter the dependent care expenses you paid while a DC resident (DC credits panel). Until you do, the credit is prorated by days of DC residence.');
+    }
+    else {
+        lines['21'] = dollars(pos(f2441['9c']) * 0.32);
+    }
+    // Part-year: the credit for tax paid to other states on income of the resident period is WP-M2.
+    const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['20'], Math.max(0, lines['16']));
+    if (py && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
+        notes.push('Schedule U line 2, the credit for income tax paid to other states on income of your DC resident period, is not figured for a part-year resident yet (WP-M2).');
     lines['U-2'] = dollars(osc.total);
     lines['U-other'] = dollars(pos(cr.nonrefundable));
     lines['22'] = lines['U-2'] + lines['U-other'];
@@ -369,6 +449,11 @@ function computeDc(ctx, rules) {
         if (fedEic > 0 && children > 0) {
             lines['27c'] = dollars(fedEic);
             lines['27d'] = dollars(fedEic * rules.eitcRate);
+            // Part-year: "multiply by your credit ... amounts" the days ratio.
+            if (py) {
+                lines['27d-full'] = lines['27d'];
+                lines['27d'] = dollars(lines['27d'] * py.ratio);
+            }
         }
         else {
             // Section A when the federal credit was not allowed: age 25 to 64, investment income, no Schedule E.
@@ -380,7 +465,9 @@ function computeDc(ctx, rules) {
             const rental = pos(fed.scheduleECalc?.grossRents) > 0;
             if (fedQualified || (ageOk && investment <= rules.childless.investmentLimit && !rental)) {
                 W = dcChildlessEitc(lines['27b'], lines['4'], rules);
-                lines['27e'] = W.credit;
+                // Part-year: "you must prorate the credit attributable to the time of your DC residency" (worksheet lines 5 and 8;
+                // booklet example: $649 x 0.1945 = $126).
+                lines['27e'] = py ? dollars(W.credit * py.ratio) : W.credit;
                 if (!fedQualified && ages.length === 0 && W.credit > 0)
                     notes.push('DC EITC without a qualifying child: you (or your spouse) must be at least 25 and under 65 at the end of the year; enter dates of birth to have this checked.');
             }
@@ -427,6 +514,19 @@ function computeDc(ctx, rules) {
         notes.push('Line 25: if anyone on the return lacked health coverage for any month, figure the shared responsibility payment on Schedule HSR and enter it (DC credits panel).');
     if (input.filingStatus === 'married_joint' && status === 'joint' && pos(fed.personIncome?.spouse?.earnedIncome) > 0 && pos(fed.personIncome?.taxpayer?.earnedIncome) > 0)
         notes.push('Both spouses have income: filing separately on the same return (Calculation J) may give a lower DC tax. Choose it in the DC filing panel.');
+    if (py) {
+        lines['PY-days'] = py.info.residentDays;
+        lines['PY-ratio-x10000'] = Math.round(py.ratio * 10000);
+        notes.push(`Part-year DC resident (${py.info.label}): ${py.info.residentDays} of ${py.info.yearDays} days, ratio ${py.ratio.toFixed(4)}. DC taxes the income you received while domiciled in DC; line 8 subtracts the rest.`);
+        if (py.info.items.some(i => i.parts.some(p => p.how === 'days')))
+            notes.push('DC taxes income received while you were domiciled in DC. Income not assigned to a residency period is split by days of residence here: assign each item to the period in which you received it.');
+        if (lines['22'] > 0 || lines['28'] > 0 || lines['29'] > 0)
+            notes.push('Part-year residents prorate all credits by the time domiciled in DC: enter the Schedule U and Schedule H credits for your DC resident period (they are taken as entered).');
+        if (modSum('529') + modSum('teacher_materials') + modSum('teacher_tuition') + modSum('disability') + modSum('other_sub') + modSum('other_add') + modSum('survivor') > 0)
+            notes.push('Part-year: enter only the DC additions and subtractions of your DC resident period (for example college savings contributions made while you lived in DC); they are taken as entered.');
+        if (num(py.info.lines['9']?.sourced) > 0)
+            notes.push('Income from DC sources while you were a nonresident is not taxed on the D-40 (DC does not tax a nonresident\'s wages; DC rental and business income over $12,000 goes on Form D-30, WP-M2).');
+    }
     rules.provisional.forEach(n => notes.push(n));
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
     const refd = (id, line, label, amount) => ({ id, line, label, amount, refundable: true });
@@ -446,8 +546,9 @@ function computeDc(ctx, rules) {
     const step = (line, label) => ({ line, label, amount: lines[line] || 0 });
     const steps = [
         step('4', 'Federal adjusted gross income'), step('5', 'Franchise tax deducted'), step('6', 'Other additions (Schedule I)'),
+        ...(py ? [step('8', 'Income received while domiciled outside DC')] : []),
         step('15', 'Total subtractions'), step('16', 'DC adjusted gross income'),
-        step('18', itemize ? 'DC itemized deductions (Calculation F)' : 'Standard deduction'), step('19', 'DC taxable income'),
+        step('18', itemize ? (py ? 'DC itemized deductions (Calculation D)' : 'DC itemized deductions (Calculation F)') : (py ? 'Part-year standard deduction (Calculation C)' : 'Standard deduction')), step('19', 'DC taxable income'),
         step('20', status === 'separate_same_return' ? 'Tax (Calculation J)' : 'Tax'), step('21', 'Child and dependent care credit'),
         step('22', 'Schedule U nonrefundable credits'), step('24', 'Tax after nonrefundable credits'), step('25', 'Health care shared responsibility'),
         step('26', 'Total tax'), step('27', 'DC earned income tax credit'), step('28', 'Property tax credit'), step('29', 'Schedule U refundable credits'),
@@ -466,11 +567,22 @@ function computeDc(ctx, rules) {
         credits,
         otherTaxes,
         payments,
-        lines: Object.assign(lines, prefixed('B', B), prefixed('F', F), prefixed('G', G), prefixed('J', J), prefixed('EITC', W)),
+        lines: Object.assign(lines, prefixed('B', B), prefixed('C', C), prefixed('D', D), prefixed('F', F), prefixed('G', G), prefixed('J', J), prefixed('EITC', W), prefixed('D2441', K)),
         steps,
         notes,
         creditedStates: osc.credited,
     };
+}
+/**
+ * WP-M1: Form D-40 for a part-year resident (method 'prorated_deductions'), read 2026-12-03 in the 2024 and 2025 D-40
+ * booklets (Part-Year Resident and Part-Year Instructions, Schedule S Calculations C and D, line 8, Schedule I
+ * Calculation A line 1, the EITC worksheet's part-year lines and example) and the 2024 and 2025 Forms D-2441. Income
+ * is the part received while domiciled in DC (line 8 subtracts the rest); the standard deduction and the credits are
+ * prorated by days of DC domicile over 365 (366), four places.
+ */
+function computeDcPartYear(ctx, rules) {
+    const info = ctx.partYear;
+    return computeDc(ctx, rules, { info, ratio: formRatio(info.residentDays, info.yearDays, 4) });
 }
 /**
  * Nonresident return until WP-M2. Under the Home Rule Act DC cannot tax a nonresident's wages (any DC withholding is
@@ -587,6 +699,7 @@ const PANELS = [
             { key: 'nonrefundable', label: 'Line 22: other nonrefundable credits (Schedule U Part 1a, other than tax paid to other states)', kind: 'money' },
             { key: 'refundable', label: 'Line 29: refundable credits (Schedule U Part 1b: Schedule ELC, Schedule N)', kind: 'money' },
             { key: 'healthResponsibility', label: 'Line 25: health care shared responsibility payment (Schedule HSR)', kind: 'money' },
+            { key: 'careExpensesWhileResident', label: 'Part-year residents (Form D-2441 line 2): dependent care expenses paid while a DC resident', kind: 'money' },
         ],
     },
     {
@@ -607,6 +720,8 @@ export const DC = {
     years: DC_RULES,
     computeResident: computeDc,
     computeNonresident: computeDcNonresident,
+    // WP-M1: Form D-40 for the period of DC domicile, deductions and credits prorated by days (computeDc's `py` branches).
+    partYear: { method: 'prorated_deductions', form: 'Form D-40 (part-year resident)', compute: computeDcPartYear },
     // Maryland and Virginia list DC in their reciprocal agreements; DC taxes no nonresident's wages at all (see above).
     reciprocalWith: ['MD', 'VA'],
     panels: PANELS,
