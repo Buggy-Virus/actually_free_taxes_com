@@ -3269,6 +3269,328 @@
       "expect": {
         "stateReturnsCalc.WI.lines.15": 2000
       }
+    },
+    {
+      "jurisdiction": "WI",
+      "id": "WI.2025.part_year_single_move_out",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
+      "sourceNote": "2025 Form 1NPR, part-year resident. Wisconsin January 1 - June 30 (181 of 365 days), then Texas. Column A (federal): line 16 = 73,650 (W-2s 40,000 Wisconsin + 30,000 Texas, interest 3,650), line 29 = 0, line 31 = 73,650. Column B (Wisconsin): wages 40,000 (Wisconsin W-2, received while a resident), interest 3,650 x 181/365 = 1,810 (split by days), line 16 = line 30 = 41,810. Line 32 = 41,810 / 73,650 = 0.56768... rounded to four places = .5677. Line 33 = larger of line 30 and line 31 = 73,650. Line 34c: Standard Deduction Table, single, line 31 income 73,650 (row 73,500-74,000): 13,560 - 12% x (73,750 - 19,550) = 7,056. Line 35 = 66,594; line 36a = 700; line 37 = 65,894. Line 38: Tax Table row 65,800-65,900 at 65,850: 3.5% x 14,680 + 4.4% x 35,800 + 5.3% x 15,370 = 2,903.61 -> 2,904. Line 39 = 2,904 x .5677 = 1,648.60 -> 1,649. No credits: line 52 = line 57 = 1,649. Withholding 1,500: amount owed 149.",
+      "covers": [
+        "WI.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "WI",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WI.residentStatus": "part_year",
+        "stateReturnsCalc.WI.lines.16A": 73650,
+        "stateReturnsCalc.WI.lines.16B": 41810,
+        "stateReturnsCalc.WI.lines.30": 41810,
+        "stateReturnsCalc.WI.lines.31": 73650,
+        "stateReturnsCalc.WI.lines.32-x10000": 5677,
+        "stateReturnsCalc.WI.lines.33": 73650,
+        "stateReturnsCalc.WI.lines.34c": 7056,
+        "stateReturnsCalc.WI.lines.36c": 700,
+        "stateReturnsCalc.WI.lines.37": 65894,
+        "stateReturnsCalc.WI.lines.38": 2904,
+        "stateReturnsCalc.WI.lines.39": 1649,
+        "stateReturnsCalc.WI.lines.57": 1649,
+        "stateReturnsCalc.WI.totalTax": 1649,
+        "stateReturnsCalc.WI.amountOwed": 149
+      }
+    },
+    {
+      "jurisdiction": "WI",
+      "id": "WI.2024.part_year_single_move_in_school_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2024/2024-Form1NPR-Inst.pdf",
+      "sourceNote": "2024 Form 1NPR, part-year resident. Texas January 1 - March 31, Wisconsin April 1 - December 31 (275 of 366 days). Column A: line 16 = 63,660 (W-2s 15,000 Texas + 45,000 Wisconsin, interest 3,660), line 31 = 63,660. Column B: wages 45,000, interest 3,660 x 275/366 = 2,750, line 30 = 47,750. Line 32 = 47,750 / 63,660 = 0.75007... = .7501. Line 33 = 63,660. Line 34c: single, row 63,500-64,000: 13,230 - 12% x (63,750 - 19,070) = 7,868.40 -> 7,868. Line 35 = 55,792; line 36c = 700; line 37 = 55,092. Line 38: Tax Table row 55,000-55,100 at 55,050: 3.5% x 14,320 + 4.4% x 14,320 + 5.3% x 26,410 = 2,531.01 -> 2,531. Line 39 = 2,531 x .7501 = 1,898.50 -> 1,899. Line 43a: rent 9,050 with heat included, renter's table row 9,000-9,100: 9,050 x 20% x 12% = 217.20 -> 217. Line 43c = 217 x .7501 = 162.77 -> 163 (line 43c instructions: sum of lines 43a and 43b x ratio on line 32). Line 44 = 163; line 45 = 46 = 52 = 57 = 1,736. Withholding 2,000: refund 264.",
+      "covers": [
+        "WI.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WI",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "WI",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 15000
+              }
+            ]
+          },
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 45000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-school-property",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentHeatIncluded": 9050
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.residentStatus": "part_year",
+        "stateReturnsCalc.WI.lines.16A": 63660,
+        "stateReturnsCalc.WI.lines.30": 47750,
+        "stateReturnsCalc.WI.lines.32-x10000": 7501,
+        "stateReturnsCalc.WI.lines.34c": 7868,
+        "stateReturnsCalc.WI.lines.37": 55092,
+        "stateReturnsCalc.WI.lines.38": 2531,
+        "stateReturnsCalc.WI.lines.39": 1899,
+        "stateReturnsCalc.WI.lines.43a": 217,
+        "stateReturnsCalc.WI.lines.43c": 163,
+        "stateReturnsCalc.WI.lines.44": 163,
+        "stateReturnsCalc.WI.lines.52": 1736,
+        "stateReturnsCalc.WI.totalTax": 1736,
+        "stateReturnsCalc.WI.refund": 264
+      }
+    },
+    {
+      "jurisdiction": "WI",
+      "id": "WI.2025.part_year_joint_married_couple_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
+      "sourceNote": "2025 Form 1NPR, married filing jointly, part-year residents. Texas January 1 - June 30, Wisconsin July 1 - December 31. W-2s: taxpayer 25,000 Texas (before the move), taxpayer 30,000 Wisconsin, spouse 12,000 Wisconsin; no other income. Column A line 31 = 67,000; column B line 30 = 42,000. Line 32 = 42,000 / 67,000 = 0.62686... = .6269. Line 33 = 67,000. Line 34c: married joint, row 67,000-67,500: 25,110 - 19.778% x (67,250 - 28,210) = 17,388.67 -> 17,389. Line 35 = 49,611; line 36a = 2 x 700 = 1,400; line 37 = 48,211. Line 38: Tax Table row 48,200-48,300 at 48,250, joint: 3.5% x 19,580 + 4.4% x 28,670 = 1,946.78 -> 1,947. Line 39 = 1,947 x .6269 = 1,220.57 -> 1,221. Schedule 2 (married couple credit; wages included in column B of line 1): 5A = 30,000, 5B = 12,000; line 6 = 12,000; line 8 = 3% = 360 = line 48. Line 52 = 1,221 - 360 = 861. Withholding 900 + 300 = 1,200: refund 339.",
+      "covers": [
+        "WI.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "WI",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "WI",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "owner": "taxpayer",
+            "box1": 25000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 25000
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "owner": "taxpayer",
+            "box1": 30000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 30000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          },
+          {
+            "id": 3,
+            "owner": "spouse",
+            "box1": 12000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 12000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.residentStatus": "part_year",
+        "stateReturnsCalc.WI.lines.30": 42000,
+        "stateReturnsCalc.WI.lines.31": 67000,
+        "stateReturnsCalc.WI.lines.32-x10000": 6269,
+        "stateReturnsCalc.WI.lines.34c": 17389,
+        "stateReturnsCalc.WI.lines.36c": 1400,
+        "stateReturnsCalc.WI.lines.37": 48211,
+        "stateReturnsCalc.WI.lines.38": 1947,
+        "stateReturnsCalc.WI.lines.39": 1221,
+        "stateReturnsCalc.WI.lines.S2-5A": 30000,
+        "stateReturnsCalc.WI.lines.S2-5B": 12000,
+        "stateReturnsCalc.WI.lines.48": 360,
+        "stateReturnsCalc.WI.lines.52": 861,
+        "stateReturnsCalc.WI.totalTax": 861,
+        "stateReturnsCalc.WI.refund": 339
+      }
+    },
+    {
+      "jurisdiction": "WI",
+      "id": "WI.2026.part_year_single_homeowner_renumbered",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2026/2026-Form1NPR-Inst.pdf",
+      "sourceNote": "2026 Form 1NPR (line 42 stillborn child credit added; blind worker credit line 43, school property tax credit lines 44a-44c, line 45 total credits, line 46 = line 39 - line 45). Single, Wisconsin January 1 - June 30 (181 of 365 days), then Texas. Column A line 31 = 73,650 (W-2s 40,000 Wisconsin + 30,000 Texas, interest 3,650). Column B line 30 = 40,000 + 3,650 x 181/365 (1,810) = 41,810. Line 32 = .5677. Line 33 = 73,650. Line 34c: 2026 single, row 73,500-74,000: 13,960 - 12% x (73,750 - 20,120) = 7,524.40 -> 7,524. Line 35 = 66,126; line 36c = 700; line 37 = 65,426. Line 38: Tax Table row 65,400-65,500 at 65,450: 3.5% x 15,110 + 4.4% x 36,840 + 5.3% x 13,500 = 2,865.31 -> 2,865. Line 39 = 2,865 x .5677 = 1,626.46 -> 1,626. Line 42 = 0 (full-year residents only). Line 44b: property taxes 2,010, homeowner table row 2,000-2,025: 2,012.50 x 12% = 241.50 -> 242; line 44c = 242 x .5677 = 137.38 -> 137 = line 45. Line 46 = line 52 = 1,489. Withholding 1,500: refund 11.",
+      "covers": [
+        "WI.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "WI",
+            "from": "2026-01-01",
+            "to": "2026-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2026-07-01",
+            "to": "2026-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WI",
+            "section": "credits",
+            "itemKey": "wi-school-property",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxes": 2010
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.residentStatus": "part_year",
+        "stateReturnsCalc.WI.lines.30": 41810,
+        "stateReturnsCalc.WI.lines.32-x10000": 5677,
+        "stateReturnsCalc.WI.lines.34c": 7524,
+        "stateReturnsCalc.WI.lines.37": 65426,
+        "stateReturnsCalc.WI.lines.38": 2865,
+        "stateReturnsCalc.WI.lines.39": 1626,
+        "stateReturnsCalc.WI.lines.42": 0,
+        "stateReturnsCalc.WI.lines.44b": 242,
+        "stateReturnsCalc.WI.lines.44c": 137,
+        "stateReturnsCalc.WI.lines.45": 137,
+        "stateReturnsCalc.WI.lines.46": 1489,
+        "stateReturnsCalc.WI.lines.52": 1489,
+        "stateReturnsCalc.WI.totalTax": 1489,
+        "stateReturnsCalc.WI.refund": 11
+      }
     }
   ]
 }

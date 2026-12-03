@@ -21,14 +21,16 @@
  * typed), adds Schedule AD and subtracts Schedule SB to reach Wisconsin income (line 7), subtracts a sliding standard
  * deduction and $700 / $250 exemptions, and taxes the result on four brackets. Itemized deductions give a 5% credit.
  *
- * Left to other packages: part-year and nonresident Form 1NPR (WP-M1, WP-M2; the nonresident tax below is the old
- * approximation), the credit for net tax paid to another state (Schedule OS; WP-M2 uses the old generic formula until
+ * Part-year residents file Form 1NPR (WP-M1, `figureWiPartYear`). Left to other packages: nonresident Form 1NPR (WP-M2;
+ * the nonresident tax below is the old approximation), the credit for net tax paid to another state (Schedule OS; WP-M2 uses the old generic formula until
  * then), the return itself (WP-O3). Wisconsin has no local income tax.
  */
 import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { bracketTax, dollars, legacyOtherStateCredit, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
+import { formRatio } from './residency.js';
+import type { AllocationPart, PartYearInfo } from './residency.js';
 
 const WIDOR = 'https://www.revenue.wi.gov';
 const SRC = (year: number, file: string) => `${WIDOR}/TaxForms${year}/${year}-${file}.pdf`;
@@ -649,6 +651,245 @@ function computeWi(ctx: StateContext, rules: WiYearRules): StateComputation {
   return without.comp;
 }
 
+/**
+ * WP-M1: Form 1NPR for a part-year resident (2024 and 2025 Form 1NPR and instructions, 2026 Form 1NPR and instructions,
+ * read 2026-12-02 on revenue.wi.gov). Column A is the federal return, column B the income received while a Wisconsin
+ * resident plus Wisconsin-source income while a nonresident, with Schedule M's Wisconsin modifications (additions on line
+ * 15, subtractions on line 28). Line 32 is the ratio of Wisconsin income (line 30) to federal income (line 31), four
+ * places, rounded, never over 1.0000, and 1.0000 when either line is zero. The tax is figured on the larger of the two
+ * incomes (line 33), less the standard deduction for the line 31 income and the full exemptions, and multiplied by the
+ * ratio (line 39). The itemized deduction credit and the school property tax credit are prorated by the ratio; the child
+ * care, stillborn child, working families, earned income and homestead credits are for full-year residents only.
+ *
+ * Line numbers below are the 2024 and 2025 form's; 2026 adds line 42 (stillborn child credit), so lines 42-45 become
+ * 43-46, and the 2025 line 46 ("fill in amount from line 45") is gone. Lines 47 on keep their numbers.
+ */
+function figureWiPartYear(ctx: StateContext, rules: WiYearRules, py: PartYearInfo, claimRetirement67: boolean): WiFigured {
+  const full = figureWi(ctx, rules, claimRetirement67);
+  const R = full.comp.lines; // the resident return: Schedule SB, AD, WD and the credit inputs, on full-year amounts
+  const input = ctx.input;
+  const fed = ctx.federal;
+  const joint = input.filingStatus === 'married_joint';
+  const status = wiFilingStatus(input.filingStatus, !!(input.household || {}).marriedAtYearEnd);
+  const L: Record<string, number> = {};
+  const notes: string[] = [...full.comp.notes.filter(n => !/Gross income is under/.test(n))];
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+  const share = (...keys: string[]) => {
+    const f = keys.reduce((t, k) => t + col(k).federal, 0);
+    const s = keys.reduce((t, k) => t + col(k).state, 0);
+    return f ? Math.min(1, Math.max(0, s / f)) : py.dayShare;
+  };
+  const sb = (k: string) => R[`SB-${k}`] || 0;
+  const pl = (n: number) => String(rules.stillbornCredit && n >= 15 ? n + 1 : n); // Form 1 line of a 2025 line number
+  const ad = (k: string) => R[`AD-${k}`] || 0;
+
+  // ---- Lines 1-16: income. Column A from the federal return (with the Schedule I adjustment), column B the Wisconsin part.
+  const schedI = R['2'] || 0;
+  L['16A'] = dollars(col('9').federal) + schedI;
+  // Schedule M additions to column B: municipal interest by the interest share, the capital gain difference by the
+  // capital gain share, the rest by days of residence.
+  const adShared = Object.keys(R).filter(k => /^AD-\d+$/.test(k) && k !== 'AD-33' && k !== 'AD-1' && k !== 'AD-2').reduce((t, k) => t + R[k], 0);
+  L['M-add'] = dollars(ad('1') * share('2b') + ad('2') * share('7') + adShared * py.dayShare);
+  L['16B'] = dollars(col('9').state + schedI * py.dayShare) + L['M-add'];
+
+  // ---- Lines 17-29: adjustments. Column A the federal adjustments; column B their Wisconsin part plus the Schedule M
+  // subtractions, each by the share of the income it subtracts.
+  L['29A'] = dollars(col('adj').federal);
+  const retire = ['12', '13', '14', '15', '16', '17'];
+  const byLine: [string[], number][] = [
+    [['1'], share('s1-1')], [['2'], share('2b')], [['3'], share('s1-7')], [['4'], share('6b')], [['5'], share('7')],
+    [retire, share('4b', '5b')],
+  ];
+  const named = new Set(byLine.flatMap(([ks]) => ks));
+  const sbOther = Object.keys(R).filter(k => /^SB-\d+$/.test(k) && k !== 'SB-50' && !named.has(k.slice(3))).reduce((t, k) => t + R[k], 0);
+  L['M-sub'] = dollars(byLine.reduce((t, [ks, s]) => t + ks.reduce((u, k) => u + sb(k), 0) * s, 0) + sbOther * py.dayShare);
+  L['29B'] = dollars(col('adj').state) + L['M-sub'];
+
+  // ---- Lines 30-39: the prorated tax.
+  L['30'] = Math.max(0, L['16B'] - L['29B']);
+  L['31'] = Math.max(0, L['16A'] - L['29A']);
+  const ratio = L['30'] === 0 || L['31'] === 0 ? 1 : formRatio(L['30'], L['31'], 4);
+  L['32-x10000'] = Math.round(ratio * 10000);
+  L['33'] = L['30'] <= 0 ? 0 : Math.max(L['30'], L['31']);
+  // Line 34c: the Standard Deduction Table for the line 31 income; the worksheet for dependents.
+  const dependent = !!(input.taxpayer?.canBeClaimedAsDependent || input.taxpayer?.claimedAsDependent)
+    || (joint && !!(input.spouse?.canBeClaimedAsDependent || input.spouse?.claimedAsDependent));
+  const table = wiStandardDeduction(L['31'], status.column, rules.standard);
+  if (dependent) {
+    const people: PersonRole[] = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
+    const earned = people.reduce((s, p) => s + Math.max(0, num(fed.personIncome?.[p]?.earnedIncome)), 0);
+    L['34c'] = Math.min(table, Math.max(rules.dependentWorksheet.minimum, dollars(earned + rules.dependentWorksheet.addition)));
+  } else L['34c'] = table;
+  L['35'] = Math.max(0, L['33'] - L['34c']);
+  L['36a'] = R['10a'] || 0;
+  L['36b'] = R['10b'] || 0;
+  L['36c'] = L['36a'] + L['36b'];
+  L['37'] = Math.max(0, L['35'] - L['36c']);
+  L['38'] = wiTax(L['37'], status.schedule, rules);
+  L['39'] = dollars(L['38'] * ratio);
+
+  // ---- Lines 40-46: credits limited to the prorated tax.
+  const restricted = !!rules.retirement67 && sb('16') > 0;
+  // Schedule 1: 5% of the itemized deductions over the line 34c standard deduction, times the line 32 ratio.
+  L['S1-5'] = R['S1-5'] || 0;
+  L['S1-6'] = L['34c'];
+  L['S1-7'] = Math.max(0, L['S1-5'] - L['S1-6']);
+  L['S1-9'] = dollars(L['S1-7'] * 0.05);
+  L['S1-11'] = dollars(L['S1-9'] * ratio);
+  L['40'] = L['S1-11'];
+  L['41'] = 0; // full-year residents only
+  L['42'] = R[pl(15)] || 0; // blind worker, 50% of expenses, not prorated
+  // School property tax credit: lines 43a and 43b (already limited to $300 / $150), times the ratio.
+  const schoolA = R[`${pl(16)}a`] || 0;
+  const schoolB = R[`${pl(16)}b`] || 0;
+  L['43a'] = schoolA;
+  L['43b'] = schoolB;
+  L['43c'] = dollars((schoolA + schoolB) * ratio);
+  if (restricted) L['40'] = 0; // the resident return already took the other credits away
+  L['44'] = L['40'] + L['41'] + L['42'] + L['43c'];
+  L['45'] = Math.max(0, L['39'] - L['44']);
+  L['46'] = L['45'];
+
+  // ---- Lines 47-52: credits limited to the net tax.
+  L['47'] = 0; // working families tax credit: full-year residents only
+  // Schedule 2: married couple credit on each spouse's earned income in column B.
+  const S2: Record<string, number> = {};
+  if (joint) {
+    const credits = panelRows(ctx, 'wi-credits')[0] || {};
+    const w2s = input.w2s || [];
+    const ownerOf = (ref: string) => { const w = w2s.find((x, i) => `w2:${x.id ?? i}` === ref); return w && w.owner === 'spouse' ? 'spouse' : 'taxpayer'; };
+    const inPart = (parts: AllocationPart[]) => parts.reduce((u, p) => u + (p.periodState === py.code || p.sourceState === py.code ? p.amount : 0), 0);
+    const wageItems = py.items.filter(i => i.line === '1z');
+    const spouseB = wageItems.filter(i => ownerOf(i.ref) === 'spouse').reduce((t, i) => t + inPart(i.parts), 0);
+    const wagesB: Record<PersonRole, number> = { taxpayer: Math.max(0, col('1z').state - spouseB), spouse: spouseB };
+    const wageShare = share('1z');
+    const bizShare = share('s1-3');
+    const adjShare = share('adj');
+    (['taxpayer', 'spouse'] as PersonRole[]).forEach(p => {
+      const k = p === 'taxpayer' ? 'A' : 'B';
+      const notEarned = pos(p === 'taxpayer' ? credits.mccNotEarnedTaxpayer : credits.mccNotEarnedSpouse) * wageShare;
+      S2[`1${k}`] = dollars(Math.max(0, wagesB[p] - notEarned));
+      S2[`2${k}`] = dollars(num(fed.personIncome?.[p]?.selfEmploymentProfit) * bizShare);
+      S2[`3${k}`] = S2[`1${k}`] + S2[`2${k}`];
+      S2[`4${k}`] = dollars((R[`S2-4${k}`] || 0) * adjShare);
+      S2[`5${k}`] = Math.max(0, S2[`3${k}`] - S2[`4${k}`]);
+    });
+    S2['6'] = Math.min(S2['5A'], S2['5B'], 16000);
+    S2['8'] = dollars(S2['6'] * 0.03);
+    L['48'] = S2['5A'] > 0 && S2['5B'] > 0 ? S2['8'] : 0;
+  } else L['48'] = 0;
+  L['49'] = R[pl(19)] || 0; // Schedule CR, as entered
+  L['50'] = 0; // Schedule OS: WP-M2
+  if (restricted) L['48'] = 0;
+  L['51'] = L['47'] + L['48'] + L['49'] + L['50'];
+  L['52'] = Math.max(0, L['46'] - L['51']);
+
+  // ---- Lines 53-57: use tax, donations, penalties (as on Form 1).
+  L['53'] = R[pl(23)] || 0;
+  L['54'] = R[pl(24)] || 0;
+  L['55'] = R[pl(25)] || 0;
+  L['56'] = R[pl(26)] || 0;
+  L['57'] = L['52'] + L['53'] + L['54'] + L['55'] + L['56'];
+
+  // ---- Lines 58-75: payments and refundable credits. No earned income credit or homestead credit (full-year residents).
+  L['58'] = R[pl(28)] || 0;
+  L['59'] = R[pl(29)] || 0;
+  L['60'] = 0;
+  L['61a'] = R[pl(31) + 'a'] || 0;
+  L['61b'] = R[pl(31) + 'b'] || 0;
+  L['62'] = R[pl(32)] || 0;
+  L['63'] = 0;
+  L['64'] = R[pl(34)] || 0;
+  L['65'] = R[pl(35)] || 0;
+  L['67'] = L['58'] + L['59'] + L['60'] + L['61a'] + L['61b'] + L['62'] + L['63'] + L['64'] + L['65'];
+  L['69'] = L['67'];
+  L['70'] = Math.max(0, L['69'] - L['57']);
+  L['72'] = Math.min(L['70'], R[pl(42)] || 0);
+  L['71'] = L['70'] - L['72'];
+  L['73'] = Math.max(0, L['57'] - L['69']);
+  L['75'] = L['73'];
+
+  // ---- Notes on what the return leaves to the user or to later packages.
+  notes.push(`Form 1NPR: Wisconsin income ${L['30']} of federal income ${L['31']}; ratio ${(ratio).toFixed(4)} (line 32).`);
+  if ([...py.items].some(i => i.parts.some(p => p.how === 'days'))) {
+    notes.push('Column B counts the income you received while a Wisconsin resident. Items without a W-2 state line or an assignment were split by days of residence: assign them on the "Moved during the year?" panel if you received them at other times.');
+  }
+  notes.push('Schedule M: the Wisconsin additions and subtractions were split like the income they adjust (the rest by days of residence); enter them on Schedule M as received while a resident.');
+  if (schedI) notes.push('The Schedule I adjustment was put in column A in full and in column B by days of residence.');
+  notes.push('Wages earned in Illinois, Indiana, Kentucky or Michigan while a resident of that state are not Wisconsin income (reciprocity), and the credit for net tax paid to another state on income taxed while a Wisconsin resident (line 50, Schedule OS) is not figured yet (WP-M2).');
+  notes.push('The additional child and dependent care credit, working families credit, earned income credit and homestead credit are for full-year Wisconsin residents only (1NPR lines 41, 47, 60 and 63).');
+  if (joint) notes.push('On a joint return where one spouse was a full-year Wisconsin resident, that spouse may claim the child care, stillborn child and earned income credits: figure them by hand (one set of residency dates is entered for both of you).');
+  if (restricted) notes.push('The age 67 retirement income subtraction is claimed, so no credit on lines 40-50 or 60-65 is allowed.');
+
+  // ---- Printed line numbers: 2026 adds line 42 (stillborn child credit) and moves 42-45 to 43-46.
+  const lines: Record<string, number> = {};
+  Object.entries(L).forEach(([k, v]) => {
+    const m = /^(4[2-6])(.*)$/.exec(k);
+    if (rules.stillbornCredit && m) { if (k !== '46') lines[`${Number(m[1]) + 1}${m[2]}`] = v; } else lines[k] = v;
+  });
+  if (rules.stillbornCredit) lines['42'] = 0;
+  Object.entries(S2).forEach(([k, v]) => { lines[`S2-${k}`] = v; });
+  Object.keys(R).filter(k => /^(SB|AD|WD)-/.test(k)).forEach(k => { lines[k] = R[k]; });
+  const n = (l: number) => String(rules.stillbornCredit && l >= 42 && l <= 45 ? l + 1 : l);
+
+  const cr: StateCredit[] = [
+    { id: 'itemized_deduction', line: '40', label: 'Itemized deduction credit (Schedule 1, prorated)', amount: L['40'], refundable: false },
+    { id: 'blind_worker', line: n(42), label: 'Blind worker transportation services credit', amount: L['42'], refundable: false },
+    { id: 'school_property', line: `${n(43)}c`, label: 'School property tax credit (prorated)', amount: L['43c'], refundable: false },
+    { id: 'married_couple', line: '48', label: 'Married couple credit (Schedule 2)', amount: L['48'], refundable: false },
+    { id: 'schedule_cr', line: '49', label: 'Nonrefundable credits (Schedule CR)', amount: L['49'], refundable: false },
+    { id: 'farmland', line: '61', label: 'Farmland preservation credit', amount: L['61a'] + L['61b'], refundable: true },
+    { id: 'repayment', line: '62', label: 'Repayment credit', amount: L['62'], refundable: true },
+    { id: 'veterans_property', line: '64', label: 'Veterans and surviving spouses property tax credit', amount: L['64'], refundable: true },
+    { id: 'schedule_cr_refundable', line: '65', label: 'Refundable credits (Schedule CR)', amount: L['65'], refundable: true },
+  ].filter(c => c.amount > 0);
+  const payments: StatePayment[] = full.comp.payments.map(p => ({ ...p, line: p.id === 'withholding' ? '58' : '59' }));
+  const otherTaxes: StateLine[] = [];
+  if (L['53']) otherTaxes.push({ line: '53', label: 'Sales and use tax on out-of-state purchases', amount: L['53'] });
+  if (L['54']) otherTaxes.push({ line: '54', label: 'Donations (Schedule 3)', amount: L['54'] });
+  if (L['55']) otherTaxes.push({ line: '55', label: 'Penalties on IRAs, retirement plans, MSAs (33% of federal)', amount: L['55'] });
+  if (L['56']) otherTaxes.push({ line: '56', label: 'Other penalties', amount: L['56'] });
+
+  const step = (l: string, label: string): StateLine => ({ line: l, label, amount: lines[l] ?? 0 });
+  const steps: StateLine[] = [
+    step('16A', 'Total income, federal column'), step('16B', 'Total income, Wisconsin column'),
+    step('29A', 'Adjustments, federal column'), step('29B', 'Adjustments and Schedule M subtractions, Wisconsin column'),
+    step('30', 'Wisconsin income'), step('31', 'Federal income'), step('32-x10000', 'Ratio (x 10,000)'),
+    step('33', 'Larger of Wisconsin or federal income'), step('34c', 'Standard deduction'), step('36c', 'Exemptions'),
+    step('37', 'Taxable income'), step('38', 'Tax'), step('39', 'Prorated tax'), step(n(44), 'Credits'),
+    step('52', 'Net tax'), step('57', 'Total tax'), step('67', 'Payments and credits'), step('71', 'Refund'), step('75', 'Amount you owe'),
+  ];
+  const comp: StateComputation = {
+    filingStatus: full.comp.filingStatus,
+    filingStatusLabel: full.comp.filingStatusLabel,
+    startingPoint: { label: 'Form 1NPR line 31: federal income', amount: L['31'] },
+    stateIncome: L['30'],
+    deductions: L['34c'],
+    exemptions: L['36c'],
+    taxableIncome: L['37'],
+    taxBeforeCredits: L['39'],
+    credits: cr,
+    otherTaxes,
+    payments,
+    lines,
+    steps,
+    notes,
+    creditedStates: [],
+  };
+  return { comp, net: L['71'] - L['75'] };
+}
+
+function computeWiPartYear(ctx: StateContext, rules: WiYearRules): StateComputation {
+  const py = ctx.partYear!;
+  const choice = String((panelRows(ctx, 'wi-options')[0] || {}).retirement67 || 'auto');
+  if (!rules.retirement67 || choice === 'no') return figureWiPartYear(ctx, rules, py, false).comp;
+  if (choice === 'yes') return figureWiPartYear(ctx, rules, py, true).comp;
+  const without = figureWiPartYear(ctx, rules, py, false);
+  const withSub = figureWiPartYear(ctx, rules, py, true);
+  if ((withSub.comp.lines['SB-16'] || 0) > 0 && withSub.net > without.net) return withSub.comp;
+  return without.comp;
+}
+
 const PANELS: StatePanelDef[] = [
   {
     key: 'wi-options', section: 'adjustments', title: 'Wisconsin return options',
@@ -796,6 +1037,7 @@ export const WI: StateModule<WiYearRules> = {
   forms: { resident: 'Form 1', nonresident: 'Form 1NPR' },
   years: WI_RULES,
   computeResident: computeWi,
+  partYear: { method: 'income_ratio', form: 'Form 1NPR (part-year resident)', compute: computeWiPartYear },
   // Pre-M2: Wisconsin-source income less the year's maximum standard deduction for the status, on the year's schedule
   // (the old table did the same with 2024 single-derived brackets for every year).
   legacyNonresidentTax: (sourced, status, rules) => {

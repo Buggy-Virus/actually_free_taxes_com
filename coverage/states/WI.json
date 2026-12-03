@@ -278,12 +278,20 @@
     {
       "id": "WI.part_year",
       "category": "part_year",
-      "title": "Part-year resident Form 1NPR",
-      "form": "Form 1NPR",
+      "title": "Part-year resident Form 1NPR (income ratio)",
+      "form": "Form 1NPR lines 1-75 (2026: stillborn credit line 42, lines 42-45 renumbered 43-46); Schedule 1 lines 5-11; Schedule 2",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-inst.pdf",
-      "status": "not_modeled",
-      "gap": "No part-year support: no move dates or residency-period income allocation.",
-      "verified": null
+      "status": "partial",
+      "gap": "Form 1NPR for part-year residents is figured for 2024, 2025 and 2026: column A from the federal return, column B from the residency split (W-2 state lines; other items by days unless assigned), line 32 = line 30 / line 31 to four places rounded (1.0000 when either is zero, never over 1), tax on the larger of lines 30 and 31 less the standard deduction for the line 31 income and the full exemptions, times the ratio; itemized deduction credit (Schedule 1 line 11) and school property tax credit (line 43c / 2026 44c) prorated; blind worker, Schedule CR, farmland, repayment and veterans credits as on Form 1; married couple credit on each spouse's column B wages; child care, stillborn child, working families, earned income and homestead credits 0 (full-year residents only). Remaining: Schedule M is not figured line by line — the Form 1 Schedule AD additions and Schedule SB subtractions are put in column B by the share of the income line each adjusts (municipal interest by interest, capital gain by capital gain, refunds, unemployment, Social Security and retirement by their lines) and the rest by days of residence; column B adjustments (lines 17-28) follow the residency split of all adjustments; the Schedule I adjustment is in column B by days; one set of residency dates is used for both spouses (a joint return with one full-year resident spouse may claim the child care, stillborn and earned income credits: not figured); wages of a resident of Illinois, Indiana, Kentucky or Michigan (reciprocity) and Schedule OS line 50 are WP-M2.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
+        "finding": "Form 1NPR and instructions for 2024, 2025 and 2026 read 2026-12-02 on revenue.wi.gov (TaxForms<year>/<year>-Form1NPR-Inst.pdf and -Form1NPRf.pdf). Line 30 = line 16 less line 29, Wisconsin column; line 31 the same, federal column (0 if negative). Line 32: 'Carry your decimal to four places, rounding off to the fourth position', not over 1.0000 or under zero, 1.0000 if line 30 or line 31 is zero (example 14,000 / 26,000 = .5385). Line 33: larger of line 30 and line 31, 0 if line 30 is zero or less. Line 34c: Standard Deduction Table for the amount on line 31. Line 36: $700 / $250 exemptions as on Form 1. Line 39 = line 38 x line 32. Schedule 1 line 11 = 5% of itemized deductions over line 34c x line 32. Line 43c (2026: 44c) = lines 43a + 43b (at most $300, $150 married separate or married head of household) x line 32. Lines 41 (child care), 42 (2026 stillborn), 47 (working families), 60 (earned income) and 63 (homestead): full-year residents only (joint return with one full-year resident spouse may claim 41, 42 and 60). Schedule 2: wages included in column B of line 1. 2026 adds line 42 and renumbers 42-45 to 43-46; lines 47-76 keep their numbers."
+      },
+      "engineFile": "src/state-rules/wi.ts",
+      "engineAnchor": "function figureWiPartYear(ctx: StateContext, rules: WiYearRules, py: PartYearInfo",
+      "testFile": "coverage/cases/states/WI.json",
+      "testAnchor": "WI.2025.part_year_single_move_out"
     },
     {
       "id": "WI.eitc",
