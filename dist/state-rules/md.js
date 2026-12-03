@@ -1,5 +1,5 @@
 import { dollars, legacyOtherStateCredit, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
-import { ALLOCATION_LINES } from './residency.js';
+import { ALLOCATION_LINES, monthsOfResidence } from './residency.js';
 const COMP = 'https://www.marylandcomptroller.gov/content/dam/mdcomp/tax';
 // Rate schedules I and II under $100,000 / $150,000 are the same in 2024 and 2025 (booklet Instruction 17).
 const LOW = [{ over: 0, rate: 0.02 }, { over: 1000, rate: 0.03 }, { over: 2000, rate: 0.04 }, { over: 3000, rate: 0.0475 }];
@@ -557,15 +557,7 @@ function computeMd(ctx, rules) {
 }
 /** Months of Maryland residence for the pension exclusion (Instruction 13): a month counts when the periods cover 15 days or more of it. */
 export function mdResidentMonths(periods, year) {
-    const dayNo = (m) => Math.round((Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / 86400000) + 1;
-    let months = 0;
-    for (let m = 0; m < 12; m++) {
-        const a = dayNo(m);
-        const b = dayNo(m + 1) - 1;
-        if (periods.reduce((t, p) => t + Math.max(0, Math.min(b, p.endDay) - Math.max(a, p.startDay) + 1), 0) >= 15)
-            months++;
-    }
-    return months;
+    return monthsOfResidence(periods, year, 'at_least_15_days');
 }
 const PANELS = [
     {

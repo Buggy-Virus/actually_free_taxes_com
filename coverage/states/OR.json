@@ -280,15 +280,15 @@
       "category": "reciprocity",
       "title": "Reciprocal agreements",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "reciprocalWith: [], // Oregon has no reciprocal wage agreement with any state",
-      "gap": "The Oregon module lists no reciprocal state. The engine still treats Arizona and Oregon as reciprocal because Arizona's module lists OR (its credit arrangement): an Arizona resident's Oregon nonresident return shows no tax and refunds all Oregon withholding. Fixing it needs WP-M2 (AZ.reciprocity), not the Oregon module.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
         "finding": "Oregon has no wage reciprocity agreement; nonresidents are taxed on Oregon-source income (OR-40-N)."
       },
-      "engineFile": "src/state-rules/or.ts"
+      "engineFile": "src/state-rules/or.ts",
+      "notes": "WP-M2 (2026-12-03): Oregon has no reciprocal wage agreement, and Arizona no longer lists Oregon (its arrangement is a credit rule: an Oregon resident takes Arizona Form 309 on Form 140NR; AZ.reciprocity). California's Schedule S likewise credits Oregon residents on Form 540NR."
     },
     {
       "id": "OR.nonresident_sourcing",

@@ -232,8 +232,13 @@
       "status": "partial",
       "engineFile": "src/state-rules/nd.ts",
       "engineAnchor": "reciprocalWith: ['MN', 'MT'],",
-      "gap": "State list is right. The engine zeroes the entire nonresident state return (not only wages and personal-service income) and drops reciprocity when the filer has rental income in that state; the NDW-R certificate is not flagged.",
-      "verified": null
+      "gap": "MN and MT are correctly the reciprocal states and both list North Dakota (MN M1 instructions, MT Form 2 instructions). Reciprocity now covers compensation for services only. Remaining: the monthly-return condition for Minnesota residents is not asked, and the NDW-R certificate is not flagged.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+        "finding": "2025 individual income tax booklet, Reciprocity: agreements with Minnesota and Montana; if the conditions are met, compensation for services is taxable only by the state of residence; Minnesota residents must return to a permanent home in Minnesota at least once each month."
+      },
+      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: MN (2025 M1 instructions) and MT (2025 Form 2 instructions) list ND."
     },
     {
       "id": "ND.nonresident_sourcing",

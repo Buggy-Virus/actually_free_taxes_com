@@ -235,12 +235,18 @@
       "category": "credit_other_states",
       "title": "Resident credit for tax paid to other states (Schedule G-L)",
       "form": "PA-40 Schedule G-L, line 22",
-      "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
+      "authority": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/pa-40_pa-41g-l.pdf",
       "status": "partial",
-      "engineAnchor": "legacyOtherStateCredit(ctx, lines['12'], lines['11'])",
-      "gap": "Line 22 still uses the old generic formula (lower of the other state's tax and PA tax times the share of income taxed there), now from src/state-rules/common.ts. PA Schedule G-L (credit per income class, limited to PA tax on that income; foreign and local taxes) is WP-M2.",
-      "verified": null,
-      "engineFile": "src/state-rules/pa.ts"
+      "engineAnchor": "function paOtherStateCredit(ctx: StateContext, rules: PaYearRules, _home: OtherStateCreditHome, paClasses: Record<string, number> = {}): OtherStateCreditResult {",
+      "gap": "Schedule G-L is figured per other state on PA-40 line 22 for residents and part-year residents (income of the PA resident period): Section I line 2 by class (compensation, business, gains, rents, gambling) from the income split, column C the lesser of the PA amount and the other state's amount (losses zero), line 3, line 4c the other state's tax (taken as paid), the Section III adjustment when the income that state taxed is more than line 3, line 5 at 3.07%, line 6. Remaining: one Schedule G-L for a joint return instead of one per spouse; Section II sources and the Line 10 other-deductions proration are not asked; interest and dividends get no credit (commercial domicile not offered); credits from pass-through entities (RK-1 lines 8-9), local taxes and foreign taxes are not offered.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/pa-40_pa-41g-l.pdf",
+        "finding": "PA Schedule G-L and instructions (rev. 03-24, used for 2024 and 2025) read 2026-12-03: one schedule per state and per taxpayer or spouse; line 2 classes 2c-2j with column A the amount subject to tax in PA, column B the amount subject to tax in the other state, column C the lesser (a loss is zero); interest and dividends only where the other state has a commercial domicile rule; line 3 total of column C; line 4a tax due, 4b tax paid, 4c the lesser; 4d Section III adjustment = (1 - line 3 / total column B, six places) x 4c; line 5 = line 3 x 3.07%; line 6 the lesser of 4e and 5, to PA-40 line 22."
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2025.resident_ny_wages_schedule_gl"
     },
     {
       "id": "PA.reciprocity",
@@ -248,27 +254,35 @@
       "title": "Reciprocal agreements with IN, MD, NJ, OH, VA, WV",
       "form": "Form REV-419 (employee certificate)",
       "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "reciprocalWith: ['IN', 'MD', 'NJ', 'OH', 'VA', 'WV'],",
-      "gap": "The state list is right. As before, the engine zeroes the whole nonresident PA return (including 1099 income tagged to PA) instead of only compensation, and drops reciprocity when the filer has rental income in PA (WP-M2).",
       "verified": {
-        "date": "2026-11-29",
+        "date": "2026-12-03",
         "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
-        "finding": "Booklet p. 11: \"Pennsylvania has agreements with Indiana, Maryland, New Jersey, Ohio, Virginia, and West Virginia.\" It does not apply to miscellaneous and non-employee compensation."
+        "finding": "2025 and 2024 PA-40 booklets: 'Pennsylvania has agreements with Indiana, Maryland, New Jersey, Ohio, Virginia, and West Virginia'; they cover compensation subject to employer withholding, not miscellaneous or nonemployee compensation; a resident of a reciprocal state reports zero taxable compensation on line 1a and claims back PA tax withheld."
       },
-      "engineFile": "src/state-rules/pa.ts"
+      "engineFile": "src/state-rules/pa.ts",
+      "notes": "WP-M2 (2026-12-03): reciprocity covers compensation only. A resident of IN, MD, NJ, OH, VA or WV with only PA wages gets the reciprocity return (withholding refunded); with other PA-source income (rent, business, gains) the PA-40 nonresident return taxes that income and reports zero compensation on line 1a. Each pair is on both states' lists: IN (Indiana entry), MD (2025 nonresident booklet: PA residents with no MD abode for 183 days or more), NJ (NJ-1040 instructions), OH (Ohio entry), VA (Virginia entry: 183 days or less), WV (West Virginia entry). Not covered: the Ohio exception for shareholder-employees owning 20% or more of an S corporation, and miscellaneous or nonemployee compensation (never in W-2 wages here).",
+      "testFile": "coverage/cases/states/PA.json",
+      "testAnchor": "PA.2024.nonresident_nj_reciprocity_rent"
     },
     {
       "id": "PA.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "PA-40 nonresident: PA-source income at 3.07%",
+      "title": "PA-40 nonresident: PA-source income by class at 3.07%",
       "form": "PA-40 Schedule NRH",
-      "authority": "https://www.pa.gov/agencies/revenue/resources/tax-types-and-information/personal-income-tax",
+      "authority": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, _status, rules) =>",
-      "gap": "Until WP-M2 the PA module keeps the old nonresident approximation: income tagged to PA times 3.07%, now with withholding from every PA document. Gaps as before: intangibles income of nonresidents is never PA-source, Schedule NRH work-day allocation, nonresident tax forgiveness, line 17 NRK-1 withholding (WP-M2).",
-      "verified": null,
-      "engineFile": "src/state-rules/pa.ts"
+      "engineAnchor": "nonresident: { method: 'separate_schedule', form: 'Form PA-40 (nonresident, N)', compute: computePa },",
+      "gap": "The nonresident PA-40 is figured with the part-year class shares from the nonresident split: compensation from W-2 PA state lines (zero under reciprocity), business, gains, rents and gambling keep the PA-source part of their federal lines, interest and dividends only when assigned to Pennsylvania; Schedule SP with non-PA income on line 6. Remaining: Schedule NRH (apportioning compensation without a PA W-2 line, and business income), line 17 NRK-1 nonresident withholding, and PA-source items beyond the income split's assignments are not offered.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
+        "finding": "2025 and 2024 PA-40 booklets read 2026-12-03: nonresidents use the same PA-40 (oval N) and are taxed on income earned, received or realized from PA sources; compensation for services performed in Pennsylvania (Schedule NRH when the employer does not report PA wages); no PA tax on ordinary interest, dividends or gains on intangible property; Schedule SP line 6 non-PA income for part-year residents and nonresidents."
+      },
+      "engineFile": "src/state-rules/pa.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.resident_pa_wages_it112r"
     },
     {
       "id": "PA.part_year",
@@ -277,7 +291,7 @@
       "form": "PA-40 (part-year resident)",
       "authority": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",
       "status": "partial",
-      "gap": "Part-year PA-40 figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures): W-2s with a PA state line count as reported, other W-2s by their residency split, and each other class keeps the PA part of the federal lines it comes from; Schedule SP Line 6 is the income left out. Remaining: the classes are split by the federal lines (this module's reading), not item by item on PA's own class rules (Schedule NRH apportionment, PA-source rules for each class while a nonresident); joint filers with different residency periods are not supported (both spouses share the periods); the resident credit on Schedule G-L for the resident period is WP-M2.",
+      "gap": "Part-year PA-40 figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures): W-2s with a PA state line count as reported, other W-2s by their residency split, and each other class keeps the PA part of the federal lines it comes from; Schedule SP Line 6 is the income left out. Remaining: the classes are split by the federal lines (this module's reading), not item by item on PA's own class rules (Schedule NRH apportionment, PA-source rules for each class while a nonresident); joint filers with different residency periods are not supported (both spouses share the periods); Schedule G-L for the resident period is figured on line 22 (see PA.credit_other_states).",
       "verified": {
         "date": "2026-12-01",
         "source": "https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents/2025/2025_pa-40in.pdf",

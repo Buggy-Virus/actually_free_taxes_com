@@ -267,7 +267,7 @@
         "source": "https://www.michigan.gov/taxes/-/media/Project/Websites/taxes/Forms/IIT/TY2025/MI-1040-Book.pdf",
         "finding": "Booklet 2025 p. 7: \"Illinois, Indiana, Kentucky, Minnesota, Ohio, and Wisconsin have reciprocal agreements with Michigan.\""
       },
-      "notes": "Wages of residents of these states are not taxed by MI and vice versa; engine list matches.",
+      "notes": "Wages of residents of these states are not taxed by MI and vice versa; engine list matches, and each lists Michigan (IL, IN, KY, OH entries; MN M1 instructions; WI Form 1 instructions). WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. ",
       "engineFile": "src/state-rules/mi.ts"
     },
     {

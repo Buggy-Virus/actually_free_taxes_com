@@ -56,8 +56,8 @@ import {
 } from './formula-graph.js';
 import { determineDependents, checkFilingStatus, ageAtEndOfYear, paidOverHalfHomeCost } from './household.js';
 import { getStateModule } from './state-rules/index.js';
-import { runModuleReturn, legacyModuleNonresidentReturn, rulesForYear, buildModuleStateCalcBlocks, partYearNotFiguredReturn } from './state-rules/engine.js';
-import { residencyPlan, allocateIncome, partYearInfo } from './state-rules/residency.js';
+import { runModuleReturn, legacyModuleNonresidentReturn, rulesForYear, buildModuleStateCalcBlocks, partYearNotFiguredReturn, hasNonresidentMethod } from './state-rules/engine.js';
+import { residencyPlan, allocateIncome, partYearInfo, sourcingPlan, nonresidentInfo } from './state-rules/residency.js';
 import { collectStateDocuments, stateWithholding } from './state-rules/common.js';
 import type { FederalResult, StateContext } from './state-rules/types.js';
 import { EicParams, eicParams, computeEic, computeSchedule8812, eicAgeTest, EicResult, Schedule8812Result } from './family-credits.js';
@@ -3078,6 +3078,15 @@ export function calculateStateReturnsAndUnifiedSummary(
   // A state with a module in src/state-rules/ is figured by it, and never by the legacy table below (WP-S0).
   const residentModule = getStateModule(residentState);
   const residentRule = getStateTaxRule(residentState);
+  // WP-M2: every income item split between the states lived in and the states it is sourced to (W-2 state lines, a
+  // rental's property state, a business form's state, the user's assignment rows). Nonresident returns read their
+  // state's part; credits for tax paid to other states read the income taxed by both.
+  const sPlan = federal ? sourcingPlan(state, residentState) : null;
+  const sItems = federal && sPlan ? allocateIncome(state, federal, sPlan) : [];
+  const homeStates = sPlan ? sPlan.periods.map(p => p.state).filter((c, i, a) => a.indexOf(c) === i) : [residentState];
+  if (!homeStates.includes(residentState)) homeStates.push(residentState);
+  /** The home state whose residents' wages `code` does not tax (a reciprocal agreement on either state's list), if any. */
+  const reciprocalHome = (code: string): string | undefined => homeStates.find(h => reciprocalListOf(code).includes(h) || reciprocalListOf(h).includes(code));
   const moduleContext = (code: string, residency: StateContext['residency'], others: StateReturnCalculation[]): StateContext => {
     if (!federal) throw new Error(`calculateStateReturnsAndUnifiedSummary: the federal result is needed for ${code}`);
     return {
@@ -3089,6 +3098,7 @@ export function calculateStateReturnsAndUnifiedSummary(
       documents: collectStateDocuments(state, code, residentState),
       panels: (state.statePanels || []).filter(p => (p.state || '').toUpperCase() === code),
       otherStateReturns: others,
+      ...(sPlan ? { allocation: { plan: sPlan, items: sItems } } : {}),
     };
   };
 
@@ -3198,28 +3208,44 @@ export function calculateStateReturnsAndUnifiedSummary(
     if (nrModule) {
       const ctx = moduleContext(code, 'nonresident', []);
       const docWithholding = stateWithholding(ctx).amount;
-      if ((reciprocalListOf(code).includes(residentState) || reciprocalListOf(residentState).includes(code)) && raw.rentalNet <= 0 && rulesForYear(nrModule, ctx.year)) {
-        nonResidentReturns.push({
-          result: 0, state: code, stateName: nrModule.name, residentStatus: 'non_resident', formName: nrModule.forms.nonresident,
-          hasIncomeTax: true, stateWages, stateStandardDeduction: 0, stateTaxableIncome: 0, stateTaxBeforeCredit: 0,
-          creditForOtherStates: 0, creditedStates: [], reciprocityExemption: true,
-          reciprocityNote: `Reciprocal agreement active between ${stateNameOf(residentState)} (${residentState}) and ${nrModule.name} (${code}). Your compensation is legally exempt from ${code} state tax and taxable only in your home state of ${residentState}.`,
-          stateTaxLiability: 0, localTaxLiability: 0, stateWithholding: docWithholding, localTaxWithheld: localTax,
-          netOutcome: docWithholding, isRefund: true, engine: 'module', supported: true, sourceFields: raw.sourceFieldIds,
-          generalFormula: `Tax = $0 (Reciprocal Agreement: ${residentState} & ${code})`,
-          pluggedFormula: `State Wages: ${formatCurrency(stateWages)} ➔ State Tax Liability = $0 (Exempt via ${residentState}/${code} Reciprocity)`
-        });
-      } else if (nrModule.computeNonresident) {
+      const recipHome = reciprocalHome(code);
+      const reciprocityReturn = (taxedWages: number): StateReturnCalculation => ({
+        result: 0, state: code, stateName: nrModule.name, residentStatus: 'non_resident', formName: nrModule.nonresident?.form || nrModule.forms.nonresident,
+        hasIncomeTax: true, stateWages: taxedWages, stateStandardDeduction: 0, stateTaxableIncome: 0, stateTaxBeforeCredit: 0,
+        creditForOtherStates: 0, creditedStates: [], reciprocityExemption: true,
+        reciprocityNote: `Reciprocal agreement active between ${stateNameOf(recipHome!)} (${recipHome}) and ${nrModule.name} (${code}). Your compensation is legally exempt from ${code} state tax and taxable only in your home state of ${recipHome}.`,
+        stateTaxLiability: 0, localTaxLiability: 0, stateWithholding: docWithholding, localTaxWithheld: localTax,
+        netOutcome: docWithholding, isRefund: true, engine: 'module', supported: true, sourceFields: raw.sourceFieldIds,
+        notes: [`The agreement covers wages only (salaries, tips, commissions), and some agreements have conditions (days present, a daily commute, a home in the state). Other ${code}-source income, such as rent from property in ${code} or business income earned there, is still taxed by ${code}.`],
+        generalFormula: `Tax = $0 (Reciprocal Agreement: ${recipHome} & ${code})`,
+        pluggedFormula: `State Wages: ${formatCurrency(taxedWages)} ➔ State Tax Liability = $0 (Exempt via ${recipHome}/${code} Reciprocity)`
+      });
+      if (nrModule.nonresident && federal && sPlan && rulesForYear(nrModule, ctx.year)) {
+        // WP-M2: the state's own nonresident method on its sourced income. Reciprocity takes out the wages only.
+        const info = nonresidentInfo(code, sPlan, sItems, federal, year, !!recipHome);
+        const other = Object.entries(info.lines).filter(([k]) => !['9', '11', 'adj', '1z'].includes(k)).some(([, l]) => Math.abs(l.state) >= 0.5);
+        if (recipHome && !other) nonResidentReturns.push(reciprocityReturn(stateWages));
+        else nonResidentReturns.push(runModuleReturn(nrModule, { ...ctx, nonresident: info }));
+      } else if (recipHome && raw.rentalNet <= 0 && raw.other1099 <= 0 && rulesForYear(nrModule, ctx.year)) {
+        nonResidentReturns.push(reciprocityReturn(stateWages));
+      } else if (hasNonresidentMethod(nrModule) && !nrModule.nonresident) {
         nonResidentReturns.push(runModuleReturn(nrModule, ctx));
       } else {
-        nonResidentReturns.push(legacyModuleNonresidentReturn(nrModule, ctx, filingStatus, stateWages, docWithholding, localTax, raw.sourceFieldIds));
+        // The old approximation. Reciprocity covers wages only: with rent from property in the state or other income
+        // tagged to it (1099s), only that income is taxed.
+        const sourced = recipHome ? Math.max(0, raw.rentalNet) + Math.max(0, raw.other1099) : stateWages;
+        nonResidentReturns.push(legacyModuleNonresidentReturn(nrModule, ctx, filingStatus, sourced, docWithholding, localTax, raw.sourceFieldIds));
       }
+      // WP-M2: a state that credits the home state's tax on its nonresident return (reverse credit). The home state gives
+      // no credit for it; the return is figured again with the home return once that exists (below).
+      const nrRet = nonResidentReturns[nonResidentReturns.length - 1];
+      const revHome = homeStates.find(h => (nrModule.otherStateCredit?.nonresidentCreditFor || []).includes(h));
+      if (revHome && !nrRet.reciprocityExemption && nrRet.supported !== false) nrRet.reverseCreditFor = revHome;
       continue;
     }
 
     // Check Reciprocity (applies to W-2 wage compensation)
-    const isReciprocal = (reciprocalListOf(code).includes(residentState) || reciprocalListOf(residentState).includes(code)) &&
-                         raw.rentalNet <= 0;
+    const isReciprocal = !!reciprocalHome(code) && raw.rentalNet <= 0;
 
     if (isReciprocal) {
       const netOutcome = withholding; // 100% refund of any tax withheld in error
@@ -3379,6 +3405,16 @@ export function calculateStateReturnsAndUnifiedSummary(
         } as StateReturnCalculation;
       }
       return partYearNotFiguredReturn(code, rule.name, rule.formNonResident, { year: year as TaxYear, partYear: info }, raw.w2Withheld);
+    });
+    // WP-M2: a part-year state with its own credit schedule is figured again with the other part-year returns, so its
+    // credit sees the tax paid to a state it moved from or to (on income sourced there while living here).
+    const firstPass = partYearReturns;
+    partYearReturns = firstPass.map((r, i) => {
+      const code = plan.partYearStates[i];
+      const mod = getStateModule(code);
+      if (!mod || !mod.otherStateCredit || !mod.partYear || r.supported === false) return r;
+      const info = partYearInfo(code, plan, allocated, federal, year);
+      return runModuleReturn(mod, { ...moduleContext(code, 'part_year', nonResidentReturns.concat(firstPass.filter(x => x.state !== code))), partYear: info });
     });
   } else if (residentModule) {
     residentReturn = runModuleReturn(residentModule, moduleContext(residentState, 'resident', nonResidentReturns));
@@ -3587,6 +3623,19 @@ export function calculateStateReturnsAndUnifiedSummary(
       pluggedFormula: pluggedStr
     };
   }
+
+  // WP-M2, reverse credits: a nonresident return whose state credits the home state's tax is figured again with the
+  // home state's return in hand.
+  nonResidentReturns.forEach((nr, i) => {
+    if (!nr.reverseCreditFor || !federal || !sPlan) return;
+    const home = [residentReturn, ...partYearReturns].find(r => r && r.state === nr.reverseCreditFor);
+    const mod = getStateModule(nr.state);
+    if (!home || !mod || !mod.nonresident) return;
+    const info = nonresidentInfo(nr.state, sPlan, sItems, federal, year, false);
+    const again = runModuleReturn(mod, { ...moduleContext(nr.state, 'nonresident', [home]), nonresident: info });
+    again.reverseCreditFor = nr.reverseCreditFor;
+    nonResidentReturns[i] = again;
+  });
 
   // Combined list of all state returns: resident state first, then non-resident states
   const allStateReturns = [...(residentReturn ? [residentReturn] : []), ...partYearReturns, ...nonResidentReturns];

@@ -236,51 +236,53 @@
       "category": "credit_other_states",
       "title": "Credit for taxes paid to other states (Form 309)",
       "form": "Form 309",
-      "authority": "https://azdor.gov/individual-income-tax-information",
+      "authority": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_309_i.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, L['46'], L['42']);",
-      "gap": "Form 309 is still the pre-M2 generic formula (common legacyOtherStateCredit), limited with lines 49-51 to the tax. Arizona residents get no Form 309 credit for tax paid to CA, IN, OR or VA (those states credit Arizona tax); the old table instead zeroes those states' tax through reciprocalWith (see AZ.reciprocity). WP-M2.",
+      "engineAnchor": "function azOtherStateCredit(ctx: StateContext, _rules: AzYearRules, home: OtherStateCreditHome): OtherStateCreditResult {",
+      "gap": "Form 309 Part II (lines 7-17) is figured per state on Form 140 (line 51), Form 140PY (line 61) and Form 140NR (line 60), after every other credit, refundable ones included. Remaining: Part I and the Schedule of Income Allocation are not asked item by item; line 6 is the income received while an Arizona resident that the engine's income split sources to the other state, limited to the income that state taxed (its return's creditBase); line 12 is the other state's tax as this app figures it. Form 309-SBI, credits for tax paid to a foreign country or by a pass-through entity at the entity level are not offered.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
-        "finding": "Instructions p. 24: credit for taxes paid to another state on Form 309, a nonrefundable credit on line 51. Form 309 itself not re-read (WP-M2)."
+        "date": "2026-12-03",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_309_i.pdf",
+        "finding": "2025 and 2024 Form 309 and instructions read 2026-12-03 (FORMS_CREDIT_2025_309_f.pdf, 2025_309_i.pdf, 2024_309.pdf, 2024_309i.pdf; same rules both years): line 7 Arizona tax less any credits except this one (Form 140 line 46; 140PY and 140NR line 56); line 9 entire income on which Arizona tax is imposed (Form 140 line 42 plus lines 38-41; 140PY and 140NR line 52 plus line 51); lines 10 and 15 to four places, not over 1.0000; line 17 the smaller of lines 11 and 16; applied after all other credits. No credit for an Arizona resident on nonresident returns filed with AK, CA, FL, IN, NV, NH, OR, SD, TN, TX, VA, WA or WY; nonresidents who are residents of CA, IN, OR or VA claim the credit on Form 140NR. Worked examples Mr. and Mrs. F (credit 201) and Mr. and Mrs. R (credit 1,127) reproduced in src/tests/test-state-framework.ts."
       },
       "engineFile": "src/state-rules/az.ts",
-      "testAnchor": null
+      "testAnchor": "const xy = azForm309({ line7: 730, line8: 16000, line9: 58000, line12: 486, line13: 16000, line14: 16000 });",
+      "testFile": "src/tests/test-state-framework.ts"
     },
     {
       "id": "AZ.reciprocity",
       "category": "reciprocity",
-      "title": "Credit arrangement with CA, IN, OR and VA (Form WEC withholding exemption)",
-      "form": "Form 140NR credit for taxes paid to home state; Form WEC",
-      "authority": "https://azdor.gov/individual-income-tax-information",
-      "status": "partial",
-      "engineAnchor": "reciprocalWith: ['CA', 'IN', 'OR', 'VA'],",
-      "gap": "Kept as the pre-M2 hook: the module still lists CA, IN, OR and VA in reciprocalWith, so wages of an Arizona resident in those states (and of their residents in Arizona) are shown as exempt. That is wrong: the arrangement is a credit rule (the other state's resident claims a credit for Arizona tax on Form 140NR, and those states credit Arizona tax for their residents), not wage reciprocity. WP-M2 removes the four states and implements the credit.",
+      "title": "No wage reciprocity; credit arrangement with CA, IN, OR and VA (Form 309)",
+      "form": "Form 309 (on Form 140NR for residents of CA, IN, OR, VA); Form WEC",
+      "authority": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_309_i.pdf",
+      "status": "implemented",
+      "engineAnchor": "reciprocalWith: [],",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
-        "finding": "Module comment and plan WP-M2: Arizona's arrangement with CA, IN, OR and VA is a credit rule. Form 140NR / 309 not re-read for this package."
+        "date": "2026-12-03",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_309_i.pdf",
+        "finding": "Form 309 instructions 2025 and 2024: 'Arizona nonresidents who are residents of California, Indiana, Oregon, or Virginia' may claim the credit on Form 140NR; Arizona residents may not take the credit for nonresident returns filed with those states. Nothing in the Form 140, 140PY, 140NR or 309 instructions describes wage reciprocity."
       },
       "engineFile": "src/state-rules/az.ts",
-      "testAnchor": null
+      "testAnchor": null,
+      "notes": "WP-M2 (2026-12-03): CA, IN, OR and VA removed from reciprocalWith. Arizona has no wage reciprocity; none of those four states lists Arizona as a reciprocal state. The arrangement is a credit rule: an Arizona resident gets no Form 309 credit for tax paid to them, and their residents take Form 309 on Form 140NR for the tax paid at home (module otherStateCredit.nonresidentCreditFor; the engine figures the 140NR again with the home return and the home state gives no credit for it)."
     },
     {
       "id": "AZ.nonresident_sourcing",
       "category": "nonresident_sourcing",
       "title": "Nonresident Form 140NR with prorated deductions",
       "form": "Form 140NR",
-      "authority": "https://azdor.gov/forms/individual/arizona-part-year-resident-personal-income-tax-booklet",
+      "authority": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140NRi.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "Pre-M2 approximation in the module: income sourced to Arizona less the whole standard deduction for the year, at 2.5%. Form 140NR (deductions, exemptions and the dependent credit prorated by the Arizona income ratio) is WP-M2.",
+      "engineAnchor": "nonresident: { method: 'prorated_deductions', form: 'Form 140NR', compute: computeAzPartYear },",
+      "gap": "Form 140NR is figured for 2024 and 2025 from the Form 140PY columns with the nonresident split: Arizona column = wages on Arizona W-2 state lines and Arizona-source items (1099s and K-1s with an Arizona state, rentals and business assigned to Arizona); line 27 ratio; exemptions (no qualifying parents), the standard or itemized deduction and the dependent tax credit prorated by line 27; no family income or excise credit; Form 309 for residents of CA, IN, OR and VA. Remaining: interest and dividends count only when assigned to Arizona (business-connected); Schedule A(NR) and the page 3 charitable increase are prorated by line 27 (the page 3 proration is this app's reading); additions and subtractions typed in panels are taken as entered; Form 140NR-SBI and active duty military are not offered.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140i.pdf",
-        "finding": "Form 140NR not re-read (WP-M2); the deduction and rate are the resident figures read for this package."
+        "date": "2026-12-03",
+        "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140NRi.pdf",
+        "finding": "2025 and 2024 Form 140NR instructions read 2026-12-03: Arizona column lines 15-22 (wages for services in Arizona; interest and dividends only from an Arizona business; Arizona-source gains, rents and other income); line 27 ratio as on Form 140PY; lines 28-46 additions and subtractions related to Arizona-source income; lines 47-49 exemptions (age 65 $2,100, blind $1,500, other $2,300), line 51 prorated by line 27; line 53 'You must prorate the standard deduction' (worksheet: chart amount x line 27; 2025 $15,750 / $31,500 / $23,625, 2024 $14,600 / $29,200 / $21,900) and itemized deductions prorated on Schedule A(NR); line 59 dependent credit apportioned by line 27; line 60 Form 301 including Form 309; payments lines 62-66; refund line 86, owed line 87."
       },
       "engineFile": "src/state-rules/az.ts",
-      "testAnchor": null
+      "testAnchor": "AZ.2025.nonresident_nv_wages",
+      "testFile": "coverage/cases/states/AZ.json"
     },
     {
       "id": "AZ.part_year",
@@ -289,7 +291,7 @@
       "form": "Form 140PY",
       "authority": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PYi.pdf",
       "status": "partial",
-      "gap": "Form 140PY is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures): lines 15-26 FEDERAL and ARIZONA columns from the residency split (W-2 state lines; other items by days unless assigned); line 27 ratio (three places, the instructions' zero and negative rules); exemptions prorated (line 51); standard deduction in full; the dependent tax credit prorated (Table I line 4) and reduced on line 25; the family income and increased excise tax credits as on Form 140. Remaining: itemized deductions (Schedule A(PY) / A(PYN)) and the page 3 charitable gifts are taken by days of residence, not by when they were paid; additions and subtractions typed in panels are taken as entered, and the automatic ones (non-Arizona municipal interest, U.S. obligation interest, Social Security, military pay, the post-2011 capital gain subtraction) follow the Arizona share of their income line; box 13 (active duty military, no proration) is not offered; Form 140PY-SBI is not offered; the excise credit counts all dependents (only Arizona residents count); the credit for taxes paid to other states (Form 309, line 61) and Arizona-source income of the nonresident period beyond the W-2 state lines are WP-M2.",
+      "gap": "Form 140PY is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures): lines 15-26 FEDERAL and ARIZONA columns from the residency split (W-2 state lines; other items by days unless assigned); line 27 ratio (three places, the instructions' zero and negative rules); exemptions prorated (line 51); standard deduction in full; the dependent tax credit prorated (Table I line 4) and reduced on line 25; the family income and increased excise tax credits as on Form 140. Remaining: itemized deductions (Schedule A(PY) / A(PYN)) and the page 3 charitable gifts are taken by days of residence, not by when they were paid; additions and subtractions typed in panels are taken as entered, and the automatic ones (non-Arizona municipal interest, U.S. obligation interest, Social Security, military pay, the post-2011 capital gain subtraction) follow the Arizona share of their income line; box 13 (active duty military, no proration) is not offered; Form 140PY-SBI is not offered; the excise credit counts all dependents (only Arizona residents count). Form 309 (line 61) is figured as on Form 140 (see AZ.credit_other_states); Arizona-source income of the nonresident period comes from the income split (W-2 state lines and items with an Arizona state or assigned to Arizona).",
       "verified": {
         "date": "2026-12-02",
         "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PYi.pdf",

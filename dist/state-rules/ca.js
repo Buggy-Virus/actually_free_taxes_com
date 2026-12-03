@@ -1,4 +1,4 @@
-import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, twoRatioCredit, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
 import { ALLOCATION_LINES, formRatio } from './residency.js';
 import { computeHomeMortgageInterest } from '../itemized.js';
@@ -324,7 +324,7 @@ function computeCa(ctx, rules) {
         lines['3506-10'] = care;
     }
     lines['40'] = care;
-    // Line 43 / 44: the credits figured from household facts (codes 163, 170, 173) and the resident credit (until WP-M2).
+    // Line 43 / 44: the credits figured from household facts (codes 163, 170, 173) and Schedule S (code 187, below).
     const facts = panelRows(ctx, 'ca-credit-facts')[0] || {};
     let special = 0;
     if (facts.jointCustodyHoh || facts.dependentParent) {
@@ -340,7 +340,6 @@ function computeCa(ctx, rules) {
         seniorHohCredit = Math.min(rules.seniorHoh.max, dollars(lines['19'] * 0.02));
         lines['code-163'] = seniorHohCredit;
     }
-    const osc = legacyOtherStateCredit(ctx, lines['35'], lines['17']);
     // Line 46: nonrefundable renter's credit ($60, or $120 for MFJ, HOH, QSS; MFS $60 or the full $120 by agreement).
     const rent = panelItems(ctx, 'ca-renters-credit');
     const rentRow = rent.reduce((acc, p) => acc.concat(p.rows && p.rows.length ? p.rows : (num(p.amount) > 0 ? [{ paidRent: true, legacyAmount: p.amount }] : [])), [])[0];
@@ -359,8 +358,13 @@ function computeCa(ctx, rules) {
         credits.push({ id: 'joint_custody_or_dependent_parent', line: '43', label: lines['code-170'] ? 'Joint custody head of household credit (code 170)' : 'Dependent parent credit (code 173)', amount: special, refundable: false });
     if (seniorHohCredit)
         credits.push({ id: 'senior_hoh', line: '43', label: 'Senior head of household credit (code 163)', amount: seniorHohCredit, refundable: false });
-    credits.push({ id: 'other_states', line: '43', label: 'Credit for taxes paid to other states (Schedule S; generic formula until WP-M2)', amount: dollars(osc.total), refundable: false });
     const otherNonref = dollars(panelSum(ctx, 'ca-other-credits', 'nonrefundable'));
+    // Schedule S line 2: line 48 without the other state tax credit (line 35 less the other credits); line 4: line 17.
+    const homeS = { tax: Math.max(0, lines['35'] - care - special - seniorHohCredit - otherNonref - renters), income: lines['17'] };
+    const osc = ctx.residency === 'resident' ? caOtherStateCredit(ctx, rules, homeS) : { total: 0, credited: [], lines: {}, notes: [] };
+    Object.assign(lines, osc.lines);
+    osc.notes.forEach(n => notes.push(n));
+    credits.push({ id: 'other_states', line: '43', label: 'Other state tax credit (Schedule S, code 187)', amount: osc.total, refundable: false });
     if (otherNonref)
         credits.push({ id: 'other_special', line: '45', label: 'Other special credits (Schedule P, Part III)', amount: otherNonref, refundable: false });
     credits.push({ id: 'renters', line: '46', label: 'Nonrefundable renter\'s credit', amount: renters, refundable: false });
@@ -469,7 +473,65 @@ function computeCa(ctx, rules) {
         steps,
         notes,
         creditedStates: osc.credited,
+        creditBase: { income: homeS.income, tax: homeS.tax },
     };
+}
+/**
+ * States whose tax a California resident may credit on Schedule S (General Information C, 2024 and 2025): Arizona,
+ * Oregon and Virginia are left out (they credit California tax; Virginia only for dual residents, not offered), as are
+ * DC (dual residents and its unincorporated business tax only), New Hampshire and Tennessee (business taxes only).
+ */
+const CA_RESIDENT_CREDIT = ['AL', 'AR', 'CO', 'CT', 'DE', 'GA', 'HI', 'ID', 'IL', 'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT', 'NE', 'NJ', 'NM', 'NY', 'NC', 'ND', 'OH', 'OK', 'PA', 'RI', 'SC', 'UT', 'VT', 'WV', 'WI'];
+/** California nonresidents who live in these states take Schedule S for the tax paid at home (General Information D; GU too). */
+const CA_NONRESIDENT_CREDIT_FOR = ['AZ', 'OR', 'VA'];
+/**
+ * Schedule S Part II, lines 2-12, for one state: line 5 = 3 / 4 and line 10 = 8 / 9, each to four decimal places and at
+ * most 1.0000; line 12 the smaller of line 6 (2 x 5) and line 11 (7 x 10).
+ */
+export function caScheduleS(o) {
+    const t = twoRatioCredit({ homeTax: o.line2, homeIncome: o.line4, doubleTaxedHome: o.line3, otherTax: o.line7, otherIncome: o.line9, doubleTaxedOther: o.line8, decimals: 4, round: dollars });
+    return { '2': o.line2, '3': o.line3, '4': o.line4, '5-x10000': Math.round(t.homeRatio * 10000), '6': t.homeShare, '7': o.line7, '8': o.line8, '9': o.line9, '10-x10000': Math.round(t.otherRatio * 10000), '11': t.otherShare, '12': t.credit };
+}
+/**
+ * Schedule S for every state it applies to; lines prefixed `S-<state>-`. A resident or part-year resident: each listed
+ * state's return; double-taxed income (lines 3 and 8) is the income received while a California resident that the
+ * income split sources to that state (California's sourcing rules: wages where the work is done, property where it is),
+ * limited to the income that state taxed (line 9, its return's creditBase). A nonresident living in Arizona, Oregon or
+ * Virginia: the home return; lines 3 and 8 are the California-source AGI (540NR line 32), line 9 the home state's income.
+ */
+function caOtherStateCredit(ctx, _rules, home) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    const add = (state, both, otherTax, otherIncome) => {
+        const f = caScheduleS({ line2: home.tax, line3: both, line4: home.income, line7: otherTax, line8: both, line9: otherIncome });
+        Object.entries(f).forEach(([k, v]) => { out.lines[`S-${state}-${k}`] = v; });
+        out.credited.push({ fromState: state, sourceTaxPaid: otherTax, homeAttributableTax: f['6'], creditAllowed: f['12'] });
+        out.total += f['12'];
+    };
+    if (ctx.residency === 'nonresident') {
+        const homes = ctx.nonresident?.homeStates || [];
+        ctx.otherStateReturns.filter(r => homes.includes(r.state) && CA_NONRESIDENT_CREDIT_FOR.includes(r.state)).forEach(r => {
+            const base = otherStateBase(r);
+            const both = Math.max(0, Math.min(home.income, dollars(base.income)));
+            if (base.tax > 0 && both > 0)
+                add(r.state, both, dollars(base.tax), dollars(base.income));
+        });
+        if (out.total > 0)
+            out.notes.push(`Schedule S: as a resident of ${out.credited.map(c => c.fromState).join(', ')}, you take the other state tax credit for the tax your home state charges on your California-source income here (line 58, code 187); your home state gives no credit for California tax. Line 7 is your home state's tax as this return figures it: check it against your filed home return.`);
+        return out;
+    }
+    creditableReturns(ctx).forEach(r => {
+        if (!CA_RESIDENT_CREDIT.includes(r.state)) {
+            out.notes.push(`No Schedule S credit for tax paid to ${r.state}: California residents may not claim it for that state (Schedule S, General Information C).`);
+            return;
+        }
+        const base = otherStateBase(r);
+        const both = Math.max(0, Math.min(dollars(sourcedWhileResident(ctx, r)['11'] || 0), dollars(base.income)));
+        if (both > 0)
+            add(r.state, both, dollars(base.tax), dollars(base.income));
+    });
+    if (out.credited.length)
+        out.notes.push('Schedule S: double-taxed income (lines 3 and 8) is the income received while a California resident that has its source in the other state under California rules and that the other state taxed; line 9 is the income that state taxed. Enter your own Part I figures if they differ.');
+    return out;
 }
 /**
  * WP-M1: Form 540NR for a part-year resident (method 'income_ratio'), read 2026-12-01 in the 2024 and 2025 540NR
@@ -483,7 +545,9 @@ function computeCa(ctx, rules) {
  * Behavioral Health Services Tax on line 35 over $1,000,000.
  */
 function computeCaPartYear(ctx, rules) {
-    const py = ctx.partYear;
+    // WP-M2: Form 540NR for a nonresident runs the same columns with the nonresident split (column E = California-source).
+    const nr = ctx.residency === 'nonresident';
+    const py = (nr ? ctx.nonresident : ctx.partYear);
     const full = computeCa(ctx, rules);
     const F = full.lines;
     const lines = {};
@@ -560,7 +624,13 @@ function computeCaPartYear(ctx, rules) {
     lines['61'] = rentOk ? num(F['46']) : 0;
     if (num(F['46']) && !rentOk)
         notes.push('Renter\'s credit: you lived in California less than six months of the year, so the credit is not claimed (it needs at least six months of rent on a California principal residence).');
-    lines['62'] = lines['50'] + lines['55'] + lines['61'];
+    // Lines 58-60: Schedule S (code 187), not prorated. Its line 2 is line 63 without it; its line 4 is line 32.
+    const homeS = { tax: Math.max(0, lines['42'] - lines['50'] - lines['55'] - lines['61']), income: lines['32'] };
+    const osc = caOtherStateCredit(ctx, rules, homeS);
+    Object.assign(lines, osc.lines);
+    osc.notes.forEach(n => notes.push(n));
+    lines['58'] = Math.min(osc.total, homeS.tax);
+    lines['62'] = lines['50'] + lines['55'] + lines['58'] + lines['61'];
     lines['63'] = Math.max(0, lines['42'] - lines['62']);
     // ---- Other taxes: line 71 AMT (not figured), line 72 Behavioral Health Services Tax on line 35, line 73 other taxes.
     lines['71'] = 0;
@@ -574,14 +644,14 @@ function computeCaPartYear(ctx, rules) {
     lines['91'] = num(F['91']);
     if (num(F['75']) || num(F['76']) || num(F['77']))
         notes.push('California EITC, Young Child and Foster Youth tax credits (FTB 3514) are not figured for a part-year resident yet.');
-    if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Credit for taxes paid to other states (Schedule S) is not figured for a part-year resident yet (WP-M2).');
-    notes.unshift(`Part-year resident (California ${py.label}): Form 540NR taxes your California taxable income (line 35, ${lines['35'].toLocaleString('en-US')}) at the rate on all your income (line 36), with exemption credits prorated by line 38.`);
+    notes.unshift(`${nr ? 'Nonresident' : `Part-year resident (California ${py.label})`}: Form 540NR taxes your California taxable income (line 35, ${lines['35'].toLocaleString('en-US')}) at the rate on all your income (line 36), with exemption credits prorated by line 38.`);
     const credits = [];
     if (lines['50'])
         credits.push({ id: 'child_care', line: '50', label: 'Nonrefundable child and dependent care expenses credit (FTB 3506)', amount: lines['50'], refundable: false });
     if (lines['55'])
         credits.push({ id: 'special_credits', line: '55', label: 'Credits on lines 51-53 times the credit percentage', amount: lines['55'], refundable: false });
+    if (lines['58'])
+        credits.push({ id: 'other_states', line: '58', label: 'Other state tax credit (Schedule S, code 187)', amount: lines['58'], refundable: false });
     if (lines['61'])
         credits.push({ id: 'renters', line: '61', label: 'Nonrefundable renter\'s credit', amount: lines['61'], refundable: false });
     const otherTaxes = [];
@@ -616,6 +686,8 @@ function computeCaPartYear(ctx, rules) {
         lines,
         steps,
         notes,
+        creditedStates: osc.credited,
+        creditBase: { income: homeS.income, tax: homeS.tax },
     };
 }
 /** The residency split's line keys (src/state-rules/residency.ts ALLOCATION_LINES). */
@@ -905,15 +977,17 @@ export const CA = {
     computeResident: computeCa,
     // WP-M1: Form 540NR for a part-year resident.
     partYear: { method: 'income_ratio', form: 'FTB Form 540NR (part-year resident)', compute: computeCaPartYear },
-    // Pre-M2: the old table's nonresident approximation (CA-source income less the standard deduction, through the
-    // year's schedule).
+    // WP-M2: Form 540NR for a nonresident, and Schedule S.
+    nonresident: { method: 'income_ratio', form: 'FTB Form 540NR (nonresident)', compute: computeCaPartYear },
+    otherStateCredit: { form: 'Schedule S', nonresidentCreditFor: CA_NONRESIDENT_CREDIT_FOR, compute: caOtherStateCredit },
+    // The old table's nonresident approximation. Not used while `nonresident` is set.
     legacyNonresidentTax: (sourced, status, rules) => {
         const st = caFilingStatus(status);
         const deduction = st.joint || ['4', '5'].includes(st.code) ? rules.standardDeduction.joint : rules.standardDeduction.single;
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: caScheduleTax(taxable, rules.schedules[st.schedule]), deduction };
     },
-    // California has no reciprocal agreements (Schedule S credits instead: WP-M2).
+    // California has no reciprocal agreements (Schedule S credits instead).
     reciprocalWith: [],
     panels: PANELS,
 };

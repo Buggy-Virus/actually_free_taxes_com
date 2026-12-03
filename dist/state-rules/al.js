@@ -1,5 +1,6 @@
 import { dollars, legacyOtherStateCredit, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
+import { monthsOfResidence } from './residency.js';
 const ALDOR = 'https://www.revenue.alabama.gov';
 const BRACKETS = { first: 500, second: 3000, jointFactor: 2 };
 const LOW_ROWS = [{ lessThan: 50, tax: 0 }, { lessThan: 100, tax: 1 }];
@@ -155,7 +156,7 @@ export function alResidentShares(py) {
         const f = keys.reduce((t, k) => t + num(py.lines[k]?.federal), 0);
         return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + num(py.lines[k]?.resident), 0) / f)) : py.dayShare;
     };
-    return { item, line, months: Math.round(py.residentDays / py.yearDays * 12) };
+    return { item, line, months: monthsOfResidence(py.periods, py.year, 'rounded_share') };
 }
 /** Line 12 for a part-year resident: Alabama AGI / federal AGI, 0 to 1. */
 export function alFederalTaxRatio(alAgi, fedAgi) {

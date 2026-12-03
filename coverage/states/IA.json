@@ -229,11 +229,15 @@
       "title": "Reciprocal agreement with Illinois",
       "form": "Form 44-016 (employee certificate)",
       "authority": "https://revenue.iowa.gov/taxes/tax-guidance/withholding-tax/iowa-withholding-tax-information",
-      "status": "partial",
+      "status": "implemented",
       "engineFile": "src/state-rules/ia.ts",
       "engineAnchor": "reciprocalWith: ['IL'],",
-      "gap": "Iowa's only reciprocal agreement is with Illinois, as coded (IL also lists IA). When it applies the engine zeros the whole nonresident return including non-wage income; reciprocity covers only wages and salaries.",
-      "verified": null
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://revenue.iowa.gov/taxes/tax-guidance/withholding-tax/iowa-withholding-tax-information",
+        "finding": "Iowa-Illinois Reciprocal Agreement: wages or salary of an Illinois resident working in Iowa are taxable only to Illinois and vice versa; income that is not wages or salaries (Iowa gambling winnings, unemployment compensation) is not covered."
+      },
+      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: IL (Illinois entry lists IA) and the Iowa withholding page: the Iowa-Illinois agreement covers wages and salaries only; gambling winnings and unemployment compensation are not covered."
     },
     {
       "id": "IA.nonresident_sourcing",

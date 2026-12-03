@@ -251,9 +251,14 @@
       "authority": "https://www.revenue.state.mn.us/reciprocity",
       "status": "partial",
       "engineAnchor": "reciprocalWith: ['MI', 'ND'],",
-      "gap": "MI and ND are correctly the reciprocal states (WI ended in 2010). The engine exempts all non-rental income sourced to the other state, but reciprocity covers only personal service income (wages); other income stays taxable in the source state and creditable on M1CR.",
-      "verified": null,
-      "engineFile": "src/state-rules/mn.ts"
+      "gap": "MI and ND are correctly the reciprocal states (WI ended in 2010), and both list Minnesota (Michigan entry; ND 2025 booklet). Reciprocity now covers wages only. Remaining: the condition that the filer returned to the home state at least once a month is not asked.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+        "finding": "2025 Form M1 instructions: \"Minnesota has reciprocity agreements with Michigan and North Dakota\"; a resident of those states is not subject to Minnesota tax if their permanent residence is there, they returned home at least once a month, and their only Minnesota income was wages covered by reciprocity."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: MI (Michigan entry) and ND (North Dakota 2025 booklet: Minnesota residents who return home at least once a month) list MN."
     },
     {
       "id": "MN.nonresident_sourcing",

@@ -6,9 +6,10 @@
 import assert from 'assert';
 import { calculateTaxes, getStateTaxRule, reciprocalListOf, stateNameOf, STATE_TAX_RULES, SUPPORTED_TAX_YEARS } from '../tax-engine.js';
 import { STATE_MODULES } from '../state-rules/index.js';
+import { azForm309 } from '../state-rules/az.js';
 import { finalizeModuleReturn, runModuleReturn } from '../state-rules/engine.js';
 import { collectStateDocuments } from '../state-rules/common.js';
-import { allocateIncome, partYearInfo, residencyPlan, formRatio } from '../state-rules/residency.js';
+import { allocateIncome, partYearInfo, residencyPlan, formRatio, monthsOfResidence } from '../state-rules/residency.js';
 import { getStateCatalogEntry, getStateCatalogForSection, savedPanelFallbackEntry, STATE_PANEL_CATALOG } from '../state-panel-catalog.js';
 import { makeState } from './helpers.js';
 // 1. Every registered module: one path, years only from SUPPORTED_TAX_YEARS, panel keys unique and prefixed.
@@ -220,4 +221,72 @@ const tx = fromTexas.stateReturnsCalc.find(r => r.state === 'TX');
 assert.strictEqual(tx.residentStatus, 'part_year');
 assert.strictEqual(tx.hasIncomeTax, false);
 console.log('✓ A no-income-tax state in a move is a part-year "no tax" return');
+// (e) Months of residence by each form's rule. July 1 - December 31, 2025 is six months under every rule; January 17 -
+// December 31 has 15 days of January (counted only by "15 days or more"); Alabama rounds 184/365 x 12 = 6.05.
+const jul = [{ startDay: 182, endDay: 365 }];
+const jan17 = [{ startDay: 17, endDay: 365 }];
+assert.strictEqual(monthsOfResidence(jul, 2025, 'at_least_15_days'), 6);
+assert.strictEqual(monthsOfResidence(jul, 2025, 'more_than_15_days'), 6);
+assert.strictEqual(monthsOfResidence(jul, 2025, 'rounded_share'), 6);
+assert.strictEqual(monthsOfResidence(jan17, 2025, 'at_least_15_days'), 12);
+assert.strictEqual(monthsOfResidence(jan17, 2025, 'more_than_15_days'), 11);
+assert.strictEqual(monthsOfResidence([{ startDay: 1, endDay: 15 }], 2025, 'rounded_share'), 0);
+console.log('✓ Months of residence follow the form\'s rule');
+// (f) Washington's part-year return never uses the days split, so the note about items split by days is left off; a
+// state that uses it keeps the note.
+const waMover = makeState({
+    year: 2025, residentState: 'TX', w2s: [{ box1: 40000, states: [{ state: 'TX', stateWages: 40000 }] }], otherIncome: { ...makeState({}).otherIncome, interest: 3650 },
+    residencyPeriods: [{ id: 1, state: 'WA', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: 'TX', from: '2025-07-01', to: '2025-12-31' }],
+});
+const waPy = calculateTaxes(waMover).stateReturnsCalc.find(r => r.state === 'WA');
+assert.strictEqual(waPy.residentStatus, 'part_year');
+assert.ok(!(waPy.notes || []).some(n => n.includes('split by days of residence')), 'no days-split note on the Washington return');
+const njPy = calculateTaxes({ ...waMover, residencyPeriods: [{ id: 1, state: 'NJ', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: 'TX', from: '2025-07-01', to: '2025-12-31' }] }).stateReturnsCalc.find(r => r.state === 'NJ');
+assert.ok((njPy.notes || []).some(n => n.includes('split by days of residence')), 'the days-split note stays on a state that uses the split');
+console.log('✓ A module can leave off the days-split note (Washington)');
+// (g) WP-M2, Arizona Form 309 Part II: the instructions' two worked examples (2024 and 2025 instructions, same figures).
+// Mr. and Mrs. F (State XY): 730 x 16,000 / 58,000 (.2759) = 201; 486 x 16,000 / 16,000 = 486; credit 201.
+const xy = azForm309({ line7: 730, line8: 16000, line9: 58000, line12: 486, line13: 16000, line14: 16000 });
+assert.deepStrictEqual([xy['10-x10000'], xy['11'], xy['15-x10000'], xy['16'], xy['17']], [2759, 201, 10000, 486, 201]);
+// Mr. and Mrs. R (State Z): 2,086 x 47,000 / 87,000 (.5402) = 1,127; 2,154 x 47,000 / 68,875 (.6824) = 1,470; credit 1,127.
+const z = azForm309({ line7: 2086, line8: 47000, line9: 87000, line12: 2154, line13: 47000, line14: 68875 });
+assert.deepStrictEqual([z['10-x10000'], z['11'], z['15-x10000'], z['16'], z['17']], [5402, 1127, 6824, 1470, 1127]);
+console.log('✓ Arizona Form 309 matches the instructions\' worked examples');
+// (h) WP-M2, reciprocity covers wages only. An Illinois resident with Wisconsin wages alone gets the reciprocity return;
+// with a 1099-NEC tagged to Wisconsin as well, Wisconsin (no nonresident hook yet) taxes that income on its
+// approximate nonresident return, and says the return is an approximation.
+const ilWi = (extra) => calculateTaxes(makeState({
+    year: 2025, residentState: 'IL', w2s: [{ box1: 50000, states: [{ state: 'WI', stateWages: 50000 }] }],
+    otherIncome: { ...makeState({}).otherIncome, sources: extra ? [{ id: 1, type: '1099-NEC', payer: 'N', amount: 20000, state: 'WI' }] : [] },
+})).stateReturnsCalc.find(r => r.state === 'WI');
+assert.strictEqual(ilWi(false).reciprocityExemption, true);
+const wiNec = ilWi(true);
+assert.strictEqual(wiNec.reciprocityExemption, false, 'nonemployee compensation is not covered by reciprocity');
+assert.strictEqual(wiNec.nonresidentApproximation, true);
+assert.ok(wiNec.stateTaxLiability > 0 && (wiNec.notes || []).some(n => n.includes('is an approximation')));
+console.log('✓ Reciprocity covers wages only; a state without the nonresident hook says its return is an approximation');
+// (i) WP-M2, reverse credit: a California resident with Arizona wages. Arizona (nonresidentCreditFor CA) credits the
+// California tax on Form 140NR and is marked, so California gives no Schedule S credit for it.
+const caAz = calculateTaxes(makeState({
+    year: 2025, residentState: 'CA',
+    w2s: [{ box1: 80000, states: [{ state: 'CA', stateWages: 80000 }] }, { box1: 40000, states: [{ state: 'AZ', stateWages: 40000 }] }],
+})).stateReturnsCalc;
+const azNr = caAz.find(r => r.state === 'AZ');
+const caRes = caAz.find(r => r.state === 'CA');
+assert.strictEqual(azNr.reverseCreditFor, 'CA');
+assert.ok((azNr.creditedStates || []).some(c => c.fromState === 'CA' && c.creditAllowed > 0));
+assert.ok(!(caRes.creditedStates || []).some(c => c.fromState === 'AZ'), 'no California credit for Arizona tax');
+console.log('✓ A reverse credit is taken on the nonresident return and not again at home');
+// (j) WP-M2, a resident state without its own credit schedule keeps the generic formula and says so (New Jersey with
+// Pennsylvania rent, which reciprocity does not cover).
+const njPa = calculateTaxes(makeState({
+    year: 2025, residentState: 'NJ', w2s: [{ box1: 50000, states: [{ state: 'PA', stateWages: 50000 }] }],
+    otherIncome: { ...makeState({}).otherIncome, scheduleERental: { grossRents: 18000, expenses: 5000, depreciation: 3000, propertyState: 'PA' } },
+})).stateReturnsCalc;
+const paNrRent = njPa.find(r => r.state === 'PA');
+assert.strictEqual(paNrRent.residentStatus, 'non_resident');
+assert.strictEqual(paNrRent.lines?.['1a'], 0, 'wages exempt under the agreement');
+assert.strictEqual(paNrRent.lines?.['6'], 10000, 'the rent stays taxed');
+assert.ok((njPa.find(r => r.state === 'NJ').notes || []).some(n => n.includes('credit for tax paid to other states (PA) is an approximation')));
+console.log('✓ A resident state without its own credit schedule says the credit is the generic formula');
 console.log('\nState framework checks passed.');

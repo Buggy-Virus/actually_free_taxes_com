@@ -2622,6 +2622,206 @@
         "stateReturnsCalc.NY.totalTax": 0,
         "stateReturnsCalc.NY.refund": 193
       }
+    },
+    {
+      "id": "NY.2025.nonresident_fl_wages",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "2025 Form IT-203 and instructions (nonresident), IT-201-I rate schedule. Single, Florida resident all year. New York W-2 60,000 (New York tax withheld 3,000), Florida W-2 40,000. Federal amount column: line 1 = 100,000 = line 19 = line 31; New York State amount column: line 1 = 60,000 = line 31. Line 33 standard deduction 8,000; line 37 = 92,000; line 38 (New York AGI over $65,000 and not over $107,650: rate schedule) = 4,271 + (92,000 - 80,650) x 6% = 4,952; household credit 0; line 44 = 4,952. Line 45 = 60,000 / 100,000 = .6000; line 46 = 4,952 x .6 = 2,971.2 -> 2,971 = total New York tax. Line 62 withheld 3,000; refund 29.",
+      "covers": [
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.residentStatus": "non_resident",
+        "stateReturnsCalc.NY.lines.31": 100000,
+        "stateReturnsCalc.NY.lines.NYS-31": 60000,
+        "stateReturnsCalc.NY.lines.38": 4952,
+        "stateReturnsCalc.NY.lines.45-x10000": 6000,
+        "stateReturnsCalc.NY.lines.46": 2971,
+        "stateReturnsCalc.NY.totalTax": 2971,
+        "stateReturnsCalc.NY.refund": 29
+      }
+    },
+    {
+      "id": "NY.2024.nonresident_fl_wages",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it203i_2024.pdf",
+      "sourceNote": "2024 Form IT-203 and instructions (nonresident). Single, Florida resident all year. New York W-2 50,000 (withheld 2,500), Florida W-2 40,000. Line 31 Federal 90,000, New York State 50,000. Line 37 = 90,000 - 8,000 = 82,000; line 38 = 4,271 + (82,000 - 80,650) x 6% = 4,352. Line 45 = 50,000 / 90,000 = .55556 -> .5556; line 46 = 4,352 x .5556 = 2,417.97 -> 2,418. Withheld 2,500; refund 82.",
+      "covers": [
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.residentStatus": "non_resident",
+        "stateReturnsCalc.NY.lines.38": 4352,
+        "stateReturnsCalc.NY.lines.45-x10000": 5556,
+        "stateReturnsCalc.NY.lines.46": 2418,
+        "stateReturnsCalc.NY.totalTax": 2418,
+        "stateReturnsCalc.NY.refund": 82
+      }
+    },
+    {
+      "id": "NY.2025.nonresident_convenience_rule_it203b",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203b_2025_fill_in.pdf",
+      "sourceNote": "2025 Form IT-203-B Schedule A and IT-203 instructions (convenience of the employer: days worked at home are New York days unless the employer required the home office). Single, Florida resident, one New York employer: W-2 box 1 100,000 (New York state wages 100,000, withheld 4,500). Schedule A: 1a 365 days, 1b-1f nonworking days 105 (1g), 1h = 260 days worked; 1i days worked outside New York 100, of which 1j = 60 worked at home for the employee's convenience; 1k = 100 - 60 = 40; 1l = 260 - 40 = 220 New York days; 1m = 260; 1n = 220 / 260 = .84615 -> .8462; 1o wages 100,000; 1p = 84,620 New York wages. IT-203: line 31 Federal 100,000, New York State 84,620; line 38 = 4,271 + (92,000 - 80,650) x 6% = 4,952; line 45 = .8462; line 46 = 4,952 x .8462 = 4,190.38 -> 4,190. Withheld 4,500; refund 310.",
+      "covers": [
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 100000,
+                "stateTaxWithheld": 4500
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "other-income",
+            "itemKey": "ny-nonresident-wages",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "w2Number": 1,
+                "totalDays": 365,
+                "nonworkingDays": 105,
+                "daysOutside": 100,
+                "homeDays": 60
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.lines.203B-1-1k": 40,
+        "stateReturnsCalc.NY.lines.203B-1-1l": 220,
+        "stateReturnsCalc.NY.lines.203B-1-1n-x10000": 8462,
+        "stateReturnsCalc.NY.lines.203B-1-1p": 84620,
+        "stateReturnsCalc.NY.lines.NYS-31": 84620,
+        "stateReturnsCalc.NY.lines.45-x10000": 8462,
+        "stateReturnsCalc.NY.lines.46": 4190,
+        "stateReturnsCalc.NY.totalTax": 4190,
+        "stateReturnsCalc.NY.refund": 310
+      }
+    },
+    {
+      "id": "NY.2025.resident_pa_wages_it112r",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it112ri_2025.pdf",
+      "sourceNote": "Two-state case (New York resident credit for Pennsylvania tax). 2025 Form IT-112-R and instructions; 2025 PA-40 booklet (nonresident: PA-source compensation at 3.07%). Single, New York resident all year: New York W-2 70,000 (New York withheld 3,500), Pennsylvania W-2 30,000 (PA wages 30,000, PA withheld 921). PA-40 (nonresident): line 1a = 30,000 = line 11; line 12 = 30,000 x 3.07% = 921; Schedule SP eligibility income 30,000 + non-PA income 70,000 = 100,000, no forgiveness. IT-201: line 33 = 100,000; line 37 = 92,000; line 39 = 4,271 + (92,000 - 80,650) x 6% = 4,952; household credit 0. IT-112-R: line 22A = 100,000; 22B = 30,000 (wages for work in Pennsylvania); line 24 = 921; line 25 = 4,952; line 26 = .3000; line 27 = 1,485.60 -> 1,486; line 28 = 921 (the floor: tax on 62,000 from the tax table, about 3,247, leaves 1,705, more than 921). Line 34 = 921 -> IT-201 line 41. Line 46 = 4,952 - 921 = 4,031; withheld 3,500; owed 531.",
+      "covers": [
+        "NY.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 70000,
+                "stateTaxWithheld": 3500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 921
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.residentStatus": "non_resident",
+        "stateReturnsCalc.PA.lines.11": 30000,
+        "stateReturnsCalc.PA.lines.12": 921,
+        "stateReturnsCalc.PA.totalTax": 921,
+        "stateReturnsCalc.NY.lines.112R-PA-22B": 30000,
+        "stateReturnsCalc.NY.lines.112R-PA-24": 921,
+        "stateReturnsCalc.NY.lines.112R-PA-26-x10000": 3000,
+        "stateReturnsCalc.NY.lines.112R-PA-27": 1486,
+        "stateReturnsCalc.NY.lines.112R-PA-28": 921,
+        "stateReturnsCalc.NY.lines.41": 921,
+        "stateReturnsCalc.NY.lines.46": 4031,
+        "stateReturnsCalc.NY.totalTax": 4031,
+        "stateReturnsCalc.NY.amountOwed": 531
+      }
     }
   ]
 }

@@ -1717,6 +1717,166 @@
         "stateReturnsCalc.AZ.totalTax": 665,
         "stateReturnsCalc.AZ.refund": 235
       }
+    },
+    {
+      "id": "AZ.2025.nonresident_nv_wages",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140NRi.pdf",
+      "sourceNote": "2025 Form 140NR and instructions. Single, resident of Nevada all year. Arizona W-2 40,000 (Arizona tax withheld 900), Nevada W-2 60,000, interest 1,000 (not Arizona-source: interest is Arizona income of a nonresident only when it is from an Arizona business). Line 25 federal AGI 101,000; line 26 Arizona gross income 40,000 (wages for services in Arizona, line 15); line 27 = 40,000 / 101,000 = .39604 -> .396 (three places). No additions, subtractions or exemptions: line 46 = 40,000; line 52 = 40,000. Line 53 standard deduction worksheet: $15,750 x .396 = 6,237 ('You must prorate the standard deduction'); line 55 = 33,763; line 56 = 33,763 x 2.5% = 844.08 -> 844. Line 61 = 844; line 62 withheld 900; line 68 overpayment 56 = refund (line 86).",
+      "covers": [
+        "AZ.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 40000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 1000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.residentStatus": "non_resident",
+        "stateReturnsCalc.AZ.lines.25": 101000,
+        "stateReturnsCalc.AZ.lines.26": 40000,
+        "stateReturnsCalc.AZ.lines.27-x1000": 396,
+        "stateReturnsCalc.AZ.lines.52": 40000,
+        "stateReturnsCalc.AZ.lines.53": 6237,
+        "stateReturnsCalc.AZ.lines.55": 33763,
+        "stateReturnsCalc.AZ.lines.56": 844,
+        "stateReturnsCalc.AZ.lines.61": 844,
+        "stateReturnsCalc.AZ.totalTax": 844,
+        "stateReturnsCalc.AZ.refund": 56
+      }
+    },
+    {
+      "id": "AZ.2024.nonresident_mfj_dependents_exemption",
+      "jurisdiction": "AZ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2024_140NRi.pdf",
+      "sourceNote": "2024 Form 140NR and instructions. Married filing jointly, residents of Nevada, one child under 17; taxpayer born 1957 (age 65 or over, box 8 = 1). Arizona W-2 30,000 (Arizona tax withheld 500), Nevada W-2 50,000. Line 25 = 80,000; line 26 = 30,000; line 27 = 30,000 / 80,000 = .375. Line 47 = 1 x $2,100; line 50 = 2,100; line 51 = 2,100 x .375 = 787.5 -> 788; line 52 = 30,000 - 788 = 29,212. Line 53 = $29,200 x .375 = 10,950; line 55 = 18,262; line 56 = 18,262 x 2.5% = 456.55 -> 457. Line 59 dependent tax credit: 1 x $100 apportioned by line 27 = 37.50 -> 38 ('Nonresidents are required to apportion their Dependent Tax Credit by the Arizona income tax ratio'). Line 61 = 457 - 38 = 419. Line 62 withheld 500; refund 81. Form 140NR has no family income credit or increased excise tax credit.",
+      "covers": [
+        "AZ.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NV",
+        "taxpayer": {
+          "dateOfBirth": "1957-03-01"
+        },
+        "dependents": {
+          "childrenCount": 1
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 30000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.residentStatus": "non_resident",
+        "stateReturnsCalc.AZ.lines.27-x1000": 375,
+        "stateReturnsCalc.AZ.lines.47": 2100,
+        "stateReturnsCalc.AZ.lines.51": 788,
+        "stateReturnsCalc.AZ.lines.52": 29212,
+        "stateReturnsCalc.AZ.lines.53": 10950,
+        "stateReturnsCalc.AZ.lines.55": 18262,
+        "stateReturnsCalc.AZ.lines.56": 457,
+        "stateReturnsCalc.AZ.lines.59": 38,
+        "stateReturnsCalc.AZ.lines.61": 419,
+        "stateReturnsCalc.AZ.totalTax": 419,
+        "stateReturnsCalc.AZ.refund": 81
+      }
+    },
+    {
+      "id": "AZ.2025.nonresident_ca_resident_form_309",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_CREDIT_2025_309_i.pdf",
+      "sourceNote": "Two-state case (Arizona nonresident credit for California tax). 2025 Form 309 instructions ('Arizona nonresidents who are residents of California, Indiana, Oregon, or Virginia' claim the credit on Form 140NR; line 7 Form 140NR line 56 less other credits; line 9 line 52 + line 51) and 2025 Form 140NR instructions. Single, California resident all year: California W-2 80,000 (California withheld 5,000), Arizona W-2 40,000 (Arizona withheld 1,000). California Form 540: line 19 = 120,000 - 5,706 = 114,294; line 31 = 3,201.97 + 41,570 x 9.3% = 7,067.98 -> 7,068; less exemption credit 153 = 6,915 (no Schedule S for Arizona: not a listed state). Form 140NR: line 26 = 40,000; line 27 = .333; line 53 = 15,750 x .333 = 5,244.75 -> 5,245; line 55 = 34,755; line 56 = 868.88 -> 869. Form 309: line 7 = 869; lines 8 and 13 = 40,000; line 9 = 40,000; line 10 = 1.0000; line 11 = 869; line 12 = 6,915; line 14 = California AGI 120,000; line 15 = .3333; line 16 = 6,915 x .3333 = 2,304.77 -> 2,305; line 17 = 869 -> line 60. Line 61 = 0; Arizona withholding 1,000 refunded.",
+      "covers": [
+        "AZ.credit_other_states",
+        "AZ.reciprocity"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 80000,
+                "stateTaxWithheld": 5000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.lines.35": 6915,
+        "stateReturnsCalc.CA.lines.48": 6915,
+        "stateReturnsCalc.AZ.residentStatus": "non_resident",
+        "stateReturnsCalc.AZ.lines.56": 869,
+        "stateReturnsCalc.AZ.lines.309-CA-12": 6915,
+        "stateReturnsCalc.AZ.lines.309-CA-15-x10000": 3333,
+        "stateReturnsCalc.AZ.lines.309-CA-16": 2305,
+        "stateReturnsCalc.AZ.lines.309-CA-17": 869,
+        "stateReturnsCalc.AZ.lines.60": 869,
+        "stateReturnsCalc.AZ.lines.61": 0,
+        "stateReturnsCalc.AZ.totalTax": 0,
+        "stateReturnsCalc.AZ.refund": 1000
+      }
     }
   ]
 }

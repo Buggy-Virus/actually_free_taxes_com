@@ -18,13 +18,19 @@
  * Part-year residents (WP-M1): Form IT-203 with the income percentage, `computeNyPartYear`.
  *
  * Left to other packages: New York City and Yonkers (WP-L1: the old engine's NYC brackets and Yonkers surcharge are
- * kept as they were and reported as local tax, never in the state refund; part-year IT-360.1), nonresident IT-203
- * (WP-M2: the nonresident tax is the old approximation), the resident credit (IT-112-R, WP-M2: line 41 uses the old
- * generic formula), MCTMT, the return itself (WP-O3).
+ * kept as they were and reported as local tax, never in the state refund; part-year IT-360.1), MCTMT, the return
+ * itself (WP-O3).
+ *
+ * WP-M2 (read 2026-12-03, tax.ny.gov/pdf/<year>/inc/it203i_<year>.pdf, it203b_<year>_fill_in.pdf, it112r_<year>_fill_in.pdf
+ * and it112ri_<year>.pdf for 2024 and 2025): nonresident Form IT-203 (`computeNyPartYear` with the nonresident split),
+ * the IT-203-B Schedule A wage allocation with the convenience-of-the-employer rule (panel `ny-nonresident-wages`), and
+ * the resident credit, Form IT-112-R (`nyOtherStateCredit`): IT-201 line 41, IT-203-ATT line 1. New York has no
+ * reciprocal agreements and gives no credit to nonresidents.
  */
 import type { BracketDef, FilingStatus, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { bracketTax, dollars, legacyOtherStateCredit, localWithholding, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import type { PartYearInfo } from './residency.js';
+import { bracketTax, creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 
 const PDF = 'https://www.tax.ny.gov/pdf';
 
@@ -288,9 +294,22 @@ function computeNy(ctx: StateContext, rules: NyYearRules): StateComputation {
   const people = dependents + (joint ? 2 : 1) + (status.code === '3' ? 1 + pos(panelSum(ctx, 'ny-household', 'spouseDependents')) : 0);
   const hhAgi = status.code === '3' ? fedAgi + num(panelSum(ctx, 'ny-household', 'spouseFederalAgi')) : fedAgi;
   L['40'] = itemC ? 0 : nyHouseholdCredit(hhAgi, status.code, people);
-  const osc = legacyOtherStateCredit(ctx, L['39'], L['33']);
-  L['41'] = Math.min(L['39'], dollars(osc.total));
   L['42'] = dollars(pos(panelSum(ctx, 'ny-other-credits', 'nonrefundable')));
+  // Line 41: the resident credit (IT-112-R). Line 25 = line 39 less the household credit; line 22A = New York AGI.
+  // Part 3: line 34 is the smaller of the credits (line 30) and the tax less the household credit (line 33). Line 28
+  // also may not bring the tax below the tax with the double-taxed income excluded from New York income.
+  const home112: OtherStateCreditHome = { tax: Math.max(0, L['39'] - L['40']), income: L['33'] };
+  const osc = ctx.residency === 'resident' ? nyOtherStateCredit(ctx, rules, home112) : { total: 0, credited: [], lines: {}, notes: [] };
+  Object.assign(L, osc.lines);
+  osc.notes.forEach(n => notes.push(n));
+  if (osc.total > 0) {
+    const excluded = Object.entries(osc.lines).filter(([k]) => /-22B$/.test(k)).reduce((t, [, v]) => t + v, 0);
+    const taxExcl = nyTax(Math.max(0, L['38'] - excluded), L['33'] - excluded, status.schedule, rules).tax;
+    L['112R-floor'] = Math.max(0, home112.tax - Math.max(0, taxExcl - L['40']));
+  }
+  L['112R-30'] = osc.total;
+  L['112R-33'] = home112.tax;
+  L['41'] = Math.min(osc.total, home112.tax, osc.total > 0 ? L['112R-floor'] : 0);
   const tax40 = Math.min(L['40'], L['39']);
   const tax41 = Math.min(L['41'], L['39'] - tax40);
   L['43'] = Math.min(L['39'], L['40'] + L['41'] + L['42']);
@@ -372,7 +391,7 @@ function computeNy(ctx: StateContext, rules: NyYearRules): StateComputation {
 
   const credits: StateCredit[] = [
     { id: 'household', line: '40', label: 'NYS household credit', amount: L['40'], refundable: false },
-    { id: 'other_states', line: '41', label: 'Resident credit (IT-112-R; generic formula until WP-M2)', amount: L['41'], refundable: false },
+    { id: 'other_states', line: '41', label: 'Resident credit for taxes paid to other states (IT-112-R)', amount: L['41'], refundable: false },
     { id: 'other_nonrefundable', line: '42', label: 'Other NYS nonrefundable credits (IT-201-ATT)', amount: L['42'], refundable: false },
     { id: 'empire_state_child', line: '63', label: 'Empire State child credit (IT-213)', amount: L['63'], refundable: true },
     { id: 'child_care', line: '64', label: 'NYS child and dependent care credit (IT-216, entered)', amount: L['64'], refundable: true },
@@ -416,6 +435,7 @@ function computeNy(ctx: StateContext, rules: NyYearRules): StateComputation {
     steps,
     notes,
     creditedStates: osc.credited,
+    creditBase: { income: L['33'], tax: Math.max(0, L['39'] - L['40'] - L['42']) },
     localTax: localLiability || localWh ? { liability: localLiability, withheld: localWh, label: localLabel || 'New York local tax withheld (W-2 box 19)' } : undefined,
   };
 }
@@ -435,11 +455,16 @@ function computeNy(ctx: StateContext, rules: NyYearRules): StateComputation {
  * 19) to federal AGI (IT-216 line 21, IT-215 line 25), through IT-203-ATT lines 9 and 10.
  */
 function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputation {
-  const py = ctx.partYear!;
+  // WP-M2: Form IT-203 for a nonresident runs the same columns with the nonresident split (the New York State column is
+  // New York-source income); `nr` marks what differs.
+  const nr = ctx.residency === 'nonresident';
+  const py = (nr ? ctx.nonresident : ctx.partYear)!;
   const full = computeNy(ctx, rules);
   const F = full.lines;
   const L: Record<string, number> = {};
   const notes = full.notes.filter(n => !/IT-216|you may not have to file/.test(n));
+  const wageAlloc = nr ? nyWageAllocation(ctx, py) : { delta: 0, lines: {}, used: false };
+  Object.assign(L, wageAlloc.lines);
   const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
   // The New York State part of a modification follows the line it relates to (or, for typed totals, days of residence).
   const share = (...keys: string[]) => {
@@ -456,6 +481,8 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
     L[line] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));
     L[`NYS-${line}`] = dollars(keys.reduce((t, k) => t + col(k).state, 0));
   });
+  // IT-203-B Schedule A: wages allocated by days worked in New York replace the W-2's New York state line.
+  L['NYS-1'] = Math.max(0, L['NYS-1'] + wageAlloc.delta);
   L['17'] = incomeMap.reduce((t, [line]) => t + L[line], 0);
   L['NYS-17'] = incomeMap.reduce((t, [line]) => t + L[`NYS-${line}`], 0);
   L['19'] = F['19'];
@@ -505,7 +532,16 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
   const pct = skip ? 0 : round4(L['NYS-31'] / L['31']);
   L['45-x10000'] = Math.round(pct * 10000);
   L['46'] = dollars(L['44'] * pct);
-  L['47'] = F['42'];
+  // IT-203-ATT line 1: the resident credit (IT-112-R) for a part-year resident, on income of the resident period. Line 25
+  // = IT-203 line 40; line 22A = the Federal amount column (line 31); line 31 = IT-203 line 46 plus IT-203-ATT line 20.
+  const home112: OtherStateCreditHome = { tax: L['40'], income: L['31'] };
+  const osc = nr || skip ? { total: 0, credited: [], lines: {}, notes: [] } : nyOtherStateCredit(ctx, rules, home112);
+  Object.assign(L, osc.lines);
+  osc.notes.forEach(n => notes.push(n));
+  L['112R-30'] = osc.total;
+  L['112R-33'] = L['46'] + F['45'];
+  L['ATT-1'] = Math.min(osc.total, L['112R-33']);
+  L['47'] = F['42'] + L['ATT-1'];
   L['48'] = Math.max(0, L['46'] - L['47']);
 
   // ---- IT-203-ATT Part 2: net other New York State taxes (line 49), with the excess credits set against them.
@@ -548,16 +584,21 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
   L['66'] = L['61'] + L['62'] + L['65'];
 
   // ---- Notes.
-  notes.unshift(`Part-year resident (New York ${py.label}): Form IT-203 figures the tax on all your income as if you were a full-year resident (line 44, ${L['44'].toLocaleString('en-US')}) and keeps the part your New York income is of it (line 45, ${pct.toFixed(4)}).`);
+  notes.unshift(`${nr ? 'Nonresident' : `Part-year resident (New York ${py.label})`}: Form IT-203 figures the tax on all your income as if you were a full-year resident (line 44, ${L['44'].toLocaleString('en-US')}) and keeps the part your New York income is of it (line 45, ${pct.toFixed(4)}).`);
   if (F['63']) notes.push('Empire State child credit (IT-213): only full-year New York residents can claim it, so a part-year return has none.');
-  if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Resident credit for tax paid to another state (IT-112-R, IT-203-ATT line 1) on income of the New York resident period is not figured for a part-year resident yet (WP-M2).');
   if (L['NYS-20'] || L['NYS-21'] || L['NYS-22'] || L['NYS-25'] || L['NYS-27'] || L['NYS-28'] || L['NYS-29']) notes.push('New York additions and subtractions (lines 20-29) are split to the New York State column in the proportion of the income line they relate to (typed totals by days of residence). Check them against the items you received while a New York resident.');
   notes.push('Moving out of New York: income and deductions accrued before the move (for example a bonus earned but paid later) belong to the resident period (IT-203-I, special accruals). Assign such items to your New York period.');
   if (full.localTax) notes.push('New York City or Yonkers part-year tax (IT-360.1, lines 51-55) and the NYC school tax credit (line 60) are not figured yet (WP-L1); NYC and Yonkers tax withheld (lines 63-64) is not counted.');
   if (F['64']) notes.push('Child and dependent care credit: line 41 is the amount you entered from Form IT-216; the refundable part is figured by IT-216 lines 15-22.');
 
+  if (nr) {
+    for (let i = notes.length - 1; i >= 0; i--) if (/^Moving out of New York|part-year tax \(IT-360\.1/.test(notes[i])) notes.splice(i, 1);
+    notes.push('Nonresident: wages count in the New York State column as your W-2 New York state wages, unless you enter an IT-203-B Schedule A allocation (NY nonresident wage allocation). Days you worked at home outside New York count as New York days unless your employer required the home office (convenience of the employer rule).');
+    if (F['64'] || F['IT215-12']) notes.push('A nonresident gets no refundable part of the New York earned income credit or the child and dependent care credit (IT-215, IT-216: resident period only).');
+  }
   const credits: StateCredit[] = [
-    { id: 'other_nonrefundable', line: '47', label: 'NYS nonrefundable credits (IT-203-ATT line 8)', amount: L['47'], refundable: false },
+    { id: 'other_states', line: 'ATT-1', label: 'Resident credit for taxes paid to other states (IT-112-R)', amount: L['ATT-1'], refundable: false },
+    { id: 'other_nonrefundable', line: '47', label: 'NYS nonrefundable credits (IT-203-ATT line 8)', amount: F['42'], refundable: false },
     { id: 'child_care', line: 'ATT-9', label: 'Part-year resident refundable NYS child and dependent care credit (IT-216 line 22)', amount: L['ATT-9'], refundable: true },
     { id: 'eic', line: 'ATT-10', label: 'Part-year resident refundable NYS earned income credit (IT-215 line 26)', amount: L['ATT-10'], refundable: true },
     { id: 'other_refundable', line: 'ATT-12', label: 'Other NYS refundable credits (IT-203-ATT line 12)', amount: L['ATT-12'], refundable: true },
@@ -593,10 +634,86 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
     lines: L,
     steps,
     notes,
+    creditedStates: osc.credited,
+    creditBase: { income: L['NYS-31'], tax: Math.max(0, L['46'] - F['42']) },
   };
 }
 
+/**
+ * Form IT-112-R for every other state's return that taxed income of the New York resident period (lines prefixed
+ * `112R-<state>-`): line 22B is that income (sourced to the other state by the income split, limited to the income the
+ * other state taxed; interest and dividends count only when assigned to the other state), line 24 the other state's tax
+ * less its credits, line 26 = 22B / 22A to four places (more than 1 allowed), line 27 = line 25 x line 26, line 28 the
+ * smaller of 24 and 27. The total is line 30; the caller applies Part 3 (line 34).
+ */
+function nyOtherStateCredit(ctx: StateContext, _rules: NyYearRules, home: OtherStateCreditHome): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (ctx.residency === 'nonresident') return out;
+  creditableReturns(ctx).forEach(r => {
+    const base = otherStateBase(r);
+    const b = Math.max(0, Math.min(dollars(sourcedWhileResident(ctx, r)['11'] || 0), dollars(base.income)));
+    if (b <= 0 || home.income <= 0) return;
+    const ratio = round4(b / home.income);
+    const l27 = dollars(home.tax * ratio);
+    const l28 = Math.max(0, Math.min(dollars(base.tax), l27));
+    const k = `112R-${r.state}-`;
+    Object.assign(out.lines, { [`${k}22A`]: home.income, [`${k}22B`]: b, [`${k}24`]: dollars(base.tax), [`${k}25`]: home.tax, [`${k}26-x10000`]: Math.round(ratio * 10000), [`${k}27`]: l27, [`${k}28`]: l28 });
+    out.credited.push({ fromState: r.state, sourceTaxPaid: dollars(base.tax), homeAttributableTax: l27, creditAllowed: l28 });
+    out.total += l28;
+  });
+  if (out.credited.length) out.notes.push('Resident credit (IT-112-R): column B is the income of your New York resident period sourced to and taxed by the other state (wages where you worked, property where it is; interest and dividends only from a business there), and line 24 that state\'s tax as this app figures it. Check them against your filed returns.');
+  return out;
+}
+
+/**
+ * IT-203-B Schedule A (2024 and 2025): for each W-2 the filer allocates, lines 1a-1p. Days worked (1h) = total days (1a)
+ * less nonworking days (1g); days worked outside New York (1k) = 1i less the days worked at home included in 1i (1j),
+ * unless the home office is a bona fide employer office (then home days stay outside New York); New York days (1l) =
+ * 1h - 1k; 1n = 1l / 1h to four places; 1p = 1n x the wages (1o, W-2 box 1). `delta` is the change to the New York State
+ * column's wages: 1p less the W-2's New York part in the income split.
+ */
+function nyWageAllocation(ctx: StateContext, py: PartYearInfo): { delta: number; lines: Record<string, number>; used: boolean } {
+  const lines: Record<string, number> = {};
+  let delta = 0;
+  const w2s = ctx.input.w2s || [];
+  panelRows(ctx, 'ny-nonresident-wages').forEach(row => {
+    const n = Math.round(num(row.w2Number));
+    const w = w2s[n - 1];
+    if (!w) return;
+    const k = `203B-${n}-`;
+    const total = Math.max(0, Math.round(num(row.totalDays)));
+    const nonworking = Math.max(0, Math.round(num(row.nonworkingDays)));
+    const outside = Math.max(0, Math.round(num(row.daysOutside)));
+    const home = row.employerOffice ? 0 : Math.min(outside, Math.max(0, Math.round(num(row.homeDays))));
+    const worked = Math.max(0, total - nonworking);
+    const outsideNet = Math.max(0, outside - home);
+    const nyDays = Math.max(0, worked - outsideNet);
+    const ratio = worked > 0 ? round4(nyDays / worked) : 0;
+    const wages = dollars(num(w.box1));
+    const allocated = dollars(wages * ratio);
+    const item = py.items.find(i => i.ref === `w2:${w.id ?? n - 1}`);
+    const current = item ? item.parts.reduce((t, p) => t + (p.sourceState === ctx.code || p.periodState === ctx.code ? p.amount : 0), 0) : 0;
+    Object.assign(lines, { [`${k}1a`]: total, [`${k}1g`]: nonworking, [`${k}1h`]: worked, [`${k}1i`]: outside, [`${k}1j`]: home, [`${k}1k`]: outsideNet, [`${k}1l`]: nyDays, [`${k}1n-x10000`]: Math.round(ratio * 10000), [`${k}1o`]: wages, [`${k}1p`]: allocated });
+    delta += allocated - current;
+  });
+  return { delta, lines, used: Object.keys(lines).length > 0 };
+}
+
 const PANELS: StatePanelDef[] = [
+  {
+    key: 'ny-nonresident-wages', section: 'other-income', title: 'NY nonresident wage allocation (IT-203-B)',
+    officialTitle: 'Form IT-203-B Schedule A',
+    shortExplanation: 'Nonresidents who worked both in and outside New York for one employer: allocate the wages by days worked. Days you worked at home count as New York days unless your employer required you to work there (convenience of the employer rule).',
+    ratingKey: 'income-1099-misc', size: 'lg', repeatable: true, addLabel: '+ Add a W-2 allocation',
+    fields: [
+      { key: 'w2Number', label: 'W-2 (its number in the income list)', kind: 'number' },
+      { key: 'totalDays', label: '1a: total days in the employment period', kind: 'number' },
+      { key: 'nonworkingDays', label: '1b-1f: Saturdays, Sundays, holidays, sick leave, vacation and other nonworking days', kind: 'number' },
+      { key: 'daysOutside', label: '1i: days worked outside New York State', kind: 'number' },
+      { key: 'homeDays', label: '1j: days worked at home included in 1i', kind: 'number' },
+      { key: 'employerOffice', label: 'The home office is a bona fide employer office (your employer required it)', kind: 'check' },
+    ],
+  },
   {
     key: 'ny-interest-facts', section: 'other-income', title: 'NY facts about interest',
     officialTitle: 'IT-201 line 20',
@@ -673,7 +790,10 @@ export const NY: StateModule<NyYearRules> = {
   computeResident: computeNy,
   // WP-M1: Form IT-203 for a part-year resident (income percentage, line 45).
   partYear: { method: 'income_ratio', form: 'Form IT-203 (part-year resident)', compute: computeNyPartYear },
-  // Pre-M2: the old table's nonresident approximation (NY-source income less the standard deduction through the brackets).
+  // WP-M2: Form IT-203 for a nonresident (IT-203-B Schedule A wage allocation) and the resident credit, IT-112-R.
+  nonresident: { method: 'income_ratio', form: 'Form IT-203 (nonresident)', convenienceRule: true, compute: computeNyPartYear },
+  otherStateCredit: { form: 'Form IT-112-R', compute: nyOtherStateCredit },
+  // The old table's nonresident approximation. Not used while `nonresident` is set.
   legacyNonresidentTax: (sourced, status, rules) => {
     const st = nyFilingStatus(status);
     const deduction = st.code === '1' || st.code === '3' ? 8000 : st.code === '4' ? 11200 : 16050;

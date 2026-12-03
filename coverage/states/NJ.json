@@ -251,11 +251,15 @@
       "title": "NJ-PA reciprocal agreement on compensation",
       "form": "Form NJ-165 (PA residents); Form REV-419 (NJ residents working in PA)",
       "authority": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "reciprocalWith: ['PA'],",
-      "gap": "PA is correctly the only reciprocal state. The engine exempts all PA-sourced income except rentals, but the agreement covers only compensation (wages, salaries); PA-source business income or gambling winnings stay taxable in PA and creditable on NJ-COJ.",
-      "verified": null,
-      "engineFile": "src/state-rules/nj.ts"
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+        "finding": "NJ-1040 instructions, Compensation From Pennsylvania: the Reciprocal Personal Income Tax Agreement between New Jersey and Pennsylvania covers compensation (salaries, wages, tips, fees, commissions, bonuses and other pay for services as an employee); other Pennsylvania income is not covered."
+      },
+      "engineFile": "src/state-rules/nj.ts",
+      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: PA (2025 PA-40 booklet p. 11) lists NJ; the NJ-1040 instructions name the New Jersey-Pennsylvania Reciprocal Personal Income Tax Agreement (compensation only)."
     },
     {
       "id": "NJ.nonresident_sourcing",

@@ -27,7 +27,7 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { dollars, legacyOtherStateCredit, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
-import { ALLOCATION_LINES } from './residency.js';
+import { ALLOCATION_LINES, monthsOfResidence } from './residency.js';
 
 const COMP = 'https://www.marylandcomptroller.gov/content/dam/mdcomp/tax';
 
@@ -632,14 +632,7 @@ function computeMd(ctx: StateContext, rules: MdYearRules): StateComputation {
 
 /** Months of Maryland residence for the pension exclusion (Instruction 13): a month counts when the periods cover 15 days or more of it. */
 export function mdResidentMonths(periods: { startDay: number; endDay: number }[], year: number): number {
-  const dayNo = (m: number) => Math.round((Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / 86400000) + 1;
-  let months = 0;
-  for (let m = 0; m < 12; m++) {
-    const a = dayNo(m);
-    const b = dayNo(m + 1) - 1;
-    if (periods.reduce((t, p) => t + Math.max(0, Math.min(b, p.endDay) - Math.max(a, p.startDay) + 1), 0) >= 15) months++;
-  }
-  return months;
+  return monthsOfResidence(periods, year, 'at_least_15_days');
 }
 
 const PANELS: StatePanelDef[] = [

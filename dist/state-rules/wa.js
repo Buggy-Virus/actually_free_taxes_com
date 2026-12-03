@@ -353,7 +353,7 @@ export const WA = {
     years: WA_RULES,
     computeResident: computeWa,
     computeNonresident: computeWaNonresident,
-    partYear: { method: 'separate_schedule', form: 'Capital Gains Tax Return (part-year resident)', compute: computeWaPartYear },
+    partYear: { method: 'separate_schedule', form: 'Capital Gains Tax Return (part-year resident)', compute: computeWaPartYear, usesDaySplit: false },
     // Washington taxes no wages: no reciprocal agreements.
     reciprocalWith: [],
     // No tax on wages: the return is labelled with the one tax it figures, not as an income tax return.

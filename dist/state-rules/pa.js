@@ -1,4 +1,4 @@
-import { dollars, legacyOtherStateCredit, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
 const DOCS = 'https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents';
 /** Use tax Table 1 as printed in the 2024 and 2025 booklets (p. 22): identical in both years. */
@@ -277,7 +277,11 @@ function computePa(ctx, rules) {
     // WP-M1, part-year resident: "all income from all sources while a PA resident, and all income (loss) earned, received,
     // and realized from PA sources when not a resident" (PA-40 booklet p. 6 and p. 42, 2024 and 2025). Each class keeps
     // the PA part of the federal lines it comes from (paPartYearShare); a W-2 with a PA state line is PA wages as reported.
-    const py = ctx.residency === 'part_year' ? ctx.partYear : undefined;
+    // WP-M2, nonresident: "all income (loss) earned, received, and realized from PA sources" (booklet p. 6), with the same
+    // class shares from the nonresident split. Compensation of a resident of a reciprocal state is not PA income.
+    const nr = ctx.residency === 'nonresident';
+    const py = ctx.residency === 'part_year' ? ctx.partYear : nr ? ctx.nonresident : undefined;
+    const reciprocalWages = nr && !!ctx.nonresident?.reciprocalWages;
     const w2Comp = { taxpayer: 0, spouse: 0 };
     let w2LeftOut = 0; // part-year: W-2 compensation left out of PA income (Schedule SP line 6)
     // ---- Line 1a: compensation. A W-2 with a PA state line: box 16 (booklet p. 10, "The amount your employer reports in
@@ -288,6 +292,10 @@ function computePa(ctx, rules) {
             return;
         const who = ownerOf(w);
         const paLines = (w.states || []).filter(s => (s.state || '').toUpperCase().trim() === 'PA');
+        if (paLines.length && reciprocalWages) {
+            w2LeftOut += num(w.box1);
+            return;
+        }
         if (paLines.length) {
             const v = paLines.reduce((s, l) => s + num(l.stateWages), 0);
             c[who].comp += v;
@@ -469,7 +477,10 @@ function computePa(ctx, rules) {
         const full = people.reduce((t, p) => t + classTotal(c[p]), 0);
         people.forEach(p => paPartYearShare(c[p], w2Comp[p], py));
         nonPaIncome = Math.max(0, dollars(full + w2LeftOut - people.reduce((t, p) => t + classTotal(c[p]), 0)));
-        notes.push(`Part-year resident (Pennsylvania ${py.label}): only income received while a PA resident, and PA-source income while not, is taxed. Interest, dividends, gains, business, rents, estate and gambling income keep the PA part of the matching federal lines (by the residency split); assign items to a period to change it.`);
+        if (nr)
+            notes.push(`Nonresident: only PA-source income is taxed (compensation for work in Pennsylvania, business, rents and gains from property in Pennsylvania, PA gambling winnings); interest and dividends are not PA income of a nonresident unless from a PA business. Each class keeps the PA-source part of the matching federal lines; assign items to Pennsylvania to change it.${reciprocalWages ? ' Compensation is left out under the reciprocal agreement with your home state (booklet p. 11): it covers compensation only, not other income.' : ''}`);
+        else
+            notes.push(`Part-year resident (Pennsylvania ${py.label}): only income received while a PA resident, and PA-source income while not, is taxed. Interest, dividends, gains, business, rents, estate and gambling income keep the PA part of the matching federal lines (by the residency split); assign items to a period to change it.`);
     }
     // ---- Lines 1 to 9, per person then on the return (booklet p. 15: each spouse's net amount; only positives add).
     const per = { taxpayer: {}, spouse: {} };
@@ -563,14 +574,20 @@ function computePa(ctx, rules) {
     lines['14'] = dollars(other.find(p => p.id === 'prior_year_overpayment')?.amount || 0);
     lines['15'] = dollars(other.find(p => p.id === 'estimated')?.amount || 0);
     lines['16'] = dollars(other.find(p => p.id === 'extension')?.amount || 0);
-    lines['17'] = 0; // nonresidents only (WP-M2)
+    lines['17'] = 0; // nonresident tax withheld from PA Schedule(s) NRK-1: not offered
     lines['18'] = lines['14'] + lines['15'] + lines['16'] + lines['17'];
-    // ---- Line 22: resident credit. Until WP-M2 implements PA Schedule G-L, the old generic formula.
-    // Part-year residents: PA Schedule G-L for income taxed while a PA resident is WP-M2, so line 22 is not figured.
-    const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['12'], lines['11']);
-    if (py && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Resident credit for tax paid to other states (line 22, Schedule G-L) is not figured for a part-year resident yet (WP-M2).');
-    lines['22'] = Math.min(lines['12'], dollars(osc.total));
+    // ---- Line 22: resident credit, Schedule G-L (residents and part-year residents; never a nonresident).
+    const paClasses = {};
+    people.forEach(p => {
+        paClasses.comp = (paClasses.comp || 0) + Math.max(0, per[p]['1c'] ?? 0);
+    });
+    ['4', '5', '6', '7', '8'].forEach(k => { paClasses[k] = Math.max(0, lines[k] || 0); });
+    if (!paClasses.comp)
+        paClasses.comp = Math.max(0, lines['1c'] || 0);
+    const osc = nr ? { total: 0, credited: [], lines: {}, notes: [] } : paOtherStateCredit(ctx, rules, { tax: lines['12'], income: lines['11'] }, paClasses);
+    Object.assign(lines, osc.lines);
+    osc.notes.forEach(n => notes.push(n));
+    lines['22'] = Math.min(lines['12'], osc.total);
     // ---- Lines 19a to 21: Schedule SP.
     const spPanel = panelRows(ctx, 'pa-tax-forgiveness')[0] || {};
     const married = status.code !== 'S';
@@ -707,7 +724,7 @@ function computePa(ctx, rules) {
     // ---- Credits and payments for the shared engine. Forgiveness, the resident credit and Schedule OC are
     // nonrefundable (each is limited to the tax by its schedule); Schedule DC is refundable.
     const credits = [
-        { id: 'other_states', line: '22', label: 'Resident credit (Schedule G-L; generic formula until WP-M2)', amount: lines['22'], refundable: false },
+        { id: 'other_states', line: '22', label: 'Resident credit (Schedule G-L)', amount: lines['22'], refundable: false },
         { id: 'tax_forgiveness', line: '21', label: `Tax forgiveness (Schedule SP, ${Math.round(decimal * 100)}%)`, amount: lines['21'], refundable: false },
         { id: 'schedule_oc', line: '23', label: 'Schedule OC restricted credits', amount: ocAllowed, refundable: false },
         { id: 'child_care', line: '23', label: 'Child and dependent care enhancement credit (Schedule DC)', amount: dc, refundable: true },
@@ -755,6 +772,7 @@ function computePa(ctx, rules) {
         steps,
         notes,
         creditedStates: osc.credited,
+        creditBase: { income: lines['11'], tax: Math.max(0, lines['12'] - lines['21'] - ocAllowed) },
         localTax: local > 0 ? { liability: local, withheld: local, label: 'PA local tax (copied from W-2 box 19; local returns are WP-L2)' } : undefined,
     };
 }
@@ -982,6 +1000,59 @@ const PANELS = [
         ],
     },
 ];
+/** Schedule G-L Section I line 2 classes and the residency split's lines they come from. */
+const GL_CLASSES = [
+    ['2c', 'comp', ['1z']], ['2f', '4', ['s1-3', 's1-6']], ['2g', '5', ['7', 's1-4']], ['2h', '6', ['s1-5']], ['2j', '8', ['s1-8b']],
+];
+/**
+ * PA Schedule G-L (rev. 03-24, used for 2024 and 2025), one per other state, lines prefixed `GL-<state>-`. Section I
+ * line 2, per class: column A the PA amount of the income the other state taxed (the income split's part of that class
+ * received while a PA resident and sourced to the other state, at most the class on the PA-40), column B the same
+ * income as the other state taxed it, column C the lesser (a loss counts as zero). Interest and dividends get no credit
+ * (no commercial domicile rule is offered). Line 3 = total of column C; line 4c the other state's tax; Section III when
+ * column B (at least the income that state taxed) is more than line 3: 4d = 4c x (1 - line 3 / column B, six places);
+ * line 5 = line 3 x 3.07%; line 6 the lesser of 4e and 5.
+ */
+function paOtherStateCredit(ctx, rules, _home, paClasses = {}) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident')
+        return out;
+    creditableReturns(ctx).forEach(r => {
+        const base = otherStateBase(r);
+        const src = sourcedWhileResident(ctx, r);
+        const k = `GL-${r.state}-`;
+        let l3 = 0;
+        let colB = 0;
+        GL_CLASSES.forEach(([line, cls, keys]) => {
+            const b = dollars(keys.reduce((t, key) => t + (src[key] || 0), 0));
+            if (!b)
+                return;
+            const a = Math.min(b, dollars(paClasses[cls] ?? b));
+            const cc = a > 0 && b > 0 ? Math.min(a, b) : 0;
+            Object.assign(out.lines, { [`${k}${line}A`]: a, [`${k}${line}B`]: b, [`${k}${line}C`]: cc });
+            l3 += cc;
+            colB += b;
+        });
+        if (l3 <= 0)
+            return;
+        const l4c = dollars(base.tax);
+        const sumB = Math.max(colB, dollars(base.income));
+        const ratio = sumB > l3 ? Math.round((l3 / sumB) * 1e6) / 1e6 : 1;
+        const l4d = ratio < 1 ? dollars(l4c * (1 - ratio)) : 0;
+        const l4e = Math.max(0, l4c - l4d);
+        const l5 = dollars(l3 * rules.rate);
+        const l6 = Math.min(l4e, l5);
+        Object.assign(out.lines, { [`${k}3`]: l3, [`${k}4c`]: l4c, [`${k}III-2`]: sumB, [`${k}III-3-x1000000`]: Math.round(ratio * 1e6), [`${k}4d`]: l4d, [`${k}4e`]: l4e, [`${k}5`]: l5, [`${k}6`]: l6 });
+        out.credited.push({ fromState: r.state, sourceTaxPaid: l4c, homeAttributableTax: l5, creditAllowed: l6 });
+        out.total += l6;
+    });
+    if (out.credited.length) {
+        out.notes.push('Resident credit (Schedule G-L): column B is the income of your PA resident period that the income split sources to the other state, by class; line 4 is that state\'s tax as this app figures it (tax due, taken as paid). Check them against your filed returns.');
+        if (isJointPa(ctx.input.filingStatus))
+            out.notes.push('Schedule G-L is figured for the joint return as a whole; Pennsylvania asks for a separate Schedule G-L for each spouse with that spouse\'s income and share of the other state\'s tax.');
+    }
+    return out;
+}
 export const PA = {
     code: 'PA',
     name: 'Pennsylvania',
@@ -990,7 +1061,10 @@ export const PA = {
     computeResident: computePa,
     // WP-M1: part-year residents file the same PA-40 with only the PA part of each class (computePa reads ctx.partYear).
     partYear: { method: 'separate_schedule', form: 'Form PA-40 (part-year resident, P)', compute: computePa },
-    // Pre-M2: PA-source income at the flat rate (no deduction), as the old table did.
+    // WP-M2: nonresidents file the same PA-40 with PA-source income only; Schedule G-L is the resident credit.
+    nonresident: { method: 'separate_schedule', form: 'Form PA-40 (nonresident, N)', compute: computePa },
+    otherStateCredit: { form: 'Schedule G-L', compute: (ctx, rules, home) => paOtherStateCredit(ctx, rules, home) },
+    // The old table's nonresident approximation. Not used while `nonresident` is set.
     legacyNonresidentTax: (sourced, _status, rules) => {
         const taxable = Math.max(0, sourced);
         return { taxable, tax: r2(taxable * rules.rate), deduction: 0 };

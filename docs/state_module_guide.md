@@ -34,8 +34,10 @@ export const XX: StateModule<XxYearRules> = {
   code: 'XX', name: '...', forms: { resident: 'Form ...', nonresident: 'Form ...' },
   years: XX_RULES,
   computeResident(ctx, rules) { ... return StateComputation },
-  legacyNonresidentTax(sourced, status, rules) { ... },   // until WP-M2, the old table's nonresident tax
-  reciprocalWith: [...],                                   // until WP-M2
+  nonresident: { method, form, compute },                  // WP-M2 hook; without it, legacyNonresidentTax (approximation)
+  otherStateCredit: { form, compute },                     // WP-M2 hook; without it, legacyOtherStateCredit (generic)
+  legacyNonresidentTax(sourced, status, rules) { ... },   // the old table's nonresident tax, for states without the hook
+  reciprocalWith: [...],                                   // wages only; each pair on both states' lists
   panels: [...],
 };
 ```
@@ -49,7 +51,8 @@ Types are in `src/state-rules/types.ts`, helpers in `src/state-rules/common.ts`.
 - **Deductions and exemptions.** Only what the state has. Return them in `deductions` and `exemptions` (0 when none).
 - **Credits.** List them in `credits` in the order the form applies them, each `refundable: true` or `false`. The engine limits nonrefundable credits, in that order, to the tax left, and adds refundable credits to payments, so they can produce a refund. Give each credit an `id` (`other_states` for the resident credit).
 - **Payments.** `stateWithholding(ctx)` sums state withholding on every document for the state (W-2 box 17, 1099s, W-2G). Include `paymentsPanel('XX')` in your panels and read it with `paymentsFromPanel(ctx, { estimated, priorYearOverpayment, extension })`, giving your form's line numbers.
-- **Other-state credit, nonresident, reciprocity, local tax.** Not yours (WP-M2, L1-L3). Part-year returns have their own recipe below (WP-M1). Use `legacyOtherStateCredit` for the resident credit until WP-M2 and say so in the registry `gap`. Put local tax in `localTax` (never in the state refund).
+- **Other-state credit, nonresident, reciprocity.** Part-year returns have their own recipe below (WP-M1); nonresident returns, the credit for tax paid to other states and reciprocity have theirs (WP-M2). A module without the WP-M2 hooks uses `legacyOtherStateCredit` and `legacyNonresidentTax` and says so in the registry `gap`.
+- **Local tax.** Not yours (L1-L3). Put local tax in `localTax` (never in the state refund).
 - **Rounding.** Round where your form rounds (`dollars()` for whole dollars, half up).
 - **Lines.** Fill `lines` with every form line you figure, keyed by the line number as printed (`'1a'`, `'12'`). Sub-schedules use a prefix and a hyphen (`'SP-16'`), never a dot. Fill `steps` (form order) for the display.
 - **Notes.** Push a plain sentence to `notes` whenever the return relies on an assumption or the user must act.
@@ -122,7 +125,7 @@ export const XX: StateModule<XxYearRules> = {
 
 1. Open the state's part-year form and instructions (often the nonresident form with a part-year column) for 2024 and 2025, and 2026 if published. Read how each income line is split, which deductions, exemptions and credits are prorated and by what ratio, how the ratio is rounded, and which credits a part-year resident cannot take.
 2. Write the hook in `xx.ts`. Use `ctx.partYear.lines[k].state` for the state's column and `.federal` for the total. Use `formRatio(numerator, denominator, decimals)` from `residency.ts` for any ratio the form rounds (it caps at 1 and floors at 0). Keep every line under its printed number. Prefix a schedule's lines (`NR-46`, `IV-5`), and expose ratios as whole numbers (`NR-48-x1000`, `36-x10000`).
-3. Credits. Prorate the ones the form prorates. A credit you have not read the part-year rule for gets a note, not a guess. The credit for tax paid to other states is WP-M2: leave it out for part-year returns and add a note when another state's return has tax.
+3. Credits. Prorate the ones the form prorates. A credit you have not read the part-year rule for gets a note, not a guess. The credit for tax paid to other states: once the module has the `otherStateCredit` hook (WP-M2 below), call it from the part-year computation where the part-year form takes it, with `ctx.partYear`'s figures as the home side; until then leave it out and add a note when another state's return has tax.
 4. Notes. Push a sentence for every approximation the return relies on, such as a Schedule M total prorated by days.
 5. Cases (below), then the registry entry `XX.part_year`: `status` (`partial` while any line uses the day split or a credit is left out), `engineFile`, an `engineAnchor` in your part-year code, `testFile` / `testAnchor`, `gap`, and `verified` only for the forms you opened.
 6. If your change moves code another entry's anchor points at, repoint that anchor in the same commit (validation names it).
@@ -148,10 +151,94 @@ Put them in `coverage/cases/states/XX.json`. `covers` is `["XX.part_year"]`, plu
 
 A part-year session touches only `src/state-rules/xx.ts`, `dist/state-rules/xx.js`, `coverage/states/XX.json` and `coverage/cases/states/XX.json`. It does not touch `registry.ts` (the state is already registered), `residency.ts`, `engine.ts`, `types.ts`, `common.ts`, `src/tax-engine.ts`, `src/app.ts`, `src/residency-ui.ts` or `index.html`. If the split is missing something your form needs (a per-person split, a line the federal result does not give), work around it in your module and say so in your report. Do not edit the shared file. Sessions for different states then never touch the same file. Do not regenerate or commit the three generated coverage reports from a parallel session; the session that merges does that.
 
+## Nonresident returns, the other-state credit and reciprocity (WP-M2)
+
+Written with WP-M2. Four pilots are the worked examples, one per method, and each also has its state's credit schedule:
+
+| State | Nonresident method and form | Credit schedule | Read it for |
+| --- | --- | --- | --- |
+| Arizona (`az.ts`) | `prorated_deductions`, Form 140NR (`azNonresidentReturn` renumbers the part-year lines) | Form 309 (`azOtherStateCredit`, `azForm309`) | A reverse credit (`nonresidentCreditFor`), a list of states the resident credit excludes. |
+| California (`ca.ts`) | `income_ratio`, Form 540NR | Schedule S (`caOtherStateCredit`, `caScheduleS`) | A resident allowlist, a reverse credit, a credit not prorated on 540NR. |
+| New York (`ny.ts`) | `income_ratio`, Form IT-203, with IT-203-B (`nyWageAllocation`) | Form IT-112-R (`nyOtherStateCredit`) | The convenience-of-the-employer rule, a credit limited by a second tax figure. |
+| Pennsylvania (`pa.ts`) | `separate_schedule`, Form PA-40 (nonresident) | Schedule G-L (`paOtherStateCredit`) | Credit by income class, wage-only reciprocity when the form works W-2 by W-2. |
+
+### What the framework does
+
+- **Who gets a nonresident return.** Every state income is sourced to where the filer did not live: a W-2 state line (box 16), a rental's property state, an `incomeAssignments` row to a state. The split is the part-year one (`residency.ts`), with nothing received as a resident.
+- **What your module gets.** `ctx.residency === 'nonresident'` and `ctx.nonresident`, the `ctx.partYear` shape (`lines[key].state` is the part sourced to your state, `.federal` the total) plus `homeStates` (the states the filer lived in) and `reciprocalWages` (true when a home state is on your `reciprocalWith`; the W-2 wages are then already left out of `lines['1z']`, but not out of `items`, so a form that works item by item must skip them itself, as PA does).
+- **Order.** The engine figures every nonresident return first, then the resident (or part-year) return with the nonresident returns in `ctx.otherStateReturns`, then any reverse credit (below).
+- **Without the hooks.** A nonresident return of a module without `nonresident` comes from `legacyNonresidentTax` (the old table's approximation), with `nonresidentApproximation: true` and a note that names WP-M2. A resident credit from a module without `otherStateCredit` is `legacyOtherStateCredit` (the generic ratio), and the engine adds a note saying so. Nothing else changes, so a state can take one hook without the other.
+- **Reciprocity is wages only.** `reciprocalWith` leaves out wages (and only wages) of a resident of a listed state; any other income sourced to the state is still on the nonresident return. Every pair must be on both states' published lists; the registry entry `XX.reciprocity` names the source of each pair. A credit arrangement (AZ's credit for CA, IN, OR, VA residents) is not reciprocity: it is `nonresidentCreditFor`.
+
+### The hooks
+
+```ts
+export const XX: StateModule<XxYearRules> = {
+  ...,
+  computeResident: computeXx,
+  partYear: { method: 'income_ratio', form: 'Form XX-NR (part-year resident)', compute: computeXxPartYear },
+  nonresident: { method: 'income_ratio', form: 'Form XX-NR (nonresident)', convenienceRule?: true, compute: computeXxPartYear },
+  otherStateCredit: { form: 'Schedule XX-CR', nonresidentCreditFor?: ['YY'], compute: xxOtherStateCredit },
+};
+```
+
+- **`nonresident.compute(ctx, rules)`** returns a `StateComputation`. Most forms are the part-year form with the resident column empty, so the pilots reuse the part-year computation with a flag: `const nr = ctx.residency === 'nonresident'; const py = nr ? ctx.nonresident : ctx.partYear;`. Then drop what a nonresident cannot take (AZ: the qualifying-parent exemption, the family and excise credits), and write the nonresident form's own line numbers when they differ from the part-year form's (`azNonresidentReturn`). `method` is the same three as part-year. `convenienceRule` is a label for New York-style sourcing of days worked at home; the module applies the rule.
+- **`otherStateCredit.compute(ctx, rules, home)`** figures the credit from `ctx.otherStateReturns` and returns `{ total, credited, lines, notes }`. `home` is your side: `tax` the schedule's tax limit line (after the credits the schedule takes first) and `income` its denominator. The engine never calls it: your resident and part-year computations call it at the form line that takes the credit and push it into `credits` with `id: 'other_states'`. Prefix the schedule's lines per state (`309-CA-12`, `S-AZ-11`, `112R-PA-28`, `GL-NY-6`) and expose ratios as whole numbers (`S-AZ-10-x10000`).
+- **Guard the resident credit.** A part-year or nonresident computation that calls `computeResident` as its full-year base must not take the resident credit there. Test `ctx.residency === 'resident'` before calling the hook inside `computeXx`, and call it again in the part-year branch if that form has its own credit line.
+- **`creditBase`.** Set `creditBase: { income, tax }` on every `StateComputation` you return: the income and tax another state's schedule reads from your return (the other state's tax "paid" and the income it was imposed on, as your form defines them). `otherStateBase(r)` reads it, falling back to the return's `stateWages` and `stateTaxLiability` for a module without it.
+- **`nonresidentCreditFor`.** For a state that, as the source state, credits its nonresidents for the tax their home state charges (AZ for CA, IN, OR, VA; CA for AZ, OR, VA). The engine figures your nonresident return a second time, after the home return, with that home return in `ctx.otherStateReturns`, and marks it `reverseCreditFor` so the home state's own credit skips it. Your `nonresident.compute` calls the same credit hook when `ctx.otherStateReturns` holds a home state on the list.
+
+Helpers in `common.ts`:
+
+| Helper | What |
+| --- | --- |
+| `creditableReturns(ctx)` | The other states' returns your resident credit may look at: tax above zero, not exempt by reciprocity, not a reverse-credit return to your state. |
+| `otherStateBase(r)` | `{ income, tax }` of another state's return (its `creditBase`). |
+| `sourcedWhileResident(ctx, r)` | Income received while a resident of your state and sourced to `r`'s state, by federal line (`'11'` is the double-taxed AGI). Use it for a part-year resident's numerator. |
+| `twoRatioCredit({ homeTax, homeIncome, doubleTaxedHome, otherTax, otherIncome, doubleTaxedOther, decimals, round, maxRatio? })` | The usual "lesser of the two states' tax on the doubled income" with each ratio rounded as the form says (AZ Form 309). |
+| `monthsOfResidence(periods, year, rule)` (`residency.ts`) | Months lived in a state by the form's rule (`at_least_15_days`, `more_than_15_days`, `rounded_share`). |
+
+A part-year hook can set `usesDaySplit: false` when the form does not split income by days, to drop the engine's days-split note.
+
+### Recipe for one state
+
+1. Open the nonresident form and its instructions, and the credit schedule and its instructions, for 2024 and 2025 (2026 if published). Read: how each income class is sourced to a nonresident, which deductions, exemptions and credits are prorated and by what ratio, any convenience rule, which states' taxes the credit takes (an allowlist, an exclusion list, a list of states credited in reverse), the schedule's tax limit and denominator, and the rounding of each ratio. Read the state's reciprocity list and check each pair against the other state's list.
+2. Write `nonresident` (usually the part-year computation with the `nr` flag) and `otherStateCredit` in `xx.ts`. Add `creditBase` to each return. Guard the resident-only credit. Set `reciprocalWith` to the pairs both lists confirm, and `nonresidentCreditFor` if the state has a reverse credit.
+3. Notes: every approximation (a tax paid taken as the other return's total tax, a dual-residence case the module does not figure, a class of income the schedule cannot see).
+4. Cases (below), then the registry: `XX.nonresident_sourcing`, `XX.credit_other_states`, `XX.reciprocity` (and the `XX.part_year` gap, which no longer names the credit). `verified` only for a source you opened and read, with what it says; when unsure between two statuses, pick the worse.
+5. Remove the "WP-M2" left-out notes from the module and any `gap` that names WP-M2 for what you did.
+
+### Nonresident and two-state cases
+
+**A nonresident case** pairs your state with a home state that has no income tax (NV, FL, TX), so only your return is figured. Put it in `coverage/cases/states/XX.json`, `covers: ["XX.nonresident_sourcing"]` (plus any entry whose rule changes the value):
+
+```json
+"input": { "filingStatus": "single", "residentState": "NV",
+  "w2s": [{ "box1": 60000, "states": [{ "state": "XX", "stateWages": 60000, "stateTaxWithheld": 2000 }] },
+          { "box1": 60000, "states": [{ "state": "NV", "stateWages": 60000 }] }] },
+"expect": { "stateReturnsCalc.XX.residentStatus": "non_resident", "stateReturnsCalc.XX.lines.<line>": 0, "stateReturnsCalc.XX.totalTax": 0, "stateReturnsCalc.XX.amountOwed": 0 }
+```
+
+Write the ratio and every line in `sourceNote`. Add one at another filing status or with dependents if the form prorates exemptions, one with a reciprocal home state if `reciprocalWith` is not empty (wages left out, a rental still taxed: PA.2024.nonresident_nj_reciprocity_rent), and one for any convenience rule.
+
+**A two-state credit case** figures both returns: the other state's nonresident return feeds your schedule. Put it in the file of the state that gives the credit, `covers: ["XX.credit_other_states", "YY.nonresident_sourcing"]`, and expect both returns' lines (the other state's `totalTax` and the lines it feeds, your schedule's lines, your credit line, your `totalTax`). Pick the other state from the pilots (AZ, CA, NY, PA), which have their own nonresident returns, so its figure is the real form and not the approximation. Examples: `NY.2025.resident_pa_wages_it112r` (NY credits PA's tax), `PA.2025.resident_ny_wages_schedule_gl` (the reverse), `CA.2025.nonresident_az_resident_schedule_s` (a reverse credit).
+
+### Working in parallel
+
+A WP-M2 state session touches only `src/state-rules/xx.ts`, `dist/state-rules/xx.js`, `coverage/states/XX.json` and `coverage/cases/states/XX.json`. Not `engine.ts`, `types.ts`, `common.ts`, `residency.ts`, `src/tax-engine.ts`, another state's module, or the generated reports.
+
+A two-state case reads two modules that different sessions may own. To keep them from colliding:
+
+- **Partner only with a pilot state** (or a no-tax state). The pilots are finished, so their figures will not move under you. Never partner with a state another session is writing now: its return can change after your case is written.
+- **Expect your own state's lines and the partner's `totalTax`** (the figure your schedule reads), not the partner's inner lines, which belong to its own cases.
+- **Never edit the partner's module or cases.** If the partner's return is wrong, say so in your report.
+- **Reciprocity pairs are symmetric**: if your list and the other state's disagree, do not change the other state's module; record the pair and its source in your registry `gap` and report it.
+- **Reverse credits involve both states**: OR and VA appear on AZ's and CA's `nonresidentCreditFor`. Their sessions check the two pilots' lists against their own forms and report any disagreement rather than editing `az.ts` or `ca.ts`.
+
 ## Checklist
 
 1. Read the plan's per-state recipe and `coverage/states/XX.json`.
 2. Write `xx.ts`, add the registry line, run `npm test`.
-3. Work down the form; a case for each rule as you write it.
+3. Work down the form; a case for each rule as you write it. Then the part-year, nonresident and credit hooks (the recipes above).
 4. Registry entries, the form approval row, official test scenarios if any are public.
 5. `npm test` exit 0, `npm run coverage`, commit source with `dist/`.

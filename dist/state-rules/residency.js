@@ -133,7 +133,10 @@ export function incomeItems(input, federal) {
                 break;
             default: line = 's1-8z';
         }
-        items.push({ ref, label, line, amount });
+        // WP-M2: business income on a form that names a state (1099-NEC, 1099-K, Schedule K-1) is sourced to that state
+        // (business carried on there). Interest, dividends, pensions and the like follow the residence.
+        const formState = ['1099-NEC', '1099-K', 'Schedule K-1'].includes(s.type) ? String(s.state || '').toUpperCase().trim() : '';
+        items.push({ ref, label, line, amount, ...(formState ? { ownState: formState } : {}) });
     });
     (federal.scheduleC || []).forEach(b => items.push({ ref: `business:${b.id}`, label: `Schedule C ${b.name || b.id}`, line: 's1-3', amount: num(b.netProfit) }));
     const rentalNet = num(federal.scheduleECalc?.allowableNet);
@@ -188,7 +191,11 @@ export function allocateIncome(input, federal, plan) {
             // Default rule for what is left.
             if (it.w2StateLines && it.w2StateLines.length && !mine.length) {
                 let left = rest;
-                for (const sl of it.w2StateLines) {
+                // WP-M2: the lines of states the filer never lived in first (wages earned there while living elsewhere), so a W-2
+                // whose home-state line repeats box 1 still sources the other state's wages to it.
+                const lived = new Set(periods.map(p => p.state));
+                const ordered = it.w2StateLines.filter(sl => !lived.has(sl.state)).concat(it.w2StateLines.filter(sl => lived.has(sl.state)));
+                for (const sl of ordered) {
                     if (left <= 0)
                         break;
                     const amt = Math.min(sl.wages, left);
@@ -251,9 +258,85 @@ export function partYearInfo(code, plan, items, federal, year) {
         sourced: r2(lines['9'].sourced - lines['adj'].sourced), state: r2(lines['9'].state - lines['adj'].state), basis: 'items',
     };
     const byDay = items.filter(i => i.parts.some(p => p.how === 'days') && i.amount);
-    if (byDay.length)
-        notes.push(`${byDay.length === 1 ? 'One income item was' : `${byDay.length} income items were`} split by days of residence (${byDay.map(i => i.label).join(', ')}). If you know when the income was received, assign it to a residency period.`);
-    return { code, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes };
+    const daySplitNote = byDay.length ? `${byDay.length === 1 ? 'One income item was' : `${byDay.length} income items were`} split by days of residence (${byDay.map(i => i.label).join(', ')}). If you know when the income was received, assign it to a residency period.` : undefined;
+    if (daySplitNote)
+        notes.push(daySplitNote);
+    return { code, year, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes, ...(daySplitNote ? { daySplitNote } : {}) };
+}
+// ---------------------------------------------------------------------------------------------------------------------
+// WP-M2: sourcing for nonresident returns and the credit for tax paid to other states.
+// ---------------------------------------------------------------------------------------------------------------------
+/**
+ * The residency plan used to source income (WP-M2). A part-year plan as it is; otherwise one period for the state of
+ * residence covering the whole year, so that `allocateIncome` sorts every item between the home state and the states it
+ * is sourced to (W-2 state lines, a rental's property state, a business form's state, the user's assignment rows).
+ */
+export function sourcingPlan(input, residentState) {
+    const plan = residencyPlan(input, residentState);
+    if (plan.partYear)
+        return plan;
+    const year = Number(input.year) || 2024;
+    const yearDays = daysInYear(year);
+    const home = plan.residentState;
+    return { ...plan, periods: [{ id: 0, state: home, from: `${year}-01-01`, to: `${year}-12-31`, startDay: 1, endDay: yearDays, days: yearDays }] };
+}
+/**
+ * One state's sourced income for its nonresident return: for each federal line, the part sourced to the state while
+ * living elsewhere (`sourced` = `state`; `resident` is 0). With `reciprocalWages` the wages are left out (reciprocity
+ * covers wages only, so other sourced income stays). Notes are left empty: the residency notes belong on the returns of
+ * the states lived in.
+ */
+export function nonresidentInfo(code, plan, items, federal, year, reciprocalWages) {
+    const kept = reciprocalWages
+        ? items.map(i => (i.line === '1z' ? { ...i, parts: i.parts.map(p => (p.sourceState === code ? { ...p, sourceState: p.periodState } : p)) } : i))
+        : items;
+    const info = partYearInfo(code, plan, kept, federal, year);
+    const homeStates = plan.periods.map(p => p.state).filter((s, i, a) => a.indexOf(s) === i);
+    return { ...info, notes: [], daySplitNote: undefined, homeStates, reciprocalWages };
+}
+/**
+ * Income received while a resident of `home` and sourced to `other` (WP-M2, the double-taxed income of a credit for tax
+ * paid to another state), by allocation line like PartYearInfo.lines, with '9' total income, 'adj' the adjustments and
+ * '11' the adjusted gross income. Each line is scaled to the federal line as in `partYearInfo`.
+ */
+export function incomeSourcedWhileResident(items, federal, home, other) {
+    const out = {};
+    const split = (key, fed) => {
+        const on = items.filter(i => i.line === key);
+        const total = on.reduce((s, i) => s + i.amount, 0);
+        if (!on.length || Math.abs(total) < 0.005)
+            return 0;
+        let amt = 0;
+        on.forEach(i => i.parts.forEach(p => { if (p.periodState === home && p.sourceState === other)
+            amt += p.amount; }));
+        return r2(amt * fed / total);
+    };
+    ALLOCATION_LINES.forEach(l => { out[l.key] = split(l.key, l.federal(federal)); });
+    out['adj'] = split('adj', r2(num(federal.incomeLines?.['9']) - num(federal.agiCalc?.result)));
+    out['9'] = r2(ALLOCATION_LINES.reduce((s, l) => s + out[l.key], 0));
+    out['11'] = r2(out['9'] - out['adj']);
+    return out;
+}
+/**
+ * Months of residence in `periods` (day numbers within `year`, as in ResolvedPeriod), counted by the form's rule. Days in
+ * overlapping periods count once per period, as the periods' own day counts do.
+ */
+export function monthsOfResidence(periods, year, rule) {
+    if (rule === 'rounded_share') {
+        const days = periods.reduce((s, p) => s + (p.endDay - p.startDay + 1), 0);
+        return Math.round(days / daysInYear(year) * 12);
+    }
+    const min = rule === 'at_least_15_days' ? 15 : 16;
+    const dayNo = (m) => Math.round((Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / MS_DAY) + 1;
+    let months = 0;
+    for (let m = 0; m < 12; m++) {
+        const a = dayNo(m);
+        const b = dayNo(m + 1) - 1;
+        const days = periods.reduce((t, p) => t + Math.max(0, Math.min(b, p.endDay) - Math.max(a, p.startDay) + 1), 0);
+        if (days >= min)
+            months++;
+    }
+    return months;
 }
 /** A ratio rounded as a form says (e.g. 3 or 4 decimals), between 0 and 1. A zero denominator gives 0. */
 export function formRatio(numerator, denominator, decimals) {

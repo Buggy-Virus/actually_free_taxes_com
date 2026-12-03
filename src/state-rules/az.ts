@@ -15,13 +15,18 @@
  *
  * Part-year residents (WP-M1): Form 140PY, `computeAzPartYear`.
  *
- * Left to other packages: nonresident returns (WP-M2: the nonresident tax below is the old approximation), the credit for taxes paid to other states (Form 309, WP-M2: the old generic formula), and the
- * arrangement with California, Indiana, Oregon and Virginia, which the old table treats as wage reciprocity although
- * it is a credit rule (WP-M2 removes it from reciprocalWith), Form 140-SBI, Form 221 penalties.
+ * WP-M2 (read 2026-12-03, FORMS_INDIVIDUAL_<year>_140NRi.pdf and FORMS_CREDIT_2024_309i.pdf / 2025_309_i.pdf,
+ * 2025_309_f.pdf): nonresident Form 140NR (`computeAzNonresident`) and Form 309, the credit for taxes paid to another
+ * state (`azForm309`, `azOtherStateCredit`). Arizona has no wage reciprocity. Its arrangement with California, Indiana,
+ * Oregon and Virginia is a credit rule: an Arizona resident gets no Form 309 credit for tax paid to those states (they
+ * credit Arizona tax on their nonresident returns), and a resident of those states gets a Form 309 credit on Form 140NR
+ * for the tax paid at home on the Arizona-source income.
+ *
+ * Left to other packages: Form 140-SBI, Form 221 penalties.
  */
-import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import type { FilingStatus, PersonRole, StateReturnCalculation, TaxYear } from '../types.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, twoRatioCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { formRatio } from './residency.js';
 
 const DOC = 'https://azdor.gov/sites/default/files/document';
@@ -343,21 +348,10 @@ function computeAz(ctx: StateContext, rules: AzYearRules): StateComputation {
     ? Math.min((deps50 + (joint ? 2 : 1)) * rules.familyCredit.perPerson, joint || status.code === '5' ? rules.familyCredit.maxJointHoh : rules.familyCredit.maxOther)
     : 0;
 
-  // ---- Line 51: nonrefundable credits from Form 301 (typed total) and the credit for taxes paid to other states,
-  // which until WP-M2 is the old generic formula.
-  const osc = legacyOtherStateCredit(ctx, L['46'], L['42']);
+  // ---- Line 51: nonrefundable credits from Form 301 (typed total) and Form 309, the credit for taxes paid to other
+  // states, which Arizona applies after every other credit, refundable ones included (Form 309 instructions, "Are You
+  // Claiming Other Arizona Tax Credits?"); figured below once lines 56-58 are known.
   const form301 = dollars(pos(panelSum(ctx, 'az-credits-301', 'credits')));
-  const oscAmt = dollars(osc.total);
-  L['51-309'] = oscAmt;
-  // Lines 49-51 together reduce the tax to no less than zero.
-  let room = L['48'];
-  const take = (amt: number) => { const a = Math.min(amt, room); room -= a; return a; };
-  const allowed49 = take(L['49']);
-  const allowed50 = take(L['50']);
-  const allowed309 = take(oscAmt);
-  const allowed301 = take(form301);
-  L['51'] = allowed309 + allowed301;
-  L['52'] = Math.max(0, L['48'] - L['49'] - L['50'] - L['51']);
 
   // ---- Payments and refundable credits, lines 53-59.
   const wh = stateWithholding(ctx);
@@ -380,6 +374,24 @@ function computeAz(ctx: StateContext, rules: AzYearRules): StateComputation {
     L['57'] = Math.min(credit, taxes);
   }
   L['58'] = dollars(pos(panelSum(ctx, 'az-credits-301', 'refundable')));
+  // Lines 49-51 together reduce the tax to no less than zero; Form 309 comes last. Its line 7 is line 46 less every
+  // other credit, refundable or not; its line 9 is line 42 plus the exemptions on lines 38-41.
+  let room = L['48'];
+  const take = (amt: number) => { const a = Math.min(amt, room); room -= a; return a; };
+  const allowed49 = take(L['49']);
+  const allowed50 = take(L['50']);
+  const allowed301 = take(form301);
+  const home309: OtherStateCreditHome = {
+    tax: Math.max(0, L['46'] - L['49'] - L['50'] - form301 - L['56'] - L['57'] - L['58']),
+    income: L['42'] + L['38'] + L['39'] + L['40'] + L['41'],
+  };
+  const osc = ctx.residency === 'resident' ? azOtherStateCredit(ctx, rules, home309) : { total: 0, credited: [], lines: {}, notes: [] };
+  Object.assign(L, osc.lines);
+  osc.notes.forEach(n => notes.push(n));
+  L['51-309'] = osc.total;
+  const allowed309 = take(osc.total);
+  L['51'] = allowed309 + allowed301;
+  L['52'] = Math.max(0, L['48'] - L['49'] - L['50'] - L['51']);
   L['59'] = L['53'] + L['54c'] + L['55'] + L['56'] + L['57'] + L['58'];
   L['60'] = Math.max(0, L['52'] - L['59']);
   L['61'] = Math.max(0, L['59'] - L['52']);
@@ -402,7 +414,7 @@ function computeAz(ctx: StateContext, rules: AzYearRules): StateComputation {
   const credit = (id: string, line: string, label: string, amount: number, refundable: boolean) => { if (amount > 0) credits.push({ id, line, label, amount, refundable }); };
   credit('dependent', '49', 'Dependent tax credit', allowed49, false);
   credit('family_income', '50', 'Family income tax credit', allowed50, false);
-  credit('other_states', '51', 'Credit for taxes paid to another state (Form 309; generic formula until WP-M2)', allowed309, false);
+  credit('other_states', '51', 'Credit for taxes paid to another state (Form 309)', allowed309, false);
   credit('form_301', '51', 'Nonrefundable credits from Form 301', allowed301, false);
   credit('excise', '56', 'Increased excise tax credit', L['56'], true);
   credit('property_tax', '57', 'Property tax credit (Form 140PTC)', L['57'], true);
@@ -442,7 +454,62 @@ function computeAz(ctx: StateContext, rules: AzYearRules): StateComputation {
     steps,
     notes,
     creditedStates: osc.credited,
+    creditBase: { income: home309.income, tax: home309.tax },
   };
+}
+
+/** States whose nonresident returns give an Arizona resident no Form 309 credit (Form 309 instructions, 2024 and 2025). */
+const AZ_NO_RESIDENT_CREDIT = ['AK', 'CA', 'FL', 'IN', 'NV', 'NH', 'OR', 'SD', 'TN', 'TX', 'VA', 'WA', 'WY'];
+/** Residents of these states claim a Form 309 credit on Form 140NR for tax paid at home (same instructions). */
+const AZ_NONRESIDENT_CREDIT_FOR = ['CA', 'IN', 'OR', 'VA'];
+
+/**
+ * Form 309 Part II, lines 7-17, for one other state: line 10 = 8 / 9 and line 15 = 13 / 14, each to four decimal
+ * places and at most 1.0000; line 17 is the smaller of line 11 (7 x 10) and line 16 (12 x 15). Exported for the
+ * instructions' worked examples.
+ */
+export function azForm309(o: { line7: number; line8: number; line9: number; line12: number; line13: number; line14: number }): Record<string, number> {
+  const t = twoRatioCredit({ homeTax: o.line7, homeIncome: o.line9, doubleTaxedHome: o.line8, otherTax: o.line12, otherIncome: o.line14, doubleTaxedOther: o.line13, decimals: 4, round: dollars });
+  return { '7': o.line7, '8': o.line8, '9': o.line9, '10-x10000': Math.round(t.homeRatio * 10000), '11': t.homeShare, '12': o.line12, '13': o.line13, '14': o.line14, '15-x10000': Math.round(t.otherRatio * 10000), '16': t.otherShare, '17': t.credit };
+}
+
+/**
+ * Form 309 for every state it applies to. A resident or part-year resident: each other state's return that taxes income
+ * received while an Arizona resident, except the states that credit Arizona tax themselves (`AZ_NO_RESIDENT_CREDIT`);
+ * Part I line 6 is that income (from the income split), limited to the income the other state taxed. A nonresident who
+ * lives in California, Indiana, Oregon or Virginia: the home state's tax, with line 8 the Arizona-source income and
+ * line 14 the home state's income. Lines are prefixed `309-<state>-`.
+ */
+function azOtherStateCredit(ctx: StateContext, _rules: AzYearRules, home: OtherStateCreditHome): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  const add = (state: string, line8: number, line12: number, line13: number, line14: number) => {
+    const f = azForm309({ line7: home.tax, line8, line9: home.income, line12, line13, line14 });
+    Object.entries(f).forEach(([k, v]) => { out.lines[`309-${state}-${k}`] = v; });
+    out.credited.push({ fromState: state, sourceTaxPaid: line12, homeAttributableTax: f['11'], creditAllowed: f['17'] });
+    out.total += f['17'];
+  };
+  if (ctx.residency === 'nonresident') {
+    const homes = ctx.nonresident?.homeStates || [];
+    (ctx.otherStateReturns as StateReturnCalculation[]).filter(r => homes.includes(r.state) && AZ_NONRESIDENT_CREDIT_FOR.includes(r.state)).forEach(r => {
+      const base = otherStateBase(r);
+      const azSource = Math.max(0, dollars(ctx.nonresident?.lines['11']?.state || 0));
+      const both = Math.min(azSource, Math.max(0, base.income));
+      if (base.tax > 0 && both > 0) add(r.state, both, dollars(base.tax), both, dollars(base.income));
+    });
+    if (out.total > 0) out.notes.push(`Form 309: as a resident of ${out.credited.map(c => c.fromState).join(', ')}, you take the credit for the tax your home state charges on your Arizona-source income here; your home state gives no credit for Arizona tax. Line 12 is your home state's tax as this return figures it: check it against your filed home return.`);
+    return out;
+  }
+  creditableReturns(ctx).forEach(r => {
+    if (AZ_NO_RESIDENT_CREDIT.includes(r.state)) {
+      out.notes.push(`No Form 309 credit for tax paid to ${r.state}: an Arizona resident claims it on the ${r.state} nonresident return instead (Form 309 instructions).`);
+      return;
+    }
+    const base = otherStateBase(r);
+    const both = Math.max(0, Math.min(dollars(sourcedWhileResident(ctx, r)['11'] || 0), dollars(base.income)));
+    if (both > 0) add(r.state, both, dollars(base.tax), both, dollars(base.income));
+  });
+  if (out.credited.length) out.notes.push('Form 309: Part I line 6 is the income received while an Arizona resident that the other state also taxes, line 14 the income that state taxed; enter your own Schedule of Income Allocation figures if they differ. The credit is applied after every other credit.');
+  return out;
 }
 
 /**
@@ -469,7 +536,9 @@ export function azIncomeRatio(azGross: number, fagi: number): number {
  * income tax credit and the increased excise tax credit are figured as on Form 140, from lines 51-52 and line 25.
  */
 function computeAzPartYear(ctx: StateContext, rules: AzYearRules): StateComputation {
-  const py = ctx.partYear!;
+  // Form 140NR runs the same columns with the nonresident split (WP-M2); `nr` marks what differs.
+  const nr = ctx.residency === 'nonresident';
+  const py = (nr ? ctx.nonresident : ctx.partYear)!;
   const full = computeAz(ctx, rules);
   const F = full.lines;
   const L: Record<string, number> = {};
@@ -555,7 +624,7 @@ function computeAzPartYear(ctx: StateContext, rules: AzYearRules): StateComputat
   L['47'] = F['39'];
   L['48E'] = F['40E'];
   L['48'] = F['40'];
-  L['49'] = F['41'];
+  L['49'] = nr ? 0 : F['41']; // Form 140NR has no qualifying parents exemption
   L['50'] = L['46'] + L['47'] + L['48'] + L['49'];
   L['51'] = dollars(L['50'] * ratio);
   L['52'] = Math.max(0, L['45'] - L['51']);
@@ -564,13 +633,15 @@ function computeAzPartYear(ctx: StateContext, rules: AzYearRules): StateComputat
   const std = joint ? rules.standardDeduction.joint : full.filingStatus === '5' ? rules.standardDeduction.hoh : full.filingStatus === '6' ? rules.standardDeduction.separate : rules.standardDeduction.single;
   // Schedule A(PY): deductions paid while a resident (and Arizona-source ones). The return has no dates for deductions,
   // so the Arizona Schedule A total is taken by days of residence; so are the gifts on page 3 (NOTE 1).
-  const itemizedPy = dollars(num(F['A-15']) * py.dayShare);
-  const P3: Record<string, number> = { '4C': dollars(num(F['P3-4C']) * py.dayShare), '5C': num(F['P3-5C']) };
+  // Form 140NR prorates both the standard deduction and the itemized deductions (Schedule A(NR)) by line 27.
+  const dedShare = nr ? ratio : py.dayShare;
+  const itemizedPy = dollars(num(F['A-15']) * dedShare);
+  const P3: Record<string, number> = { '4C': dollars(num(F['P3-4C']) * dedShare), '5C': num(F['P3-5C']) };
   P3['6C'] = Math.max(0, P3['4C'] - P3['5C']);
   P3['7C'] = dollars(P3['6C'] * rules.charitableIncreaseRate);
   const own = String((panelRows(ctx, 'az-itemized-adjustments')[0] || {}).deduction || '');
   const itemize = own === 'itemized' ? true : own === 'standard' ? false : itemizedPy > std + P3['7C'];
-  L['53'] = itemize ? itemizedPy : std;
+  L['53'] = itemize ? itemizedPy : nr ? dollars(std * ratio) : std;
   L['54'] = itemize ? 0 : P3['7C'];
   L['55'] = Math.max(0, L['52'] - L['53'] - L['54']);
   L['56'] = dollars(L['55'] * rules.rate);
@@ -589,23 +660,32 @@ function computeAzPartYear(ctx: StateContext, rules: AzYearRules): StateComputat
   const fc = rules.familyCredit;
   const maxIncome = joint ? fc.joint[Math.min(deps, fc.joint.length - 1)] : full.filingStatus === '5' ? fc.hoh[Math.min(deps, fc.hoh.length - 1)] : fc.single;
   L['60-WSI-4'] = income60;
-  L['60'] = income60 <= maxIncome ? Math.min((deps + (joint ? 2 : 1)) * fc.perPerson, joint || full.filingStatus === '5' ? fc.maxJointHoh : fc.maxOther) : 0;
+  L['60'] = nr ? 0 : income60 <= maxIncome ? Math.min((deps + (joint ? 2 : 1)) * fc.perPerson, joint || full.filingStatus === '5' ? fc.maxJointHoh : fc.maxOther) : 0;
 
-  // ---- Line 61: Form 301 credits. The credit for taxes paid to other states (Form 309) is WP-M2.
+  // ---- Line 61: Form 301 credits, then Form 309 (taxes paid to other states), applied after every other credit. Its
+  // line 7 is line 56 less the other credits, refundable ones included; its line 9 is line 52 plus line 51.
   const form301 = dollars(pos(panelSum(ctx, 'az-credits-301', 'credits')));
   let room = L['58'];
   const take = (amt: number) => { const a = Math.min(amt, room); room -= a; return a; };
   const allowed59 = take(L['59']);
   const allowed60 = take(L['60']);
-  const allowed61 = take(form301);
-  L['61'] = allowed61;
+  const allowed301 = take(form301);
+  const home309: OtherStateCreditHome = {
+    tax: Math.max(0, L['56'] - L['59'] - L['60'] - form301 - (nr ? 0 : F['56']) - F['58']),
+    income: L['52'] + L['51'],
+  };
+  const osc = azOtherStateCredit(ctx, rules, home309);
+  Object.assign(L, osc.lines);
+  const allowed309 = take(osc.total);
+  L['61-309'] = osc.total;
+  L['61'] = allowed301 + allowed309;
   L['62'] = Math.max(0, L['58'] - L['59'] - L['60'] - L['61']);
 
   // ---- Lines 63-89: payments, refundable credits (no property tax credit line on Form 140PY), refund or amount owed.
   L['63'] = F['53'];
   L['64c'] = F['54c'];
   L['65'] = F['55'];
-  L['66'] = F['56'];
+  L['66'] = nr ? 0 : F['56'];
   L['67'] = F['58'];
   L['68'] = L['63'] + L['64c'] + L['65'] + L['66'] + L['67'];
   L['69'] = Math.max(0, L['62'] - L['68']);
@@ -623,7 +703,7 @@ function computeAzPartYear(ctx: StateContext, rules: AzYearRules): StateComputat
   if (num(py.lines['9']?.sourced) > 0) notes.push('Arizona-source income of your nonresident period is in the Arizona column; Schedule A(PYN) (a share of the other itemized deductions paid while a nonresident) is not figured.');
   if (L['30'] || F['16'] || F['18'] || F['26'] || F['27'] || F['31'] || F['33'] || F['36']) notes.push('Arizona additions and subtractions you entered are taken as entered: enter only the part from your resident period and Arizona sources (Form 140PY, pages 5 and 6).');
   if (L['31A'] || L['42'] || L['43'] || L['44E'] || L['36']) notes.push('Municipal and U.S. obligation interest, Social Security, military pay and the long-term capital gain subtraction follow the share of the income line they belong to that is in the Arizona column.');
-  if (F['51-309'] || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for taxes paid to another state (Form 309, line 61) is not figured for a part-year resident yet (WP-M2).');
+  osc.notes.forEach(n => notes.push(n));
   if (F['57']) notes.push('Property tax credit (Form 140PTC): Form 140PY has no line for it, so it is not claimed here.');
   if (L['66']) notes.push('Increased excise tax credit: count only dependents who were Arizona residents (worksheet line 1).');
   notes.push('Active duty military members who began or gave up Arizona residency (box 13) do not prorate exemptions or the dependent credit; that case is not offered.');
@@ -632,7 +712,8 @@ function computeAzPartYear(ctx: StateContext, rules: AzYearRules): StateComputat
   const credit = (id: string, line: string, label: string, amount: number, refundable: boolean) => { if (amount > 0) credits.push({ id, line, label, amount, refundable }); };
   credit('dependent', '59', 'Dependent tax credit (prorated by line 27)', allowed59, false);
   credit('family_income', '60', 'Family income tax credit', allowed60, false);
-  credit('form_301', '61', 'Nonrefundable credits from Form 301', allowed61, false);
+  credit('other_states', '61', 'Credit for taxes paid to another state (Form 309)', allowed309, false);
+  credit('form_301', '61', 'Nonrefundable credits from Form 301', allowed301, false);
   credit('excise', '66', 'Increased excise tax credit', L['66'], true);
   credit('other_refundable', '67', 'Other refundable credits (Forms 308-I, 334, 349)', L['67'], true);
   const lineMap: Record<string, string> = { '53': '63', '54a': '64a', '55': '65' };
@@ -654,6 +735,7 @@ function computeAzPartYear(ctx: StateContext, rules: AzYearRules): StateComputat
   ];
   Object.assign(L, Object.fromEntries(Object.entries(P3).map(([k, v]) => [`P3-${k}`, v])));
   Object.assign(L, { '8': F['8'], '9': F['9'], '10a': F['10a'], '10b': F['10b'], '11a': F['11a'] });
+  if (nr) return azNonresidentReturn(L, full, ratio, itemize, notes, credits, osc, home309, py.label);
   return {
     filingStatus: full.filingStatus,
     filingStatusLabel: full.filingStatusLabel,
@@ -669,6 +751,109 @@ function computeAzPartYear(ctx: StateContext, rules: AzYearRules): StateComputat
     lines: L,
     steps,
     notes,
+    creditedStates: osc.credited,
+    creditBase: { income: home309.income, tax: home309.tax },
+  };
+}
+
+/**
+ * Form 140NR (2024 and 2025 instructions) from the columns `computeAzPartYear` figured with the nonresident split. The
+ * forms share lines 1-30 and 47-59; 140NR has a separate line for the positive partnership adjustment (31, not offered),
+ * so other additions move to 32 and the capital gain lines to 34-39; recalculated depreciation stays on 40, line 42 is
+ * the income after the capital gain subtractions, U.S. obligation interest is 43, and every other subtraction is 45.
+ * It has no qualifying parents exemption, prorates the standard deduction and itemized deductions by line 27, has no
+ * family income credit, and has no increased excise tax credit; payments are lines 62-66.
+ */
+function azNonresidentReturn(P: Record<string, number>, full: StateComputation, ratio: number, itemize: boolean, pyNotes: string[], pyCredits: StateCredit[], osc: OtherStateCreditResult, home309: OtherStateCreditHome, label: string): StateComputation {
+  const F = full.lines;
+  const L: Record<string, number> = {};
+  Object.entries(P).forEach(([k, v]) => { if (/^(1[5-9]|2[0-7])(-fed|-x1000)?$/.test(k) || /^(28|29|30|8|9|10a|10b|11a)$/.test(k) || /^(309-|P3-|59-T1)/.test(k)) L[k] = v; });
+  L['31'] = 0;
+  L['32A'] = P['31A'];
+  L['32'] = P['31'];
+  L['33'] = P['32'];
+  L['34'] = P['33'];
+  L['37'] = P['36'];
+  L['38'] = P['37'];
+  L['39'] = P['38'];
+  L['40'] = P['40'];
+  L['41'] = 0;
+  L['42'] = L['33'] - L['38'] - L['39'] - L['40'] - L['41'];
+  L['43'] = P['42'];
+  L['44'] = 0;
+  L['45'] = P['41c'] + P['43'] + P['44'];
+  L['46'] = L['42'] - L['43'] - L['44'] - L['45'];
+  L['47'] = P['46'];
+  L['48'] = P['47'];
+  L['49E'] = P['48E'];
+  L['49'] = P['48'];
+  L['50'] = L['47'] + L['48'] + L['49'];
+  L['51'] = P['51'];
+  L['52'] = P['52'];
+  L['53'] = P['53'];
+  L['54'] = P['54'];
+  L['55'] = P['55'];
+  L['56'] = P['56'];
+  L['57'] = P['57'];
+  L['58'] = P['58'];
+  L['59'] = Math.min(P['59'], L['58']);
+  L['60-309'] = P['61-309'];
+  L['60'] = P['61'];
+  L['61'] = P['62'];
+  L['62'] = P['63'];
+  L['63c'] = P['64c'];
+  L['64'] = P['65'];
+  L['65'] = P['67'];
+  L['66'] = L['62'] + L['63c'] + L['64'] + L['65'];
+  L['67'] = Math.max(0, L['61'] - L['66']);
+  L['68'] = Math.max(0, L['66'] - L['61']);
+  L['69'] = Math.min(L['68'], P['71']);
+  L['70'] = L['68'] - L['69'];
+  L['71-81'] = P['73-83'];
+  L['83'] = 0;
+  L['85'] = L['71-81'] + L['83'];
+  L['86'] = Math.max(0, L['70'] - L['85']);
+  L['87'] = L['67'] + Math.max(0, L['85'] - L['70']);
+
+  const notes = pyNotes.filter(n => !/^Part-year resident|Schedule A\(PYN\)|resident period|count only when paid while|Increased excise tax credit|began or gave up Arizona residency/.test(n));
+  notes.unshift(`Nonresident${label ? ` (${label})` : ''}: Form 140NR taxes the Arizona-source income in the Arizona column (line 26, ${L['26'].toLocaleString('en-US')}) and prorates the exemptions, the standard or itemized deduction and the dependent tax credit by the Arizona income ratio (line 27, ${ratio.toFixed(3)}).`);
+  if (L['32'] || L['40'] || L['45']) notes.push('Arizona additions and subtractions you entered are taken as entered: enter only the part related to Arizona-source income (Form 140NR, pages 5 and 6).');
+  if (itemize || num(F['P3-4C'])) notes.push('Itemized deductions (Schedule A(NR)) and the charitable gifts for the standard deduction increase are prorated by the Arizona income ratio.');
+  if (F['10a'] || F['10b'] || F['11a']) notes.push('Form 140NR has no family income tax credit, no increased excise tax credit and no exemption for qualifying parents.');
+  const lineOf: Record<string, string> = { dependent: '59', other_states: '60', form_301: '60', other_refundable: '65' };
+  const credits = pyCredits.filter(c => c.id !== 'family_income' && c.id !== 'excise').map(c => ({ ...c, line: lineOf[c.id] || c.line }));
+  const payLine: Record<string, string> = { '53': '62', '54a': '63a', '55': '64' };
+  const payments: StatePayment[] = full.payments.map(p => ({ ...p, line: payLine[p.line || ''] || p.line }));
+  const otherTaxes: StateLine[] = [];
+  if (L['57']) otherTaxes.push({ line: '57', label: 'Tax from recapture of credits (Form 301)', amount: L['57'] });
+  if (L['71-81']) otherTaxes.push({ line: '71-81', label: 'Voluntary gifts', amount: L['71-81'] });
+  const step = (line: string, lbl: string): StateLine => ({ line, label: lbl, amount: L[line] || 0 });
+  const steps: StateLine[] = [
+    step('25', 'Federal adjusted gross income'), step('26', 'Arizona gross income (Arizona column)'), step('27-x1000', 'Arizona income ratio (x 1,000)'),
+    step('33', 'Income with additions'), step('38', 'Long-term capital gain subtraction (25%)'), step('42', 'Income after capital gain subtractions'),
+    step('43', 'U.S. obligation interest'), step('45', 'Other subtractions'), step('46', 'Income after subtractions'), step('50', 'Exemptions'),
+    step('51', 'Prorated exemptions'), step('52', 'Arizona adjusted gross income'),
+    step('53', itemize ? 'Itemized deductions (prorated)' : 'Standard deduction (prorated)'), step('54', 'Increase for charitable contributions'),
+    step('55', 'Arizona taxable income'), step('56', 'Tax (2.5%)'), step('59', 'Dependent tax credit (prorated)'), step('60', 'Nonrefundable credits (Form 301, Form 309)'),
+    step('61', 'Balance of tax'), step('66', 'Payments and refundable credits'), step('67', 'Tax due'), step('68', 'Overpayment'), step('86', 'Refund'), step('87', 'Amount owed'),
+  ];
+  return {
+    filingStatus: full.filingStatus,
+    filingStatusLabel: full.filingStatusLabel,
+    startingPoint: { label: 'Form 140NR line 26: Arizona gross income', amount: L['26'] },
+    stateIncome: L['52'],
+    deductions: L['53'] + L['54'],
+    exemptions: L['51'],
+    taxableIncome: L['55'],
+    taxBeforeCredits: L['56'],
+    credits,
+    otherTaxes,
+    payments,
+    lines: L,
+    steps,
+    notes,
+    creditedStates: osc.credited,
+    creditBase: { income: Math.max(0, L['46']), tax: home309.tax },
   };
 }
 
@@ -813,16 +998,16 @@ export const AZ: StateModule<AzYearRules> = {
   years: AZ_RULES,
   computeResident: computeAz,
   partYear: { method: 'prorated_deductions', form: 'Form 140PY (part-year resident)', compute: computeAzPartYear },
-  // Pre-M2: the old table's nonresident method (income sourced to Arizona less the whole standard deduction, at the
-  // flat rate), with this year's standard deduction.
+  nonresident: { method: 'prorated_deductions', form: 'Form 140NR', compute: computeAzPartYear },
+  otherStateCredit: { form: 'Form 309', nonresidentCreditFor: AZ_NONRESIDENT_CREDIT_FOR, compute: azOtherStateCredit },
+  // The old table's nonresident method. Not used while `nonresident` is set.
   legacyNonresidentTax: (sourced, status, rules) => {
     const s = azFilingStatus(status).code;
     const deduction = s === '4' ? rules.standardDeduction.joint : s === '5' ? rules.standardDeduction.hoh : s === '6' ? rules.standardDeduction.separate : rules.standardDeduction.single;
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: r2(taxable * rules.rate), deduction };
   },
-  // Pre-M2 hook kept as the old table had it. This is wrong: Arizona's arrangement with CA, IN, OR and VA is a credit
-  // rule (the resident of those states credits Arizona tax), not wage reciprocity. WP-M2 removes it.
-  reciprocalWith: ['CA', 'IN', 'OR', 'VA'],
+  // No wage reciprocity. The arrangement with CA, IN, OR and VA is a credit rule (Form 309 above), not reciprocity.
+  reciprocalWith: [],
   panels: PANELS,
 };

@@ -27,7 +27,7 @@ function residentStatusOf(ctx: StateContext): StateReturnCalculation['residentSt
 function formOf(module: StateModule, ctx: StateContext): string {
   if (ctx.residency === 'resident') return module.forms.resident;
   if (ctx.residency === 'part_year') return module.partYear?.form || module.forms.nonresident;
-  return module.forms.nonresident;
+  return module.nonresident?.form || module.forms.nonresident;
 }
 
 /**
@@ -150,6 +150,7 @@ export function finalizeModuleReturn(module: StateModule, ctx: StateContext, com
     creditForOtherStates: r2(otherStateCredit),
     creditedStates: comp.creditedStates || [],
     reciprocityExemption: false,
+    ...(comp.creditBase ? { creditBase: comp.creditBase } : {}),
     stateTaxLiability: totalTax,
     localTaxLiability: local.liability,
     localRuleLabel: local.label || undefined,
@@ -189,16 +190,35 @@ export function runModuleReturn(module: StateModule, ctx: StateContext): StateRe
   if (!rules) return unsupportedYearReturn(module, ctx);
   if (ctx.residency === 'part_year') {
     if (!module.partYear) return partYearNotFiguredReturn(module.code, module.name, formOf(module, ctx), ctx, stateWithholding(ctx).amount);
-    const comp = module.partYear.compute(ctx, rules);
-    // The residency notes (gaps, items split by days) belong on every part-year return.
-    comp.notes = comp.notes.concat((ctx.partYear?.notes || []).filter(n => !comp.notes.includes(n)));
+    const comp = withCreditNote(module, ctx, module.partYear.compute(ctx, rules));
+    // The residency notes (gaps, items split by days) belong on every part-year return; the note on items split by days
+    // only where the module's return uses that split.
+    const pyNotes = (ctx.partYear?.notes || []).filter(n => module.partYear!.usesDaySplit !== false || n !== ctx.partYear?.daySplitNote);
+    comp.notes = comp.notes.concat(pyNotes.filter(n => !comp.notes.includes(n)));
     return finalizeModuleReturn(module, ctx, comp);
   }
   if (ctx.residency === 'nonresident') {
+    if (module.nonresident) return finalizeModuleReturn(module, ctx, module.nonresident.compute(ctx, rules));
     if (!module.computeNonresident) throw new Error(`${module.code}: no nonresident computation`);
     return finalizeModuleReturn(module, ctx, module.computeNonresident(ctx, rules));
   }
-  return finalizeModuleReturn(module, ctx, module.computeResident(ctx, rules));
+  return finalizeModuleReturn(module, ctx, withCreditNote(module, ctx, module.computeResident(ctx, rules)));
+}
+
+/** True when the module figures nonresident returns itself (WP-M2 hook, or the older computeNonresident). */
+export function hasNonresidentMethod(module: StateModule): boolean {
+  return !!(module.nonresident || module.computeNonresident);
+}
+
+/**
+ * WP-M2: a module without its own credit schedule (`otherStateCredit`) still uses the old generic formula
+ * (`legacyOtherStateCredit`). When that formula gave a credit, the return says it is an approximation.
+ */
+function withCreditNote(module: StateModule, ctx: StateContext, comp: StateComputation): StateComputation {
+  if (module.otherStateCredit || !(comp.creditedStates || []).some(c => c.creditAllowed > 0)) return comp;
+  const note = `The credit for tax paid to other states (${(comp.creditedStates || []).map(c => c.fromState).join(', ')}) is an approximation: the lower of the other state's tax and ${module.name} tax times the share of income taxed there, not ${module.name}'s own schedule, which the app does not figure yet (WP-M2). Check it against ${module.name}'s credit form.`;
+  void ctx;
+  return comp.notes.includes(note) ? comp : { ...comp, notes: comp.notes.concat(note) };
 }
 
 /**
@@ -237,7 +257,8 @@ export function legacyModuleNonresidentReturn(
     isRefund: net >= 0,
     engine: 'module',
     supported: true,
-    notes: [`Nonresident ${module.name} tax is approximated on the income tagged to ${module.code} until nonresident returns are implemented (WP-M2).`],
+    nonresidentApproximation: true,
+    notes: [`This ${module.name} nonresident return is an approximation: tax on the income tagged to ${module.code} less the full standard deduction, not ${module.forms.nonresident}'s own method (proration, sourcing rules by income type), which the app does not figure yet for ${module.name} (WP-M2). Check it against ${module.forms.nonresident} before filing.`],
     sourceFields: sourceFieldIds,
     generalFormula: `${module.forms.nonresident} (approximation until WP-M2): tax on income sourced to ${module.code}`,
     pluggedFormula: `Taxable ${money(taxable)} ➔ ${module.code} tax ${money(liability)}`,
