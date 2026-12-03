@@ -235,27 +235,33 @@
     {
       "id": "DE.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for taxes paid to other states (Schedule I)",
-      "form": "PIT-RES, line 28; Schedule I",
+      "title": "Other state tax credit (PIT-RES line 28 worksheet; PIT-NON line 45 worksheet; Schedule I)",
+      "form": "PIT-RES line 28 and Line 28 Worksheet; PIT-NON line 45 and Line 45 Worksheet; Schedule I (PIT-RSS / PIT-NNS)",
       "authority": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
       "status": "partial",
-      "engineAnchor": "const oscRaw = legacyOtherStateCredit(ctx, col.lines['24']",
-      "gap": "Line 28 uses the old generic formula until WP-M2: Delaware limits the credit per state to the smaller of the tax due and paid to the other state and line 24 x other-state AGI / Delaware AGI (line 12), and on status 4 puts it in the column of the spouse taxed. Local taxes do not qualify.",
+      "engineAnchor": "function deOtherStateCredit(ctx: StateContext, _rules: DeYearRules, home: OtherStateCreditHome): OtherStateCreditResult {",
+      "gap": "The Line 28 Worksheet (residents: lines 1-7 per state, line 1 the other return's income, line 3 at most 100%, line 4 line 24, line 7 the smaller of the share and the other state's tax net of credits) and the Line 45 Worksheet (part-year residents: lines 1-11, the other state's tax prorated by the income earned there while a Delaware resident) are figured per state; nonresidents get none. Remaining: neither worksheet says how to round its ratios (four places here, as PIT-NON rounds its proration decimal); on filing status 4 the credit is in column B (the taxpayer) and a note asks the user to move it to the column of the spouse taxed by the other state (the income split is not per spouse); the other state's tax is its return as this app figures it; Schedule I lists the states in the order credited, not highest to lowest; city wage and county taxes are excluded as the form says (never figured).",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-03",
         "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-RES_Instructions_2025-01.pdf",
-        "finding": "Line 28 worksheet and instructions."
+        "finding": "2024 and 2025 PIT-RES instructions, Line 28 Other State Tax Credit and Line 28 Worksheet: 1 AGI from the other state return; 2 Delaware AGI (line 12); 3 line 1 / line 2, or 100% when line 1 is greater; 4 line 24; 5 = 3 x 4; 6 taxes paid to other states net of credits, excluding city wage and county taxes; 7 the smaller of 5 and 6; limited to the Delaware tax liability; on status 4 'enter the credit in the column for the person who actually worked or was taxed by the other state'; DC counts as a state. 2024 and 2025 PIT-NON instructions, Line 45 Other State Tax Credit (Part-year Residents Only) and Line 45 Worksheet: lines 1-11 as coded (line 2 line 38, line 5 line 43, line 11 the lesser of 5, 8 and 10)."
       },
-      "engineFile": "src/state-rules/de.ts"
+      "engineFile": "src/state-rules/de.ts",
+      "testFile": "coverage/cases/states/DE.json",
+      "testAnchor": "DE.2025.resident_pa_wages_line_28"
     },
     {
       "id": "DE.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements",
-      "authority": "https://revenue.delaware.gov",
+      "authority": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-NON_Instructions_2025-01.pdf",
       "status": "not_applicable",
-      "notes": "Delaware has no income tax reciprocal agreements; the engine lists none.",
-      "verified": null
+      "notes": "Delaware has no income tax reciprocal agreement: PIT-NON taxes the Delaware wages of every nonresident with no exception by home state, and the engine lists none (reciprocalWith: []).",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-NON_Instructions_2025-01.pdf",
+        "finding": "The 2024 and 2025 PIT-NON instructions (Who Must File: 'Non-Residents - File a tax return if you have any gross income during the tax year from sources in Delaware'; line 1 column B the Delaware wages on the W-2) and PIT-RES instructions name no reciprocal agreement and no exception for residents of any state."
+      }
     },
     {
       "id": "DE.nonresident_sourcing",
@@ -264,9 +270,16 @@
       "form": "PIT-NON",
       "authority": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-NON_Instructions_2025-01.pdf",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "PIT-NON computes tax as if a resident on all income and multiplies by DE-source income over total income, prorating personal credits; EITC, child care and volunteer firefighter credits are not allowed. The engine taxes DE-source wages minus the full standard deduction with no personal credits.",
-      "verified": null
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form PIT-NON (nonresident)', compute: computeDePartYear },",
+      "gap": "Form PIT-NON for a nonresident is figured for 2024 and 2025 (2026 carries the same form; the 2026 PIT-NON is not published) with the part-year computation: column A the full-year return, column B the Delaware-source income of the residency split (line 1 the wages reported as Delaware income on the W-2, box 16; business, gains, rents and other income sourced to Delaware; interest, dividends, pensions, unemployment and Social Security none), modifications following their income line, the tax on column A times the proration decimal (four places), personal credits prorated; the firefighter, child care and earned income credits are not allowed and line 45 is for part-year residents only. Remaining: Form PIT-SCW (exclusion of wages for services the Delaware employer required outside Delaware; 'Working from home does not qualify') needs days the app does not ask for, so the user enters the Delaware wages it gives on the W-2 state line; Form PIT-BIN for business income from Delaware and another state; interest or dividends from a Delaware business only when the user assigns them to Delaware; the Service Members Civil Relief Act exclusion on line 16; Delaware unemployment on line 25 column B follows the income split; PIT-STC lump-sum tax.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-NON_Instructions_2025-01.pdf",
+        "finding": "2024 and 2025 PIT-NON instructions: 'Non-Residents - File a tax return if you have any gross income during the tax year from sources in Delaware'; Column B 'List all amounts of income, gain, loss, or adjustment from Delaware sources'; line 1 column B 'wages ... reported as Delaware income on your W-2', services required outside Delaware excluded only on Form PIT-SCW, 'Working from home does not qualify for an exclusion on Form PIT-SCW'; interest and dividends taxable 'only for that period in which you were a resident', except interest connected with a Delaware business; line 43 proration decimal = 30a / 30b, four places, 0 to 1, times the tax (tax table under $60,000, rate schedule above); line 44a and 44b personal credits times the decimal; volunteer firefighter, child care and EITC not on PIT-NON."
+      },
+      "engineFile": "src/state-rules/de.ts",
+      "testFile": "coverage/cases/states/DE.json",
+      "testAnchor": "DE.2025.nonresident_nv_wages_pit_non"
     },
     {
       "id": "DE.part_year",
@@ -275,7 +288,7 @@
       "form": "PIT-NON lines 1-48 (columns A and B, line 43 proration decimal)",
       "authority": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-NON_Instructions_2025-01.pdf",
       "status": "partial",
-      "gap": "PIT-NON for part-year residents is figured for 2024 and 2025 (2026 carries the same form; the 2026 PIT-NON is not published): column A is the full-year return (PIT-RES figures, filing status 1, 2, 3 or 5), column B the residency split (wages, business, gains, rents, farm and other income of the resident period plus Delaware-source amounts of the nonresident period; interest, dividends, alimony, IRA distributions, pensions, unemployment and Social Security of the resident period only); modifications in column B follow the income line they come from, the line 23 pension exclusion uses the ratio of pension and eligible retirement income (four places), lines 25, 26b and 29 use line 15's ratio; the tax (line 42, tax table or schedule) and the personal credits are multiplied by the proration decimal (line 30a / 30b, four places, 0 to 1); the firefighter, child care and earned income credits are not allowed. Remaining: income not assigned to a period is split by days of residence, although Delaware allocates income by date (only income earned evenly is allocated by the share of the year); column B of lines 25, 26b and 29 is the session's reading (the instructions give no rule for line 29); alimony paid (line 16 proration by line 15) is taken in the adjustments split; the PIT-RES election is only compared in a note (PIT-RES for a part-year resident needs the other-state credit, WP-M2); line 45, the credit for tax paid to another state, and PIT-NON for full-year nonresidents are WP-M2; the PIT-STC lump-sum tax is left out.",
+      "gap": "PIT-NON for part-year residents is figured for 2024 and 2025 (2026 carries the same form; the 2026 PIT-NON is not published): column A is the full-year return (PIT-RES figures, filing status 1, 2, 3 or 5), column B the residency split (wages, business, gains, rents, farm and other income of the resident period plus Delaware-source amounts of the nonresident period; interest, dividends, alimony, IRA distributions, pensions, unemployment and Social Security of the resident period only); modifications in column B follow the income line they come from, the line 23 pension exclusion uses the ratio of pension and eligible retirement income (four places), lines 25, 26b and 29 use line 15's ratio; the tax (line 42, tax table or schedule) and the personal credits are multiplied by the proration decimal (line 30a / 30b, four places, 0 to 1); line 45 is the Line 45 Worksheet (see DE.credit_other_states); the firefighter, child care and earned income credits are not allowed. Remaining: income not assigned to a period is split by days of residence, although Delaware allocates income by date (only income earned evenly is allocated by the share of the year); column B of lines 25, 26b and 29 is the session's reading (the instructions give no rule for line 29); alimony paid (line 16 proration by line 15) is taken in the adjustments split; the PIT-RES election is compared in a note only when no other state taxed the income (the comparison does not figure the PIT-RES credit for a part-year resident); the PIT-STC lump-sum tax is left out.",
       "verified": {
         "date": "2026-12-03",
         "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-NON_Instructions_2025-01.pdf",

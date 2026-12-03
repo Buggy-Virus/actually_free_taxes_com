@@ -1,4 +1,4 @@
-import { bracketTax, dollars, legacyOtherStateCredit, num, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { formRatio } from './residency.js';
 const DOR = 'https://revenuefiles.delaware.gov';
 // 30 Del. C. 1102 rate schedule as printed with the tax table (unchanged 2024-2026).
@@ -292,14 +292,24 @@ function computeDe(ctx, rules, opts = {}) {
         L['34'] = L['RSS-16'] + L['RSS-17'];
         L['34-refundable'] = L['RSS-16'] > 0 ? 1 : 0;
     };
+    // Line 28: the Line 28 Worksheet per state, for a resident only (PIT-NON, which uses this computation as its base,
+    // takes its own line 45). On status 4 the credit goes in column B (see the note).
+    const oscOf = new Map();
+    const lineOsc = (col) => {
+        if (ctx.residency !== 'resident' || opts.pitNon)
+            return 0;
+        const r = deOtherStateCredit(ctx, rules, { tax: col.lines['24'], income: Math.max(0, col.lines['12']) });
+        oscOf.set(col, r);
+        Object.assign(col.lines, r.lines);
+        return Math.min(col.lines['24'], dollars(r.total));
+    };
     const ccFederal = dollars(pos((fed.creditsCalc.form2441 || {})['11']));
     const ccCredit = Math.min(CHILD_CARE.max, dollars(ccFederal * CHILD_CARE.rate));
     const itemChoice = String(opt.deduction || 'auto');
     // ---- Status 2 (or 1, 3, 5): one column.
     const buildSingle = (status, itemize) => {
         const col = column(people, agi, status, 1, itemize);
-        const oscRaw = legacyOtherStateCredit(ctx, col.lines['24'], Math.max(0, col.lines['12']));
-        finish(col, people, dependents, ccCredit, Math.min(col.lines['24'], dollars(oscRaw.total)), true);
+        finish(col, people, dependents, ccCredit, lineOsc(col), true);
         return col;
     };
     const pickItemize = (build) => {
@@ -319,8 +329,7 @@ function computeDe(ctx, rules, opts = {}) {
         const b = column(['taxpayer'], agiOf.taxpayer, '4', 1 - shareSp, itemize);
         const a = column(['spouse'], agiOf.spouse, '4', shareSp, itemize);
         const bHigher = b.lines['23'] >= a.lines['23'];
-        const oscRaw = legacyOtherStateCredit(ctx, b.lines['24'], Math.max(0, b.lines['12']));
-        finish(b, ['taxpayer'], dependents, bHigher ? 0 : ccCredit, Math.min(b.lines['24'], dollars(oscRaw.total)), bHigher);
+        finish(b, ['taxpayer'], dependents, bHigher ? 0 : ccCredit, lineOsc(b), bHigher);
         finish(a, ['spouse'], 0, bHigher ? ccCredit : 0, 0, !bHigher);
         return [b, a];
     };
@@ -339,6 +348,11 @@ function computeDe(ctx, rules, opts = {}) {
     }
     if (input.filingStatus === 'qualifying_surviving_spouse')
         notes.push('A qualifying surviving spouse files as filing status 1 (single, divorced, widow(er)) in Delaware.');
+    const osc = oscOf.get(cols[0]);
+    if (osc)
+        notes.push(...osc.notes);
+    if (status === '4' && osc && osc.credited.length)
+        notes.push('Filing status 4: the credit for taxes paid to other states is in column B (you). Enter it in the column of the spouse who worked in or was taxed by the other state, with that spouse\'s line 12 and line 24 on the worksheet.');
     if (status === '4' && !split)
         notes.push('Interest, dividends and capital gains are assigned to the spouse who owns each form, and capital gains from sales to you; mark joint accounts in the Delaware options to split them equally (line 1 worksheet).');
     // ---- Lines: column B plain, column A prefixed "A-".
@@ -384,7 +398,7 @@ function computeDe(ctx, rules, opts = {}) {
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
     const credits = [
         nonref('personal', '27a', 'Personal credits ($110 each)', allowed('27a') + allowed('27b')),
-        nonref('other_states', '28', 'Tax imposed by other states (generic formula until WP-M2)', allowed('28')),
+        nonref('other_states', '28', 'Other state tax credit (Line 28 Worksheet)', allowed('28')),
         nonref('volunteer_firefighter', '29', 'Volunteer firefighter credit', allowed('29')),
         nonref('other_credits', '30', 'Other nonrefundable credits (PIT-CRS)', allowed('30')),
         nonref('child_care', '31', 'Child care credit (50% of federal)', allowed('31')),
@@ -423,8 +437,65 @@ function computeDe(ctx, rules, opts = {}) {
         lines,
         steps,
         notes,
+        creditedStates: osc?.credited,
+        // What another state's credit reads: Delaware AGI and the balance after nonrefundable credits (line 33, all columns).
+        creditBase: { income: total('12'), tax: tax33 },
         localTax: localTax > 0 ? { liability: localTax, withheld: localTax, label: 'Wilmington earned income tax (copied from W-2 box 19; city returns are WP-L1 to L3)' } : undefined,
     };
+}
+/**
+ * The credit for taxes paid to another state, one worksheet per state (lines prefixed `<form line>W-<state>-`).
+ * Resident, PIT-RES Line 28 Worksheet (`28W-`): line 1 the adjusted gross income from the other state return (that
+ * return's income); line 2 = `home.income` (Delaware AGI, line 12); line 3 = 1 / 2 (100% when line 1 is not less than
+ * line 2); line 4 = `home.tax` (line 24); line 5 = 3 x 4; line 6 the other state's tax net of credits; line 7 the
+ * smaller of 5 and 6. Part-year resident, PIT-NON Line 45 Worksheet (`45W-`): line 1 the other state's AGI, line 2 =
+ * `home.income` (line 38), line 3 the income from the other state while a Delaware resident, line 4 the total income
+ * from the other state, line 5 = `home.tax` (line 43), line 6 the other state's tax net of credits, line 7 = 1 / 2,
+ * line 8 = 7 x 5, line 9 = 3 / 4, line 10 = 9 x 6, line 11 the lesser of 5, 8 and 10. Nonresidents get none ("Part-year
+ * Residents Only"). Neither worksheet says how to round its ratios: four places, as PIT-NON rounds its proration decimal
+ * and the alimony decimal. The total is limited to the Delaware tax (`home.tax`).
+ */
+function deOtherStateCredit(ctx, _rules, home) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident')
+        return out;
+    const py = ctx.residency === 'part_year';
+    const ratio = (n, d) => (n <= 0 ? 0 : d <= 0 || n >= d ? 1 : Math.round((n / d) * 10000 + 1e-9) / 10000);
+    creditableReturns(ctx).forEach(r => {
+        const base = otherStateBase(r);
+        const otherAgi = Math.max(0, dollars(base.income));
+        const otherTax = Math.max(0, dollars(base.tax));
+        let allowed;
+        let share;
+        if (!py) {
+            const k = `28W-${r.state}-`;
+            const r3 = ratio(otherAgi, home.income);
+            share = dollars(home.tax * r3);
+            allowed = Math.min(share, otherTax);
+            Object.assign(out.lines, { [`${k}1`]: otherAgi, [`${k}2`]: home.income, [`${k}3-x10000`]: Math.round(r3 * 10000), [`${k}4`]: home.tax, [`${k}5`]: share, [`${k}6`]: otherTax, [`${k}7`]: allowed });
+        }
+        else {
+            const k = `45W-${r.state}-`;
+            const whileResident = Math.max(0, Math.min(dollars(sourcedWhileResident(ctx, r)['11'] || 0), otherAgi));
+            if (whileResident <= 0)
+                return;
+            const r7 = ratio(otherAgi, home.income);
+            share = dollars(r7 * home.tax);
+            const r9 = ratio(whileResident, otherAgi);
+            const l10 = dollars(r9 * otherTax);
+            allowed = Math.min(home.tax, share, l10);
+            Object.assign(out.lines, { [`${k}1`]: otherAgi, [`${k}2`]: home.income, [`${k}3`]: whileResident, [`${k}4`]: otherAgi, [`${k}5`]: home.tax, [`${k}6`]: otherTax, [`${k}7-x10000`]: Math.round(r7 * 10000), [`${k}8`]: share, [`${k}9-x10000`]: Math.round(r9 * 10000), [`${k}10`]: l10, [`${k}11`]: allowed });
+        }
+        if (otherAgi <= 0)
+            return;
+        allowed = Math.max(0, allowed);
+        out.credited.push({ fromState: r.state, sourceTaxPaid: otherTax, homeAttributableTax: share, creditAllowed: allowed });
+        out.total += allowed;
+    });
+    out.total = Math.min(out.total, home.tax);
+    if (out.credited.length)
+        out.notes.push(`Credit for taxes paid to other states (${py ? 'PIT-NON line 45' : 'PIT-RES line 28'} worksheet): the other state's adjusted gross income and its tax net of credits are that state's return as this app figures it (not your W-2 withholding); city wage and county taxes do not count. Attach a signed copy of each other state's return${out.credited.length > 1 ? ', and list the states on Schedule I from the highest credit to the lowest' : ''}.`);
+    return out;
 }
 const PANELS = [
     {
@@ -514,9 +585,14 @@ const PANELS = [
  * B is Delaware-source income plus all income of the Delaware resident period; the tax on column A's taxable income and
  * the personal credits are multiplied by the proration decimal (line 30a / line 30b, four places, 0 to 1). The volunteer
  * firefighter, child care and earned income credits "cannot be taken on the non-resident return".
+ *
+ * WP-M2: the same form for a nonresident (column B is the Delaware-source income only: the residency split with nothing
+ * received as a resident; "Non-Residents - File a tax return if you have any gross income during the tax year from
+ * sources in Delaware"), and line 45, the Line 45 Worksheet, for a part-year resident (`deOtherStateCredit`).
  */
 function computeDePartYear(ctx, rules) {
-    const py = ctx.partYear;
+    const nr = ctx.residency === 'nonresident';
+    const py = (nr ? ctx.nonresident : ctx.partYear);
     const full = computeDe(ctx, rules, { pitNon: true });
     const F = full.lines;
     const fed = ctx.federal;
@@ -607,7 +683,11 @@ function computeDePartYear(ctx, rules) {
     L['43'] = dollars(L['43-tax'] * ratio);
     L['44a'] = dollars(F['27a'] * ratio);
     L['44b'] = dollars(F['27b'] * ratio);
-    L['45'] = 0; // WP-M2
+    // Line 45: the Line 45 Worksheet (part-year residents only), limited to the tax left after the personal credits.
+    const osc = nr ? { total: 0, credited: [], lines: {}, notes: [] }
+        : deOtherStateCredit(ctx, rules, { tax: L['43'], income: Math.max(0, L['38']) });
+    Object.assign(L, osc.lines);
+    L['45'] = Math.min(Math.max(0, L['43'] - L['44a'] - L['44b']), dollars(osc.total));
     L['46'] = F['30'];
     L['47'] = L['44a'] + L['44b'] + L['45'] + L['46'];
     L['48'] = Math.max(0, L['43'] - L['47']);
@@ -626,21 +706,26 @@ function computeDePartYear(ctx, rules) {
     L['60'] = Math.max(0, L['55'] + L['57'] - L['56']);
     L['61'] = left;
     // ---- Notes.
-    notes.push(`Part-year Delaware resident (${py.label}): Form PIT-NON. Column B holds the income of your Delaware resident period and Delaware-source income of the rest of the year; the tax on all your income is multiplied by the proration decimal ${ratio.toFixed(4)}.`);
-    if (py.items.some(i => i.parts.some(p => p.how === 'days')))
+    notes.push(nr
+        ? `Nonresident: Form PIT-NON. Column B holds your Delaware-source income; the tax on all your income is multiplied by the proration decimal ${ratio.toFixed(4)}.`
+        : `Part-year Delaware resident (${py.label}): Form PIT-NON. Column B holds the income of your Delaware resident period and Delaware-source income of the rest of the year; the tax on all your income is multiplied by the proration decimal ${ratio.toFixed(4)}.`);
+    if (nr)
+        notes.push('Line 1, column B is the wages reported as Delaware income on your W-2 (box 16). Wages for services your Delaware employer required you to perform outside Delaware may be excluded on Form PIT-SCW (not figured here; enter the Delaware wages it gives on the W-2 state line). Working from home does not qualify for that exclusion.');
+    notes.push(...osc.notes);
+    if (!nr && py.items.some(i => i.parts.some(p => p.how === 'days')))
         notes.push('Delaware taxes the income you received while a Delaware resident ("Part-year residents must first allocate their income by date"); only income earned evenly over the year is allocated by the share of the year. Income not assigned to a residency period is split by days of residence here: assign each item to the period in which you received it.');
     if (F['25'] > 0)
         notes.push('The PIT-STC tax on a lump sum distribution (PIT-RES line 25) has no line on PIT-NON and is not included.');
     if (F['29'] + F['31'] + (full.credits.find(c => c.id === 'eitc')?.amount || 0) > 0)
         notes.push('The volunteer firefighter, child care and earned income tax credits cannot be taken on the non-resident return (PIT-NON).');
-    if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Line 45, the credit for tax paid to another state on income earned there while a Delaware resident, is not figured yet (WP-M2).');
+    if (nr && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
+        notes.push('Line 45, the other state tax credit, is for part-year residents only: a nonresident claims credit for Delaware tax on the home state\'s return.');
     if (L['B-26b'] > 0 || L['B-25'] > 0 || L['B-29'] > 0)
         notes.push('Lines 25, 26b and 29, column B, are prorated by line 15\'s ratio of Delaware income to total income; use the amounts of your Delaware period if you know them.');
     // A part-year resident "may elect to file either a resident or non-resident return ... File only the return which is
-    // more advantageous for you." PIT-RES taxes all income with the credit for other states' tax (WP-M2), so it is compared
-    // only when no other state taxed the income.
-    if (!ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) {
+    // more advantageous for you." PIT-RES taxes all income with the credit for other states' tax, which this comparison does
+    // not figure, so it is compared only when no other state taxed the income. A nonresident has no such choice.
+    if (!nr && !ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) {
         const res = computeDe(ctx, rules);
         const resNet = num(res.lines['T-33']) - (res.credits.find(c => c.id === 'eitc' && c.refundable)?.amount || 0) - num(res.lines['38']);
         const nonNet = L['48'] - L['52'];
@@ -650,6 +735,7 @@ function computeDePartYear(ctx, rules) {
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
     const credits = [
         nonref('personal', '44a', 'Personal credits ($110 each, prorated)', L['44a'] + L['44b']),
+        nonref('other_states', '45', 'Other state tax credit (Line 45 Worksheet)', L['45']),
         nonref('other_credits', '46', 'Other nonrefundable credits (PIT-CRS)', L['46']),
         { id: 'refundable_business', line: '52', label: 'Refundable business credits', amount: L['52'], refundable: true },
     ].filter(c => c.amount > 0);
@@ -659,7 +745,7 @@ function computeDePartYear(ctx, rules) {
     const steps = [
         step('A-17', 'Federal adjusted gross income (column A)'), step('B-17', 'Delaware income (column B)'), step('30b', 'Delaware adjusted gross income (column A)'),
         step('30a', 'Modified Delaware source income (column B)'), step('41', 'Total deductions'), step('42', 'Taxable income'), step('43-tax', 'Tax on all income'),
-        step('43', 'Prorated tax liability'), step('47', 'Nonrefundable credits'), step('48', 'Balance'), step('54', 'Payments and refundable credits'),
+        step('43', 'Prorated tax liability'), step('45', 'Other state tax credit'), step('47', 'Nonrefundable credits'), step('48', 'Balance'), step('54', 'Payments and refundable credits'),
         step('55', 'Balance due'), step('61', 'Net refund'),
     ];
     Object.entries(full.lines).filter(([k]) => k.startsWith('RSA-')).forEach(([k, v]) => { L[k] = v; });
@@ -678,6 +764,9 @@ function computeDePartYear(ctx, rules) {
         lines: L,
         steps,
         notes,
+        creditedStates: osc.credited,
+        // What another state's credit reads: the modified Delaware source income (line 30a) and the balance (line 48).
+        creditBase: { income: L['30a'], tax: L['48'] },
         localTax: full.localTax,
     };
 }
@@ -691,7 +780,11 @@ export const DE = {
     computeResident: computeDe,
     // WP-M1: Form PIT-NON with the proration decimal (a part-year resident may instead file PIT-RES; a note compares them).
     partYear: { method: 'income_ratio', form: 'Form PIT-NON (part-year resident)', compute: computeDePartYear },
-    // Pre-M2: Delaware-source income less the old table's standard deduction, on the rate schedule.
+    // WP-M2: Form PIT-NON for a nonresident, and the Line 28 (PIT-RES) and Line 45 (PIT-NON) worksheets.
+    nonresident: { method: 'income_ratio', form: 'Form PIT-NON (nonresident)', compute: computeDePartYear },
+    otherStateCredit: { form: 'PIT-RES Line 28 Worksheet; PIT-NON Line 45 Worksheet (Schedule I)', compute: deOtherStateCredit },
+    // The old table's nonresident approximation. Not used while `nonresident` is set: Delaware-source income less the old
+    // table's standard deduction, on the rate schedule.
     legacyNonresidentTax: (sourced, status) => {
         const deduction = LEGACY_DEDUCTION[deFilingStatus(status)];
         const taxable = Math.max(0, sourced - deduction);
