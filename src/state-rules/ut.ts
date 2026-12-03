@@ -23,13 +23,16 @@
  * Part-year residents (WP-M1): TC-40 with Schedule TC-40B, `computeUtPartYear` (TC-40B, 2024 and 2025 forms and the 2025
  * and draft 2026 instructions, read 2026-12-02).
  *
- * Left to other packages: nonresident TC-40B (WP-M2; the nonresident tax below is the old approximation), the credit
- * for income tax paid to another state (TC-40S, code 17; WP-M2 uses the old generic formula until then; not on a
- * part-year return yet), the return itself (WP-O3). Utah has no local income tax.
+ * Nonresidents and the credit for tax paid to another state (WP-M2): a nonresident files TC-40 with TC-40B
+ * (`computeUtPartYear` with the nonresident split), and a resident or part-year resident takes TC-40S, TC-40A Part 4
+ * code 17 (`utOtherStateCredit`), read 2026-12-03 (forms/2024 and forms/2025 tc-40s.pdf, tc-40b.pdf, tc-40inst.pdf; the
+ * draft 2026 instructions say the same). Utah has no reciprocal agreement.
+ *
+ * Left to other packages: the return itself (WP-O3). Utah has no local income tax.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 
 const UTFORMS = 'https://files.tax.utah.gov/tax/forms';
 
@@ -305,9 +308,10 @@ function computeUt(ctx: StateContext, rules: UtYearRules): StateComputation {
   ];
   L['24'] = part3.reduce((s, c) => s + c[2], 0);
   L['25'] = Math.max(0, L['23'] - L['24']);
-  // Part 4: nonapportionable nonrefundable credits (line 26): credit for tax paid to another state (old generic formula
-  // until WP-M2), plus the others typed.
-  const osc = legacyOtherStateCredit(ctx, L['25'], Math.max(0, L['9']));
+  // Part 4: nonapportionable nonrefundable credits (line 26): the credit for tax paid to another state (TC-40S, code 17;
+  // residents only here, the part-year return takes its own), plus the others typed.
+  const osc: OtherStateCreditResult = ctx.residency === 'resident' ? utOtherStateCredit(ctx, rules, { tax: L['22'], income: L['4'] }) : { total: 0, credited: [], lines: {}, notes: [] };
+  osc.notes.forEach(n => notes.push(n));
   A['17'] = dollars(osc.total);
   A['part4-other'] = dollars(pos(facts.otherNonapportionableCredits));
   L['26'] = A['17'] + A['part4-other'];
@@ -340,7 +344,7 @@ function computeUt(ctx: StateContext, rules: UtYearRules): StateComputation {
 
   // ---- Credits and payments for the engine.
   const cr: StateCredit[] = part3.filter(c => c[2] > 0).map(c => ({ id: `tc40a_${c[0].toLowerCase()}`, line: '24', label: `${c[1]} (TC-40A Part 3${c[0] === 'other' ? '' : `, code ${c[0]}`})`, amount: c[2], refundable: false }));
-  if (A['17'] > 0) cr.push({ id: 'other_states', line: '26', label: 'Credit for income tax paid to another state (TC-40S; generic formula until WP-M2)', amount: A['17'], refundable: false });
+  if (A['17'] > 0) cr.push({ id: 'other_states', line: '26', label: 'Credit for income tax paid to another state (TC-40S, code 17)', amount: A['17'], refundable: false });
   if (A['part4-other'] > 0) cr.push({ id: 'tc40a_part4', line: '26', label: 'Other nonapportionable nonrefundable credits (TC-40A Part 4)', amount: A['part4-other'], refundable: false });
   if (L['36'] > 0) cr.push({ id: 'tc40a_part5', line: '36', label: 'Nonapportionable refundable credits (TC-40A Part 5)', amount: L['36'], refundable: true });
   if (L['37'] > 0) cr.push({ id: 'tc40a_part6', line: '37', label: 'Apportionable refundable credits (TC-40A Part 6)', amount: L['37'], refundable: true });
@@ -358,6 +362,7 @@ function computeUt(ctx: StateContext, rules: UtYearRules): StateComputation {
   Object.entries(A).forEach(([k, v]) => { lines[`A-${k}`] = v; });
   Object.entries(SS).forEach(([k, v]) => { lines[`SS-${k}`] = v; });
   Object.entries(RET).forEach(([k, v]) => { lines[`RET-${k}`] = v; });
+  Object.assign(lines, osc.lines);
   const step = (k: string, label: string): StateLine => ({ line: utLineKey(k, year) || '', label, amount: L[k] ?? 0 });
   const steps: StateLine[] = [
     step('4', 'Federal adjusted gross income'), step('5', 'Additions (TC-40A Part 1)'), step('7', 'State tax refund'),
@@ -383,7 +388,40 @@ function computeUt(ctx: StateContext, rules: UtYearRules): StateComputation {
     steps,
     notes,
     creditedStates: osc.credited,
+    creditBase: { income: L['9'], tax: Math.max(0, L['25'] - A['part4-other']) },
   };
+}
+
+/**
+ * TC-40S, Credit for Income Tax Paid to Another State (2024 and 2025 forms; TC-40 instructions, TC-40A Part 4 code 17),
+ * for each state: line 1 federal AGI taxed by both Utah and the other state (the income received while a Utah resident
+ * that the income split sources to it, at most the income it taxed); line 2 federal AGI (TC-40 line 4); line 3 = 1 / 2
+ * to four decimal places, not over 1.0000 (exposed x 10,000); line 4 Utah income tax, TC-40 line 22 (as printed for
+ * part-year residents too: the instructions add nothing for that line); line 5 = 4 x 3; line 6 the tax paid to the other
+ * state (its tax after its own credits; a part-year resident prorates it to the income on line 1); line 7 the lesser of
+ * 5 and 6. Lines are prefixed `S-<state>-`. Nonresidents do not qualify.
+ */
+export function utOtherStateCredit(ctx: StateContext, _rules: UtYearRules, home: OtherStateCreditHome): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (ctx.residency === 'nonresident') return out;
+  const line2 = dollars(home.income);
+  const line4 = dollars(Math.max(0, home.tax));
+  creditableReturns(ctx).forEach(r => {
+    const base = otherStateBase(r);
+    const otherIncome = dollars(Math.max(0, base.income));
+    const line1 = Math.max(0, Math.min(dollars(sourcedWhileResident(ctx, r)['11'] || 0), otherIncome));
+    if (line1 <= 0) return;
+    const line3 = line2 <= 0 ? 1 : Math.min(1, Math.round((line1 / line2) * 10000 + 1e-9) / 10000);
+    const line5 = dollars(line4 * line3);
+    const line6 = ctx.residency === 'part_year' && otherIncome > 0 ? dollars(base.tax * Math.min(1, line1 / otherIncome)) : dollars(base.tax);
+    const line7 = Math.max(0, Math.min(line5, line6));
+    const p = `S-${r.state}-`;
+    Object.assign(out.lines, { [p + '1']: line1, [p + '2']: line2, [p + '3-x10000']: Math.round(line3 * 10000), [p + '4']: line4, [p + '5']: line5, [p + '6']: line6, [p + '7']: line7 });
+    out.credited.push({ fromState: r.state, sourceTaxPaid: line6, homeAttributableTax: line5, creditAllowed: line7 });
+    out.total += line7;
+  });
+  if (out.credited.length) out.notes.push(`TC-40S: line 1 is the federal AGI received while a Utah resident that the other state also taxes, as the income split gives it; line 6 is the other state's tax as its return here figures it, after its own credits${ctx.residency === 'part_year' ? ', prorated to the income on line 1' : ''} (not the W-2 withholding). Keep a signed copy of the other state's return.`);
+  return out;
 }
 
 /** TC-40B line 39: column A over column B, four decimal places, between 0 and 1; 0 when either column is zero. */
@@ -400,7 +438,10 @@ export function utIncomeRatio(utah: number, total: number): number {
  * 2024-2025 numbering; the 2026 TC-40 lines are renumbered as the module prints them (the TC-40B lines do not change).
  */
 function computeUtPartYear(ctx: StateContext, rules: UtYearRules): StateComputation {
-  const py = ctx.partYear!;
+  // A nonresident files the same TC-40B with the nonresident split (WP-M2): column A holds only Utah-source income, and
+  // there is no credit for tax paid to another state.
+  const nr = ctx.residency === 'nonresident';
+  const py = (nr ? ctx.nonresident : ctx.partYear)!;
   const year = ctx.year;
   const full = computeUt(ctx, rules);
   const FL = full.lines;
@@ -469,8 +510,12 @@ function computeUtPartYear(ctx: StateContext, rules: UtYearRules): StateComputat
   // ---- TC-40 from line 25.
   const L: Record<string, number> = {};
   L['25'] = B['41'];
-  // Line 26: nonapportionable nonrefundable credits other than the credit for tax paid to another state (WP-M2).
-  L['26'] = Math.min(L['25'], A('part4-other'));
+  // Line 26: nonapportionable nonrefundable credits: the credit for tax paid to another state (TC-40S, part-year
+  // residents only) and the others typed.
+  const osc: OtherStateCreditResult = nr ? { total: 0, credited: [], lines: {}, notes: [] } : utOtherStateCredit(ctx, rules, { tax: at('22'), income: at('4') });
+  const allowed17 = Math.min(L['25'], dollars(osc.total));
+  const part4 = Math.min(L['25'] - allowed17, A('part4-other'));
+  L['26'] = allowed17 + part4;
   L['27'] = Math.max(0, L['25'] - L['26']);
   ['28', '30', '31', '33', '34', '36'].forEach(k => { L[k] = at(k); });
   L['32'] = L['27'] + L['28'] + L['30'] + L['31'];
@@ -486,18 +531,22 @@ function computeUtPartYear(ctx: StateContext, rules: UtYearRules): StateComputat
     if (k === '37-full') { lines['A-part6-before-apportionment'] = v; return; }
     const key = utLineKey(k, year); if (key) lines[key] = v;
   });
-  lines['A-17'] = 0;
+  lines['A-17'] = dollars(osc.total);
   Object.entries(B).forEach(([k, v]) => { lines[`B-${k}`] = v; });
+  Object.assign(lines, osc.lines);
+  osc.notes.forEach(n => notes.push(n));
 
-  notes.unshift(`Part-year resident (Utah ${py.label}): the tax as a full-year resident less the apportionable nonrefundable credits (TC-40B line 40, ${B['40'].toLocaleString('en-US')}) is multiplied by Utah income over total income (line 39, ${ratio.toFixed(4)}).`);
-  if (A('17') > 0 || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for income tax paid to another state (TC-40S, code 17): part-year residents rarely qualify (only on income of the resident period taxed by both states, with the other state\'s tax prorated); not figured yet (WP-M2).');
+  if (nr) notes.unshift(`Nonresident (TC-40B): the tax as a full-year resident less the apportionable nonrefundable credits (line 40, ${B['40'].toLocaleString('en-US')}) is multiplied by Utah-source income over total income (line 39, ${ratio.toFixed(4)}).`);
+  else notes.unshift(`Part-year resident (Utah ${py.label}): the tax as a full-year resident less the apportionable nonrefundable credits (TC-40B line 40, ${B['40'].toLocaleString('en-US')}) is multiplied by Utah income over total income (line 39, ${ratio.toFixed(4)}).`);
   if (L['37-full']) notes.push('Apportionable refundable credits (TC-40A Part 6) are multiplied by the TC-40B line 39 decimal.');
   if (B['37B'] - B['32B'] - B['33B']) notes.push('Adjustments (TC-40B lines 19-36): column A takes each adjustment in the proportion of your adjustments that belong to the Utah period (by days unless you assigned them). Moving expenses into Utah of the armed forces belong in column A in full: assign them to the Utah period.');
   if (at('5') - A('57') || at('8') - A('71') - A('78')) notes.push('TC-40A additions and subtractions you typed by code are in the Utah column as entered; enter only the Utah part of each.');
-  if (num(py.lines['9']?.sourced) > 0) notes.push('Utah-source income of your nonresident period is in the Utah column (W-2 state lines and assigned items).');
+  if (!nr && num(py.lines['9']?.sourced) > 0) notes.push('Utah-source income of your nonresident period is in the Utah column (W-2 state lines and assigned items).');
+  if (nr) notes.push('Column A holds the income sourced to Utah (W-2 state lines, Utah rental property and assigned items). A nonresident who worked in Utah 20 days or less with no other Utah income, living in a state that does not tax nonresident wages, need not file; that test is not applied here.');
 
   const cr: StateCredit[] = [];
-  if (L['26'] > 0) cr.push({ id: 'tc40a_part4', line: utLineKey('26', year) || '26', label: 'Other nonapportionable nonrefundable credits (TC-40A Part 4)', amount: L['26'], refundable: false });
+  if (allowed17 > 0) cr.push({ id: 'other_states', line: utLineKey('26', year) || '26', label: 'Credit for income tax paid to another state (TC-40S, code 17)', amount: allowed17, refundable: false });
+  if (part4 > 0) cr.push({ id: 'tc40a_part4', line: utLineKey('26', year) || '26', label: 'Other nonapportionable nonrefundable credits (TC-40A Part 4)', amount: part4, refundable: false });
   if (L['36'] > 0) cr.push({ id: 'tc40a_part5', line: utLineKey('36', year) || '36', label: 'Nonapportionable refundable credits (TC-40A Part 5)', amount: L['36'], refundable: true });
   if (L['37'] > 0) cr.push({ id: 'tc40a_part6', line: utLineKey('37', year) || '37', label: 'Apportionable refundable credits (TC-40A Part 6), apportioned', amount: L['37'], refundable: true });
   const step = (k: string, label: string): StateLine => ({ line: `B-${k}`, label, amount: B[k] ?? 0 });
@@ -517,7 +566,8 @@ function computeUtPartYear(ctx: StateContext, rules: UtYearRules): StateComputat
     lines,
     steps,
     notes,
-    creditedStates: undefined,
+    creditedStates: osc.credited.length ? osc.credited : undefined,
+    creditBase: { income: B['38A'], tax: Math.max(0, L['25'] - part4) },
   };
 }
 
@@ -588,8 +638,9 @@ export const UT: StateModule<UtYearRules> = {
   years: UT_RULES,
   computeResident: computeUt,
   partYear: { method: 'income_ratio', form: 'Form TC-40 with TC-40B (part-year resident)', compute: computeUtPartYear },
-  // Pre-M2: the year's rate on the income sourced to Utah, with no taxpayer tax credit (the old table did the same, less a
-  // standard deduction Utah does not have, at the 2024 rate).
+  nonresident: { method: 'income_ratio', form: 'Form TC-40 with TC-40B (nonresident)', compute: computeUtPartYear },
+  otherStateCredit: { form: 'TC-40S', compute: utOtherStateCredit },
+  // The old table's nonresident method. Not used while `nonresident` is set.
   legacyNonresidentTax: (sourced, _status, rules) => {
     const taxable = Math.max(0, sourced);
     return { taxable, tax: taxable * rules.rate, deduction: 0 };

@@ -2545,6 +2545,244 @@
         "stateReturnsCalc.UT.totalTax": 245,
         "stateReturnsCalc.UT.refund": 455
       }
+    },
+    {
+      "id": "UT.2025.nonresident_nv_wages",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf",
+      "sourceNote": "2025 TC-40 and TC-40B with the 2025 instructions (pp. 7-9, 28: 'Complete form TC-40 through line 24', column A income 'earned or received from Utah sources while not a Utah resident', line 39 four decimal places, line 40 = TC-40 line 23 - line 24, line 41 = 40 x 39 to TC-40 line 25). Single, Nevada resident. Utah W-2 40,000 (Utah tax withheld 1,200), Nevada W-2 60,000, interest 1,000. TC-40 line 4 = line 9 = 101,000; line 10 = 4.5% = 4,545; lines 12-15 = 15,750; line 16 = 6% = 945; line 17 = 18,213; line 18 = 82,787; line 19 = 1.3% = 1,076.23 -> 1,076; line 20 = 0; line 22 = line 23 = 4,545; line 24 = 0. TC-40B line 38 column A 40,000 (Utah wages), column B 101,000; line 39 = .3960; line 40 = 4,545; line 41 = 4,545 x .3960 = 1,799.82 -> 1,800 = TC-40 line 25 = 27 = 32. Withheld 1,200 (line 33): tax due 600 (line 39).",
+      "covers": [
+        "UT.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 1000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.UT.residentStatus": "non_resident",
+        "stateReturnsCalc.UT.lines.22": 4545,
+        "stateReturnsCalc.UT.lines.B-38A": 40000,
+        "stateReturnsCalc.UT.lines.B-38B": 101000,
+        "stateReturnsCalc.UT.lines.B-39-x10000": 3960,
+        "stateReturnsCalc.UT.lines.B-41": 1800,
+        "stateReturnsCalc.UT.lines.25": 1800,
+        "stateReturnsCalc.UT.totalTax": 1800,
+        "stateReturnsCalc.UT.amountOwed": 600
+      },
+      "jurisdiction": "UT"
+    },
+    {
+      "id": "UT.2024.nonresident_mfj_dependent",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2024/tc-40inst.pdf",
+      "sourceNote": "2024 TC-40 and TC-40B with the 2024 instructions. Married filing jointly, Nevada residents, one dependent born 2023. Taxpayer's Utah W-2 50,000 (Utah tax withheld 1,500), spouse's Nevada W-2 30,000. TC-40 line 4 = line 9 = 80,000; line 10 = 4.55% = 3,640; line 11 = 1 x 2,046; line 12 = 29,200; line 13 = 15 = 31,246; line 16 = 6% = 1,874.76 -> 1,875; line 17 = 35,304; line 18 = 44,696; line 19 = 1.3% = 581.05 -> 581; line 20 = 1,294; line 22 = 2,346. Child tax credit (code AT): 1,000 less 10% of 80,000 - 54,000 = 2,600 -> 0; line 24 = 0. TC-40B line 38 A 50,000 / B 80,000; line 39 = .6250; line 41 = 2,346 x .625 = 1,466.25 -> 1,466 = TC-40 line 25. Withheld 1,500: refund 34 (line 42).",
+      "covers": [
+        "UT.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2023-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.UT.residentStatus": "non_resident",
+        "stateReturnsCalc.UT.lines.11": 2046,
+        "stateReturnsCalc.UT.lines.20": 1294,
+        "stateReturnsCalc.UT.lines.22": 2346,
+        "stateReturnsCalc.UT.lines.B-39-x10000": 6250,
+        "stateReturnsCalc.UT.lines.25": 1466,
+        "stateReturnsCalc.UT.totalTax": 1466,
+        "stateReturnsCalc.UT.refund": 34
+      },
+      "jurisdiction": "UT"
+    },
+    {
+      "id": "UT.2025.resident_az_wages_tc40s",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2025/tc-40s.pdf",
+      "sourceNote": "2025 TC-40S (lines 1-7) and the TC-40 instructions, code 17 (TC-40A Part 4: 'Do not use the state income tax withheld from form W-2 as the tax paid to the other state'). Single, Utah resident. Arizona W-2 30,000 (Arizona tax withheld 700), Utah W-2 50,000 (Utah tax withheld 2,500). Arizona Form 140NR (az.ts): ratio .375, standard deduction 5,906, taxable 24,094 x 2.5% = 602 (Arizona totalTax). Utah: line 9 = 80,000; line 10 = 4.5% = 3,600; line 16 = 945; line 18 = 80,000 - 18,213 = 61,787; line 19 = 803.23 -> 803; line 20 = 142; line 22 = 3,458; line 24 = 0; line 25 = 3,458. TC-40S line 1 = 30,000 (Arizona wages taxed by both); line 2 = 80,000; line 3 = .3750; line 4 = TC-40 line 22 = 3,458; line 5 = 1,296.75 -> 1,297; line 6 = 602; line 7 = 602 = TC-40A Part 4 code 17 = TC-40 line 26. Line 27 = 2,856; withheld 2,500: tax due 356.",
+      "covers": [
+        "UT.credit_other_states",
+        "AZ.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "UT",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 30000,
+                "stateTaxWithheld": 700
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.totalTax": 602,
+        "stateReturnsCalc.UT.lines.22": 3458,
+        "stateReturnsCalc.UT.lines.S-AZ-1": 30000,
+        "stateReturnsCalc.UT.lines.S-AZ-2": 80000,
+        "stateReturnsCalc.UT.lines.S-AZ-3-x10000": 3750,
+        "stateReturnsCalc.UT.lines.S-AZ-4": 3458,
+        "stateReturnsCalc.UT.lines.S-AZ-5": 1297,
+        "stateReturnsCalc.UT.lines.S-AZ-6": 602,
+        "stateReturnsCalc.UT.lines.S-AZ-7": 602,
+        "stateReturnsCalc.UT.lines.26": 602,
+        "stateReturnsCalc.UT.lines.27": 2856,
+        "stateReturnsCalc.UT.creditForOtherStates": 602,
+        "stateReturnsCalc.UT.totalTax": 2856,
+        "stateReturnsCalc.UT.amountOwed": 356
+      },
+      "jurisdiction": "UT"
+    },
+    {
+      "id": "UT.2025.part_year_az_rent_tc40s",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.tax.utah.gov/tax/forms/2025/tc-40inst.pdf",
+      "sourceNote": "2025 TC-40 instructions, code 17 ('Part-year residents rarely qualify ... you may only claim credit on the portion of income: 1. taxable in Utah, 2. taxed also by the other state(s), and 3. included in Column A - Utah income on form TC-40B. Part-year residents must prorate and enter the tax paid to the other state(s) on TC-40S, line 6'), 2025 TC-40S and TC-40B. Single; Arizona January 1 - June 30 (181 days), Utah July 1 - December 31 (184 days). Arizona W-2 20,000 (Arizona tax withheld 300), Utah W-2 40,000 (Utah tax withheld 1,500), Arizona rental 3,650 split by days: 1,840 in the Utah period. Arizona Form 140PY (az.ts): Arizona column 23,650, tax 7,900 x 2.5% = 198 (Arizona totalTax). Utah TC-40: line 9 = 63,650; line 10 = 2,864.25 -> 2,864; line 16 = 945; line 18 = 45,437; line 19 = 590.68 -> 591; line 20 = 354; line 22 = 2,510. TC-40B line 38 A 41,840 (40,000 + 1,840) / B 63,650; line 39 = .6573; line 41 = 2,510 x .6573 = 1,649.82 -> 1,650 = line 25. TC-40S line 1 = 1,840 (Arizona rent of the Utah period, in column A and taxed by Arizona); line 2 = 63,650; line 3 = .0289; line 4 = TC-40 line 22 = 2,510 (as printed; the instructions add nothing for part-year residents on this line); line 5 = 72.54 -> 73; line 6 = 198 x 1,840 / 23,650 = 15.40 -> 15 (prorated); line 7 = 15. Line 27 = 1,635; withheld 1,500: tax due 135.",
+      "covers": [
+        "UT.credit_other_states",
+        "UT.part_year",
+        "AZ.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "UT",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "UT",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 20000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "UT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 3650,
+            "expenses": 0,
+            "depreciation": 0,
+            "propertyState": "AZ"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.totalTax": 198,
+        "stateReturnsCalc.UT.residentStatus": "part_year",
+        "stateReturnsCalc.UT.lines.B-41": 1650,
+        "stateReturnsCalc.UT.lines.S-AZ-1": 1840,
+        "stateReturnsCalc.UT.lines.S-AZ-3-x10000": 289,
+        "stateReturnsCalc.UT.lines.S-AZ-4": 2510,
+        "stateReturnsCalc.UT.lines.S-AZ-5": 73,
+        "stateReturnsCalc.UT.lines.S-AZ-6": 15,
+        "stateReturnsCalc.UT.lines.S-AZ-7": 15,
+        "stateReturnsCalc.UT.lines.26": 15,
+        "stateReturnsCalc.UT.totalTax": 1635,
+        "stateReturnsCalc.UT.amountOwed": 135
+      },
+      "jurisdiction": "UT"
     }
   ]
 }
