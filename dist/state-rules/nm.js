@@ -1,4 +1,4 @@
-import { bracketTax, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 const REPO = 'https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd';
 const BOOK_2024 = `${REPO}/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf`;
 const PACKET_2025 = `${REPO}/0558a902-6362-47ca-8e3b-7cca3bc69b9d/2025%20PIT%20Packet_Final.pdf`;
@@ -307,7 +307,10 @@ function computeNm(ctx, rules) {
     else {
         lines['19'] = 0;
     }
-    const osc = legacyOtherStateCredit(ctx, lines['18'] + lines['19'], Math.max(0, lines['9'] + lines['10'] + lines['11'] - lines['15']));
+    // Line 20 (residents; a PIT-B return figures its own): column 1 of the worksheet is the tax on PIT-1 lines 18 and 19
+    // and the taxable income of line 17.
+    const osc = ctx.residency === 'resident' ? nmOtherStateCredit(ctx, rules, { tax: lines['18'] + lines['19'], income: lines['17'] }) : { total: 0, credited: [], lines: {}, notes: [] };
+    osc.notes.forEach(n => notes.push(n));
     const tax = lines['18'] + lines['19'];
     lines['20'] = Math.min(dollars(osc.total), tax);
     lines['21'] = Math.min(typedSum('21'), tax - lines['20']);
@@ -438,7 +441,7 @@ function computeNm(ctx, rules) {
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
     const refund = (id, line, label, amount) => ({ id, line, label, amount, refundable: true });
     const credits = [
-        nonref('other_states', '20', 'Credit for taxes paid to another state (generic formula until WP-M2)', lines['20']),
+        nonref('other_states', '20', 'Credit for taxes paid to another state (line 20 worksheet)', lines['20']),
         nonref('business_credits', '21', 'Business-related income tax credits applied (PIT-CR line A)', lines['21']),
         refund('lictr', 'RC-14', 'Low income comprehensive tax rebate', RC['14']),
         refund('property_tax_65', 'RC-17c', 'Property tax rebate for persons 65 or older', RC['17c']),
@@ -482,11 +485,69 @@ function computeNm(ctx, rules) {
         credits,
         otherTaxes,
         payments,
-        lines: Object.assign(lines, Object.fromEntries(Object.entries(ADJ).map(([k, v]) => [`ADJ-${k}`, v])), Object.fromEntries(Object.entries(RC).map(([k, v]) => [`RC-${k}`, v])), Object.fromEntries(Object.entries(W).map(([k, v]) => [`W10-${k}`, v]))),
+        lines: Object.assign(lines, Object.fromEntries(Object.entries(ADJ).map(([k, v]) => [`ADJ-${k}`, v])), Object.fromEntries(Object.entries(RC).map(([k, v]) => [`RC-${k}`, v])), Object.fromEntries(Object.entries(W).map(([k, v]) => [`W10-${k}`, v])), osc.lines),
         steps,
         notes,
         creditedStates: osc.credited,
+        creditBase: { income: lines['9'], tax: Math.max(0, tax - lines['21']) },
     };
+}
+/**
+ * PIT-1 line 20, "Line 20. Worksheet for Computation of Allowable Credit for Taxes Paid to Other States by New Mexico
+ * Residents" (2025 PIT-1 instructions; the 2024 packet prints the same worksheet), one for each state. Column 1 is New
+ * Mexico's return, column 2 the other state's: line 1 the tax due on the return; line 2 the taxable income it was figured
+ * on (New Mexico: PIT-1 line 17, times PIT-B line 12 on a PIT-B return; the other state: its taxable income after its own
+ * allocation and apportionment); line 3 = 1 / 2 to four decimal places; line 4 the income taxed by both states, at most
+ * line 2; line 5 = 3 x 4; line 6 the smaller line 5, at most column 1 line 1. Income taxed by both is the income received
+ * while a New Mexico resident (PIT-B column 2) that the engine's split sources to the other state, at most the income
+ * that state taxed. The other state's taxable income is the one its return reports; when that is the taxable income
+ * of the whole year (a state that taxes all income and then applies its percentage), this return applies that state's
+ * share of federal AGI to it. Nonresidents get no credit ("A resident of New Mexico ..."). Lines `W20-<state>-<line>-<column>`;
+ * the rates x 10,000.
+ */
+export function nmOtherStateCredit(ctx, _rules, home) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident')
+        return out;
+    const rate = (t, i) => (i > 0 ? Math.round((t / i) * 10000 + 1e-9) / 10000 : 0);
+    const agi = num(ctx.federal.agiCalc.result);
+    let room = Math.max(0, dollars(home.tax));
+    let scaled = false;
+    creditableReturns(ctx).forEach((r) => {
+        const base = otherStateBase(r);
+        const both = Math.max(0, Math.min(dollars(sourcedWhileResident(ctx, r)['11'] || 0), dollars(base.income)));
+        if (both <= 0)
+            return;
+        let otherTaxable = dollars(num(r.stateTaxableIncome));
+        if (otherTaxable > dollars(base.income) && agi > 0) {
+            otherTaxable = dollars(otherTaxable * Math.min(1, base.income / agi));
+            scaled = true;
+        }
+        const c1 = { l1: dollars(home.tax), l2: dollars(home.income) };
+        const c2 = { l1: dollars(base.tax), l2: otherTaxable };
+        const r1 = rate(c1.l1, c1.l2);
+        const r2 = rate(c2.l1, c2.l2);
+        const l4c1 = Math.min(both, Math.max(0, c1.l2));
+        const l4c2 = Math.min(both, Math.max(0, c2.l2));
+        const l5c1 = dollars(r1 * l4c1);
+        const l5c2 = dollars(r2 * l4c2);
+        const credit = Math.min(room, Math.max(0, Math.min(l5c1, l5c2, c1.l1)));
+        const p = `W20-${r.state}-`;
+        Object.assign(out.lines, {
+            [`${p}1-1`]: c1.l1, [`${p}1-2`]: c2.l1, [`${p}2-1`]: c1.l2, [`${p}2-2`]: c2.l2, [`${p}3-1-x10000`]: Math.round(r1 * 10000), [`${p}3-2-x10000`]: Math.round(r2 * 10000),
+            [`${p}4-1`]: l4c1, [`${p}4-2`]: l4c2, [`${p}5-1`]: l5c1, [`${p}5-2`]: l5c2, [`${p}6`]: credit,
+        });
+        if (credit <= 0)
+            return;
+        room -= credit;
+        out.total += credit;
+        out.credited.push({ fromState: r.state, sourceTaxPaid: c2.l1, homeAttributableTax: l5c1, creditAllowed: credit });
+    });
+    if (out.credited.length)
+        out.notes.push('Line 20 worksheet: the income taxed by both states is the income received while a New Mexico resident that the other state also taxed, at most the income it taxed; the other state\'s tax and taxable income are from its return as this app figures it. Attach the worksheet and the other state\'s return.');
+    if (scaled)
+        out.notes.push('Line 20 worksheet, column 2 line 2: the other state figures its tax on the income of the whole year and then applies its percentage; this return takes that state\'s share of your federal AGI of its taxable income. Use the taxable income after allocation and apportionment from its return if it differs.');
+    return out;
 }
 const TYPED_LINES = [
     ['ADJ2', 'PIT-ADJ line 2: federal net operating loss carryover (Schedule 1 line 8a)'],
@@ -620,8 +681,10 @@ const LEGACY_NR_DEDUCTION = { single: 14600, joint: 29200, mfs: 14600, hoh: 2190
  * return's check box), and the working families tax credit is allowed in full to a resident "during any part" of the year.
  */
 function computeNmPartYear(ctx, rules) {
+    // A nonresident (WP-M2) files the same PIT-1 with PIT-B, with the nonresident split; `nr` marks what differs.
+    const nr = ctx.residency === 'nonresident';
     const R = computeNm(ctx, rules);
-    const py = ctx.partYear;
+    const py = nr ? ctx.nonresident : ctx.partYear;
     if (!py)
         return R;
     const r = R.lines;
@@ -662,10 +725,18 @@ function computeNmPartYear(ctx, rules) {
     const lines = { ...r };
     lines['18-rate-table'] = r['18'];
     lines['18'] = B['14'];
-    lines['20'] = 0;
-    lines['21'] = Math.min(typedSum('21'), lines['18']);
+    // Line 20: the worksheet's column 1 is PIT-1 line 18 (PIT-B line 14) on line 17 x PIT-B line 12.
+    const osc = nmOtherStateCredit(ctx, rules, { tax: lines['18'], income: dollars(r['17'] * share) });
+    lines['20'] = Math.min(dollars(osc.total), lines['18']);
+    lines['21'] = Math.min(typedSum('21'), lines['18'] - lines['20']);
     lines['22'] = Math.max(0, lines['18'] - lines['20'] - lines['21']);
     lines['23'] = lines['22'];
+    if (nr) {
+        // PIT-RC rebates and credits need New Mexico residence; the working families tax credit residence during the year.
+        lines['24'] = 0;
+        lines['25'] = 0;
+        lines['32'] = ['24', '25', '26', '27', '28', '29', '30', '31'].reduce((s, l) => s + (lines[l] || 0), 0);
+    }
     lines['33'] = Math.max(0, lines['23'] - lines['32']);
     lines['38'] = lines['33'];
     lines['39'] = Math.max(0, lines['32'] - lines['23']);
@@ -676,23 +747,35 @@ function computeNmPartYear(ctx, rules) {
     lines['41'] = take(pay.applyToNextYear);
     lines['42'] = lines['39'] - lines['40'] - lines['41'];
     Object.entries(B).forEach(([k, v]) => { lines[`B-${k}`] = v; });
-    notes.push(`Part-year resident (${py.label}): PIT-1 with Schedule PIT-B. The tax on all income ($${B['13']}) is multiplied by New Mexico income over total income (PIT-B line 12: ${(share * 100).toFixed(4)}%), giving line 18 ($${B['14']}).`);
-    notes.push('New Mexico taxes the income you received while a resident and New Mexico-source income received while a nonresident. Income without its own state was split by days of residence, which is only an approximation: assign each income item to the period it was received in for PIT-B column 2. Interest, dividends and pensions count only for the time you were a resident.');
+    Object.keys(lines).filter(k => k.startsWith('W20-')).forEach(k => { delete lines[k]; });
+    Object.assign(lines, osc.lines);
+    if (nr) {
+        notes.push(`Nonresident: PIT-1 with Schedule PIT-B. The tax on all income ($${B['13']}) is multiplied by New Mexico income over total income (PIT-B line 12: ${(share * 100).toFixed(4)}%), giving line 18 ($${B['14']}).`);
+        notes.push('New Mexico taxes a nonresident\'s New Mexico-source income: wages for services performed in New Mexico, New Mexico rental property and business, and items you assign to New Mexico; nonbusiness interest, dividends and pensions of a nonresident are not New Mexico income (Tables B-2 and B-3). Nonresidents get no credit for tax paid to another state, no PIT-RC rebates or credits and no working families tax credit.');
+    }
+    else {
+        notes.push(`Part-year resident (${py.label}): PIT-1 with Schedule PIT-B. The tax on all income ($${B['13']}) is multiplied by New Mexico income over total income (PIT-B line 12: ${(share * 100).toFixed(4)}%), giving line 18 ($${B['14']}).`);
+        notes.push('New Mexico taxes the income you received while a resident and New Mexico-source income received while a nonresident. Income without its own state was split by days of residence, which is only an approximation: assign each income item to the period it was received in for PIT-B column 2. Interest, dividends and pensions count only for the time you were a resident.');
+    }
+    osc.notes.forEach(n => notes.push(n));
     if (col('s1-5').federal)
         notes.push('Schedule 1 line 5 income is shown on PIT-B line 4 (rents and royalties); income from pass-through entities belongs on line 6 with the share the entity allocates to New Mexico.');
     if (col('s1-3').federal || col('s1-6').federal)
         notes.push('Business and farm income (PIT-B line 8) follows the residency split; the three-factor apportionment worksheet (PIT-B page 2) for a business in and outside New Mexico is not figured.');
     if (r['19'] > 0)
         notes.push('PIT-B line 13 includes the line 19 tax on the lump-sum distribution, so line 22 subtracts the credits from line 18 alone.');
-    notes.push('The credit for tax paid to another state (line 20) is not figured yet (WP-M2).');
-    notes.push('The rebates and credits on Schedule PIT-RC need six months of physical presence in New Mexico during the year: if you were not present that long, mark that on the New Mexico facts panel. The working families tax credit (line 25) is allowed in full to a resident during any part of the year.');
-    R.notes.filter(n => !n.startsWith('Of your $')).forEach(n => notes.push(n));
+    if (!nr)
+        notes.push('The rebates and credits on Schedule PIT-RC need six months of physical presence in New Mexico during the year: if you were not present that long, mark that on the New Mexico facts panel. The working families tax credit (line 25) is allowed in full to a resident during any part of the year.');
+    R.notes.filter(n => !n.startsWith('Of your $') && !(nr && /PIT-RC|rebate/.test(n))).forEach(n => notes.push(n));
     if (lines['40'] + lines['41'] > 0)
         notes.push(`Of your $${lines['39']} overpayment, $${lines['40'] + lines['41']} is donated (PIT-D) or applied to next year's estimated tax (lines 40-41); $${lines['42']} is refunded.`);
+    const rcIds = ['lictr', 'property_tax_65', 'county_property_tax', 'day_care', 'medical_65', 'adopted_child', 'child_income_tax_credit', 'wftc'];
     const credits = R.credits
-        .filter(c => c.id !== 'other_states')
+        .filter(c => c.id !== 'other_states' && !(nr && rcIds.includes(c.id)))
         .map(c => (c.id === 'business_credits' ? { ...c, amount: lines['21'] } : c))
         .filter(c => c.amount > 0);
+    if (lines['20'] > 0)
+        credits.unshift({ id: 'other_states', line: '20', label: 'Credit for taxes paid to another state (line 20 worksheet)', amount: lines['20'], refundable: false });
     const step = (line, label) => ({ line, label, amount: lines[line] || 0 });
     const steps = [
         step('9', 'Federal adjusted gross income'), step('17', 'New Mexico taxable income (all income)'),
@@ -712,7 +795,8 @@ function computeNmPartYear(ctx, rules) {
         lines,
         steps,
         notes,
-        creditedStates: undefined,
+        creditedStates: osc.credited.length ? osc.credited : undefined,
+        creditBase: { income: B['11-2'], tax: Math.max(0, lines['18'] - lines['21']) },
     };
 }
 export const NM = {
@@ -722,6 +806,8 @@ export const NM = {
     years: NM_RULES,
     computeResident: computeNm,
     partYear: { method: 'income_ratio', form: 'Form PIT-1 with Schedule PIT-B (part-year resident)', compute: computeNmPartYear },
+    nonresident: { method: 'income_ratio', form: 'Form PIT-1 with Schedule PIT-B (nonresident)', compute: computeNmPartYear },
+    otherStateCredit: { form: 'PIT-1 line 20 worksheet', compute: nmOtherStateCredit },
     // Pre-M2: New Mexico-source income less the old table's standard deduction, taxed from the year's rate table.
     legacyNonresidentTax: (sourced, status, rules) => {
         const st = nmFilingStatus(status);
