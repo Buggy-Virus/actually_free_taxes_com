@@ -243,36 +243,50 @@
       "id": "VT.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income tax paid to other states (Schedule IN-117)",
-      "form": "Schedule IN-117",
-      "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "form": "Schedule IN-117 lines 1-21 (one per state); Form IN-111 line 17",
+      "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-117-Instr-2025.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['16'], Math.max(0, lines['1']));",
-      "testAnchor": null,
-      "gap": "Line 17 uses the old generic ratio until WP-M2 implements Schedule IN-117 (Vermont tax x income taxed by the other state / federal AGI, limited to tax paid).",
-      "verified": null,
-      "engineFile": "src/state-rules/vt.ts"
+      "engineAnchor": "function vtOtherStateCredit(ctx: StateContext, _rules: VtYearRules, home: OtherStateCreditHome): OtherStateCreditResult {",
+      "testAnchor": "VT.2025.resident_ny_wages_in117",
+      "gap": "Schedule IN-117 is figured for 2024 and 2025 (2026 the same lines; the 2026 schedule is not published) for residents and part-year residents, one per state: line 2 the income sourced to and taxed by the other state (for a part-year resident, received while a Vermont resident; the total of all schedules at most IN-111 line 1), lines 10-17 from IN-111 line 1 and IN-112 Part I lines 3, 4, 7 and 9, line 18 = IN-111 line 14, line 19 = line 9 / line 17 x line 18 (the ratio not rounded: the schedule prints no rounding), line 20 the other state's tax as this app figures it (for a part-year resident in proportion when that state taxed more than the line 9 income, this session's reading), line 21 the lesser; IN-111 line 17 the total, at most line 16; nonresidents none. Remaining: lines 3-4 and 6-7 (bonus depreciation, other states' obligations and U.S. interest the other state treats differently) are 0, with no input; Canadian provinces are not figured; the other state's tax is its return as this app figures it.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-117-Instr-2025.pdf",
+        "finding": "2024 and 2025 Schedule IN-117 and instructions (same lines): for full-year and some part-year residents, one schedule per state or Canadian province, line 21 of all schedules added on IN-111 line 17; line 2 AGI taxed in the other state that is also subject to Vermont tax, at most IN-111 line 1 in total; lines 3-9 adjust that income for bonus depreciation, non-Vermont obligations and U.S. interest; line 10 IN-111 line 1; lines 11-16 IN-112 Part I lines 3, 4, 7 and 9; line 17 = 13 - 16 (not less than 0); line 18 IN-111 line 14; line 19 = line 9 / line 17 x line 18, at most 100% of the Vermont tax; line 20 the income tax paid to the other state (not the withholding; no city or county tax); line 21 the lesser of 19 and 20. 2024 and 2025 IN-113 instructions: a part-year resident may claim IN-117 for tax paid on income earned while a Vermont resident, line 2 at most IN-113 line 27."
+      },
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements",
-      "authority": "https://tax.vermont.gov",
+      "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
       "status": "not_applicable",
-      "notes": "Vermont has no reciprocal wage agreements with other states.",
-      "verified": null
+      "notes": "Vermont has no income tax reciprocal agreement: Schedule IN-113 taxes every nonresident on Vermont-source income with no exception by home state, and the engine lists none (reciprocalWith: []).",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+        "finding": "The 2025 IN-111 instructions (requirement to file: every nonresident with more than $100 of Vermont income) and the 2024 and 2025 IN-113 instructions (nonresidents allocate Vermont income on Parts I and II) name no reciprocal agreement and no exception for residents of any state."
+      }
     },
     {
       "id": "VT.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident Schedule IN-113 (tax on all income times Vermont ratio)",
-      "form": "Schedule IN-113",
-      "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
+      "title": "Nonresident Form IN-111 with Schedule IN-113 (tax on all income times the Vermont percentage)",
+      "form": "Form IN-111 lines 14-16; Schedule IN-113 Parts I and II (lines 1-35)",
+      "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-Instr-2025.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "testAnchor": null,
-      "gap": "Until WP-M2 the nonresident tax is Vermont-source income less the year's standard deduction (no exemptions) on the year's schedule. Schedule IN-113 taxes all income as a resident and multiplies by the Vermont share (line 15).",
-      "verified": null,
-      "engineFile": "src/state-rules/vt.ts"
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form IN-111 with Schedule IN-113 (nonresident)', compute: computeVtPartYear },",
+      "testAnchor": "VT.2025.nonresident_nh_wages_in113",
+      "gap": "Form IN-111 for a nonresident is figured for 2024 and 2025 (2026 on the module's provisional 2026 figures; the 2026 IN-113 is not published) with the part-year computation: lines 1-14 as a resident (standard deduction, exemptions, IN-112 Part I, minimum tax, charitable credit in full), IN-113 column A the federal amounts and column B the Vermont-source income of the residency split (wages the W-2 Vermont wages, box 16; business, rental and gains on Vermont property; interest and dividends only when assigned to Vermont), adjustments (lines 15-25) by the same split, line 35 to four decimals of a percent, line 16 = line 14 x line 15; no refundable credits (IN-111 line 26c is for full-year and part-year residents) and no IN-117. Remaining: Vermont has no days-worked allocation form, so the user enters the Vermont wages on the W-2 state line (a note says so); IN-113 line 32 exempt military pay is not modeled; Schedule K-1VT pass-through amounts and nonresident estimated payments by an entity (line 26e) have no input; the Vermont filing status exception for a spouse without Vermont nexus (TB-55) is not figured.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-Instr-2025.pdf",
+        "finding": "2024 and 2025 Schedule IN-113 instructions: nonresidents complete Parts I and II to determine the allocation of Vermont income; column B the income received from Vermont sources (Schedule K-1VT column B for pass-through income; line 12B all Vermont unemployment); line 31 for nonresidents = line 29 (non-Vermont income); line 35 = line 34 / line 30, four decimal places of a percent, on IN-111 line 15. 2025 IN-111 instructions: a return is required of a nonresident with more than $100 of Vermont income (or more than $1,000 of gross income as a nonresident; 32 V.S.A. 5823(b), 5861); line 16 = line 14 x line 15; IN-112 Part II credits (line 26c) are for full-year and part-year Vermont residents."
+      },
+      "engineFile": "src/state-rules/vt.ts",
+      "testFile": "coverage/cases/states/VT.json"
     },
     {
       "id": "VT.part_year",
@@ -281,7 +295,7 @@
       "form": "Form IN-111 lines 14-16 and 26c; Schedule IN-113 Parts I and II (lines 1-35); Schedule IN-112 Part II lines 14-17 (2024: 9-12)",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
       "status": "partial",
-      "gap": "Figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; the 2026 IN-113 is not published): IN-111 lines 1-14 as a resident (deductions, exemptions, IN-112 Part I, minimum tax, charitable credit in full), IN-113 column A and B lines 1-14 from the residency split (column B = received while a resident plus income sourced to Vermont), adjustments (lines 15-25) carried as their total on line 26, line 35 = line 34 / line 30 to four decimals of a percent with the instructions' rules for negatives, IN-111 line 16 = line 14 x line 15, and the IN-112 Part II refundable credits times line 14B / line 14A (four decimals, the session's reading: the instructions give no rounding for IN-112 line 16). Remaining: income not assigned to a period is split by days of residence (Vermont counts income received while a resident or from Vermont sources; a note asks the user to assign items); IN-113 line 32 exempt military pay is not modeled; IN-117, the credit for tax paid to another state on income of the resident period (line 17), is WP-M2; IN-119 Part II credits are taken in full (their part-year rule was not read); a line 35 above 100% (Vermont portion larger than federal AGI) is not capped, since the instructions do not say.",
+      "gap": "Figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; the 2026 IN-113 is not published): IN-111 lines 1-14 as a resident (deductions, exemptions, IN-112 Part I, minimum tax, charitable credit in full), IN-113 column A and B lines 1-14 from the residency split (column B = received while a resident plus income sourced to Vermont), adjustments (lines 15-25) carried as their total on line 26, line 35 = line 34 / line 30 to four decimals of a percent with the instructions' rules for negatives, IN-111 line 16 = line 14 x line 15, Schedule IN-117 on IN-111 line 17 for tax paid to another state on income of the Vermont residency period (see VT.credit_other_states), and the IN-112 Part II refundable credits times line 14B / line 14A (four decimals, the session's reading: the instructions give no rounding for IN-112 line 16). Remaining: income not assigned to a period is split by days of residence (Vermont counts income received while a resident or from Vermont sources; a note asks the user to assign items); IN-113 line 32 exempt military pay is not modeled; IN-119 Part II credits are taken in full (their part-year rule was not read); a line 35 above 100% (Vermont portion larger than federal AGI) is not capped, since the instructions do not say.",
       "verified": {
         "date": "2026-12-03",
         "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-Instr-2025.pdf",

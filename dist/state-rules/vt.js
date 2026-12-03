@@ -1,4 +1,4 @@
-import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 const VTD = 'https://tax.vermont.gov/sites/tax/files/documents';
 const LINES_2024 = { military: null, railroad: '13', bond: '14', slA: '15a', slB: '15b', slC: '15c', total: '17', net: '18', creditTotal: '8' };
 const LINES_2025 = { military: '13', railroad: '14', bond: '15', slA: '16a', slB: '16b', slC: '16c', total: '18', net: '19', creditTotal: '13' };
@@ -295,9 +295,15 @@ function computeVt(ctx, rules) {
     lines['14'] = Math.max(0, lines['10'] - lines['13']);
     lines['15'] = 100; // percent: full-year residents (Schedule IN-113 for part-year and nonresidents)
     lines['16'] = lines['14'];
-    // ---- Lines 17-20: credits.
-    const osc = legacyOtherStateCredit(ctx, lines['16'], Math.max(0, lines['1']));
-    lines['17'] = Math.min(lines['16'], dollars(osc.total));
+    // ---- Lines 17-20: credits. Line 17: Schedule IN-117, one for each state (residents here; part-year residents in
+    // computeVtPartYear, nonresidents none). Lines 10-17 of IN-117 are the same on every schedule.
+    Object.assign(lines, vtIn117VermontLines(lines['1'], P));
+    const osc = ctx.residency === 'resident'
+        ? vtOtherStateCredit(ctx, rules, { tax: lines['14'], income: lines['IN117-17'] })
+        : { total: 0, credited: [], lines: {}, notes: [] };
+    Object.assign(lines, osc.lines);
+    osc.notes.forEach(n => notes.push(n));
+    lines['17'] = Math.min(lines['16'], osc.total);
     // IN-119 Part II line 1: Vermont Higher Education Investment Plan, 10% of the first $2,500 ($5,000 joint) per beneficiary.
     const cap529 = joint ? rules.vheip.capJoint : rules.vheip.cap;
     const vheip = dollars(panelRows(ctx, 'vt-529').reduce((s, r) => s + Math.min(cap529, pos(r.contributions)), 0) * rules.vheip.rate);
@@ -391,7 +397,7 @@ function computeVt(ctx, rules) {
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
     const credits = [
         nonref('charitable', '13', 'Charitable contribution credit (5% of up to $20,000)', lines['13']),
-        nonref('other_states', '17', 'Credit for income tax paid to another state (generic formula until WP-M2)', lines['17']),
+        nonref('other_states', '17', 'Credit for income tax paid to another state or Canadian province (Schedule IN-117)', lines['17']),
         nonref('vt_credits', '18', 'Vermont tax credits (Schedule IN-119 Part II)', lines['18']),
         { id: 'child_care', line: 'IN-112 II-2', label: 'Child and dependent care credit (72% of federal)', amount: P['II-2'], refundable: true },
         { id: 'child_tax_credit', line: 'IN-112 II-4', label: 'Vermont child tax credit', amount: P['II-4'], refundable: true },
@@ -435,7 +441,61 @@ function computeVt(ctx, rules) {
         steps,
         notes,
         creditedStates: osc.credited,
+        creditBase: { income: lines['3'], tax: lines['20'] },
     };
+}
+/** Schedule IN-117 lines 10-17, the Vermont side (2024 and 2025: IN-112 Part I lines 3, 4, 7 and 9 in both years). */
+function vtIn117VermontLines(line1, P) {
+    const o = {};
+    o['IN117-10'] = Math.max(0, line1);
+    o['IN117-11'] = num(P['3']);
+    o['IN117-12'] = num(P['4']);
+    o['IN117-13'] = o['IN117-10'] + o['IN117-11'] + o['IN117-12'];
+    o['IN117-14'] = num(P['7']);
+    o['IN117-15'] = num(P['9']);
+    o['IN117-16'] = o['IN117-14'] + o['IN117-15'];
+    o['IN117-17'] = Math.max(0, o['IN117-13'] - o['IN117-16']);
+    return o;
+}
+/**
+ * WP-M2: Schedule IN-117, Vermont credit for income tax paid to another state or Canadian province (2024 and 2025
+ * schedules and instructions), one per state, for residents and part-year residents (nonresidents none). Per state:
+ * line 2 the AGI taxed by the other state and by Vermont (the income sourced to that state, received while a Vermont
+ * resident; at most IN-111 line 1 and, for a part-year resident, IN-113 line 27), lines 3-4 and 6-7 (bonus depreciation,
+ * other states' obligations and U.S. interest the other state treats differently) 0, line 9 = 5 - 8; line 17 the Vermont
+ * modified AGI (`home.income`), line 18 = IN-111 line 14 (`home.tax`), line 19 = line 9 / line 17 x line 18 (at most line
+ * 18; the ratio is not rounded, this session's reading: the schedule prints no rounding), line 20 the other state's tax on
+ * the line 9 income, line 21 the smaller. Line 17 of IN-111 is the total of lines 21 (at most IN-111 line 16, applied by
+ * the caller).
+ */
+function vtOtherStateCredit(ctx, _rules, home) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident')
+        return out;
+    const py = ctx.residency === 'part_year';
+    const agi = Math.max(0, dollars(num(ctx.federal.agiCalc.result)));
+    let left = agi; // the total of line 2 on all schedules is at most IN-111 line 1
+    creditableReturns(ctx).forEach(r => {
+        const base = otherStateBase(r);
+        const L2 = Math.max(0, Math.min(dollars(sourcedWhileResident(ctx, r)['11'] || 0), left));
+        if (L2 <= 0 || home.income <= 0)
+            return;
+        left -= L2;
+        const L9 = L2;
+        const L19 = dollars(home.tax * Math.min(1, L9 / home.income));
+        // Line 20: the tax paid to the other state on the line 9 income (all of it when that state taxed no more than line 9).
+        const L20 = base.income > L9 ? dollars(base.tax * L9 / base.income) : dollars(base.tax);
+        const L21 = Math.max(0, Math.min(L19, L20));
+        const k = `IN117-${r.state}-`;
+        Object.assign(out.lines, { [`${k}2`]: L2, [`${k}5`]: L2, [`${k}8`]: 0, [`${k}9`]: L9, [`${k}17`]: home.income, [`${k}18`]: home.tax, [`${k}19`]: L19, [`${k}20`]: L20, [`${k}21`]: L21 });
+        out.credited.push({ fromState: r.state, sourceTaxPaid: L20, homeAttributableTax: L19, creditAllowed: L21 });
+        out.total += L21;
+    });
+    if (out.credited.length) {
+        out.lines['IN117-total'] = out.total;
+        out.notes.push(`Schedule IN-117: line 2 is the income ${py ? 'you received while a Vermont resident that is ' : ''}sourced to and taxed by the other state (wages where you worked, property where it is), and line 20 is that state's tax as this app figures it${py ? ', in proportion when it taxed more than the line 9 income' : ''}. Bonus depreciation, other states' obligations and U.S. interest the other state treats differently (lines 3-4, 6-7) are not figured; city and county taxes do not count, and Canadian provinces are not figured. Check the figures against the returns you file.`);
+    }
+    return out;
 }
 /**
  * Schedule IN-113 Part I lines 1-13 and the federal lines each takes (2024 and 2025 IN-113 and instructions: line 4 IRAs,
@@ -464,12 +524,21 @@ export function vtPercent(numerator, denominator) {
  * line 14 x line 15. The refundable credits of IN-112 Part II are multiplied by the Vermont portion of total income over
  * total income (IN-112 lines 14-17; 2024: 9-12). Sources: 2024 and 2025 Schedule IN-113 and instructions, IN-111
  * instructions (lines 15-16, 26c), IN-112 and instructions (Part II part-year lines).
+ *
+ * WP-M2: the same return for a nonresident (IN-113 instructions: nonresidents complete Parts I and II; column B the
+ * Vermont-source income), with no refundable credits (IN-111 line 26c: full-year and part-year residents) and no
+ * IN-117; line 17 for a part-year resident is Schedule IN-117 on the income of the Vermont residency period
+ * (`vtOtherStateCredit`, line 18 the IN-111 line 14 tax), at most line 16.
  */
 function computeVtPartYear(ctx, rules) {
-    const py = ctx.partYear;
+    const nr = ctx.residency === 'nonresident';
+    const py = (nr ? ctx.nonresident : ctx.partYear);
     const full = computeVt(ctx, rules);
     const F = full.lines;
     const lines = { ...F };
+    if (nr)
+        Object.keys(lines).forEach(k => { if (k.startsWith('IN117-') || k.startsWith('IN112-II-'))
+            delete lines[k]; });
     const notes = full.notes.filter(n => !/A Vermont return is required only/.test(n));
     const col = (k) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' };
     // ---- Schedule IN-113 Part I: column A federal, column B the Vermont portion (received while a resident or from
@@ -502,20 +571,29 @@ function computeVtPartYear(ctx, rules) {
     // ---- IN-111 lines 15-20.
     lines['15'] = Math.round(pct * 1000000) / 10000; // percent, four decimals
     lines['16'] = dollars(F['14'] * pct);
-    lines['17'] = 0; // IN-117 for a part-year resident: WP-M2
+    // Line 17: Schedule IN-117 for a part-year resident (line 2 at most IN-113 line 27); none for a nonresident.
+    const osc = nr ? { total: 0, credited: [], lines: {}, notes: [] }
+        : vtOtherStateCredit(ctx, rules, { tax: F['14'], income: F['IN117-17'] });
+    Object.assign(lines, osc.lines);
+    lines['17'] = Math.min(lines['16'], osc.total);
     lines['19'] = lines['17'] + lines['18'];
     lines['20'] = Math.max(0, lines['16'] - lines['19']);
     lines['23'] = lines['20'] + lines['21'] + lines['22'];
     lines['25'] = lines['23'] + lines['24e'];
-    // ---- IN-112 Part II for part-year residents: the total refundable credits times IN-113 line 14B / line 14A.
+    // ---- IN-112 Part II for part-year residents: the total refundable credits times IN-113 line 14B / line 14A. None for
+    // a nonresident (IN-111 line 26c: full-year and part-year residents).
     const n = Number(rules.lines.creditTotal);
     const ln = (k) => `IN112-II-${n + k}`;
-    lines[ln(1)] = b14;
-    lines[ln(2)] = a14;
     const credPct = vtPercent(b14, a14);
-    lines[`${ln(3)}-pct-x10000`] = Math.round(credPct * 1000000);
-    lines[ln(4)] = dollars(num(F[`IN112-II-${n}`]) * credPct);
-    lines['26c'] = lines[ln(4)];
+    if (nr)
+        lines['26c'] = 0;
+    else {
+        lines[ln(1)] = b14;
+        lines[ln(2)] = a14;
+        lines[`${ln(3)}-pct-x10000`] = Math.round(credPct * 1000000);
+        lines[ln(4)] = dollars(num(F[`IN112-II-${n}`]) * credPct);
+        lines['26c'] = lines[ln(4)];
+    }
     lines['26f'] = lines['26a'] + lines['26b'] + lines['26c'] + lines['26d'] + lines['26e'];
     lines['27'] = Math.max(0, lines['26f'] - lines['25']);
     const pay = panelRows(ctx, 'vt-payments')[0] || {};
@@ -527,17 +605,27 @@ function computeVtPartYear(ctx, rules) {
     lines['30'] = Math.max(0, lines['25'] - lines['26f']);
     lines['32'] = lines['30'];
     // ---- Notes.
-    notes.unshift(`Part-year resident (Vermont ${py.label}): Form IN-111 figures the tax on all your income as a resident would (line 14, ${F['14'].toLocaleString('en-US')}) and keeps the Schedule IN-113 income adjustment percentage (line 15, ${lines['15'].toFixed(4)}%): the Vermont portion of your federal AGI over your federal AGI.`);
-    notes.push('Vermont counts the income you received while a Vermont resident plus income from Vermont sources while a nonresident (Schedule IN-113 instructions). Income not assigned on the "Moved during the year?" panel is split by days of residence, which is only an approximation: assign each item to the period you received it in, and mark income earned in Vermont while living elsewhere with the state VT. Adjustments (IN-113 lines 15-25) count for the part paid or incurred while a resident, split the same way.');
-    if (num(F[`IN112-II-${n}`]))
+    if (nr)
+        notes.unshift(`Nonresident: Form IN-111 figures the tax on all your income as a resident would (line 14, ${F['14'].toLocaleString('en-US')}) and keeps the Schedule IN-113 income adjustment percentage (line 15, ${lines['15'].toFixed(4)}%): your Vermont-source income over your federal AGI.`);
+    else
+        notes.unshift(`Part-year resident (Vermont ${py.label}): Form IN-111 figures the tax on all your income as a resident would (line 14, ${F['14'].toLocaleString('en-US')}) and keeps the Schedule IN-113 income adjustment percentage (line 15, ${lines['15'].toFixed(4)}%): the Vermont portion of your federal AGI over your federal AGI.`);
+    if (nr) {
+        notes.push('Vermont taxes a nonresident on income from Vermont sources (Schedule IN-113 column B): wages for work done in Vermont (W-2 box 16 for VT), Vermont business, rental and real estate income, gains on Vermont property; interest and dividends generally are not Vermont income for a nonresident (32 V.S.A. § 5823(b)). Enter the Vermont wages on each W-2 state line; days worked in and out of Vermont are not asked for.');
+        if (num(F[`IN112-II-${n}`]))
+            notes.push('The Vermont child care, child tax, earned income and veteran credits (IN-112 Part II, line 26c) are for full-year and part-year residents: a nonresident gets none.');
+        notes.push('A nonresident takes no Vermont credit for tax paid to another state (Schedule IN-117 is for residents and part-year residents); your home state may give a credit for the Vermont tax.');
+    }
+    else
+        notes.push('Vermont counts the income you received while a Vermont resident plus income from Vermont sources while a nonresident (Schedule IN-113 instructions). Income not assigned on the "Moved during the year?" panel is split by days of residence, which is only an approximation: assign each item to the period you received it in, and mark income earned in Vermont while living elsewhere with the state VT. Adjustments (IN-113 lines 15-25) count for the part paid or incurred while a resident, split the same way.');
+    if (!nr && num(F[`IN112-II-${n}`]))
         notes.push(`Refundable credits (IN-112 Part II): the total ${num(F[`IN112-II-${n}`]).toLocaleString('en-US')} is multiplied by the Vermont portion of total income (line ${n + 3}, ${(credPct * 100).toFixed(4)}%).`);
-    if (F['17'] || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Credit for income tax paid to another state on income earned while a Vermont resident (Schedule IN-117, line 17; at most IN-113 line 27) is not figured for a part-year resident yet (WP-M2).');
+    osc.notes.forEach(x => notes.push(x));
     if (lines['18'])
         notes.push('Vermont tax credits (IN-119 Part II, line 18) are taken in full; the part-year rule for each credit was not read.');
     notes.push('Exempt military pay (Schedule IN-113 line 32) is not figured: if you had active-duty pay outside Vermont, it lowers the line 15 percentage.');
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
     const credits = [
+        nonref('other_states', '17', 'Credit for income tax paid to another state or Canadian province (Schedule IN-117)', lines['17']),
         nonref('vt_credits', '18', 'Vermont tax credits (Schedule IN-119 Part II)', lines['18']),
         { id: 'refundable_part_year', line: ln(4), label: 'Vermont refundable credits adjusted for a part-year resident (Schedule IN-112 Part II)', amount: lines['26c'], refundable: true },
     ].filter(c => c.amount > 0);
@@ -547,8 +635,8 @@ function computeVtPartYear(ctx, rules) {
         step('4', 'Vermont standard deduction'), step('5e', 'Personal exemptions'), step('7', 'Vermont taxable income'), step('8', 'Vermont income tax'),
         step('13', 'Charitable contribution credit'), step('14', 'Vermont tax before the income adjustment'), step('IN113-27', 'Federal AGI (Schedule IN-113 line 27)'),
         step('IN113-34', 'Vermont income (Schedule IN-113 line 34)'), step('15', 'Income adjustment percentage'), step('16', 'Adjusted Vermont income tax'),
-        step('18', 'Vermont tax credits'), step('20', 'Vermont income tax after credits'), step('21', 'Child care contribution'), step('22', 'Use tax'),
-        step('25', 'Total Vermont taxes and contributions'), step('26c', 'Refundable credits, part-year (Schedule IN-112)'), step('26f', 'Total payments and credits'),
+        ...(nr ? [] : [step('17', 'Credit for tax paid to other states (Schedule IN-117)')]), step('18', 'Vermont tax credits'), step('20', 'Vermont income tax after credits'), step('21', 'Child care contribution'), step('22', 'Use tax'),
+        step('25', 'Total Vermont taxes and contributions'), ...(nr ? [] : [step('26c', 'Refundable credits, part-year (Schedule IN-112)')]), step('26f', 'Total payments and credits'),
         step('29', 'Refund'), step('32', 'Amount due'),
     ];
     return {
@@ -567,6 +655,8 @@ function computeVtPartYear(ctx, rules) {
         lines,
         steps,
         notes,
+        creditedStates: osc.credited,
+        creditBase: { income: lines['IN113-34'], tax: lines['20'] },
     };
 }
 const PANELS = [
@@ -659,10 +749,12 @@ const PANELS = [
 export const VT = {
     code: 'VT',
     name: 'Vermont',
-    forms: { resident: 'Form IN-111', nonresident: 'Form IN-111 (Schedule IN-113)' },
+    forms: { resident: 'Form IN-111', nonresident: 'Form IN-111 with Schedule IN-113 (nonresident)' },
     years: VT_RULES,
     computeResident: computeVt,
     partYear: { method: 'income_ratio', form: 'Form IN-111 with Schedule IN-113 (part-year resident)', compute: computeVtPartYear },
+    nonresident: { method: 'income_ratio', form: 'Form IN-111 with Schedule IN-113 (nonresident)', compute: computeVtPartYear },
+    otherStateCredit: { form: 'Schedule IN-117 (Form IN-111)', compute: vtOtherStateCredit },
     // Pre-M2: Vermont-source income less the year's standard deduction (no exemptions, as the old table), on the schedule.
     legacyNonresidentTax: (sourced, status, rules) => {
         const s = scheduleOf(vtFilingStatus(status));

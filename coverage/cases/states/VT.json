@@ -3809,6 +3809,231 @@
         "stateReturnsCalc.VT.lines.26c": 80,
         "stateReturnsCalc.VT.refund": 143
       }
+    },
+    {
+      "id": "VT.2025.nonresident_nh_wages_in113",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-Instr-2025.pdf",
+      "sourceNote": "2025 Schedule IN-113 instructions (nonresidents complete Parts I and II; column B the income from Vermont sources; line 35 = line 34 / line 30 to four decimal places of a percent, also on IN-111 line 15) and IN-111 instructions (line 16 = line 14 x line 15); 2025 standard deduction 7,650 (single) and personal exemption 5,300; 2025 Tax Rate Schedule X (over 75,000: 3,345 plus 6.6% of the amount over 75,000). Single New Hampshire resident: Vermont W-2 50,000 (withholding 2,000), New Hampshire W-2 80,000. IN-111 line 1 = line 3 = 130,000; line 7 = 130,000 - 7,650 - 5,300 = 117,050; line 8 = 3,345 + 42,050 x 6.6% = 6,120.30 = 6,120 = line 14; IN-113: 1A 130,000, 1B 50,000, line 27 = 130,000, 28 = 50,000, 29 = 31 = 33 = 80,000, line 34 = 50,000, line 35 = 50,000 / 130,000 = 38.4615%; line 16 = 6,120 x 38.4615% = 2,353.85 = 2,354; no refundable credits for a nonresident; line 25 = 2,354; amount due 2,354 - 2,000 = 354.",
+      "covers": [
+        "VT.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NH",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NH",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VT.residentStatus": "non_resident",
+        "stateReturnsCalc.VT.lines.7": 117050,
+        "stateReturnsCalc.VT.lines.14": 6120,
+        "stateReturnsCalc.VT.lines.IN113-28": 50000,
+        "stateReturnsCalc.VT.lines.IN113-34": 50000,
+        "stateReturnsCalc.VT.lines.IN113-35-pct-x10000": 384615,
+        "stateReturnsCalc.VT.lines.16": 2354,
+        "stateReturnsCalc.VT.lines.26c": 0,
+        "stateReturnsCalc.VT.totalTax": 2354,
+        "stateReturnsCalc.VT.amountOwed": 354
+      }
+    },
+    {
+      "id": "VT.2024.nonresident_nh_wages_in113",
+      "jurisdiction": "VT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-Instr-2024.pdf",
+      "sourceNote": "2024 Schedule IN-113 instructions (the same as 2025); 2024 standard deduction 7,400 (single), personal exemption 5,100; 2024 Tax Rate Schedule X (over 116,000: 6,099 plus 7.6% of the amount over 116,000). Single New Hampshire resident: Vermont W-2 50,000 (withholding 2,000), New Hampshire W-2 80,000. Line 7 = 130,000 - 7,400 - 5,100 = 117,500; line 8 = 6,099 + 1,500 x 7.6% = 6,213 = line 14; line 15 = 50,000 / 130,000 = 38.4615%; line 16 = 6,213 x 38.4615% = 2,389.61 = 2,390; amount due 390.",
+      "covers": [
+        "VT.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NH",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NH",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VT.residentStatus": "non_resident",
+        "stateReturnsCalc.VT.lines.7": 117500,
+        "stateReturnsCalc.VT.lines.14": 6213,
+        "stateReturnsCalc.VT.lines.16": 2390,
+        "stateReturnsCalc.VT.totalTax": 2390,
+        "stateReturnsCalc.VT.amountOwed": 390,
+        "stateReturnsCalc.VT.lines.IN113-35-pct-x10000": 384615
+      }
+    },
+    {
+      "id": "VT.2025.resident_ny_wages_in117",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-117-Instr-2025.pdf",
+      "sourceNote": "Two-state case. 2025 Schedule IN-117 and instructions (line 2 the AGI taxed by the other state and by Vermont; line 9 = 5 - 8; line 17 = IN-111 line 1 with the IN-112 lines 3, 4, 7 and 9 adjustments; line 18 = IN-111 line 14; line 19 = line 9 / line 17 x line 18; line 20 the tax paid to the other state; line 21 the lesser, to IN-111 line 17); 2025 New York IT-203 (the pilot's figure: 7,006 x .3846 = 2,695). Single Vermont resident: Vermont W-2 80,000 (withholding 3,000), New York W-2 50,000. IN-111 line 7 = 117,050, line 8 = 6,120 = line 14 = line 16; IN-117: line 2 = 5 = 9 = 50,000, line 10 = 13 = 17 = 130,000, line 18 = 6,120, line 19 = 50,000 / 130,000 x 6,120 = 2,353.85 = 2,354, line 20 = 2,695, line 21 = 2,354 = IN-111 line 17; line 20 = 6,120 - 2,354 = 3,766; amount due 3,766 - 3,000 = 766.",
+      "covers": [
+        "VT.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VT",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 80000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.totalTax": 2695,
+        "stateReturnsCalc.VT.lines.16": 6120,
+        "stateReturnsCalc.VT.lines.IN117-NY-2": 50000,
+        "stateReturnsCalc.VT.lines.IN117-NY-9": 50000,
+        "stateReturnsCalc.VT.lines.IN117-NY-17": 130000,
+        "stateReturnsCalc.VT.lines.IN117-NY-18": 6120,
+        "stateReturnsCalc.VT.lines.IN117-NY-19": 2354,
+        "stateReturnsCalc.VT.lines.IN117-NY-20": 2695,
+        "stateReturnsCalc.VT.lines.IN117-NY-21": 2354,
+        "stateReturnsCalc.VT.lines.17": 2354,
+        "stateReturnsCalc.VT.creditForOtherStates": 2354,
+        "stateReturnsCalc.VT.lines.20": 3766,
+        "stateReturnsCalc.VT.totalTax": 3766,
+        "stateReturnsCalc.VT.amountOwed": 766
+      }
+    },
+    {
+      "id": "VT.2025.part_year_ny_wages_in117",
+      "jurisdiction": "VT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-Instr-2025.pdf",
+      "sourceNote": "Two-state case. 2025 Schedule IN-113 instructions (a part-year resident may take both the IN-113 percentage and Schedule IN-117 for tax paid on income earned while a Vermont resident; IN-117 line 2 at most IN-113 line 27), 2025 Schedule IN-117 and instructions (line 18 = IN-111 line 14; line 19 = line 9 / line 17 x line 18; line 20 the tax paid to the other state on the line 9 income; line 21 the lesser); 2025 Tax Rate Schedule X (over 119,700: 6,295 plus 7.6%); 2025 New York IT-203 (the pilot's figure: 7,470 x .2674 = 1,997). Single, Vermont resident January 1 to June 30, 2025 (181 of 365 days), Texas from July 1. W-2s: Vermont 25,000 (Vermont period, withholding 1,000), New York 36,500 (worked in New York all year, split by days: 18,100 in the Vermont period), Texas 75,000. IN-111 line 1 = 136,500; line 7 = 136,500 - 7,650 - 5,300 = 123,550; line 8 = 6,295 + 3,850 x 7.6% = 6,587.60 = 6,588 = line 14; IN-113 line 28 = 25,000 + 18,100 = 43,100, line 34 = 43,100, line 35 = 43,100 / 136,500 = 31.5751%; line 16 = 6,588 x 31.5751% = 2,080.17 = 2,080; IN-117: line 2 = 9 = 18,100, line 17 = 136,500, line 18 = 6,588, line 19 = 18,100 / 136,500 x 6,588 = 873.58 = 874, line 20 = the New York tax on the line 9 income, 1,997 x 18,100 / 36,500 = 990.29 = 990 (this session's reading of 'based on modified Adjusted Gross Income from Line 9'), line 21 = 874 = IN-111 line 17; line 20 = 2,080 - 874 = 1,206; amount due 1,206 - 1,000 = 206.",
+      "covers": [
+        "VT.credit_other_states",
+        "VT.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "VT",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 25000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 36500,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 36500,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 75000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 75000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.totalTax": 1997,
+        "stateReturnsCalc.VT.residentStatus": "part_year",
+        "stateReturnsCalc.VT.lines.14": 6588,
+        "stateReturnsCalc.VT.lines.IN113-34": 43100,
+        "stateReturnsCalc.VT.lines.16": 2080,
+        "stateReturnsCalc.VT.lines.IN117-NY-2": 18100,
+        "stateReturnsCalc.VT.lines.IN117-NY-17": 136500,
+        "stateReturnsCalc.VT.lines.IN117-NY-18": 6588,
+        "stateReturnsCalc.VT.lines.IN117-NY-19": 874,
+        "stateReturnsCalc.VT.lines.IN117-NY-20": 990,
+        "stateReturnsCalc.VT.lines.IN117-NY-21": 874,
+        "stateReturnsCalc.VT.lines.17": 874,
+        "stateReturnsCalc.VT.lines.20": 1206,
+        "stateReturnsCalc.VT.totalTax": 1206,
+        "stateReturnsCalc.VT.amountOwed": 206,
+        "stateReturnsCalc.VT.lines.IN113-35-pct-x10000": 315751
+      }
     }
   ]
 }
