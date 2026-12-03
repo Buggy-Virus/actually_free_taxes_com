@@ -76,6 +76,8 @@ export interface PartYearLine {
 /** What a part-year module reads (`ctx.partYear`). */
 export interface PartYearInfo {
   code: string;
+  /** The tax year. */
+  year: number;
   /** This state's periods. */
   periods: ResolvedPeriod[];
   residentDays: number;
@@ -93,6 +95,11 @@ export interface PartYearInfo {
   lines: Record<string, PartYearLine>;
   items: AllocatedItem[];
   notes: string[];
+  /**
+   * The note naming the items split by days of residence, when there are any (it is also in `notes`). The engine leaves
+   * it off the return of a module whose part-year return never uses the split (`StatePartYear.usesDaySplit: false`).
+   */
+  daySplitNote?: string;
 }
 
 /** The allocation lines, in Form 1040 order, with the federal amount each one reads. */
@@ -321,8 +328,40 @@ export function partYearInfo(code: string, plan: ResidencyPlan, items: Allocated
     sourced: r2(lines['9'].sourced - lines['adj'].sourced), state: r2(lines['9'].state - lines['adj'].state), basis: 'items',
   };
   const byDay = items.filter(i => i.parts.some(p => p.how === 'days') && i.amount);
-  if (byDay.length) notes.push(`${byDay.length === 1 ? 'One income item was' : `${byDay.length} income items were`} split by days of residence (${byDay.map(i => i.label).join(', ')}). If you know when the income was received, assign it to a residency period.`);
-  return { code, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes };
+  const daySplitNote = byDay.length ? `${byDay.length === 1 ? 'One income item was' : `${byDay.length} income items were`} split by days of residence (${byDay.map(i => i.label).join(', ')}). If you know when the income was received, assign it to a residency period.` : undefined;
+  if (daySplitNote) notes.push(daySplitNote);
+  return { code, year, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes, ...(daySplitNote ? { daySplitNote } : {}) };
+}
+
+/**
+ * How a form counts months of residence:
+ * - 'at_least_15_days': a month counts when the periods cover 15 days or more of it ("15 days or more is considered a
+ *   month": New Jersey GIT-6, Maryland Instruction 13).
+ * - 'more_than_15_days': a month counts when the periods cover more than 15 days of it (Idaho's food tax credit and child
+ *   tax credit worksheets).
+ * - 'rounded_share': days of residence / days in the year x 12, rounded to whole months (Alabama).
+ */
+export type MonthsRule = 'at_least_15_days' | 'more_than_15_days' | 'rounded_share';
+
+/**
+ * Months of residence in `periods` (day numbers within `year`, as in ResolvedPeriod), counted by the form's rule. Days in
+ * overlapping periods count once per period, as the periods' own day counts do.
+ */
+export function monthsOfResidence(periods: { startDay: number; endDay: number }[], year: number, rule: MonthsRule): number {
+  if (rule === 'rounded_share') {
+    const days = periods.reduce((s, p) => s + (p.endDay - p.startDay + 1), 0);
+    return Math.round(days / daysInYear(year) * 12);
+  }
+  const min = rule === 'at_least_15_days' ? 15 : 16;
+  const dayNo = (m: number) => Math.round((Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / MS_DAY) + 1;
+  let months = 0;
+  for (let m = 0; m < 12; m++) {
+    const a = dayNo(m);
+    const b = dayNo(m + 1) - 1;
+    const days = periods.reduce((t, p) => t + Math.max(0, Math.min(b, p.endDay) - Math.max(a, p.startDay) + 1), 0);
+    if (days >= min) months++;
+  }
+  return months;
 }
 
 /** A ratio rounded as a form says (e.g. 3 or 4 decimals), between 0 and 1. A zero denominator gives 0. */

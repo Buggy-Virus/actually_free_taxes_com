@@ -36,6 +36,12 @@ export interface StatePartYear<R extends StateYearRulesBase = StateYearRulesBase
    * each federal income line. Payments are the state's own as on the resident return.
    */
   compute(ctx: StateContext, rules: R): StateComputation;
+  /**
+   * False when the state's part-year return never uses the days-of-residence split of unassigned income (Washington's
+   * capital gains tax follows the date of each sale). The engine then leaves the residency note about items split by
+   * days off the return. Default true.
+   */
+  usesDaySplit?: boolean;
 }
 
 /** The federal return as computed, before any state return. Modules read AGI, taxable income, credits etc. from it. */

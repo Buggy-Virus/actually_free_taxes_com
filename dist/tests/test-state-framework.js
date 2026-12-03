@@ -8,7 +8,7 @@ import { calculateTaxes, getStateTaxRule, reciprocalListOf, stateNameOf, STATE_T
 import { STATE_MODULES } from '../state-rules/index.js';
 import { finalizeModuleReturn, runModuleReturn } from '../state-rules/engine.js';
 import { collectStateDocuments } from '../state-rules/common.js';
-import { allocateIncome, partYearInfo, residencyPlan, formRatio } from '../state-rules/residency.js';
+import { allocateIncome, partYearInfo, residencyPlan, formRatio, monthsOfResidence } from '../state-rules/residency.js';
 import { getStateCatalogEntry, getStateCatalogForSection, savedPanelFallbackEntry, STATE_PANEL_CATALOG } from '../state-panel-catalog.js';
 import { makeState } from './helpers.js';
 // 1. Every registered module: one path, years only from SUPPORTED_TAX_YEARS, panel keys unique and prefixed.
@@ -220,4 +220,27 @@ const tx = fromTexas.stateReturnsCalc.find(r => r.state === 'TX');
 assert.strictEqual(tx.residentStatus, 'part_year');
 assert.strictEqual(tx.hasIncomeTax, false);
 console.log('✓ A no-income-tax state in a move is a part-year "no tax" return');
+// (e) Months of residence by each form's rule. July 1 - December 31, 2025 is six months under every rule; January 17 -
+// December 31 has 15 days of January (counted only by "15 days or more"); Alabama rounds 184/365 x 12 = 6.05.
+const jul = [{ startDay: 182, endDay: 365 }];
+const jan17 = [{ startDay: 17, endDay: 365 }];
+assert.strictEqual(monthsOfResidence(jul, 2025, 'at_least_15_days'), 6);
+assert.strictEqual(monthsOfResidence(jul, 2025, 'more_than_15_days'), 6);
+assert.strictEqual(monthsOfResidence(jul, 2025, 'rounded_share'), 6);
+assert.strictEqual(monthsOfResidence(jan17, 2025, 'at_least_15_days'), 12);
+assert.strictEqual(monthsOfResidence(jan17, 2025, 'more_than_15_days'), 11);
+assert.strictEqual(monthsOfResidence([{ startDay: 1, endDay: 15 }], 2025, 'rounded_share'), 0);
+console.log('✓ Months of residence follow the form\'s rule');
+// (f) Washington's part-year return never uses the days split, so the note about items split by days is left off; a
+// state that uses it keeps the note.
+const waMover = makeState({
+    year: 2025, residentState: 'TX', w2s: [{ box1: 40000, states: [{ state: 'TX', stateWages: 40000 }] }], otherIncome: { ...makeState({}).otherIncome, interest: 3650 },
+    residencyPeriods: [{ id: 1, state: 'WA', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: 'TX', from: '2025-07-01', to: '2025-12-31' }],
+});
+const waPy = calculateTaxes(waMover).stateReturnsCalc.find(r => r.state === 'WA');
+assert.strictEqual(waPy.residentStatus, 'part_year');
+assert.ok(!(waPy.notes || []).some(n => n.includes('split by days of residence')), 'no days-split note on the Washington return');
+const njPy = calculateTaxes({ ...waMover, residencyPeriods: [{ id: 1, state: 'NJ', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: 'TX', from: '2025-07-01', to: '2025-12-31' }] }).stateReturnsCalc.find(r => r.state === 'NJ');
+assert.ok((njPy.notes || []).some(n => n.includes('split by days of residence')), 'the days-split note stays on a state that uses the split');
+console.log('✓ A module can leave off the days-split note (Washington)');
 console.log('\nState framework checks passed.');

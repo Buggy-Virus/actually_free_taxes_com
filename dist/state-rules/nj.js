@@ -1,4 +1,5 @@
 import { bracketTax, dollars, legacyOtherStateCredit, num, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { monthsOfResidence } from './residency.js';
 const TAXATION = 'https://www.nj.gov/treasury/taxation/pdf';
 // Tax Rate Schedules (njtaxratesch.pdf, "Schedule used for 2020 and after"; the 2026 NJ-1040-ES prints the same).
 const TABLE_A = [
@@ -100,16 +101,7 @@ export function njUseTaxChart(grossIncome, t) {
 }
 /** Months of New Jersey residence: each month in which the periods cover 15 days or more (GIT-6: "January 27 to July 21" is six months). */
 export function njResidentMonths(periods, year) {
-    const dayNo = (m) => Math.round((Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / 86400000) + 1;
-    let months = 0;
-    for (let m = 0; m < 12; m++) {
-        const a = dayNo(m);
-        const b = dayNo(m + 1) - 1;
-        const days = periods.reduce((t, p) => t + Math.max(0, Math.min(b, p.endDay) - Math.max(a, p.startDay) + 1), 0);
-        if (days >= 15)
-            months++;
-    }
-    return months;
+    return monthsOfResidence(periods, year, 'at_least_15_days');
 }
 function computeNj(ctx, rules, py) {
     const fed = ctx.federal;

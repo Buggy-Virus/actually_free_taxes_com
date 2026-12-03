@@ -251,9 +251,31 @@ export function partYearInfo(code, plan, items, federal, year) {
         sourced: r2(lines['9'].sourced - lines['adj'].sourced), state: r2(lines['9'].state - lines['adj'].state), basis: 'items',
     };
     const byDay = items.filter(i => i.parts.some(p => p.how === 'days') && i.amount);
-    if (byDay.length)
-        notes.push(`${byDay.length === 1 ? 'One income item was' : `${byDay.length} income items were`} split by days of residence (${byDay.map(i => i.label).join(', ')}). If you know when the income was received, assign it to a residency period.`);
-    return { code, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes };
+    const daySplitNote = byDay.length ? `${byDay.length === 1 ? 'One income item was' : `${byDay.length} income items were`} split by days of residence (${byDay.map(i => i.label).join(', ')}). If you know when the income was received, assign it to a residency period.` : undefined;
+    if (daySplitNote)
+        notes.push(daySplitNote);
+    return { code, year, periods: mine, residentDays, yearDays: plan.yearDays, dayShare, label: periodsLabel(mine, year), lines, items, notes, ...(daySplitNote ? { daySplitNote } : {}) };
+}
+/**
+ * Months of residence in `periods` (day numbers within `year`, as in ResolvedPeriod), counted by the form's rule. Days in
+ * overlapping periods count once per period, as the periods' own day counts do.
+ */
+export function monthsOfResidence(periods, year, rule) {
+    if (rule === 'rounded_share') {
+        const days = periods.reduce((s, p) => s + (p.endDay - p.startDay + 1), 0);
+        return Math.round(days / daysInYear(year) * 12);
+    }
+    const min = rule === 'at_least_15_days' ? 15 : 16;
+    const dayNo = (m) => Math.round((Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / MS_DAY) + 1;
+    let months = 0;
+    for (let m = 0; m < 12; m++) {
+        const a = dayNo(m);
+        const b = dayNo(m + 1) - 1;
+        const days = periods.reduce((t, p) => t + Math.max(0, Math.min(b, p.endDay) - Math.max(a, p.startDay) + 1), 0);
+        if (days >= min)
+            months++;
+    }
+    return months;
 }
 /** A ratio rounded as a form says (e.g. 3 or 4 decimals), between 0 and 1. A zero denominator gives 0. */
 export function formRatio(numerator, denominator, decimals) {

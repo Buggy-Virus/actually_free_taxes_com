@@ -175,8 +175,10 @@ export function runModuleReturn(module, ctx) {
         if (!module.partYear)
             return partYearNotFiguredReturn(module.code, module.name, formOf(module, ctx), ctx, stateWithholding(ctx).amount);
         const comp = module.partYear.compute(ctx, rules);
-        // The residency notes (gaps, items split by days) belong on every part-year return.
-        comp.notes = comp.notes.concat((ctx.partYear?.notes || []).filter(n => !comp.notes.includes(n)));
+        // The residency notes (gaps, items split by days) belong on every part-year return; the note on items split by days
+        // only where the module's return uses that split.
+        const pyNotes = (ctx.partYear?.notes || []).filter(n => module.partYear.usesDaySplit !== false || n !== ctx.partYear?.daySplitNote);
+        comp.notes = comp.notes.concat(pyNotes.filter(n => !comp.notes.includes(n)));
         return finalizeModuleReturn(module, ctx, comp);
     }
     if (ctx.residency === 'nonresident') {

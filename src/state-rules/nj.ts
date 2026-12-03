@@ -27,7 +27,7 @@ import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { BracketDef } from '../types.js';
 import { bracketTax, dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
-import type { PartYearInfo } from './residency.js';
+import { monthsOfResidence, type PartYearInfo } from './residency.js';
 
 const TAXATION = 'https://www.nj.gov/treasury/taxation/pdf';
 
@@ -184,15 +184,7 @@ interface NjPartYear {
 
 /** Months of New Jersey residence: each month in which the periods cover 15 days or more (GIT-6: "January 27 to July 21" is six months). */
 export function njResidentMonths(periods: { startDay: number; endDay: number }[], year: number): number {
-  const dayNo = (m: number) => Math.round((Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / 86400000) + 1;
-  let months = 0;
-  for (let m = 0; m < 12; m++) {
-    const a = dayNo(m);
-    const b = dayNo(m + 1) - 1;
-    const days = periods.reduce((t, p) => t + Math.max(0, Math.min(b, p.endDay) - Math.max(a, p.startDay) + 1), 0);
-    if (days >= 15) months++;
-  }
-  return months;
+  return monthsOfResidence(periods, year, 'at_least_15_days');
 }
 
 function computeNj(ctx: StateContext, rules: NjYearRules, py?: NjPartYear): StateComputation {

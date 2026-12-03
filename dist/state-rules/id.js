@@ -1,4 +1,5 @@
 import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { monthsOfResidence } from './residency.js';
 const UP = 'https://tax.idaho.gov/wp-content/uploads/forms';
 const STAT = 'https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30';
 const LINES_2024 = {
@@ -355,15 +356,7 @@ function computeId(ctx, rules) {
 }
 /** Months of the year with more than 15 days of Idaho residence (food tax credit and child tax credit worksheets). */
 export function idahoMonths(periods, year) {
-    let months = 0;
-    for (let m = 0; m < 12; m++) {
-        const first = Math.round((Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / 86400000) + 1;
-        const last = Math.round((Date.UTC(year, m + 1, 1) - Date.UTC(year, 0, 1)) / 86400000);
-        const days = periods.filter(p => p.state === 'ID').reduce((s, p) => s + Math.max(0, Math.min(last, p.endDay) - Math.max(first, p.startDay) + 1), 0);
-        if (days > 15)
-            months++;
-    }
-    return months;
+    return monthsOfResidence(periods.filter(p => p.state === 'ID'), year, 'more_than_15_days');
 }
 /** Form 43 line 38: line 31 column B over column A, four decimal places, 0 to 1; 100% when A is negative and B positive. */
 export function idPercentage(idaho, federal) {
