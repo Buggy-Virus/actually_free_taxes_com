@@ -237,11 +237,15 @@
       "title": "Reciprocity with North Dakota",
       "form": "Form NR-2 (ND residents), ND Form NDW-R",
       "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
-      "status": "partial",
+      "status": "implemented",
       "engineFile": "src/state-rules/mt.ts",
       "engineAnchor": "reciprocalWith: ['ND'],",
-      "gap": "ND is correctly the only reciprocal state. The engine exempts all non-rental ND-sourced income, but the agreement covers only wages and salaries.",
-      "verified": null
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "2025 Form 2 instructions, North Dakota Reciprocity: a resident of one state is exempt from wage withholding and income tax on wages earned in the other; the agreement is with North Dakota only."
+      },
+      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: ND (North Dakota 2025 booklet) lists MT; Montana Form 2 instructions list ND only."
     },
     {
       "id": "MT.nonresident_sourcing",

@@ -269,13 +269,14 @@
       "authority": "https://forms.in.gov/Download.aspx?id=16921",
       "status": "partial",
       "engineAnchor": "reciprocalWith: ['KY', 'MI', 'OH', 'PA', 'WI'], // booklet p. 38, Group B",
-      "gap": "The five reciprocal states are correct, but reciprocity exempts only state tax on wages: residents of those states still owe Indiana county tax on Indiana wages, and the engine zeros the whole nonresident return including non-wage 1099 income. Separately, the Arizona rule lists IN in reciprocalWith (Arizona has no wage reciprocity with Indiana, only a credit arrangement), so an Indiana resident with Arizona wages is wrongly shown as owing no Arizona tax.",
+      "gap": "The five partner states are correct and each lists Indiana (KY, MI, OH, PA, WI entries); reciprocity now covers state tax on wages only, and Arizona no longer lists Indiana (its arrangement is a Form 309 credit rule, AZ.reciprocity). Remaining: residents of those states still owe Indiana county tax on Indiana wages (not figured).",
       "verified": {
         "date": "2026-11-30",
         "source": "https://forms.in.gov/Download.aspx?id=16915",
         "finding": "Booklet 2025 p. 38, Group B: Kentucky, Michigan, Ohio, Pennsylvania, Wisconsin, for wages, salaries, tips and commissions only."
       },
-      "engineFile": "src/state-rules/in.ts"
+      "engineFile": "src/state-rules/in.ts",
+      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: KY, MI, OH (Ohio 2025 IT 1040 booklet), PA (2025 PA-40 booklet p. 11), WI (Wisconsin 2025 Form 1 instructions) all list IN."
     },
     {
       "id": "IN.nonresident_sourcing",

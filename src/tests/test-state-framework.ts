@@ -271,4 +271,44 @@ const z = azForm309({ line7: 2086, line8: 47000, line9: 87000, line12: 2154, lin
 assert.deepStrictEqual([z['10-x10000'], z['11'], z['15-x10000'], z['16'], z['17']], [5402, 1127, 6824, 1470, 1127]);
 console.log('✓ Arizona Form 309 matches the instructions\' worked examples');
 
+// (h) WP-M2, reciprocity covers wages only. An Illinois resident with Wisconsin wages alone gets the reciprocity return;
+// with a 1099-NEC tagged to Wisconsin as well, Wisconsin (no nonresident hook yet) taxes that income on its
+// approximate nonresident return, and says the return is an approximation.
+const ilWi = (extra: boolean) => calculateTaxes(makeState({
+  year: 2025, residentState: 'IL', w2s: [{ box1: 50000, states: [{ state: 'WI', stateWages: 50000 }] }],
+  otherIncome: { ...makeState({}).otherIncome, sources: extra ? [{ id: 1, type: '1099-NEC', payer: 'N', amount: 20000, state: 'WI' }] : [] },
+})).stateReturnsCalc.find(r => r.state === 'WI')!;
+assert.strictEqual(ilWi(false).reciprocityExemption, true);
+const wiNec = ilWi(true);
+assert.strictEqual(wiNec.reciprocityExemption, false, 'nonemployee compensation is not covered by reciprocity');
+assert.strictEqual(wiNec.nonresidentApproximation, true);
+assert.ok(wiNec.stateTaxLiability > 0 && (wiNec.notes || []).some(n => n.includes('is an approximation')));
+console.log('✓ Reciprocity covers wages only; a state without the nonresident hook says its return is an approximation');
+
+// (i) WP-M2, reverse credit: a California resident with Arizona wages. Arizona (nonresidentCreditFor CA) credits the
+// California tax on Form 140NR and is marked, so California gives no Schedule S credit for it.
+const caAz = calculateTaxes(makeState({
+  year: 2025, residentState: 'CA',
+  w2s: [{ box1: 80000, states: [{ state: 'CA', stateWages: 80000 }] }, { box1: 40000, states: [{ state: 'AZ', stateWages: 40000 }] }],
+})).stateReturnsCalc;
+const azNr = caAz.find(r => r.state === 'AZ')!;
+const caRes = caAz.find(r => r.state === 'CA')!;
+assert.strictEqual(azNr.reverseCreditFor, 'CA');
+assert.ok((azNr.creditedStates || []).some(c => c.fromState === 'CA' && c.creditAllowed > 0));
+assert.ok(!(caRes.creditedStates || []).some(c => c.fromState === 'AZ'), 'no California credit for Arizona tax');
+console.log('✓ A reverse credit is taken on the nonresident return and not again at home');
+
+// (j) WP-M2, a resident state without its own credit schedule keeps the generic formula and says so (New Jersey with
+// Pennsylvania rent, which reciprocity does not cover).
+const njPa = calculateTaxes(makeState({
+  year: 2025, residentState: 'NJ', w2s: [{ box1: 50000, states: [{ state: 'PA', stateWages: 50000 }] }],
+  otherIncome: { ...makeState({}).otherIncome, scheduleERental: { grossRents: 18000, expenses: 5000, depreciation: 3000, propertyState: 'PA' } },
+})).stateReturnsCalc;
+const paNrRent = njPa.find(r => r.state === 'PA')!;
+assert.strictEqual(paNrRent.residentStatus, 'non_resident');
+assert.strictEqual(paNrRent.lines?.['1a'], 0, 'wages exempt under the agreement');
+assert.strictEqual(paNrRent.lines?.['6'], 10000, 'the rent stays taxed');
+assert.ok((njPa.find(r => r.state === 'NJ')!.notes || []).some(n => n.includes('credit for tax paid to other states (PA) is an approximation')));
+console.log('✓ A resident state without its own credit schedule says the credit is the generic formula');
+
 console.log('\nState framework checks passed.');

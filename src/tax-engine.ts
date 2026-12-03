@@ -3226,13 +3226,14 @@ export function calculateStateReturnsAndUnifiedSummary(
         const other = Object.entries(info.lines).filter(([k]) => !['9', '11', 'adj', '1z'].includes(k)).some(([, l]) => Math.abs(l.state) >= 0.5);
         if (recipHome && !other) nonResidentReturns.push(reciprocityReturn(stateWages));
         else nonResidentReturns.push(runModuleReturn(nrModule, { ...ctx, nonresident: info }));
-      } else if (recipHome && raw.rentalNet <= 0 && rulesForYear(nrModule, ctx.year)) {
+      } else if (recipHome && raw.rentalNet <= 0 && raw.other1099 <= 0 && rulesForYear(nrModule, ctx.year)) {
         nonResidentReturns.push(reciprocityReturn(stateWages));
       } else if (hasNonresidentMethod(nrModule) && !nrModule.nonresident) {
         nonResidentReturns.push(runModuleReturn(nrModule, ctx));
       } else {
-        // The old approximation. Reciprocity covers wages only: with rent from property in the state, only the rent is taxed.
-        const sourced = recipHome ? Math.max(0, raw.rentalNet) : stateWages;
+        // The old approximation. Reciprocity covers wages only: with rent from property in the state or other income
+        // tagged to it (1099s), only that income is taxed.
+        const sourced = recipHome ? Math.max(0, raw.rentalNet) + Math.max(0, raw.other1099) : stateWages;
         nonResidentReturns.push(legacyModuleNonresidentReturn(nrModule, ctx, filingStatus, sourced, docWithholding, localTax, raw.sourceFieldIds));
       }
       // WP-M2: a state that credits the home state's tax on its nonresident return (reverse credit). The home state gives

@@ -254,8 +254,12 @@
       "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
       "status": "implemented",
       "engineAnchor": "reciprocalWith: ['MD', 'VA'],",
-      "verified": null,
-      "notes": "Maryland and Virginia list DC; the DC module lists them back. A Maryland or Virginia resident with DC wages gets the $0 reciprocity return. DC taxes no nonresident's wages at all (see DC.nonresident_sourcing).",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "2025 D-40 booklet: a nonresident who had DC tax withheld files Form D-40B, Nonresident Request for Refund (filed electronically from tax year 2025). Maryland 2025 nonresident booklet lists DC among the reciprocal jurisdictions."
+      },
+      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: MD (Maryland 2025 nonresident booklet: DC residents with no MD abode for 183 days or more are exempt on MD wages) and VA (Virginia entry) both list DC; DC lists them back. DC taxes no nonresident wages at all: a nonresident files Form D-40B only for a refund of DC tax withheld (DC.nonresident_sourcing).",
       "engineFile": "src/state-rules/dc.ts",
       "testAnchor": "DC.2025.nonresident_md_reciprocity",
       "testFile": "coverage/cases/states/DC.json"
