@@ -3230,6 +3230,245 @@
         "stateReturnsCalc.ND.lines.20": 430,
         "stateReturnsCalc.ND.refund": 270
       }
+    },
+    {
+      "id": "ND.2025.nonresident_nv_wages",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28724-schedule-nd-1nr-2025.pdf",
+      "sourceNote": "Schedule ND-1NR 2025 and Form ND-1 2025, full-year nonresident (Nevada), single. W-2s: 40,000 for work in North Dakota (ND state line, 300 withheld) and 60,000 in Nevada. ND-1: line 1a = 100,000; line 1b federal taxable income = 100,000 - 15,750 = 84,250; no adjustments; line 18 = line 19 = 84,250. Schedule ND-1NR: line 1 A 100,000, B 40,000 (wages for work in North Dakota); line 9 A 100,000, B 40,000; line 16 = 100,000; line 17 = 0; line 18 = 40,000; line 19 = 100,000; line 20 = 0.4000; line 21 = 84,250; line 22 = Tax Table row 84,250-84,300, single: 698 (2025 booklet); line 23 = 698 x 0.4 = 279.2 = 279 = ND-1 line 20 = line 25. Withholding 300: refund 21.",
+      "covers": [
+        "ND.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 40000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ND.residentStatus": "non_resident",
+        "stateReturnsCalc.ND.lines.1b": 84250,
+        "stateReturnsCalc.ND.lines.NR-1B": 40000,
+        "stateReturnsCalc.ND.lines.NR-18": 40000,
+        "stateReturnsCalc.ND.lines.NR-19": 100000,
+        "stateReturnsCalc.ND.lines.NR-20-x10000": 4000,
+        "stateReturnsCalc.ND.lines.NR-22": 698,
+        "stateReturnsCalc.ND.lines.20": 279,
+        "stateReturnsCalc.ND.lines.21": 0,
+        "stateReturnsCalc.ND.totalTax": 279,
+        "stateReturnsCalc.ND.refund": 21
+      }
+    },
+    {
+      "id": "ND.2025.nonresident_mn_reciprocity_rent",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/2025-individual-income-tax-booklet.pdf",
+      "sourceNote": "2025 booklet 'Reciprocity': a Minnesota resident who returns home at least once a month is not taxed by North Dakota on compensation for personal services in North Dakota; Schedule ND-1NR line 1 Column B leaves out compensation exempt under the reciprocity agreement; rent from North Dakota property stays North Dakota-source income (line 6). Single, Minnesota resident: W-2 60,000 for work in North Dakota (no ND withholding); rental property in North Dakota: rents 30,000 less expenses 6,000 and depreciation 4,000 = 20,000. ND-1: line 1a = 80,000; line 1b = 80,000 - 15,750 = 64,250 = line 19. ND-1NR: line 1 A 60,000, B 0; line 6 A 20,000, B 20,000; line 9 A 80,000, B 20,000; line 18 = 20,000; line 19 = 80,000; line 20 = 0.2500; line 22 = Tax Table row 64,250-64,300, single: 308; line 23 = 308 x 0.25 = 77 = ND-1 line 20 = line 25 = balance due. Only North Dakota's lines are expected.",
+      "covers": [
+        "ND.nonresident_sourcing",
+        "ND.reciprocity"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 30000,
+            "expenses": 6000,
+            "depreciation": 4000,
+            "propertyState": "ND"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ND.residentStatus": "non_resident",
+        "stateReturnsCalc.ND.lines.1b": 64250,
+        "stateReturnsCalc.ND.lines.NR-1A": 60000,
+        "stateReturnsCalc.ND.lines.NR-1B": 0,
+        "stateReturnsCalc.ND.lines.NR-6B": 20000,
+        "stateReturnsCalc.ND.lines.NR-18": 20000,
+        "stateReturnsCalc.ND.lines.NR-20-x10000": 2500,
+        "stateReturnsCalc.ND.lines.NR-22": 308,
+        "stateReturnsCalc.ND.lines.20": 77,
+        "stateReturnsCalc.ND.totalTax": 77,
+        "stateReturnsCalc.ND.amountOwed": 77
+      }
+    },
+    {
+      "id": "ND.2025.resident_pa_wages_nd1cr",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28721-schedule-nd-cr-2025.pdf",
+      "sourceNote": "Schedule ND-1CR 2025, full-year North Dakota resident, single. W-2s: 60,000 in North Dakota (500 withheld) and 40,000 for work in Pennsylvania (PA state line). Pennsylvania nonresident PA-40: 40,000 x 3.07% = 1,228. ND-1: line 1a = 100,000; line 1b = 84,250 = line 18; line 20 = Tax Table row 84,250-84,300, single: 698. Schedule ND-1CR: line 1a = 100,000; line 1b = 40,000 (the wages sourced in Pennsylvania); line 1c = 40,000; line 2 = ND-1 line 1a 100,000 less line 5 (0) = 100,000; line 3 = 0.4000; line 4 = 698; line 5 = 279.2 = 279; line 6 = 1,228; line 7 = the smaller = 279 = ND-1 line 21. Line 25 = 698 - 279 = 419; withholding 500: refund 81.",
+      "covers": [
+        "ND.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ND",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 60000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 1228,
+        "stateReturnsCalc.ND.lines.20": 698,
+        "stateReturnsCalc.ND.lines.CR-PA-1a": 100000,
+        "stateReturnsCalc.ND.lines.CR-PA-1b": 40000,
+        "stateReturnsCalc.ND.lines.CR-PA-1c": 40000,
+        "stateReturnsCalc.ND.lines.CR-PA-2": 100000,
+        "stateReturnsCalc.ND.lines.CR-PA-3-x10000": 4000,
+        "stateReturnsCalc.ND.lines.CR-PA-5": 279,
+        "stateReturnsCalc.ND.lines.CR-PA-6": 1228,
+        "stateReturnsCalc.ND.lines.CR-PA-7": 279,
+        "stateReturnsCalc.ND.lines.21": 279,
+        "stateReturnsCalc.ND.credits.other_states.amount": 279,
+        "stateReturnsCalc.ND.totalTax": 419,
+        "stateReturnsCalc.ND.refund": 81
+      }
+    },
+    {
+      "id": "ND.2025.part_year_pa_wages_nd1cr",
+      "jurisdiction": "ND",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28721-schedule-nd-cr-2025.pdf",
+      "sourceNote": "Schedule ND-1CR 2025 (part-year residents, lines 8-11) and Schedule ND-1NR 2025. North Dakota January 1 - June 30, then Texas; single. W-2s: 40,000 in North Dakota (200 withheld), 20,000 for work in Pennsylvania while a North Dakota resident (PA state line, assigned to the North Dakota period with Pennsylvania as its source), 30,000 in Texas. Pennsylvania nonresident PA-40: 20,000 x 3.07% = 614. ND-1: line 1a = 90,000; line 1b = 74,250 = line 19. ND-1NR: line 1 A 90,000, B 60,000; line 18 = 60,000; line 19 = 90,000; line 20 = 0.6667; line 22 = Tax Table row 74,250-74,300, single: 503; line 23 = 503 x 0.6667 = 335.35 = 335 = ND-1 line 20. ND-1CR: line 1a = 90,000; line 1b = 20,000; line 1c = 20,000; line 2 = ND-1NR line 18 = 60,000; line 3 = 0.3333; line 4 = 335; line 5 = 111.66 = 112; line 6 = 614; line 8 = 20,000; line 9 = 1; line 10 = 614; line 11 = the smaller = 112 = ND-1 line 21. Line 25 = 335 - 112 = 223; withholding 200: balance due 23.",
+      "covers": [
+        "ND.credit_other_states",
+        "ND.part_year",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "ND",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ND",
+                "stateWages": 40000,
+                "stateTaxWithheld": 200
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 20000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1,
+            "state": "PA"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ND.residentStatus": "part_year",
+        "stateReturnsCalc.PA.totalTax": 614,
+        "stateReturnsCalc.ND.lines.NR-1B": 60000,
+        "stateReturnsCalc.ND.lines.NR-18": 60000,
+        "stateReturnsCalc.ND.lines.NR-20-x10000": 6667,
+        "stateReturnsCalc.ND.lines.NR-22": 503,
+        "stateReturnsCalc.ND.lines.20": 335,
+        "stateReturnsCalc.ND.lines.CR-PA-1b": 20000,
+        "stateReturnsCalc.ND.lines.CR-PA-1c": 20000,
+        "stateReturnsCalc.ND.lines.CR-PA-2": 60000,
+        "stateReturnsCalc.ND.lines.CR-PA-3-x10000": 3333,
+        "stateReturnsCalc.ND.lines.CR-PA-5": 112,
+        "stateReturnsCalc.ND.lines.CR-PA-9-x10000": 10000,
+        "stateReturnsCalc.ND.lines.CR-PA-10": 614,
+        "stateReturnsCalc.ND.lines.CR-PA-11": 112,
+        "stateReturnsCalc.ND.lines.21": 112,
+        "stateReturnsCalc.ND.totalTax": 223,
+        "stateReturnsCalc.ND.amountOwed": 23
+      }
     }
   ]
 }
