@@ -11,14 +11,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 413 | 0 | 138 | 42 | 233 | 116 | 9 |
-| States + DC | 2206 | 21 | 167 | 402 | 1616 | 253 | 13 |
+| States + DC | 2238 | 21 | 168 | 402 | 1647 | 253 | 13 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 2619 | 21 | 305 | 444 | 1849 | 372 | 25 |
+| All | 2651 | 21 | 306 | 444 | 1880 | 372 | 25 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 808 | 6 | 101 | 193 | 508 |
-| 2025 | 1284 | 7 | 168 | 206 | 903 |
+| 2024 | 819 | 6 | 101 | 193 | 519 |
+| 2025 | 1305 | 7 | 169 | 206 | 923 |
 | 2026 | 527 | 8 | 36 | 45 | 438 |
 
 ## By jurisdiction
@@ -31,7 +31,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Alabama (AL) | 33 | 0 | 0 | 12 | 21 | 1 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Arizona (AZ) | 38 | 0 | 6 | 3 | 29 | 7 | 0 |
-| Arkansas (AR) | 60 | 0 | 6 | 18 | 36 | 2 | 0 |
+| Arkansas (AR) | 62 | 0 | 6 | 18 | 38 | 2 | 0 |
 | California (CA) | 72 | 0 | 3 | 24 | 45 | 3 | 0 |
 | Colorado (CO) | 59 | 0 | 0 | 10 | 49 | 5 | 0 |
 | Connecticut (CT) | 81 | 0 | 17 | 20 | 44 | 8 | 0 |
@@ -43,28 +43,28 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Idaho (ID) | 29 | 0 | 0 | 0 | 29 | 6 | 0 |
 | Illinois (IL) | 76 | 19 | 0 | 0 | 57 | 5 | 0 |
 | Indiana (IN) | 74 | 0 | 20 | 8 | 46 | 4 | 0 |
-| Iowa (IA) | 40 | 0 | 5 | 1 | 34 | 6 | 1 |
-| Kansas (KS) | 41 | 0 | 2 | 18 | 21 | 11 | 0 |
+| Iowa (IA) | 43 | 0 | 5 | 1 | 37 | 6 | 1 |
+| Kansas (KS) | 44 | 0 | 2 | 18 | 24 | 11 | 0 |
 | Kentucky (KY) | 57 | 0 | 3 | 20 | 34 | 5 | 0 |
-| Louisiana (LA) | 33 | 0 | 0 | 8 | 25 | 4 | 0 |
+| Louisiana (LA) | 36 | 0 | 0 | 8 | 28 | 4 | 0 |
 | Maine (ME) | 52 | 0 | 0 | 14 | 38 | 6 | 0 |
 | Maryland (MD) | 61 | 0 | 3 | 12 | 46 | 4 | 1 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 49 | 0 | 4 | 2 | 43 | 9 | 1 |
-| Minnesota (MN) | 60 | 0 | 0 | 10 | 50 | 2 | 1 |
-| Mississippi (MS) | 55 | 0 | 2 | 0 | 53 | 7 | 0 |
-| Missouri (MO) | 25 | 0 | 4 | 0 | 21 | 2 | 0 |
+| Minnesota (MN) | 64 | 0 | 0 | 10 | 54 | 2 | 1 |
+| Mississippi (MS) | 58 | 0 | 3 | 0 | 55 | 7 | 0 |
+| Missouri (MO) | 27 | 0 | 4 | 0 | 23 | 2 | 0 |
 | Montana (MT) | 35 | 0 | 3 | 0 | 32 | 1 | 0 |
-| Nebraska (NE) | 27 | 0 | 0 | 0 | 27 | 10 | 0 |
+| Nebraska (NE) | 30 | 0 | 0 | 0 | 30 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Jersey (NJ) | 48 | 0 | 3 | 10 | 35 | 8 | 0 |
-| New Mexico (NM) | 40 | 0 | 9 | 3 | 28 | 9 | 0 |
+| New Mexico (NM) | 43 | 0 | 9 | 3 | 31 | 9 | 0 |
 | New York (NY) | 62 | 0 | 2 | 18 | 42 | 8 | 0 |
 | North Carolina (NC) | 67 | 0 | 0 | 16 | 51 | 8 | 0 |
-| North Dakota (ND) | 67 | 0 | 0 | 15 | 52 | 9 | 0 |
+| North Dakota (ND) | 70 | 0 | 0 | 15 | 55 | 9 | 0 |
 | Ohio (OH) | 62 | 0 | 11 | 0 | 51 | 2 | 0 |
-| Oklahoma (OK) | 40 | 0 | 3 | 12 | 25 | 6 | 0 |
+| Oklahoma (OK) | 43 | 0 | 3 | 12 | 28 | 6 | 0 |
 | Oregon (OR) | 49 | 0 | 7 | 9 | 33 | 2 | 0 |
 | Pennsylvania (PA) | 90 | 0 | 4 | 20 | 66 | 3 | 0 |
 | Rhode Island (RI) | 38 | 0 | 2 | 13 | 23 | 6 | 0 |
