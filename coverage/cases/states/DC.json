@@ -1866,6 +1866,178 @@
         "stateReturnsCalc.DC.lines.24": 2594,
         "stateReturnsCalc.DC.refund": 406
       }
+    },
+    {
+      "id": "DC.2025.nonresident_az_wages_d40b",
+      "jurisdiction": "DC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 D-40 booklet, Who must file (D-40 for residents, statutory residents and part-year residents) and p. 8: 'If you were not a DC resident and you had DC taxes withheld ... file Form D-40B, Nonresident Request for Refund'. Single, Arizona resident (no DC abode): DC W-2 50,000 with DC tax withheld 2,000. DC tax 0; refund 2,000 (Form D-40B).",
+      "covers": [
+        "DC.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.D40B": 2000,
+        "stateReturnsCalc.DC.totalTax": 0,
+        "stateReturnsCalc.DC.refund": 2000
+      }
+    },
+    {
+      "id": "DC.2025.resident_ny_wages_calc_k",
+      "jurisdiction": "DC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "Two-state case. 2025 D-40 booklet: Schedule U instructions ('The tax paid to a State is the total state tax liability shown on the state tax return ... limited to the rate of tax charged in the District') and Calculation K (p. 16: a tax paid to the other state; b income subject to its tax, without deductions, included in DC AGI and received while a DC resident; c D-40 line 16; d = b / c; e line 20; f = e x d; g lesser of a and f, to Schedule U Part 1a line 2); tax table (60,000-99,999 rows one dollar under the schedule). 2025 New York IT-203. Single, DC resident: DC W-2 70,000 (withholding 4,000); New York W-2 30,000. D-40 line 16 = 100,000; line 18 = 15,000; line 19 = 85,000; line 20 (table 85,000-85,050: 400 + 1,800 + 1,300 + 25,025 x 8.5% = 5,627.13, less 1) = 5,626. IT-203 (as figured here): 4,952 x .3000 = 1,485.60 = 1,486. Calculation K: a 1,486; b 30,000; c 100,000; d .3000; e 5,626; f 1,687.80 = 1,688; g 1,486. Line 24 = 4,140; owed 140.",
+      "covers": [
+        "DC.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DC",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 70000,
+                "stateTaxWithheld": 4000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.totalTax": 1486,
+        "stateReturnsCalc.DC.lines.20": 5626,
+        "stateReturnsCalc.DC.lines.CK-NY-b": 30000,
+        "stateReturnsCalc.DC.lines.CK-NY-f": 1688,
+        "stateReturnsCalc.DC.lines.CK-NY-g": 1486,
+        "stateReturnsCalc.DC.lines.U-2": 1486,
+        "stateReturnsCalc.DC.totalTax": 4140,
+        "stateReturnsCalc.DC.amountOwed": 140
+      }
+    },
+    {
+      "id": "DC.2024.resident_md_rent_calc_k",
+      "jurisdiction": "DC",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_021925.pdf",
+      "sourceNote": "Two-state case. 2024 D-40 booklet Calculation K (lines a-g, same text as 2025) and tax table; Maryland 2024 Form 502CR Group II (Maryland exempts a DC resident's wages only; rent stays taxed) and nonresident Form 505 / 505NR (MD.2024 module). Single, DC resident: DC W-2 50,000; Maryland W-2 20,000 (exempt there); rental property in Maryland 18,000 - 5,000 - 3,000 = 10,000. D-40 line 16 = 80,000; line 18 = 14,600; line 19 = 65,400; line 20 (table 65,400-65,450: 3,500 + 5,425 x 8.5% = 3,961.13, less 1) = 3,960. Maryland nonresident tax on the rent (as figured here) 650. Calculation K: a 650; b 10,000 (the Maryland wages left out); c 80,000; d .1250; e 3,960; f 495; g 495. Line 24 = 3,465.",
+      "covers": [
+        "DC.credit_other_states",
+        "DC.reciprocity"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DC",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 18000,
+            "expenses": 5000,
+            "depreciation": 3000,
+            "propertyState": "MD"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.totalTax": 650,
+        "stateReturnsCalc.DC.lines.20": 3960,
+        "stateReturnsCalc.DC.lines.CK-MD-b": 10000,
+        "stateReturnsCalc.DC.lines.CK-MD-d-x10000": 1250,
+        "stateReturnsCalc.DC.lines.CK-MD-g": 495,
+        "stateReturnsCalc.DC.totalTax": 3465
+      }
+    },
+    {
+      "id": "DC.2025.resident_va_rent_virginia_credits",
+      "jurisdiction": "DC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-763-instructions.pdf",
+      "sourceNote": "Two-state case. 2025 Form 763 instructions (line 24: Virginia credits nonresidents who live in Arizona, California, the District of Columbia or Oregon on Schedule OSC) and 2025 Schedule OSC (Form 763: line 8 = line 4 / line 3, line 9 = line 5 x line 8, line 10 the lesser of lines 7 and 9); 2025 D-40 booklet. The credit goes on the Virginia return, so DC takes none (Calculation K is not completed for Virginia). Single, DC resident: DC W-2 60,000; rental property in Virginia 18,000 - 5,000 - 3,000 = 10,000. D-40: line 16 = 70,000; line 19 = 55,000; line 18 = 15,000; line 20 (table 55,000-55,050, midpoint 55,025: 400 + 1,800 + 15,025 x 6.5% = 3,176.63) = 3,177. Form 763: line 15 = 70,000 - 8,750 - 930 = 60,320; 10,000 / 70,000 = 14.3%; line 17 = 8,625.76 = 8,626; line 18 = 60 + 60 + 3,626 x 5% = 301.30 = 301. OSC: line 3 = 55,000 (DC taxable income); line 4 = 8,626; line 5 = 3,177; line 8 = 15.7%; line 9 = 498.79 = 499; line 10 = 301. Virginia tax 0; DC tax 3,177.",
+      "covers": [
+        "DC.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "DC",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 18000,
+            "expenses": 5000,
+            "depreciation": 3000,
+            "propertyState": "VA"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DC.lines.20": 3177,
+        "stateReturnsCalc.DC.lines.U-2": 0,
+        "stateReturnsCalc.DC.totalTax": 3177,
+        "stateReturnsCalc.VA.lines.18": 301,
+        "stateReturnsCalc.VA.lines.OSC-DC-10": 301,
+        "stateReturnsCalc.VA.totalTax": 0
+      }
     }
   ]
 }

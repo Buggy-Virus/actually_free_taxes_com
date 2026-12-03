@@ -3188,6 +3188,193 @@
         "stateReturnsCalc.WV.lines.10": 21,
         "stateReturnsCalc.WV.refund": 79
       }
+    },
+    {
+      "id": "WV.2025.nonresident_nv_wages",
+      "jurisdiction": "WV",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "2025 IT-140 booklet: 'Nonresidents and part-year residents must first complete lines 1 through 7 of Form IT-140, then complete Schedule A'; Schedule A column C (income from West Virginia sources while a nonresident); Part I lines 1-4 (line 1 'apply the appropriate tax rate schedule ... to the amount shown on line 7'; line 4 'divide line 2 by line 3, round to 4 decimal places and multiply the result by line 1'); Rate Schedule I p. 35. Single, Nevada resident: West Virginia W-2 60,000 (withholding 2,000), Nevada W-2 40,000. IT-140 line 1 = line 4 = 100,000; line 6 = 2,000; line 7 = 98,000. Part I line 1 = 10,000 x 2.22% + 15,000 x 2.96% + 15,000 x 3.33% + 20,000 x 4.44% + 38,000 x 4.82% = 222 + 444 + 499.50 + 888 + 1,831.60 = 3,885.10 = 3,885; line 2 = Schedule A line 26 = 60,000; line 3 = 100,000; ratio .6000; line 4 = 2,331 = IT-140 line 8. Owed 2,331 - 2,000 = 331.",
+      "covers": [
+        "WV.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.7": 98000,
+        "stateReturnsCalc.WV.lines.A-14C": 60000,
+        "stateReturnsCalc.WV.lines.A-I-1": 3885,
+        "stateReturnsCalc.WV.lines.A-I-ratio-x10000": 6000,
+        "stateReturnsCalc.WV.lines.8": 2331,
+        "stateReturnsCalc.WV.totalTax": 2331,
+        "stateReturnsCalc.WV.amountOwed": 331
+      }
+    },
+    {
+      "id": "WV.2025.nonresident_pa_reciprocity_rent",
+      "jurisdiction": "WV",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "2025 IT-140 booklet, Schedule A Part II (residents of Kentucky, Maryland, Ohio, Pennsylvania or Virginia qualify only when their 'only West Virginia source income was from wages and salaries'; otherwise Schedule A and Part I report the income from West Virginia sources) and Schedule E instructions (the agreements cover wage and salary income; other income is taxed). Single, Pennsylvania resident: West Virginia W-2 50,000; rental property in West Virginia 18,000 - 5,000 - 3,000 = 10,000. The wages are exempt; the rent is not. IT-140 line 7 = 60,000 - 2,000 = 58,000. Part I line 1 = 222 + 444 + 499.50 + 18,000 x 4.44% (799.20) = 1,964.70 = 1,965; line 2 = 10,000 (column C, wages left out); ratio 10,000 / 60,000 = .1667; line 4 = 327.57 = 328.",
+      "covers": [
+        "WV.nonresident_sourcing",
+        "WV.reciprocity"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 18000,
+            "expenses": 5000,
+            "depreciation": 3000,
+            "propertyState": "WV"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WV.lines.A-14A": 60000,
+        "stateReturnsCalc.WV.lines.A-14C": 10000,
+        "stateReturnsCalc.WV.lines.A-I-1": 1965,
+        "stateReturnsCalc.WV.lines.A-I-ratio-x10000": 1667,
+        "stateReturnsCalc.WV.totalTax": 328
+      }
+    },
+    {
+      "id": "WV.2025.resident_ny_wages_schedule_e",
+      "jurisdiction": "WV",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "Two-state case. 2025 Schedule E (form p. 14, instructions p. 33) and tax table; 2025 New York IT-203. Single, West Virginia resident: West Virginia W-2 60,000 (withholding 2,500); New York W-2 30,000. IT-140 line 4 = 90,000; line 7 = 88,000; line 8 (table 88,000-88,050) = 3,404. IT-203 (as figured here): tax on 90,000 as a resident 4,352 x 30,000 / 90,000 (.3333) = 1,451. Schedule E: line 1 = 1,451; line 2 = 3,404; line 3 = 30,000; line 4 = 90,000; line 5 = 3,404 x 30,000 / 90,000 = 1,134.67 = 1,135; line 6 = 88,000 - 30,000 = 58,000; line 7 (rate schedule) = 1,964.70 = 1,965; line 8 = 1,439; line 9 = 3,404 (no other Recap credits); line 10 = 1,135. Line 10 IT-140 = 2,269; refund 231.",
+      "covers": [
+        "WV.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.totalTax": 1451,
+        "stateReturnsCalc.WV.lines.8": 3404,
+        "stateReturnsCalc.WV.lines.E-NY-5": 1135,
+        "stateReturnsCalc.WV.lines.E-NY-7": 1965,
+        "stateReturnsCalc.WV.lines.E-NY-8": 1439,
+        "stateReturnsCalc.WV.lines.E-NY-10": 1135,
+        "stateReturnsCalc.WV.lines.R-1": 1135,
+        "stateReturnsCalc.WV.totalTax": 2269,
+        "stateReturnsCalc.WV.refund": 231
+      }
+    },
+    {
+      "id": "WV.2024.resident_pa_rent_schedule_e",
+      "jurisdiction": "WV",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "Two-state case. 2024 Schedule E and instructions ('West Virginia residents cannot claim the Schedule E credit if the credit claimed is for state income taxes paid on wage and salary ... earned in ... Pennsylvania'; other income is permitted), 2024 tax table and Rate Schedule I (2.36%, 3.15%, 3.54%, 4.72%, 5.12%); 2024 PA-40. Single, West Virginia resident: West Virginia W-2 50,000; Pennsylvania W-2 20,000 (exempt there); rental property in Pennsylvania 18,000 - 5,000 - 3,000 = 10,000. PA-40 (nonresident): rents 10,000 x 3.07% = 307. IT-140 line 4 = 80,000; line 7 = 78,000; line 8 (table 78,000-78,050) = 3,106. Schedule E: line 1 = 307; line 2 = 3,106; line 3 = 10,000 (the Pennsylvania wages left out); line 4 = 80,000; line 5 = 388.25 = 388; line 6 = 68,000; line 7 = 236 + 472.50 + 531 + 944 + 8,000 x 5.12% (409.60) = 2,593.10 = 2,593; line 8 = 513; line 9 = 3,106; line 10 = 307. IT-140 line 10 = 2,799.",
+      "covers": [
+        "WV.credit_other_states",
+        "WV.reciprocity"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WV",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 18000,
+            "expenses": 5000,
+            "depreciation": 3000,
+            "propertyState": "PA"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 307,
+        "stateReturnsCalc.WV.lines.8": 3106,
+        "stateReturnsCalc.WV.lines.E-PA-3": 10000,
+        "stateReturnsCalc.WV.lines.E-PA-5": 388,
+        "stateReturnsCalc.WV.lines.E-PA-7": 2593,
+        "stateReturnsCalc.WV.lines.E-PA-10": 307,
+        "stateReturnsCalc.WV.totalTax": 2799
+      }
     }
   ]
 }

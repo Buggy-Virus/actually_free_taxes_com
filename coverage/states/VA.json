@@ -275,15 +275,16 @@
       "form": "Form 760 line 24; Schedule OSC",
       "authority": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
       "status": "partial",
-      "engineAnchor": "legacyOtherStateCredit(ctx, lines['18'], lines['9']);",
-      "testAnchor": null,
-      "gap": "Line 24 still uses the pre-M2 generic formula (common legacyOtherStateCredit): tax times other-state income over VAGI, limited to the other state's approximated tax. Schedule OSC (income taxed by both states over Virginia taxable income, only earned income, business income and gains from tangible property, and no credit for income taxed by AZ, CA, DC or OR) is WP-M2. For 2025 the low-income credit is limited to line 18 less this credit, as Schedule ADJ line 17 says.",
+      "engineAnchor": "export function vaScheduleOsc(",
+      "testAnchor": "VA.2025.resident_pa_1099nec_osc",
+      "gap": "Schedule OSC is figured per state for 2024 and 2025 (2026 on the 2025 form). Resident and part-year (Form 760, 760PY): no credit for income taxed by Arizona, California, Oregon (claimed on their nonresident returns) or the District of Columbia; line 3 the qualifying income (earned income, business income, capital gains) the income split sources to that state while a Virginia resident, without wages of a DC, KY, MD, PA or WV job (exempt there), at most that state's income; line 4 Virginia taxable income; line 5 the other state's tax after its own credits, in the share of line 3 in its income; line 7 Virginia tax; line 8 line 3 / line 4, one decimal (the Border State Computation's 100% when the only other state is KY, MD, NC or WV, the income is wages or business income and line 4 is at least line 3); line 9 = line 7 x line 8; line 10 the lesser of lines 5 and 9. Nonresident (Form 763): credit for residents of AZ, CA, DC and OR only; line 3 the home state's taxable income, line 4 line 17, line 5 its tax, line 7 line 18, line 8 line 4 / line 3, line 10 the lesser of lines 7 and 9. Remaining: line 3 for a resident is the other state's income as its return defines it, not its taxable income after its own deductions (the app's reading); S-corporation tax paid by the entity, pass-through entity taxes, dual residents and local taxes are not asked.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-03",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Form 760 line 24 and Schedule ADJ line 17 (2025): nonrefundable credit limited to line 18 reduced by the Schedule OSC credit. Schedule OSC itself not re-read (WP-M2)."
+        "finding": "2024 and 2025 Schedule OSC (taxforms schedule-osc-<year>.pdf) and the Schedule OSC instructions in the 2024 and 2025 Form 760 and Form 763 booklets read 2026-12-03 (the separate OSC instruction PDFs return 404). Lines 1-10 per state; line 8 'If filing Form 760 or Form 760PY, divide Line 3 by Line 4. If filing Form 763, divide Line 4 by Line 3. Compute to one decimal place'; line 9 'If filing Form 763, multiply Line 5 by Line 8'; line 10 'If filing Form 763, enter the lesser of Line 7 or Line 9'. 760 booklet: no credit to Virginia residents for tax paid to Arizona, California, Oregon (claim it there) or the District of Columbia; qualifying income is earned or business income and gains from tangible property. 763 booklet line 24: nonresidents of Arizona, California, DC and Oregon claim Schedule OSC. No worked example with figures."
       },
-      "engineFile": "src/state-rules/va.ts"
+      "engineFile": "src/state-rules/va.ts",
+      "testFile": "coverage/cases/states/VA.json"
     },
     {
       "id": "VA.reciprocity",
@@ -291,17 +292,17 @@
       "title": "Reciprocal agreements with DC, KY, MD, PA and WV (Form VA-4 / 763-S refund)",
       "form": "Form 763-S; Form VA-4",
       "authority": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "reciprocalWith: ['DC', 'KY', 'MD', 'PA', 'WV'],",
-      "testAnchor": null,
-      "gap": "The list (DC, KY, MD, PA, WV) is right and each partner lists Virginia (DC module; KY entry; Maryland 2025 nonresident booklet; 2025 PA-40 booklet; WV entry). Reciprocity now covers wages only, and Arizona no longer lists Virginia (a Form 309 credit rule; AZ.reciprocity). Remaining: Virginia exempts KY and DC residents only if they commute daily and MD, PA and WV residents only if present 183 days or less, which the app does not ask.",
+      "testAnchor": "VA.2024.nonresident_md_reciprocity_rent",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Booklet p. 7: exceptions for residents of KY and DC (daily commuters) and MD, PA, WV (183 days or less) whose only Virginia income is wages."
+        "date": "2026-12-03",
+        "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-763-instructions.pdf",
+        "finding": "2024 and 2025 Form 763 instructions, 'Exceptions for Certain Nonresidents': residents of Kentucky and the District of Columbia who commute daily, and residents of Maryland, Pennsylvania and West Virginia, whose only Virginia income is wages, are not taxed on them (other Virginia income is). 2025 Form 760 booklet p. 7 (same list). Pair check: DC (dc.ts), KY, MD (2025 Form 502CR Group II), PA (2025 PA-40 booklet) and WV (wv.ts) all list Virginia."
       },
       "engineFile": "src/state-rules/va.ts",
-      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: DC, KY, MD, PA, WV all list VA."
+      "notes": "WP-M2 (2026-12-03): wages only. Virginia wages of a resident of DC, KY, MD, PA or WV are left out of column B of the Form 763 allocation table; rent and 1099 income sourced to Virginia stay taxed. The daily-commute condition for KY and DC residents and the 183-day condition for MD, PA and WV residents are not asked (noted on the return). Arizona: az.ts lists Virginia among the states whose residents claim the credit on the Arizona nonresident return and gives Arizona residents none for Virginia; the 760 and 763 booklets agree (Virginia gives its residents no credit for Arizona tax and credits Arizona residents on Form 763). No disagreement.",
+      "testFile": "coverage/cases/states/VA.json"
     },
     {
       "id": "VA.nonresident_sourcing",
@@ -310,15 +311,16 @@
       "form": "Form 763",
       "authority": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-763-instructions.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "testAnchor": null,
-      "gap": "Pre-M2 approximation in the module: income sourced to Virginia less the whole standard deduction for the year, at the one rate schedule (the old table's 2024 deduction and invented head-of-household brackets are gone). Form 763 (proration of deductions and exemptions by the Virginia share of income) is WP-M2.",
+      "engineAnchor": "export function vaNonresidentAllocation(",
+      "testAnchor": "VA.2025.nonresident_nv_wages",
+      "gap": "Form 763 is figured for 2024 and 2025 (2026 on the 2025 form): lines 1-15 as for a resident (federal AGI, Schedule 763 ADJ, the whole standard deduction and exemptions); the Nonresident Allocation Percentage Table (lines 1-11 column A the whole-year income by kind, column B the Virginia-source part from the income split; lines 12 and 14 totals; line 15 column B / column A, one decimal, 0.1%-100%); line 17 = line 15 x line 16; line 18 tax on line 17 from the rate schedule; no Spouse Tax Adjustment; the Virginia EIC 20% nonrefundable (or the low-income credit) after Schedule OSC; Virginia wages of residents of DC, KY, MD, PA and WV left out of column B (reciprocity). Remaining: the table's lines 2-11 use the income split's kinds (no separate lump-sum distribution or Virginia-source pass-through amounts on line 13); Virginia Schedule A on Form 763 is the whole-year amount as the instructions say; the Filing Status 4 (married, one spouse nonresident) combined return and the 763 military-spouse exemption are not asked.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
-        "finding": "Form 763 not re-read (WP-M2); the deduction and schedule are the resident figures read for this package."
+        "date": "2026-12-03",
+        "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-763-instructions.pdf",
+        "finding": "2024 and 2025 Form 763 (taxforms 763-<year>.pdf) and instructions read 2026-12-03: line 16 'Percentage from Nonresident Allocation Percentage Table'; table line 15 'Divide Line 14, Column B, by Line 14, Column A ... one decimal place, showing no more than 100% or less than 0%. Example: 0.3163 becomes 31.6%'; line 17 'Multiply Line 15 by the decimal on Line 16'; line 24 Schedule OSC for nonresidents of Arizona, California, the District of Columbia and Oregon."
       },
-      "engineFile": "src/state-rules/va.ts"
+      "engineFile": "src/state-rules/va.ts",
+      "testFile": "coverage/cases/states/VA.json"
     },
     {
       "id": "VA.part_year",
@@ -327,7 +329,7 @@
       "form": "Form 760PY, Virginia Schedule of Income, Schedule 760PY ADJ",
       "authority": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
       "status": "partial",
-      "gap": "Form 760PY is figured for 2024 and 2025 (2026 uses the module's 2026 figures, as the resident return): line 1 federal AGI; the Schedule of Income from the residency split (W-2 state lines; other items by days unless assigned) with line 7 the income of the period outside Virginia; lines 5 and 6 and the computed Schedule 760PY ADJ amounts (other-state bond interest, U.S. obligation interest, unemployment) limited to the Virginia-period share; the age deduction and all exemptions times the Ratio Schedule factor (days on a 365-day calendar, three places; exemptions not prorated when all income is of the Virginia period); the standard deduction times the Standard Deductions Worksheet percentage (three places), after the dependent's earned-income limit; the low-income credit or the 20% nonrefundable Virginia EIC on whole-year family income, limited to the tax (no refundable EIC on 760PY); no Spouse Tax Adjustment. Remaining: Virginia Schedule A itemized deductions are each prorated by days of residence (the app has no payment dates; 760PY allows only expenses paid while a resident); typed Schedule ADJ additions, subtractions and deductions and conformity modifications are taken as entered for the Virginia period; one residency period for both spouses (760PY prorates each spouse by his or her own period) and no Filing Status 4 combined return; Schedule OSC for the Virginia period and Form 763 for Virginia-source income of the nonresident period are WP-M2.",
+      "gap": "Form 760PY is figured for 2024 and 2025 (2026 uses the module's 2026 figures, as the resident return): line 1 federal AGI; the Schedule of Income from the residency split (W-2 state lines; other items by days unless assigned) with line 7 the income of the period outside Virginia; lines 5 and 6 and the computed Schedule 760PY ADJ amounts (other-state bond interest, U.S. obligation interest, unemployment) limited to the Virginia-period share; the age deduction and all exemptions times the Ratio Schedule factor (days on a 365-day calendar, three places; exemptions not prorated when all income is of the Virginia period); the standard deduction times the Standard Deductions Worksheet percentage (three places), after the dependent's earned-income limit; the low-income credit or the 20% nonrefundable Virginia EIC on whole-year family income, limited to the tax (no refundable EIC on 760PY); no Spouse Tax Adjustment. Remaining: Virginia Schedule A itemized deductions are each prorated by days of residence (the app has no payment dates; 760PY allows only expenses paid while a resident); typed Schedule ADJ additions, subtractions and deductions and conformity modifications are taken as entered for the Virginia period; one residency period for both spouses (760PY prorates each spouse by his or her own period) and no Filing Status 4 combined return; Virginia-source income received in the nonresident period goes on a separate Form 763 (the 760PY instructions, 'Which Form to File'), which the app does not file for a part-year resident. Schedule OSC is figured for the Virginia period (VA.credit_other_states).",
       "verified": {
         "date": "2026-12-02",
         "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
@@ -345,7 +347,7 @@
       "form": "Form 760 line 23; Schedule ADJ Section D",
       "authority": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
       "status": "implemented",
-      "engineAnchor": "adj['16b'] = py ? 0 : dollars(adj['14'] * rules.eic.refundableRate);",
+      "engineAnchor": "adj['16b'] = py || nr ? 0 : dollars(adj['14'] * rules.eic.refundableRate);",
       "testAnchor": "VA.2025.hoh_two_children_refundable_eic",
       "gap": null,
       "verified": {

@@ -271,14 +271,20 @@
     {
       "id": "MD.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for income tax paid to other states (Form 502CR Part A), including against county tax",
+      "title": "Credit for income tax paid to other states (Form 502CR Part A)",
       "form": "Form 502CR",
-      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
+      "authority": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf",
       "status": "partial",
-      "engineAnchor": "legacyOtherStateCredit(ctx, mdTaxTotal, Math.max(0, lines['16']));",
-      "gap": "502CR Part A uses the generic pre-M2 formula; the local tax credit (Part BB, line 31) is not figured. WP-M2 / WP-L1.",
-      "verified": null,
-      "engineFile": "src/state-rules/md.ts"
+      "engineAnchor": "export function md502crPartA(ctx: StateContext, rules: MdYearRules",
+      "gap": "502CR Part A is figured per state for full-year and part-year residents (2024, 2025; 2026 on the 2025 form): line 1 Form 502 line 20; line 2 the income of the Maryland resident period the income split sources to that state, without wages earned in DC, PA, VA or WV (Group II), at most the income that state's return taxes; line 4 tax on line 3 from the table or worksheet; lines 5-8 the 2% capital gain part (2025 on); line 9 Form 502 lines 21 + 21b; line 10; line 15 the other state's tax after its own credits (a part-year resident: its share on line 2 income); line 17 = lesser of lines 10 and 16. Nonresidents get none. Remaining: line 2 is the other state's income as its return defines it, not its taxable net income after its deductions (the app's reading of 'taxable net income in other state ... taxable in both'); the local lines 11-13 and Part BB (credit against the county tax, and Pennsylvania local tax on line 15) wait for WP-L1; dual residents, taxes paid by pass-through entities (and the addback t), territories and the other-state local taxes listed in Administrative Release 42 are not asked.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf",
+        "finding": "2024 and 2025 Form 502CR Part A (lines 1-18) and instructions: Groups I (credit), II (PA, VA, DC, WV reciprocal for wages, salaries, tips and commissions only) and III (no income tax); 'Nonresidents (filing Form 505, 515 or 504) are not eligible for this credit'; 'If you were a part-year resident, do not claim a credit for tax paid on nonresident income included on Line 12, Form 502'; a separate Part A per state, totals on Part AA line 1 and Part BB line 1. Administrative Release 42 (marylandtaxes.gov ar_it42.pdf, 03/19): line 2 is the taxable net income in the other state; when state and local taxes are paid, the larger income. No worked example with figures for lines 1-17."
+      },
+      "engineFile": "src/state-rules/md.ts",
+      "testFile": "coverage/cases/states/MD.json",
+      "testAnchor": "MD.2025.resident_ny_wages_502cr"
     },
     {
       "id": "MD.reciprocity",
@@ -290,27 +296,36 @@
       "engineAnchor": "reciprocalWith: ['DC', 'PA', 'VA', 'WV'],",
       "verified": {
         "date": "2026-12-03",
-        "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/nonresident-booklet.pdf",
-        "finding": "2025 nonresident booklet (Form 505): \"The District of Columbia, Pennsylvania or Virginia: If you did not maintain a place of abode in Maryland for more than six months (183 days or more) of 2025, you are exempt from Maryland tax on your Maryland wage and salary income\"; West Virginia residents are exempt on all Maryland wage and salary income regardless of time spent in Maryland."
+        "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/502cr.pdf",
+        "finding": "2025 Form 502CR instructions, Group II: 'Reciprocal for wages, salaries, tips and commission income only. Pennsylvania - PA, Virginia - VA, Washington, DC - DC, West Virginia - WV ... It does not apply to business income, farm income, rental income, gain from the sale of tangible property'. 2024 and 2025 nonresident booklets, Instruction 11: residents of DC, PA or VA without a Maryland abode for 183 days or more, and all WV residents, enter all wage and salary income in the non-Maryland column."
       },
-      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: DC (DC module), PA (2025 PA-40 booklet), VA (Virginia entry: MD residents present 183 days or less), WV (West Virginia entry) all list MD. Maryland 2025 nonresident booklet: residents of DC, PA or VA with no Maryland abode for 183 days or more are exempt on Maryland wages; WV residents regardless of time spent. The 183-day abode condition is not asked.",
-      "engineFile": "src/state-rules/md.ts"
+      "notes": "WP-M2 (2026-12-03): wages only. A nonresident from a partner state has the Maryland wages in the non-Maryland column of Form 505 and other Maryland income taxed; a Maryland resident's 502CR Part A leaves out wages earned in a partner state. Pair check: DC (dc.ts reciprocalWith MD, VA), PA (2025 PA-40 booklet), VA (va.ts), WV (wv.ts Schedule A Part II) all list MD. The 183-day abode condition for DC, PA and VA residents is not asked.",
+      "engineFile": "src/state-rules/md.ts",
+      "testFile": "coverage/cases/states/MD.json",
+      "testAnchor": "MD.2025.nonresident_pa_reciprocity_rent"
     },
     {
       "id": "MD.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident Form 505: prorated tax plus 2.25% special nonresident tax",
+      "title": "Nonresident Form 505 with Form 505NR: tax on all income times the nonresident factor, plus the 2.25% special nonresident tax",
       "form": "Form 505, Form 505NR",
-      "authority": "https://services.marylandcomptroller.gov/taxes/en/maryland-income-tax-rates-and-brackets?id=kb_article_view&sysparm_article=KB0010014",
+      "authority": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/nonresident-booklet.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "Form 505 is WP-M2. Until then the module keeps an approximation: Maryland-source income less the year's standard deduction on the year's schedule; no income factor proration of deductions and exemptions and no 2.25% special nonresident tax.",
+      "engineAnchor": "export function computeMdNonresident(ctx: StateContext, rules: MdYearRules): StateComputation {",
+      "gap": "Form 505 and 505NR are figured line by line for 2024 and 2025 (2026 on the 2025 form with the module's provisional 2026 figures): columns 1-3 of lines 1-17 from the income split (refunds, pensions, IRA distributions, unemployment and Social Security never Maryland-source, Instruction 11), line 18 non-Maryland losses and adjustments, Worksheet 14A AGI factor on the deduction and exemptions, line 31; 505NR line 2 from the table under $50,000 and the worksheet above, line 9 Maryland income factor, 2024 line 8a recalculated standard deduction, line 13, line 15 nonresident factor, line 16, line 17 special nonresident tax at .0225; 502CG on column 2 capital gain over $350,000 FAGI (2025 on); the prorated poverty level credit (Worksheet 20A); no earned income credit and no 502CR Parts A, B or M (not open to nonresidents). Remaining: line 19 additions and line 23 subtractions other than the prorated child care and 529 / ABLE subtractions are typed amounts taken as entered; line 22 military income of a nonresident, line 45 MW506NRS and line 47 nonresident PTE tax are not asked; the 183-day abode test (statutory residence) is not asked; Form 515 (local tax for residents of localities that tax Maryland residents) and the county rate are WP-L1; a part-year resident's second return (Form 505 for Maryland income of the nonresident period, Instruction 28) is not figured because the app gives a part-year resident one return per state; 2026 Form 505 not published.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://services.marylandcomptroller.gov/taxes/en/maryland-income-tax-rates-and-brackets?id=kb_article_view&sysparm_article=KB0010014",
-        "finding": "Nonresident special tax rate .0225 for 2025 and 2026."
+        "date": "2026-12-03",
+        "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/forms/2025/505nr.pdf",
+        "finding": "2024 and 2025 Forms 505 and 505NR and nonresident booklets read 2026-12-03: Instruction 11 (column 2 Maryland-source income; refunds, pensions, annuities, IRA distributions, unemployment and Social Security not Maryland-source for a nonresident; DC, PA, VA residents without a Maryland abode 183 days or more and all WV residents put wages in the non-Maryland column), Instruction 12 (line 18 non-Maryland losses and adjustments), Worksheet 14A (line 25 / line 17 column 1, six places), Instructions 15-17, Instruction 19 (tax table under $50,000, worksheet 19A at $50,000 or more), Instruction 20 (no earned income credit; 502CR Part A and B not available; Worksheet 20A poverty credit times the 505NR line 9 factor), Instruction 28 (part-year residents with Maryland income in both periods file 502 and 505). 505NR lines 1-17 (line 9 and 15 to six places; line 17 = line 13 x .0225 in both years; 2024 line 8a recalculates the standard deduction on line 8). The 505NR instructions say line 12 uses 'Form 505 or Form 515, Line 29'; the form says Form 505 line 28 (the exemption total), which the module follows. No worked example in either booklet."
       },
-      "engineFile": "src/state-rules/md.ts"
+      "engineFile": "src/state-rules/md.ts",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "testFile": "coverage/cases/states/MD.json",
+      "testAnchor": "MD.2025.nonresident_nv_wages"
     },
     {
       "id": "MD.part_year",
@@ -319,7 +334,7 @@
       "form": "Form 502 (part-year resident), Instruction 26, Worksheet 26A",
       "authority": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
       "status": "partial",
-      "gap": "Form 502 for part-year residents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures): line 1 federal AGI for the whole year; line 12 the income of the nonresident period and line 5 its losses and adjustments, from the residency split (W-2 state lines; other items by days unless assigned); the additions and subtractions tied to income (line 2, line 8, line 11, 502SU code ab) limited to the resident-period share; Worksheet 26A factor (six places); the standard or itemized deduction and the exemptions prorated by it; the pension exclusion (Worksheet 13A line 5) prorated by months of residence; the State earned income, poverty level and refundable earned income credits on the prorated federal EIC / prorated poverty credit. Remaining: the pension exclusion's special factor when the pension began in the year of the move, and the 15-days-is-a-month count (this module's reading; the booklet does not say how to count a partial month); the child care, two-income and other 502SU subtractions are taken as entered (only those on Maryland-taxed income are allowed); the alternative allocation of itemized deductions on request is not offered; the county / Baltimore City tax for part-year residents (lines 28-33, rate of the last county of residence, local EIC and poverty credits prorated) is WP-L1 and not figured; Form 505 for Maryland-source income of the nonresident period and 502CR Part A for the resident period are WP-M2.",
+      "gap": "Form 502 for part-year residents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures): line 1 federal AGI for the whole year; line 12 the income of the nonresident period and line 5 its losses and adjustments, from the residency split (W-2 state lines; other items by days unless assigned); the additions and subtractions tied to income (line 2, line 8, line 11, 502SU code ab) limited to the resident-period share; Worksheet 26A factor (six places); the standard or itemized deduction and the exemptions prorated by it; the pension exclusion (Worksheet 13A line 5) prorated by months of residence; the State earned income, poverty level and refundable earned income credits on the prorated federal EIC / prorated poverty credit; 502CR Part A for income of the resident period taxed by another state (see MD.credit_other_states). Remaining: the pension exclusion's special factor when the pension began in the year of the move, and the 15-days-is-a-month count (this module's reading; the booklet does not say how to count a partial month); the child care, two-income and other 502SU subtractions are taken as entered (only those on Maryland-taxed income are allowed); the alternative allocation of itemized deductions on request is not offered; the county / Baltimore City tax for part-year residents (lines 28-33, rate of the last county of residence, local EIC and poverty credits prorated) is WP-L1 and not figured; the second return, Form 505 for Maryland-source income of the nonresident period (nonresident booklet Instruction 28), is not figured (one return per state for a part-year resident).",
       "verified": {
         "date": "2026-12-01",
         "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",

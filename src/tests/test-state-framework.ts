@@ -299,8 +299,10 @@ assert.ok((azNr.creditedStates || []).some(c => c.fromState === 'CA' && c.credit
 assert.ok(!(caRes.creditedStates || []).some(c => c.fromState === 'AZ'), 'no California credit for Arizona tax');
 console.log('✓ A reverse credit is taken on the nonresident return and not again at home');
 
-// (j) WP-M2, a resident state without its own credit schedule keeps the generic formula and says so (New Jersey with
-// Pennsylvania rent, which reciprocity does not cover).
+// (j) WP-M2, Pennsylvania rent, which reciprocity does not cover. New Jersey (its own Schedule NJ-COJ) credits the
+// Pennsylvania tax on the rent and gives no approximation note; a resident state without its own credit schedule
+// (Michigan) keeps the generic formula and says so. When Michigan gets its credit hook, this check must move to a state
+// that still has none.
 const njPa = calculateTaxes(makeState({
   year: 2025, residentState: 'NJ', w2s: [{ box1: 50000, states: [{ state: 'PA', stateWages: 50000 }] }],
   otherIncome: { ...makeState({}).otherIncome, scheduleERental: { grossRents: 18000, expenses: 5000, depreciation: 3000, propertyState: 'PA' } },
@@ -309,7 +311,15 @@ const paNrRent = njPa.find(r => r.state === 'PA')!;
 assert.strictEqual(paNrRent.residentStatus, 'non_resident');
 assert.strictEqual(paNrRent.lines?.['1a'], 0, 'wages exempt under the agreement');
 assert.strictEqual(paNrRent.lines?.['6'], 10000, 'the rent stays taxed');
-assert.ok((njPa.find(r => r.state === 'NJ')!.notes || []).some(n => n.includes('credit for tax paid to other states (PA) is an approximation')));
-console.log('✓ A resident state without its own credit schedule says the credit is the generic formula');
+const njRes = njPa.find(r => r.state === 'NJ')!;
+assert.strictEqual(njRes.lines?.['COJ-PA-1'], 10000, 'Schedule NJ-COJ line 1: the rent, not the exempt wages');
+assert.ok((njRes.lines?.['44'] ?? 0) > 0 && (njRes.creditedStates || []).some(c => c.fromState === 'PA' && c.creditAllowed > 0));
+assert.ok(!(njRes.notes || []).some(n => n.includes('is an approximation')), 'New Jersey figures its own credit');
+const miPa = calculateTaxes(makeState({
+  year: 2025, residentState: 'MI', w2s: [{ box1: 50000, states: [{ state: 'PA', stateWages: 50000 }] }],
+  otherIncome: { ...makeState({}).otherIncome, scheduleERental: { grossRents: 18000, expenses: 5000, depreciation: 3000, propertyState: 'PA' } },
+})).stateReturnsCalc;
+assert.ok((miPa.find(r => r.state === 'MI')!.notes || []).some(n => n.includes('credit for tax paid to other states (PA) is an approximation')));
+console.log('✓ New Jersey figures Schedule NJ-COJ; a resident state without its own credit schedule says the credit is the generic formula');
 
 console.log('\nState framework checks passed.');

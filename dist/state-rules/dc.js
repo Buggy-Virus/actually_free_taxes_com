@@ -1,4 +1,4 @@
-import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { formRatio } from './residency.js';
 const OTR = 'https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments';
 const BOOK_2024 = `${OTR}/2024_D40_Booklet_021925.pdf`;
@@ -424,11 +424,11 @@ function computeDc(ctx, rules, py) {
     else {
         lines['21'] = dollars(pos(f2441['9c']) * 0.32);
     }
-    // Part-year: the credit for tax paid to other states on income of the resident period is WP-M2.
-    const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['20'], Math.max(0, lines['16']));
-    if (py && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Schedule U line 2, the credit for income tax paid to other states on income of your DC resident period, is not figured for a part-year resident yet (WP-M2).');
-    lines['U-2'] = dollars(osc.total);
+    // Schedule U Part 1a line 2 (WP-M2): Calculation K per state, for residents and part-year residents (income received
+    // while a resident of DC). Limited to the tax left after the child care credit.
+    const osc = dcCalculationK(ctx, { agi: lines['16'], tax: lines['20'], partYear: !!py });
+    osc.notes.forEach(n => notes.push(n));
+    lines['U-2'] = Math.min(dollars(osc.total), Math.max(0, lines['20'] - lines['21']));
     lines['U-other'] = dollars(pos(cr.nonrefundable));
     lines['22'] = lines['U-2'] + lines['U-other'];
     lines['23'] = lines['21'] + lines['22'];
@@ -520,19 +520,21 @@ function computeDc(ctx, rules, py) {
         notes.push(`Part-year DC resident (${py.info.label}): ${py.info.residentDays} of ${py.info.yearDays} days, ratio ${py.ratio.toFixed(4)}. DC taxes the income you received while domiciled in DC; line 8 subtracts the rest.`);
         if (py.info.items.some(i => i.parts.some(p => p.how === 'days')))
             notes.push('DC taxes income received while you were domiciled in DC. Income not assigned to a residency period is split by days of residence here: assign each item to the period in which you received it.');
-        if (lines['22'] > 0 || lines['28'] > 0 || lines['29'] > 0)
+        if (lines['U-other'] > 0 || lines['28'] > 0 || lines['29'] > 0)
             notes.push('Part-year residents prorate all credits by the time domiciled in DC: enter the Schedule U and Schedule H credits for your DC resident period (they are taken as entered).');
+        if (lines['U-2'] > 0)
+            notes.push("Calculation K for a part-year resident: line b is the income taxed by the other state that you received while domiciled in DC, and line a that state's tax in the same share; it is not prorated again by days (the app's reading).");
         if (modSum('529') + modSum('teacher_materials') + modSum('teacher_tuition') + modSum('disability') + modSum('other_sub') + modSum('other_add') + modSum('survivor') > 0)
             notes.push('Part-year: enter only the DC additions and subtractions of your DC resident period (for example college savings contributions made while you lived in DC); they are taken as entered.');
         if (num(py.info.lines['9']?.sourced) > 0)
-            notes.push('Income from DC sources while you were a nonresident is not taxed on the D-40 (DC does not tax a nonresident\'s wages; DC rental and business income over $12,000 goes on Form D-30, WP-M2).');
+            notes.push('Income from DC sources while you were a nonresident is not taxed on the D-40 (DC does not tax a nonresident\'s income; DC rental and business income over $12,000 gross goes on Form D-30, which this part-year return does not figure).');
     }
     rules.provisional.forEach(n => notes.push(n));
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
     const refd = (id, line, label, amount) => ({ id, line, label, amount, refundable: true });
     const credits = [
         nonref('child_care', '21', 'Credit for child and dependent care expenses (32% of federal)', lines['21']),
-        nonref('other_states', '22', 'Credit for income tax paid to other states (Schedule U line 2; generic formula until WP-M2)', lines['U-2']),
+        nonref('other_states', '22', 'Credit for income tax paid to other states (Schedule U line 2, Calculation K)', lines['U-2']),
         nonref('schedule_u', '22', 'Other nonrefundable credits (Schedule U Part 1a)', lines['U-other']),
         refd('eitc', '27', 'DC earned income tax credit', lines['27']),
         refd('property_tax', '28', 'Homeowner and renter property tax credit (Schedule H)', lines['28']),
@@ -567,11 +569,61 @@ function computeDc(ctx, rules, py) {
         credits,
         otherTaxes,
         payments,
-        lines: Object.assign(lines, prefixed('B', B), prefixed('C', C), prefixed('D', D), prefixed('F', F), prefixed('G', G), prefixed('J', J), prefixed('EITC', W), prefixed('D2441', K)),
+        lines: Object.assign(lines, prefixed('B', B), prefixed('C', C), prefixed('D', D), prefixed('F', F), prefixed('G', G), prefixed('J', J), prefixed('EITC', W), prefixed('D2441', K), osc.lines),
         steps,
         notes,
         creditedStates: osc.credited,
+        // WP-M2: what another state's credit reads: DC AGI and the tax after the nonrefundable credits other than Schedule U line 2.
+        creditBase: { income: Math.max(0, lines['16']), tax: Math.max(0, lines['20'] - lines['21'] - lines['U-other']) },
     };
+}
+/** States whose wages a DC resident does not pay tax on (they exempt DC residents' wages): Calculation K leaves them out. */
+export const DC_RECIPROCAL = ['MD', 'VA'];
+/**
+ * WP-M2: Schedule S Calculation K, Out-of-state individual income tax credit (2024 and 2025 D-40 booklets, p. 16 of
+ * 2025; "a separate Calculation K must be completed for each state claimed"). Lines `CK-<ST>-a` to `CK-<ST>-g`: a the
+ * other state's tax ("the total state tax liability shown on the state tax return", after its own credits; for a
+ * part-year resident its share on line b income); b the income taxed by that state "without deductions/exemptions/
+ * credits that is included in DC adjusted gross income and received while a resident of DC" (the income split, wages of
+ * a Maryland or Virginia job left out, at most the income that state's return taxes); c DC AGI (line 16); d = b / c
+ * (four places, `CK-<ST>-d-x10000`; the form gives no rounding); e line 20; f = e x d; g the lesser of a and f.
+ * Nonresidents (D-40B) get none; a state that credits DC's tax on its nonresident return (Virginia) is skipped by
+ * creditableReturns.
+ */
+export function dcCalculationK(ctx, o) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident')
+        return out;
+    let recip = false;
+    for (const r of creditableReturns(ctx)) {
+        const base = otherStateBase(r);
+        const by = sourcedWhileResident(ctx, r);
+        let inc = num(by['11']);
+        if (ctx.allocation && DC_RECIPROCAL.includes(r.state) && num(by['1z']) > 0) {
+            inc -= num(by['1z']);
+            recip = true;
+        }
+        const k = {};
+        k['b'] = dollars(Math.max(0, Math.min(inc, base.income)));
+        if (k['b'] <= 0)
+            continue;
+        k['a'] = dollars(o.partYear && base.income > k['b'] ? base.tax * k['b'] / base.income : base.tax);
+        k['c'] = dollars(Math.max(0, o.agi));
+        const d = k['c'] > 0 ? Math.min(1, Math.round((k['b'] / k['c']) * 10000 + 1e-9) / 10000) : 0;
+        k['d-x10000'] = Math.round(d * 10000);
+        k['e'] = dollars(Math.max(0, o.tax));
+        k['f'] = dollars(k['e'] * d);
+        k['g'] = Math.min(k['a'], k['f']);
+        Object.entries(k).forEach(([key, v]) => { out.lines[`CK-${r.state}-${key}`] = v; });
+        out.total += k['g'];
+        out.credited.push({ fromState: r.state, sourceTaxPaid: k['a'], homeAttributableTax: k['f'], creditAllowed: k['g'] });
+        out.notes.push(`Calculation K for ${r.state}: income taxed there ${k['b']} / DC AGI ${k['c']} = ${d.toFixed(4)} x DC tax ${k['e']} = ${k['f']}; ${r.state} tax ${k['a']}; credit ${k['g']}.`);
+    }
+    if (out.credited.length)
+        out.notes.push('Calculation K takes the other state\'s tax and income from its return as figured here (its tax after its own credits, its income as its return defines it); the line d ratio is rounded to four places (the form gives no rounding).');
+    if (recip)
+        out.notes.push('Calculation K leaves out wages earned in Maryland or Virginia: they exempt a DC resident\'s wages (claim a refund of any tax withheld there).');
+    return out;
 }
 /**
  * WP-M1: Form D-40 for a part-year resident (method 'prorated_deductions'), read 2026-12-03 in the 2024 and 2025 D-40
@@ -585,10 +637,12 @@ function computeDcPartYear(ctx, rules) {
     return computeDc(ctx, rules, { info, ratio: formRatio(info.residentDays, info.yearDays, 4) });
 }
 /**
- * Nonresident return until WP-M2. Under the Home Rule Act DC cannot tax a nonresident's wages (any DC withholding is
- * refunded on Form D-40B), so wages are not taxed here. DC rental and business income of a nonresident is subject to the
- * unincorporated business franchise tax (Form D-30) when gross income is over $12,000: the old approximation is kept
- * (net less a 30% salary allowance and the $5,000 exemption, at 8.25%, minimum $250), to be replaced in WP-M2.
+ * WP-M2 nonresident return. DC's individual income tax reaches only residents and statutory residents (2024 and 2025 D-40
+ * booklets, "Who must file"; the Home Rule Act bars a tax on nonresidents' personal income, not re-read here):
+ * a nonresident files Form D-40B, Nonresident Request for Refund, to get back DC tax withheld ('D40B'). DC rental and
+ * business income of a nonresident is subject to the unincorporated business franchise tax (Form D-30) when gross
+ * income is over $12,000: the old approximation is kept (net less a 30% salary allowance and the $5,000 exemption, at
+ * 8.25%, minimum $250; DC.business_income.ubt).
  */
 function computeDcNonresident(ctx, rules) {
     void rules;
@@ -613,7 +667,9 @@ function computeDcNonresident(ctx, rules) {
     if (lines['W'] > 0)
         notes.push('DC does not tax a nonresident\'s wages: DC tax withheld is refunded on Form D-40B (Nonresident Request for Refund).');
     if (tax > 0)
-        notes.push('DC rental or business income over $12,000 gross: the unincorporated business franchise tax (Form D-30) is approximated until nonresident returns are implemented (WP-M2).');
+        notes.push('DC rental or business income over $12,000 gross: the unincorporated business franchise tax (Form D-30, a business tax, not the individual income tax) is an approximation here (net less a 30% salary allowance and the $5,000 exemption, at 8.25%, minimum $250); check it against Form D-30.');
+    if (ctx.input.otherIncome?.sources?.some(x => (x.state || '').toUpperCase().trim() === 'DC' && !['1099-NEC', '1099-MISC', '1099-K'].includes(x.type)))
+        notes.push('DC does not tax a nonresident\'s interest, dividends or other non-business income.');
     const payments = wh.amount > 0 ? [{ id: 'withholding', label: 'DC income tax withheld', amount: wh.amount, sourceIds: wh.sourceIds }] : [];
     const step = (line, label) => ({ line, label, amount: lines[line] || 0 });
     return {
@@ -719,10 +775,13 @@ export const DC = {
     forms: { resident: 'Form D-40', nonresident: 'Form D-40B / Form D-30' },
     years: DC_RULES,
     computeResident: computeDc,
-    computeNonresident: computeDcNonresident,
+    // WP-M2: no DC income tax for a nonresident (Form D-40B refund); the D-30 approximation on DC business and rental income.
+    nonresident: { method: 'separate_schedule', form: 'Form D-40B (nonresident refund) / Form D-30', compute: computeDcNonresident },
+    // WP-M2: Schedule S Calculation K on Schedule U line 2 (computeDc calls it). DC credits no nonresident: no reverse credit.
+    otherStateCredit: { form: 'Schedule S Calculation K', compute: (ctx, _rules, home) => dcCalculationK(ctx, { agi: home.income, tax: home.tax, partYear: ctx.residency === 'part_year' }) },
     // WP-M1: Form D-40 for the period of DC domicile, deductions and credits prorated by days (computeDc's `py` branches).
     partYear: { method: 'prorated_deductions', form: 'Form D-40 (part-year resident)', compute: computeDcPartYear },
     // Maryland and Virginia list DC in their reciprocal agreements; DC taxes no nonresident's wages at all (see above).
-    reciprocalWith: ['MD', 'VA'],
+    reciprocalWith: DC_RECIPROCAL,
     panels: PANELS,
 };

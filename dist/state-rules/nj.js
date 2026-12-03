@@ -1,4 +1,4 @@
-import { bracketTax, dollars, legacyOtherStateCredit, num, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { monthsOfResidence } from './residency.js';
 const TAXATION = 'https://www.nj.gov/treasury/taxation/pdf';
 // Tax Rate Schedules (njtaxratesch.pdf, "Schedule used for 2020 and after"; the 2026 NJ-1040-ES prints the same).
@@ -326,10 +326,23 @@ function computeNj(ctx, rules, py) {
     const taxWithout = njTax(lines['39'], status.schedule, rules);
     lines['H-7'] = taxWithout - taxWith;
     let useDeduction = false;
+    // Schedule NJ-COJ (WP-M2), both columns: A with the property tax deduction, B without. A nonresident's column A (the
+    // NJ-1040NR) takes none.
+    const coj = ctx.residency === 'nonresident' || !overThreshold
+        ? { lines: {}, A: { total: 0, credited: [] }, B: { total: 0, credited: [] }, notes: [] }
+        : njScheduleCoj(ctx, rules, { gross: lines['29'], taxable: lines['39'], ptDeduction: ptEligible ? lines['H-2'] : 0, schedule: status.schedule });
     // A filer at or under the threshold (65+ or disabled) gets the credit; otherwise the deduction when it saves at least
-    // the credit (Worksheet H line 8). Until WP-M2, the comparison ignores the credit for taxes paid to other jurisdictions.
+    // the credit (Worksheet H line 8; with a Schedule NJ-COJ credit, Worksheet I: the balance of tax without the deduction
+    // less the balance with it, $50 or more).
     if (ptEligible)
-        useDeduction = overThreshold && lines['H-7'] >= credit;
+        useDeduction = overThreshold && (coj.B.total > 0 || coj.A.total > 0
+            ? (taxWithout - coj.B.total) - (taxWith - coj.A.total) >= credit
+            : lines['H-7'] >= credit);
+    if (ptEligible && (coj.A.total > 0 || coj.B.total > 0)) {
+        lines['I-3A'] = taxWith - coj.A.total;
+        lines['I-3B'] = taxWithout - coj.B.total;
+        lines['I-4'] = lines['I-3B'] - lines['I-3A'];
+    }
     lines['41'] = ptEligible && useDeduction ? lines['H-2'] : 0;
     lines['56'] = ptEligible && !useDeduction ? dollars(credit) : 0;
     lines['42'] = lines['39'] - lines['41'];
@@ -338,9 +351,10 @@ function computeNj(ctx, rules, py) {
     // with line 51" (booklet p. 23): no tax and no property tax deduction (65+ or disabled filers may take the credit).
     if (!overThreshold)
         ['30', '31', '32', '33', '34', '35', '36', '37a', '37b', '37c', '38', '39', '41', '42', '43'].forEach(k => { lines[k] = 0; });
-    // ---- Lines 44-54.
-    // Part-year: Schedule NJ-COJ for income of the resident period taxed elsewhere is WP-M2.
-    const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['43'], lines['29']);
+    // ---- Lines 44-54. Line 44: Schedule NJ-COJ line 9, column A with the property tax deduction, else column B.
+    const osc = useDeduction ? coj.A : coj.B;
+    Object.assign(lines, coj.lines);
+    coj.notes.forEach(n => notes.push(n));
     lines['44'] = overThreshold ? Math.min(lines['43'], dollars(osc.total)) : 0;
     lines['45'] = lines['43'] - lines['44'];
     const cr = panelRows(ctx, 'nj-credits')[0] || {};
@@ -419,15 +433,13 @@ function computeNj(ctx, rules, py) {
         lines['PY-months'] = py.months;
         notes.unshift(`Part-year resident (New Jersey ${py.info.label}): Form NJ-1040 reports the income you received while a New Jersey resident and prorates exemptions, the pension exclusion and credits by ${py.months} month${py.months === 1 ? '' : 's'} of residence (15 days or more count as a month).`);
         if (num(py.info.lines['9']?.sourced) > 0)
-            notes.push('Income from New Jersey sources while you were a nonresident goes on Form NJ-1040NR, which is not figured yet (WP-M2).');
-        if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-            notes.push('Credit for income taxes paid to other jurisdictions (line 44, Schedule NJ-COJ) on income of the resident period is not figured for a part-year resident yet (WP-M2).');
+            notes.push('Income from New Jersey sources while you were a nonresident goes on a separate Form NJ-1040NR for that period, which the app does not figure for a part-year resident.');
         notes.push('Part-year: deductions on lines 31-37 and the property taxes or rent on line 40a are what you paid while a New Jersey resident; enter only those amounts.');
         if (withheldOutside > 0.5)
             notes.push('New Jersey tax withheld from wages of your nonresident period is left for Form NJ-1040NR (each W-2\'s withholding follows its split of wages).');
     }
     const credits = [
-        { id: 'other_states', line: '44', label: 'Credit for income taxes paid to other jurisdictions (generic formula until WP-M2)', amount: lines['44'], refundable: false },
+        { id: 'other_states', line: '44', label: 'Credit for income taxes paid to other jurisdictions (Schedule NJ-COJ)', amount: lines['44'], refundable: false },
         { id: 'nj_business_credits', line: '49', label: 'Sheltered workshop, Gold Star family counseling and organ donor employer credits', amount: lines['49'], refundable: false },
         { id: 'property_tax_credit', line: '56', label: 'Property tax credit', amount: lines['56'], refundable: true },
         { id: 'eitc', line: '58', label: 'New Jersey earned income tax credit', amount: lines['58'], refundable: true },
@@ -469,6 +481,204 @@ function computeNj(ctx, rules, py) {
         steps,
         notes,
         creditedStates: osc.credited,
+        // WP-M2: what another state's credit reads: New Jersey gross income (line 29) and the tax after the credits other than
+        // Schedule NJ-COJ (line 43 less line 49, the credits of lines 46-48).
+        creditBase: { income: Math.max(0, lines['29']), tax: Math.max(0, lines['43'] - lines['49']) },
+    };
+}
+/**
+ * WP-M2: Schedule NJ-COJ, Credit for Income or Wage Taxes Paid to Other Jurisdictions (NJ-1040 instructions pp. 31-35,
+ * 2024 and 2025), one per state, lines `COJ-<ST>-...`: line 1 the income taxed by both (the income split's income of the
+ * resident period sourced to that state, without interest and dividends (intangibles), unemployment and Social
+ * Security, which New Jersey does not tax, and Pennsylvania compensation (the Reciprocal Agreement), at most the income
+ * the other return taxes and at most line 2); line 2 NJ-1040 line 29; line 3 = line 1 / line 2, seven places
+ * (`3-x10000000`); columns A (with the property tax deduction, line 5 = Worksheet H line 2) and B (without): line 4
+ * line 39, line 6 = 4 - 5, line 7 the tax on line 6, line 8 = 7 x 3; box 9a the other state's tax on the line 1 income
+ * (its tax after its own credits, in the share of line 1 in its income); line 9 the lesser of line 8 and box 9a.
+ */
+export function njScheduleCoj(ctx, rules, o) {
+    const out = { lines: {}, A: { total: 0, credited: [] }, B: { total: 0, credited: [] }, notes: [] };
+    if (ctx.residency === 'nonresident')
+        return out;
+    let pa = false;
+    let intangibles = false;
+    for (const r of creditableReturns(ctx)) {
+        const base = otherStateBase(r);
+        const by = sourcedWhileResident(ctx, r);
+        const notNj = num(by['2b']) + num(by['3b']) + num(by['s1-7']) + num(by['6b']);
+        if (num(by['2b']) + num(by['3b']) > 0)
+            intangibles = true;
+        let inc = num(by['11']) - notNj;
+        if (ctx.allocation && r.state === 'PA' && num(by['1z']) > 0) {
+            inc -= num(by['1z']);
+            pa = true;
+        }
+        const c = {};
+        c['2'] = dollars(Math.max(0, o.gross));
+        c['1'] = dollars(Math.max(0, Math.min(inc, base.income, c['2'])));
+        if (c['1'] <= 0)
+            continue;
+        const pct = c['2'] > 0 ? Math.round((c['1'] / c['2']) * 1e7 + 1e-6) / 1e7 : 0;
+        c['3-x10000000'] = Math.round(pct * 1e7);
+        c['9a'] = dollars(base.income > c['1'] ? base.tax * c['1'] / base.income : base.tax);
+        c['4'] = dollars(o.taxable);
+        ['A', 'B'].forEach(col => {
+            c[`5${col}`] = col === 'A' ? dollars(o.ptDeduction) : 0;
+            c[`6${col}`] = Math.max(0, c['4'] - c[`5${col}`]);
+            c[`7${col}`] = njTax(c[`6${col}`], o.schedule, rules);
+            c[`8${col}`] = dollars(c[`7${col}`] * pct);
+            c[`9${col}`] = Math.min(c[`8${col}`], c['9a']);
+            out[col].total += c[`9${col}`];
+            out[col].credited.push({ fromState: r.state, sourceTaxPaid: c['9a'], homeAttributableTax: c[`8${col}`], creditAllowed: c[`9${col}`] });
+        });
+        Object.entries(c).forEach(([k, v]) => { out.lines[`COJ-${r.state}-${k}`] = v; });
+        out.notes.push(`Schedule NJ-COJ for ${r.state}: income taxed by both ${c['1']} / New Jersey gross income ${c['2']} = ${(pct * 100).toFixed(5)}% x New Jersey tax ${c['7B']} = ${c['8B']}; ${r.state} tax ${c['9a']}; credit ${c['9B']}${o.ptDeduction > 0 ? ` (with the property tax deduction: ${c['9A']})` : ''}.`);
+    }
+    if (out.B.credited.length)
+        out.notes.push('Schedule NJ-COJ takes the other state\'s tax and income from its return as figured here (its tax after its own credits, its income as its return defines it).');
+    if (pa)
+        out.notes.push('Schedule NJ-COJ leaves out compensation earned in Pennsylvania: under the Reciprocal Agreement Pennsylvania does not tax it (claim a refund of any Pennsylvania tax withheld).');
+    if (intangibles)
+        out.notes.push('Schedule NJ-COJ leaves out interest and dividends taxed elsewhere: only income from intangibles of a business carried on in the other state, or reported on two resident returns, counts (not asked).');
+    return out;
+}
+/** NJ-1040NR column B (New Jersey source): the NJ-1040 line it reads, the allocation lines its share comes from. */
+const NJ_NR_ROWS = [
+    // [NJ-1040NR line, NJ-1040 line (column A), allocation lines]
+    ['16', '16a', ['2b']], ['17', '17', ['3b']], ['18', '18', ['s1-3', 's1-6']], ['21', '24', ['s1-8b']], ['26', '26', ['s1-8z']],
+];
+/**
+ * WP-M2: Form NJ-1040NR (2024 and 2025 forms and instructions). Column A (income from everywhere) is the NJ-1040 as for
+ * a full-year resident: lines 15-29, exemptions (not prorated for a full-year nonresident) and deductions, line 39
+ * taxable income, line 40 the tax (table under $100,000, else the rate schedules). Column B: line 15 the New Jersey
+ * wages (a Pennsylvania resident's compensation left out: the Reciprocal Agreement, "enter 0 on line 15, column B");
+ * lines 16-17 interest and dividends only as the income split sources them to New Jersey (the instructions: only from a
+ * business carried on in New Jersey); line 18 business, line 19 gains, line 20 rents, lines 23-24 partnership and S
+ * corporation income, line 21 gambling and line 26 other income by their New Jersey-source share; line 22 pensions and
+ * line 25 alimony nothing ("not taxable to nonresidents"); line 28b column B as column A (Worksheet D line 9: "column A
+ * and column B"). Line 41 = line 29 B / line 29 A, four places, not capped at 100% (the instructions' 125% example);
+ * line 42 = line 40 x line 41; lines 43-45 credits; payments lines 50-56. No property tax benefit, use tax or refundable
+ * NJ credits on the NJ-1040NR.
+ */
+function computeNjNonresident(ctx, rules) {
+    const nr = ctx.nonresident;
+    const full = computeNj(ctx, rules);
+    const F = full.lines;
+    const status = njFilingStatus(ctx.input.filingStatus);
+    const L = {};
+    const notes = [];
+    const share = (...keys) => {
+        const f = keys.reduce((t, k) => t + num(nr.lines[k]?.federal), 0);
+        const st = keys.reduce((t, k) => t + num(nr.lines[k]?.state), 0);
+        return f ? Math.min(1, Math.max(0, st / f)) : 0;
+    };
+    const itemShare = (pred) => {
+        const its = nr.items.filter(i => pred(i.ref));
+        const amt = its.reduce((t, i) => t + i.amount, 0);
+        const njAmt = its.reduce((t, i) => t + i.parts.filter(p => p.sourceState === 'NJ').reduce((u, p) => u + p.amount, 0), 0);
+        return amt ? Math.min(1, Math.max(0, njAmt / amt)) : 0;
+    };
+    // Column A, NJ-1040NR numbering.
+    const A = {
+        '15': num(F['15']), '16': num(F['16a']), '17': num(F['17']), '18': num(F['18']), '19': num(F['19']), '20': num(F['23']),
+        '21': num(F['24']), '22': num(F['20a']), '23': num(F['21']), '24': num(F['22']), '25': num(F['25']), '26': num(F['26']),
+    };
+    const B = {};
+    B['15'] = dollars(Math.max(0, num(nr.lines['1z']?.state)));
+    NJ_NR_ROWS.forEach(([nrLine, , keys]) => { B[nrLine] = Math.max(0, dollars(A[nrLine] * share(...keys))); });
+    B['19'] = Math.max(0, dollars(num(F['DOP-4']) * share('7')));
+    B['20'] = Math.max(0, dollars(A['20'] * itemShare(ref => ref === 'rental')));
+    const k1Share = itemShare(ref => ref.startsWith('source:'));
+    B['23'] = Math.max(0, dollars(A['23'] * (k1Share || share('s1-5'))));
+    B['24'] = Math.max(0, dollars(A['24'] * (k1Share || share('s1-5'))));
+    B['22'] = 0;
+    B['25'] = 0;
+    Object.keys(A).forEach(k => { L[`${k}A`] = A[k]; L[`${k}B`] = B[k]; });
+    L['27A'] = num(F['27']);
+    L['27B'] = Object.keys(B).reduce((t, k) => t + B[k], 0);
+    L['28aA'] = num(F['28a']);
+    L['28aB'] = 0;
+    L['28bA'] = num(F['28b']);
+    L['28bB'] = num(F['28b']);
+    L['28cA'] = num(F['28c']);
+    L['28cB'] = L['28bB'];
+    L['29A'] = num(F['29']);
+    L['29B'] = Math.max(0, L['27B'] - L['28cB']);
+    ['30', '31', '32', '33', '34', '35', '36', '37a', '37b', '37c', '38'].forEach(k => { L[k] = num(F[k]); });
+    const threshold = status.band === 'joint' || ctx.input.filingStatus === 'head_of_household' || ctx.input.filingStatus === 'qualifying_surviving_spouse' ? rules.filingThreshold.joint : rules.filingThreshold.single;
+    const overThreshold = L['29A'] > threshold;
+    // "Enter zero on lines 39 and 40" when line 29 column A is not over the filing threshold.
+    L['39'] = overThreshold ? Math.max(0, L['29A'] - L['38']) : 0;
+    L['40'] = njTax(L['39'], status.schedule, rules);
+    const pct = L['29A'] > 0 ? Math.max(0, Math.round((L['29B'] / L['29A']) * 10000 + 1e-9) / 10000) : 0;
+    L['41-x10000'] = Math.round(pct * 10000);
+    L['42'] = dollars(L['40'] * pct);
+    L['43'] = num(F['46']);
+    L['44'] = num(F['47']);
+    L['45'] = num(F['48']);
+    L['46'] = Math.min(L['42'], L['43'] + L['44'] + L['45']);
+    L['47'] = L['42'] - L['46'];
+    L['48'] = 0; // NJ-2210NR interest: not figured
+    L['49'] = L['47'] + L['48'];
+    const wh = stateWithholding(ctx);
+    L['50'] = dollars(wh.amount);
+    const other = paymentsFromPanel(ctx, { estimated: '51', priorYearOverpayment: '51', extension: '51' });
+    L['51'] = dollars(other.reduce((s, p) => s + p.amount, 0));
+    L['52'] = 0;
+    L['53'] = 0;
+    L['54'] = 0;
+    L['55'] = 0;
+    L['56'] = num(F['63']);
+    L['57'] = ['50', '51', '52', '53', '54', '55', '56'].reduce((s, k) => s + L[k], 0);
+    L['58'] = Math.max(0, L['49'] - L['57']);
+    L['59'] = Math.max(0, L['57'] - L['49']);
+    const pay = panelRows(ctx, 'nj-payments')[0] || {};
+    L['60'] = Math.min(L['59'], dollars(pos(pay.creditForward)));
+    L['61'] = Math.min(L['59'] - L['60'], dollars(pos(pay.contributions)));
+    L['62'] = L['60'] + L['61'];
+    L['63'] = L['58'] > 0 ? L['58'] + L['62'] : 0;
+    L['64'] = L['59'] > 0 ? L['59'] - L['62'] : 0;
+    notes.push(`Nonresident: Form NJ-1040NR figures the tax on all your income as if you were a resident (line 40, ${L['40'].toLocaleString('en-US')}) and keeps the part your New Jersey income is of it (line 41, ${(pct * 100).toFixed(2)}%).`);
+    if (nr.reciprocalWages)
+        notes.push('Pennsylvania resident: under the Reciprocal Personal Income Tax Agreement your New Jersey compensation is not taxed (line 15, column B is 0); other New Jersey income stays taxed. New Jersey tax withheld from your wages is refunded on this return.');
+    if (L['16B'] + L['17B'] > 0)
+        notes.push('Interest and dividends count in column B only when received as a result of a business carried on in New Jersey (NJ-1040NR instructions, lines 16 and 17); remove the New Jersey tag from personal accounts.');
+    if (!overThreshold)
+        notes.push(`Line 29, column A is not over $${threshold.toLocaleString('en-US')}: no New Jersey tax (lines 39 and 40 are 0); file to get back any New Jersey tax withheld.`);
+    if (L['56'])
+        notes.push('Line 56: the Pass-Through Business Alternative Income Tax credit as entered.');
+    rules.provisional.forEach(n => notes.push(n));
+    const payments = [];
+    if (L['50'])
+        payments.push({ id: 'withholding', line: '50', label: 'New Jersey income tax withheld', amount: L['50'], sourceIds: wh.sourceIds });
+    other.forEach(p => payments.push({ ...p, amount: dollars(p.amount), line: '51' }));
+    const credits = [
+        { id: 'nj_business_credits', line: '46', label: 'Sheltered workshop, Gold Star family counseling and organ donor employer credits', amount: L['46'], refundable: false },
+        { id: 'bait', line: '56', label: 'Pass-Through Business Alternative Income Tax credit', amount: L['56'], refundable: true },
+    ].filter(c => c.amount > 0);
+    const step = (line, label) => ({ line, label, amount: L[line] || 0 });
+    return {
+        filingStatus: status.code,
+        filingStatusLabel: status.label,
+        startingPoint: { label: 'NJ-1040NR line 27, column A: total income from everywhere (categories; not federal AGI)', amount: L['27A'] },
+        stateIncome: L['29B'],
+        deductions: r2(L['38'] - L['30']),
+        exemptions: L['30'],
+        taxableIncome: L['39'],
+        taxBeforeCredits: L['42'],
+        credits,
+        otherTaxes: [],
+        payments,
+        lines: L,
+        steps: [
+            step('27A', 'Total income (everywhere)'), step('27B', 'Total income (New Jersey sources)'), step('29A', 'Gross income (everywhere)'),
+            step('29B', 'Gross income (New Jersey sources)'), step('38', 'Exemptions and deductions'), step('39', 'Taxable income'),
+            step('40', 'Tax on line 39'), step('41-x10000', 'Income percentage (x 10,000)'), step('42', 'New Jersey tax'),
+            step('49', 'Total tax due'), step('57', 'Payments and credits'), step('63', 'Balance due'), step('64', 'Refund'),
+        ],
+        notes,
+        // What another state's credit reads: New Jersey-source gross income and the tax after credits.
+        creditBase: { income: L['29B'], tax: L['47'] },
     };
 }
 /**
@@ -611,6 +821,17 @@ export const NJ = {
     computeResident: computeNj,
     // WP-M1: there is no part-year form; NJ-1040 for the resident period, exemptions and credits prorated by months.
     partYear: { method: 'prorated_deductions', form: 'Form NJ-1040 (part-year resident)', compute: computeNjPartYear },
+    // WP-M2: Form NJ-1040NR, tax on all income times the New Jersey share of gross income (line 41).
+    nonresident: { method: 'income_ratio', form: 'Form NJ-1040NR', compute: computeNjNonresident },
+    // WP-M2: Schedule NJ-COJ (computeNj calls it at line 44, with Worksheet I); column B here. New Jersey credits no
+    // nonresident: no reverse-credit states.
+    otherStateCredit: {
+        form: 'Schedule NJ-COJ',
+        compute: (ctx, rules, home) => {
+            const c = njScheduleCoj(ctx, rules, { gross: home.income, taxable: home.income, ptDeduction: 0, schedule: njFilingStatus(ctx.input.filingStatus).schedule });
+            return { total: c.B.total, credited: c.B.credited, lines: c.lines, notes: c.notes };
+        },
+    },
     // Pre-M2: NJ-source income less one $1,000 exemption per filer, at the schedule rates (the old table subtracted a
     // non-existent standard deduction).
     legacyNonresidentTax: (sourced, status, rules) => {

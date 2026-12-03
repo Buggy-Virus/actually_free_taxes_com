@@ -232,14 +232,16 @@
       "form": "Schedule E; Tax Credit Recap",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['8'], Math.max(0, lines['4']));",
-      "gap": "Recap line 1 uses the old generic formula until WP-M2 (it is applied after the other Recap credits, as Schedule E line 9 limits it). Schedule E: the smallest of the other state's tax, WV tax x other-state income / WV AGI, WV tax less the tax on WV taxable income without that income, and WV tax less the other Recap credits; no credit for wages from the reciprocal states.",
+      "engineAnchor": "export function wvScheduleE(ctx: StateContext, rules: WvYearRules",
+      "gap": "Schedule E is figured per state for residents and part-year residents (2024, 2025; 2026 on the 2025 form): line 1 the other state's tax after its own credits, in the share of line 3 in the income its return taxes; line 2 IT-140 line 8; line 3 the income of the West Virginia resident period the income split sources to that state, without wages and unemployment earned in KY, MD, OH, PA or VA (reciprocity), at most the income its return taxes; line 4 IT-140 line 4 (part-year: Schedule A line 26); line 5 = line 2 x line 3 / line 4; line 6 IT-140 line 7 less line 3 (part-year: line 4 less line 3); line 7 the rate schedule on line 6; line 8 = line 2 - line 7; line 9 = line 2 less Recap lines 2-26; line 10 the smallest of lines 1, 2, 5, 8 and 9, on Recap line 1 after the other Recap credits. Nonresidents get none. Remaining: line 1 is the other state's tax as figured here on its income as its return defines it (the app's reading of 'tax imposed by the state of nonresidence on income also taxed by this state'); the PA or VA statutory resident (more than 183 days there), pass-through entity statements and local taxes are not asked; 'For a list of states, please see our website' (states whose tax West Virginia credits) was not read.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-03",
         "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-        "finding": "Schedule E lines 1-10 and instructions (page 33)."
+        "finding": "2024 and 2025 Schedule E (form p. 14) and instructions (p. 33) read 2026-12-03: lines 1-10 as in the gap; 'Part-year residents may only claim credit for taxes paid to another state on income earned while a WV resident and reported as taxable income to WV on Schedule A'; 'Nonresidents are not entitled to a Schedule E credit under any circumstances'; three limitations (the other state's tax, the West Virginia tax share, the tax without that income); 'West Virginia residents cannot claim the Schedule E credit if the credit claimed is for state income taxes paid on wage and salary or unemployment compensation income earned in Kentucky, Maryland, Ohio, Pennsylvania, or Virginia'. No worked example with figures."
       },
-      "engineFile": "src/state-rules/wv.ts"
+      "engineFile": "src/state-rules/wv.ts",
+      "testFile": "coverage/cases/states/WV.json",
+      "testAnchor": "WV.2025.resident_ny_wages_schedule_e"
     },
     {
       "id": "WV.reciprocity",
@@ -248,14 +250,16 @@
       "form": "IT-140NRS; WV/IT-104R",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
       "status": "implemented",
-      "engineAnchor": "reciprocalWith: ['KY', 'MD', 'OH', 'PA', 'VA'], // Schedule A Part II",
+      "engineAnchor": "reciprocalWith: WV_RECIPROCAL, // Schedule A Part II",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-03",
         "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-        "finding": "Schedule A Part II: residents of Kentucky, Maryland, Ohio, Pennsylvania or Virginia whose only WV income is wages. PA and VA residents who spend more than 183 days in WV are WV residents."
+        "finding": "2024 and 2025 IT-140 booklets: Schedule A Part II (residents of Kentucky, Maryland, Ohio, Pennsylvania or Virginia whose only West Virginia source income was wages and salaries; a PA or VA domiciliary present more than 183 days is a resident) and the Schedule E instructions (the agreements cover wage and salary and unemployment compensation income; other income is taxed and credited)."
       },
       "engineFile": "src/state-rules/wv.ts",
-      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: KY, MD (Maryland 2025 nonresident booklet: WV residents regardless of time), OH, PA (2025 PA-40 booklet), VA list WV. Nonresidents still owe WV tax on WV business, rental and gambling income (taxed on the nonresident return)."
+      "notes": "WP-M2 (2026-12-03): wages only. A nonresident from a partner state has the West Virginia wages left out of Schedule A column C and other West Virginia income taxed (Part I); a West Virginia resident's Schedule E leaves out wages and unemployment earned in a partner state. Pair check: KY, MD (2025 Form 502CR Group II and nonresident booklet: West Virginia residents regardless of time), OH, PA (2025 PA-40 booklet) and VA (2025 Form 763 instructions, 'Exceptions for Certain Nonresidents') all list West Virginia. The 183-day statutory residency for PA and VA domiciliaries is not asked.",
+      "testFile": "coverage/cases/states/WV.json",
+      "testAnchor": "WV.2025.nonresident_pa_reciprocity_rent"
     },
     {
       "id": "WV.nonresident_sourcing",
@@ -264,14 +268,16 @@
       "form": "IT-140 Schedule A",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-A.2025.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "Until WP-M2 a nonresident return is approximated as tax on West Virginia-source income less one $2,000 exemption per filer at the year's rates. Schedule A computes tax on all income as a resident and multiplies it by WV income / federal AGI (rounded to 4 decimals).",
+      "engineAnchor": "function computeWvScheduleA(ctx: StateContext, rules: WvYearRules)",
+      "gap": "Schedule A for a nonresident is figured for 2024 and 2025 (2026 on the provisional 2026 figures): IT-140 lines 1-7 as a resident (federal AGI, Schedule M, exemptions); Schedule A column A the federal income by line, column B empty, column C the West Virginia source income from the income split (wages of a Kentucky, Maryland, Ohio, Pennsylvania or Virginia resident left out); adjustments (lines 15-21) carried as their total on line 22; Part I line 1 the rate schedule on line 7, line 4 = line 1 x (line 26 / federal AGI, four places) = IT-140 line 8; the Tax Credit Recap on that tax; no Schedule E. Remaining: line 25 (income exempt federally but taxed by West Virginia) for a nonresident is 0; adjustments in column C are the income split's share, not those 'paid or incurred as a result of the West Virginia source income'; the Family Tax Credit and the refundable credits are figured as on a resident return (the booklet gives no nonresident rule); the active-military Part II and the municipal fees are not asked.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-03",
         "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
-        "finding": "Schedule A Part I lines 1-4: tentative tax on line 7 x (WV income / federal AGI, 4 decimals)."
+        "finding": "2024 and 2025 IT-140 booklets read 2026-12-03 (the 2026 booklet returns 404): Schedule A columns A, B and C ('Income received from West Virginia sources while a nonresident ... Column C'); 'Nonresidents and part-year residents must first complete lines 1 through 7 of Form IT-140, then complete Schedule A'; Part I line 1 'apply the appropriate tax rate schedule on page 35 to the amount shown on line 7', line 4 'divide line 2 by line 3, round to 4 decimal places and multiply the result by line 1'. Part II: residents of KY, MD, OH, PA or VA whose only West Virginia source income was wages with West Virginia tax withheld; a PA or VA domiciliary who spent more than 183 days in West Virginia files as a resident."
       },
-      "engineFile": "src/state-rules/wv.ts"
+      "engineFile": "src/state-rules/wv.ts",
+      "testFile": "coverage/cases/states/WV.json",
+      "testAnchor": "WV.2025.nonresident_nv_wages"
     },
     {
       "id": "WV.part_year",
@@ -280,14 +286,14 @@
       "form": "Form IT-140 lines 1-28, Schedule A lines 1-26 and Part I lines 1-4, Schedule FTC-1 and the Tax Credit Recap",
       "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
       "status": "partial",
-      "gap": "Figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; the 2026 booklet is not published): IT-140 lines 1-7 as a resident, Schedule A columns A, B (received while a resident) and C (West Virginia source income of the nonresident period; none for Social Security, refunds and alimony) of lines 1-14 from the residency split, adjustments (lines 15-21) carried as their total on line 22, Part I line 1 tentative tax from the rate schedule on line 7, line 4 = line 1 x (line 26 / federal AGI, four places) = line 8, and the Tax Credit Recap on that tax (Family Tax Credit percentage of line 8, the child care credit, typed credits); refundable credits as on the resident return. Remaining: income not assigned to a period is split by days of residence (West Virginia taxes income received while a resident plus West Virginia source income and special accruals; a note asks the user to assign items); Schedule A line 25 (income exempt federally but taxed by West Virginia) is the Schedule M additions split by the share of interest received while a resident and by days; Schedule E, the credit for tax paid to another state on income of the resident period, is WP-M2; the ratio is not capped at 1 when line 26 exceeds federal AGI (the form does not say); the Family Tax Credit and the child care credit have no part-year rule in the booklet and are figured on the allocated tax.",
+      "gap": "Figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; the 2026 booklet is not published): IT-140 lines 1-7 as a resident, Schedule A columns A, B (received while a resident) and C (West Virginia source income of the nonresident period; none for Social Security, refunds and alimony) of lines 1-14 from the residency split, adjustments (lines 15-21) carried as their total on line 22, Part I line 1 tentative tax from the rate schedule on line 7, line 4 = line 1 x (line 26 / federal AGI, four places) = line 8, and the Tax Credit Recap on that tax (Family Tax Credit percentage of line 8, the child care credit, typed credits); refundable credits as on the resident return. Remaining: income not assigned to a period is split by days of residence (West Virginia taxes income received while a resident plus West Virginia source income and special accruals; a note asks the user to assign items); Schedule A line 25 (income exempt federally but taxed by West Virginia) is the Schedule M additions split by the share of interest received while a resident and by days; Schedule E (Recap line 1) is figured on the income of the resident period reported on Schedule A (WV.credit_other_states; line 4 Schedule A line 26, line 6 line 4 less line 3, as the form says); the ratio is not capped at 1 when line 26 exceeds federal AGI (the form does not say); the Family Tax Credit and the child care credit have no part-year rule in the booklet and are figured on the allocated tax.",
       "verified": {
         "date": "2026-12-03",
         "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
         "finding": "2025 and 2024 IT-140 booklets read 2026-12-03 (same Schedule A lines both years): a part-year resident is taxed on income from all sources while a resident, West Virginia source income of the nonresident period and special accruals (p. 18); lines 1-7 of IT-140 first, then Schedule A; Schedule A column A federal, column B received while a resident, column C from West Virginia sources while a nonresident (none for Social Security, refunds, alimony; pensions and annuities of a nonresident not West Virginia source), lines 15-22 adjustments paid or incurred in each period, line 24 = 23B + 23C, line 25 income taxed by West Virginia but exempt federally, line 26 = 24 + 25; Part I line 1 tentative tax 'apply the appropriate tax rate schedule on page 35 to the amount shown on line 7', line 4 = line 2 / line 3 (federal AGI) rounded to four decimal places times line 1, to IT-140 line 8; Schedule FTC-1 line 7 = IT-140 line 8; Schedule E for part-year residents only for income earned while a resident and reported on Schedule A."
       },
       "engineFile": "src/state-rules/wv.ts",
-      "engineAnchor": "function computeWvPartYear(ctx: StateContext, rules: WvYearRules)",
+      "engineAnchor": "function computeWvScheduleA(ctx: StateContext, rules: WvYearRules)",
       "testFile": "coverage/cases/states/WV.json",
       "testAnchor": "WV.2025.part_year_single_move_out_rate_schedule"
     },

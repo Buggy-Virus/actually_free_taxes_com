@@ -241,10 +241,16 @@
       "form": "Schedule U",
       "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
       "status": "partial",
-      "engineAnchor": ": legacyOtherStateCredit(ctx, lines['20'], Math.max(0, lines['16']));",
-      "gap": "Schedule U line 2 uses the old generic formula (legacyOtherStateCredit) until WP-M2. DC's Calculation K limits the credit by the income taxed elsewhere over DC AGI with the other state's actual tax, and it also covers local income taxes paid elsewhere; neither is modeled.",
-      "verified": null,
-      "engineFile": "src/state-rules/dc.ts"
+      "engineAnchor": "export function dcCalculationK(ctx: StateContext",
+      "gap": "Schedule S Calculation K is figured per state for residents and part-year residents (2024, 2025; 2026 on the 2025 form) and put on Schedule U Part 1a line 2 (D-40 line 22), limited to line 20 less line 21: a the other state's tax after its own credits (part-year: in the share of line b in its income); b the income of the DC resident period the income split sources to that state, without wages of a Maryland or Virginia job (they exempt DC residents' wages), at most the income its return taxes; c line 16; d = b / c; e line 20; f = e x d; g the lesser of a and f. No credit for Virginia tax: Virginia credits DC residents on its Form 763 (creditableReturns skips a reverse-credit return). Remaining: line d is rounded to four places (the form gives no rounding; the app's reading); line b is the other state's income as its return defines it; the local taxes, pass-through entity taxes (OTR Notice 2022-03) and statutory residents' credits are not asked.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+        "finding": "2024 and 2025 D-40 booklets read 2026-12-03 (Calculation K is an image in the text layer; read from the rendered page): Calculation K lines a-g (2025 p. 16: 'a separate Calculation K must be completed for each state claimed'; b 'Income subject to individual income tax in the other state (without deductions/exemptions/credits) that is included in DC adjusted gross income and received while a resident of DC'; d 'Divide Line b by Line c'; f 'Multiply Line e by Line d'; g 'Enter the lesser of Line a or Line f'); Schedule U instructions: 'The tax paid to a State is the total state tax liability shown on the state tax return (It is not the state withholding ...). The credit is limited to the rate of tax charged in the District'; no credit for franchise, license, excise, unincorporated business franchise or occupation taxes. No worked example with figures. Virginia's 2025 Form 763 instructions: DC residents claim Schedule OSC on the Virginia return."
+      },
+      "engineFile": "src/state-rules/dc.ts",
+      "testFile": "coverage/cases/states/DC.json",
+      "testAnchor": "DC.2025.resident_ny_wages_calc_k"
     },
     {
       "id": "DC.reciprocity",
@@ -253,13 +259,13 @@
       "form": "Form D-4A (nonresident certificate); Form D-40B",
       "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
       "status": "implemented",
-      "engineAnchor": "reciprocalWith: ['MD', 'VA'],",
+      "engineAnchor": "reciprocalWith: DC_RECIPROCAL,",
       "verified": {
         "date": "2026-12-03",
         "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
-        "finding": "2025 D-40 booklet: a nonresident who had DC tax withheld files Form D-40B, Nonresident Request for Refund (filed electronically from tax year 2025). Maryland 2025 nonresident booklet lists DC among the reciprocal jurisdictions."
+        "finding": "2025 D-40 booklet: a nonresident who had DC tax withheld files Form D-40B, Nonresident Request for Refund (filed electronically from tax year 2025). Maryland 2025 Form 502CR Group II and Virginia 2025 Form 763 instructions ('Exceptions for Certain Nonresidents') exempt DC residents' wages (Virginia: daily commuters)."
       },
-      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: MD (Maryland 2025 nonresident booklet: DC residents with no MD abode for 183 days or more are exempt on MD wages) and VA (Virginia entry) both list DC; DC lists them back. DC taxes no nonresident wages at all: a nonresident files Form D-40B only for a refund of DC tax withheld (DC.nonresident_sourcing).",
+      "notes": "WP-M2 (2026-12-03): wages only. A DC resident's Maryland or Virginia wages are left out of Calculation K line b (they are not taxed there); Maryland or Virginia rent stays creditable in Maryland's case (Calculation K) and is credited by Virginia itself (Schedule OSC on Form 763). DC taxes no nonresident's income at all, so the agreements change nothing on DC's side. Pair check: MD (md.ts MD_RECIPROCAL) and VA (va.ts reciprocalWith) list DC; DC lists them back. Virginia's daily-commute condition and Maryland's 183-day abode condition are not asked.",
       "engineFile": "src/state-rules/dc.ts",
       "testAnchor": "DC.2025.nonresident_md_reciprocity",
       "testFile": "coverage/cases/states/DC.json"
@@ -271,15 +277,15 @@
       "form": "Form D-40B; Form D-30",
       "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
       "status": "partial",
-      "engineAnchor": "function computeDcNonresident",
-      "gap": "Fixed in the DC module (batch O): a nonresident of any state is no longer charged D-40 tax on DC wages; DC withholding is refunded (Form D-40B). Before the module, a resident of a state other than MD or VA with DC W-2 wages went through the legacy standard nonresident pass in calculateStateReturnsAndUnifiedSummary (src/tax-engine.ts, \"Standard Non-Resident Calculation\", reached because the legacy DC block had no reciprocity for that state and the D-30 special case required zero DC wages) and was taxed at DC rates on those wages; that legacy path is no longer read for DC. Left for WP-M2: the D-40B itself, the D-30 approximation (see DC.business_income.ubt), and nonresident interest/dividends tagged DC (not taxed, correctly).",
+      "engineAnchor": "function computeDcNonresident(ctx: StateContext, rules: DcYearRules): StateComputation {",
+      "gap": "The nonresident hook (method separate_schedule, 'Form D-40B / Form D-30'): DC's individual income tax is for residents, statutory residents and part-year residents only, so a nonresident owes none on any DC income; DC tax withheld is refunded (Form D-40B, line D40B). Remaining: DC rental and business income of a nonresident over $12,000 gross is subject to the unincorporated business franchise tax (Form D-30), still the old approximation (net - 30% salary allowance - $5,000, at 8.25%, minimum $250; DC.business_income.ubt, D-30 not read); statutory residents (a DC abode for 183 days or more) file as residents and are not asked.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-03",
         "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
-        "finding": "Booklet p. 8: a nonresident with DC tax withheld files Form D-40B, Nonresident Request for Refund (e-file on MyTax.DC.gov from 2025); D-40 is for residents and statutory residents only."
+        "finding": "2024 and 2025 D-40 booklets read 2026-12-03: Who must file (domiciled in DC, a DC abode for 183 days or more, part-year residents; not required for certain nonresident federal officials); p. 8 'If you were not a DC resident and you had DC taxes withheld or you are requesting a refund for erroneous estimated taxes paid, file Form D-40B, Nonresident Request for Refund' (e-filed from 2025); Statutory Resident (183 days). The Home Rule Act's bar on taxing nonresidents' personal income was not re-read."
       },
       "engineFile": "src/state-rules/dc.ts",
-      "testAnchor": "DC.2025.nonresident_pa_wages_not_taxed",
+      "testAnchor": "DC.2025.nonresident_az_wages_d40b",
       "testFile": "coverage/cases/states/DC.json"
     },
     {
@@ -289,7 +295,7 @@
       "form": "Form D-40 line 8; Schedule I Calculation A line 1; Schedule S Calculations C and D; Form D-2441",
       "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
       "status": "partial",
-      "gap": "D-40 for part-year residents is figured for 2024 and 2025 (2026 carries the 2025 part-year rules; the 2026 D-40 booklet is not published): line 8 subtracts the income received while domiciled outside DC (the residency split; unemployment stays on line 13), Calculation A line 1 adds back the adjustments of the time outside DC, lines 9 and 10 subtract only the DC period's state refund and Social Security, interest read from the 1099s (other states' bonds, U.S. obligations) and the 2026 Schedule 1-A deductions are prorated by the days ratio (days of DC domicile / 365 or 366, four places); Calculation C prorates the standard deduction; Form D-2441 prorates the child care credit by the expenses paid while a resident (entered; the days ratio when not entered); the DC EITC (line 27d and the childless worksheet) is prorated by the days ratio. Remaining: income not assigned to a period is split by days of residence, although DC taxes income received while domiciled in DC (a note asks the user to assign items); Calculation D prorates the federal Schedule A amounts by days instead of taking the expenses paid while a resident and the taxes paid to DC; typed Schedule I additions and subtractions and the Schedule U, Schedule H and Schedule ELC credits are taken as entered (a note asks for the resident-period amounts); Schedule U line 2, the credit for tax paid to other states on income of the resident period, is WP-M2 (not figured for part-year residents; a note says so); DC-source income of the nonresident period (Form D-30, D-40B) is WP-M2.",
+      "gap": "D-40 for part-year residents is figured for 2024 and 2025 (2026 carries the 2025 part-year rules; the 2026 D-40 booklet is not published): line 8 subtracts the income received while domiciled outside DC (the residency split; unemployment stays on line 13), Calculation A line 1 adds back the adjustments of the time outside DC, lines 9 and 10 subtract only the DC period's state refund and Social Security, interest read from the 1099s (other states' bonds, U.S. obligations) and the 2026 Schedule 1-A deductions are prorated by the days ratio (days of DC domicile / 365 or 366, four places); Calculation C prorates the standard deduction; Form D-2441 prorates the child care credit by the expenses paid while a resident (entered; the days ratio when not entered); the DC EITC (line 27d and the childless worksheet) is prorated by the days ratio. Remaining: income not assigned to a period is split by days of residence, although DC taxes income received while domiciled in DC (a note asks the user to assign items); Calculation D prorates the federal Schedule A amounts by days instead of taking the expenses paid while a resident and the taxes paid to DC; typed Schedule I additions and subtractions and the Schedule U, Schedule H and Schedule ELC credits are taken as entered (a note asks for the resident-period amounts); Schedule U line 2 (Calculation K) is figured on the income of the resident period (DC.credit_other_states; not prorated again by days, the app's reading); DC rental and business income of the nonresident period over $12,000 gross (Form D-30) is not figured on the part-year return (DC.business_income.ubt).",
       "verified": {
         "date": "2026-12-03",
         "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",

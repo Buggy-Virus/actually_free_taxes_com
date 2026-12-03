@@ -2190,6 +2190,208 @@
         "stateReturnsCalc.NJ.lines.55": 900,
         "stateReturnsCalc.NJ.refund": 435
       }
+    },
+    {
+      "id": "NJ.2025.nonresident_nv_wages",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040nri.pdf",
+      "sourceNote": "2025 Form NJ-1040NR and instructions (line 30 exemptions; line 39 = line 29 column A less line 38; line 40 tax table under $100,000; line 41 'Divide the amount on line 29, column B by the amount on line 29, column A. Carry your result to four decimal places'; line 42 = line 40 x line 41). Single, Nevada resident: New Jersey W-2 60,000 (withholding 1,500), Nevada W-2 40,000. Line 15: column A 100,000, column B 60,000; line 29 A 100,000, B 60,000; line 30 = 1,000; line 39 = 99,000; line 40 (table 99,000-99,050, midpoint 99,025: 280 + 262.50 + 175 + 1,933.75 + 24,025 x 6.37% = 4,181.64) = 4,182; line 41 = .6000; line 42 = 2,509.20 = 2,509. Owed 1,009.",
+      "covers": [
+        "NJ.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 60000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15B": 60000,
+        "stateReturnsCalc.NJ.lines.29A": 100000,
+        "stateReturnsCalc.NJ.lines.39": 99000,
+        "stateReturnsCalc.NJ.lines.40": 4182,
+        "stateReturnsCalc.NJ.lines.41-x10000": 6000,
+        "stateReturnsCalc.NJ.lines.42": 2509,
+        "stateReturnsCalc.NJ.totalTax": 2509,
+        "stateReturnsCalc.NJ.amountOwed": 1009
+      }
+    },
+    {
+      "id": "NJ.2024.nonresident_pa_reciprocity_1099nec",
+      "jurisdiction": "NJ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/other_forms/tgi-ee/2024/1040nri.pdf",
+      "sourceNote": "2024 NJ-1040NR instructions, Pennsylvania Residents ('compensation paid to Pennsylvania residents employed in New Jersey is not subject to New Jersey Income Tax ... Pennsylvania residents enter 0 on line 15, column B'; 'The Reciprocal Agreement covers compensation only. If you are self-employed ... you must file a New Jersey nonresident return'), line 18 column B, lines 39-42 (four decimal places). Single, Pennsylvania resident: New Jersey W-2 50,000 (New Jersey withholding 800); 1099-NEC 20,000 for work in New Jersey. Column A: line 15 50,000, line 18 20,000 (New Jersey allows no self-employment tax deduction), line 29 70,000; column B: line 15 0, line 18 20,000, line 29 20,000. Line 39 = 70,000 - 1,000 = 69,000; line 40 (table, midpoint 69,025: 280 + 262.50 + 175 + 29,025 x 5.525% = 2,321.13) = 2,321; line 41 = 20,000 / 70,000 = .2857; line 42 = 663.11 = 663. Refund 800 - 663 = 137.",
+      "covers": [
+        "NJ.nonresident_sourcing",
+        "NJ.reciprocity"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "PA",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 800
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "N",
+              "amount": 20000,
+              "state": "NJ"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NJ.lines.15A": 50000,
+        "stateReturnsCalc.NJ.lines.15B": 0,
+        "stateReturnsCalc.NJ.lines.29B": 20000,
+        "stateReturnsCalc.NJ.lines.40": 2321,
+        "stateReturnsCalc.NJ.lines.41-x10000": 2857,
+        "stateReturnsCalc.NJ.totalTax": 663,
+        "stateReturnsCalc.NJ.refund": 137
+      }
+    },
+    {
+      "id": "NJ.2025.resident_pa_rent_coj",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Two-state case. 2025 NJ-1040 instructions, Schedule NJ-COJ (pp. 31-35: 'Compensation From Pennsylvania ... you cannot claim a credit for taxes paid to Pennsylvania on that type of income. However, other types of income ... may be eligible'; line 2 NJ-1040 line 29; line 3 seven decimal places; line 7 = line 43 when only column B; line 8 = line 7 x line 3; line 9 the lesser of line 8 and box 9a); 2025 PA-40. Single, New Jersey resident: Pennsylvania W-2 50,000 (exempt there); rental property in Pennsylvania 18,000 - 5,000 - 3,000 = 10,000. PA-40 (nonresident): rents 10,000 x 3.07% = 307. NJ-1040: line 15 = 50,000; line 23 = 10,000; line 29 = 60,000; line 39 = 59,000; line 43 (table, midpoint 59,025: 280 + 262.50 + 175 + 19,025 x 5.525% = 1,768.63) = 1,769. NJ-COJ: line 1 = 10,000; line 2 = 60,000; line 3 = 16.66667%; line 7 = 1,769; line 8 = 294.83 = 295; box 9a = 307; line 9 = 295. Line 45 = 1,474.",
+      "covers": [
+        "NJ.credit_other_states",
+        "NJ.reciprocity"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 18000,
+            "expenses": 5000,
+            "depreciation": 3000,
+            "propertyState": "PA"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 307,
+        "stateReturnsCalc.NJ.lines.43": 1769,
+        "stateReturnsCalc.NJ.lines.COJ-PA-1": 10000,
+        "stateReturnsCalc.NJ.lines.COJ-PA-3-x10000000": 1666667,
+        "stateReturnsCalc.NJ.lines.COJ-PA-9B": 295,
+        "stateReturnsCalc.NJ.lines.44": 295,
+        "stateReturnsCalc.NJ.totalTax": 1474
+      }
+    },
+    {
+      "id": "NJ.2025.resident_ny_wages_coj_worksheet_i",
+      "jurisdiction": "NJ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.nj.gov/treasury/taxation/pdf/current/1040i.pdf",
+      "sourceNote": "Two-state case. 2025 NJ-1040 instructions: Schedule NJ-COJ columns A (line 5 = Worksheet H line 2) and B, Worksheet I (line 3 balance of tax in each column; line 4 = column B less column A; '$50 or more ... The Property Tax Deduction is more beneficial': line 41 = COJ line 5 A, line 43 = line 7 A, line 44 = Worksheet I line 2 A), Worksheet H, Tax Rate Schedules (Table B); 2025 New York IT-203. Married filing jointly, New Jersey residents: New Jersey W-2 90,000 (withholding 3,000); New York W-2 60,000; property taxes on the New Jersey home 9,000. NJ-1040: line 29 = 150,000; line 30 = 2,000; line 39 = 148,000. IT-203 (as figured here): 7,316 x .4000 = 2,926. NJ-COJ: line 1 = 60,000; line 2 = 150,000; line 3 = 40%; box 9a = 2,926. Column A: line 5 = 9,000; line 6 = 139,000; line 7 = 280 + 525 + 490 + 350 + 59,000 x 5.525% (3,259.75) = 4,904.75 = 4,905; line 8 = 1,962; line 9 = 1,962. Column B: line 6 = 148,000; line 7 = 1,645 + 68,000 x 5.525% (3,757) = 5,402; line 8 = 2,160.80 = 2,161; line 9 = 2,161. Worksheet I: line 3 A 2,943, B 3,241; line 4 = 298, $50 or more: deduction. Line 41 = 9,000; line 43 = 4,905; line 44 = 1,962; line 45 = 2,943; refund 57.",
+      "covers": [
+        "NJ.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NJ",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 90000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "section": "credits",
+            "itemKey": "nj-property-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "propertyTaxes": 9000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.totalTax": 2926,
+        "stateReturnsCalc.NJ.lines.COJ-NY-7A": 4905,
+        "stateReturnsCalc.NJ.lines.COJ-NY-9A": 1962,
+        "stateReturnsCalc.NJ.lines.COJ-NY-7B": 5402,
+        "stateReturnsCalc.NJ.lines.COJ-NY-9B": 2161,
+        "stateReturnsCalc.NJ.lines.I-4": 298,
+        "stateReturnsCalc.NJ.lines.41": 9000,
+        "stateReturnsCalc.NJ.lines.44": 1962,
+        "stateReturnsCalc.NJ.lines.56": 0,
+        "stateReturnsCalc.NJ.totalTax": 2943,
+        "stateReturnsCalc.NJ.refund": 57
+      }
     }
   ]
 }
