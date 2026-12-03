@@ -242,7 +242,7 @@
       "form": "SC1040TC; I-319",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, totalTax, Math.max(0, agi));",
+      "engineAnchor": "legacyOtherStateCredit(ctx, totalTax, Math.max(0, agi));",
       "gap": "SC1040TC line 1 uses the generic pre-M2 formula (lower of the other state's tax and the SC tax times the share of income); the SC worksheet (SC gross income, portion taxed by the other state, SC1040 line 10 tax) is for WP-M2.",
       "verified": null,
       "engineFile": "src/state-rules/sc.ts"
@@ -272,12 +272,20 @@
     {
       "id": "SC.part_year",
       "category": "part_year",
-      "title": "Part-year resident return (SC1040 with Schedule NR)",
+      "title": "Part-year resident return (SC1040 with Schedule NR, filing as a nonresident)",
       "form": "Schedule NR",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2025.pdf",
-      "status": "not_modeled",
-      "gap": "No part-year support: no move dates or residency-period allocation.",
-      "verified": null
+      "status": "partial",
+      "gap": "Schedule NR is figured for 2024, 2025 and 2026: lines 1-16 Column A the federal income, Column B the split's South Carolina column (W-2 state lines; other items by days unless assigned) without the refund, Social Security or U.S. obligation interest and with other states' bond interest received while a resident; lines 17-30 the federal adjustments, Column B by the instructions' ratios (HSA and IRA by the compensation share, self-employment lines by the self-employment share, student loan and the rest by line 16 B / A); line 45 two places, 0 to 100%; line 46 the federal standard or itemized deduction less the state tax adjustment and (2025) the OBBBA standard deduction increase and SALT above $10,000 (IL 26-4), 2026 the SCIAD on federal AGI; line 47 = 46 x 45; line 48 to SC1040 line 5 (2026 line 7). Credits: no SC EITC (full-year residents only), child care 7% of the federal expenses x line 45, two wage earner credit from wages and self-employment income taxed to South Carolina. Remaining: the other filing option (a full-year resident return with the SC1040TC credit) is not compared and the other-state credit is WP-M2; educator, reservist, SE health insurance, penalty, alimony and moving adjustments all go by the line 16 ratio (moving into South Carolina is allowed in full, the penalty follows its interest); typed additions and subtractions are taken as entered; retirement deductions use the South Carolina share of both spouses' 1099-R lines together; the child care credit's rule for residents of states without a nonresident credit is a note.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2025.pdf",
+        "finding": "Schedule NR 2024 and 2025 forms and instructions read 2026-12-02 (same lines both years; dependent exemption $4,790 / $4,930): Column A federal income, Column B income taxed by South Carolina; line 4 and line 14 no Column B; line 2 no U.S. or SC obligation interest in Column B, other states' interest taxable for the time a resident; adjustment formulas for lines 17-28; line 45 = line 31 B / A rounded to the second decimal (2026: not over 100%); line 46 Parts I-IV (Part III: federal deductions from IRC sections South Carolina does not adopt); line 48 to SC1040 line 5. 2026 Schedule NR and SC1040 Instructions (software developer versions): line 46 the SCIAD on federal AGI, line 47 SCIAD x line 45, line 48 to SC1040 line 7; line 10 EITC not for nonresidents or part-year residents. TC-60 2025: EITC for full-year residents. SC1040 Instructions 2024 and 2025: part-year residents may file as nonresidents with Schedule NR; child care credit 7% of the prorated expenses (Example B: $2,000 x 30% x 7% = $42); two wage earner credit on income taxed to South Carolina less Schedule NR Column B lines 21, 22, 23 and 26."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "engineAnchor": "export function scNrIncome(",
+      "testFile": "coverage/cases/states/SC.json",
+      "testAnchor": "SC.2025.part_year_single_move_in"
     },
     {
       "id": "SC.eitc",
@@ -313,7 +321,7 @@
         "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
         "finding": "Line 11: 7% of the federal child and dependent care expense, maximum $210 one / $420 two or more, not for MFS; Example A 2,000 x .07 = 140 (same in 2024 and 2026)."
       },
-      "engineAnchor": "Math.min(careMax, dollars(pos(f2441['6']) * rules.childCare.rate));",
+      "engineAnchor": "Math.min(careMax, dollars((py ? dollars(pos(f2441['6']) * nrPct) : pos(f2441['6'])) * rules.childCare.rate));",
       "testAnchor": "SC.2025.booklet_child_care_example_a",
       "engineFile": "src/state-rules/sc.ts",
       "testFile": "coverage/cases/states/SC.json"
