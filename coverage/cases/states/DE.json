@@ -1689,6 +1689,373 @@
         "stateReturnsCalc.DE.lines.RSS-17": 270,
         "stateReturnsCalc.DE.totalTax": 0
       }
+    },
+    {
+      "id": "DE.2025.part_year_proration_decimal_example",
+      "jurisdiction": "DE",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-NON_Instructions_2025-01.pdf",
+      "sourceNote": "2025 PIT-NON instructions p. 8, Line 43 Proration Decimal: \"A = Line 30a = 5,000.00, B = Line 30b = 12,000.00 ... The 0.41666 rounded off equals 0.4167.\" Inputs that give those lines: single; Delaware resident January 1 - April 30, 2025, then Texas; W-2 of $5,000 with Delaware wages (Delaware period) and W-2 of $7,000 with Texas wages: column B line 1 = 5,000 = line 30a, column A line 1 = 12,000 = line 30b (no modifications).",
+      "covers": [
+        "DE.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "DE",
+            "from": "2025-01-01",
+            "to": "2025-04-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-05-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 7000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 7000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DE.residentStatus": "part_year",
+        "stateReturnsCalc.DE.lines.30a": 5000,
+        "stateReturnsCalc.DE.lines.30b": 12000,
+        "stateReturnsCalc.DE.lines.43-x10000": 4167
+      }
+    },
+    {
+      "id": "DE.2024.part_year_proration_decimal_example",
+      "jurisdiction": "DE",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/PIT_Instructions/PIT-NON_TY24_2024-01_Instructions.pdf",
+      "sourceNote": "2024 PIT-NON instructions, Line 43 Proration Decimal: the same example as 2025 (Line 30a 5,000, Line 30b 12,000, \"The 0.41666 rounded off equals 0.4167\"). Inputs: single; Delaware resident January 1 - April 30, 2024, then Texas; W-2 of $5,000 with Delaware wages and W-2 of $7,000 with Texas wages.",
+      "covers": [
+        "DE.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "DE",
+            "from": "2024-01-01",
+            "to": "2024-04-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-05-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 5000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 7000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 7000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DE.residentStatus": "part_year",
+        "stateReturnsCalc.DE.lines.30a": 5000,
+        "stateReturnsCalc.DE.lines.30b": 12000,
+        "stateReturnsCalc.DE.lines.43-x10000": 4167
+      }
+    },
+    {
+      "id": "DE.2025.part_year_pension_exclusion_example",
+      "jurisdiction": "DE",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-NON_Instructions_2025-01.pdf",
+      "sourceNote": "2025 PIT-NON instructions p. 6, Line 23, Example: Eligible Retirement Income: federal interest 1,000, dividends 1,500, capital gain 100,000, pension 50,000 (total 152,500); Delaware-sourced: capital gain 100,000. \"DE Pension Exclusion = (100,000/152,500) x 12,500 = .6557 x 12,500 = $8,196. Column A Pension Exclusion = $12,500. Column B Pension Exclusion = $8,196.\" Inputs: single, born 1955 (60 or over); Texas January 1 - June 30, 2025, Delaware July 1 - December 31; 1099-R pension $50,000 (code 7), interest $1,000 and a 1099-DIV with $1,500 of dividends assigned to the Texas period; a 1099-DIV capital gain distribution of $100,000 (federal line 7) assigned to the Delaware period, standing in for the example's Delaware-source gain.",
+      "covers": [
+        "DE.part_year",
+        "DE.retirement_income.pension"
+      ],
+      "input": {
+        "residentState": "DE",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-05-05"
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "DE",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "otherIncome": {
+          "interest": 1000,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 50000,
+              "grossDistribution": 50000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 1500
+            },
+            {
+              "id": 3,
+              "type": "1099-DIV",
+              "payer": "Gains",
+              "amount": 0,
+              "capitalGainDistributions": 100000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "interest",
+            "periodId": 1
+          },
+          {
+            "id": 3,
+            "item": "source:2",
+            "periodId": 1
+          },
+          {
+            "id": 4,
+            "item": "source:3",
+            "periodId": 1
+          },
+          {
+            "id": 5,
+            "item": "capital",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DE.residentStatus": "part_year",
+        "stateReturnsCalc.DE.lines.A-23": 12500,
+        "stateReturnsCalc.DE.lines.23-x10000": 6557,
+        "stateReturnsCalc.DE.lines.B-23": 8196
+      }
+    },
+    {
+      "id": "DE.2025.part_year_move_out_june",
+      "jurisdiction": "DE",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2025/PITForms_Instructions/Instructions/PIT-NON_Instructions_2025-01.pdf",
+      "sourceNote": "Hand calculation on the 2025 PIT-NON (instructions pp. 5-8). Single; Delaware resident January 1 - June 30, 2025 (181 days), then Texas. W-2 $40,000 with Delaware wages (withheld $1,800), W-2 $30,000 with Texas wages, interest $3,650 split by days (181 x $10 = $1,810 in the Delaware period). Column A line 15 = 73,650 = line 17 = 30b; column B line 1 = 40,000, line 2 = 1,810, line 15 = 41,810 = 30a. Line 43 proration decimal 41,810 / 73,650 = 0.56769, four places 0.5677. Line 39 standard deduction 3,250; line 42 = 70,400; tax from the rate schedule: 2,943.50 + 6.6% x 10,400 = 3,629.90, $3,630; line 43 = 3,630 x 0.5677 = 2,060.75, $2,061. Line 44a = $110 x 0.5677 = 62.45, $62. Line 48 = 1,999; line 49 = 1,800; balance due 199.",
+      "covers": [
+        "DE.part_year",
+        "DE.rates_brackets",
+        "DE.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "TX",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "DE",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DE.residentStatus": "part_year",
+        "stateReturnsCalc.DE.lines.A-15": 73650,
+        "stateReturnsCalc.DE.lines.B-1": 40000,
+        "stateReturnsCalc.DE.lines.B-2": 1810,
+        "stateReturnsCalc.DE.lines.30a": 41810,
+        "stateReturnsCalc.DE.lines.30b": 73650,
+        "stateReturnsCalc.DE.lines.43-x10000": 5677,
+        "stateReturnsCalc.DE.lines.42": 70400,
+        "stateReturnsCalc.DE.lines.43-tax": 3630,
+        "stateReturnsCalc.DE.lines.43": 2061,
+        "stateReturnsCalc.DE.lines.44a": 62,
+        "stateReturnsCalc.DE.lines.48": 1999,
+        "stateReturnsCalc.DE.lines.49": 1800,
+        "stateReturnsCalc.DE.amountOwed": 199
+      }
+    },
+    {
+      "id": "DE.2024.part_year_move_in_mfj",
+      "jurisdiction": "DE",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenuefiles.delaware.gov/2024/PIT_2024_Forms/PIT_Instructions/PIT-NON_TY24_2024-01_Instructions.pdf",
+      "sourceNote": "Hand calculation on the 2024 PIT-NON (instructions pp. 5-8). Married filing jointly (PIT-NON filing status 2) with one dependent child; Texas January 1 - June 30, Delaware July 1 - December 31, 2024 (184 of 366 days). Taxpayer's W-2 $50,000 with Texas wages (Texas period), spouse's W-2 $30,000 with Delaware wages (withheld $900), dividends $3,660 split by days (184 x $10 = $1,840 in the Delaware period). Column A line 15 = 83,660 = 30b; column B line 15 = 31,840 = 30a. Proration decimal 31,840 / 83,660 = 0.38059, four places 0.3806. Standard deduction (status 2) 6,500; line 42 = 77,160; tax 2,943.50 + 6.6% x 17,160 = 4,076.06, $4,076; line 43 = 4,076 x 0.3806 = 1,551.33, $1,551. Line 44a: three exemptions x $110 = 330 x 0.3806 = 125.60, $126. Line 48 = 1,425; line 49 = 900; balance due 525.",
+      "covers": [
+        "DE.part_year",
+        "DE.rates_brackets",
+        "DE.personal_exemptions",
+        "DE.standard_deduction"
+      ],
+      "input": {
+        "residentState": "DE",
+        "filingStatus": "married_joint",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "DE",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Kim",
+              "dateOfBirth": "2016-04-04",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "DE",
+                "stateWages": 30000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 3660
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DE.residentStatus": "part_year",
+        "stateReturnsCalc.DE.stateFilingStatus": "2",
+        "stateReturnsCalc.DE.lines.A-15": 83660,
+        "stateReturnsCalc.DE.lines.B-3": 1840,
+        "stateReturnsCalc.DE.lines.30a": 31840,
+        "stateReturnsCalc.DE.lines.30b": 83660,
+        "stateReturnsCalc.DE.lines.43-x10000": 3806,
+        "stateReturnsCalc.DE.lines.42": 77160,
+        "stateReturnsCalc.DE.lines.43-tax": 4076,
+        "stateReturnsCalc.DE.lines.43": 1551,
+        "stateReturnsCalc.DE.lines.44a": 126,
+        "stateReturnsCalc.DE.lines.48": 1425,
+        "stateReturnsCalc.DE.amountOwed": 525
+      }
     }
   ]
 }
