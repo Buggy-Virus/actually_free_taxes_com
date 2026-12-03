@@ -249,17 +249,19 @@
       "id": "IN.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for taxes paid to other states",
-      "form": "IT-40 Schedule 6 / Group A worksheet",
+      "form": "IT-40 Schedule 6 line 5, IT-40PNR Schedule G line 5 (Group A Worksheet)",
       "authority": "https://forms.in.gov/Download.aspx?id=16915",
       "status": "partial",
-      "engineAnchor": "legacyOtherStateCredit(ctx, lines['8'], Math.max(0, lines['7']))",
-      "gap": "Schedule 6 line 5 uses the generic pre-M2 formula (Indiana tax x other-state wages / income, capped at the other state's tax), not the Group A worksheet (lesser of the other state's tax, other-state income x the Indiana rate, or line 8). WP-M2.",
+      "engineAnchor": "export function inOtherStateCredit(ctx: StateContext",
+      "gap": "The Group A Worksheet is figured for each other state for residents and part-year residents (IT-40 Schedule 6 line 5, IT-40PNR Schedule G line 5) for 2024 and 2025 (2026 at the 2.95% rate): A the other state's tax as this app figures its return, B the income of the Indiana residence that state also taxed times the Indiana rate, C line 8, the least of the three, within the Schedule 6 combined limitation. Group C (Arizona, Oregon, DC) gets no resident credit, and their residents get the reverse credit on the IT-40PNR. Remaining: Line A for a reverse credit is the home state's tax in the share the Indiana-source income is of the income the home state taxed (IB #28 says the tax paid 'for the Indiana source income'; the booklet gives no worksheet for it); the DC unincorporated business franchise tax, pass-through entity taxes, composite taxes, W-2G withholding of states where no return is required, foreign taxes and the credit against county tax for local taxes paid outside Indiana (WP-L2) are not figured.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://forms.in.gov/Download.aspx?id=16915",
-        "finding": "Booklet 2025 pp. 36-38: Group A worksheet, lesser of A tax paid to the other state, B other-state income x 3% (.03), C IT-40 line 8; Group B reciprocal states; Group C reverse-credit states (AZ, OR, DC)."
+        "date": "2026-12-03",
+        "source": "https://forms.in.gov/Download.aspx?id=16921",
+        "finding": "IT-40PNR booklets 2024 (id 16380) and 2025 (id 16921), IT-40 booklets 2024 (id 16379) and 2025 (id 16915), Schedule G / Schedule 6 line 5: Group A Worksheet, A the tax figured on the other state's return (not withholding), B the income from the other state subject to Indiana tax x 3.05% (2024) / 3% (2025), C the Indiana tax on line 8, credit the lesser of A, B or C (example: Sarah, A $2,000, B $1,320, C $5,000, credit $1,320); Group B reciprocal states (KY, MI, OH, PA, WI) for wages only, other income through the Group A Worksheet; Group C reverse credit states Arizona, Oregon, Washington D.C.; Group D no-tax states. Information Bulletin #28 (December 2024): the same three limits ('the least of'), and residents of reverse credit states file the IT-40PNR and claim a credit for taxes paid to the state of residence for the Indiana source income."
       },
-      "engineFile": "src/state-rules/in.ts"
+      "engineFile": "src/state-rules/in.ts",
+      "testFile": "coverage/cases/states/IN.json",
+      "testAnchor": "IN.2025.resident_ny_wages_group_a"
     },
     {
       "id": "IN.reciprocity",
@@ -268,15 +270,17 @@
       "form": "Form WH-47 (employee certificate); IT-40PNR",
       "authority": "https://forms.in.gov/Download.aspx?id=16921",
       "status": "partial",
-      "engineAnchor": "reciprocalWith: ['KY', 'MI', 'OH', 'PA', 'WI'], // booklet p. 38, Group B",
-      "gap": "The five partner states are correct and each lists Indiana (KY, MI, OH, PA, WI entries); reciprocity now covers state tax on wages only, and Arizona no longer lists Indiana (its arrangement is a Form 309 credit rule, AZ.reciprocity). Remaining: residents of those states still owe Indiana county tax on Indiana wages (not figured).",
+      "engineAnchor": "reciprocalWith: ['KY', 'MI', 'OH', 'PA', 'WI'],",
+      "gap": "The five partner states are confirmed on Indiana's own booklets and Information Bulletin #28 and each lists Indiana (KY, MI, OH, PA, WI entries); reciprocity covers state tax on wages, salaries, tips and commissions only (rent and Indiana riverboat and lottery winnings stay taxed on the IT-40PNR), and Arizona's arrangement is a reverse credit (Group C), not reciprocity. Remaining: residents of the partner states still owe Indiana county tax on Indiana wages (Form IT-40RNR or Schedule CT-40PNR), which is WP-L2; an Indiana resident's wages from a reciprocal state on a part-year return are not taken out automatically.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://forms.in.gov/Download.aspx?id=16915",
-        "finding": "Booklet 2025 p. 38, Group B: Kentucky, Michigan, Ohio, Pennsylvania, Wisconsin, for wages, salaries, tips and commissions only."
+        "date": "2026-12-03",
+        "source": "https://forms.in.gov/Download.aspx?id=16921",
+        "finding": "2025 IT-40PNR booklet, Group B Reciprocal Agreement (Wages, Salaries, Tips, and Commissions Only): Kentucky, Michigan, Ohio, Pennsylvania, Wisconsin; 'Winnings from Indiana riverboats and lotteries are not eligible for the reciprocal agreement'; full-year residents of those states with only Indiana wages file Form IT-40RNR, with other Indiana income Form IT-40PNR. IB #28 (December 2024): the same five states; 'The reciprocity agreements do not cover local income taxes.' Same list in the 2024 booklets."
       },
       "engineFile": "src/state-rules/in.ts",
-      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: KY, MI, OH (Ohio 2025 IT 1040 booklet), PA (2025 PA-40 booklet p. 11), WI (Wisconsin 2025 Form 1 instructions) all list IN."
+      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: KY, MI, OH (Ohio 2025 IT 1040 booklet), PA (2025 PA-40 booklet p. 11), WI (Wisconsin 2025 Form 1 instructions) all list IN.",
+      "testFile": "coverage/cases/states/IN.json",
+      "testAnchor": "IN.2024.nonresident_pa_reciprocity_rent"
     },
     {
       "id": "IN.nonresident_sourcing",
@@ -285,10 +289,16 @@
       "form": "Form IT-40PNR, Schedule A",
       "authority": "https://forms.in.gov/Download.aspx?id=16921",
       "status": "partial",
-      "engineAnchor": "const deduction = status === 'married_joint' ? 2000 : 1000;",
-      "gap": "IT-40PNR is WP-M2. Until then the module keeps the old approximation: Indiana-source income less a full $1,000 ($2,000 joint), at the year's rate (3.05%, 3%, 2.95%), with no exemption proration and no nonresident county tax.",
-      "verified": null,
-      "engineFile": "src/state-rules/in.ts"
+      "engineAnchor": "nonresident: { method: 'prorated_deductions', form: 'Form IT-40PNR (full-year nonresident)'",
+      "gap": "Form IT-40PNR for full-year nonresidents is figured for 2024 and 2025 (2026 on the provisional figures) with the part-year Schedule A: Column B the Indiana-source part of each line from the income split (W-2 Indiana wages, rent from Indiana property, items assigned to Indiana; interest, dividends, unemployment and pensions not Indiana-source), wages of a resident of a reciprocal state left out, Box 21D, exemptions and the Indiana EIC prorated by it, no elderly credit (six months of residence), and the reverse credit for residents of Arizona, Oregon and DC. Remaining: Schedule A Section 2 adjustments follow the income split rather than each line's ratio; IT-40PNRA business apportionment and Schedule IN K-1 amounts, the 30-day nonresident employee wage deduction (code 644) and the nonresident military spouse deduction (code 625) are not modeled; nonresident county tax (Schedule CT-40PNR, Form IT-40RNR) is WP-L2.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://forms.in.gov/Download.aspx?id=16921",
+        "finding": "2025 IT-40PNR booklet (id 16921) and 2024 (id 16380): IT-40PNR is for part-year residents and full-year nonresidents; a nonresident owes tax on income from Indiana sources; for full-year nonresidents interest from bonds, dividends, unemployment compensation and gains on stocks, bonds or other securities from Indiana sources are not reported as Indiana income (Schedule A General Information); Column B excludes Indiana wages earned while a resident of a reciprocal agreement state (lines 1 and 2); Box 21D = 21B / 21A to three places; Schedule D line 9 = exemptions x Box 21D; full-year residents of KY, MI, OH, PA or WI with only Indiana wages file Form IT-40RNR (county tax)."
+      },
+      "engineFile": "src/state-rules/in.ts",
+      "testFile": "coverage/cases/states/IN.json",
+      "testAnchor": "IN.2025.nonresident_nv_wages"
     },
     {
       "id": "IN.part_year",
@@ -297,7 +307,7 @@
       "form": "Form IT-40PNR lines 1-26; Schedule A Sections 1-3 and Proration (Box 21D); Schedule D lines 7-9; Schedule F line 6",
       "authority": "https://forms.in.gov/Download.aspx?id=16921",
       "status": "partial",
-      "gap": "Form IT-40PNR for part-year residents is figured for 2024 and 2025 (2026 with the module's provisional 2026 figures; the 2026 IT-40PNR is not published): Schedule A Column B from the residency split (W-2 state lines; other items by days unless assigned), Box 21D = 21B / 21A to three places (0 for a 21B loss, 1 for a 21A loss), line 1 = 36B, Schedule D exemptions times Box 21D, Schedule F line 6 earned income credit times Box 21D, the elderly credit only after six months of residence, the unemployment worksheet on line 17B, Schedule C lines 3-7 and code 601 from the Indiana share of their income lines. Remaining: Schedule A Section 2 Column B follows the residency split of the adjustments rather than each line's own ratio (IRA by Indiana compensation, self-employment tax and health insurance by Indiana self-employment income); Schedule B add-backs entered by line and Schedule C deductions not tied to an income line (608, 648) are used as entered or counted by days of residence; IT-40PNRA apportionment of business income and Schedule IN K-1 amounts are not modeled; wages earned while a resident of a reciprocal state and the credit for taxes paid to other states (Schedule G line 5) are WP-M2; county tax (Schedule CT-40PNR, January 1 county, prorated exemptions) is WP-L2.",
+      "gap": "Form IT-40PNR for part-year residents is figured for 2024 and 2025 (2026 with the module's provisional 2026 figures; the 2026 IT-40PNR is not published): Schedule A Column B from the residency split (W-2 state lines; other items by days unless assigned), Box 21D = 21B / 21A to three places (0 for a 21B loss, 1 for a 21A loss), line 1 = 36B, Schedule D exemptions times Box 21D, Schedule F line 6 earned income credit times Box 21D, the elderly credit only after six months of residence, the unemployment worksheet on line 17B, Schedule C lines 3-7 and code 601 from the Indiana share of their income lines. Remaining: Schedule A Section 2 Column B follows the residency split of the adjustments rather than each line's own ratio (IRA by Indiana compensation, self-employment tax and health insurance by Indiana self-employment income); Schedule B add-backs entered by line and Schedule C deductions not tied to an income line (608, 648) are used as entered or counted by days of residence; IT-40PNRA apportionment of business income and Schedule IN K-1 amounts are not modeled; wages earned while a resident of a reciprocal state are not taken out of Column B automatically (the user assigns them); the credit for taxes paid to other states (Schedule G line 5) is figured, see IN.credit_other_states; county tax (Schedule CT-40PNR, January 1 county, prorated exemptions) is WP-L2.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://forms.in.gov/Download.aspx?id=16921",

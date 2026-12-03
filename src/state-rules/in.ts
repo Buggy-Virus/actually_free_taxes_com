@@ -22,16 +22,26 @@
  *
  * Left to other packages: county tax (Schedule CT-40, IT-40 line 9) and the county offset credits (Schedule 6 lines
  * 1-3) are WP-L2 (county withholding is copied as the county liability in `localTax`, kept out of the state refund);
- * the credit for tax paid to other states (Schedule 6 line 5) uses the generic pre-M2 formula; nonresident returns
- * (IT-40PNR for full-year nonresidents, IT-40RNR) are WP-M2; penalties and interest (lines 20, 24, 25) are not figured.
+ * so is Form IT-40RNR, which a full-year resident of a reciprocal state files for the county tax still due on Indiana
+ * wages; penalties and interest (lines 20, 24, 25) are not figured.
+ *
+ * WP-M2 (read 2026-12-03: IT-40PNR booklets 2024 id 16380 and 2025 id 16921, IT-40 booklets 2024 id 16379 and 2025 id
+ * 16915, Information Bulletin #28 of December 2024): full-year nonresidents file the same IT-40PNR (`computeIn` with
+ * `ctx.nonresident`): Schedule A Column B is Indiana-source income only (not interest, dividends, unemployment or gains
+ * on securities; not wages earned as a resident of Kentucky, Michigan, Ohio, Pennsylvania or Wisconsin). The credit for
+ * taxes paid to other states (IT-40 Schedule 6 line 5, IT-40PNR Schedule G line 5) is the Group A Worksheet for each
+ * state, the least of the tax paid, the double-taxed income times the Indiana rate and the Indiana tax
+ * (`inOtherStateCredit`); Arizona, Oregon and the District of Columbia (Group C) give the credit themselves, and
+ * Indiana gives it to their residents on the IT-40PNR (reverse credit).
  *
  * Part-year residents (WP-M1): Form IT-40PNR, `inScheduleA` and the `py` branch of `computeIn`. The IT-40PNR line numbers
  * on the front match the IT-40; its Schedules B, C, D, F and G are the IT-40 Schedules 1, 2, 3, 5 and 6 (kept under
  * the S1-S6 keys), with Schedule A (SA-*) and the prorated exemptions (D-7 to D-9) and earned income credit (F-6A).
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { dollars, legacyOtherStateCredit, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import type { StateReturnCalculation } from '../types.js';
+import { creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import { formRatio } from './residency.js';
 import type { PartYearInfo } from './residency.js';
 
@@ -320,6 +330,55 @@ function inScheduleA(ctx: StateContext, py: PartYearInfo): { A: Record<string, n
   return { A, ratio, share };
 }
 
+/** Group C, "Reverse Credit (Credit taken on nonresident return)": IT-40 and IT-40PNR booklets 2024 and 2025, IB #28. */
+const IN_REVERSE_CREDIT = ['AZ', 'OR', 'DC'];
+
+/**
+ * The credit for taxes paid to other states, IT-40 Schedule 6 line 5 / IT-40PNR Schedule G line 5, by the Group A
+ * Worksheet for each state: A the tax figured on the other state's return (not the withholding), B the income from the
+ * other state that Indiana also taxes times the Indiana rate (3.05% for 2024, 3% for 2025), C the Indiana tax (line 8);
+ * the credit is the least of the three. `home.tax` is line 8 and `home.income` line 1 (Schedule A line 36B on the
+ * IT-40PNR). A resident or part-year resident: every other state's return except reciprocal wages (left off by the
+ * engine) and Group C, with B's income the income of the Indiana resident period sourced to that state. A nonresident
+ * who lives in a Group C state: the home state's tax "for the Indiana source income" (IB #28), with B's income the
+ * Indiana-source income the home state also taxed. Lines are `S6-5-<state>-A`, `-B`, `-C` and `-5`.
+ */
+export function inOtherStateCredit(ctx: StateContext, rules: InYearRules, home: OtherStateCreditHome): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  const C = Math.max(0, dollars(home.tax));
+  const add = (state: string, a: number, income: number) => {
+    const b = dollars(income * rules.rate);
+    const credit = Math.max(0, Math.min(a, b, C));
+    Object.assign(out.lines, { [`S6-5-${state}-A`]: a, [`S6-5-${state}-income`]: income, [`S6-5-${state}-B`]: b, [`S6-5-${state}-C`]: C, [`S6-5-${state}-5`]: credit });
+    out.credited.push({ fromState: state, sourceTaxPaid: a, homeAttributableTax: Math.min(b, C), creditAllowed: credit });
+    out.total += credit;
+  };
+  if (ctx.residency === 'nonresident') {
+    const homes = ctx.nonresident?.homeStates || [];
+    (ctx.otherStateReturns as StateReturnCalculation[]).filter(r => homes.includes(r.state) && IN_REVERSE_CREDIT.includes(r.state)).forEach(r => {
+      const base = otherStateBase(r);
+      const both = Math.max(0, Math.min(dollars(home.income), dollars(base.income)));
+      if (base.tax <= 0 || both <= 0) return;
+      // A: the home state's tax on the Indiana-source income, its tax in the share that income is of the income it taxed.
+      add(r.state, dollars(base.tax * Math.min(1, both / Math.max(1, base.income))), both);
+    });
+    if (out.total > 0) out.notes.push(`Credit for taxes paid to other states (Schedule G line 5): as a resident of ${out.credited.map(c => c.fromState).join(', ')} (a reverse credit state), you take the credit here for the tax your home state charges on your Indiana-source income: the home tax in the share your Indiana income is of the income it taxed, as this app figures your home return. Enclose a copy of your home state's return.`);
+    return out;
+  }
+  creditableReturns(ctx).forEach(r => {
+    if (IN_REVERSE_CREDIT.includes(r.state)) {
+      out.notes.push(`No Indiana credit for tax paid to ${r.state}: it is a reverse credit state, where you claim a credit for the Indiana tax on your ${r.state} nonresident return instead (booklet, Group C).`);
+      return;
+    }
+    const base = otherStateBase(r);
+    const income = Math.max(0, Math.min(dollars(sourcedWhileResident(ctx, r)['11'] || 0), dollars(base.income)));
+    if (income <= 0) return;
+    add(r.state, dollars(base.tax), income);
+  });
+  if (out.credited.length) out.notes.push('Credit for taxes paid to other states (Group A Worksheet): A is each state\'s tax as this app figures its return, B the income of your Indiana residence that state also taxed times the Indiana rate. Enclose a copy of each state\'s return (IB #28 lists what to send when no return is filed).');
+  return out;
+}
+
 function computeIn(ctx: StateContext, rules: InYearRules, py?: PartYearInfo): StateComputation {
   const fed = ctx.federal;
   const year = ctx.year;
@@ -537,7 +596,10 @@ function computeIn(ctx: StateContext, rules: InYearRules, py?: PartYearInfo): St
   const contribAble = ed.reduce((s, r) => s + pos(r.able), 0);
   const contribCollege = ed.reduce((s, r) => s + pos(r.college), 0);
   S6['4'] = cap(Math.min(dollars(contribCollege * rules.college.rate), joint ? rules.college.maxJoint : rules.college.max));
-  const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['8'], Math.max(0, lines['7']));
+  // Line 5 (Schedule G line 5 on the IT-40PNR): the Group A Worksheet for each state (residents and part-year residents),
+  // or the reverse credit for a nonresident who lives in Arizona, Oregon or the District of Columbia.
+  const osc = inOtherStateCredit(ctx, rules, { tax: lines['8'], income: Math.max(0, lines['1']) });
+  Object.assign(lines, osc.lines);
   S6['5'] = cap(dollars(osc.total));
   S6['6-837'] = cap(Math.min(dollars(contrib529 * rules.in529.rate), mfs ? rules.in529.maxMfs : rules.in529.max));
   S6['6-872'] = cap(Math.min(dollars(contribAble * rules.able.rate), rules.able.max));
@@ -569,18 +631,23 @@ function computeIn(ctx: StateContext, rules: InYearRules, py?: PartYearInfo): St
   if (local > 0) notes.push('Indiana county tax (Schedule CT-40, IT-40 line 9) is not figured yet: the county tax withheld (W-2 box 19) is shown as the county tax, outside the state refund.');
   if (retire.some(r => !distOf(r.sourceId))) notes.push('An Indiana retirement row names a 1099-R that is not in the income list: it was ignored.');
   rules.provisional.forEach(n => notes.push(n));
-  if (SA && py) {
+  const nonres = ctx.residency === 'nonresident';
+  if (SA && py && nonres) {
+    notes.unshift(`Full-year nonresident: Form IT-40PNR taxes only Indiana-source income in Schedule A Column B (wages for work in Indiana, business, rent and gains from property in Indiana, Indiana lottery and riverboat winnings; not interest, dividends, unemployment or gains on stocks and bonds) and prorates exemptions and the earned income credit by the Box 21D ratio (${ratio.toFixed(3)}).${ctx.nonresident?.reciprocalWages ? ' Your wages are left out of Column B under the reciprocal agreement with your home state (booklet p. 9): it covers wages, salaries, tips and commissions only. Indiana county tax on those wages is still due (Form IT-40RNR or Schedule CT-40PNR), which is not figured yet (WP-L2).' : ''}`);
+    notes.push('IT-40PNR Schedule A Section 2: each adjustment\'s Column B is the part the residency split gives Indiana; the booklet figures some by their own ratios (IRA by Indiana compensation, self-employment tax and health insurance by Indiana self-employment income). The 30-day nonresident employee wage deduction (code 644) and the nonresident military spouse deduction (code 625) are not offered.');
+    notes.push('County tax (Schedule CT-40PNR: the county where you worked on January 1) is not figured yet (WP-L2).');
+  } else if (SA && py) {
     notes.unshift(`Part-year resident (Indiana ${py.label}): Form IT-40PNR taxes the income in Schedule A Column B (received while an Indiana resident, or from Indiana sources) and prorates exemptions and the earned income credit by the Box 21D ratio (${ratio.toFixed(3)}).`);
     notes.push('IT-40PNR Schedule A Section 2: each adjustment\'s Column B is the part the residency split gives Indiana; the booklet figures some by their own ratios (IRA by Indiana compensation, self-employment tax and health insurance by Indiana self-employment income). Schedule C deductions other than those tied to an income line are counted by days of residence.');
-    if (num(py.lines['9']?.sourced) > 0) notes.push('Indiana-source income of your nonresident period is in Column B; wages earned while a resident of a reciprocal state (Kentucky, Michigan, Ohio, Pennsylvania, Wisconsin) do not belong there, which is not figured yet (WP-M2).');
-    if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for taxes paid to other states on income of your Indiana resident period (Schedule G line 5) is not figured for a part-year resident yet (WP-M2).');
+    if (num(py.lines['9']?.sourced) > 0) notes.push('Indiana-source income of your nonresident period is in Column B; wages earned while a resident of a reciprocal state (Kentucky, Michigan, Ohio, Pennsylvania, Wisconsin) do not belong there, and the app does not take them out of a part-year return: assign them to the other state.');
     notes.push('County tax (Schedule CT-40PNR: the county where you lived or worked on January 1, with prorated exemptions) is not figured yet (WP-L2).');
   }
+  osc.notes.forEach(n => notes.push(n));
   if (SA) Object.entries(SA.A).forEach(([k, v]) => { lines[`SA-${k}`] = v; });
 
   const otherCredits: StateCredit[] = [
     { id: 'college', line: 'S6-4', label: 'College credit (Schedule CC-40)', amount: S6['4'], refundable: false },
-    { id: 'other_states', line: 'S6-5', label: 'Credit for taxes paid to other states (generic formula until WP-M2)', amount: S6['5'], refundable: false },
+    { id: 'other_states', line: 'S6-5', label: 'Credit for taxes paid to other states (Group A Worksheet)', amount: S6['5'], refundable: false },
     { id: 'in529', line: 'S6-6', label: 'Indiana529 education savings plan credit (code 837)', amount: S6['6-837'], refundable: false },
     { id: 'able', line: 'S6-6', label: 'ABLE 529A account credit (code 872)', amount: S6['6-872'], refundable: false },
     { id: 'other_offset', line: 'S6-6', label: 'Other offset credits', amount: S6['6-other'], refundable: false },
@@ -624,6 +691,9 @@ function computeIn(ctx: StateContext, rules: InYearRules, py?: PartYearInfo): St
     steps,
     notes,
     creditedStates: osc.credited,
+    // What another state's credit reads from this return: Indiana income (line 1; Schedule A line 36B on the IT-40PNR)
+    // and the state tax after the offset credits other than the credit for taxes paid to other states.
+    creditBase: { income: Math.max(0, lines['1']), tax: Math.max(0, lines['8'] - S6['4'] - S6['6'] - S6['7']) },
     localTax: local > 0 ? { liability: local, withheld: local, label: 'Indiana county tax (copied from W-2 box 19; Schedule CT-40 is WP-L2)' } : undefined,
   };
 }
@@ -774,13 +844,18 @@ export const IN: StateModule<InYearRules> = {
   years: IN_RULES,
   computeResident: computeIn,
   partYear: { method: 'prorated_deductions', form: 'Form IT-40PNR (part-year resident)', compute: computeInPartYear },
-  // Pre-M2: Indiana-source income less $1,000 ($2,000 joint), at the year's rate (the old table did the same at 3.05% for
-  // every year).
+  // WP-M2: full-year nonresidents file the same IT-40PNR with Indiana-source income in Schedule A Column B.
+  nonresident: { method: 'prorated_deductions', form: 'Form IT-40PNR (full-year nonresident)', compute: (ctx, rules) => computeIn(ctx, rules, ctx.nonresident!) },
+  // Schedule 6 line 5 / Schedule G line 5; Group C states get the credit on the IT-40PNR (reverse credit).
+  otherStateCredit: { form: 'Schedule 6 line 5 (Group A Worksheet)', nonresidentCreditFor: IN_REVERSE_CREDIT, compute: inOtherStateCredit },
+  // The old table's nonresident approximation. Not used while `nonresident` is set.
   legacyNonresidentTax: (sourced, status, rules) => {
     const deduction = status === 'married_joint' ? 2000 : 1000;
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: taxable * rules.rate, deduction };
   },
-  reciprocalWith: ['KY', 'MI', 'OH', 'PA', 'WI'], // booklet p. 38, Group B
+  // IT-40 and IT-40PNR booklets 2024 and 2025, Group B, and IB #28: wages, salaries, tips and commissions only (Indiana
+  // riverboat and lottery winnings and every other kind of income stay taxed); county tax is still due on the wages.
+  reciprocalWith: ['KY', 'MI', 'OH', 'PA', 'WI'],
   panels: PANELS,
 };

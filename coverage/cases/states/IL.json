@@ -4566,6 +4566,326 @@
         "stateReturnsCalc.IL.lines.12": 2430,
         "stateReturnsCalc.IL.amountOwed": 30
       }
+    },
+    {
+      "id": "IL.2025.nonresident_nv_wages",
+      "jurisdiction": "IL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-nr-instr.pdf",
+      "sourceNote": "2025 Schedule NR (R-12/25) nonresident instructions and 2025 IL-1040 booklet. Single, Nevada resident all year: W-2 60,000 for work in Illinois (Illinois wages 60,000, Illinois withheld 2,000), W-2 60,000 in Nevada. IL-1040 Lines 1-10 as a full-year resident: Line 1 = 120,000 = Line 9; Line 10a = 2,850 (2025 exemption, AGI under 250,000) = Line 10. Schedule NR: Line 5 Column A 120,000, Column B 60,000 (Illinois wages); Line 20 = 21 = 60,000; Line 36 = 0; Line 38 = 60,000; Lines 39-45 = 0; Line 46 = 60,000; Line 47 = 120,000; Line 48 = 60,000 / 120,000 = 0.500; Line 50 = 2,850 x 0.500 = 1,425; Line 51 = 58,575; Line 52 = 58,575 x 4.95% = 2,899.46 -> 2,899 = IL-1040 Lines 11/12/14/24. Withheld 2,000; owed 899.",
+      "covers": [
+        "IL.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IL.residentStatus": "non_resident",
+        "stateReturnsCalc.IL.lines.9": 120000,
+        "stateReturnsCalc.IL.lines.10": 2850,
+        "stateReturnsCalc.IL.lines.NR-5": 60000,
+        "stateReturnsCalc.IL.lines.NR-46": 60000,
+        "stateReturnsCalc.IL.lines.NR-48-x1000": 500,
+        "stateReturnsCalc.IL.lines.NR-50": 1425,
+        "stateReturnsCalc.IL.lines.NR-51": 58575,
+        "stateReturnsCalc.IL.lines.12": 2899,
+        "stateReturnsCalc.IL.totalTax": 2899,
+        "stateReturnsCalc.IL.amountOwed": 899
+      }
+    },
+    {
+      "id": "IL.2024.nonresident_wi_reciprocity_rent",
+      "jurisdiction": "IL",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-schedule-nr-instr.pdf",
+      "sourceNote": "2024 Schedule NR (R-12/24) nonresident instructions: Line 5 leaves out Illinois wages received as a resident of Iowa, Kentucky, Michigan or Wisconsin; Line 15 includes rents from Illinois real property. Single, Wisconsin resident: W-2 50,000 for work in Illinois (Illinois wages 50,000, 500 withheld in error), rental property in Illinois: rents 18,000 less expenses 5,000 and depreciation 3,000 = 10,000. IL-1040 Line 1 = 60,000 = Line 9; Line 10 = 2,775 (2024 exemption). Schedule NR: Line 5 Column B = 0 (reciprocal agreement); Line 15 Column B = 10,000; Line 20 = 38 = 41 = 46 = 10,000; Line 47 = 60,000; Line 48 = 10,000 / 60,000 = 0.1667 -> 0.167; Line 50 = 2,775 x 0.167 = 463.43 -> 463; Line 51 = 9,537; Line 52 = 9,537 x 4.95% = 472.08 -> 472. Withheld 500; refund 28.",
+      "covers": [
+        "IL.nonresident_sourcing",
+        "IL.reciprocity"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 50000,
+                "stateTaxWithheld": 500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 18000,
+            "expenses": 5000,
+            "depreciation": 3000,
+            "propertyState": "IL"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IL.residentStatus": "non_resident",
+        "stateReturnsCalc.IL.lines.NR-5": 0,
+        "stateReturnsCalc.IL.lines.NR-15": 10000,
+        "stateReturnsCalc.IL.lines.NR-46": 10000,
+        "stateReturnsCalc.IL.lines.NR-48-x1000": 167,
+        "stateReturnsCalc.IL.lines.NR-50": 463,
+        "stateReturnsCalc.IL.lines.12": 472,
+        "stateReturnsCalc.IL.totalTax": 472,
+        "stateReturnsCalc.IL.refund": 28
+      }
+    },
+    {
+      "id": "IL.2025.resident_pa_wages_schedule_cr",
+      "jurisdiction": "IL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-cr-instr.pdf",
+      "sourceNote": "Two-state case (Illinois resident credit for Pennsylvania tax). 2025 Schedule CR (R-12/25) and instructions; 2025 PA-40. Single, Illinois resident all year: W-2 40,000 for work in Pennsylvania (PA wages, PA withheld 1,228), W-2 20,000 in Illinois (Illinois withheld 900). PA-40 (nonresident): compensation 40,000 x 3.07% = 1,228. IL-1040: Line 1 = 60,000 = Line 9; Line 10 = 2,850; Line 11 = 57,150; Line 12 = 2,828.93 -> 2,829 = Line 14. Schedule CR: Line 1 Column A 60,000, Column B 40,000 (wages not shown as Illinois wages); Lines 16-17, 33, 36, 41, 42: A 60,000, B 40,000; Line 43 = 40,000 / 60,000 = 0.6667 -> 0.667; Line 51 = 1,228 (PA tax); Line 52 = 2,829 (IL-1040 Line 12); Line 54 = 2,829 x 0.667 = 1,886.94 -> 1,887; Line 55 = lesser = 1,228 -> IL-1040 Line 15. Line 19 = 2,829 - 1,228 = 1,601; withheld 900; owed 701.",
+      "covers": [
+        "IL.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1228
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 20000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 1228,
+        "stateReturnsCalc.IL.lines.12": 2829,
+        "stateReturnsCalc.IL.lines.CR-1B": 40000,
+        "stateReturnsCalc.IL.lines.CR-42A": 60000,
+        "stateReturnsCalc.IL.lines.CR-42B": 40000,
+        "stateReturnsCalc.IL.lines.CR-43-x1000": 667,
+        "stateReturnsCalc.IL.lines.CR-51": 1228,
+        "stateReturnsCalc.IL.lines.CR-54": 1887,
+        "stateReturnsCalc.IL.lines.CR-55": 1228,
+        "stateReturnsCalc.IL.lines.15": 1228,
+        "stateReturnsCalc.IL.totalTax": 1601,
+        "stateReturnsCalc.IL.amountOwed": 701
+      }
+    },
+    {
+      "id": "IL.2024.resident_pa_wages_schedule_cr",
+      "jurisdiction": "IL",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://taxarchive.illinois.gov/content/dam/soi/en/web/taxarchive/forms/income-tax/2024/individual/il-1040-schedule-cr-instr.pdf",
+      "sourceNote": "Two-state case. 2024 Schedule CR and instructions (same lines as 2025); 2024 PA-40. Single, Illinois resident: W-2 40,000 for work in Pennsylvania (PA withheld 1,228), W-2 20,000 in Illinois (Illinois withheld 900). PA tax 40,000 x 3.07% = 1,228. IL-1040: Line 9 = 60,000; Line 10 = 2,775 (2024 exemption); Line 11 = 57,225; Line 12 = 2,832.64 -> 2,833. Schedule CR: Line 42 A 60,000, B 40,000; Line 43 = 0.667; Line 51 = 1,228; Line 52 = 2,833; Line 54 = 2,833 x 0.667 = 1,889.61 -> 1,890; Line 55 = 1,228. Line 19 = 1,605; withheld 900; owed 705.",
+      "covers": [
+        "IL.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1228
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 20000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 1228,
+        "stateReturnsCalc.IL.lines.12": 2833,
+        "stateReturnsCalc.IL.lines.CR-43-x1000": 667,
+        "stateReturnsCalc.IL.lines.CR-54": 1890,
+        "stateReturnsCalc.IL.lines.CR-55": 1228,
+        "stateReturnsCalc.IL.totalTax": 1605,
+        "stateReturnsCalc.IL.amountOwed": 705
+      }
+    },
+    {
+      "id": "IL.2025.resident_ny_wages_schedule_cr_limit",
+      "jurisdiction": "IL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-cr-instr.pdf",
+      "sourceNote": "Two-state case where the Illinois limit (Line 54) binds. 2025 Schedule CR and instructions; 2025 IT-203. Single, Illinois resident: one W-2 100,000 for work in New York (NY withheld 5,000). IT-203 (nonresident): line 37 = 100,000 - 8,000 = 92,000; tax 340 + 144 + 115.50 + 3,671.25 + 681 = 4,951.75 -> 4,952 (rate schedule; same figure as PA.2025.resident_ny_wages_schedule_gl line 38); income percentage 1.0000; New York tax 4,952. IL-1040: Line 9 = 100,000; Line 10 = 2,850; Line 11 = 97,150; Line 12 = 4,808.93 -> 4,809. Schedule CR: Line 42 A 100,000, B 100,000; Line 43 = 1.000; Line 51 = 4,952; Line 52 = 4,809; Line 54 = 4,809; Line 55 = lesser = 4,809 -> Line 15. Line 19 = 0.",
+      "covers": [
+        "IL.credit_other_states",
+        "NY.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 100000,
+                "stateTaxWithheld": 5000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.totalTax": 4952,
+        "stateReturnsCalc.IL.lines.12": 4809,
+        "stateReturnsCalc.IL.lines.CR-43-x1000": 1000,
+        "stateReturnsCalc.IL.lines.CR-51": 4952,
+        "stateReturnsCalc.IL.lines.CR-54": 4809,
+        "stateReturnsCalc.IL.lines.CR-55": 4809,
+        "stateReturnsCalc.IL.lines.15": 4809,
+        "stateReturnsCalc.IL.totalTax": 0
+      }
+    },
+    {
+      "id": "IL.2025.part_year_pa_wages_schedule_cr",
+      "jurisdiction": "IL",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual/il-1040-schedule-cr-instr.pdf",
+      "sourceNote": "Part-year resident credit (Schedule CR Step 5). 2025 Schedule NR and Schedule CR with instructions, Publication 111 (Column A is the Schedule NR Column B amount of the resident period only). Single; Illinois Jan 1 - Jun 30 (181 days), Texas Jul 1 - Dec 31. W-2 1: 30,000 for work in Pennsylvania, assigned to the Illinois period (PA withheld 921); W-2 2: 30,000 in Texas, assigned to the Texas period; interest 3,650 split by days: 3,650 x 181/365 = 1,810 to Illinois. PA nonresident tax 30,000 x 3.07% = 921. IL-1040 Line 1 = 63,650 = Line 9; Line 10 = 2,850. Schedule NR: Column B = 30,000 + 1,810 = 31,810 = Line 46; Line 48 = 31,810 / 63,650 = 0.49976 -> 0.500; Line 50 = 1,425; Line 51 = 30,385; Line 52 = 1,504.06 -> 1,504. Schedule CR: Column A 31,810 (Line 1 30,000, Line 2 1,810), Column B 30,000 (Line 1; interest stays Illinois); Line 43 = 30,000 / 31,810 = 0.9431 -> 0.943; Line 44 = 63,650; Line 45 = 31,810 / 63,650 -> 0.500; Line 47 = 2,850 x 0.500 = 1,425; Line 48 = 30,385; Line 49 = 1,504.06 -> 1,504; Line 51 = 921 x 30,000 / 30,000 = 921; Line 52 = 1,504; Line 54 = 1,504 x 0.943 = 1,418.27 -> 1,418; Line 55 = 921. IL tax 1,504 - 921 = 583, owed 583.",
+      "covers": [
+        "IL.part_year",
+        "IL.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "IL",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 921
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1,
+            "state": "PA"
+          },
+          {
+            "id": 2,
+            "item": "w2:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IL.residentStatus": "part_year",
+        "stateReturnsCalc.PA.totalTax": 921,
+        "stateReturnsCalc.IL.lines.NR-46": 31810,
+        "stateReturnsCalc.IL.lines.NR-52": 1504,
+        "stateReturnsCalc.IL.lines.CR-42A": 31810,
+        "stateReturnsCalc.IL.lines.CR-42B": 30000,
+        "stateReturnsCalc.IL.lines.CR-43-x1000": 943,
+        "stateReturnsCalc.IL.lines.CR-45-x1000": 500,
+        "stateReturnsCalc.IL.lines.CR-49": 1504,
+        "stateReturnsCalc.IL.lines.CR-51": 921,
+        "stateReturnsCalc.IL.lines.CR-54": 1418,
+        "stateReturnsCalc.IL.lines.CR-55": 921,
+        "stateReturnsCalc.IL.lines.15": 921,
+        "stateReturnsCalc.IL.totalTax": 583,
+        "stateReturnsCalc.IL.amountOwed": 583
+      }
     }
   ]
 }
