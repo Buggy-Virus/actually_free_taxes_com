@@ -2678,6 +2678,215 @@
         "stateReturnsCalc.NC.lines.14": 47250,
         "stateReturnsCalc.NC.lines.15": 2008
       }
+    },
+    {
+      "id": "NC.2025.part_year_single_move_in",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "2025 D-401 (Line 13, Line 14, Instructions for Form D-400 Schedule PN, p. 21) and the 2025 D-400 Schedule PN. Single; Texas January 1 - June 30, North Carolina July 1 - December 31, 2025 (184 of 365 days). D-400 line 6 federal AGI 73,650 (W-2s 30,000 Texas + 40,000 North Carolina, interest 3,650); line 11 NC standard deduction 12,750; line 12b = 60,900. Schedule PN Column A line 16 = 73,650; Column B (received while a resident) = 40,000 + 3,650 x 184/365 = 41,840; no Schedule S items, so line 22 = 41,840, line 23 = 73,650, line 24 = 0.56809 = 0.5681 (four places). Line 14 = 60,900 x 0.5681 = 34,597.29 = 34,597. Line 15 = 34,597 x 4.25% = 1,470.37 = 1,470. Withheld 1,500: refund 30.",
+      "covers": [
+        "NC.part_year"
+      ],
+      "input": {
+        "residentState": "NC",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NC",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.residentStatus": "part_year",
+        "stateReturnsCalc.NC.lines.6": 73650,
+        "stateReturnsCalc.NC.lines.12b": 60900,
+        "stateReturnsCalc.NC.lines.PN-16A": 73650,
+        "stateReturnsCalc.NC.lines.PN-22": 41840,
+        "stateReturnsCalc.NC.lines.13-x10000": 5681,
+        "stateReturnsCalc.NC.lines.14": 34597,
+        "stateReturnsCalc.NC.lines.15": 1470,
+        "stateReturnsCalc.NC.totalTax": 1470,
+        "stateReturnsCalc.NC.refund": 30
+      }
+    },
+    {
+      "id": "NC.2024.part_year_joint_move_out",
+      "jurisdiction": "NC",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2024-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "2024 D-401 (Line 13, Line 14, Schedule PN instructions) and the 2024 D-400 Schedule PN. Married filing jointly; North Carolina January 1 - April 30, Florida May 1 - December 31, 2024 (121 of 366 days). Federal AGI 98,294: taxpayer's North Carolina W-2 25,000 (NC withheld 900), spouse's Florida W-2 70,000, interest 3,294 (9 a day). Line 11 NC standard deduction (married filing jointly) 25,500; line 12b = 72,794. Schedule PN: Column A line 16 = 98,294 (\"If married filing jointly, you must include the total income from all sources of both spouses\"); Column B = 25,000 + 9 x 121 = 26,089; line 24 = 26,089 / 98,294 = 0.26542 = 0.2654. Line 14 = 72,794 x 0.2654 = 19,319.53 = 19,320. Line 15 = 19,320 x 4.5% = 869.40 = 869. Withheld 900: refund 31.",
+      "covers": [
+        "NC.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NC",
+            "from": "2024-01-01",
+            "to": "2024-04-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2024-05-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 25000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 25000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          },
+          {
+            "box1": 70000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 70000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3294
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NC.residentStatus": "part_year",
+        "stateReturnsCalc.NC.lines.12b": 72794,
+        "stateReturnsCalc.NC.lines.PN-23": 98294,
+        "stateReturnsCalc.NC.lines.PN-22": 26089,
+        "stateReturnsCalc.NC.lines.13-x10000": 2654,
+        "stateReturnsCalc.NC.lines.14": 19320,
+        "stateReturnsCalc.NC.lines.15": 869,
+        "stateReturnsCalc.NC.totalTax": 869,
+        "stateReturnsCalc.NC.refund": 31
+      }
+    },
+    {
+      "id": "NC.2025.part_year_us_interest_deduction_column_b",
+      "jurisdiction": "NC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ncdor.gov/2025-d-401-individual-income-tax-instructions/open",
+      "sourceNote": "2025 D-401, Schedule PN lines 19b and 21-24, and Schedule S line 18. Single; North Carolina January 1 - June 30, Texas July 1 - December 31, 2025. W-2s: North Carolina 36,000 (NC withheld 1,200), Texas 34,000; a 1099-INT with 2,000 of U.S. Treasury interest (box 3), assigned to the North Carolina period. Federal AGI 72,000. Schedule S line 18 = 2,000 (D-400 line 9); line 12b = 72,000 - 2,000 - 12,750 = 57,250. Schedule PN: Column A line 16 = 72,000, line 19b = 2,000, line 21 = 70,000; Column B line 16 = 36,000 + 2,000 = 38,000, line 19b = 2,000 (received while a resident), line 21 = 36,000. Line 24 = 36,000 / 70,000 = 0.514285 = 0.5143. Line 14 = 57,250 x 0.5143 = 29,443.68 = 29,444. Line 15 = 29,444 x 4.25% = 1,251.37 = 1,251. Withheld 1,200: tax due 51.",
+      "covers": [
+        "NC.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NC",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 36000,
+            "states": [
+              {
+                "state": "NC",
+                "stateWages": 36000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          },
+          {
+            "box1": 34000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 34000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "TreasuryDirect",
+              "amount": 0,
+              "treasuryInterest": 2000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NC.residentStatus": "part_year",
+        "stateReturnsCalc.NC.lines.9": 2000,
+        "stateReturnsCalc.NC.lines.12b": 57250,
+        "stateReturnsCalc.NC.lines.PN-19bB": 2000,
+        "stateReturnsCalc.NC.lines.PN-21A": 70000,
+        "stateReturnsCalc.NC.lines.PN-21B": 36000,
+        "stateReturnsCalc.NC.lines.13-x10000": 5143,
+        "stateReturnsCalc.NC.lines.14": 29444,
+        "stateReturnsCalc.NC.lines.15": 1251,
+        "stateReturnsCalc.NC.amountOwed": 51
+      }
     }
   ]
 }
