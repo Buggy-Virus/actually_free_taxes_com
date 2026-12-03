@@ -2750,6 +2750,138 @@
         "stateReturnsCalc.AR.lines.36": 50,
         "stateReturnsCalc.AR.lines.38": 1745
       }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2024.part_year_move_in_ratio_example",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Form AR1000NR (2024), part-year resident moving into Arkansas: Texas January 1 - September 30, Arkansas October 1 - December 31. Columns A as a full-year resident: line 8 wages 60,000 (W-2s 50,000 Texas + 10,000 Arkansas) = line 23 = line 25; line 27 standard deduction 2,410; line 28 = 57,590; line 29 from the 2024 Regular Tax Table, row 57,500-57,600: 1,835 (2024_TaxBrackets: midpoint 57,550 x 3.9% - 409.86 = 1,834.59); line 33 = 1,835; line 34 personal credit 29 (line 7A one box); line 38 = 1,806. Column C (received as an Arkansas resident): line 8 = 10,000 (W-2 Arkansas state line) = line 25. Line 38A = 10,000; 38B = 60,000; 38C = 10,000 / 60,000 = 0.166667 (six places; the booklet's own example on p. 15: '$10,000/$60,000 = 0.166667'); 38D = 1,806 x 0.166667 = 301.00 = 301. Withholding 400 (line 39A): refund (line 47 = line 50) 99.",
+      "covers": [
+        "AR.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-09-30"
+          },
+          {
+            "id": 2,
+            "state": "AR",
+            "from": "2024-10-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 10000,
+                "stateTaxWithheld": 400
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.residentStatus": "part_year",
+        "stateReturnsCalc.AR.lines.25": 60000,
+        "stateReturnsCalc.AR.lines.28": 57590,
+        "stateReturnsCalc.AR.lines.29": 1835,
+        "stateReturnsCalc.AR.lines.38": 1806,
+        "stateReturnsCalc.AR.lines.C-8": 10000,
+        "stateReturnsCalc.AR.lines.38A": 10000,
+        "stateReturnsCalc.AR.lines.38B": 60000,
+        "stateReturnsCalc.AR.lines.38C-x1000000": 166667,
+        "stateReturnsCalc.AR.lines.38D": 301,
+        "stateReturnsCalc.AR.lines.50": 99,
+        "stateReturnsCalc.AR.totalTax": 301,
+        "stateReturnsCalc.AR.refund": 99
+      }
+    },
+    {
+      "jurisdiction": "AR",
+      "id": "AR.2025.part_year_single_move_out",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Form AR1000NR (2025), part-year resident: Arkansas January 1 - June 30 (181 of 365 days), then Texas. Column A as a full-year resident: line 8 wages 46,350 (W-2s 20,000 Arkansas + 26,350 Texas), line 10 interest 3,650; line 23 = line 25 = 50,000; line 27 standard deduction 2,470; line 28 = 47,530; line 29 from the 2025 Regular Tax Table row 47,500-47,600: 1,434; line 34 personal credit 29; line 38 = 1,405. Column C (received as an Arkansas resident): line 8 = 20,000 (W-2 Arkansas state line); line 10 = 3,650 x 181/365 = 1,810 (split by days); line 25 = 21,810. Line 38C = 21,810 / 50,000 = 0.436200; line 38D = 1,405 x 0.4362 = 612.86 = 613. Withholding 600: tax due (line 51) 13.",
+      "covers": [
+        "AR.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AR",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 20000,
+                "stateTaxWithheld": 600
+              }
+            ]
+          },
+          {
+            "box1": 26350,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 26350
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AR.residentStatus": "part_year",
+        "stateReturnsCalc.AR.lines.25": 50000,
+        "stateReturnsCalc.AR.lines.29": 1434,
+        "stateReturnsCalc.AR.lines.38": 1405,
+        "stateReturnsCalc.AR.lines.C-8": 20000,
+        "stateReturnsCalc.AR.lines.C-10": 1810,
+        "stateReturnsCalc.AR.lines.38A": 21810,
+        "stateReturnsCalc.AR.lines.38C-x1000000": 436200,
+        "stateReturnsCalc.AR.lines.38D": 613,
+        "stateReturnsCalc.AR.lines.51": 13,
+        "stateReturnsCalc.AR.totalTax": 613,
+        "stateReturnsCalc.AR.amountOwed": 13
+      }
     }
   ]
 }
