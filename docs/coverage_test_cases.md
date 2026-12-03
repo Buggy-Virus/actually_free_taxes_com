@@ -11,15 +11,15 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 413 | 0 | 138 | 42 | 233 | 116 | 9 |
-| States + DC | 2238 | 21 | 168 | 402 | 1647 | 253 | 13 |
+| States + DC | 2269 | 22 | 178 | 402 | 1667 | 253 | 13 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 2651 | 21 | 306 | 444 | 1880 | 372 | 25 |
+| All | 2682 | 22 | 316 | 444 | 1900 | 372 | 25 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 819 | 6 | 101 | 193 | 519 |
-| 2025 | 1305 | 7 | 169 | 206 | 923 |
-| 2026 | 527 | 8 | 36 | 45 | 438 |
+| 2024 | 830 | 6 | 105 | 193 | 526 |
+| 2025 | 1324 | 8 | 175 | 206 | 935 |
+| 2026 | 528 | 8 | 36 | 45 | 439 |
 
 ## By jurisdiction
 
@@ -35,11 +35,11 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | California (CA) | 72 | 0 | 3 | 24 | 45 | 3 | 0 |
 | Colorado (CO) | 59 | 0 | 0 | 10 | 49 | 5 | 0 |
 | Connecticut (CT) | 81 | 0 | 17 | 20 | 44 | 8 | 0 |
-| Delaware (DE) | 33 | 0 | 4 | 4 | 25 | 8 | 0 |
-| District of Columbia (DC) | 34 | 0 | 0 | 10 | 24 | 5 | 0 |
+| Delaware (DE) | 38 | 0 | 7 | 4 | 27 | 8 | 0 |
+| District of Columbia (DC) | 38 | 0 | 2 | 10 | 26 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Georgia (GA) | 51 | 0 | 2 | 0 | 49 | 5 | 0 |
-| Hawaii (HI) | 50 | 0 | 2 | 8 | 40 | 3 | 0 |
+| Hawaii (HI) | 55 | 0 | 5 | 8 | 42 | 3 | 0 |
 | Idaho (ID) | 29 | 0 | 0 | 0 | 29 | 6 | 0 |
 | Illinois (IL) | 76 | 19 | 0 | 0 | 57 | 5 | 0 |
 | Indiana (IN) | 74 | 0 | 20 | 8 | 46 | 4 | 0 |
@@ -47,7 +47,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Kansas (KS) | 44 | 0 | 2 | 18 | 24 | 11 | 0 |
 | Kentucky (KY) | 57 | 0 | 3 | 20 | 34 | 5 | 0 |
 | Louisiana (LA) | 36 | 0 | 0 | 8 | 28 | 4 | 0 |
-| Maine (ME) | 52 | 0 | 0 | 14 | 38 | 6 | 0 |
+| Maine (ME) | 55 | 0 | 1 | 14 | 40 | 6 | 0 |
 | Maryland (MD) | 61 | 0 | 3 | 12 | 46 | 4 | 1 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 49 | 0 | 4 | 2 | 43 | 9 | 1 |
@@ -67,16 +67,16 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Oklahoma (OK) | 43 | 0 | 3 | 12 | 28 | 6 | 0 |
 | Oregon (OR) | 49 | 0 | 7 | 9 | 33 | 2 | 0 |
 | Pennsylvania (PA) | 90 | 0 | 4 | 20 | 66 | 3 | 0 |
-| Rhode Island (RI) | 38 | 0 | 2 | 13 | 23 | 6 | 0 |
+| Rhode Island (RI) | 42 | 1 | 2 | 13 | 26 | 6 | 0 |
 | South Carolina (SC) | 70 | 2 | 18 | 23 | 27 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Tennessee (TN) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Utah (UT) | 54 | 0 | 0 | 0 | 54 | 8 | 0 |
-| Vermont (VT) | 82 | 0 | 2 | 16 | 64 | 7 | 0 |
+| Vermont (VT) | 85 | 0 | 2 | 16 | 67 | 7 | 0 |
 | Virginia (VA) | 53 | 0 | 8 | 6 | 39 | 11 | 0 |
-| Washington (WA) | 19 | 0 | 0 | 0 | 19 | 6 | 0 |
-| West Virginia (WV) | 63 | 0 | 8 | 18 | 37 | 5 | 0 |
+| Washington (WA) | 23 | 0 | 1 | 0 | 22 | 6 | 0 |
+| West Virginia (WV) | 66 | 0 | 8 | 18 | 40 | 5 | 0 |
 | Wisconsin (WI) | 77 | 0 | 4 | 21 | 52 | 10 | 0 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 
@@ -144,7 +144,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (224)
+## 2. Implemented entries whose only cases are hand calculations (223)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -238,7 +238,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `DE.child_dependent_credits` | Child care credit (50% of federal child and dependent care credit) | `DE.2025.child_care_joint`, `DE.2025.child_care_combined_separate` |
 | `DE.education_529` | Exclusion of contributions to Delaware-sponsored 529 ($1,000 / $2,000 MFJ, AGI limits) and ABLE ($5,000 / $10,000) | `DE.2025.interest_and_529` |
 | `DC.retirement_income.social_security` | Social Security and railroad retirement excluded | `DC.2025.social_security_subtracted` |
-| `DC.itemized_deductions` | DC itemized deductions (no income tax deduction, real estate tax uncapped, high-income reduction) | `DC.2025.itemized_calc_f_limitation` |
+| `DC.itemized_deductions` | DC itemized deductions (no income tax deduction, real estate tax uncapped, high-income reduction) | `DC.2025.itemized_calc_f_limitation`, `DC.2024.part_year_move_in_mfj_itemized_child_care` |
 | `DC.reciprocity` | DC residents' wages exempt in Maryland and Virginia; DC does not tax nonresident wages | `DC.2025.nonresident_md_reciprocity` |
 | `GA.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `GA.2024.retiree_65_exclusion_social_security`, `GA.2025.retiree_65_exclusion_social_security`, `GA.2026.retiree_65_exclusion_social_security` |
 | `GA.standard_deduction` | Georgia standard deduction | `GA.2024.single_60k`, `GA.2024.mfj_100k_two_children`, `GA.2024.hoh_40k_one_child`, `GA.2024.mfs_50k`, `GA.2024.qss_70k`, `GA.2025.single_60k`, `GA.2025.mfj_100k_two_children`, `GA.2025.hoh_40k_one_child`, `GA.2025.mfs_50k`, `GA.2025.qss_70k`, `GA.2026.single_60k`, `GA.2026.mfj_100k_two_children`, `GA.2026.hoh_40k_one_child`, `GA.2026.mfs_50k`, `GA.2026.qss_70k` |
@@ -363,7 +363,6 @@ A hand calculation is the session's own working on the official form, not a figu
 | `VA.education_529` | Virginia529 / CollegeAmerica contribution deduction (up to $4,000 per account per year, unlimited at age 70+) | `VA.2025.savers_529_two_accounts`, `VA.2025.savers_529_owner_70` |
 | `VA.other_lines` | Consumer use tax, voluntary contributions, refund credited to next year | `VA.2025.payments_use_tax_contributions` |
 | `WA.starting_point` | Starting point: federal net long-term capital gain | `WA.2024.single_370k_ltcg_short_loss_not_netted`, `WA.2025.mfj_1_5m_tiered`, `WA.2026.single_400k`, `WA.2025.real_estate_exempt_8949`, `WA.2025.capital_gain_distributions`, `WA.2025.wages_only_no_tax` |
-| `WA.standard_deduction` | Capital gains tax standard deduction (inflation-indexed) | `WA.2024.single_370k_ltcg_short_loss_not_netted`, `WA.2025.mfj_1_5m_tiered`, `WA.2025.single_exactly_1m_taxable`, `WA.2025.below_standard_deduction`, `WA.2026.single_400k`, `WA.2026.mfj_2m_tiered`, `WA.2025.mfs_shared_standard_deduction` |
 | `WA.itemized_deductions` | Capital gains tax charitable donation deduction | `WA.2025.charitable_capped`, `WA.2024.charitable_under_cap` |
 | `WA.rates_brackets` | Capital gains tax rate: 7%, plus 2.9% on taxable gains over $1 million from 2025 | `WA.2024.single_370k_ltcg_short_loss_not_netted`, `WA.2025.mfj_1_5m_tiered`, `WA.2025.single_exactly_1m_taxable`, `WA.2026.single_400k`, `WA.2026.mfj_2m_tiered`, `WA.2024.over_1m_no_additional`, `WA.2025.family_business_over_revenue_limit` |
 | `WA.business_income` | Qualified family-owned small business deduction | `WA.2025.family_business_deduction`, `WA.2025.family_business_over_revenue_limit` |

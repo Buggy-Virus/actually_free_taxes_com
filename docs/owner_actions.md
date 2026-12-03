@@ -1,6 +1,6 @@
 # Owner Actions
 
-Work that only the owner can do: things a Claude session cannot do, or must not do without the owner. Sessions add a row here when they hit such a step, and move it to "Done" when the owner has finished it. Last updated 2026-12-02.
+Work that only the owner can do: things a Claude session cannot do, or must not do without the owner. Sessions add a row here when they hit such a step, and move it to "Done" when the owner has finished it. Last updated 2026-12-03.
 
 Each item says what to do, why a session cannot, and what it unblocks.
 
@@ -23,6 +23,8 @@ Each item says what to do, why a session cannot, and what it unblocks.
 | B5 | The branch `feature/efile-api` (your commit 5559dd2 of 2026-11-16, in the folder `actually_free_taxes_com_feature-efile-api`) adds a direct e-file API layer and is not merged. It predates the audit, and the plan's decision D1 says not to build transmission. Merge it, keep it aside, or delete it? | It stays unmerged and untouched. | Nothing in the plan depends on it. |
 | B6 | Confirm a reading of Nebraska Schedule III. Line 1 says to report income "as stated on the federal return", and a session followed that literally, so resident-period income that Nebraska exempts (US bond interest, Social Security) stays in the Nebraska share of a part-year return. That may overstate Nebraska tax. Check with the Nebraska Department of Revenue or against commercial software. | The literal reading stays. | Trust in Nebraska part-year returns for filers with exempt income. |
 | B7 | Two rounding rules the state instructions do not give, chosen by a session: the Oklahoma Form 511-NR line 17 percentage (kept to 0.01%) and the Mississippi Form 80-205 line 13c ratio. Confirm with each state if you want certainty. | The session's choices stay. | Cent-level accuracy of Oklahoma and Mississippi part-year returns. |
+| B8 | Washington part-year returns: a capital gain with no sale date that the user has not assigned to a period is counted in full as a Washington gain, with a note on the return. This never understates the tax but can overstate it. Is that acceptable? | It stays. | Washington part-year returns for filers who do not enter sale dates. |
+| B9 | Two more official examples disagree with the authority's own rule or table, and the cases follow the rule or table: the DC 2024 booklet prints a ratio of 0.1945 (a 365-day year in a leap year; the rule gives 0.1940, and both round to the same $123), and Maine's 2025 Schedule NR guidance prints a tax of 5,626 where Maine's tax table gives 5,623. West Virginia's instructions and form also disagree on which lines Schedule A line 26 adds; the form was followed. Confirm if you want certainty. | The cases keep the table, rule and form values. | Trust in the DC, Maine and West Virginia part-year cases. |
 
 ## 3. Applications to tax authorities
 
