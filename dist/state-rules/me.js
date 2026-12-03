@@ -1,4 +1,5 @@
 import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { formRatio } from './residency.js';
 const MRS = 'https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files';
 const PTFC_2024 = { maxBase: { single: 2450, hoh: [3200, 3200, 3900], joint: [3200, 3900, 3900] }, maxBase65: 4000, incomeLimit: { single: 61250, hoh: [80000, 80000, 97500], joint: [80000, 97500, 97500] }, incomeLimit65: 100000, cap: 1000, cap65: 2000 };
 const PTFC_2025 = { maxBase: { single: 2550, hoh: [3300, 3300, 4050], joint: [3300, 4050, 4050] }, maxBase65: 4100, incomeLimit: { single: 63750, hoh: [82500, 82500, 101250], joint: [82500, 101250, 101250] }, incomeLimit65: 102500, cap: 1000, cap65: 2000 };
@@ -143,7 +144,7 @@ export function meStfc(income, key, dependents, rules) {
         return base;
     return Math.max(0, base - t.step * Math.ceil((income - t.start) / t.width - 1e-9));
 }
-function computeMe(ctx, rules) {
+function computeMe(ctx, rules, py) {
     const fed = ctx.federal;
     const year = ctx.year;
     const st = meFilingStatus(ctx.input.filingStatus);
@@ -276,7 +277,51 @@ function computeMe(ctx, rules) {
     lines['20-surcharge'] = meSurcharge(lines['19'], st.key, rules);
     lines['20'] = lines['20-schedule'] + lines['20-surcharge'];
     lines['20a'] = typedSum('20a');
-    lines['21'] = 0; // Schedule NR / NRH: nonresidents and part-year residents only
+    // ---- Line 21: Schedule NR nonresident credit (part-year residents; nonresidents are WP-M2). Lines 1-20 are figured
+    // as if a full-year resident; the credit is the tax times the non-Maine share of Maine AGI.
+    const NR = {};
+    let share = 1; // Maine-source share (1.0000 minus Schedule NR line 7): the credit worksheets prorate by it
+    lines['21'] = 0;
+    if (py) {
+        const col = (k) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' };
+        const away = 1 - py.dayShare;
+        // Non-Maine share of a federal line (the period of nonresidence, less Maine-source income); by days with no amount.
+        const nonMaine = (...keys) => {
+            const fedSum = keys.reduce((t, k) => t + col(k).federal, 0);
+            return fedSum > 0 ? Math.min(1, Math.max(0, (fedSum - keys.reduce((t, k) => t + col(k).state, 0)) / fedSum)) : away;
+        };
+        NR['1a'] = dollars(col('9').federal);
+        NR['1b'] = dollars(col('9').state);
+        NR['1c'] = NR['1a'] - NR['1b'];
+        const r2 = NR['1c'] < 0 ? 0 : NR['1c'] > 0 && NR['1b'] < 0 ? 1 : formRatio(NR['1c'], NR['1a'], 4);
+        NR['2-x10000'] = Math.round(r2 * 10000);
+        NR['3'] = dollars(col('adj').federal * r2);
+        NR['4'] = NR['1c'] - NR['3'];
+        // Line 5: modifications of the nonresident period. Each follows the income it comes from; the pension deduction
+        // by the share of pension income received as a nonresident; state tax refunds are left out; the rest by line 2.
+        const addRest = ['2', '4', '5', '6', '7', '8', '9', '10'].reduce((t, l) => t + A1[l], 0);
+        NR['5a'] = dollars(A1['1'] * nonMaine('2b') + A1['3'] * nonMaine('1z') + addRest * r2);
+        const subRest = Object.keys(S1).filter(k => !['1', '2', '3', '4', '5', '7', '27'].includes(k)).reduce((t, k) => t + S1[k], 0);
+        NR['5b'] = dollars(S1['1'] * nonMaine('2b') + S1['3'] * nonMaine('6b') + (S1['4'] + S1['7']) * nonMaine('4b', '5b') + S1['5'] * nonMaine('1z') + subRest * r2);
+        NR['5c'] = NR['5a'] - NR['5b'];
+        NR['6'] = NR['4'] + NR['5c'];
+        const r7 = NR['6'] < 0 ? 0 : NR['6'] > lines['16'] ? 1 : formRatio(NR['6'], lines['16'], 4);
+        NR['7-x10000'] = Math.round(r7 * 10000);
+        NR['8'] = lines['20'];
+        NR['9'] = dollars(NR['8'] * r7);
+        lines['21'] = NR['9'];
+        share = (10000 - NR['7-x10000']) / 10000;
+        NR['share-x10000'] = 10000 - NR['7-x10000'];
+        notes.push(`Part-year Maine resident (${py.label}): Form 1040ME with Schedule NR. Lines 1-20 are figured as if you lived in Maine all year; the nonresident credit on line 21 is that tax times the non-Maine share of your Maine adjusted gross income (Schedule NR line 7, ${(r7).toFixed(4)}). The dependent exemption, child care and earned income credits and the sales tax fairness credit are multiplied by the Maine share (${share.toFixed(4)}).`);
+        notes.push('Maine taxes all income received while you were a resident and Maine-source income of the rest of the year (Worksheet B): assign each income item to the period it was received; an amount not assigned is split by days of residence. Maine also allows a month-based split (total / 12 x months of residence) for interest, dividends, pensions and other intangible income when the exact amount is not known.');
+        notes.push('Schedule NR line 5: each modification is split like the income it comes from, the pension deduction by the share of pension income received as a nonresident, state tax refunds are not included, and the other modifications by the line 2 ratio (our reading: the instructions ask for the amounts of the nonresident period). Enter typed Schedule A credits (adult dependent care, student loan and other personal credits) already prorated.');
+        if (joint)
+            notes.push('Married filing jointly: if your spouse\'s residency differs from yours, Maine lets you elect to file single on Schedule NRH; that election is not figured here.');
+        if (panelRows(ctx, 'me-ptfc')[0])
+            notes.push('Property tax fairness credit: enter only the property tax and rent paid on your Maine home while you were a Maine resident.');
+        if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
+            notes.push('The Schedule A credit for income tax paid to other jurisdictions on income of your Maine resident period is not figured for part-year residents yet (WP-M2).');
+    }
     lines['22'] = lines['20'] + lines['20a'] - lines['21'];
     // ---- Schedule A, section 2: nonrefundable credits.
     const fedCare = pos(fed.creditsCalc.childCareCredit);
@@ -284,8 +329,14 @@ function computeMe(ctx, rules) {
     const careCredit = dollars(fedCare * (1 - star5Share) * rules.childCare.regular + fedCare * star5Share * rules.childCare.star5);
     SA['2'] = Math.min(rules.childCare.refundableCap, careCredit);
     SA['11'] = Math.max(0, careCredit - SA['2']);
+    if (py && careCredit > 0) {
+        SA['CC-5'] = SA['2'];
+        SA['CC-6'] = SA['11'];
+        SA['2'] = dollars(SA['2'] * share);
+        SA['11'] = dollars(SA['11'] * share);
+    }
     SA['12'] = typedSum('A-12');
-    const osc = legacyOtherStateCredit(ctx, lines['22'], Math.max(0, lines['16']));
+    const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['22'], Math.max(0, lines['16']));
     SA['14'] = dollars(osc.total);
     ['15', '16', '17', '18', '19', '20'].forEach(l => { SA[l] = typedSum(`A-${l}`); });
     SA['21'] = ['11', '12', '14', '15', '16', '17', '18', '19', '20'].reduce((s, l) => s + SA[l], 0);
@@ -301,12 +352,20 @@ function computeMe(ctx, rules) {
     SA['DE-8'] = over > 0 ? Math.ceil(over / dc.per) * dc.per : 0;
     SA['DE-10'] = dollars(SA['DE-8'] / dc.per * dc.step);
     SA['1'] = Math.max(0, SA['DE-5'] - SA['DE-10']);
+    if (py && SA['1'] > 0) {
+        SA['DE-11'] = SA['1'];
+        SA['1'] = dollars(SA['1'] * share);
+    }
     SA['3'] = typedSum('A-3');
     // Line 4: earned income tax credit, 25% of the federal EIC (50% with no qualifying child).
     const eic = fed.creditsCalc.eic;
     const fedEic = pos(fed.creditsCalc.eitc);
     SA['EIC-1'] = dollars(fedEic);
     SA['4'] = dollars(fedEic * (eic && eic.childrenColumn > 0 ? rules.eitc.withChild : rules.eitc.noChild));
+    if (py && SA['4'] > 0) {
+        SA['EIC-2-3'] = SA['4'];
+        SA['4'] = dollars(SA['4'] * share);
+    }
     ['5', '6', '7', '8'].forEach(l => { SA[l] = typedSum(`A-${l}`); });
     SA['9'] = ['1', '2', '3', '4', '5', '6', '7', '8'].reduce((s, l) => s + SA[l], 0);
     // ---- Schedule PTFC/STFC.
@@ -350,7 +409,9 @@ function computeMe(ctx, rules) {
     lines['25b'] = dollars(other.reduce((s, p) => s + p.amount, 0));
     lines['25c'] = SA['9'];
     lines['25d'] = PT['16'] || 0;
-    lines['25e'] = PT['17'];
+    if (py && PT['17'] > 0)
+        PT['17a'] = dollars(PT['17'] * share);
+    lines['25e'] = py ? PT['17a'] || 0 : PT['17'];
     lines['25f'] = lines['25a'] + lines['25b'] + lines['25c'] + lines['25d'] + lines['25e'];
     lines['26'] = 0; // amended returns only
     lines['27'] = lines['25f'] - lines['26'];
@@ -412,7 +473,7 @@ function computeMe(ctx, rules) {
         step('14', 'Federal adjusted gross income'), step('15a', 'Income addition modifications (Schedule 1A)'),
         step('15b', 'Income subtraction modifications (Schedule 1S)'), step('16', 'Maine adjusted gross income'),
         step('17', `Deduction (${lines['17a'] && deduction !== standard ? 'itemized, Schedule 2' : 'standard'})`),
-        step('18', `Exemptions (${lines['13']} x $${rules.exemption})`), step('19', 'Taxable income'), step('20', 'Income tax'),
+        step('18', `Exemptions (${lines['13']} x $${rules.exemption})`), step('19', 'Taxable income'), step('20', 'Income tax'), ...(py ? [step('21', 'Nonresident credit (Schedule NR)')] : []),
         step('23', 'Nonrefundable credits (Schedule A)'), step('24', 'Net tax'), step('25a', 'Maine income tax withheld'),
         step('25c', 'Refundable credits (Schedule A)'), step('25d', 'Property tax fairness credit'), step('25e', 'Sales tax fairness credit'),
         step('25f', 'Total payments and refundable credits'), step('28', 'Overpaid'), step('29', 'Underpaid'), step('34b', 'Refund'), step('35', 'Amount due'),
@@ -429,11 +490,15 @@ function computeMe(ctx, rules) {
         credits,
         otherTaxes,
         payments,
-        lines: Object.assign(lines, Object.fromEntries(Object.entries(A1).map(([k, v]) => [`1A-${k}`, v])), Object.fromEntries(Object.entries(S1).map(([k, v]) => [`1S-${k}`, v])), Object.fromEntries(Object.entries(P).map(([k, v]) => [`P-${k}`, v])), Object.fromEntries(Object.entries(S2).map(([k, v]) => [`2-${k}`, v])), Object.fromEntries(Object.entries(SA).map(([k, v]) => [`A-${k}`, v])), Object.fromEntries(Object.entries(PT).map(([k, v]) => [`PT-${k}`, v]))),
+        lines: Object.assign(lines, Object.fromEntries(Object.entries(A1).map(([k, v]) => [`1A-${k}`, v])), Object.fromEntries(Object.entries(S1).map(([k, v]) => [`1S-${k}`, v])), Object.fromEntries(Object.entries(P).map(([k, v]) => [`P-${k}`, v])), Object.fromEntries(Object.entries(S2).map(([k, v]) => [`2-${k}`, v])), Object.fromEntries(Object.entries(SA).map(([k, v]) => [`A-${k}`, v])), Object.fromEntries(Object.entries(PT).map(([k, v]) => [`PT-${k}`, v])), Object.fromEntries(Object.entries(NR).map(([k, v]) => [`NR-${k}`, v]))),
         steps,
         notes,
         creditedStates: osc.credited,
     };
+}
+/** Part-year resident: Form 1040ME with Schedule NR (the nonresident credit on line 21). */
+function computeMePartYear(ctx, rules) {
+    return computeMe(ctx, rules, ctx.partYear);
 }
 const TYPED_LINES = [
     ['1A-2', 'Schedule 1A line 2: net operating loss recovery adjustment'], ['1A-4', 'Schedule 1A line 4: bonus depreciation add-back'],
@@ -570,6 +635,7 @@ export const ME = {
     forms: { resident: 'Form 1040ME', nonresident: 'Form 1040ME (Schedule NR)' },
     years: ME_RULES,
     computeResident: computeMe,
+    partYear: { method: 'income_ratio', form: 'Form 1040ME with Schedule NR (part-year resident)', compute: computeMePartYear },
     // Pre-M2: Maine-source income less the base standard deduction, from the year's table (the old table used the 2024
     // single brackets for every status, doubled for joint filers).
     legacyNonresidentTax: (sourced, status, rules) => {

@@ -2382,6 +2382,312 @@
         "stateReturnsCalc.ME.lines.20-surcharge": 4000,
         "stateReturnsCalc.ME.lines.20": 89280
       }
+    },
+    {
+      "id": "ME.2025.part_year_schedule_nr_smith_example",
+      "jurisdiction": "ME",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/sched_nr_guide_TY2025.pdf",
+      "sourceNote": "Schedule NR Guidance for 2025, \"Sample part-year resident return\" (pages 5-13): Jim and Jennifer Smith, married filing jointly, New York residents who became Maine residents on August 1, 2025. Wages 132,895 (Jim 63,250 in New York and 44,645 in Maine, Jennifer 25,000 in Maine), interest 600 (300 of it U.S. Government bond interest; Worksheet B puts 250 in the Maine resident period and 350 in the nonresident period), federal adjustments 2,000 (here student loan interest), federal AGI 131,495. Form 1040ME: line 15b 300, Maine AGI 131,195, standard deduction 30,000, exemptions 10,300, taxable income 90,895. Schedule NR: 1a 133,495, 1b 69,895, 1c 63,600, line 2 0.4764, line 3 953 (2,000 x .4764), line 4 62,647, line 5b 175 (300 x .5833), line 6 62,472, line 7 0.4762. The interest split is entered as income assignments (the guide prorates it by 5/12 months). Disagreement with the authority's own table: the guide prints line 20 tax 5,626, which is the 2025 rate schedule on the exact taxable income (3,109 + 6.75% x (90,895 - 53,600) = 5,626). The 2025 Maine tax table (25_tax_tables.pdf), which the line 20 instructions direct for taxable income under $100,000, gives 5,623 on the 90,800-90,900 married-joint row. Lines 20 onward here use the table: tax 5,623, line 9 / line 21 2,678 (5,623 x .4762 = 2,677.7), line 22 2,945, refund 555 (the guide: 2,679, 2,947, 553).",
+      "covers": [
+        "ME.part_year",
+        "ME.rates_brackets",
+        "ME.standard_deduction",
+        "ME.personal_exemptions"
+      ],
+      "input": {
+        "residentState": "ME",
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1985-04-04",
+          "idType": "ssn"
+        },
+        "spouse": {
+          "dateOfBirth": "1984-06-06",
+          "idType": "ssn"
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2025-01-01",
+            "to": "2025-07-31"
+          },
+          {
+            "id": 2,
+            "state": "ME",
+            "from": "2025-08-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 107895,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 63250,
+                "stateTaxWithheld": 3200
+              },
+              {
+                "state": "ME",
+                "stateWages": 44645,
+                "stateTaxWithheld": 2250
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 25000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 25000,
+                "stateTaxWithheld": 1250
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 300,
+              "treasuryInterest": 300
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1,
+            "amount": 350
+          },
+          {
+            "id": 2,
+            "item": "source:1",
+            "periodId": 2,
+            "amount": 250
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ME.residentStatus": "part_year",
+        "stateReturnsCalc.ME.lines.14": 131495,
+        "stateReturnsCalc.ME.lines.15b": 300,
+        "stateReturnsCalc.ME.lines.16": 131195,
+        "stateReturnsCalc.ME.lines.17": 30000,
+        "stateReturnsCalc.ME.lines.18": 10300,
+        "stateReturnsCalc.ME.lines.19": 90895,
+        "stateReturnsCalc.ME.lines.NR-1a": 133495,
+        "stateReturnsCalc.ME.lines.NR-1b": 69895,
+        "stateReturnsCalc.ME.lines.NR-1c": 63600,
+        "stateReturnsCalc.ME.lines.NR-2-x10000": 4764,
+        "stateReturnsCalc.ME.lines.NR-3": 953,
+        "stateReturnsCalc.ME.lines.NR-4": 62647,
+        "stateReturnsCalc.ME.lines.NR-5b": 175,
+        "stateReturnsCalc.ME.lines.NR-5c": -175,
+        "stateReturnsCalc.ME.lines.NR-6": 62472,
+        "stateReturnsCalc.ME.lines.NR-7-x10000": 4762,
+        "stateReturnsCalc.ME.lines.20": 5623,
+        "stateReturnsCalc.ME.lines.NR-9": 2678,
+        "stateReturnsCalc.ME.lines.21": 2678,
+        "stateReturnsCalc.ME.lines.22": 2945,
+        "stateReturnsCalc.ME.lines.24": 2945,
+        "stateReturnsCalc.ME.lines.25a": 3500,
+        "stateReturnsCalc.ME.lines.28": 555,
+        "stateReturnsCalc.ME.lines.34b": 555
+      }
+    },
+    {
+      "id": "ME.2025.part_year_move_out_hoh_credits",
+      "jurisdiction": "ME",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/25_1040me_sch_nr_fillable.pdf",
+      "sourceNote": "Hand calculation from the 2025 Schedule NR, the Dependent Exemption Tax Credit Worksheet (line 12), the Earned Income Tax Credit Worksheet (line 4) and Schedule PTFC/STFC (line 17a). Head of household, one child born 2021, Maine resident Jan 1 - Jun 30 2025, then New Hampshire. Wages 21,000 earned in Maine (400 withheld) and 12,000 in New Hampshire; federal AGI = Maine AGI 33,000. Standard deduction 22,500, one exemption 5,150, taxable income 5,350, tax 310 (2025 table, 5,300-5,400 row). Schedule NR: 1a 33,000, 1b 21,000, 1c 12,000, line 2 and line 7 12,000 / 33,000 = 0.3636, nonresident credit 310 x .3636 = 113 (line 21); line 22 197. Maine-source share 1.0000 - .3636 = .6364: dependent exemption credit 610 (child under 6) x .6364 = 388; earned income credit 25% of the federal EIC 2,782 = 696, x .6364 = 443; sales tax fairness credit 215 (head of household, one dependent, income under 38,200) x .6364 = 137. Refundable credits 831 (Schedule A line 9) plus 137 plus 400 withheld = 1,368; refund 1,368 - 197 = 1,171.",
+      "covers": [
+        "ME.part_year",
+        "ME.eitc",
+        "ME.child_dependent_credits.dependent_exemption_credit",
+        "ME.property_rent_credits.sales_tax_fairness"
+      ],
+      "input": {
+        "residentState": "NH",
+        "filingStatus": "head_of_household",
+        "taxpayer": {
+          "dateOfBirth": "1992-02-02",
+          "idType": "ssn"
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Wren",
+              "dateOfBirth": "2021-05-05",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "ME",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NH",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 21000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 21000,
+                "stateTaxWithheld": 400
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 12000,
+            "states": [
+              {
+                "state": "NH",
+                "stateWages": 12000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ME.residentStatus": "part_year",
+        "stateReturnsCalc.ME.lines.16": 33000,
+        "stateReturnsCalc.ME.lines.19": 5350,
+        "stateReturnsCalc.ME.lines.20": 310,
+        "stateReturnsCalc.ME.lines.NR-1b": 21000,
+        "stateReturnsCalc.ME.lines.NR-1c": 12000,
+        "stateReturnsCalc.ME.lines.NR-2-x10000": 3636,
+        "stateReturnsCalc.ME.lines.NR-7-x10000": 3636,
+        "stateReturnsCalc.ME.lines.21": 113,
+        "stateReturnsCalc.ME.lines.22": 197,
+        "stateReturnsCalc.ME.lines.A-DE-11": 610,
+        "stateReturnsCalc.ME.lines.A-1": 388,
+        "stateReturnsCalc.ME.lines.A-EIC-2-3": 696,
+        "stateReturnsCalc.ME.lines.A-4": 443,
+        "stateReturnsCalc.ME.lines.A-9": 831,
+        "stateReturnsCalc.ME.lines.PT-17": 215,
+        "stateReturnsCalc.ME.lines.PT-17a": 137,
+        "stateReturnsCalc.ME.lines.25e": 137,
+        "stateReturnsCalc.ME.lines.25f": 1368,
+        "stateReturnsCalc.ME.lines.34b": 1171
+      }
+    },
+    {
+      "id": "ME.2024.part_year_move_out_single_bond_interest",
+      "jurisdiction": "ME",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.maine.gov/revenue/sites/maine.gov.revenue/files/inline-files/24_sch_nr_fillable_0.pdf",
+      "sourceNote": "Hand calculation from the 2024 Schedule NR and its instructions. Single, Maine resident Jan 1 - Mar 31 2024 (91 of 366 days), then Florida. Wages 15,000 in Maine (600 withheld) and 45,000 in Florida; interest 1,000 (400 of it U.S. Treasury interest), not assigned to a period, so split by days: 248.63 in the Maine period. Federal AGI 61,000; Schedule 1S line 1 400; Maine AGI 60,600; standard deduction 14,600, exemption 5,000, taxable income 41,000, tax 2,524 (2024 table, 41,000-41,100 single). Schedule NR: 1a 61,000, 1b 15,249, 1c 45,751, line 2 0.7500; line 5b 400 x (751.37 / 1,000) = 301 (the Treasury interest of the nonresident period, split like the interest it comes from); line 6 45,450; line 7 45,450 / 60,600 = 0.7500; nonresident credit 2,524 x .75 = 1,893; line 22 631; amount due 631 - 600 = 31. The guide prorates intangible income by months (9/12 = .7500 here); the framework splits unassigned income by days.",
+      "covers": [
+        "ME.part_year",
+        "ME.rates_brackets"
+      ],
+      "input": {
+        "residentState": "FL",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1980-03-03",
+          "idType": "ssn"
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "ME",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 15000,
+            "states": [
+              {
+                "state": "ME",
+                "stateWages": 15000,
+                "stateTaxWithheld": 600
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "box1": 45000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 45000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank",
+              "amount": 600,
+              "treasuryInterest": 400
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ME.residentStatus": "part_year",
+        "stateReturnsCalc.ME.lines.14": 61000,
+        "stateReturnsCalc.ME.lines.15b": 400,
+        "stateReturnsCalc.ME.lines.16": 60600,
+        "stateReturnsCalc.ME.lines.19": 41000,
+        "stateReturnsCalc.ME.lines.20": 2524,
+        "stateReturnsCalc.ME.lines.NR-1a": 61000,
+        "stateReturnsCalc.ME.lines.NR-1b": 15249,
+        "stateReturnsCalc.ME.lines.NR-1c": 45751,
+        "stateReturnsCalc.ME.lines.NR-2-x10000": 7500,
+        "stateReturnsCalc.ME.lines.NR-5b": 301,
+        "stateReturnsCalc.ME.lines.NR-6": 45450,
+        "stateReturnsCalc.ME.lines.NR-7-x10000": 7500,
+        "stateReturnsCalc.ME.lines.21": 1893,
+        "stateReturnsCalc.ME.lines.22": 631,
+        "stateReturnsCalc.ME.lines.25a": 600,
+        "stateReturnsCalc.ME.lines.35": 31
+      }
     }
   ]
 }
