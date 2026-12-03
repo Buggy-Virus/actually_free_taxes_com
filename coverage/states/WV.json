@@ -276,12 +276,20 @@
     {
       "id": "WV.part_year",
       "category": "part_year",
-      "title": "Part-year resident Schedule A",
-      "form": "IT-140 Schedule A",
-      "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.Schedule-A.2025.pdf",
-      "status": "not_modeled",
-      "gap": "No part-year support: no move dates or residency-period allocation.",
-      "verified": null
+      "title": "Part-year resident: IT-140 with Schedule A (schedule of income and Part I tax calculation)",
+      "form": "Form IT-140 lines 1-28, Schedule A lines 1-26 and Part I lines 1-4, Schedule FTC-1 and the Tax Credit Recap",
+      "authority": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "status": "partial",
+      "gap": "Figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; the 2026 booklet is not published): IT-140 lines 1-7 as a resident, Schedule A columns A, B (received while a resident) and C (West Virginia source income of the nonresident period; none for Social Security, refunds and alimony) of lines 1-14 from the residency split, adjustments (lines 15-21) carried as their total on line 22, Part I line 1 tentative tax from the rate schedule on line 7, line 4 = line 1 x (line 26 / federal AGI, four places) = line 8, and the Tax Credit Recap on that tax (Family Tax Credit percentage of line 8, the child care credit, typed credits); refundable credits as on the resident return. Remaining: income not assigned to a period is split by days of residence (West Virginia taxes income received while a resident plus West Virginia source income and special accruals; a note asks the user to assign items); Schedule A line 25 (income exempt federally but taxed by West Virginia) is the Schedule M additions split by the share of interest received while a resident and by days; Schedule E, the credit for tax paid to another state on income of the resident period, is WP-M2; the ratio is not capped at 1 when line 26 exceeds federal AGI (the form does not say); the Family Tax Credit and the child care credit have no part-year rule in the booklet and are figured on the allocated tax.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+        "finding": "2025 and 2024 IT-140 booklets read 2026-12-03 (same Schedule A lines both years): a part-year resident is taxed on income from all sources while a resident, West Virginia source income of the nonresident period and special accruals (p. 18); lines 1-7 of IT-140 first, then Schedule A; Schedule A column A federal, column B received while a resident, column C from West Virginia sources while a nonresident (none for Social Security, refunds, alimony; pensions and annuities of a nonresident not West Virginia source), lines 15-22 adjustments paid or incurred in each period, line 24 = 23B + 23C, line 25 income taxed by West Virginia but exempt federally, line 26 = 24 + 25; Part I line 1 tentative tax 'apply the appropriate tax rate schedule on page 35 to the amount shown on line 7', line 4 = line 2 / line 3 (federal AGI) rounded to four decimal places times line 1, to IT-140 line 8; Schedule FTC-1 line 7 = IT-140 line 8; Schedule E for part-year residents only for income earned while a resident and reported on Schedule A."
+      },
+      "engineFile": "src/state-rules/wv.ts",
+      "engineAnchor": "function computeWvPartYear(ctx: StateContext, rules: WvYearRules)",
+      "testFile": "coverage/cases/states/WV.json",
+      "testAnchor": "WV.2025.part_year_single_move_out_rate_schedule"
     },
     {
       "id": "WV.eitc",

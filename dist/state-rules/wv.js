@@ -409,6 +409,139 @@ function computeWv(ctx, rules) {
         creditedStates: osc.credited,
     };
 }
+/**
+ * Schedule A lines 1-13 and the federal lines each takes, with the lines whose column C (West Virginia source income of the
+ * nonresident period) is always empty (2024 and 2025 Schedule A instructions: Social Security, refunds and alimony "Do
+ * NOT enter any amount received while you were a nonresident"). Line 8 business income includes rents, royalties,
+ * partnerships, estates, trusts and S corporations.
+ */
+const WV_SCHED_A_ROWS = [
+    ['1', ['1z'], true], ['2', ['2b'], true], ['3', ['3b'], true], ['4', ['4b', '5b'], true], ['5', ['6b'], false], ['6', ['s1-1'], false],
+    ['7', ['s1-2a'], false], ['8', ['s1-3', 's1-5'], true], ['9', ['7'], true], ['10', ['s1-4'], true], ['11', ['s1-6'], true],
+    ['12', ['s1-7'], true], ['13', ['s1-8b', 's1-8z'], true],
+];
+/**
+ * Part-year resident (WP-M1): Form IT-140 with Schedule A, an income ratio. Lines 1-7 as for a resident; Schedule A Part I:
+ * line 1 tentative tax from the rate schedule (not the tax table) on IT-140 line 7, line 2 total West Virginia income
+ * (Schedule A line 26: column B, received while a resident, plus column C, West Virginia source income of the nonresident
+ * period, plus income taxed by West Virginia but exempt federally), line 3 federal AGI, line 4 = line 1 x (line 2 / line 3
+ * rounded to four decimal places) = IT-140 line 8. The Tax Credit Recap then works on that tax (the Family Tax Credit is a
+ * percentage of line 8). Sources: 2024 and 2025 IT-140 booklets (pp. 7-8 Schedule A, pp. 18 and 30-32 instructions).
+ */
+function computeWvPartYear(ctx, rules) {
+    const py = ctx.partYear;
+    const full = computeWv(ctx, rules);
+    const F = full.lines;
+    const lines = { ...F };
+    const st = wvFilingStatus(ctx.input.filingStatus);
+    const notes = full.notes.filter(n => !/a return is not required unless/.test(n));
+    const col = (k) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' };
+    const sum = (keys, f) => keys.reduce((t, k) => t + col(k)[f], 0);
+    // ---- Schedule A lines 1-26.
+    let a14 = 0;
+    let b14 = 0;
+    let c14 = 0;
+    WV_SCHED_A_ROWS.forEach(([line, keys, colC]) => {
+        const a = dollars(sum(keys, 'federal'));
+        const b = dollars(sum(keys, 'resident'));
+        const c = colC ? dollars(sum(keys, 'sourced')) : 0;
+        lines[`A-${line}A`] = a;
+        lines[`A-${line}B`] = b;
+        lines[`A-${line}C`] = c;
+        a14 += a;
+        b14 += b;
+        c14 += c;
+    });
+    lines['A-14A'] = a14;
+    lines['A-14B'] = b14;
+    lines['A-14C'] = c14;
+    // Lines 15-21 (adjustments) are carried as their total, line 22.
+    lines['A-22A'] = dollars(col('adj').federal);
+    lines['A-22B'] = dollars(col('adj').resident);
+    lines['A-22C'] = dollars(col('adj').sourced);
+    ['A', 'B', 'C'].forEach(c => { lines[`A-23${c}`] = lines[`A-14${c}`] - lines[`A-22${c}`]; });
+    lines['A-24'] = lines['A-23B'] + lines['A-23C'];
+    // Line 25: income taxed by West Virginia but exempt from federal tax (the Schedule M additions). Interest additions
+    // follow the interest received while a resident; the others go by days of residence.
+    const mAdd = (k) => num(F[`M-${rules.m[k]}`]);
+    const intShare = col('2b').federal ? Math.min(1, Math.max(0, col('2b').resident / col('2b').federal)) : py.dayShare;
+    const intAdds = mAdd('add_fedObligations') + mAdd('add_otherStateBonds');
+    lines['A-25'] = dollars(intAdds * intShare + Math.max(0, num(F['2']) - intAdds) * py.dayShare);
+    lines['A-26'] = lines['A-24'] + lines['A-25'];
+    // ---- Part I.
+    lines['A-I-1'] = dollars(bracketTax(F['7'], st.mfs ? rules.scheduleII : rules.scheduleI));
+    lines['A-I-2'] = lines['A-26'];
+    lines['A-I-3'] = F['1'];
+    const ratio = lines['A-I-2'] <= 0 ? 0 : lines['A-I-3'] <= 0 ? 1 : Math.round((lines['A-I-2'] / lines['A-I-3']) * 10000 + 1e-9) / 10000;
+    lines['A-I-ratio-x10000'] = Math.round(ratio * 10000);
+    lines['A-I-4'] = dollars(lines['A-I-1'] * ratio);
+    lines['8'] = lines['A-I-4'];
+    // ---- Tax Credit Recap on the allocated tax: Family Tax Credit (FTC-1 line 7 = IT-140 line 8), child care credit,
+    // other credits; Schedule E (line 1) for a part-year resident is WP-M2.
+    lines['FTC-7'] = lines['8'];
+    lines['FTC-8'] = dollars(lines['FTC-7'] * num(F['FTC-6']) / 100);
+    lines['R-2'] = lines['FTC-8'];
+    let left = lines['8'];
+    const takeCredit = (v) => { const x = Math.min(left, v); left -= x; return x; };
+    const allowed2 = takeCredit(lines['R-2']);
+    const allowed18 = takeCredit(num(F['R-18']));
+    const allowedOther = takeCredit(num(F['R-other']));
+    lines['R-1'] = 0;
+    lines['R-27'] = allowed2 + allowed18 + allowedOther;
+    lines['9'] = lines['R-27'];
+    lines['10'] = Math.max(0, lines['8'] - lines['9']);
+    lines['14'] = lines['10'] + lines['11'] + lines['12'] + lines['13'];
+    lines['24'] = Math.max(0, lines['14'] - lines['23']);
+    lines['25'] = Math.max(0, lines['23'] - lines['14']);
+    const pay = panelRows(ctx, 'wv-payments')[0] || {};
+    let over = lines['25'];
+    const take = (v) => { const x = Math.min(over, dollars(pos(v))); over -= x; return x; };
+    lines['26'] = take(pay.donations);
+    lines['27'] = take(pay.applyToNextYear);
+    lines['28'] = lines['25'] - lines['26'] - lines['27'];
+    // ---- Notes.
+    notes.unshift(`Part-year resident (West Virginia ${py.label}): the tax on your taxable income from the rate schedule (Schedule A Part I line 1, ${lines['A-I-1'].toLocaleString('en-US')}) is multiplied by your West Virginia income over your federal AGI (line 4, ${ratio.toFixed(4)}).`);
+    notes.push('West Virginia taxes income received from all sources while a resident, West Virginia source income of the nonresident period, and special accruals (IT-140 instructions). Income not assigned on the "Moved during the year?" panel is split by days of residence, which is only an approximation: assign each item to the period you received it in, and mark income earned in West Virginia while living elsewhere with the state WV. Moving out: income accrued before the move (for example an installment sale) belongs to the resident period.');
+    if (lines['A-25'])
+        notes.push('Schedule A line 25 (income exempt federally but taxed by West Virginia): your Schedule M additions are counted for the resident period, interest by the share of interest received while a resident and the others by days of residence. Check them against what you received while a resident.');
+    if (lines['R-2'] || F['R-18'])
+        notes.push('The Family Tax Credit and the child and dependent care credit are figured on the allocated tax as on a resident return; the booklet gives no separate part-year rule for them.');
+    if (F['R-1'] || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
+        notes.push('Credit for tax paid to another state (Schedule E, Recap line 1) on income earned while a West Virginia resident and reported on Schedule A is not figured for a part-year resident yet (WP-M2).');
+    if (F['19'] || F['18'])
+        notes.push('Senior citizen and homestead excess property tax credits are taken as on a resident return.');
+    const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
+    const credits = [
+        nonref('family_tax_credit', 'R-2', `Family Tax Credit (${num(F['FTC-6'])}% of the tax)`, allowed2),
+        nonref('child_care', 'R-18', 'Child and dependent care credit (50% of the federal credit)', allowed18),
+        nonref('recap_other', 'R', 'Other Tax Credit Recap credits', allowedOther),
+        ...full.credits.filter(c => c.refundable),
+    ].filter(c => c.amount > 0);
+    const step = (line, label) => ({ line, label, amount: lines[line] || 0 });
+    const steps = [
+        step('1', 'Federal adjusted gross income'), step('4', 'West Virginia adjusted gross income'), step('6', 'Exemptions'),
+        step('7', 'West Virginia taxable income'), step('A-I-1', 'Tentative tax (rate schedule)'), step('A-I-2', 'West Virginia income (Schedule A line 26)'),
+        step('A-I-ratio-x10000', 'West Virginia income / federal AGI (x 10,000)'), step('8', 'Income tax (Schedule A Part I line 4)'),
+        step('9', 'Credits (Tax Credit Recap)'), step('10', 'Total income tax due'), step('13', 'Use tax'), step('14', 'Total amount due'),
+        step('15', 'West Virginia income tax withheld'), step('23', 'Payments and refundable credits'), step('24', 'Balance due'), step('28', 'Refund'),
+    ];
+    return {
+        filingStatus: full.filingStatus,
+        filingStatusLabel: full.filingStatusLabel,
+        startingPoint: full.startingPoint,
+        stateIncome: lines['A-26'],
+        deductions: full.deductions,
+        exemptions: full.exemptions,
+        taxableIncome: full.taxableIncome,
+        taxBeforeCredits: lines['8'],
+        credits,
+        otherTaxes: full.otherTaxes,
+        payments: full.payments,
+        lines,
+        steps,
+        notes,
+    };
+}
 const TYPED_LINES = [
     ['sCorpBank', 'Schedule M: certain assets held by an S corporation bank'],
     ['activeDuty', 'Schedule M: certain active duty military pay'],
@@ -552,6 +685,7 @@ export const WV = {
     forms: { resident: 'Form IT-140', nonresident: 'Form IT-140 (Schedule A)' },
     years: WV_RULES,
     computeResident: computeWv,
+    partYear: { method: 'income_ratio', form: 'Form IT-140 with Schedule A (part-year resident)', compute: computeWvPartYear },
     // Pre-M2: West Virginia-source income less one $2,000 exemption per filer, at the year's rates (the old table used the
     // 2024 rates for every year and a $2,000 / $4,000 "standard deduction" West Virginia does not have).
     legacyNonresidentTax: (sourced, status, rules) => {
