@@ -212,18 +212,25 @@
     {
       "id": "HI.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for income taxes paid to other states (Schedule CR)",
-      "form": "Schedule CR",
+      "title": "Credit for income taxes paid to other states (Schedule CR line 12; line 11 in 2024)",
+      "form": "Schedule CR line 12 (2024: line 11); Other State and Foreign Tax Credit Worksheet (N-11 and N-15 instructions)",
       "authority": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['27'], Math.max(0, hiAgi));",
-      "gap": "Schedule CR line 12 uses the old generic formula until WP-M2 (limited to line 34). The Other State and Foreign Tax Credit Worksheet (page 33) is not implemented.",
+      "engineAnchor": "export function hiOtherStateCredit(ctx: StateContext, rules: HiYearRules, home: HiCreditHome): OtherStateCreditResult {",
+      "gap": "The Other State and Foreign Tax Credit Worksheet (lines 1-20) is figured for residents (N-11 lines 26, 27, 27a and 34) and part-year residents (N-15 lines 43, 44, 44a and 51, column B income of the period of residency); nonresidents get none. The credit is the Hawaii tax on taxable income less the Hawaii tax on the Hawaii-source part, no more than the other states' tax and the tax after refundable credits. Remaining: line 3 (out-of-state income) is the income the engine's split sources to each state that taxed it while a Hawaii resident, no more than the income that state taxed (federal AGI amounts), and income sourced to a state that did not tax it is left out; line 4 (out-of-state long-term gain) is the capital gain sourced to those states, up to line 2; line 5 is each state's tax as this app figures it, times line 3 income over the income that state taxed when it taxed more (this app's reading of 'tax you paid to other States on income you reported in Column B while you were a Hawaii resident'); foreign tax (lines 6-8), the credit for a trust's or S corporation's tax and the pass-through entity tax credit are not asked for; a nonresident spouse on a joint part-year return is not separated.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
-        "finding": "Other State and Foreign Tax Credit Worksheet (page 33) to Schedule CR line 12."
+        "date": "2026-12-03",
+        "source": "https://files.hawaii.gov/tax/forms/2025/schcrins.pdf",
+        "finding": "2025 Schedule CR instructions, line 12 (2024: line 11): 'This credit may be claimed by N-11, N-15, N-40, and N-70NP filers'; 'This credit may not be claimed by nonresidents, unless they are married and filing a joint resident or joint part-year resident return'; conditions (1)-(9) (income earned while a Hawaii resident, sourced outside Hawaii, net tax actually paid, income-based tax, no city or local taxes); 'Complete the Other State and Foreign Tax Credit Worksheet in the instructions for your tax return'. Worksheet read in the 2025 and 2024 N-11 (page 33) and N-15 (page 40) instructions: lines 1-20, line 13 from the Tax Computation Worksheet, line 15 = line 11 x 7.25%, line 19 N-11 line 34 / N-15 line 51, line 20 to Schedule CR, 'Any excess cannot be carried forward'."
       },
-      "engineFile": "src/state-rules/hi.ts"
+      "engineFile": "src/state-rules/hi.ts",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "testFile": "coverage/cases/states/HI.json",
+      "testAnchor": "HI.2025.resident_az_wages_schedule_cr"
     },
     {
       "id": "HI.reciprocity",
@@ -233,23 +240,34 @@
       "authority": "https://tax.hawaii.gov",
       "status": "not_applicable",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
-        "finding": "No reciprocal agreement; nonresidents file Form N-15."
+        "date": "2026-12-03",
+        "source": "https://files.hawaii.gov/tax/forms/2025/schcrins.pdf",
+        "finding": "No reciprocal agreement in the 2025 N-11 and N-15 instructions or the 2025 Schedule CR instructions: nonresidents file Form N-15 on Hawaii-source income and 'may not' claim the credit for tax paid to other states. The module's reciprocalWith is empty; no other module lists HI."
       },
       "notes": "Hawaii has no reciprocal wage agreement with any state. The engine has no reciprocalWith entry for HI and no other state lists HI."
     },
     {
       "id": "HI.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident and part-year return (Form N-15)",
+      "title": "Nonresident return (Form N-15, Hawaii-source income in column B)",
       "form": "Form N-15",
       "authority": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "Until WP-M2 a nonresident return is approximated as tax on Hawaii-source income less the unprorated standard deduction, at the year's schedules (1.5x HOH). Form N-15 prorates deductions and exemptions by Hawaii AGI / total AGI.",
-      "verified": null,
-      "engineFile": "src/state-rules/hi.ts"
+      "engineAnchor": "nonresident: { method: 'prorated_deductions', form: 'Form N-15 (nonresident)', compute: computeHiPartYear },",
+      "gap": "Form N-15 for nonresidents is figured for 2024 and 2025 (2026 carries the 2025 form) with the part-year code: column A is the full-year return, column B the Hawaii-source income only (IRA distributions and pensions zero, interest and dividends only from intangibles with a Hawaii situs (the income split sources them to the home state unless the user assigns them to Hawaii)); the line 37 ratio multiplies the standard deduction and exemptions; itemized deductions follow Worksheets NR-1 to NR-6; the food/excise, renters and dependent care credits are not allowed; the EITC (N-356) is multiplied by the line 37 ratio; no credit for tax paid to another state. Remaining: NR-2 takes Hawaii income taxes as the Hawaii withholding and estimated payments (up to Schedule A state income taxes) and no real estate tax, and NR-3 no mortgage interest, because the return does not say where a property is; the election to file without the standard deduction and exemptions instead of reporting worldwide income is not offered; the military spouse (MSRRA) and nonresident alien rules are not separated; a nonresident on a joint return with a Hawaii resident files N-11 and is not offered.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
+        "finding": "2025 and 2024 Form N-15 instructions (n15ins.pdf) and forms (n15_i.pdf) read 2026-12-03: 'A nonresident will be taxed on income from Hawaii sources only'; column B for nonresidents line by line (wages for services in Hawaii; interest and dividends only from intangibles with a Hawaii situs; IRA distributions and pensions: 'Nonresidents: Enter zero in Column B'); lines 37, 40b and 42b as for part-year residents; Itemized Deductions Worksheet for Nonresidents NR-1 to NR-6; lines 45-47 'This credit may not be claimed by nonresidents' and Schedule X 'may not be claimed by nonresidents'; Tax Table rows checked for the cases (2025 37,750-37,800 single 1,803; 2024 25,750-25,800 joint 1,170)."
+      },
+      "engineFile": "src/state-rules/hi.ts",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "testFile": "coverage/cases/states/HI.json",
+      "testAnchor": "HI.2025.nonresident_nv_wages"
     },
     {
       "id": "HI.part_year",
@@ -258,7 +276,7 @@
       "form": "Form N-15 lines 1-65 with the part-year itemized and capital gains worksheets",
       "authority": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
       "status": "partial",
-      "gap": "Form N-15 for part-year residents is figured for 2024 and 2025 (2026 carries the 2025 form): column A is the full-year return (Hawaii AGI, line 35 and line 36 federal AGI), column B all income of the residency period plus Hawaii-source income of the rest of the year, with Hawaii modifications by the share of the income they come from; the line 37 ratio (column B line 35 / line 36, truncated to three places and rounded to two, 0 to 1) multiplies the standard deduction and the exemptions; itemized deductions follow the part-year worksheet with the limit on column B; tax from the table, schedule or capital gains worksheet with the column B gain; the food/excise (N-311) and renters credits only when resident days exceed nine months; the dependent care credit is multiplied by the share of days; the EITC (N-356) by the column B / line 36 ratio. Remaining: income not assigned to a period is split by days of residence; the worksheet lines that split taxes, interest and losses by period are zero, so all itemized deductions are ratioed; column B adjustments follow the residency split, while N-15 sets IRA and some other adjustments by the share of related income; the nine-month test uses resident days, while N-311 counts physical presence; nonrefundable Schedule CR credits are taken as entered; the credit for tax paid to another state and N-15 for full-year nonresidents are WP-M2.",
+      "gap": "Form N-15 for part-year residents is figured for 2024 and 2025 (2026 carries the 2025 form): column A is the full-year return (Hawaii AGI, line 35 and line 36 federal AGI), column B all income of the residency period plus Hawaii-source income of the rest of the year, with Hawaii modifications by the share of the income they come from; the line 37 ratio (column B line 35 / line 36, truncated to three places and rounded to two, 0 to 1) multiplies the standard deduction and the exemptions; itemized deductions follow the part-year worksheet with the limit on column B; tax from the table, schedule or capital gains worksheet with the column B gain; the food/excise (N-311) and renters credits only when resident days exceed nine months; the dependent care credit is multiplied by the share of days; the EITC (N-356) by the column B / line 36 ratio. Remaining: income not assigned to a period is split by days of residence; the worksheet lines that split taxes, interest and losses by period are zero, so all itemized deductions are ratioed; column B adjustments follow the residency split, while N-15 sets IRA and some other adjustments by the share of related income; the nine-month test uses resident days, while N-311 counts physical presence; nonrefundable Schedule CR credits are taken as entered. The credit for tax paid to another state on column B income of the period of residency (Schedule CR line 12) is figured: see HI.credit_other_states; nonresidents: see HI.nonresident_sourcing.",
       "verified": {
         "date": "2026-12-03",
         "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",

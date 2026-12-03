@@ -2635,6 +2635,237 @@
         "stateReturnsCalc.HI.lines.54": 500,
         "stateReturnsCalc.HI.lines.64a": 2768
       }
+    },
+    {
+      "id": "HI.2025.nonresident_nv_wages",
+      "jurisdiction": "HI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
+      "sourceNote": "2025 Form N-15 instructions: a nonresident is taxed on Hawaii-source income only; column B holds wages 'earned for services rendered in Hawaii' and only interest from intangibles with a Hawaii situs (none here); line 37 ratio of column B line 35 to line 36, figured to three places and rounded to two; line 40b = standard deduction ($4,400 single) x line 37; line 42b = $1,144 per exemption x line 37; the food/excise, renters and dependent care credits 'may not be claimed by nonresidents'. Single, Nevada resident. Hawaii W-2 40,000 (Hawaii tax withheld 2,000), Nevada W-2 60,000, interest 1,000. Column A line 35 = 101,000; column B = 40,000; line 37 = 40,000 / 101,000 = .396 -> .40. Line 40b = 1,760; line 41 = 38,240; line 42b = 457.60 -> 458; line 43 = 37,782; Tax Table row 37,750-37,800 single = 1,803 = line 44 = 51 = 53. Withheld 2,000: refund 197.",
+      "covers": [
+        "HI.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 1000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.residentStatus": "non_resident",
+        "stateReturnsCalc.HI.lines.A-35": 101000,
+        "stateReturnsCalc.HI.lines.B-35": 40000,
+        "stateReturnsCalc.HI.lines.37-x100": 40,
+        "stateReturnsCalc.HI.lines.40b": 1760,
+        "stateReturnsCalc.HI.lines.42b": 458,
+        "stateReturnsCalc.HI.lines.43": 37782,
+        "stateReturnsCalc.HI.lines.44": 1803,
+        "stateReturnsCalc.HI.lines.45": 0,
+        "stateReturnsCalc.HI.lines.53": 1803,
+        "stateReturnsCalc.HI.totalTax": 1803,
+        "stateReturnsCalc.HI.refund": 197
+      }
+    },
+    {
+      "id": "HI.2024.nonresident_mfj_prorated_exemptions",
+      "jurisdiction": "HI",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2024/n15ins.pdf",
+      "sourceNote": "2024 Form N-15 instructions (as for 2025: column B Hawaii-source income, line 37 ratio to three places rounded to two, lines 40b and 42b times line 37; Itemized Deductions Worksheet for Nonresidents NR-2: only Hawaii income taxes). Married filing jointly, Nevada residents. Spouse's Hawaii W-2 30,000 (Hawaii tax withheld 1,200), taxpayer's Nevada W-2 50,000. Line 37 = 30,000 / 80,000 = .375 -> .38. Line 40b = 8,800 x .38 = 3,344 (itemized: Hawaii income taxes 1,200 only, so the standard deduction); line 41 = 26,656; line 42b = 2,288 x .38 = 869.44 -> 869; line 43 = 25,787; 2024 Tax Table row 25,750-25,800 married filing jointly = 1,170 = line 44 = 53. Withheld 1,200: refund 30.",
+      "covers": [
+        "HI.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.residentStatus": "non_resident",
+        "stateReturnsCalc.HI.lines.B-35": 30000,
+        "stateReturnsCalc.HI.lines.37-x100": 38,
+        "stateReturnsCalc.HI.lines.40b": 3344,
+        "stateReturnsCalc.HI.lines.42a": 2288,
+        "stateReturnsCalc.HI.lines.42b": 869,
+        "stateReturnsCalc.HI.lines.NR-10": 1200,
+        "stateReturnsCalc.HI.lines.43": 25787,
+        "stateReturnsCalc.HI.lines.44": 1170,
+        "stateReturnsCalc.HI.totalTax": 1170,
+        "stateReturnsCalc.HI.refund": 30
+      }
+    },
+    {
+      "id": "HI.2025.resident_az_wages_schedule_cr",
+      "jurisdiction": "HI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n11ins.pdf",
+      "sourceNote": "2025 Form N-11 instructions, Other State and Foreign Tax Credit Worksheet (page 33) to Schedule CR line 12 (2025 Schedule CR instructions, line 12). Single Hawaii resident: Arizona W-2 30,000 (Arizona tax withheld 700), Hawaii W-2 50,000 (Hawaii tax withheld 3,000). Arizona Form 140NR as this app figures it: tax 602. N-11 line 20 = 80,000; line 23 = 4,400; line 25 = 1,144; line 26 = 74,456; Tax Table row 74,450-74,500 single = 4,551 = line 27 = 34. Worksheet: line 1 = 74,456; line 2 = 0; line 3 = 30,000 (Arizona wages); line 5 = 602; line 9 = 602; line 10 = 44,456; line 12 = 44,456; line 13 = 4,551; line 14 = Tax Table row 44,450-44,500 = 2,285; line 16 = 2,285; line 17 = 2,266; line 18 = 602; line 19 = line 34 = 4,551; line 20 = 602 = Schedule CR line 12 = N-11 line 35. Line 36 = 3,949; withheld 3,000: tax due 949.",
+      "covers": [
+        "HI.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 30000,
+                "stateTaxWithheld": 700
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 50000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.HI.residentStatus": "resident",
+        "stateReturnsCalc.HI.lines.26": 74456,
+        "stateReturnsCalc.HI.lines.27": 4551,
+        "stateReturnsCalc.HI.lines.OSC-3": 30000,
+        "stateReturnsCalc.HI.lines.OSC-5": 602,
+        "stateReturnsCalc.HI.lines.OSC-10": 44456,
+        "stateReturnsCalc.HI.lines.OSC-14": 2285,
+        "stateReturnsCalc.HI.lines.OSC-17": 2266,
+        "stateReturnsCalc.HI.lines.OSC-20": 602,
+        "stateReturnsCalc.HI.lines.35": 602,
+        "stateReturnsCalc.HI.lines.36": 3949,
+        "stateReturnsCalc.HI.creditForOtherStates": 602,
+        "stateReturnsCalc.HI.amountOwed": 949,
+        "stateReturnsCalc.AZ.totalTax": 602
+      }
+    },
+    {
+      "id": "HI.2025.part_year_az_rent_schedule_cr",
+      "jurisdiction": "HI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
+      "sourceNote": "2025 Form N-15 instructions, Other State and Foreign Tax Credit Worksheet (page 40: line 1 N-15 line 43; line 5 'tax you paid to other States on income you reported in Column B while you were a Hawaii resident'; line 19 N-15 line 51) to Schedule CR line 12. Single; Arizona resident January 1 - June 30, Hawaii resident July 1 - December 31. Arizona W-2 20,000 (Arizona tax withheld 300), Hawaii W-2 40,000 (Hawaii tax withheld 2,000), Arizona rental 3,650 split by days (1,810 / 1,840). Arizona Form 140PY as this app figures it: Arizona income 23,650, tax 198. N-15 column A = 63,650; column B = 40,000 + 1,840 = 41,840; line 37 = .657 -> .66; line 40b = 2,904; line 42b = 755.04 -> 755; line 43 = 38,181; Tax Table row 38,150-38,200 single = 1,832 = line 44 = 51. Worksheet: line 3 = 1,840 (Arizona rent received while a Hawaii resident); line 5 = 198 x 1,840 / 23,650 = 15.40 -> 15 (this app's reading: Arizona's tax on that part of its income); line 10 = 36,341; line 14 = Tax Table row 36,300-36,350 = 1,698; line 17 = 134; line 18 = 15; line 20 = 15 = line 52. Line 53 = 1,817; withheld 2,000: refund 183.",
+      "covers": [
+        "HI.credit_other_states",
+        "HI.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "HI",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "HI",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 20000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "HI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 3650,
+            "expenses": 0,
+            "depreciation": 0,
+            "propertyState": "AZ"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.HI.residentStatus": "part_year",
+        "stateReturnsCalc.HI.lines.B-35": 41840,
+        "stateReturnsCalc.HI.lines.43": 38181,
+        "stateReturnsCalc.HI.lines.44": 1832,
+        "stateReturnsCalc.HI.lines.OSC-3": 1840,
+        "stateReturnsCalc.HI.lines.OSC-5": 15,
+        "stateReturnsCalc.HI.lines.OSC-14": 1698,
+        "stateReturnsCalc.HI.lines.OSC-17": 134,
+        "stateReturnsCalc.HI.lines.OSC-20": 15,
+        "stateReturnsCalc.HI.lines.52": 15,
+        "stateReturnsCalc.HI.lines.53": 1817,
+        "stateReturnsCalc.HI.refund": 183,
+        "stateReturnsCalc.AZ.totalTax": 198
+      }
     }
   ]
 }
