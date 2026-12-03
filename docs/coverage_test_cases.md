@@ -11,14 +11,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 413 | 0 | 138 | 42 | 233 | 116 | 9 |
-| States + DC | 2297 | 22 | 178 | 402 | 1695 | 262 | 20 |
+| States + DC | 2319 | 22 | 178 | 402 | 1717 | 262 | 17 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 2710 | 22 | 316 | 444 | 1928 | 381 | 32 |
+| All | 2732 | 22 | 316 | 444 | 1950 | 381 | 29 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
 | 2024 | 840 | 6 | 105 | 193 | 536 |
-| 2025 | 1342 | 8 | 175 | 206 | 953 |
+| 2025 | 1364 | 8 | 175 | 206 | 975 |
 | 2026 | 528 | 8 | 36 | 45 | 439 |
 
 ## By jurisdiction
@@ -41,9 +41,9 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Georgia (GA) | 51 | 0 | 2 | 0 | 49 | 5 | 0 |
 | Hawaii (HI) | 55 | 0 | 5 | 8 | 42 | 3 | 0 |
 | Idaho (ID) | 29 | 0 | 0 | 0 | 29 | 6 | 0 |
-| Illinois (IL) | 82 | 19 | 0 | 0 | 63 | 5 | 0 |
+| Illinois (IL) | 83 | 19 | 0 | 0 | 64 | 5 | 0 |
 | Indiana (IN) | 79 | 0 | 20 | 8 | 51 | 4 | 0 |
-| Iowa (IA) | 43 | 0 | 5 | 1 | 37 | 7 | 2 |
+| Iowa (IA) | 47 | 0 | 5 | 1 | 41 | 7 | 1 |
 | Kansas (KS) | 44 | 0 | 2 | 18 | 24 | 11 | 0 |
 | Kentucky (KY) | 57 | 0 | 3 | 20 | 34 | 5 | 0 |
 | Louisiana (LA) | 36 | 0 | 0 | 8 | 28 | 4 | 0 |
@@ -51,10 +51,10 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Maryland (MD) | 61 | 0 | 3 | 12 | 46 | 4 | 1 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 49 | 0 | 4 | 2 | 43 | 9 | 1 |
-| Minnesota (MN) | 64 | 0 | 0 | 10 | 54 | 2 | 1 |
+| Minnesota (MN) | 69 | 0 | 0 | 10 | 59 | 2 | 1 |
 | Mississippi (MS) | 58 | 0 | 3 | 0 | 55 | 7 | 0 |
 | Missouri (MO) | 27 | 0 | 4 | 0 | 23 | 2 | 0 |
-| Montana (MT) | 35 | 0 | 3 | 0 | 32 | 2 | 1 |
+| Montana (MT) | 39 | 0 | 3 | 0 | 36 | 2 | 0 |
 | Nebraska (NE) | 30 | 0 | 0 | 0 | 30 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -62,11 +62,11 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | New Mexico (NM) | 43 | 0 | 9 | 3 | 31 | 9 | 0 |
 | New York (NY) | 69 | 0 | 2 | 18 | 49 | 8 | 0 |
 | North Carolina (NC) | 67 | 0 | 0 | 16 | 51 | 8 | 0 |
-| North Dakota (ND) | 70 | 0 | 0 | 15 | 55 | 9 | 0 |
+| North Dakota (ND) | 74 | 0 | 0 | 15 | 59 | 9 | 0 |
 | Ohio (OH) | 67 | 0 | 11 | 0 | 56 | 2 | 0 |
 | Oklahoma (OK) | 43 | 0 | 3 | 12 | 28 | 6 | 0 |
 | Oregon (OR) | 49 | 0 | 7 | 9 | 33 | 3 | 1 |
-| Pennsylvania (PA) | 98 | 0 | 4 | 20 | 74 | 4 | 0 |
+| Pennsylvania (PA) | 108 | 0 | 4 | 20 | 84 | 4 | 0 |
 | Rhode Island (RI) | 42 | 1 | 2 | 13 | 26 | 6 | 0 |
 | South Carolina (SC) | 70 | 2 | 18 | 23 | 27 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -77,7 +77,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Virginia (VA) | 53 | 0 | 8 | 6 | 39 | 11 | 0 |
 | Washington (WA) | 23 | 0 | 1 | 0 | 22 | 6 | 0 |
 | West Virginia (WV) | 66 | 0 | 8 | 18 | 40 | 6 | 1 |
-| Wisconsin (WI) | 77 | 0 | 4 | 21 | 52 | 11 | 1 |
+| Wisconsin (WI) | 83 | 0 | 4 | 21 | 58 | 11 | 0 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 
 ## By local regime
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (32)
+## 1. Implemented entries with no case (29)
 
 `--strict-cases` fails on this list.
 
@@ -131,12 +131,10 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `CA.reciprocity` | No reciprocal agreements; reverse-credit arrangement with AZ, OR, VA, GU |
 | `FL.filing_status_requirements` | Florida has no individual income tax return for wages |
 | `IA.itemized_deductions` | Federal itemized deductions (flow through federal taxable income) |
-| `IA.reciprocity` | Reciprocal agreement with Illinois |
 | `MD.reciprocity` | Reciprocity with DC, PA, VA and WV |
 | `MA.additions_subtractions.commuter` | MA commuter deduction (transit pass and tolls over $150, max $750) |
 | `MI.reciprocity` | Reciprocity with IL, IN, KY, MN, OH, WI |
 | `MN.other_lines` | Nongame wildlife check-off, refund applied to next year, use tax |
-| `MT.reciprocity` | Reciprocity with North Dakota |
 | `NV.filing_status_requirements` | Nevada has no individual income tax return for wages |
 | `NH.filing_status_requirements` | New Hampshire has no individual income tax return for wages |
 | `NJ.reciprocity` | NJ-PA reciprocal agreement on compensation |
@@ -145,13 +143,12 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `TN.filing_status_requirements` | Tennessee has no individual income tax return for wages |
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
 | `WV.reciprocity` | Reciprocity with Kentucky, Maryland, Ohio, Pennsylvania and Virginia (WV/IT-104R) |
-| `WI.reciprocity` | Reciprocity with Illinois, Indiana, Kentucky and Michigan (Form W-220) |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 | `NY.nyc_resident.rates` | NYC resident tax rate schedule (3.078% to 3.876%, four brackets per filing status) applied to NYC taxable income |
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (225)
+## 2. Implemented entries whose only cases are hand calculations (228)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -266,6 +263,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `IN.rates_brackets` | Flat state adjusted gross income tax rate | `IN.2024.mfj_100k_two_children`, `IN.2024.single_50k_wages`, `IN.2024.zero_income`, `IN.2025.mfj_100k_two_children`, `IN.2025.mfs_40k_renter_cap`, `IN.2025.single_50k_wages`, `IN.2025.zero_income`, `IN.2026.hoh_60k_one_child`, `IN.2026.mfj_100k_two_children`, `IN.2026.mfs_40k_renter_cap`, `IN.2026.single_50k_wages`, `IN.2026.tips_deduction_code_649`, `IN.2026.zero_income` |
 | `IN.capital_gains` | Capital gains taxed as ordinary income | `IN.2025.long_term_gain_in_agi` |
 | `IA.retirement_income` | Retirement income exclusion (age 55+, disabled, or surviving spouse) and Social Security exemption | `IA.2025.retirement_exclusion_age_55`, `IA.2025.retirement_exclusion_under_55`, `IA.2024.military_retirement_any_age`, `IA.2026.social_security_excluded` |
+| `IA.reciprocity` | Reciprocal agreement with Illinois | `IA.2025.nonresident_il_reciprocity_rent` |
 | `IA.eitc` | Iowa earned income tax credit (15% of federal, refundable) | `IA.2024.eitc_hoh_one_child`, `IA.2025.eitc_hoh_one_child`, `IA.2026.eitc_hoh_one_child` |
 | `IA.child_dependent_credits` | Child and dependent care credit (30%-75% of federal, income under $90,000) or early childhood development credit | `IA.2025.early_childhood_development_credit`, `IA.2024.care_credit_percentage`, `IA.2025.care_credit_percentage` |
 | `IA.education_529` | College Savings Iowa / Iowa Advisor 529 deduction ($5,800 per beneficiary for 2025) | `IA.2024.iowa_529_per_beneficiary`, `IA.2025.iowa_529_per_beneficiary` |
@@ -297,6 +295,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `MS.other_lines` | Consumer use tax, voluntary contributions, refund applied to next year | `MS.2024.consumer_use_tax`, `MS.2025.consumer_use_tax`, `MS.2026.consumer_use_tax` |
 | `MO.education_529` | MOST 529 contribution subtraction (up to $8,000, $16,000 married) | `MO.2025.missouri_529_subtraction_cap` |
 | `MT.capital_gains` | Net long-term capital gains taxed at 3.0% and 4.1% | `MT.2024.capital_gain_distributions_single`, `MT.2025.mfj_capital_gains_over_bracket`, `MT.2026.capital_gains_single` |
+| `MT.reciprocity` | Reciprocity with North Dakota | `MT.2025.nonresident_nd_reciprocity_rent` |
 | `NE.starting_point` | Federal AGI starting point | `NE.2024.single_50k`, `NE.2025.single_60k` |
 | `NE.retirement_income.social_security` | Social Security fully exempt (from 2024) | `NE.2025.senior_social_security_pension` |
 | `NE.retirement_income.military` | Military retirement pay exclusion | `NE.2025.military_retirement` |
@@ -379,6 +378,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `WV.retirement_income.social_security` | Social Security modification (100% exempt below AGI $50,000 / $100,000 MFJ; partial above, phasing to 100% by 2026) | `WV.2024.single_70_social_security_above_50k`, `WV.2024.single_66_social_security_below_50k`, `WV.2025.single_70_social_security_above_50k`, `WV.2025.single_66_social_security_below_50k`, `WV.2026.single_70_social_security_above_50k`, `WV.2026.single_66_social_security_below_50k` |
 | `WI.retirement_income.social_security` | Social Security benefits fully exempt | `WI.2024.social_security_subtracted`, `WI.2025.social_security_subtracted`, `WI.2026.social_security_subtracted` |
 | `WI.retirement_income.age67_subtraction` | New 2025 retirement income subtraction for age 67+ (up to $24,000 per person) | `WI.2024.retirement_5000_low_income_65`, `WI.2025.retirement_5000_low_income_65`, `WI.2026.retirement_5000_low_income_65`, `WI.2025.age67_retirement_subtraction`, `WI.2026.age67_retirement_subtraction` |
+| `WI.reciprocity` | Reciprocity with Illinois, Indiana, Kentucky and Michigan (Form W-220) | `WI.2025.nonresident_il_reciprocity_rent` |
 | `WI.eitc` | Wisconsin earned income credit (4% / 11% / 34% of federal EITC for 1 / 2 / 3+ children, refundable) | `WI.2024.eitc_two_children`, `WI.2025.eitc_two_children`, `WI.2026.eitc_two_children` |
 | `WI.other_credits.working_families` | Working families tax credit (low-income nonrefundable credit) | `WI.2024.mfj_two_earners_married_couple_credit`, `WI.2025.mfj_two_earners_married_couple_credit`, `WI.2026.mfj_two_earners_married_couple_credit` |
 | `WI.other_lines` | Sales and use tax on out-of-state purchases, donations, IRA/HSA penalties | `WI.2024.use_tax_donations`, `WI.2025.use_tax_donations`, `WI.2026.use_tax_donations` |
