@@ -277,12 +277,20 @@
     {
       "id": "VT.part_year",
       "category": "part_year",
-      "title": "Part-year resident Schedule IN-113",
-      "form": "Schedule IN-113",
+      "title": "Part-year resident: Schedule IN-113 income adjustment percentage (IN-111 line 15) and IN-112 Part II part-year credits",
+      "form": "Form IN-111 lines 14-16 and 26c; Schedule IN-113 Parts I and II (lines 1-35); Schedule IN-112 Part II lines 14-17 (2024: 9-12)",
       "authority": "https://tax.vermont.gov/sites/tax/files/documents/IN-111-Instr-2025.pdf",
-      "status": "not_modeled",
-      "gap": "No part-year support: no move dates or residency-period allocation.",
-      "verified": null
+      "status": "partial",
+      "gap": "Figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; the 2026 IN-113 is not published): IN-111 lines 1-14 as a resident (deductions, exemptions, IN-112 Part I, minimum tax, charitable credit in full), IN-113 column A and B lines 1-14 from the residency split (column B = received while a resident plus income sourced to Vermont), adjustments (lines 15-25) carried as their total on line 26, line 35 = line 34 / line 30 to four decimals of a percent with the instructions' rules for negatives, IN-111 line 16 = line 14 x line 15, and the IN-112 Part II refundable credits times line 14B / line 14A (four decimals, the session's reading: the instructions give no rounding for IN-112 line 16). Remaining: income not assigned to a period is split by days of residence (Vermont counts income received while a resident or from Vermont sources; a note asks the user to assign items); IN-113 line 32 exempt military pay is not modeled; IN-117, the credit for tax paid to another state on income of the resident period (line 17), is WP-M2; IN-119 Part II credits are taken in full (their part-year rule was not read); a line 35 above 100% (Vermont portion larger than federal AGI) is not capped, since the instructions do not say.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-Instr-2025.pdf",
+        "finding": "Read 2026-12-03: Schedule IN-113 2024 and 2025 (same lines) and instructions: part-year residents complete Parts I and II; the Vermont portion is income received from Vermont sources or received while a Vermont resident; Vermont adjustments (IN-112) are not part of the calculation; lines 15-25 column B the part paid or incurred during residency; line 35 = line 34 / line 30, four decimal places of a percent, 100% when line 30 is negative and line 34 positive, 0% when line 34 is negative. IN-111 instructions 2025 lines 15-16 (line 16 = line 14 x line 15) and 26c (IN-112 Part II line 17 for part-year residents); IN-111 rate schedule example (MFJ, $85,000, $2,929). Schedule IN-112 2025 Part II lines 13-17 and 2024 lines 8-12 with instructions: the child care, child tax, earned income and (2025) veteran credits are for residents and part-year residents; part-year total = line 13 (2024: 8) x line 14B / line 14A of IN-113."
+      },
+      "engineFile": "src/state-rules/vt.ts",
+      "engineAnchor": "function computeVtPartYear(ctx: StateContext, rules: VtYearRules)",
+      "testFile": "coverage/cases/states/VT.json",
+      "testAnchor": "VT.2025.part_year_mfj_move_in_rate_schedule_example"
     },
     {
       "id": "VT.eitc",
