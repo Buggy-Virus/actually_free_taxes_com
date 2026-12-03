@@ -2476,6 +2476,299 @@
         "stateReturnsCalc.GA.lines.10": 60000,
         "stateReturnsCalc.GA.lines.16": 2246
       }
+    },
+    {
+      "id": "GA.2025.part_year_schedule3_booklet_example",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "2025 IT-511 p. 26, Schedule 3 example (\"Basis of example\"): line 1 wages A 48,000 / B 11,453 / C 36,547; line 2 interest and dividends A 4,000 / B 954 / C 3,046; line 5 A 52,000 / B 12,407 / C 39,593; line 6 adjustments from Form 1040 A 2,000 / B 2,000; line 7 Schedule 1 adjustments A -500 / C -500; line 8 A 49,500 / B 10,407 / C 39,093; line 9 78.98%; line 10 12,000 (standard deduction); line 11 one exemption x $4,000 = 4,000; line 12 16,000; line 13 12,637; line 14 26,456. Inputs that give these columns: one dependent (Form 500 line 7c = 1), the W-2 and the typed interest assigned in the example's amounts, a $500 U.S. Treasury interest 1099-INT (Schedule 1 line 10) of the Georgia period, and $2,000 of student loan interest (the Form 1040 adjustment) of the period outside Georgia. Line 16 (not in the example) = 26,456 x 5.19% = 1,373.07 = 1,373.",
+      "covers": [
+        "GA.part_year"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "residentState": "GA",
+        "dependents": {
+          "childrenCount": 1
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-03-31"
+          },
+          {
+            "id": 2,
+            "state": "GA",
+            "from": "2025-04-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 48000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 36547
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3500,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "TreasuryDirect",
+              "amount": 0,
+              "treasuryInterest": 500
+            }
+          ]
+        },
+        "adjustments": {
+          "studentLoan": 2000
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 2,
+            "amount": 36547
+          },
+          {
+            "id": 2,
+            "item": "w2:1",
+            "periodId": 1
+          },
+          {
+            "id": 3,
+            "item": "interest",
+            "periodId": 2,
+            "amount": 2546
+          },
+          {
+            "id": 4,
+            "item": "interest",
+            "periodId": 1
+          },
+          {
+            "id": 5,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 6,
+            "item": "adjustments",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.GA.residentStatus": "part_year",
+        "stateReturnsCalc.GA.lines.S3-1C": 36547,
+        "stateReturnsCalc.GA.lines.S3-2C": 3046,
+        "stateReturnsCalc.GA.lines.S3-5A": 52000,
+        "stateReturnsCalc.GA.lines.S3-5B": 12407,
+        "stateReturnsCalc.GA.lines.S3-5C": 39593,
+        "stateReturnsCalc.GA.lines.S3-6A": 2000,
+        "stateReturnsCalc.GA.lines.S3-6C": 0,
+        "stateReturnsCalc.GA.lines.S3-7A": -500,
+        "stateReturnsCalc.GA.lines.S3-7C": -500,
+        "stateReturnsCalc.GA.lines.S3-8A": 49500,
+        "stateReturnsCalc.GA.lines.S3-8B": 10407,
+        "stateReturnsCalc.GA.lines.S3-8C": 39093,
+        "stateReturnsCalc.GA.lines.S3-9-x10000": 7898,
+        "stateReturnsCalc.GA.lines.S3-10": 12000,
+        "stateReturnsCalc.GA.lines.S3-11": 4000,
+        "stateReturnsCalc.GA.lines.S3-13": 12637,
+        "stateReturnsCalc.GA.lines.S3-14": 26456,
+        "stateReturnsCalc.GA.lines.15c": 26456,
+        "stateReturnsCalc.GA.lines.16": 1373
+      }
+    },
+    {
+      "id": "GA.2024.part_year_schedule3_booklet_example",
+      "jurisdiction": "GA",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "2024 IT-511 Schedule 3 example (the same figures as the 2025 booklet): line 8 A 49,500 / B 10,407 / C 39,093; line 9 78.98%; line 10 12,000; line 11 4,000 (one exemption x $4,000); line 13 12,637; line 14 26,456. Inputs as in GA.2025.part_year_schedule3_booklet_example, with 2024 dates. Line 16 (not in the example) = 26,456 x 5.39% = 1,425.98 = 1,426.",
+      "covers": [
+        "GA.part_year"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "residentState": "GA",
+        "dependents": {
+          "childrenCount": 1
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "GA",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "id": 1,
+            "box1": 48000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 36547
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3500,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "TreasuryDirect",
+              "amount": 0,
+              "treasuryInterest": 500
+            }
+          ]
+        },
+        "adjustments": {
+          "studentLoan": 2000
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 2,
+            "amount": 36547
+          },
+          {
+            "id": 2,
+            "item": "w2:1",
+            "periodId": 1
+          },
+          {
+            "id": 3,
+            "item": "interest",
+            "periodId": 2,
+            "amount": 2546
+          },
+          {
+            "id": 4,
+            "item": "interest",
+            "periodId": 1
+          },
+          {
+            "id": 5,
+            "item": "source:1",
+            "periodId": 2
+          },
+          {
+            "id": 6,
+            "item": "adjustments",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.GA.residentStatus": "part_year",
+        "stateReturnsCalc.GA.lines.S3-1C": 36547,
+        "stateReturnsCalc.GA.lines.S3-2C": 3046,
+        "stateReturnsCalc.GA.lines.S3-5A": 52000,
+        "stateReturnsCalc.GA.lines.S3-5B": 12407,
+        "stateReturnsCalc.GA.lines.S3-5C": 39593,
+        "stateReturnsCalc.GA.lines.S3-6A": 2000,
+        "stateReturnsCalc.GA.lines.S3-6C": 0,
+        "stateReturnsCalc.GA.lines.S3-7A": -500,
+        "stateReturnsCalc.GA.lines.S3-7C": -500,
+        "stateReturnsCalc.GA.lines.S3-8A": 49500,
+        "stateReturnsCalc.GA.lines.S3-8B": 10407,
+        "stateReturnsCalc.GA.lines.S3-8C": 39093,
+        "stateReturnsCalc.GA.lines.S3-9-x10000": 7898,
+        "stateReturnsCalc.GA.lines.S3-10": 12000,
+        "stateReturnsCalc.GA.lines.S3-11": 4000,
+        "stateReturnsCalc.GA.lines.S3-13": 12637,
+        "stateReturnsCalc.GA.lines.S3-14": 26456,
+        "stateReturnsCalc.GA.lines.15c": 26456,
+        "stateReturnsCalc.GA.lines.16": 1426
+      }
+    },
+    {
+      "id": "GA.2025.part_year_single_move_out",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "2025 IT-511 Schedule 3 instructions (p. 26) and Form 500 lines 15-16. Single, no dependents; Georgia January 1 - June 30, Texas July 1 - December 31, 2025 (181 of 365 days). Georgia W-2 30,000 (GA withheld 1,000), Texas W-2 40,000, interest 3,650 split by days (Georgia 181 days = 1,810). Schedule 3: line 8 Column A 73,650, Column C 31,810; line 9 = 31,810 / 73,650 = 0.43191 = 43.19%; line 10 standard deduction 12,000, line 11 0, line 13 = 12,000 x 0.4319 = 5,182.8 = 5,183; line 14 = 31,810 - 5,183 = 26,627 (line 15a, 15c). Line 16 = 26,627 x 5.19% = 1,381.94 = 1,382. Withheld 1,000: balance due 382.",
+      "covers": [
+        "GA.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "GA",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.residentStatus": "part_year",
+        "stateReturnsCalc.GA.lines.S3-8A": 73650,
+        "stateReturnsCalc.GA.lines.S3-8C": 31810,
+        "stateReturnsCalc.GA.lines.S3-9-x10000": 4319,
+        "stateReturnsCalc.GA.lines.S3-13": 5183,
+        "stateReturnsCalc.GA.lines.15c": 26627,
+        "stateReturnsCalc.GA.lines.16": 1382,
+        "stateReturnsCalc.GA.totalTax": 1382,
+        "stateReturnsCalc.GA.amountOwed": 382
+      }
     }
   ]
 }

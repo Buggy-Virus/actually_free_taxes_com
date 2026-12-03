@@ -13,12 +13,16 @@
  *   ($30,000 married filing jointly), the 2026 exemption of up to $1,750 each of overtime and tipped wages.
  * The 2026 Form 500 and IT-511 are not published; the other 2026 figures are carried from 2025 (see GA_RULES[2026]).
  *
- * Left to other packages: part-year and nonresident returns, Schedule 3 (WP-M1, WP-M2: the nonresident tax below is the
- * old approximation), the credit for taxes paid to other states (WP-M2: line 18 uses the old generic formula), the
+ * Part-year residents (WP-M1): Form 500 Schedule 3, the branch on `ctx.partYear` in computeGa (`gaSchedule3`). Sources,
+ * read 2026-12-02: 2024 and 2025 IT-511 booklets (Residency status, Part-year residents, Schedule 3 instructions and its
+ * worked example p. 26, the part-year retirement exclusion and its example p. 24, the low income and itemizer credits).
+ *
+ * Left to other packages: nonresident returns (WP-M2: the nonresident tax below is the old approximation), the credit for taxes paid to other states (WP-M2: line 18 uses the old generic formula), the
  * return itself (WP-O3). Georgia has no local income taxes and no reciprocity agreements.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import type { PartYearInfo } from './residency.js';
 import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding } from './common.js';
 
 const DOR = 'https://dor.georgia.gov/document/document';
@@ -140,6 +144,43 @@ export function gaMilitaryExclusion(militaryRetirement: number, gaEarned: number
   L['6'] = dollars(gaEarned);
   L['7'] = m.total;
   L['8'] = L['1'] > m.base && L['6'] > m.earnedOver ? Math.min(L['1'], L['7']) : L['3'];
+  return L;
+}
+
+/** The share of federal lines that is in the state's column (days of residence when the lines are zero). */
+function columnShare(py: PartYearInfo, keys: string[]): number {
+  const f = keys.reduce((t, k) => t + num(py.lines[k]?.federal), 0);
+  return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + num(py.lines[k]?.state), 0) / f)) : py.dayShare;
+}
+
+const round4 = (x: number) => Math.round(x * 10000 + 1e-9) / 10000;
+
+/**
+ * Form 500 Schedule 3 (IT-511 p. 26): lines 1-8 in Column A (income as if a Georgia resident) and Column C (Georgia
+ * income: received while a resident or from Georgia sources, the split's state column); Column B = A - C. Line 9 =
+ * line 8 C / line 8 A: 0 when Georgia AGI is zero or less, 100% when the adjusted federal AGI is zero or less, never more
+ * than 100%; four places (the booklet example: 39,093 / 49,500 = 78.98%). Line 13 = (deduction + exemptions) x line 9.
+ */
+export function gaSchedule3(py: PartYearInfo, line7: { A: number; C: number }, deduction: number, exemptions: number): Record<string, number> {
+  const L: Record<string, number> = {};
+  const col = (keys: string[], f: 'federal' | 'state') => dollars(keys.reduce((t, k) => t + num(py.lines[k]?.[f]), 0));
+  const other = ['s1-1', 's1-2a', '7', 's1-4', '4b', '5b', 's1-5', 's1-6', 's1-7', '6b', 's1-8b', 's1-8z'];
+  const rows: [string, string[]][] = [['1', ['1z']], ['2', ['2b', '3b']], ['3', ['s1-3']], ['4', other]];
+  rows.forEach(([l, keys]) => { L[`${l}A`] = col(keys, 'federal'); L[`${l}C`] = col(keys, 'state'); });
+  L['6A'] = col(['adj'], 'federal'); L['6C'] = col(['adj'], 'state');
+  L['7A'] = line7.A; L['7C'] = line7.C;
+  ['A', 'C'].forEach(c => {
+    L[`5${c}`] = L[`1${c}`] + L[`2${c}`] + L[`3${c}`] + L[`4${c}`];
+    L[`8${c}`] = L[`5${c}`] - L[`6${c}`] + L[`7${c}`];
+  });
+  ['1', '2', '3', '4', '5', '6', '7', '8'].forEach(l => { L[`${l}B`] = L[`${l}A`] - L[`${l}C`]; });
+  const ratio = L['8C'] <= 0 ? 0 : L['8A'] <= 0 ? 1 : Math.min(1, round4(L['8C'] / L['8A']));
+  L['9-x10000'] = Math.round(ratio * 10000);
+  L['10'] = deduction;
+  L['11'] = exemptions;
+  L['12'] = L['10'] + L['11'];
+  L['13'] = dollars(L['12'] * ratio);
+  L['14'] = L['8C'] - L['13'];
   return L;
 }
 
@@ -313,6 +354,48 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   S['13'] = S['7a'] + S['7b'] + S['7c'] + S['7d'] + S['7e'] + S['7f'] + S['8'] + S['9'] + S['10'] + S['11'] + S['12'];
   S['14'] = S['6'] - S['13'];
 
+  // ---- Part-year: the Georgia part of each Schedule 1 adjustment (Schedule 3 line 7, Column C). An adjustment tied to an
+  // income line follows that line's Georgia share; typed amounts follow the days of residence. The retirement exclusion
+  // is prorated as the booklet's p. 24 example does: the earned part by Georgia / everywhere earned income, the rest of
+  // the maximum (up to the unearned income) by Georgia / everywhere unearned income, each ratio to four places.
+  const py = ctx.residency === 'part_year' ? ctx.partYear : undefined;
+  let S3: Record<string, number> = {};
+  let line7C = 0;
+  if (py) {
+    const sh = (...keys: string[]) => columnShare(py, keys);
+    const earnedRatio = round4(sh('1z', 's1-3'));
+    const unearnedRatio = round4(sh('2b', '3b', 's1-2a', '7', '4b', '5b', 's1-5', 's1-8z'));
+    const rxC = (p: PersonRole) => {
+      const r = R[p];
+      if (!r['17']) return 0;
+      const earnedPart = dollars(r['5'] * earnedRatio);
+      const unearnedPart = dollars(Math.min(r['14'], r['16'] - r['5']) * unearnedRatio);
+      return earnedPart + unearnedPart;
+    };
+    const C: Record<string, number> = {};
+    C['1'] = dollars(S['1'] * sh('2b'));
+    C['2-5'] = dollars((S['2'] + S['3'] + S['4'] + S['5']) * py.dayShare);
+    C['7-retirement'] = rxC('taxpayer') + (joint ? rxC('spouse') : 0);
+    C['7-military'] = dollars((S['7b'] + S['7e']) * sh('5b', '4b'));
+    C['8'] = dollars(S['8'] * sh('6b'));
+    C['9'] = dollars(S['9'] * py.dayShare);
+    // Line 10 follows each 1099-INT's own split (the U.S. interest on it is Georgia income when the form is); amounts
+    // entered in the panel by the share of taxable interest and dividends.
+    const itemShare = (ref: string) => {
+      const it = py.items.find(i => i.ref === ref);
+      return it && it.amount ? it.parts.reduce((t, x) => t + (x.periodState === ctx.code || x.sourceState === ctx.code ? x.amount : 0), 0) / it.amount : py.dayShare;
+    };
+    C['10'] = dollars(sources.reduce((t, x, i) => t + (x.type === '1099-INT' ? Math.max(0, pos(x.treasuryInterest) - pos(x.treasuryBondPremium)) * itemShare(`source:${x.id ?? i}`) : 0), 0)
+      + panelSum(ctx, 'ga-us-obligations') * sh('2b', '3b'));
+    C['11'] = dollars(S['11'] * py.dayShare);
+    C['12'] = dollars(S['12-refunds'] * sh('s1-1') + S['12-entered'] * py.dayShare + S['12-overtime-tips'] * sh('1z'));
+    line7C = C['1'] + C['2-5'] - C['7-retirement'] - C['7-military'] - C['8'] - C['9'] - C['10'] - C['11'] - C['12'];
+    Object.entries(C).forEach(([k, v]) => { S[`C-${k}`] = v; });
+    S['C-14'] = line7C;
+    if (C['7-retirement']) notes.push(`Retirement income exclusion prorated for a part-year resident (IT-511 p. 24): earned part x ${earnedRatio.toFixed(4)}, unearned part x ${unearnedRatio.toFixed(4)} (Georgia / everywhere income of each kind; this return uses both spouses' income together).`);
+    if (C['2-5'] || C['9'] || C['11'] || S['12-entered']) notes.push('Schedule 3 Column C: the Schedule 1 amounts you typed are taken in proportion to your days of Georgia residence. Enter only the part that applies to your Georgia income if you know it.');
+  }
+
   // ---- Lines 9 to 15c.
   L['9'] = S['14'];
   L['10'] = L['8'] + L['9'];
@@ -337,6 +420,12 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   L['13'] = L['10'] - (itemize ? L['12c'] : L['11']);
   L['14'] = L['7c'] * rules.dependentExemption;
   L['15a'] = L['13'] - L['14'];
+  if (py) {
+    // Schedule 3 replaces lines 9-14 ("DO NOT USE LINES 9 THRU 14"): line 14 is Form 500 line 15a.
+    S3 = gaSchedule3(py, { A: S['14'], C: line7C }, itemize ? L['12c'] : L['11'], L['14']);
+    L['15a'] = S3['14'];
+    if (itemize) notes.push('Itemized deductions are prorated by the Schedule 3 ratio (IT-511, line 12: \"subject to proration using the part-year/nonresident income ratio\").');
+  }
   // Line 15b: the NOL worksheet: NOLs from before 2018 in full, those from 2018 on up to 80% of line 15a.
   const nol = panelRows(ctx, 'ga-nol')[0] || {};
   const base15a = Math.max(0, L['15a']);
@@ -350,7 +439,10 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   // Line 17: low income credit: federal AGI under $20,000, not someone's dependent; exemptions are self, spouse and
   // natural or legally adopted children, plus one for each spouse 65 or older.
   const claimable = !!tp.canBeClaimedAsDependent || (joint && !!sp.canBeClaimedAsDependent);
-  const perExemption = !claimable ? gaLowIncomeCreditPer(agi, rules.lowIncome) : 0;
+  // Part-year: "Part-year residents may only claim the credit if they were residents at the end of the tax year."
+  const residentAtYearEnd = !py || py.periods.some(p => p.endDay >= py.yearDays);
+  const perExemption = !claimable && residentAtYearEnd ? gaLowIncomeCreditPer(agi, rules.lowIncome) : 0;
+  if (py && !residentAtYearEnd && !claimable && gaLowIncomeCreditPer(agi, rules.lowIncome)) notes.push('Low income credit: a part-year resident may claim it only if a Georgia resident at the end of the year.');
   const list = input.dependents?.list || [];
   const children = fed.dependentsCalc.fromList
     ? fed.dependentsCalc.people.filter(p => p.dependent && list.find(d => d.id === p.id)?.relationship === 'son_daughter').length
@@ -361,10 +453,15 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   L['17c'] = L['17a'] * L['17b'];
   if (perExemption && fedStatus === 'married_separate') notes.push('Low income credit on a separate return: Georgia allows only the credit a joint return would have had; check it against a joint figure.');
   // Line 18: other state(s) tax credit (the old generic formula until WP-M2).
-  const osc = legacyOtherStateCredit(ctx, Math.max(0, L['16'] - L['17c']), L['10']);
+  // Part-year: the credit for tax paid to another state on income of the Georgia period is WP-M2.
+  const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, Math.max(0, L['16'] - L['17c']), L['10']);
+  if (py && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Other state(s) tax credit (line 18) for income earned while a Georgia resident is not figured for a part-year resident yet (WP-M2).');
   L['18'] = Math.min(Math.max(0, L['16'] - L['17c']), dollars(osc.total));
   // Line 19: itemizer credit, up to $300 per taxpayer (each spouse on a joint return), limited to the tax.
-  L['19'] = itemize ? rules.itemizerCredit * (joint ? 2 : 1) : 0;
+  // Part-year: 2025 "A full-year or part-year resident who itemized and lived in Georgia 183 days or longer, or who is
+  // living in Georgia on the last day of the year"; 2024 "a Part-Year resident living in Georgia at the end of the year".
+  const itemizerOk = !py || residentAtYearEnd || (ctx.year >= 2025 && py.residentDays >= 183);
+  L['19'] = itemize && itemizerOk ? rules.itemizerCredit * (joint ? 2 : 1) : 0;
   // Line 20: IND-CR credits: 202 child and dependent care (a share of the federal credit) and the others entered.
   const indcr202 = dollars(pos(fed.creditsCalc.childCareCredit) * rules.childCareRate);
   L['IND-CR-202'] = indcr202;
@@ -412,8 +509,20 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   const otherTaxes: StateLine[] = [];
   if (L['32-41']) otherTaxes.push({ line: '32-41', label: 'Voluntary contributions', amount: L['32-41'] });
 
+  if (py) {
+    notes.unshift(`Part-year resident (Georgia ${py.label}): Schedule 3 taxes your Georgia income (line 8, Column C, ${S3['8C'].toLocaleString('en-US')}) less your deduction and exemptions times the Georgia share of your income (line 9, ${(S3['9-x10000'] / 100).toFixed(2)}%).`);
+    if (L['20']) notes.push('IND-CR credits (line 20) are taken as for a full-year resident: the IT-511 gives no part-year rule for them.');
+    ['9', '10', '11', '12a', '12b', '12c', '13', '14'].forEach(k => { delete L[k]; });
+  }
   const step = (line: string, label: string): StateLine => ({ line, label, amount: L[line] });
-  const steps: StateLine[] = [
+  const steps: StateLine[] = py ? [
+    step('8', 'Federal adjusted gross income'), { line: 'S3-8A', label: 'Schedule 3 adjusted gross income (Column A)', amount: S3['8A'] },
+    { line: 'S3-8C', label: 'Georgia income (Column C)', amount: S3['8C'] }, { line: 'S3-9-x10000', label: 'Ratio (x 10,000)', amount: S3['9-x10000'] },
+    { line: 'S3-12', label: 'Deduction and exemptions', amount: S3['12'] }, { line: 'S3-13', label: 'Prorated deduction and exemptions', amount: S3['13'] },
+    step('15c', 'Georgia taxable income'), step('16', `Tax (${(rules.rate * 100).toFixed(2)}%)`), step('22', 'Total credits used'),
+    step('23', 'Balance'), step('24', 'Georgia tax withheld'), step('26', 'Estimated tax and extension payments'),
+    step('28', 'Total prepayment credits'), step('29', 'Balance due'), step('30', 'Overpayment'), step('46', 'Refund'),
+  ] : [
     step('8', 'Federal adjusted gross income'), step('9', 'Adjustments (Schedule 1)'), step('10', 'Georgia adjusted gross income'),
     itemize ? step('12c', 'Itemized deductions') : step('11', 'Standard deduction'), step('14', 'Dependent exemption'),
     step('15c', 'Georgia taxable income'), step('16', `Tax (${(rules.rate * 100).toFixed(2)}%)`), step('22', 'Total credits used'),
@@ -423,6 +532,7 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
 
   const lines: Record<string, number> = Object.assign({}, L,
     Object.fromEntries(Object.entries(S).map(([k, v]) => [`S1-${k}`, v])),
+    Object.fromEntries(Object.entries(S3).map(([k, v]) => [`S3-${k}`, v])),
     ...people.map(p => Object.fromEntries(Object.entries(R[p]).map(([k, v]) => [`RX-${p}-${k}`, v]))),
     ...people.map(p => Object.fromEntries(Object.entries(M[p]).map(([k, v]) => [`MX-${p}-${k}`, v]))));
   void disabledBy; void r2;
@@ -430,9 +540,9 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
     filingStatus: status.code,
     filingStatusLabel: status.label,
     startingPoint: { label: 'Form 500 line 8: federal adjusted gross income', amount: L['8'] },
-    stateIncome: L['10'],
-    deductions: itemize ? L['12c'] : L['11'],
-    exemptions: L['14'],
+    stateIncome: py ? S3['8C'] : L['10'],
+    deductions: py ? S3['13'] : itemize ? L['12c'] : L['11'],
+    exemptions: py ? 0 : L['14'],
     taxableIncome: L['15c'],
     taxBeforeCredits: L['16'],
     credits,
@@ -585,6 +695,8 @@ export const GA: StateModule<GaYearRules> = {
   forms: { resident: 'Form 500', nonresident: 'Form 500 Schedule 3' },
   years: GA_RULES,
   computeResident: computeGa,
+  // WP-M1: Form 500 Schedule 3 (computeGa reads ctx.partYear).
+  partYear: { method: 'prorated_deductions', form: 'Form 500 with Schedule 3 (part-year resident)', compute: computeGa },
   // Pre-M2: the old table's nonresident tax, kept so multi-state returns do not change before WP-M2: income sourced to
   // Georgia less $12,000 ($24,000 joint and qualifying surviving spouse) at the old table's 5.39% for every year.
   legacyNonresidentTax: (sourced, status) => {

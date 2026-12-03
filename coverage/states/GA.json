@@ -276,7 +276,7 @@
         "finding": "Line 18 and the worksheet on p. 34: income taxed by the other state and in Georgia AGI over Georgia AGI, times Georgia tax after the low income credit, limited to the other state's tax."
       },
       "engineFile": "src/state-rules/ga.ts",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, Math.max(0, L['16'] - L['17c']), L['10']);"
+      "engineAnchor": "legacyOtherStateCredit(ctx, Math.max(0, L['16'] - L['17c']), L['10']);"
     },
     {
       "id": "GA.reciprocity",
@@ -312,12 +312,20 @@
     {
       "id": "GA.part_year",
       "category": "part_year",
-      "title": "Part-year resident return (Form 500 Schedule 3)",
+      "title": "Part-year resident return (Form 500 Schedule 3, prorated deduction and exemptions)",
       "form": "Form 500 Schedule 3",
       "authority": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
-      "status": "not_modeled",
-      "gap": "No move dates; part-year income allocation, Schedule 3 ratio, and prorated retirement exclusion are not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Schedule 3 is figured for 2024 and 2025 (2026 uses the module's 2026 figures): Column A income as a full-year resident, Column C the split's Georgia column (income received while a resident or from Georgia sources: W-2 state lines; other items by days unless assigned), Column B the difference; line 6 the federal adjustments by their split; line 7 the Schedule 1 adjustments in full (A) and their Georgia part (C: other-state bond interest, Social Security, refunds and overtime / tips by the share of their income line, U.S. interest by each 1099-INT's split, the retirement exclusion prorated by the Georgia share of earned and of unearned income as in the booklet's p. 24 example); line 9 four places, 0 to 100%; line 13 = (standard or itemized deduction + dependent exemptions) x line 9; line 14 to Form 500 line 15a. Low income credit only for a resident at the end of the year; itemizer credit for a resident at year end (2024) or also 183 days or more (2025). Remaining: typed Schedule 1 amounts (additions 2-5, Path2College, depreciation, entered subtractions) and the military retirement exclusion go to Column C by days or by the pension share; the retirement exclusion ratios use both spouses' income together (Georgia prorates each person); IND-CR credits are taken in full (the booklet gives no part-year rule); the NOL (line 15b) is not recomputed with the prorated deductions; the other state(s) tax credit for the Georgia period is WP-M2.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+        "finding": "2025 and 2024 IT-511 booklets read 2026-12-02: Residency status (part-year residents complete Schedule 3 and skip Form 500 lines 9-14); Schedule 3 instructions: Columns A, B, C; line 9 = line 8 C / line 8 A, 0 when Georgia AGI is zero or negative, 100% when the adjusted federal AGI is zero or negative, never negative or over 100%; line 10 deduction (itemized prorated by line 9), line 11 Form 500 line 7c x $4,000, line 13 = line 12 x line 9, line 14 = line 8 C - line 13. Worked example (both years, same figures): A 49,500, B 10,407, C 39,093, 78.98%, 12,000 + 4,000, line 13 12,637, line 14 26,456. Retirement exclusion (p. 24 example): earned part x Georgia / everywhere earned income (0.3294), the rest of the maximum x Georgia / everywhere unearned income (0.5523). Low income credit: part-year residents only if residents at the end of the year (2024 and 2025). Itemizer credit: 2025 part-year resident who lived in Georgia 183 days or longer or is living in Georgia on the last day of the year; 2024 part-year resident living in Georgia at the end of the year."
+      },
+      "engineFile": "src/state-rules/ga.ts",
+      "engineAnchor": "export function gaSchedule3(",
+      "testFile": "coverage/cases/states/GA.json",
+      "testAnchor": "GA.2025.part_year_schedule3_booklet_example"
     },
     {
       "id": "GA.eitc",
