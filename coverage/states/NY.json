@@ -273,7 +273,9 @@
         "source": "https://www.tax.ny.gov/pdf/2025/inc/it112ri_2025.pdf",
         "finding": "2025 and 2024 Form IT-112-R and instructions read 2026-12-03: column A all income items of IT-201 (part-year: IT-203 Federal amount column), column B items sourced to and taxed by the other jurisdiction (part-year: resident period only; interest and dividends from intangibles only when business-connected); line 24 the other state's tax less its credits; line 25 IT-201 line 39 less the household credit (IT-203 filers: line 40); line 26 = 22B / 22A rounded to four places, may exceed 1; line 28 lesser of 24 and 27, and the credit may not decrease the tax below the tax with the sourced income excluded; line 31 IT-201 line 39 (IT-203: line 46 plus IT-203-ATT line 20); line 34 to IT-201 line 41 or IT-203-ATT line 1."
       },
-      "engineFile": "src/state-rules/ny.ts"
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.resident_pa_wages_it112r"
     },
     {
       "id": "NY.reciprocity",

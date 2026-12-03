@@ -2769,6 +2769,59 @@
         "stateReturnsCalc.NY.totalTax": 4190,
         "stateReturnsCalc.NY.refund": 310
       }
+    },
+    {
+      "id": "NY.2025.resident_pa_wages_it112r",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it112ri_2025.pdf",
+      "sourceNote": "Two-state case (New York resident credit for Pennsylvania tax). 2025 Form IT-112-R and instructions; 2025 PA-40 booklet (nonresident: PA-source compensation at 3.07%). Single, New York resident all year: New York W-2 70,000 (New York withheld 3,500), Pennsylvania W-2 30,000 (PA wages 30,000, PA withheld 921). PA-40 (nonresident): line 1a = 30,000 = line 11; line 12 = 30,000 x 3.07% = 921; Schedule SP eligibility income 30,000 + non-PA income 70,000 = 100,000, no forgiveness. IT-201: line 33 = 100,000; line 37 = 92,000; line 39 = 4,271 + (92,000 - 80,650) x 6% = 4,952; household credit 0. IT-112-R: line 22A = 100,000; 22B = 30,000 (wages for work in Pennsylvania); line 24 = 921; line 25 = 4,952; line 26 = .3000; line 27 = 1,485.60 -> 1,486; line 28 = 921 (the floor: tax on 62,000 from the tax table, about 3,247, leaves 1,705, more than 921). Line 34 = 921 -> IT-201 line 41. Line 46 = 4,952 - 921 = 4,031; withheld 3,500; owed 531.",
+      "covers": [
+        "NY.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NY",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 70000,
+                "stateTaxWithheld": 3500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 921
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.residentStatus": "non_resident",
+        "stateReturnsCalc.PA.lines.11": 30000,
+        "stateReturnsCalc.PA.lines.12": 921,
+        "stateReturnsCalc.PA.totalTax": 921,
+        "stateReturnsCalc.NY.lines.112R-PA-22B": 30000,
+        "stateReturnsCalc.NY.lines.112R-PA-24": 921,
+        "stateReturnsCalc.NY.lines.112R-PA-26-x10000": 3000,
+        "stateReturnsCalc.NY.lines.112R-PA-27": 1486,
+        "stateReturnsCalc.NY.lines.112R-PA-28": 921,
+        "stateReturnsCalc.NY.lines.41": 921,
+        "stateReturnsCalc.NY.lines.46": 4031,
+        "stateReturnsCalc.NY.totalTax": 4031,
+        "stateReturnsCalc.NY.amountOwed": 531
+      }
     }
   ]
 }
