@@ -252,18 +252,19 @@ assert.deepStrictEqual([xy['10-x10000'], xy['11'], xy['15-x10000'], xy['16'], xy
 const z = azForm309({ line7: 2086, line8: 47000, line9: 87000, line12: 2154, line13: 47000, line14: 68875 });
 assert.deepStrictEqual([z['10-x10000'], z['11'], z['15-x10000'], z['16'], z['17']], [5402, 1127, 6824, 1470, 1127]);
 console.log('✓ Arizona Form 309 matches the instructions\' worked examples');
-// (h) WP-M2, reciprocity covers wages only. An Illinois resident with Wisconsin wages alone gets the reciprocity return;
-// with a 1099-NEC tagged to Wisconsin as well, Wisconsin (no nonresident hook yet) taxes that income on its
-// approximate nonresident return, and says the return is an approximation.
-const ilWi = (extra) => calculateTaxes(makeState({
-    year: 2025, residentState: 'IL', w2s: [{ box1: 50000, states: [{ state: 'WI', stateWages: 50000 }] }],
-    otherIncome: { ...makeState({}).otherIncome, sources: extra ? [{ id: 1, type: '1099-NEC', payer: 'N', amount: 20000, state: 'WI' }] : [] },
-})).stateReturnsCalc.find(r => r.state === 'WI');
-assert.strictEqual(ilWi(false).reciprocityExemption, true);
-const wiNec = ilWi(true);
-assert.strictEqual(wiNec.reciprocityExemption, false, 'nonemployee compensation is not covered by reciprocity');
-assert.strictEqual(wiNec.nonresidentApproximation, true);
-assert.ok(wiNec.stateTaxLiability > 0 && (wiNec.notes || []).some(n => n.includes('is an approximation')));
+// (h) WP-M2, reciprocity covers wages only. An Illinois resident with Michigan wages alone gets the reciprocity return;
+// with a 1099-NEC tagged to Michigan as well, Michigan (no nonresident hook: its source documents are blocked) taxes that
+// income on its approximate nonresident return, and says the return is an approximation. When Michigan gets its
+// nonresident hook, this check must move again to a reciprocal state that still has none.
+const ilMi = (extra) => calculateTaxes(makeState({
+    year: 2025, residentState: 'IL', w2s: [{ box1: 50000, states: [{ state: 'MI', stateWages: 50000 }] }],
+    otherIncome: { ...makeState({}).otherIncome, sources: extra ? [{ id: 1, type: '1099-NEC', payer: 'N', amount: 20000, state: 'MI' }] : [] },
+})).stateReturnsCalc.find(r => r.state === 'MI');
+assert.strictEqual(ilMi(false).reciprocityExemption, true);
+const miNec = ilMi(true);
+assert.strictEqual(miNec.reciprocityExemption, false, 'nonemployee compensation is not covered by reciprocity');
+assert.strictEqual(miNec.nonresidentApproximation, true);
+assert.ok(miNec.stateTaxLiability > 0 && (miNec.notes || []).some(n => n.includes('is an approximation')));
 console.log('✓ Reciprocity covers wages only; a state without the nonresident hook says its return is an approximation');
 // (i) WP-M2, reverse credit: a California resident with Arizona wages. Arizona (nonresidentCreditFor CA) credits the
 // California tax on Form 140NR and is marked, so California gives no Schedule S credit for it.

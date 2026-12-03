@@ -234,14 +234,20 @@
     {
       "id": "MN.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for taxes paid to other states (Schedule M1CR)",
-      "form": "Schedule M1CR; Form M1, line 13",
-      "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "title": "Credit for income tax paid to another state (Schedule M1CR; Schedule M1RCR for Wisconsin)",
+      "form": "Schedule M1CR lines 1-11 (one per state); Schedule M1RCR lines 1-11; Schedule M1C line 3; Form M1 line 16; Schedule M1REF line 6",
+      "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cr-25.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, L['10'], Math.max(0, L['9']));",
-      "gap": "The module uses the old generic formula (legacyOtherStateCredit) on line 16 until WP-M2 implements Schedule M1CR; the refundable credit for tax paid to Wisconsin (M1RCR) is not figured.",
-      "verified": null,
-      "engineFile": "src/state-rules/mn.ts"
+      "engineAnchor": "export function mnScheduleM1cr(ctx: StateContext, home: OtherStateCreditHome",
+      "gap": "Schedules M1CR and M1RCR are figured for full-year and part-year residents for 2024, 2025 and 2026 (the three years have the same lines): line 1 is the income of the Minnesota resident period sourced to the other state by the residency split (without Michigan and North Dakota wages), at most the income that state taxed; line 2 from the Worksheet for Line 2 (full year: AGI plus M1M lines 1 and 2 less line 14) or from Schedule M1NR (part-year); line 3 and line 9 to five places; line 4 = Form M1 line 13 less the typed M1C credits; line 6 = the other state's tax as this app figures it; full-year line 7, part-year lines 8-11. Wisconsin: Schedule M1RCR line 7 (nonrefundable, with the part-year Worksheet for Line 7) and line 11 (refundable on M1REF line 6, the part-year Worksheet for Line 11 included). Remaining: line 1 is read at AGI level from the residency split (a capital gain or other item the other state taxes differently is not adjusted); Canadian provinces, pass-through entity taxes (the two boxes), lump-sum distributions (M1LS) and the 183-day statutory-resident exception are not modeled; the M1RCR part-year worksheets' unrounded ratios are this module's reading; the M1RCR full-year case is MN.2025.resident_wi_wages_m1rcr (line 11 zero: Minnesota's limit is above the Wisconsin tax).",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cr-25.pdf",
+        "finding": "Schedule M1CR 2025 (2026-07/m1cr-25.pdf), 2024 (2024-12/m1cr-24_0.pdf) and the 2026 final draft (2026-10/m1cr-26.pdf) with instructions; Schedule M1RCR 2025 (2025-12/m1rcr-25.pdf) and 2024 (2024-12/m1rcr-24_0.pdf), read 2026-12-03. M1CR: line 1 AGI received while a Minnesota resident and taxed by the other state; line 2 full-year Worksheet for Line 2 (AGI + M1M lines 1 and 2 - M1M line 14; 2026: line 16), part-year M1NR lines 22B + 24B + 28 (2024 also 26B) less lines 10-14 B; line 3 to five places, 1.00000 when line 1 is more; line 4 = M1 line 13 less M1C lines 1-2 and 4-9, stop if zero or less; line 5 = 4 x 3; line 6 the other state's tax before withholding; full-year line 7 = lesser of 5 and 6; part-year line 8 income taxed by the other state, line 9 = 1 / 8 to five places, line 10 = 6 x 9, line 11 = lesser of 5 and 10; line 7 or 11 to M1C line 3. No M1CR for Wisconsin (M1RCR), nor for Michigan or North Dakota tax on personal service income. M1RCR: lines 1-6 as M1CR with line 6 from Form 1NPR before donations; line 7 lesser of 5 and 6 (part-year Worksheet for Line 7: line 6 x line 1 / Form 1NPR Wisconsin income, at most line 5); line 8 = 6 - 7; line 9 personal service income in line 1; line 10 = 9 / 1 to five places; line 11 = 8 x 10 (part-year Worksheet for Line 11) to M1REF line 6."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.resident_pa_wages_m1cr"
     },
     {
       "id": "MN.reciprocity",
@@ -250,27 +256,35 @@
       "form": "Form MWR",
       "authority": "https://www.revenue.state.mn.us/reciprocity",
       "status": "partial",
-      "engineAnchor": "reciprocalWith: ['MI', 'ND'],",
-      "gap": "MI and ND are correctly the reciprocal states (WI ended in 2010), and both list Minnesota (Michigan entry; ND 2025 booklet). Reciprocity now covers wages only. Remaining: the condition that the filer returned to the home state at least once a month is not asked.",
+      "engineAnchor": "reciprocalWith: MN_RECIPROCAL,",
+      "gap": "MI and ND are the reciprocal states (Wisconsin's agreement ended in 2010; Wisconsin is credited instead on Schedule M1RCR), and both list Minnesota (Michigan entry; North Dakota 2025 booklet). Reciprocity covers wages only: Schedule M1NR line 1 Column B leaves the wages out, other Minnesota-source income stays taxed, and Schedule M1CR line 1 leaves out a Minnesota resident's Michigan and North Dakota wages. Remaining: the condition that the filer returned to the home state at least once a month is not asked (it is stated in a note).",
       "verified": {
         "date": "2026-12-03",
-        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-        "finding": "2025 Form M1 instructions: \"Minnesota has reciprocity agreements with Michigan and North Dakota\"; a resident of those states is not subject to Minnesota tax if their permanent residence is there, they returned home at least once a month, and their only Minnesota income was wages covered by reciprocity."
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1nr-25.pdf",
+        "finding": "2025 Form M1 instructions: 'Minnesota has reciprocity agreements with Michigan and North Dakota'. Schedule M1NR 2024 and 2025 instructions: a resident of Michigan or North Dakota whose only Minnesota income is exempt under reciprocity does not file; income not excluded under reciprocity includes gambling winnings, capital gains and rental income; line 1 Column B leaves out wages covered by the agreement. Schedule M1CR 2024-2026 instructions: no M1CR for personal service income from working in Michigan or North Dakota (file that state's return for a refund); other income taxed by those states may be credited. Schedule M1RCR: Wisconsin tax is credited, not exempt."
       },
       "engineFile": "src/state-rules/mn.ts",
-      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: MI (Michigan entry) and ND (North Dakota 2025 booklet: Minnesota residents who return home at least once a month) list MN."
+      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: MI (Michigan entry) and ND (North Dakota 2025 booklet: Minnesota residents who return home at least once a month) list MN.",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.nonresident_mi_reciprocity_rent"
     },
     {
       "id": "MN.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return: Schedule M1NR proration",
-      "form": "Schedule M1NR",
-      "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
+      "title": "Nonresident return: Form M1 with Schedule M1NR (income ratio)",
+      "form": "Form M1 line 13 with Schedule M1NR lines 1-32 (full-year nonresident); Schedule M1CD lines 10-13",
+      "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1nr-25.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "Schedule M1NR is not implemented (WP-M2). The module keeps the old approximation: Minnesota-source income less the year's standard deduction, on the year's schedule.",
-      "verified": null,
-      "engineFile": "src/state-rules/mn.ts"
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form M1 with Schedule M1NR (nonresident)', compute: computeMnPartYear },",
+      "gap": "Schedule M1NR is figured for full-year nonresidents for 2024, 2025 and 2026 (2026 with the 2025 schedule's lines) by the part-year computation: Form M1 lines 1-12 on all income, Column B = Minnesota-source income from the sourcing split (W-2 state lines, rent from Minnesota property, items assigned to Minnesota; wages of a Michigan or North Dakota resident left out), line 20 zero in both columns, line 28 (0 below the filing threshold), line 30 to five places, line 32 = line 30 x Form M1 line 12; M1CWFC 0 (full-year nonresidents are not eligible); M1CD lines 10-13 by the Minnesota share of earned income. Remaining: Minnesota gross income for the filing threshold is read as line 15 Column B; lines 10-12, 22 and 24 (Schedule M1MB) are not modeled; lines 13 and 14 (M1M line 3, M1NC) are 0 in Column B for a nonresident; the early withdrawal penalty and other federal adjustments without their own line go on line 16 by the line 15 ratio; K-12 education, renter's and marriage credits are taken as entered (a nonresident cannot take the K-12 or renter's credit: the user must leave them out); nonresident military spouse wages are not asked.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1nr-25.pdf",
+        "finding": "Schedule M1NR 2025 (2026-07/m1nr-25.pdf) and 2024 (2025-11/m1nr-24.pdf) with instructions, read 2026-12-03: the same schedule for full-year nonresidents and part-year residents; Column B includes wages for work in Minnesota while a nonresident (not Minnesota wages covered by reciprocity with Michigan or North Dakota), business, capital gain, rent and farm income from Minnesota sources; line 5 only while a resident; line 20 'Nonresidents: Enter zero on line 20, columns A and B'; filing threshold 14,950 (2025) / 14,575 (2024) of gross income assignable to Minnesota; line 30 to five decimal places; line 32 = line 30 x Form M1 line 12. Schedule M1CWFC 2024 and 2025: 'If you are a full-year nonresident, you are not eligible for this credit' (lines 15 and 16: Nonresidents: Enter 0). Schedule M1CD 2024 and 2025: 'If you are a part-year or nonresident, you may be eligible for this credit based on your percentage of earned income taxable to Minnesota' (lines 10-13)."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.nonresident_nv_wages"
     },
     {
       "id": "MN.part_year",
@@ -279,7 +293,7 @@
       "form": "Form M1 line 13 with Schedule M1NR lines 1-32; Schedule M1CWFC line 16; Schedule M1CD lines 10-13",
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1nr-25.pdf",
       "status": "partial",
-      "gap": "Schedule M1NR is figured for part-year residents for 2024, 2025 and 2026 (2026 with the 2025 schedule's lines and the module's provisional 2026 figures): Column A and Column B (Minnesota portion) of lines 1-8 from the residency split (W-2 state lines; other items by days unless assigned), U.S. bond interest left out of line 2 Column B and subtracted in Column A on line 25, lines 17-20 by the instructions' shares (IRA and HSA by Minnesota earned income, qualified plans and the self-employment lines by self-employment income, line 20 student loan interest of the resident period in both columns), line 28 (0 below the filing threshold), line 30 to five places, line 32 = line 30 x Form M1 line 12; M1CWFC line 16 (line 15 x line 30, or the Worksheet for Line 16 ratio below the threshold) and M1CD lines 10-13. Remaining: Minnesota gross income for the filing threshold is read as line 15 Column B; lines 9, 13 and 14 Column B by days of residence; lines 10-12, 22 and 24 (Schedule M1MB) not modeled; alimony paid, educator and business expenses, moving and the early withdrawal penalty go on line 16 by the line 15 ratio instead of their own rules (lines 16, 20, 21); the self-employed health insurance deduction follows the self-employment share; M1CD line 11 is earned income times the Minnesota share of wages and self-employment income; the K-12 education credit, renter's credit and other M1C / M1REF credits are taken as entered; the credit for tax paid to other states (Schedule M1CR) for part-year residents is WP-M2.",
+      "gap": "Schedule M1NR is figured for part-year residents for 2024, 2025 and 2026 (2026 with the 2025 schedule's lines and the module's provisional 2026 figures): Column A and Column B (Minnesota portion) of lines 1-8 from the residency split (W-2 state lines; other items by days unless assigned), U.S. bond interest left out of line 2 Column B and subtracted in Column A on line 25, lines 17-20 by the instructions' shares (IRA and HSA by Minnesota earned income, qualified plans and the self-employment lines by self-employment income, line 20 student loan interest of the resident period in both columns), line 28 (0 below the filing threshold), line 30 to five places, line 32 = line 30 x Form M1 line 12; M1CWFC line 16 (line 15 x line 30, or the Worksheet for Line 16 ratio below the threshold) and M1CD lines 10-13. Remaining: Minnesota gross income for the filing threshold is read as line 15 Column B; lines 9, 13 and 14 Column B by days of residence; lines 10-12, 22 and 24 (Schedule M1MB) not modeled; alimony paid, educator and business expenses, moving and the early withdrawal penalty go on line 16 by the line 15 ratio instead of their own rules (lines 16, 20, 21); the self-employed health insurance deduction follows the self-employment share; M1CD line 11 is earned income times the Minnesota share of wages and self-employment income; the K-12 education credit, renter's credit and other M1C / M1REF credits are taken as entered. The credit for tax paid to other states is taken on M1C line 3 from the part-year lines of Schedules M1CR (8-11) and M1RCR (the Worksheets for Lines 7 and 11); its remaining limits are in MN.credit_other_states.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1nr-25.pdf",
@@ -386,7 +400,7 @@
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
       "status": "passthrough",
       "engineFile": "src/state-rules/mn.ts",
-      "engineAnchor": "const m1c = dollars(osc.total + pos(credits.marriageCredit) + pos(credits.otherNonrefundable));",
+      "engineAnchor": "const m1c = dollars(osc.total) + m1cOther;",
       "gap": "The marriage credit (M1MA), other M1C credits and other M1REF credits are typed amounts.",
       "verified": null
     },

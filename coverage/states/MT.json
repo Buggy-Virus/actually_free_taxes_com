@@ -218,18 +218,20 @@
     {
       "id": "MT.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for income tax paid to another state or country",
-      "form": "Form 2, Schedule (credit for tax paid to other states)",
-      "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
+      "title": "Credit for income tax paid to another state or country (Schedule III Part II)",
+      "form": "Schedule III Part II lines 1-21 (one page per state); Part I line 1; Form 2 line 9",
+      "authority": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2025_Montana_Individual_Income_Tax_Return_Form_2.pdf",
       "status": "partial",
-      "engineAnchor": "legacyOtherStateCredit(ctx, lines['8']",
-      "gap": "Schedule III line 1 uses the old generic formula until WP-M2. Montana's Part II computes the credit separately for ordinary income tax (lines 1-10) and net long-term capital gains tax (lines 11-20).",
+      "engineAnchor": "export function mtScheduleIIIPartII(ctx: StateContext, home: OtherStateCreditHome",
+      "gap": "Schedule III Part II is figured for full-year and part-year residents for 2024, 2025 and 2026 (the same lines all three years): line 1 is the income received while a Montana resident and sourced to the other state by the residency split, without the net long-term gains on line 11 (North Dakota wages left out: reciprocity); lines 2 and 12 the income the other state taxed; line 3 full year = Form 1040 line 9 without net long-term gains less the adjustments related to producing income (3a - 3b), part-year = Schedule II line 16 (as the form prints it); line 5 page 2 line 12 or Schedule II line 19; lines 13 and 15 the net long-term gains and their tax (page 2 line 11 or Schedule II lines 21 and 24); ratios to six places at most 1; lines 10 and 20 the least of three; line 21 to Part I line 1. Remaining: line 1 and line 11 are read at AGI level from the residency split (a gain the other state taxes differently is not adjusted); pass-through entity taxes, foreign country taxes (with the Form 1116 exclusion) and mixed residency are not modeled; lines 4 and 14 both take the other state's whole tax (the form does not say how to split it between the two sections).",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-03",
         "source": "https://revenue.mt.gov/files/Forms/Montana-Individual-Income-Tax-Return-Form-2/2025_Montana_Individual_Income_Tax_Return_Form_2.pdf",
-        "finding": "Schedule III Part II lines 1-21 read."
+        "finding": "2025 Form 2 (Schedule III Part II, page 6) and 2024 Form 2, with the 2025 and 2024 instructions, read 2026-12-03: only full-year and part-year residents, on income received while a Montana resident and taxed by the other state; income sourced to Montana (including wages for remote work in Montana) does not qualify; Montana wages in North Dakota are not taxed there (no credit; file North Dakota for the refund), other North Dakota income may be credited. Lines: 1 income sourced and taxable to the other state in Montana taxable income (part-year: Montana source income) without net long-term gains; 2 all income sourced and taxable to the other state; 3a Form 1040 line 9 without net long-term gains, 3b related expenses (not IRA or HSA), part-year Schedule II line 16 (2024: line 17); 4 tax paid to the other state; 5 page 2 line 12 or Schedule II line 19; 6 = 1/2 and 8 = 1/3 to six places, at most 1; 7 = 4 x 6; 9 = 5 x 8; 10 least of 4, 7, 9; 11-20 the same for net long-term gains (13: 2025 federal net long-term gains, 2024 Schedule D line 15; part-year Schedule II line 21, 2024 line 22; 15 page 2 line 11 or Schedule II line 24); 21 = 10 + 20 to Part I line 1."
       },
-      "engineFile": "src/state-rules/mt.ts"
+      "engineFile": "src/state-rules/mt.ts",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2025.resident_pa_wages_sch3"
     },
     {
       "id": "MT.reciprocity",
@@ -239,24 +241,33 @@
       "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
       "status": "implemented",
       "engineFile": "src/state-rules/mt.ts",
-      "engineAnchor": "reciprocalWith: ['ND'],",
+      "engineAnchor": "reciprocalWith: MT_RECIPROCAL,",
       "verified": {
         "date": "2026-12-03",
         "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
         "finding": "2025 Form 2 instructions, North Dakota Reciprocity: a resident of one state is exempt from wage withholding and income tax on wages earned in the other; the agreement is with North Dakota only."
       },
-      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: ND (North Dakota 2025 booklet) lists MT; Montana Form 2 instructions list ND only."
+      "notes": "WP-M2 (2026-12-03): reciprocity covers wages only. Montana's own nonresident Schedule II leaves a North Dakota resident's Montana wages out of line 1 and taxes other Montana income (rent, business); Schedule III Part II leaves a Montana resident's North Dakota wages out of line 1. Pair check: ND (North Dakota 2024 and 2025 booklets, 'Reciprocity') lists MT; Montana's 2025 and 2024 Form 2 instructions ('North Dakota Reciprocity', Schedule II line 1, Schedule III Part I line 1) list ND only.",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2025.nonresident_nd_reciprocity_rent"
     },
     {
       "id": "MT.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident tax ratio (MT-source / total income)",
-      "form": "Form 2, nonresident/part-year schedule",
-      "authority": "https://revenue.mt.gov/montana-tax-simplification-resource-hub",
+      "title": "Nonresident return: Form 2 with Schedule II (Montana source income ratios)",
+      "form": "Form 2 with Schedule II (2025 lines 1-25, 2024 lines 1-26), full-year nonresident",
+      "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
       "status": "partial",
-      "engineAnchor": "// Standard Non-Resident Calculation",
-      "gap": "MT computes tax on all income as if resident and multiplies by MT-source income / total income. The engine taxes MT-source income directly after a full standard deduction, understating tax.",
-      "verified": null
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form 2 with Schedule II (nonresident)', compute: computeMtPartYear },",
+      "gap": "Schedule II is figured for full-year nonresidents for 2024, 2025 and 2026 (2026 with the 2025 form) by the part-year computation: Form 2 through page 2 as a resident; Montana source ordinary income lines 1-15 from the sourcing split (W-2 state lines, business, farm and rent from Montana, items assigned to Montana; interest, dividends, pensions, alimony and Social Security of a nonresident are not Montana source; wages of a North Dakota resident left out under reciprocity); everywhere ordinary income line 16; the ordinary and net long-term capital gains ratios (six places) times the page 2 taxes to page 1 line 8; no Montana EITC (line 15) and no Schedule III Part II. Remaining: Form DE apportionment of business income, Montana Schedules K-1 source amounts, the alternative 0.5% gross receipts method, the 30-day nonresident filing exclusion and the nonresident military spouse exemption are not asked; Montana source net long-term gains follow the Montana share of the capital gain line; NOL and excess business loss (Schedule 1 lines 8a, 8p) are not taken out of line 16.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+        "finding": "2025 and 2024 Form 2 instructions read 2026-12-03: 'Generally, Montana taxes a nonresident's income from all Montana sources'; lines 11 and 12: nonresidents and part-year residents are taxed on Montana source income, the tax as if a resident times the ratio of Montana source income to income from all sources (Schedule II); Schedule II line instructions for nonresidents: line 1 wages for services performed in Montana (not wages covered by the Montana/North Dakota reciprocity agreement), line 2 only installment-sale interest on Montana property, line 3 dividends generally not Montana source, line 5 alimony, line 9 IRAs and pensions, line 12 Social Security not Montana source, line 10a rent from Montana property, line 13 Montana unemployment and lottery; 'Nonresidents do not qualify for the Montana EITC'. The worked example (Marla, lines 11 and 12) divides by Montana taxable income (50,000) and gets 540; the form's line 16 is Form 1040 line 9 based, and the case MT.2025.nonresident_nv_rent follows the form."
+      },
+      "engineFile": "src/state-rules/mt.ts",
+      "testFile": "coverage/cases/states/MT.json",
+      "testAnchor": "MT.2025.nonresident_nv_rent"
     },
     {
       "id": "MT.part_year",
@@ -265,7 +276,7 @@
       "form": "Form 2, Schedule II",
       "authority": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
       "status": "partial",
-      "gap": "Schedule II is figured for 2024 and 2025 (2026 uses the 2025 form and the module's provisional 2026 figures): Form 2 through page 2 as a resident; Montana source ordinary income lines 1-15 from the residency split (W-2 state lines; other items by days unless assigned), less the railroad retirement subtracted on Schedule I and with other states' bond interest of the resident period and nonqualified MSA / first-time homebuyer withdrawals on line 14; everywhere ordinary income line 16 (Form 1040 line 9 less the adjustments related to producing income and net long-term capital gains; 2024: Schedule D line 15); the ordinary income ratio and the net long-term capital gains ratio (six decimal places, at most 1) times the page 2 taxes (2024 lines 16-26, 2025 lines 15-25) to page 1 line 8; the EITC by Worksheet A (Montana earned income of the resident period over federal earned income). Remaining: Montana source net long-term capital gains and the short-term part of line 7 follow the Montana share of the capital gain line; the self-employment adjustments are all on line 6b (not split among 6b, 10b and 11b); Schedule 1 lines 8a and 8p (NOL, excess business loss) are not taken out of line 16; Schedule I additions typed in panels and recoveries are not Montana source income here; when line 16 is zero or less the ratio is 1 if line 15 is positive, else 0 (the form gives no rule); Form DE, Montana Schedule K-1 source amounts and the alternative method are not offered; the credit for income tax paid to another state (Schedule III Part II) and mixed residency are WP-M2.",
+      "gap": "Schedule II is figured for 2024 and 2025 (2026 uses the 2025 form and the module's provisional 2026 figures): Form 2 through page 2 as a resident; Montana source ordinary income lines 1-15 from the residency split (W-2 state lines; other items by days unless assigned), less the railroad retirement subtracted on Schedule I and with other states' bond interest of the resident period and nonqualified MSA / first-time homebuyer withdrawals on line 14; everywhere ordinary income line 16 (Form 1040 line 9 less the adjustments related to producing income and net long-term capital gains; 2024: Schedule D line 15); the ordinary income ratio and the net long-term capital gains ratio (six decimal places, at most 1) times the page 2 taxes (2024 lines 16-26, 2025 lines 15-25) to page 1 line 8; the EITC by Worksheet A (Montana earned income of the resident period over federal earned income). Schedule III Part II goes on Part I line 1 (line 3 = Schedule II line 16, line 5 = line 19, line 13 = line 21, line 15 = line 24). Remaining: Montana source net long-term capital gains and the short-term part of line 7 follow the Montana share of the capital gain line; the self-employment adjustments are all on line 6b (not split among 6b, 10b and 11b); Schedule 1 lines 8a and 8p (NOL, excess business loss) are not taken out of line 16; Schedule I additions typed in panels and recoveries are not Montana source income here; when line 16 is zero or less the ratio is 1 if line 15 is positive, else 0 (the form gives no rule); Form DE, Montana Schedule K-1 source amounts and the alternative method are not offered; mixed residency (a resident filing jointly with a nonresident or part-year spouse) is not modeled.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",

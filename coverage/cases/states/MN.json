@@ -3056,6 +3056,289 @@
         "stateReturnsCalc.MN.totalTax": 0,
         "stateReturnsCalc.MN.refund": 200
       }
+    },
+    {
+      "id": "MN.2025.nonresident_nv_wages",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1nr-25.pdf",
+      "sourceNote": "Schedule M1NR 2025 and Form M1 2025, full-year nonresident (Nevada). W-2s: 40,000 for work in Minnesota (MN state line, 1,800 withheld) and 60,000 in Nevada. Form M1: line 1 federal AGI 100,000; line 4 standard deduction single 14,950; line 9 = 85,050; line 10 from the Tax Table row 85,000-85,100 (single, below 86,800): 1,742.50 + 6.8% x (85,050 - 32,570) = 1,742.50 + 3,568.64 = 5,311.14 = 5,311 = line 12. Schedule M1NR: line 1 A 100,000, B 40,000 (Minnesota wages); line 15 A 100,000, B 40,000; lines 16-27 none (line 20: 'Nonresidents: Enter zero'); line 28 = 40,000 (over the 14,950 filing threshold); line 29 = 100,000; line 30 = 0.40000; line 32 = 5,311 x 0.4 = 2,124.4 = 2,124 = Form M1 line 13 = line 15 = line 19. M1CWFC: not eligible (full-year nonresident). Withholding 1,800: owe 324.",
+      "covers": [
+        "MN.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MN.residentStatus": "non_resident",
+        "stateReturnsCalc.MN.lines.9": 85050,
+        "stateReturnsCalc.MN.lines.12": 5311,
+        "stateReturnsCalc.MN.lines.NR-1B": 40000,
+        "stateReturnsCalc.MN.lines.NR-28": 40000,
+        "stateReturnsCalc.MN.lines.NR-29": 100000,
+        "stateReturnsCalc.MN.lines.NR-30-x100000": 40000,
+        "stateReturnsCalc.MN.lines.13": 2124,
+        "stateReturnsCalc.MN.totalTax": 2124,
+        "stateReturnsCalc.MN.amountOwed": 324
+      }
+    },
+    {
+      "id": "MN.2025.nonresident_mi_reciprocity_rent",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1nr-25.pdf",
+      "sourceNote": "Schedule M1NR 2025 instructions: 'Do not include on line 1, column B: Minnesota wages earned while a resident of Michigan or North Dakota that are covered under a reciprocity agreement'; income not excluded under reciprocity includes 'rental income'. Single, Michigan resident: W-2 50,000 for work in Minnesota (no Minnesota withholding); rental property in Minnesota: rents 30,000 less expenses 5,000 and depreciation 5,000 = 20,000 (Schedule 1 line 5). Form M1: line 1 = 70,000; line 4 = 14,950; line 9 = 55,050; line 10 from the Tax Table row 55,000-55,100: 1,742.50 + 6.8% x (55,050 - 32,570) = 1,742.50 + 1,528.64 = 3,271.14 = 3,271 = line 12. M1NR: line 1 A 50,000, B 0; line 6 A 20,000, B 20,000; line 15 A 70,000, B 20,000; line 28 = 20,000; line 29 = 70,000; line 30 = 20,000 / 70,000 = 0.285714 = 0.28571; line 32 = 3,271 x 0.28571 = 934.56 = 935 = line 13 = total tax; owe 935. Only Minnesota's lines are expected: the Michigan return does not feed them.",
+      "covers": [
+        "MN.nonresident_sourcing",
+        "MN.reciprocity"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MI",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 30000,
+            "expenses": 5000,
+            "depreciation": 5000,
+            "propertyState": "MN"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MN.residentStatus": "non_resident",
+        "stateReturnsCalc.MN.lines.1": 70000,
+        "stateReturnsCalc.MN.lines.12": 3271,
+        "stateReturnsCalc.MN.lines.NR-1A": 50000,
+        "stateReturnsCalc.MN.lines.NR-1B": 0,
+        "stateReturnsCalc.MN.lines.NR-6B": 20000,
+        "stateReturnsCalc.MN.lines.NR-28": 20000,
+        "stateReturnsCalc.MN.lines.NR-30-x100000": 28571,
+        "stateReturnsCalc.MN.lines.13": 935,
+        "stateReturnsCalc.MN.totalTax": 935,
+        "stateReturnsCalc.MN.amountOwed": 935
+      }
+    },
+    {
+      "id": "MN.2025.resident_pa_wages_m1cr",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cr-25.pdf",
+      "sourceNote": "Schedule M1CR 2025 and Form M1 2025, full-year Minnesota resident, single. W-2s: 60,000 in Minnesota (3,000 withheld) and 40,000 for work in Pennsylvania (PA state line). Pennsylvania nonresident PA-40: compensation 40,000 x 3.07% = 1,228 (no tax forgiveness at 100,000 of eligibility income). Form M1: line 1 = 100,000; line 4 = 14,950; line 9 = 85,050; line 10 = 5,311 (Tax Table row 85,000-85,100: 1,742.50 + 6.8% x 52,480 = 5,311.14) = lines 12 and 13. Schedule M1CR: line 1 = 40,000 (AGI received while a resident and taxed by Pennsylvania); line 2 (Worksheet for Line 2: AGI, no M1M lines 1, 2 or 14) = 100,000; line 3 = 0.40000; line 4 = 5,311 - 0 = 5,311; line 5 = 5,311 x 0.4 = 2,124.4 = 2,124; line 6 = 1,228; line 7 = the lesser = 1,228 = M1C line 3 = Form M1 line 16. Line 17 = 5,311 - 1,228 = 4,083 = line 19; withholding 3,000: owe 1,083.",
+      "covers": [
+        "MN.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 1228,
+        "stateReturnsCalc.MN.lines.13": 5311,
+        "stateReturnsCalc.MN.lines.CR-PA-1": 40000,
+        "stateReturnsCalc.MN.lines.CR-PA-2": 100000,
+        "stateReturnsCalc.MN.lines.CR-PA-3-x100000": 40000,
+        "stateReturnsCalc.MN.lines.CR-PA-5": 2124,
+        "stateReturnsCalc.MN.lines.CR-PA-6": 1228,
+        "stateReturnsCalc.MN.lines.CR-PA-7": 1228,
+        "stateReturnsCalc.MN.lines.16": 1228,
+        "stateReturnsCalc.MN.credits.other_states.amount": 1228,
+        "stateReturnsCalc.MN.totalTax": 4083,
+        "stateReturnsCalc.MN.amountOwed": 1083
+      }
+    },
+    {
+      "id": "MN.2025.part_year_pa_wages_m1cr",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cr-25.pdf",
+      "sourceNote": "Schedule M1CR 2025 (part-year residents, lines 8-11), Schedule M1NR 2025 and Form M1 2025. Minnesota January 1 - June 30, then Texas. W-2s: 40,000 in Minnesota (1,800 withheld), 20,000 for work in Pennsylvania while a Minnesota resident (PA state line, assigned to the Minnesota period with Pennsylvania as its source), 30,000 in Texas. Pennsylvania nonresident PA-40: 20,000 x 3.07% = 614. Form M1: line 1 = 90,000; line 4 = 14,950; line 9 = 75,050; line 10 = Tax Table row 75,000-75,100: 1,742.50 + 6.8% x 42,480 = 4,631.14 = 4,631 = line 12. M1NR: line 1 A 90,000, B 60,000; line 28 = 60,000; line 29 = 90,000; line 30 = 0.666667 = 0.66667; line 32 = 4,631 x 0.66667 = 3,087.35 = 3,087 = line 13. M1CR: line 1 = 20,000; line 2 (part-year: M1NR line 28 less lines 10-14 B) = 60,000; line 3 = 0.33333; line 4 = 3,087; line 5 = 3,087 x 0.33333 = 1,028.99 = 1,029; line 6 = 614; line 8 = 20,000; line 9 = 1.00000; line 10 = 614; line 11 = the lesser = 614 = Form M1 line 16. Line 17 = 3,087 - 614 = 2,473; withholding 1,800: owe 673.",
+      "covers": [
+        "MN.credit_other_states",
+        "MN.part_year",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MN",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 20000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1,
+            "state": "PA"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MN.residentStatus": "part_year",
+        "stateReturnsCalc.PA.totalTax": 614,
+        "stateReturnsCalc.MN.lines.12": 4631,
+        "stateReturnsCalc.MN.lines.NR-1B": 60000,
+        "stateReturnsCalc.MN.lines.NR-28": 60000,
+        "stateReturnsCalc.MN.lines.13": 3087,
+        "stateReturnsCalc.MN.lines.CR-PA-1": 20000,
+        "stateReturnsCalc.MN.lines.CR-PA-2": 60000,
+        "stateReturnsCalc.MN.lines.CR-PA-5": 1029,
+        "stateReturnsCalc.MN.lines.CR-PA-6": 614,
+        "stateReturnsCalc.MN.lines.CR-PA-9-x100000": 100000,
+        "stateReturnsCalc.MN.lines.CR-PA-11": 614,
+        "stateReturnsCalc.MN.lines.16": 614,
+        "stateReturnsCalc.MN.totalTax": 2473,
+        "stateReturnsCalc.MN.amountOwed": 673
+      }
+    },
+    {
+      "id": "MN.2025.resident_wi_wages_m1rcr",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1rcr-25.pdf",
+      "sourceNote": "Schedule M1RCR 2025 (Wisconsin, no reciprocity since 2010), full-year Minnesota resident, single. W-2s: 60,000 in Minnesota (3,000 withheld) and 40,000 for work in Wisconsin (WI state line). Wisconsin nonresident Form 1NPR 2025: line 30 = 40,000, line 31 = 100,000, line 32 = 0.4000; line 34c = 3,876 (row 100,000-100,500, single); line 37 = 95,424; line 38 = 4,472; line 39 = 1,789 = line 46 (no credits). Form M1: line 1 = 100,000; line 9 = 85,050; line 10 = 5,311 (Tax Table row 85,000-85,100) = lines 12 and 13. M1RCR: line 1 = 40,000; line 2 = 100,000; line 3 = 0.40000; line 4 = 5,311; line 5 = 2,124; line 6 = 1,789 (Form 1NPR tax before donations); line 7 = the smaller = 1,789 = M1C line 3 = Form M1 line 16; line 8 = 0; line 9 = 40,000 (wages in line 1); line 10 = 1.00000; line 11 = 0 (nothing refundable on M1REF line 6). Line 17 = 5,311 - 1,789 = 3,522; withholding 3,000: owe 522.",
+      "covers": [
+        "MN.credit_other_states",
+        "WI.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.totalTax": 1789,
+        "stateReturnsCalc.MN.lines.13": 5311,
+        "stateReturnsCalc.MN.lines.RCR-1": 40000,
+        "stateReturnsCalc.MN.lines.RCR-5": 2124,
+        "stateReturnsCalc.MN.lines.RCR-6": 1789,
+        "stateReturnsCalc.MN.lines.RCR-7": 1789,
+        "stateReturnsCalc.MN.lines.RCR-8": 0,
+        "stateReturnsCalc.MN.lines.RCR-11": 0,
+        "stateReturnsCalc.MN.lines.16": 1789,
+        "stateReturnsCalc.MN.totalTax": 3522,
+        "stateReturnsCalc.MN.amountOwed": 522
+      }
     }
   ]
 }

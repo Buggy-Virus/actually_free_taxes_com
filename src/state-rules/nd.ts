@@ -22,14 +22,14 @@
  * Dakota adjustments, line 20 is the tax from the Tax Table (under $100,000) or the rate schedules, and lines 21-23 are
  * the credits.
  *
- * Part-year residents: Schedule ND-1NR (computeNdPartYear, WP-M1). Left to other packages: the nonresident return (WP-M2:
- * Schedule ND-1NR, line 10; the nonresident tax below is the old approximation), the credit for tax paid to other states (WP-M2: line 21 uses the old generic
- * formula), Schedule ND-1FA farm income averaging and Schedule ND-1CS, the ND-1TC credits beyond a typed total,
+ * Part-year residents and full-year nonresidents: Schedule ND-1NR (computeNdPartYear, WP-M1 and WP-M2). The credit for
+ * income tax paid to another state: Schedule ND-1CR (ndScheduleCr, WP-M2). Left to other packages: the Servicemembers
+ * Civil Relief Act adjustment (line 10), Schedule ND-1FA farm income averaging and Schedule ND-1CS, the ND-1TC credits beyond a typed total,
  * Schedule ND-1UT interest (line 37), late filing penalty and interest (line 34) and the return itself (WP-O3).
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { formRatio } from './residency.js';
 
 const NDT = 'https://www.tax.nd.gov/sites/www/files/documents/forms/individual';
@@ -261,8 +261,12 @@ function computeNd(ctx: StateContext, rules: NdYearRules): StateComputation {
   lines['20'] = ndTax(lines['19'], scheduleOf(status), rules);
 
   // ---- Credits.
-  const osc = legacyOtherStateCredit(ctx, lines['20'], Math.max(0, lines['1a']));
+  // Line 21: Schedule ND-1CR for a full-year resident (line 2 = ND-1 line 1a less line 5; line 4 = ND-1 line 20). The
+  // part-year return calls it itself.
+  const crHome: OtherStateCreditHome = { tax: lines['20'], income: Math.max(0, lines['1a'] - lines['5']) };
+  const osc: OtherStateCreditResult = ctx.residency === 'resident' ? ndScheduleCr(ctx, crHome) : { total: 0, credited: [], lines: {}, notes: [] };
   lines['21'] = Math.min(lines['20'], dollars(osc.total));
+  notes.push(...osc.notes);
   // Line 22: qualified income of each spouse: wages (Form 1040 line 1z), net self-employment income (Schedule SE line 3)
   // less the deduction for half of self-employment tax, taxable IRAs, pensions and Social Security (lines 4b, 5b, 6b),
   // reduced by the amounts on ND-1 lines 8 and 15. The Social Security part and its line 8 / 15 reduction cancel, so it
@@ -315,7 +319,7 @@ function computeNd(ctx: StateContext, rules: NdYearRules): StateComputation {
 
   const nonref = (id: string, line: string, label: string, amount: number): StateCredit => ({ id, line, label, amount, refundable: false });
   const credits: StateCredit[] = [
-    nonref('other_states', '21', 'Credit for income tax paid to another state (generic formula until WP-M2)', lines['21']),
+    nonref('other_states', '21', 'Credit for income tax paid to another state (Schedule ND-1CR)', lines['21']),
     nonref('marriage_penalty', '22', 'Marriage penalty credit', lines['22']),
     nonref('other_credits', '23', 'Other credits (Schedule ND-1TC)', lines['23']),
   ].filter(c => c.amount > 0);
@@ -347,15 +351,76 @@ function computeNd(ctx: StateContext, rules: NdYearRules): StateComputation {
     credits,
     otherTaxes: [],
     payments,
-    lines: Object.assign(lines, prefix('SA', SA), prefix('CG', CG), prefix('MP', MP)),
+    lines: Object.assign(lines, prefix('SA', SA), prefix('CG', CG), prefix('MP', MP), osc.lines),
     steps,
     notes,
     creditedStates: osc.credited,
+    // For another state's credit: Schedule ND-1CR line 2 and line 4.
+    creditBase: { income: crHome.income, tax: crHome.tax },
   };
 }
 
+const ND_RECIPROCAL = ['MN', 'MT'];
+const ratio4 = (n: number, d: number) => (n >= d ? 1 : formRatio(n, d, 4));
+
 /**
- * Part-year resident return (WP-M1): Form ND-1 with Schedule ND-1NR (2024 and 2025 schedules, SFN 28724, the same lines
+ * Schedule ND-1CR, Credit for income tax paid to another state or local jurisdiction (WP-M2), one per state. Sources,
+ * read 2026-12-03 on tax.nd.gov: Schedule ND-1CR 2025 (2025-iit/28721-schedule-nd-cr-2025.pdf) and 2024
+ * (2024-iit/28721-schedule-nd-1-cr-2024.pdf), the same lines and instructions; 2026 uses them. Full-year and part-year
+ * residents only.
+ *
+ * Line 1a federal AGI; line 1b the part of it sourced in the other state (this module: the income that state taxed, at
+ * least line 1c); line 1c the part of 1b received while a North Dakota resident (from the residency split; wages earned
+ * in Minnesota or Montana are left out: reciprocity), at most the income that state taxed. Line 2 = `home.income`
+ * (full year: ND-1 line 1a less line 5; part-year: Schedule ND-1NR line 18). Line 3 = 1c / 2 to four places, 1 when
+ * line 1c is equal or more. Line 4 = ND-1 line 20 (`home.tax`); line 5 = 4 x 3. Line 6 the other state's net income tax
+ * after credits. Full-year: line 7 = the smaller of 5 and 6. Part-year: line 8 = line 1b, line 9 = 1c / 8 (four places,
+ * 1 when equal or more), line 10 = 6 x 9, line 11 = the smaller of 5 and 10. To ND-1 line 21. Lines are `CR-<ST>-<n>`
+ * (ratios `-x10000`).
+ */
+export function ndScheduleCr(ctx: StateContext, home: OtherStateCreditHome, py?: { label: string }): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (ctx.residency === 'nonresident' || home.tax <= 0) return out;
+  const L = out.lines;
+  const l1a = dollars(Math.max(0, num(ctx.federal.agiCalc.result)));
+  let recip = false;
+  creditableReturns(ctx).forEach(r => {
+    const base = otherStateBase(r);
+    const by = sourcedWhileResident(ctx, r);
+    let inc = num(by['11']);
+    if (ctx.allocation && ND_RECIPROCAL.includes(r.state) && num(by['1z']) > 0) { inc -= num(by['1z']); recip = true; }
+    const otherIncome = dollars(Math.max(0, base.income));
+    const l1c = dollars(Math.max(0, Math.min(inc, otherIncome, l1a)));
+    if (l1c <= 0) return; // "If none, stop here; you are not eligible for this credit."
+    const l1b = py ? Math.max(l1c, Math.min(otherIncome, l1a)) : l1c;
+    const l2 = dollars(home.income);
+    const l3 = l2 > 0 ? ratio4(l1c, l2) : 1;
+    const l5 = dollars(home.tax * l3);
+    const l6 = dollars(base.tax);
+    const k = `CR-${r.state}-`;
+    Object.assign(L, { [`${k}1a`]: l1a, [`${k}1b`]: l1b, [`${k}1c`]: l1c, [`${k}2`]: l2, [`${k}3-x10000`]: Math.round(l3 * 10000), [`${k}4`]: home.tax, [`${k}5`]: l5, [`${k}6`]: l6 });
+    let allowed: number;
+    if (py) {
+      const l9 = l1b > 0 ? ratio4(l1c, l1b) : 1;
+      const l10 = dollars(l6 * l9);
+      allowed = Math.min(l5, l10);
+      Object.assign(L, { [`${k}8`]: l1b, [`${k}9-x10000`]: Math.round(l9 * 10000), [`${k}10`]: l10, [`${k}11`]: allowed });
+    } else {
+      allowed = Math.min(l5, l6);
+      L[`${k}7`] = allowed;
+    }
+    out.credited.push({ fromState: r.state, sourceTaxPaid: l6, homeAttributableTax: l5, creditAllowed: allowed });
+    out.total += allowed;
+  });
+  if (out.credited.length) {
+    out.notes.push(`Credit for income tax paid to another state (Schedule ND-1CR, line 21): ${out.credited.map(c => `${c.fromState} ${c.creditAllowed}`).join(', ')}. Line 1c is the income ${py ? 'received while a North Dakota resident and ' : ''}sourced in the other state, read from the income split; line 6 is that state's tax as this app figures it. Income tax paid to a city or other local jurisdiction there, and composite or pass-through entity tax, are not included: add them by hand if they apply.`);
+  }
+  if (recip) out.notes.push('Wages earned in Minnesota or Montana are not on Schedule ND-1CR: under the reciprocity agreements those states do not tax them (Minnesota: if you returned to your North Dakota home at least once a month). If tax was withheld, file that state\'s return for a refund.');
+  return out;
+}
+
+/**
+ * Part-year resident return (WP-M1) and full-year nonresident return (WP-M2): Form ND-1 with Schedule ND-1NR (2024 and 2025 schedules, SFN 28724, the same lines
  * both years; 2026 with the 2025 schedule). Form ND-1 is completed through line 19 with the part-year rules for lines 6
  * (capital gain worksheet lines 4a-4d) and 13 (qualified dividends reported on Schedule ND-1NR line 2, Column B);
  * Schedule ND-1NR then splits income into Column A (federal return) and Column B (the North Dakota portion), and
@@ -363,7 +428,9 @@ function computeNd(ctx: StateContext, rules: NdYearRules): StateComputation {
  * same ratio (worksheet lines 15-16).
  */
 function computeNdPartYear(ctx: StateContext, rules: NdYearRules): StateComputation {
-  const py = ctx.partYear!;
+  // A full-year nonresident files the same schedule (Column B: North Dakota-source income only).
+  const nr = ctx.residency === 'nonresident';
+  const py = nr ? ctx.nonresident! : ctx.partYear!;
   const fed = ctx.federal;
   const input = ctx.input;
   const full = computeNd(ctx, rules);
@@ -429,8 +496,9 @@ function computeNdPartYear(ctx: StateContext, rules: NdYearRules): StateComputat
   const take = (v: number) => { const x = Math.min(Math.max(0, rest), dollars(pos(v))); rest -= x; return x; };
   const incomeRatio = NR['9A'] > 0 ? Math.min(1, Math.max(0, NR['9B'] / NR['9A'])) : py.dayShare;
   // Line 10: "If you were a part-year resident, enter expenses paid while a North Dakota resident" (by days here).
+  // "Otherwise, multiply amount in Column A by a ratio equal to North Dakota income divided by total income."
   NR['10A'] = take(num(sa?.studentLoanInterest));
-  NR['10B'] = dollars(NR['10A'] * py.dayShare);
+  NR['10B'] = dollars(NR['10A'] * (nr ? incomeRatio : py.dayShare));
   // Line 12: Schedule 1 lines 15-17 by North Dakota self-employment income over total self-employment income.
   NR['12A'] = take(pos(fed.otherTaxesCalc?.selfEmploymentTax) / 2) + take(num(sa?.seRetirement?.deduction)) + take(pos(input.adjustments?.seHealthInsurance));
   NR['12B'] = dollars(NR['12A'] * share('s1-3', 's1-6'));
@@ -460,9 +528,13 @@ function computeNdPartYear(ctx: StateContext, rules: NdYearRules): StateComputat
   NR['23'] = dollars(NR['22'] * ratio);
   lines['20'] = NR['23'];
 
-  // ---- Credits. Line 21 (Schedule ND-1CR for part-year residents) is WP-M2. Line 22: worksheet lines 1-14 on the
-  // part-year line 18, then line 16 = line 14 x the Schedule ND-1NR line 20 ratio.
-  lines['21'] = 0;
+  // ---- Credits. Line 21: Schedule ND-1CR for a part-year resident (line 2 = Schedule ND-1NR line 18; line 4 = ND-1
+  // line 20); a full-year nonresident is not eligible. Line 22: worksheet lines 1-14 on the line 18, then line 16 =
+  // line 14 x the Schedule ND-1NR line 20 ratio.
+  const crHome: OtherStateCreditHome = { tax: lines['20'], income: NR['18'] };
+  const osc: OtherStateCreditResult = nr ? { total: 0, credited: [], lines: {}, notes: [] } : ndScheduleCr(ctx, crHome, py);
+  lines['21'] = Math.min(lines['20'], dollars(osc.total));
+  Object.assign(lines, osc.lines);
   if (F['MP-3a'] !== undefined) {
     const MP = ndMarriagePenaltyCredit(lines['18'], [F['MP-3a'], F['MP-3b']], rules);
     Object.entries(MP).forEach(([k, v]) => { lines[`MP-${k}`] = v; });
@@ -491,13 +563,21 @@ function computeNdPartYear(ctx: StateContext, rules: NdYearRules): StateComputat
   if (due > 0 && due < rules.minimumAmount) notes.push('A tax due under $5 does not have to be paid (Form ND-1 line 33).');
   if (lines['25'] - lines['26'] >= 1000) notes.push('Your North Dakota tax less withholding is $1,000 or more: interest on underpaid estimated tax may apply (Schedule ND-1UT, line 37), not figured here.');
 
-  notes.push(`Part-year resident (${py.label}): Schedule ND-1NR taxes your North Dakota taxable income at the Tax Table rate, times ${(ratio * 100).toFixed(2)}% (line 18 North Dakota income over line 19 total income).`);
-  notes.push('Schedule ND-1NR Column B holds all income received while a North Dakota resident and North Dakota-source income while a nonresident. Items are split by your entries or, failing those, by days of residence; the law counts income by when it was received, so assign each item to its period where the split differs.');
+  if (nr) {
+    notes.push(`Full-year nonresident: Schedule ND-1NR taxes your North Dakota taxable income at the Tax Table rate, times ${(ratio * 100).toFixed(2)}% (line 18 North Dakota source income over line 19 total income).`);
+    notes.push('Schedule ND-1NR Column B holds North Dakota-source income: wages for work in North Dakota, rent and gains from property in North Dakota, business and farm income from North Dakota, North Dakota gambling winnings and unemployment from North Dakota work. Interest, dividends, pensions and gains on intangible property of a nonresident are not North Dakota income.');
+    if (ctx.nonresident?.reciprocalWages) notes.push('Reciprocity: wages a Montana resident earned in North Dakota, and pay for personal services of a Minnesota resident who returned home at least once a month, are not taxed by North Dakota (Schedule ND-1NR line 1). Other North Dakota income, such as rent, stays taxable.');
+    notes.push('A full-year nonresident may not claim the credit for income tax paid to another state (Schedule ND-1CR is for residents and part-year residents).');
+  } else {
+    notes.push(`Part-year resident (${py.label}): Schedule ND-1NR taxes your North Dakota taxable income at the Tax Table rate, times ${(ratio * 100).toFixed(2)}% (line 18 North Dakota income over line 19 total income).`);
+    notes.push('Schedule ND-1NR Column B holds all income received while a North Dakota resident and North Dakota-source income while a nonresident. Items are split by your entries or, failing those, by days of residence; the law counts income by when it was received, so assign each item to its period where the split differs.');
+  }
   notes.push('Exempt amounts typed for Form ND-1 line 7 (American Indian income) and Schedule ND-1SA lines 4, 5 and 10 are not taken out of Schedule ND-1NR Column B here; take out the North Dakota part yourself if you have them. The Armed Forces active-duty pay of a nonresident period (line 10) is not figured.');
-  notes.push('Credit for income tax paid to another state by a part-year resident (Schedule ND-1CR, Form ND-1 line 21) is not figured here (WP-M2); income from Minnesota or Montana exempt under reciprocity is also WP-M2.');
+  notes.push(...osc.notes);
   if (input.filingStatus === 'married_joint') notes.push('Married filing jointly: Schedule ND-1NR is completed on a joint basis when either spouse was a nonresident for part or all of the year; each spouse\'s residency is shown at the top.');
 
   const credits: StateCredit[] = [
+    { id: 'other_states', line: '21', label: 'Credit for income tax paid to another state (Schedule ND-1CR)', amount: lines['21'], refundable: false },
     { id: 'marriage_penalty', line: '22', label: 'Marriage penalty credit (times the Schedule ND-1NR ratio)', amount: lines['22'], refundable: false },
     { id: 'other_credits', line: '23', label: 'Other credits (Schedule ND-1TC)', amount: lines['23'], refundable: false },
   ].filter(c => c.amount > 0);
@@ -521,7 +601,9 @@ function computeNdPartYear(ctx: StateContext, rules: NdYearRules): StateComputat
     lines,
     steps,
     notes,
-    creditedStates: undefined,
+    creditedStates: osc.credited.length ? osc.credited : undefined,
+    // For another state's credit: Schedule ND-1CR line 2 (Schedule ND-1NR line 18) and line 4 (ND-1 line 20).
+    creditBase: { income: crHome.income, tax: crHome.tax },
   };
 }
 
@@ -598,14 +680,20 @@ export const ND: StateModule<NdYearRules> = {
   years: ND_RULES,
   computeResident: computeNd,
   partYear: { method: 'income_ratio', form: 'Form ND-1 with Schedule ND-1NR (part-year resident)', compute: computeNdPartYear },
-  // Pre-M2: North Dakota-source income less the old table's fixed standard deduction, on the year's rate schedule.
+  nonresident: { method: 'income_ratio', form: 'Form ND-1 with Schedule ND-1NR (nonresident)', compute: computeNdPartYear },
+  otherStateCredit: {
+    form: 'Schedule ND-1CR',
+    compute: (ctx, _rules, home) => ndScheduleCr(ctx, home, ctx.residency === 'part_year' ? ctx.partYear : undefined),
+  },
+  // Not used while `nonresident` is set. Pre-M2: North Dakota-source income less the old table's fixed standard
+  // deduction, on the year's rate schedule.
   legacyNonresidentTax: (sourced, status, rules) => {
     const s = scheduleOf(ndFilingStatus(status));
     const deduction = { single: 14600, joint: 29200, separate: 14600, hoh: 21900 }[s];
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: ndScheduleTax(taxable, s, rules), deduction };
   },
-  // Reciprocal agreements with Minnesota and Montana (Form NDW-R).
-  reciprocalWith: ['MN', 'MT'],
+  // Reciprocal agreements with Minnesota and Montana (Form NDW-R; booklets 2024 and 2025, "Reciprocity").
+  reciprocalWith: ND_RECIPROCAL,
   panels: PANELS,
 };
