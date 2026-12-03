@@ -21,13 +21,19 @@
  * is used. The tax is figured from the Tax Rate Schedule (allowed for every income); the tax table gives the tax at the
  * midpoint of each row, so the two can differ by a dollar or two inside a row.
  *
- * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2: the nonresident tax below is the old
- * approximation), Schedule OSC (WP-M2: line 24 uses the old generic formula), Form 760C/760F additions to tax and
+ * Part-year residents (WP-M1): Form 760PY with the Virginia Schedule of Income, figured by the same function with
+ * `ctx.partYear` (the branch marked "760PY") and renumbered to the 760PY lines by `vaPartYearLines`. Sources, read
+ * 2026-12-02: 2024 and 2025 Form 760PY instructions (vatax-pdf/<year>-760py-instructions.pdf: lines 1-36, Standard
+ * Deductions Worksheet, Schedule of Income, Schedule 760PY ADJ, Age Deduction, Ratio Schedule p. 39), the 2024 and 2025
+ * Forms 760PY and Schedules of Income (taxforms/.../<year>/760py-<year>.pdf, 760py-schedule-income-<year>.pdf).
+ *
+ * Left to other packages: nonresident returns (WP-M2: the nonresident tax below is the old approximation), Schedule OSC (WP-M2: line 24 uses the old generic formula), Form 760C/760F additions to tax and
  * penalties (not figured), Schedule CR credits (typed total), the return itself (WP-O3).
  */
 import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { bracketTax, dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { ALLOCATION_LINES, daysInYear, formRatio } from './residency.js';
 
 const PDF = 'https://www.tax.virginia.gov/sites/default/files/vatax-pdf';
 const FORMS = 'https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax';
@@ -276,6 +282,36 @@ const DEDUCTION_CODES: [string, string][] = [
 const OWNER: [string, string][] = [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse']];
 
 /** What one way of filling in the return gives: the form lines, the credits, and the net tax used to pick the better way. */
+/**
+ * Form 760PY Ratio Schedule (instructions p. 39, the same table in 2024 and 2025): the factor for the date moved into or
+ * out of Virginia. It is the days of Virginia residence (the day of the move counted: July 1 in gives .504, 184 / 365;
+ * October 19 out gives .800, 292 / 365) over 365, three places. The schedule is a 365-day calendar with no February 29,
+ * so a leap day of residence is not counted.
+ */
+export function vaRatioFactor(periods: { startDay: number; endDay: number; days: number }[], year: number): number {
+  const leapDay = daysInYear(year) === 366 ? 60 : 0;
+  const days = periods.reduce((s, p) => s + p.days - (leapDay && p.startDay <= leapDay && p.endDay >= leapDay ? 1 : 0), 0);
+  return formRatio(days, 365, 3);
+}
+
+/** Schedule 760PY ADJ line 15, 2024 and 2025: "Multiply Line 14 by 20% (.20)" (nonrefundable; 760PY has no refundable EIC). */
+const VA_PY_EIC_RATE = 0.20;
+
+/**
+ * Form 760 line keys (as figureVa builds them) to Form 760PY lines: 760PY inserts line 7 (income of the period of
+ * residence outside Virginia) and has no Spouse Tax Adjustment, so lines 7-16 move down one and lines 18-36 match.
+ */
+function vaPartYearLines(lines: Record<string, number>): Record<string, number> {
+  const move: Record<string, string> = {
+    '4-you': '4a', '4-spouse': '4b', '7': '8', '8': '9', '9': '10', '10': '11', '11': '12', '12': '13', '12-A': '13-A', '12-B': '13-B',
+    '13': '14', '14': '15', '15': '16', '16': '17', 'PY-7': '7',
+  };
+  const out: Record<string, number> = {};
+  Object.entries(lines).forEach(([k, v]) => { if (k === '17' || k in move) return; out[k] = v; });
+  Object.entries(move).forEach(([from, to]) => { if (from in lines) out[to] = lines[from]; });
+  return out;
+}
+
 interface VaFigured { comp: StateComputation; net: number }
 
 function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): VaFigured {
@@ -301,6 +337,37 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   // ---- Line 1: federal adjusted gross income.
   lines['1'] = dollars(fed.agiCalc.result);
 
+  // ---- 760PY: Virginia Schedule of Income, Part 1. Column 1 the federal amount, Column 2 the part "attributable to your
+  // period of residence in Virginia", Column 3 the balance (Form 760PY line 7). Income sourced to Virginia while living
+  // elsewhere is not in Column 2: it goes on a Form 763 (instructions p. 7), which is WP-M2.
+  const py = ctx.residency === 'part_year' ? ctx.partYear : undefined;
+  const soi: Record<string, number> = {};
+  // The Virginia-period share of a line (its resident part over its federal amount; days of residence when it is zero).
+  const resShare = (...keys: string[]) => {
+    if (!py) return 1;
+    const f = keys.reduce((t, k) => t + num(py.lines[k]?.federal), 0);
+    return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + num(py.lines[k]?.resident), 0) / f)) : py.dayShare;
+  };
+  // Amounts the 760PY limits to the resident period, kept whole for the low-income credit worksheet ("The income,
+  // additions and subtractions entered on the worksheet must be shown for the entire taxable year").
+  let wholeYearBack = 0;
+  if (py) {
+    const col = (keys: string[], f: 'federal' | 'resident') => dollars(keys.reduce((t, k) => t + num(py.lines[k]?.[f]), 0));
+    const other = ALLOCATION_LINES.map(l => l.key).filter(k => !['1z', '2b', '3b'].includes(k));
+    soi['1-1'] = col(['1z'], 'federal'); soi['1-2'] = col(['1z'], 'resident');
+    soi['2-1'] = col(['2b', '3b'], 'federal'); soi['2-2'] = col(['2b', '3b'], 'resident');
+    soi['6-1'] = col(['adj'], 'federal'); soi['6-2'] = col(['adj'], 'resident');
+    // Line 3 column 1 takes the rounding, so that line 7 column 1 is federal AGI.
+    soi['3-1'] = lines['1'] + soi['6-1'] - soi['1-1'] - soi['2-1'];
+    soi['3-2'] = col(other, 'resident');
+    ['1', '2', '3', '6'].forEach(l => { soi[`${l}-3`] = soi[`${l}-1`] - soi[`${l}-2`]; });
+    ['1', '2', '3'].forEach(c => { soi[`4-${c}`] = soi[`1-${c}`] + soi[`2-${c}`] + soi[`3-${c}`]; });
+    ['1', '2', '3'].forEach(c => { soi[`7-${c}`] = soi[`4-${c}`] - soi[`6-${c}`]; });
+    if (py.items.some(i => i.parts.some(p => p.periodState !== 'VA' && p.sourceState === 'VA' && p.amount))) {
+      notes.push('Income sourced to Virginia while you lived in another state is not on Form 760PY: it is reported on a Virginia nonresident return, Form 763 (760PY instructions, "Which Form to File"), which is not figured yet (WP-M2).');
+    }
+  }
+
   // ---- Line 2: Schedule ADJ additions.
   const interestFacts = panelRows(ctx, 'va-interest-facts')[0] || {};
   const exemptInterest = sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.taxExemptInterest) - pos(x.taxExemptBondPremium) : 0)
@@ -309,6 +376,8 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   // the part from Virginia obligations (and U.S. possessions, which Virginia does not tax), plus other such interest.
   const adj: Record<string, number> = {};
   adj['1'] = dollars(Math.max(0, Math.max(0, exemptInterest) - pos(interestFacts.virginiaExemptInterest) + pos(interestFacts.otherStateInterestNotReported) - pos(interestFacts.relatedExpenses)));
+  // 760PY: "the interest earned while a Virginia resident", read as the Virginia-period share of taxable interest.
+  if (py) { const whole = adj['1']; adj['1'] = dollars(whole * resShare('2b')); wholeYearBack += whole - adj['1']; }
   addBy.taxpayer += adj['1'];
   let conformityAdd = 0;
   let otherAdd = 0;
@@ -326,13 +395,18 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   // ---- Subtractions that do not depend on the age deduction (Schedule ADJ lines 4-6, Form 760 lines 5-6).
   // Line 5: taxable Social Security and Tier 1 Railroad Retirement benefits (federal Form 1040 line 6b).
   const ssTaxable = dollars(pos(fed.socialSecurity?.taxable));
-  lines['5'] = ssTaxable;
+  // 760PY line 5: the benefits "attributable to your period of residence in Virginia".
+  lines['5'] = py ? dollars(ssTaxable * resShare('6b')) : ssTaxable;
+  wholeYearBack -= ssTaxable - lines['5'];
   const ssGross = (who: PersonRole) => sources.filter(s => s.type === 'SSA-1099' && ownerOf(s) === who).reduce((t, s) => t + pos(s.amount), 0);
   const ssTotal = ssGross('taxpayer') + ssGross('spouse');
-  const ssShare = (who: PersonRole) => (ssTotal > 0 ? dollars(ssTaxable * ssGross(who) / ssTotal) : (who === 'taxpayer' ? ssTaxable : 0));
-  people.forEach(p => { subBy[p] += joint ? ssShare(p) : ssTaxable; });
-  // Line 6: state income tax refund reported as income on the federal return (Schedule 1 line 1).
-  lines['6'] = dollars(pos(fed.recoveries?.scheduleLine1));
+  const ssShare = (who: PersonRole) => (ssTotal > 0 ? dollars(lines['5'] * ssGross(who) / ssTotal) : (who === 'taxpayer' ? lines['5'] : 0));
+  people.forEach(p => { subBy[p] += joint ? ssShare(p) : lines['5']; });
+  // Line 6: state income tax refund reported as income on the federal return (Schedule 1 line 1); 760PY: "received
+  // while a Virginia resident".
+  const refundWhole = dollars(pos(fed.recoveries?.scheduleLine1));
+  lines['6'] = py ? dollars(refundWhole * resShare('s1-1')) : refundWhole;
+  wholeYearBack -= refundWhole - lines['6'];
   subBy.taxpayer += lines['6'];
 
   // ADJ line 4: income from U.S. obligations in FAGI (1099-INT box 3, Treasury and savings bond interest, and other).
@@ -341,10 +415,13 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   adj['4'] = dollars(Math.max(0, treasuryBy.taxpayer + treasuryBy.spouse) + pos(interestFacts.usObligationIncomeOther));
   people.forEach(p => { subBy[p] += dollars(Math.max(0, treasuryBy[p])); });
   subBy.taxpayer += dollars(pos(interestFacts.usObligationIncomeOther));
+  // 760PY: U.S. obligation interest of the Virginia period (share of taxable interest and dividends).
+  if (py) { const whole = adj['4']; adj['4'] = dollars(whole * resShare('2b', '3b')); wholeYearBack -= whole - adj['4']; }
 
-  // ADJ line 6: unemployment compensation (code 37) from Forms 1099-G box 1.
+  // ADJ line 6: unemployment compensation (code 37) from Forms 1099-G box 1 (760PY: the Virginia-period share).
   const ui: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
-  sources.forEach(s => { if (s.type === '1099-G') ui[ownerOf(s)] += pos(s.amount); });
+  sources.forEach(s => { if (s.type === '1099-G') ui[ownerOf(s)] += pos(s.amount) * resShare('s1-7'); });
+  if (py) wholeYearBack -= sources.reduce((t, s) => t + (s.type === '1099-G' ? pos(s.amount) : 0), 0) * (1 - resShare('s1-7'));
   // Military (codes 60, 38, 28) and federal / state employees (code 39), per person.
   const mil = { benefits: { taxpayer: 0, spouse: 0 }, basicPay: { taxpayer: 0, spouse: 0 }, guard: { taxpayer: 0, spouse: 0 } } as Record<'benefits' | 'basicPay' | 'guard', Record<PersonRole, number>>;
   panelRows(ctx, 'va-military').forEach(r => {
@@ -422,6 +499,9 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   } else {
     // The low-income credit and the Virginia EIC cannot be claimed with the age deduction; the disability subtraction stays.
   }
+  // 760PY: "Multiply the age deduction by the ratio amount from the Ratio Schedule" (Age Deduction Worksheet column B).
+  const ratio = py ? vaRatioFactor(py.periods, year) : 1;
+  if (py) people.forEach(p => { if (age[p]) { ageLines[`${p === 'spouse' ? 'spouse' : 'you'}-A`] = age[p]; age[p] = dollars(age[p] * ratio); } });
   people.forEach(p => { subBy[p] += age[p] + disability[p]; });
   lines['4-you'] = age.taxpayer;
   lines['4-spouse'] = age.spouse;
@@ -430,7 +510,14 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   adj['5b'] = disability.spouse;
   adj['7'] = adj['4'] + adj['5a'] + adj['5b'] + adj['6a'] + adj['6b'];
   lines['7'] = adj['7'];
-  lines['8'] = lines['4'] + lines['5'] + lines['6'] + lines['7'];
+  if (py) {
+    // Schedule of Income lines 8-9: the conformity modifications (Schedule 760PY ADJ lines 2a and 6a, entered for the
+    // Virginia period) all in Column 2; line 9 Column 3 is 760PY line 7.
+    soi['8-1'] = conformityAdd - conformitySub; soi['8-2'] = soi['8-1']; soi['8-3'] = 0;
+    ['1', '2', '3'].forEach(c => { soi[`9-${c}`] = soi[`7-${c}`] + soi[`8-${c}`]; });
+    lines['PY-7'] = soi['9-3'];
+  }
+  lines['8'] = lines['4'] + lines['5'] + lines['6'] + lines['7'] + (lines['PY-7'] || 0);
   lines['9'] = lines['3'] - lines['8'];
 
   // ---- Line 10 or 11: Virginia Schedule A (if itemized federally) or the standard deduction.
@@ -438,10 +525,15 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   const A: Record<string, number> = {};
   let limitLines: Record<string, number> = {};
   if (itemized) {
-    const f = fed.itemizedCalc.scheduleALines || {};
+    const fAll = fed.itemizedCalc.scheduleALines || {};
     const salesTax = !!ctx.input.itemizedDeductions?.salesTaxElection;
     const saltCap = pos(fed.itemizedCalc.saltCap) || Infinity;
-    const conformityFagi = lines['1'] + conformityAdd - conformitySub; // Conformity Worksheet line 5
+    // 760PY line 11: "expenses for which payment was made while you were a Virginia resident", and a limitation "based
+    // only upon your income attributable to your period of Virginia residence" (Schedule of Income line 9 column 2).
+    // The app has no payment dates, so each Schedule A amount is taken in proportion to the days of residence.
+    const conformityFagi = py ? soi['9-2'] : lines['1'] + conformityAdd - conformitySub; // Conformity Worksheet line 5
+    const f: Record<string, number> = py ? Object.fromEntries(Object.entries(fAll).map(([k, v]) => [k, num(v) * py.dayShare])) : fAll;
+    if (py) notes.push('Virginia Schedule A (760PY line 11): each itemized deduction is taken in proportion to your days of Virginia residence, because the app does not know when each expense was paid. Only expenses paid while a Virginia resident count; check them against your records.');
     A['1'] = dollars(pos(f['1']));
     A['2'] = Math.max(0, conformityFagi);
     A['3'] = dollars(A['2'] * rules.medicalFloor);
@@ -480,6 +572,17 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
     const earned = people.reduce((s, p) => s + Math.max(0, num(fed.personIncome?.[p]?.earnedIncome)), 0);
     lines['10'] = 0;
     lines['11'] = dependentOfOther ? Math.min(std, dollars(earned)) : std;
+    if (py) {
+      // 760PY Standard Deductions Worksheet: line 3 = Virginia-period income / federal AGI (Schedule of Income line 9,
+      // Columns 2 and 1), "report as a percentage, not to exceed 100%. Example: 0.3163 becomes 31.6%"; line 5 = line 4 x line 3.
+      lines['SD-1'] = soi['9-1'];
+      lines['SD-2'] = soi['9-2'];
+      const pct = soi['9-1'] <= 0 ? (soi['9-2'] > 0 ? 1 : 0) : formRatio(soi['9-2'], soi['9-1'], 3);
+      lines['SD-3-x1000'] = Math.round(pct * 1000);
+      lines['SD-4'] = lines['11'];
+      lines['11'] = dollars(lines['11'] * pct);
+      lines['SD-5'] = lines['11'];
+    }
   }
 
   // ---- Line 12: exemptions. Section A: you, your spouse (Filing Status 2), dependents. Section B: 65 or over, blind.
@@ -504,6 +607,16 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   lines['12-A'] = sectionA;
   lines['12-B'] = sectionB;
   lines['12'] = sectionA * rules.exemption + sectionB * rules.ageBlindExemption;
+  if (py) {
+    // Schedule of Income Part 2 (Prorated Exemptions Worksheet): line 9 (all exemptions, $930 and $800 ones) x line 10,
+    // the Ratio Schedule factor; rounded to whole dollars ("$468.72 ... round to $469.00"). "If 100% of your federal
+    // adjusted gross income was earned while you were a Virginia resident, you do not have to prorate."
+    const prorate = soi['9-3'] > 0;
+    lines['PE-9'] = lines['12'];
+    lines['PE-10-x1000'] = prorate ? Math.round(ratio * 1000) : 1000;
+    lines['12'] = prorate ? dollars(lines['12'] * ratio) : lines['12'];
+    lines['PE-11'] = lines['12'];
+  }
 
   // ---- Line 13: Schedule ADJ deductions.
   const ded: Record<string, number> = {};
@@ -560,7 +673,8 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   // ---- Line 17: Spouse Tax Adjustment (Filing Status 2).
   let staLines: Record<string, number> = {};
   lines['17'] = 0;
-  if (joint && lines['16'] > 0) {
+  // 760PY has no Spouse Tax Adjustment (a married couple may file the combined return, Filing Status 4, instead).
+  if (joint && lines['16'] > 0 && !py) {
     // Separate VAGI (worksheet at the bottom of p. 12): the spouse's share of FAGI, entered or estimated from the
     // documents each spouse owns, plus the spouse's additions, less the spouse's subtractions.
     const sta = panelRows(ctx, 'va-sta')[0] || {};
@@ -594,7 +708,9 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   lines['22'] = dollars(other.find(p => p.id === 'extension')?.amount || 0);
 
   // ---- Line 24: credit for tax paid to another state. Until WP-M2 implements Schedule OSC, the old generic formula.
-  const osc = legacyOtherStateCredit(ctx, lines['18'], lines['9']);
+  // 760PY: Schedule OSC for the Virginia period is WP-M2, so a part-year return claims none yet.
+  const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['18'], lines['9']);
+  if (py && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for tax paid to another state on income of your Virginia period (760PY line 24, Schedule OSC) is not figured for a part-year resident yet (WP-M2). The income of your period outside Virginia is already left out (760PY line 7), and no credit is allowed on that income.');
   lines['24'] = Math.min(lines['18'], dollars(osc.total));
 
   // ---- Line 23: Credit for Low-Income Individuals or Virginia EIC (Schedule ADJ lines 10-17).
@@ -602,7 +718,8 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   let credit23Refundable = false;
   if (creditPath) {
     const lic = panelRows(ctx, 'va-low-income')[0] || {};
-    const familyVagi = lines['9'] + (separate ? num(sepSpouse.spouseVagi) : 0) + num(lic.dependentsVagi);
+    // 760PY: the worksheet shows the whole year's income, additions and subtractions (before the Virginia-period limits).
+    const familyVagi = lines['9'] + (py ? (lines['PY-7'] || 0) + dollars(wholeYearBack) : 0) + (separate ? num(sepSpouse.spouseVagi) : 0) + num(lic.dependentsVagi);
     const family = 1 + (married ? 1 : 0) + dependents + (separate ? Math.max(0, Math.round(num(lic.otherDependents))) : 0);
     adj['10'] = dollars(familyVagi);
     adj['11'] = family;
@@ -610,10 +727,12 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
     adj['12'] = qualifiesLic ? sectionA : 0;
     adj['13'] = adj['12'] * rules.lowIncome.perExemption;
     adj['14'] = dollars(pos(fed.creditsCalc?.eitc));
-    const nonrefEic = rules.eic.nonrefundableEicRate === null ? 0 : dollars(adj['14'] * rules.eic.nonrefundableEicRate);
-    if (rules.eic.nonrefundableEicRate !== null) { adj['15'] = nonrefEic; adj['16a'] = Math.max(adj['13'], nonrefEic); }
-    adj['16b'] = dollars(adj['14'] * rules.eic.refundableRate);
-    const nonrefBase = rules.eic.nonrefundableEicRate === null ? adj['13'] : adj['16a'];
+    const nonrefRate = py ? VA_PY_EIC_RATE : rules.eic.nonrefundableEicRate;
+    const nonrefEic = nonrefRate === null ? 0 : dollars(adj['14'] * nonrefRate);
+    if (nonrefRate !== null) { adj['15'] = nonrefEic; adj['16a'] = Math.max(adj['13'], nonrefEic); }
+    // 760PY: line 16 is the greater of lines 13 and 15, line 17 the lower of it and the tax: no refundable credit.
+    adj['16b'] = py ? 0 : dollars(adj['14'] * rules.eic.refundableRate);
+    const nonrefBase = nonrefRate === null ? adj['13'] : adj['16a'];
     const room = rules.eic.nonrefundableAfterOsc ? Math.max(0, lines['18'] - lines['24']) : lines['18'];
     const nonref = Math.min(nonrefBase, room);
     // Line 17: the option that benefits the filer most (a nonrefundable credit is worth only the tax it removes).
@@ -678,8 +797,28 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
   if (lines['30']) otherTaxes.push({ line: '30', label: 'Commonwealth Savers contributions from your refund (Schedule VAC)', amount: lines['30'] });
   if (lines['31']) otherTaxes.push({ line: '31', label: 'Voluntary contributions (Schedule VAC)', amount: lines['31'] });
 
-  const step = (line: string, label: string): StateLine => ({ line, label, amount: lines[line] });
-  const steps: StateLine[] = [
+  const prefixed = (prefix: string, rec: Record<string, number>) => Object.fromEntries(Object.entries(rec).map(([k, v]) => [`${prefix}-${k}`, v]));
+  Object.assign(lines, prefixed('ADJ', adj), prefixed('A', A), prefixed('ALW', limitLines), prefixed('AGE', ageLines), prefixed('STA', staLines));
+  // 760PY: the lines under their 760PY numbers, with the Schedule of Income (SOI-<line>-<column>).
+  const out = py ? { ...vaPartYearLines(lines), ...prefixed('SOI', soi) } : lines;
+  if (py) {
+    notes.unshift(`Part-year resident (Virginia ${py.label}): Form 760PY taxes the income of your Virginia period. Line 7 subtracts the income of your period outside Virginia (${out['7'].toLocaleString('en-US')}); the standard deduction is prorated by the Virginia share of your income (${(out['SD-3-x1000'] === undefined ? 0 : out['SD-3-x1000'] / 10).toFixed(1)}%) and the exemptions${out['4'] ? ' and the age deduction' : ''} by the Ratio Schedule factor for your days of residence (${ratio.toFixed(3)}).`);
+    if (married) notes.push('Married couples: Form 760PY lets each spouse prorate by his or her own period of residence, and offers the combined return (Filing Status 4) instead of the Spouse Tax Adjustment. This return uses one period for both spouses and Filing Status 2; Filing Status 4 is not figured.');
+  }
+
+  const step = (line: string, label: string): StateLine => ({ line, label, amount: out[line] });
+  const steps: StateLine[] = py ? [
+    step('1', 'Federal adjusted gross income'), step('2', 'Additions (Schedule 760PY ADJ)'), step('4', 'Age deduction (prorated)'),
+    step('5', 'Social Security of the Virginia period'), step('6', 'State income tax refund received while a resident'),
+    step('7', 'Income of the period outside Virginia (Schedule of Income)'), step('8', 'Subtractions (Schedule 760PY ADJ)'),
+    step('10', 'Virginia adjusted gross income'),
+    step(itemized ? '11' : '12', itemized ? 'Itemized deductions paid while a resident' : 'Standard deduction (prorated)'),
+    step('13', 'Prorated exemptions'), step('14', 'Deductions (Schedule 760PY ADJ)'), step('16', 'Virginia taxable income'),
+    step('17', 'Tax'), step('18', 'Total tax'), step('23', 'Low-income credit or Virginia Earned Income Credit'),
+    step('25', 'Schedule CR credits'), step('26', 'Total payments and credits'), step('27', 'Tax you owe'),
+    step('28', 'Overpayment'), step('34', 'Credited forward, contributions and use tax'), step('35', 'Amount you owe'),
+    step('36', 'Your refund'),
+  ] : [
     step('1', 'Federal adjusted gross income'), step('2', 'Additions (Schedule ADJ)'), step('4', 'Age deduction'),
     step('5', 'Social Security and Tier 1 Railroad Retirement benefits'), step('6', 'State income tax refund'),
     step('7', 'Subtractions (Schedule ADJ)'), step('9', 'Virginia adjusted gross income'),
@@ -692,9 +831,6 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
     step('36', 'Your refund'),
   ];
 
-  const prefixed = (prefix: string, rec: Record<string, number>) => Object.fromEntries(Object.entries(rec).map(([k, v]) => [`${prefix}-${k}`, v]));
-  Object.assign(lines, prefixed('ADJ', adj), prefixed('A', A), prefixed('ALW', limitLines), prefixed('AGE', ageLines), prefixed('STA', staLines));
-
   const refundable = credits.filter(c => c.refundable).reduce((s, c) => s + c.amount, 0);
   const net = lines['18'] - (lines['23'] && !credit23Refundable ? lines['23'] : 0) - lines['24'] - lines['25'] - refundable;
   return {
@@ -702,7 +838,7 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
     comp: {
       filingStatus: status.code,
       filingStatusLabel: status.label,
-      startingPoint: { label: 'Form 760 line 1: federal adjusted gross income', amount: lines['1'] },
+      startingPoint: { label: `Form ${py ? '760PY' : '760'} line 1: federal adjusted gross income`, amount: lines['1'] },
       stateIncome: lines['9'],
       deductions: lines['10'] + lines['11'] + lines['13'],
       exemptions: lines['12'],
@@ -711,7 +847,7 @@ function figureVa(ctx: StateContext, rules: VaYearRules, creditPath: boolean): V
       credits,
       otherTaxes,
       payments,
-      lines,
+      lines: out,
       steps,
       notes,
       creditedStates: osc.credited,
@@ -924,6 +1060,8 @@ export const VA: StateModule<VaYearRules> = {
   forms: { resident: 'Form 760', nonresident: 'Form 763' },
   years: VA_RULES,
   computeResident: computeVa,
+  // WP-M1: Form 760PY with the Virginia Schedule of Income: figureVa reads ctx.partYear (the "760PY" branches).
+  partYear: { method: 'prorated_deductions', form: 'Form 760PY (part-year resident)', compute: computeVa },
   // Pre-M2: the old table's nonresident method (income sourced to Virginia less the whole standard deduction), with
   // this year's standard deduction and the one rate schedule for every status.
   legacyNonresidentTax: (sourced, status, rules) => {

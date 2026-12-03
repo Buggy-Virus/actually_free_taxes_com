@@ -1348,6 +1348,222 @@
     "stateReturnsCalc.AL.lines.11": 2500,
     "stateReturnsCalc.AL.lines.13": 1500
    }
+  },
+  {
+   "id": "AL.2025.part_year_single_move_in",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "2025 Form 40 booklet p. 5 'Part-Year Residents' (only income earned while a resident; full standard deduction, personal and dependent exemptions; federal tax liability prorated by Alabama AGI / federal AGI) and lines 5, 6, 11-13. Single; Georgia January 1 - June 30, Alabama July 1 - December 31, 2025 (184 of 365 days). Georgia W-2 30,000, Alabama W-2 25,000 (AL withheld 900), interest 2,000 split by days (Alabama 1,008). Line 8 / 10: 26,008. Line 11: Standard Deduction Chart, single, 26,000-26,499: 2,975. Line 12: federal tax (taxable 57,000 - 15,750 = 41,250; IRS Tax Table row 41,250-41,300: 4,715) x 26,008 / 57,000 = 2,151. Line 13: 1,500. Line 16 = 26,008 - 2,975 - 2,151 - 1,500 = 19,382; tax table row 19,300-19,400: 928. Withheld 900: owe 28.",
+   "covers": [
+    "AL.part_year"
+   ],
+   "input": {
+    "residentState": "AL",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "GA",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "AL",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "GA",
+        "stateWages": 30000
+       }
+      ]
+     },
+     {
+      "box1": 25000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 25000,
+        "stateTaxWithheld": 900
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "interest": 2000
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.AL.residentStatus": "part_year",
+    "stateReturnsCalc.AL.lines.5b": 25000,
+    "stateReturnsCalc.AL.lines.6": 1008,
+    "stateReturnsCalc.AL.lines.10": 26008,
+    "stateReturnsCalc.AL.lines.11": 2975,
+    "stateReturnsCalc.AL.lines.12": 2151,
+    "stateReturnsCalc.AL.lines.13": 1500,
+    "stateReturnsCalc.AL.lines.16": 19382,
+    "stateReturnsCalc.AL.lines.17": 928,
+    "stateReturnsCalc.AL.amountOwed": 28
+   }
+  },
+  {
+   "id": "AL.2025.part_year_joint_move_out_itemized",
+   "jurisdiction": "AL",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2026/01/25f40bk.pdf",
+   "sourceNote": "2025 Form 40 booklet p. 5 and Schedule A 'Part-year Residents' (only deductions paid while a resident; prorating 'based on the number of months you were a resident' when the amount paid while a resident cannot be determined). Married filing jointly; Alabama January 1 - March 31 (90 of 365 days = 3 months), Tennessee April 1 - December 31, 2025. Alabama W-2 31,000 (box 4 1,922, box 6 450, AL withheld 1,200), Tennessee W-2 89,000 (box 4 5,518, box 6 1,290); medical 8,000, real estate tax 3,000, mortgage interest 12,000, charity 2,000. Federal: itemized below 31,500, standard; taxable 88,500, IRS Tax Table 10,146. Line 10: 31,000. Schedule A x 3/12: medical 2,000 - 4% x 31,000 = 760; taxes 750 + FICA 9,180 x 3/12 = 2,295 = 3,045; interest 3,000; charity 500; line 27 = 7,305 (more than the chart's 6,575). Line 12 = 10,146 x 31,000 / 120,000 = 2,621.05 = 2,621. Line 13: 3,000. Line 16 = 31,000 - 7,305 - 2,621 - 3,000 = 18,074; tax table row 18,000-18,100, joint: 823. Withheld 1,200: refund 377.",
+   "covers": [
+    "AL.part_year"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "TN",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "AL",
+      "from": "2025-01-01",
+      "to": "2025-03-31"
+     },
+     {
+      "id": 2,
+      "state": "TN",
+      "from": "2025-04-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 31000,
+      "box4": 1922,
+      "box6": 450,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 31000,
+        "stateTaxWithheld": 1200
+       }
+      ]
+     },
+     {
+      "box1": 89000,
+      "box4": 5518,
+      "box6": 1290,
+      "states": [
+       {
+        "state": "TN",
+        "stateWages": 89000
+       }
+      ]
+     }
+    ],
+    "itemizedDeductions": {
+     "medicalExpenses": 8000,
+     "realEstateTax": 3000,
+     "mortgageInterest": 12000,
+     "charity": 2000
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.AL.residentStatus": "part_year",
+    "stateReturnsCalc.AL.lines.10": 31000,
+    "stateReturnsCalc.AL.lines.A-months": 3,
+    "stateReturnsCalc.AL.lines.A-4": 760,
+    "stateReturnsCalc.AL.lines.A-9": 3045,
+    "stateReturnsCalc.AL.lines.A-14": 3000,
+    "stateReturnsCalc.AL.lines.A-27": 7305,
+    "stateReturnsCalc.AL.lines.11": 7305,
+    "stateReturnsCalc.AL.lines.12": 2621,
+    "stateReturnsCalc.AL.lines.16": 18074,
+    "stateReturnsCalc.AL.lines.17": 823,
+    "stateReturnsCalc.AL.refund": 377
+   }
+  },
+  {
+   "id": "AL.2024.part_year_single_move_in_us_interest",
+   "jurisdiction": "AL",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.revenue.alabama.gov/wp-content/uploads/2025/01/24f40bk.pdf",
+   "sourceNote": "2024 Form 40 booklet p. 5 'Part-Year Residents', line 6 / Schedule B (interest of the residence period; U.S. obligation interest not taxed) and line 12. Single; Tennessee January 1 - August 31, Alabama September 1 - December 31, 2024 (122 of 366 days). Tennessee W-2 40,000, Alabama W-2 15,000 (AL withheld 400), interest 1,830 split by days (Alabama 610), a TreasuryDirect 1099-INT of 600 assigned to the Alabama period. Line 6 = 610 (the U.S. interest is left out); line 10 = 15,610; line 11: 3,000. Federal AGI 57,430, taxable 42,830, IRS Tax Table row 42,800-42,850: 4,907; line 12 = 4,907 x 15,610 / 57,430 = 1,333.77 = 1,334. Line 13: 1,500. Line 16 = 15,610 - 3,000 - 1,334 - 1,500 = 9,776; tax table row 9,700-9,800: 448. Withheld 400: owe 48.",
+   "covers": [
+    "AL.part_year"
+   ],
+   "input": {
+    "residentState": "AL",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "TN",
+      "from": "2024-01-01",
+      "to": "2024-08-31"
+     },
+     {
+      "id": 2,
+      "state": "AL",
+      "from": "2024-09-01",
+      "to": "2024-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "TN",
+        "stateWages": 40000
+       }
+      ]
+     },
+     {
+      "box1": 15000,
+      "states": [
+       {
+        "state": "AL",
+        "stateWages": 15000,
+        "stateTaxWithheld": 400
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "interest": 1830,
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-INT",
+       "payer": "TreasuryDirect",
+       "amount": 0,
+       "treasuryInterest": 600
+      }
+     ]
+    },
+    "incomeAssignments": [
+     {
+      "id": 1,
+      "item": "source:1",
+      "periodId": 2
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.AL.residentStatus": "part_year",
+    "stateReturnsCalc.AL.lines.6": 610,
+    "stateReturnsCalc.AL.lines.10": 15610,
+    "stateReturnsCalc.AL.lines.11": 3000,
+    "stateReturnsCalc.AL.lines.12": 1334,
+    "stateReturnsCalc.AL.lines.16": 9776,
+    "stateReturnsCalc.AL.lines.17": 448,
+    "stateReturnsCalc.AL.amountOwed": 48
+   }
   }
  ]
 }

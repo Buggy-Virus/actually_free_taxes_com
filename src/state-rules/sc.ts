@@ -20,13 +20,20 @@
  * 2024 and 2025 start from federal taxable income (line 1) and add and subtract South Carolina modifications. 2026
  * starts from federal AGI, subtracts the South Carolina Income Adjusted Deduction (SCIAD) and the Schedule ADJ items.
  *
- * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2: Schedule NR; the nonresident tax below is
- * the old approximation), the credit for tax paid to another state (WP-M2: SC1040TC line 1 uses the old generic
+ * Part-year residents (WP-M1): the SC1040 with Schedule NR, the option of filing as a nonresident (sources read
+ * 2026-12-02: Schedule NR 2024 and 2025 and their instructions, dor.sc.gov/sites/dor/files/forms/SchNR_<year>.pdf and
+ * SchNRInst_<year>.pdf; the 2026 Schedule NR and the 2026 SC1040 Instructions' Schedule NR pages for software
+ * developers; TC-60 2025; SC1040 Instructions lines 11 and 12). The other option, a full-year resident return with
+ * the credit for tax paid to the other state, is not compared (WP-M2).
+ *
+ * Left to other packages: nonresident returns (WP-M2: Schedule NR; the nonresident tax below is the old
+ * approximation), the credit for tax paid to another state (WP-M2: SC1040TC line 1 uses the old generic
  * formula), the return itself (WP-O3). South Carolina has no local income tax.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { dollars, legacyOtherStateCredit, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { formRatio, type PartYearInfo } from './residency.js';
 
 const SCDOR = 'https://dor.sc.gov/sites/dor/files';
 
@@ -208,6 +215,36 @@ export function scSciad(agi: number, group: ScGroup, rules: ScYearRules): number
   const ratio = over / t.denominator;
   if (ratio >= 1) return 0;
   return t.amount - Math.floor(t.amount * ratio / 10 + 1e-9) * 10;
+}
+
+/**
+ * Schedule NR lines 1-16 (WP-M1, part-year resident filing as a nonresident): Column A the federal amounts, Column B
+ * the South Carolina part the allocation found (income while a resident and South Carolina source income). Column B
+ * leaves out the refund (line 4: "Do not enter an amount in Column B"), Social Security (line 14: "Do not enter any of
+ * these amounts in Column B") and U.S. obligation interest (line 2), and adds interest on other states' obligations
+ * received while a resident (line 2, exempt federally so not in Column A).
+ */
+export function scNrIncome(py: PartYearInfo, b: { usInterestB: number; otherStateInterestB: number; usDividendsB: number }): Record<string, number> {
+  const L: Record<string, number> = {};
+  const income: [string, string[]][] = [
+    ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-1']], ['5', ['s1-2a']], ['6', ['s1-3']], ['7', ['7']], ['8', ['s1-4']],
+    ['9', ['4b']], ['10', ['5b']], ['11', ['s1-5']], ['12', ['s1-6']], ['13', ['s1-7']], ['14', ['6b']], ['15', ['s1-8b', 's1-8z']],
+  ];
+  const col = (keys: string[], f: 'federal' | 'state') => dollars(keys.reduce((t, k) => t + num(py.lines[k]?.[f]), 0));
+  income.forEach(([l, keys]) => { L[`${l}A`] = col(keys, 'federal'); L[`${l}B`] = col(keys, 'state'); });
+  L['2B'] = Math.max(0, L['2B'] - b.usInterestB) + b.otherStateInterestB;
+  L['3B'] = Math.max(0, L['3B'] - b.usDividendsB);
+  L['4B'] = 0;
+  L['14B'] = 0;
+  L['16A'] = income.reduce((t, [l]) => t + L[`${l}A`], 0);
+  L['16B'] = income.reduce((t, [l]) => t + L[`${l}B`], 0);
+  return L;
+}
+
+/** Schedule NR line 45: line 31 Column B / Column A, "Round to the second decimal", not over 100% (nor under 0). */
+export function scProration(b31: number, a31: number): number {
+  if (a31 <= 0) return b31 > 0 ? 1 : 0;
+  return formRatio(b31, a31, 2);
 }
 
 /** Age at the end of the tax year from a YYYY-MM-DD birth date ("reaches age 65" during the year), or null. */
@@ -483,6 +520,117 @@ function computeSc(ctx: StateContext, rules: ScYearRules): StateComputation {
     deductions = L['4'];
   }
 
+  // ---- WP-M1: a part-year resident filing as a nonresident (Schedule NR). The SC1040 lines above are replaced by
+  // Schedule NR line 48 ("STOP! If you are a nonresident/part-year filer, you must complete the Schedule NR and go to
+  // line 5"; 2026: line 7).
+  const py = ctx.residency === 'part_year' ? ctx.partYear : undefined;
+  let nrPct = 1;
+  if (py) {
+    const pyShare = (...keys: string[]) => {
+      const f = keys.reduce((t, k) => t + num(py.lines[k]?.federal), 0);
+      return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + num(py.lines[k]?.state), 0) / f)) : py.dayShare;
+    };
+    // The South Carolina part of one item, as the allocation split it (an amount not on an item: by days).
+    const itemShare = (ref: string) => {
+      const it = py.items.find(i => i.ref === ref);
+      return it && it.amount ? it.parts.reduce((t, x) => t + (x.periodState === ctx.code || x.sourceState === ctx.code ? x.amount : 0), 0) / it.amount : py.dayShare;
+    };
+    // Line 2, Column B: "Do not include in Column B interest income from US or South Carolina obligations"; interest
+    // on other states' obligations is "taxable by South Carolina for the time you were a resident" (each 1099's split).
+    const usB = dollars(sources.reduce((t, x, i) => t + (x.type === '1099-INT' ? pos(x.treasuryInterest) * itemShare(`source:${x.id ?? i}`) : 0), 0));
+    const exemptB = sources.reduce((t, x, i) => t + ((x.type === '1099-INT' ? pos(x.taxExemptInterest) : 0) + (x.type === '1099-DIV' ? pos(x.exemptInterestDividends) : 0)) * itemShare(`source:${x.id ?? i}`), 0);
+    const otherStateB = exemptInterest > 0 ? dollars(otherStateInterest * exemptB / exemptInterest) : 0;
+    const usDivB = dollars(pos(interestFacts.usObligationDividends) * pyShare('3b'));
+    const NR = scNrIncome(py, { usInterestB: usB, otherStateInterestB: otherStateB, usDividendsB: usDivB });
+
+    // Lines 17-30: the federal adjustments, Column B by the instructions' formulas.
+    const sa = fed.schedule1Adjustments;
+    const adjA = dollars(num(py.lines['adj']?.federal));
+    let restA = adjA;
+    const takeA = (v: number) => { const x = Math.min(restA, dollars(pos(v))); restA -= x; return x; };
+    const ratio16 = NR['16A'] > 0 ? Math.min(1, Math.max(0, NR['16B'] / NR['16A'])) : 0;
+    const compRatio = pyShare('1z', 's1-3');
+    const seRatio = pyShare('s1-3');
+    // Line 19 (HSA) and line 26 (IRA): "the percentage of your federal compensation that is South Carolina compensation";
+    // lines 21-23: "SC self-employment income / Total self-employment income"; line 27 (student loan) and the lines
+    // without a formula of their own (17, 18, 25; 24, 20 and 28 as their own rules say, not followed item by item
+    // here): "SC total income (line 16, Column B) / Federal total income (line 16, Column A)".
+    const adjRows: [string, number, number][] = [
+      ['19', takeA(num(sa?.hsa?.deduction)), compRatio],
+      ['21', takeA(pos(fed.otherTaxesCalc?.selfEmploymentTax) / 2), seRatio],
+      ['22', takeA(num(sa?.seRetirement?.deduction)), seRatio],
+      ['26', takeA((sa?.ira?.persons || []).reduce((t, p) => t + pos(p?.deduction), 0)), compRatio],
+      ['27', takeA(num(sa?.studentLoanInterest)), ratio16],
+    ];
+    adjRows.push(['28', restA, ratio16]);
+    adjRows.forEach(([l, a, r]) => { NR[`${l}A`] = a; NR[`${l}B`] = Math.min(a, dollars(a * r)); });
+    NR['30A'] = adjRows.reduce((t, [l]) => t + NR[`${l}A`], 0);
+    NR['30B'] = adjRows.reduce((t, [l]) => t + NR[`${l}B`], 0);
+    NR['31A'] = NR['16A'] - NR['30A'];
+    NR['31B'] = NR['16B'] - NR['30B'];
+    if (NR['28A'] > 0) notes.push('Schedule NR line 28 holds the federal adjustments without a line of their own here (educator, reservist, self-employed health insurance, early withdrawal penalty, alimony, moving): their South Carolina part is figured by the line 16 ratio. Moving expenses into South Carolina are allowed in full and a penalty only when the interest is South Carolina income: adjust if that applies.');
+
+    // Line 32: additions (typed South Carolina amounts are taken as entered: enter the part that belongs to Column B).
+    NR['32'] = typedSum('out_of_state_loss') + typedSum('guard_expenses') + typedSum('other_addition');
+    // Lines 33-41: subtractions. Retirement (35) is "retirement income received while you are a resident": the
+    // South Carolina part of the 1099-R lines; the age 65 (36) and under-6 (37) deductions need residence for part of
+    // the year and are not prorated; the dependent exemption (33) is the worksheet's amount x the federal dependents.
+    const retShare = pyShare('4b', '5b');
+    const milB: Record<PersonRole, number> = { taxpayer: dollars(military.taxpayer * retShare), spouse: dollars(military.spouse * retShare) };
+    const retB: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
+    const age65B: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
+    people.forEach(p => {
+      const max = is65(p) ? rules.retirement.age65 : rules.retirement.under65;
+      retB[p] = Math.min(Math.max(0, max - milB[p]), dollars(own[p] * retShare));
+      age65B[p] = is65(p) ? Math.max(0, rules.age65Deduction - retB[p] - milB[p]) : 0;
+    });
+    NR['33'] = dependentExemption;
+    NR['34'] = dollars(netCapitalGain * pyShare('7') * 0.44);
+    NR['35a'] = retB.taxpayer;
+    NR['35b'] = retB.spouse;
+    NR['35c'] = dollars(survivorRet * retShare);
+    NR['35d'] = milB.taxpayer;
+    NR['35e'] = milB.spouse;
+    NR['35f'] = dollars(survivorMil * retShare);
+    NR['36a'] = age65B.taxpayer;
+    NR['36b'] = age65B.spouse;
+    NR['37'] = under6Deduction;
+    NR['38'] = typedSum('college_529');
+    NR['39'] = typedSum('atbi');
+    NR['40'] = consumerProtection;
+    NR['41'] = typedSum('other_subtraction') + typedSum('preceptor') + typedSum('guard_pay') + typedSum('disability') + typedSum('out_of_state_income')
+      + pollWorker + volunteer + subsistence + dollars((disabilityRet + guardReserve) * retShare);
+    NR['42'] = ['33', '34', '35a', '35b', '35c', '35d', '35e', '35f', '36a', '36b', '37', '38', '39', '40', '41'].reduce((t, k) => t + NR[k], 0);
+    NR['43'] = NR['32'] - NR['42'];
+    NR['44'] = NR['31B'] + NR['43'];
+    NR['45-x100'] = Math.round(scProration(NR['31B'], NR['31A']) * 100);
+    nrPct = NR['45-x100'] / 100;
+
+    // Line 46: 2024-2025 the deduction adjustment (Part I federal itemized or standard deduction, less Part II the state
+    // tax adjustment and Part III "federal deductions resulting from IRC sections that South Carolina does not adopt":
+    // for 2025 the standard deduction increase and SALT above $10,000, SC Information Letter #26-4); 2026 the SCIAD.
+    if (!agiLayout) {
+      NR['46-I'] = itemized ? dollars(pos(schA['17'] ?? fed.itemizedCalc.totalItemizedDeductions)) : dollars(num(fed.itemizedCalc.standardDeduction));
+      NR['46-II'] = L['SA-6'] || 0;
+      NR['46-III'] = (L['e-std'] || 0) + (L['e-salt'] || 0);
+      NR['46'] = Math.max(0, NR['46-I'] - NR['46-II'] - NR['46-III']);
+    } else {
+      NR['46'] = scSciad(Math.max(0, agi), status.group, rules); // "based on your federal filing status and your federal AGI"
+    }
+    NR['47'] = dollars(NR['46'] * nrPct);
+    NR['48'] = Math.max(0, NR['44'] - NR['47']);
+
+    // The SC1040 carries line 48 on line 5 (2026: line 7); lines 1-4 (2026: 1-6 and Schedule ADJ) are not filled in.
+    const keep = agiLayout ? ['8a', '8b', '8c', '8d', '9'] : [];
+    Object.keys(L).forEach(k => { if (!keep.includes(k)) delete L[k]; });
+    L[agiLayout ? '7' : '5'] = NR['48'];
+    Object.entries(NR).forEach(([k, v]) => { L[`NR-${k}`] = v; });
+    incomeSubjectToTax = NR['48'];
+    deductions = NR['47'];
+    notes.push(`Part-year resident: South Carolina lets you file as a nonresident with Schedule NR (used here: South Carolina income in Column B, the deduction prorated by ${NR['45-x100']}%) or as a full-year resident with the credit for tax paid to the other state (not compared here, WP-M2).`);
+    if (typed.length) notes.push('Part-year return: South Carolina additions and subtractions typed under the South Carolina inputs are taken as entered; enter only the part that belongs to the South Carolina income in Column B.');
+  }
+
   // ---- Tax: line 6 (2026 8a) from the table or the rate schedule; lines 7-9 (2026 8b-8d) as entered.
   const cr = panelRows(ctx, 'sc-credits')[0] || {};
   const tax = scTax(incomeSubjectToTax, rules);
@@ -500,12 +648,18 @@ function computeSc(ctx: StateContext, rules: ScYearRules): StateComputation {
   // ---- Nonrefundable credits.
   // SC EITC: 125% of the federal EIC (2024-2025 on the SC1040TC from TC-60; 2026 line 10, at most $200).
   const eitcRaw = dollars(pos(fed.creditsCalc.eitc) * rules.eitc.rate);
-  const eitc = rules.eitc.max === null ? eitcRaw : Math.min(rules.eitc.max, eitcRaw);
+  // TC-60 2025: "available for full-year resident individuals"; Instructions 2026 line 10: "You cannot claim the South
+  // Carolina EITC if you are a nonresident or part-year resident".
+  const eitc = py ? 0 : rules.eitc.max === null ? eitcRaw : Math.min(rules.eitc.max, eitcRaw);
+  if (py && eitcRaw > 0) notes.push('The South Carolina earned income tax credit is for full-year residents only (TC-60): not claimed on a part-year return.');
   // Line 11: child and dependent care, 7% of the expenses the federal credit used (Form 2441 line 6); not MFS.
   const f2441 = fed.creditsCalc.form2441 || {};
   const careMax = fed.dependentsCalc.careQualifyingPersons >= 2 ? rules.childCare.maxTwo : rules.childCare.maxOne;
   const childCare = status.group === 'mfs' || !(fed.creditsCalc.childCareCredit > 0) ? 0
-    : Math.min(careMax, dollars(pos(f2441['6']) * rules.childCare.rate));
+    // Part-year: "7% of the prorated federal expenses using your proration percentage from the Schedule NR" (Example B:
+    // $2,000 x .30 = $600 x .07 = $42).
+    : Math.min(careMax, dollars((py ? dollars(pos(f2441['6']) * nrPct) : pos(f2441['6'])) * rules.childCare.rate));
+  if (py && childCare > 0) notes.push('Line 11: a part-year resident is not eligible for the child care credit if the other state does not offer a child and dependent care credit to its nonresidents: check that.');
   // Line 12: two wage earner credit (married filing jointly). Qualified earned income = wages + self-employment
   // income - the person's IRA deduction and self-employment retirement plan deduction - the deductible part of
   // self-employment tax and self-employed health insurance (shared by each spouse's self-employment income).
@@ -520,7 +674,20 @@ function computeSc(ctx: StateContext, rules: ScYearRules): StateComputation {
       const se = pos(pi[p]?.selfEmploymentProfit);
       const seShare = seTotal > 0 ? seShared * se / seTotal : 0;
       const plan = sePlans.filter(x => x.owner === p).reduce((s, x) => s + pos(x.deduction), 0);
-      return dollars(num(pi[p]?.wages) + se - seShare - plan - pos(iraPersons[i]?.deduction));
+      if (!py) return dollars(num(pi[p]?.wages) + se - seShare - plan - pos(iraPersons[i]?.deduction));
+      // Part-year: "Wages, salaries, and tips taxed to South Carolina", self-employment income taxed to South Carolina,
+      // less the person's part of Schedule NR Column B lines 21, 22, 23 and 26 (each W-2's own South Carolina part).
+      const pyp = ctx.partYear!;
+      const scPart = (ref: string, amount: number) => {
+        const it = pyp.items.find(x => x.ref === ref);
+        return it && it.amount ? amount * it.parts.reduce((t, x) => t + (x.periodState === ctx.code || x.sourceState === ctx.code ? x.amount : 0), 0) / it.amount : amount * pyp.dayShare;
+      };
+      const wagesB = (input.w2s || []).reduce((t, w, j) => t + (ownerOf(w) === p ? scPart(`w2:${w.id ?? j}`, num(w.box1)) : 0), 0);
+      const seF = num(pyp.lines['s1-3']?.federal);
+      const seR = seF ? Math.min(1, Math.max(0, num(pyp.lines['s1-3']?.state) / seF)) : pyp.dayShare;
+      const compF = num(pyp.lines['1z']?.federal) + seF;
+      const compR = compF ? Math.min(1, Math.max(0, (num(pyp.lines['1z']?.state) + num(pyp.lines['s1-3']?.state)) / compF)) : pyp.dayShare;
+      return dollars(wagesB + (se - seShare - plan) * seR - pos(iraPersons[i]?.deduction) * compR);
     };
     L['TWE-5a'] = qei('taxpayer', 0);
     L['TWE-5b'] = qei('spouse', 1);
@@ -531,7 +698,8 @@ function computeSc(ctx: StateContext, rules: ScYearRules): StateComputation {
   }
   // SC1040TC: line 1 credit for taxes paid to another state (generic formula until WP-M2), the EITC (2024-2025),
   // other credits as entered; line 18 = lesser of the total and the SC tax.
-  const osc = legacyOtherStateCredit(ctx, totalTax, Math.max(0, agi));
+  const osc: ReturnType<typeof legacyOtherStateCredit> = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, totalTax, Math.max(0, agi));
+  if (py) notes.push('Credit for tax paid to another state (SC1040TC line 1): not figured on a part-year return until WP-M2.');
   L['TC-1'] = dollars(osc.total);
   L['TC-eitc'] = agiLayout ? 0 : eitc;
   L['TC-other'] = dollars(pos(cr.otherNonrefundable));
@@ -623,7 +791,15 @@ function computeSc(ctx: StateContext, rules: ScYearRules): StateComputation {
   const otherTaxes: StateLine[] = useTax ? [{ line: '26', label: 'Use tax', amount: useTax }] : [];
 
   const step = (line: string, label: string): StateLine => ({ line, label, amount: L[line] });
-  const steps: StateLine[] = agiLayout ? [
+  const steps: StateLine[] = py ? [
+    step('NR-31A', 'Schedule NR line 31, Column A: federal adjusted gross income'), step('NR-31B', 'Schedule NR line 31, Column B: South Carolina adjusted gross income'),
+    step('NR-43', 'South Carolina additions less subtractions'), step('NR-44', 'South Carolina modified adjusted gross income'),
+    step('NR-45-x100', 'Proration percentage (line 31 B / A)'), step('NR-47', agiLayout ? 'Allowable SCIAD (prorated)' : 'Prorated deduction'),
+    step(agiLayout ? '7' : '5', 'South Carolina taxable income (Schedule NR line 48)'),
+    step(agiLayout ? '8a' : '6', `Tax (${tax.method === 'table' ? 'SC1040TT tax table' : 'rate schedule'})`), step(agiLayout ? '9' : '10', 'Total South Carolina tax'),
+    step('14', 'Nonrefundable credits'), step('15', 'Tax after credits'), step('23', 'Payments and refundable credits'),
+    step('30', 'Refund'), step('34', 'Balance due'),
+  ] : agiLayout ? [
     step('1', 'Federal adjusted gross income'), step('2', 'Additions (Schedule ADJ)'), step('4', 'South Carolina Income Adjusted Deduction'),
     step('5', 'Subtractions (Schedule ADJ)'), step('7', 'South Carolina income subject to tax'),
     step('8a', `Tax (${tax.method === 'table' ? 'SC1040TT tax table' : 'rate schedule'})`), step('9', 'Total South Carolina tax'),
@@ -635,13 +811,13 @@ function computeSc(ctx: StateContext, rules: ScYearRules): StateComputation {
     step('10', 'Total South Carolina tax'), step('14', 'Nonrefundable credits'), step('15', 'Tax after credits'),
     step('23', 'Payments and refundable credits'), step('26', 'Use tax'), step('30', 'Refund'), step('34', 'Balance due'),
   ];
-  const exemptions = dependentExemption + under6Deduction;
+  const exemptions = py ? 0 : dependentExemption + under6Deduction;
 
   return {
     filingStatus: status.code,
     filingStatusLabel: status.label,
-    startingPoint: agiLayout
-      ? { label: 'SC1040 line 1: federal adjusted gross income', amount: L['1'] }
+    startingPoint: py ? { label: 'Schedule NR line 31, Column A: federal adjusted gross income', amount: L['NR-31A'] }
+      : agiLayout ? { label: 'SC1040 line 1: federal adjusted gross income', amount: L['1'] }
       : { label: 'SC1040 line 1: federal taxable income', amount: L['1'] },
     stateIncome: incomeSubjectToTax + deductions + exemptions,
     deductions,
@@ -756,6 +932,8 @@ export const SC: StateModule<ScYearRules> = {
   forms: { resident: 'Form SC1040', nonresident: 'Form SC1040 (Schedule NR)' },
   years: SC_RULES,
   computeResident: computeSc,
+  // WP-M1: a part-year resident filing as a nonresident with Schedule NR (computeSc reads ctx.partYear).
+  partYear: { method: 'prorated_deductions', form: 'SC1040 with Schedule NR (part-year resident)', compute: computeSc },
   // Pre-M2: SC-source income less the SCIAD (2026) or the old table's fixed deduction, at the year's tax.
   legacyNonresidentTax: (sourced, status, rules) => {
     const deduction = rules.sciad ? scSciad(sourced, scFilingStatus(status).group, rules)

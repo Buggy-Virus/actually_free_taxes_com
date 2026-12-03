@@ -16,8 +16,12 @@
  * Alabama builds its own gross income (lines 5-8), subtracts its own adjustments (line 9), and then the standard or
  * itemized deduction, the deduction for federal income tax, and the personal and dependent exemptions.
  *
- * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2: Form 40NR; the nonresident tax below is the
- * old approximation), the credit for taxes paid to other states (WP-M2: Schedule CR uses the old generic formula),
+ * Part-year residents (WP-M1): Form 40 with the income of the residence period only (booklets 2024 and 2025, read
+ * 2026-12-02: "Part-Year Residents" p. 5, lines 5 and 6, line 11, line 12 and line 13, Schedule A "Part-year
+ * Residents"). The Form 40NR for Alabama income of the nonresident period is WP-M2.
+ *
+ * Left to other packages: nonresident returns (WP-M2: Form 40NR; the nonresident tax below is the old approximation),
+ * the credit for taxes paid to other states (WP-M2: Schedule CR uses the old generic formula),
  * municipal and county occupational taxes (WP-L3: W-2 box 19 is shown as withheld and owed, not figured), the return
  * itself (WP-O3).
  */
@@ -25,6 +29,7 @@ import type { FilingStatus, PersonRole, TaxYear, W2Data } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { dollars, legacyOtherStateCredit, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
+import type { PartYearInfo } from './residency.js';
 
 const ALDOR = 'https://www.revenue.alabama.gov';
 
@@ -219,6 +224,29 @@ function unusedPanelNotes(ctx: StateContext, keys: string[]): string[] {
   return out;
 }
 
+/**
+ * WP-M1 part-year shares: the resident part of an item or of allocation lines (received while an Alabama resident),
+ * and the months of residence (Alabama residence days / days in the year x 12, rounded). All 1 for a full-year return.
+ */
+export function alResidentShares(py: PartYearInfo | undefined): { item: (ref: string) => number; line: (...keys: string[]) => number; months: number } {
+  if (!py) return { item: () => 1, line: () => 1, months: 12 };
+  const item = (ref: string) => {
+    const it = py.items.find(i => i.ref === ref);
+    return it && it.amount ? it.parts.reduce((t, x) => t + (x.periodState === py.code ? x.amount : 0), 0) / it.amount : py.dayShare;
+  };
+  const line = (...keys: string[]) => {
+    const f = keys.reduce((t, k) => t + num(py.lines[k]?.federal), 0);
+    return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + num(py.lines[k]?.resident), 0) / f)) : py.dayShare;
+  };
+  return { item, line, months: Math.round(py.residentDays / py.yearDays * 12) };
+}
+
+/** Line 12 for a part-year resident: Alabama AGI / federal AGI, 0 to 1. */
+export function alFederalTaxRatio(alAgi: number, fedAgi: number): number {
+  if (fedAgi <= 0) return alAgi > 0 ? 1 : 0;
+  return Math.min(1, Math.max(0, alAgi / fedAgi));
+}
+
 function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   const input = ctx.input;
   const fed = ctx.federal;
@@ -234,8 +262,13 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   const s1 = fed.schedule1Lines || {};
   if (input.filingStatus === 'qualifying_surviving_spouse') notes.push('Alabama has no qualifying surviving spouse status: the return is figured as Single (Head of Family excludes a surviving spouse).');
 
+  // ---- WP-M1: a part-year resident files Form 40 with "only income earned while a resident of Alabama" (the split's
+  // resident column; Alabama income of the nonresident period goes on Form 40NR, WP-M2).
+  const py = ctx.residency === 'part_year' ? ctx.partYear : undefined;
+  const R = alResidentShares(py);
+
   // ---- Lines 5-8: income.
-  L['5b'] = dollars((input.w2s || []).reduce((s, w) => s + alW2Wages(w), 0));
+  L['5b'] = dollars((input.w2s || []).reduce((s, w, i) => s + alW2Wages(w) * R.item(`w2:${w.id ?? i}`), 0));
   // Line 6 (Schedule B): federal taxable interest less interest on U.S. obligations, plus interest on obligations of
   // other states (exempt federally), plus all dividends.
   const intFacts = panelRows(ctx, 'al-interest-facts')[0] || {};
@@ -243,14 +276,24 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   const exemptInterest = sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.taxExemptInterest) : 0) + (x.type === '1099-DIV' ? pos(x.exemptInterestDividends) : 0), 0);
   L['B-us'] = dollars(treasury);
   L['B-otherstate'] = dollars(Math.max(0, exemptInterest - pos(intFacts.alabamaObligationInterest)));
-  L['6'] = Math.max(0, dollars(num(fed.incomeLines?.['2b']) - treasury) + L['B-otherstate'] + dollars(num(fed.incomeLines?.['3b'])));
+  if (py) {
+    // "Part-year residents enter only the amount of interest and dividend income earned during the period of
+    // residency": each 1099's own split (other interest and dividends by their line's resident share).
+    const usRes = sources.reduce((s, x, i) => s + (x.type === '1099-INT' ? pos(x.treasuryInterest) * R.item(`source:${x.id ?? i}`) : 0), 0) + pos(intFacts.usObligationDividends) * R.line('3b');
+    const exRes = sources.reduce((s, x, i) => s + ((x.type === '1099-INT' ? pos(x.taxExemptInterest) : 0) + (x.type === '1099-DIV' ? pos(x.exemptInterestDividends) : 0)) * R.item(`source:${x.id ?? i}`), 0);
+    L['B-us'] = dollars(usRes);
+    L['B-otherstate'] = exemptInterest > 0 ? dollars(L['B-otherstate'] * exRes / exemptInterest) : 0;
+    L['6'] = Math.max(0, dollars(num(py.lines['2b']?.resident) + num(py.lines['3b']?.resident) - usRes) + L['B-otherstate']);
+  } else {
+    L['6'] = Math.max(0, dollars(num(fed.incomeLines?.['2b']) - treasury) + L['B-otherstate'] + dollars(num(fed.incomeLines?.['3b'])));
+  }
 
   // Part I. Line 3: Schedule D, "the entire loss is deductible in the year in which it occurs": the year's net gain or
   // loss without the federal $3,000 limit or carryovers, plus Form 4797.
   const sd = fed.scheduleD?.lines || {};
-  L['P1-1'] = dollars(num(s1['2a']));
-  L['P1-2'] = dollars(num(s1['3']));
-  L['P1-3'] = dollars(num(sd['16']) - num(sd['6']) - num(sd['14']) + num(s1['4']));
+  L['P1-1'] = dollars(num(s1['2a']) * R.line('s1-2a'));
+  L['P1-2'] = dollars(num(s1['3']) * R.line('s1-3'));
+  L['P1-3'] = dollars((num(sd['16']) - num(sd['6']) - num(sd['14'])) * R.line('7') + num(s1['4']) * R.line('s1-4'));
   // Line 4: Schedule RS. Taxable 1099-R amounts except those exempt in Alabama (marked), less $6,000 for each person
   // 65 or older.
   const rFacts = panelRows(ctx, 'al-retirement');
@@ -264,7 +307,7 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
     const kind = f ? String(f.kind || 'taxable') : 'taxable';
     if (kind !== 'taxable') { exemptRet += d.taxable; return; }
     const amt = f && f.alabamaTaxable !== undefined && f.alabamaTaxable !== '' ? pos(f.alabamaTaxable) : d.taxable;
-    taxableRet[ownerOf(d)] += amt;
+    taxableRet[ownerOf(d)] += amt * R.line('4b', '5b');
     if (!f && d.line === 'pension') unmarkedPension = true;
   });
   if (unmarkedPension) notes.push('A pension is taxed in Alabama: if it is from a defined benefit plan, an Alabama, federal or military retirement system, or an Alabama police or firefighter system, mark it exempt under the Alabama retirement input.');
@@ -276,11 +319,11 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   });
   if (people.some(p => ages[p] === null) && (taxableRet.taxpayer + taxableRet.spouse) > 0) notes.push('Schedule RS: enter each taxpayer\'s birth date; the $6,000 exclusion needs age 65 or older.');
   L['P1-4'] = (L['RS-P-11'] || 0) + (L['RS-S-11'] || 0);
-  L['P1-5'] = dollars(num(s1['5']));
-  L['P1-6'] = dollars(num(s1['6']));
+  L['P1-5'] = dollars(num(s1['5']) * R.line('s1-5'));
+  L['P1-6'] = dollars(num(s1['6']) * R.line('s1-6'));
   // Line 7: other income (federal Schedule 1 line 9: gambling, prizes, ...; not unemployment or state refunds) and
   // the items typed (nonqualified 529 and ABLE withdrawals plus 10%, catastrophe savings withdrawals, ...).
-  L['P1-7'] = dollars(num(s1['9']) + panelSum(ctx, 'al-other-income'));
+  L['P1-7'] = dollars(num(s1['9']) * R.line('s1-8b', 's1-8z') + panelSum(ctx, 'al-other-income'));
   L['P1-8'] = ['1', '2', '3', '4', '5', '6', '7'].reduce((s, k) => s + L[`P1-${k}`], 0);
   L['7'] = L['P1-8'];
   L['8'] = L['5b'] + L['6'] + L['7'];
@@ -289,21 +332,24 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   const adjRows = panelRows(ctx, 'al-adjustments');
   const typed = (line: string) => dollars(adjRows.filter(r => String(r.line) === line).reduce((s, r) => s + pos(r.amount), 0));
   const iraPersons = fed.schedule1Adjustments?.ira?.persons || [];
-  L['P2-1a'] = dollars(pos(iraPersons[0]?.deduction));
-  L['P2-1b'] = joint ? dollars(pos(iraPersons[1]?.deduction)) : 0;
-  L['P2-2'] = dollars(pos(fed.schedule1Adjustments?.seRetirement?.deduction));
+  // Part-year: "only income and deductions during the period of residency": the federal adjustments by the split of
+  // the adjustments (assigned to a period, or by days); typed amounts as entered.
+  const adjR = R.line('adj');
+  L['P2-1a'] = dollars(pos(iraPersons[0]?.deduction) * adjR);
+  L['P2-1b'] = joint ? dollars(pos(iraPersons[1]?.deduction) * adjR) : 0;
+  L['P2-2'] = dollars(pos(fed.schedule1Adjustments?.seRetirement?.deduction) * adjR);
   const ewp = pos(input.adjustments?.earlyWithdrawalPenalty) + sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.earlyWithdrawalPenalty) : 0), 0);
-  L['P2-3'] = dollars(ewp);
-  L['P2-4'] = dollars(pos(input.adjustments?.alimonyPaid));
+  L['P2-3'] = dollars(ewp * adjR);
+  L['P2-4'] = dollars(pos(input.adjustments?.alimonyPaid) * adjR);
   L['P2-5'] = typed('5');
-  L['P2-6'] = dollars(pos(input.adjustments?.militaryMoving));
-  L['P2-7'] = dollars(pos(input.adjustments?.seHealthInsurance));
+  L['P2-6'] = dollars(pos(input.adjustments?.militaryMoving) * adjR);
+  L['P2-7'] = dollars(pos(input.adjustments?.seHealthInsurance) * adjR);
   const legacy529 = panelItems(ctx, 'al-529-deduction').reduce((s, p) => s + pos(p.amount), 0);
   L['P2-8'] = Math.min(joint ? rules.college529.joint : rules.college529.single, dollars(panelSum(ctx, 'al-529', 'amount') + legacy529));
   L['P2-9'] = typed('9');
   L['P2-10'] = Math.min(rules.retrofit.max, dollars(typed('10') * rules.retrofit.share));
   L['P2-11'] = typed('11');
-  L['P2-12'] = dollars(pos(fed.schedule1Adjustments?.hsa?.deduction));
+  L['P2-12'] = dollars(pos(fed.schedule1Adjustments?.hsa?.deduction) * adjR);
   L['P2-13'] = typed('13');
   L['P2-14'] = typed('14');
   L['P2-15'] = Math.min(rules.able, typed('15'));
@@ -323,20 +369,25 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   const schA = fed.itemizedCalc.scheduleALines || {};
   const aFacts = panelRows(ctx, 'al-itemized')[0] || {};
   const A: Record<string, number> = {};
-  A['1'] = dollars(pos(schA['1']));
+  // Part-year: "ONLY the itemized deductions that were actually paid while a resident"; the Department permits
+  // prorating "based on the number of months you were a resident" when that cannot be determined (used here: the
+  // amounts are yearly totals). The floors use Alabama AGI.
+  const mo = (v: number) => (py ? dollars(v * R.months / 12) : dollars(v));
+  if (py) L['A-months'] = R.months;
+  A['1'] = mo(pos(schA['1']));
   A['2'] = agi;
   A['3'] = Math.max(0, dollars(agi * rules.medicalFloor));
   A['4'] = Math.max(0, A['1'] - A['3']);
-  A['5'] = dollars(pos(schA['5b']));
+  A['5'] = mo(pos(schA['5b']));
   // Line 6: FICA withheld (W-2 boxes 4 and 6) less social security tax claimed as excess withholding, plus federal
   // self-employment tax paid this year for earlier years.
   const fica = (input.w2s || []).reduce((s, w) => s + (joint || ownerOf(w) === 'taxpayer' ? pos(w.box4) + pos(w.box6) : 0), 0);
-  A['6'] = dollars(Math.max(0, fica - pos(fed.ficaCalc?.excessSSTaxCredit)) + pos(aFacts.priorYearSeTaxPaid));
-  A['7'] = dollars(pos(aFacts.railroadTier1));
+  A['6'] = mo(Math.max(0, fica - pos(fed.ficaCalc?.excessSSTaxCredit)) + pos(aFacts.priorYearSeTaxPaid));
+  A['7'] = mo(pos(aFacts.railroadTier1));
   // Line 8: other taxes: personal property tax, city, county and occupational tax on the W-2s (box 19), others typed.
-  A['8'] = dollars(pos(schA['5c']) + localWithholding(ctx) + pos(aFacts.otherTaxes));
+  A['8'] = mo(pos(schA['5c']) + localWithholding(ctx) + pos(aFacts.otherTaxes));
   A['9'] = A['5'] + A['6'] + A['7'] + A['8'];
-  A['10'] = dollars(pos(schA['8e'])); // lines 10a, 10b and 12: home mortgage interest and points as allowed federally
+  A['10'] = mo(pos(schA['8e'])); // lines 10a, 10b and 12: home mortgage interest and points as allowed federally
   // Line 11: qualified vehicle loan interest (worksheet p. 31), from the federal Schedule 1-A vehicle rows.
   A['11c'] = 0;
   if (rules.vehicleLoan) {
@@ -345,17 +396,17 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
     const v = rules.vehicleLoan;
     const over = agi - (joint ? v.threshold.joint : v.threshold.other);
     const reduce = over > 0 ? Math.ceil(over / 1000) * v.per1000 : 0;
-    A['11c'] = Math.max(0, dollars(Math.min(interest, v.cap)) - reduce);
+    A['11c'] = Math.max(0, mo(Math.min(interest, v.cap)) - reduce);
   }
-  A['13'] = dollars(pos(schA['9']));
+  A['13'] = mo(pos(schA['9']));
   A['14'] = A['10'] + A['11c'] + A['13'];
-  A['18'] = dollars(pos(schA['14']));
-  A['19c'] = dollars(pos(schA['15']));
-  A['22'] = dollars(pos(aFacts.miscTwoPercent));
+  A['18'] = mo(pos(schA['14']));
+  A['19c'] = mo(pos(schA['15']));
+  A['22'] = mo(pos(aFacts.miscTwoPercent));
   A['23'] = Math.max(0, dollars(agi * rules.miscFloor));
   A['24'] = Math.max(0, A['22'] - A['23']);
-  A['25'] = dollars(pos(schA['16']));
-  A['26'] = dollars(pos(aFacts.longTermCare));
+  A['25'] = mo(pos(schA['16']));
+  A['26'] = mo(pos(aFacts.longTermCare));
   A['27'] = A['4'] + A['9'] + A['14'] + A['18'] + A['19c'] + A['24'] + A['25'] + A['26'];
   const standard = alStandardDeduction(agi, status.group, rules);
   const choice = String(aFacts.choice || 'auto');
@@ -377,6 +428,13 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   F['5'] = F['4a'] + F['4b'] + F['4c'] + F['4d'] + F['4e'];
   F['6'] = Math.max(0, F['3'] - F['5']);
   L['12'] = F['6'];
+  if (py) {
+    // "Federal Tax Liability must be prorated by applying a percentage of Alabama adjusted gross income to Federal
+    // adjusted gross income" (no rounding of the percentage is given: unrounded, 0 to 100%).
+    const fedAgi = num(fed.agiCalc.result);
+    L['12-ratio-x10000'] = Math.round(alFederalTaxRatio(agi, fedAgi) * 10000);
+    L['12'] = dollars(F['6'] * alFederalTaxRatio(agi, fedAgi));
+  }
 
   // ---- Lines 13-16.
   L['13'] = rules.personalExemption[status.group];
@@ -395,7 +453,12 @@ function computeAl(ctx: StateContext, rules: AlYearRules): StateComputation {
   const tax = alTax(L['16'], joint, rules);
   L['17'] = tax.tax;
   const cr = panelRows(ctx, 'al-credits')[0] || {};
-  const osc = legacyOtherStateCredit(ctx, L['17'], Math.max(0, agi));
+  const osc: ReturnType<typeof legacyOtherStateCredit> = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, L['17'], Math.max(0, agi));
+  if (py) {
+    notes.push('Part-year resident: Form 40 holds only the income of the Alabama residence period, with the full standard deduction and personal and dependent exemptions; the federal income tax deduction is prorated by Alabama AGI / federal AGI (booklet p. 5).');
+    notes.push('Alabama income received while a nonresident goes on a Form 40NR filed with this return (no exemptions on it), and the credit for tax paid to another state is not figured on a part-year return: both are WP-M2.');
+    if (L['11-itemized']) notes.push(`Schedule A is prorated by ${R.months} of 12 months of residence; if you know what you actually paid while a resident, Alabama allows only that amount.`);
+  }
   L['OC-cr'] = dollars(osc.total);
   L['OC-other'] = dollars(pos(cr.otherNonrefundable));
   L['OC-total'] = Math.min(L['17'], L['OC-cr'] + L['OC-other']);
@@ -602,6 +665,9 @@ export const AL: StateModule<AlYearRules> = {
   forms: { resident: 'Form 40', nonresident: 'Form 40NR' },
   years: AL_RULES,
   computeResident: computeAl,
+  // WP-M1: Form 40 for a part-year resident (computeAl reads ctx.partYear): only the residence period's income, the
+  // standard deduction and exemptions in full, nothing on a schedule of its own.
+  partYear: { method: 'separate_schedule', form: 'Form 40 (part-year resident)', compute: computeAl },
   // Pre-M2: Alabama-source income less the chart standard deduction for that income, at the Alabama schedule.
   legacyNonresidentTax: (sourced, status, rules) => {
     const st = alFilingStatus(status);

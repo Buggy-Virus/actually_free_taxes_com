@@ -3225,6 +3225,237 @@
     "stateReturnsCalc.SC.amountOwed": 3865,
     "stateReturnsCalc.SC.stateFilingStatus": "3"
    }
+  },
+  {
+   "id": "SC.2025.part_year_single_move_in",
+   "jurisdiction": "SC",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2025.pdf",
+   "sourceNote": "2025 Schedule NR instructions (lines 1-16, 31, 45-48) and SC Information Letter #26-4. Single, no dependents; North Carolina January 1 - June 30, South Carolina July 1 - December 31, 2025 (184 of 365 days). North Carolina W-2 30,000, South Carolina W-2 35,000 (SC withheld 1,500), interest 3,650 split by days (South Carolina 1,840), a TreasuryDirect 1099-INT of 400 assigned to the South Carolina period (line 2: 'Do not include in Column B interest income from US ... obligations'). Line 16 / 31: Column A 69,050, Column B 36,840. Line 45 = 36,840 / 69,050 = 0.5335 = 53%. Line 46: standard deduction 15,750 less 750 (Part III: the OBBBA increase South Carolina has not adopted, IL 26-4) = 15,000; line 47 = 15,000 x .53 = 7,950; line 48 = 36,840 - 7,950 = 28,890 (SC1040 line 5). Tax table row 28,800-28,900: 28,850 x 6% - 642 = 1,089. Withheld 1,500: refund 411.",
+   "covers": [
+    "SC.part_year"
+   ],
+   "input": {
+    "residentState": "SC",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "NC",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "SC",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "NC",
+        "stateWages": 30000
+       }
+      ]
+     },
+     {
+      "box1": 35000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 35000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "interest": 3650,
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-INT",
+       "payer": "TreasuryDirect",
+       "amount": 0,
+       "treasuryInterest": 400
+      }
+     ]
+    },
+    "incomeAssignments": [
+     {
+      "id": 1,
+      "item": "source:1",
+      "periodId": 2
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.SC.residentStatus": "part_year",
+    "stateReturnsCalc.SC.lines.NR-16A": 69050,
+    "stateReturnsCalc.SC.lines.NR-2B": 1840,
+    "stateReturnsCalc.SC.lines.NR-31B": 36840,
+    "stateReturnsCalc.SC.lines.NR-45-x100": 53,
+    "stateReturnsCalc.SC.lines.NR-46": 15000,
+    "stateReturnsCalc.SC.lines.NR-47": 7950,
+    "stateReturnsCalc.SC.lines.5": 28890,
+    "stateReturnsCalc.SC.lines.6": 1089,
+    "stateReturnsCalc.SC.totalTax": 1089,
+    "stateReturnsCalc.SC.refund": 411
+   }
+  },
+  {
+   "id": "SC.2024.part_year_joint_move_out",
+   "jurisdiction": "SC",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2024.pdf",
+   "sourceNote": "2024 Schedule NR instructions (lines 31, 33, 45-48) and SC1040 Instructions 2024 line 12 (two wage earner credit, wages taxed to South Carolina). Married filing jointly, one dependent child (not under 6); South Carolina January 1 - March 31, Georgia April 1 - December 31, 2024. Taxpayer: South Carolina W-2 20,000 (SC withheld 800), Georgia W-2 60,000; spouse: South Carolina W-2 10,000 (SC withheld 300), Georgia W-2 30,000. Line 31: Column A 120,000, Column B 30,000; line 45 = 25%. Line 33: 4,790 x 1 = 4,790; line 44 = 30,000 - 4,790 = 25,210. Line 46: standard deduction 29,200; line 47 = 7,300; line 48 = 17,910. Tax table row 17,900-18,000: 17,950 x 6.2% - 659 = 453.90 = 454. Two wage earner credit: lesser qualified earned income taxed to South Carolina 10,000 x .007 = 70. Tax after credits 384; withheld 1,100: refund 716.",
+   "covers": [
+    "SC.part_year"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "GA",
+    "dependents": {
+     "childrenCount": 1
+    },
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "SC",
+      "from": "2024-01-01",
+      "to": "2024-03-31"
+     },
+     {
+      "id": 2,
+      "state": "GA",
+      "from": "2024-04-01",
+      "to": "2024-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 20000,
+      "owner": "taxpayer",
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 20000,
+        "stateTaxWithheld": 800
+       }
+      ]
+     },
+     {
+      "box1": 60000,
+      "owner": "taxpayer",
+      "states": [
+       {
+        "state": "GA",
+        "stateWages": 60000
+       }
+      ]
+     },
+     {
+      "box1": 10000,
+      "owner": "spouse",
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 10000,
+        "stateTaxWithheld": 300
+       }
+      ]
+     },
+     {
+      "box1": 30000,
+      "owner": "spouse",
+      "states": [
+       {
+        "state": "GA",
+        "stateWages": 30000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.SC.residentStatus": "part_year",
+    "stateReturnsCalc.SC.lines.NR-31A": 120000,
+    "stateReturnsCalc.SC.lines.NR-31B": 30000,
+    "stateReturnsCalc.SC.lines.NR-33": 4790,
+    "stateReturnsCalc.SC.lines.NR-44": 25210,
+    "stateReturnsCalc.SC.lines.NR-45-x100": 25,
+    "stateReturnsCalc.SC.lines.NR-47": 7300,
+    "stateReturnsCalc.SC.lines.5": 17910,
+    "stateReturnsCalc.SC.lines.6": 454,
+    "stateReturnsCalc.SC.lines.12": 70,
+    "stateReturnsCalc.SC.lines.15": 384,
+    "stateReturnsCalc.SC.refund": 716
+   }
+  },
+  {
+   "id": "SC.2026.part_year_single_move_in_sciad",
+   "jurisdiction": "SC",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/SoftwareDeveloperForms/SC1040Inst.pdf",
+   "sourceNote": "2026 SC1040 Instructions (software developer version, November 2026), Schedule NR lines 45-48 and the SCIAD table, and line 7 ('Nonresidents and part-year residents, enter the amount from line 48 of the Schedule NR'). Single; North Carolina January 1 - June 30, South Carolina July 1 - December 31, 2026. North Carolina W-2 30,000, South Carolina W-2 40,000 (SC withheld 1,200). Line 31: Column A 70,000, Column B 40,000; line 45 = 0.5714 = 57%. Line 46: SCIAD on federal AGI 70,000 = 15,000 - 15,000 x (70,000 - 40,000) / 55,000 = 15,000 - 8,180 (rounded down to $10) = 6,820; line 47 = 6,820 x .57 = 3,887.40 = 3,887; line 48 = 36,113 (SC1040 line 7). Tax table row 36,100-36,200: 36,150 x 5.21% - 966 = 917.42 = 917. Withheld 1,200: refund 283.",
+   "covers": [
+    "SC.part_year"
+   ],
+   "input": {
+    "residentState": "SC",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "NC",
+      "from": "2026-01-01",
+      "to": "2026-06-30"
+     },
+     {
+      "id": 2,
+      "state": "SC",
+      "from": "2026-07-01",
+      "to": "2026-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "NC",
+        "stateWages": 30000
+       }
+      ]
+     },
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 1200
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.SC.residentStatus": "part_year",
+    "stateReturnsCalc.SC.lines.NR-31A": 70000,
+    "stateReturnsCalc.SC.lines.NR-45-x100": 57,
+    "stateReturnsCalc.SC.lines.NR-46": 6820,
+    "stateReturnsCalc.SC.lines.NR-47": 3887,
+    "stateReturnsCalc.SC.lines.7": 36113,
+    "stateReturnsCalc.SC.lines.8a": 917,
+    "stateReturnsCalc.SC.totalTax": 917,
+    "stateReturnsCalc.SC.refund": 283
+   }
   }
  ]
 }
