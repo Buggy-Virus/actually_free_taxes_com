@@ -20,9 +20,12 @@
  * whose income is under the federal standard deduction owes nothing (line 21). Lines here use the 2024-2025 numbering;
  * the 2026 lines are renumbered as printed when the module returns them.
  *
- * Left to other packages: part-year and nonresident TC-40B (WP-M1, WP-M2; the nonresident tax below is the old
- * approximation), the credit for income tax paid to another state (TC-40S, code 17; WP-M2 uses the old generic formula
- * until then), the return itself (WP-O3). Utah has no local income tax.
+ * Part-year residents (WP-M1): TC-40 with Schedule TC-40B, `computeUtPartYear` (TC-40B, 2024 and 2025 forms and the 2025
+ * and draft 2026 instructions, read 2026-12-02).
+ *
+ * Left to other packages: nonresident TC-40B (WP-M2; the nonresident tax below is the old approximation), the credit
+ * for income tax paid to another state (TC-40S, code 17; WP-M2 uses the old generic formula until then; not on a
+ * part-year return yet), the return itself (WP-O3). Utah has no local income tax.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
@@ -383,6 +386,141 @@ function computeUt(ctx: StateContext, rules: UtYearRules): StateComputation {
   };
 }
 
+/** TC-40B line 39: column A over column B, four decimal places, between 0 and 1; 0 when either column is zero. */
+export function utIncomeRatio(utah: number, total: number): number {
+  if (!utah || !total) return 0;
+  return Math.min(1, Math.max(0, Math.round((utah / total) * 10000 + 1e-9) / 10000));
+}
+
+/**
+ * Part-year resident (WP-M1): TC-40 through line 24 as a full-year resident, then Schedule TC-40B (column A Utah income:
+ * all income of the resident period plus Utah-source income of the nonresident period; column B total income), the tax
+ * of line 23 less the apportionable credits of line 24 times the line 39 decimal (line 41, to TC-40 line 25), then the
+ * rest of TC-40 with the apportionable refundable credits (TC-40A Part 6) apportioned too. The lines here use the
+ * 2024-2025 numbering; the 2026 TC-40 lines are renumbered as the module prints them (the TC-40B lines do not change).
+ */
+function computeUtPartYear(ctx: StateContext, rules: UtYearRules): StateComputation {
+  const py = ctx.partYear!;
+  const year = ctx.year;
+  const full = computeUt(ctx, rules);
+  const FL = full.lines;
+  const at = (k: string) => num(FL[utLineKey(k, year) || '']);
+  const A = (k: string) => num(FL[`A-${k}`]);
+  const facts = panelRows(ctx, 'ut-facts')[0] || {};
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+  const share = (...keys: string[]) => {
+    const fedT = keys.reduce((t, k) => t + col(k).federal, 0);
+    return fedT ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / fedT)) : py.dayShare;
+  };
+  const notes = full.notes.slice();
+  const B: Record<string, number> = {};
+
+  // ---- Lines 1-14: Utah (A) and total (B) income, from the residency split.
+  const incomeMap: [string, string[]][] = [
+    ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['4b', '5b']], ['5', ['6b']], ['6', ['s1-1']], ['7', ['s1-2a']],
+    ['8', ['s1-3']], ['9', ['7']], ['10', ['s1-4']], ['11', ['s1-5']], ['12', ['s1-6']], ['13', ['s1-7']], ['14', ['s1-8b', 's1-8z']],
+  ];
+  incomeMap.forEach(([l, keys]) => {
+    B[`${l}A`] = dollars(keys.reduce((t, k) => t + col(k).state, 0));
+    B[`${l}B`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));
+  });
+  // Line 15: additions (TC-40A Part 1). Non-Utah municipal interest (code 57) in the proportion of the interest and
+  // dividends of the Utah column; the additions typed by code as entered.
+  B['15B'] = at('5');
+  B['15A'] = dollars(A('57') * share('2b', '3b')) + (at('5') - A('57'));
+  const sumCol = (from: number, to: number, side: 'A' | 'B') => {
+    let t = 0;
+    for (let i = from; i <= to; i++) t += num(B[`${i}${side}`]);
+    return t;
+  };
+  B['18A'] = sumCol(1, 15, 'A');
+  B['18B'] = sumCol(1, 15, 'B');
+
+  // ---- Lines 19-36: adjustments. Column B: the federal adjustments (HSA 21, SEP 24, IRA 28 and student loan interest 29
+  // as figured; the others together, lines 19-20, 22-23, 25-27 and 36). Column A: the adjustments of the Utah column, in
+  // the proportion of the residency split of the adjustments (by days unless assigned).
+  const sa = ctx.federal.schedule1Adjustments;
+  const adjTotal = B['1B'] + B['2B'] + B['3B'] + B['4B'] + B['5B'] + B['6B'] + B['7B'] + B['8B'] + B['9B'] + B['10B'] + B['11B'] + B['12B'] + B['13B'] + B['14B'] - at('4');
+  const adjShare = col('adj').federal ? Math.min(1, Math.max(0, col('adj').state / col('adj').federal)) : py.dayShare;
+  B['21B'] = dollars(pos(sa?.hsa?.deduction));
+  B['24B'] = dollars(pos(sa?.seRetirement?.deduction));
+  B['28B'] = dollars(pos(sa?.ira?.deduction));
+  B['29B'] = dollars(pos(sa?.studentLoanInterest));
+  B['other-adjB'] = adjTotal - B['21B'] - B['24B'] - B['28B'] - B['29B'];
+  ['21', '24', '28', '29', 'other-adj'].forEach(l => { B[`${l}A`] = dollars(B[`${l}B`] * adjShare); });
+  // Line 32: the state tax refund, in the Utah column in the proportion it is in the Utah column of line 6.
+  B['32B'] = at('7');
+  B['32A'] = dollars(B['32B'] * share('s1-1'));
+  // Line 33: subtractions (TC-40A Part 2). U.S. government interest (code 71) by the interest and dividends of the Utah
+  // column, railroad retirement (code 78) by the pensions and Social Security of the Utah column; the rest as entered.
+  B['33B'] = at('8');
+  B['33A'] = dollars(A('71') * share('2b', '3b')) + dollars(A('78') * share('4b', '5b', '6b')) + (at('8') - A('71') - A('78'));
+  B['37A'] = B['21A'] + B['24A'] + B['28A'] + B['29A'] + B['other-adjA'] + B['32A'] + B['33A'];
+  B['37B'] = B['21B'] + B['24B'] + B['28B'] + B['29B'] + B['other-adjB'] + B['32B'] + B['33B'];
+  B['38A'] = B['18A'] - B['37A'];
+  B['38B'] = B['18B'] - B['37B'];
+
+  // ---- Lines 39-41: the decimal and the Utah tax.
+  const ratio = utIncomeRatio(B['38A'], B['38B']);
+  B['39-x10000'] = Math.round(ratio * 10000);
+  B['40'] = Math.max(0, at('22') - at('24'));
+  B['41'] = dollars(B['40'] * ratio);
+
+  // ---- TC-40 from line 25.
+  const L: Record<string, number> = {};
+  L['25'] = B['41'];
+  // Line 26: nonapportionable nonrefundable credits other than the credit for tax paid to another state (WP-M2).
+  L['26'] = Math.min(L['25'], A('part4-other'));
+  L['27'] = Math.max(0, L['25'] - L['26']);
+  ['28', '30', '31', '33', '34', '36'].forEach(k => { L[k] = at(k); });
+  L['32'] = L['27'] + L['28'] + L['30'] + L['31'];
+  L['37-full'] = at('37');
+  L['37'] = dollars(L['37-full'] * ratio);
+  L['38'] = L['33'] + L['34'] + L['36'] + L['37'];
+  L['39'] = Math.max(0, L['32'] - L['38']);
+  L['42'] = Math.max(0, L['38'] - L['32']);
+  L['43'] = Math.min(L['42'], dollars(pos(facts.my529Deposit) + pos(facts.applyToNextYear)));
+
+  const lines: Record<string, number> = { ...FL };
+  Object.entries(L).forEach(([k, v]) => {
+    if (k === '37-full') { lines['A-part6-before-apportionment'] = v; return; }
+    const key = utLineKey(k, year); if (key) lines[key] = v;
+  });
+  lines['A-17'] = 0;
+  Object.entries(B).forEach(([k, v]) => { lines[`B-${k}`] = v; });
+
+  notes.unshift(`Part-year resident (Utah ${py.label}): the tax as a full-year resident less the apportionable nonrefundable credits (TC-40B line 40, ${B['40'].toLocaleString('en-US')}) is multiplied by Utah income over total income (line 39, ${ratio.toFixed(4)}).`);
+  if (A('17') > 0 || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for income tax paid to another state (TC-40S, code 17): part-year residents rarely qualify (only on income of the resident period taxed by both states, with the other state\'s tax prorated); not figured yet (WP-M2).');
+  if (L['37-full']) notes.push('Apportionable refundable credits (TC-40A Part 6) are multiplied by the TC-40B line 39 decimal.');
+  if (B['37B'] - B['32B'] - B['33B']) notes.push('Adjustments (TC-40B lines 19-36): column A takes each adjustment in the proportion of your adjustments that belong to the Utah period (by days unless you assigned them). Moving expenses into Utah of the armed forces belong in column A in full: assign them to the Utah period.');
+  if (at('5') - A('57') || at('8') - A('71') - A('78')) notes.push('TC-40A additions and subtractions you typed by code are in the Utah column as entered; enter only the Utah part of each.');
+  if (num(py.lines['9']?.sourced) > 0) notes.push('Utah-source income of your nonresident period is in the Utah column (W-2 state lines and assigned items).');
+
+  const cr: StateCredit[] = [];
+  if (L['26'] > 0) cr.push({ id: 'tc40a_part4', line: utLineKey('26', year) || '26', label: 'Other nonapportionable nonrefundable credits (TC-40A Part 4)', amount: L['26'], refundable: false });
+  if (L['36'] > 0) cr.push({ id: 'tc40a_part5', line: utLineKey('36', year) || '36', label: 'Nonapportionable refundable credits (TC-40A Part 5)', amount: L['36'], refundable: true });
+  if (L['37'] > 0) cr.push({ id: 'tc40a_part6', line: utLineKey('37', year) || '37', label: 'Apportionable refundable credits (TC-40A Part 6), apportioned', amount: L['37'], refundable: true });
+  const step = (k: string, label: string): StateLine => ({ line: `B-${k}`, label, amount: B[k] ?? 0 });
+  const tc = (k: string, label: string): StateLine => ({ line: utLineKey(k, year) || '', label, amount: L[k] ?? 0 });
+  const steps: StateLine[] = [
+    { line: utLineKey('9', year) || '9', label: 'Utah taxable income (as a full-year resident)', amount: at('9') },
+    step('38A', 'Utah income (TC-40B line 38, column A)'), step('38B', 'Total income (TC-40B line 38, column B)'),
+    step('39-x10000', 'Utah decimal (x 10,000)'), step('40', 'Net tax as a full-year resident'), step('41', 'Utah tax'),
+    tc('26', 'Nonapportionable nonrefundable credits'), tc('32', 'Total tax, use tax and additions'),
+    tc('38', 'Withholding and refundable credits'), tc('42', 'Refund'), tc('39', 'Tax due'),
+  ];
+  return {
+    ...full,
+    stateIncome: B['38A'],
+    taxBeforeCredits: B['41'],
+    credits: cr,
+    lines,
+    steps,
+    notes,
+    creditedStates: undefined,
+  };
+}
+
 const PANELS: StatePanelDef[] = [
   {
     key: 'ut-facts', section: 'credits', title: 'Utah return facts',
@@ -449,6 +587,7 @@ export const UT: StateModule<UtYearRules> = {
   forms: { resident: 'Form TC-40', nonresident: 'Form TC-40 with TC-40B' },
   years: UT_RULES,
   computeResident: computeUt,
+  partYear: { method: 'income_ratio', form: 'Form TC-40 with TC-40B (part-year resident)', compute: computeUtPartYear },
   // Pre-M2: the year's rate on the income sourced to Utah, with no taxpayer tax credit (the old table did the same, less a
   // standard deduction Utah does not have, at the 2024 rate).
   legacyNonresidentTax: (sourced, _status, rules) => {
