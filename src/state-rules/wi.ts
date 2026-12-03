@@ -21,9 +21,9 @@
  * typed), adds Schedule AD and subtracts Schedule SB to reach Wisconsin income (line 7), subtracts a sliding standard
  * deduction and $700 / $250 exemptions, and taxes the result on four brackets. Itemized deductions give a 5% credit.
  *
- * Part-year residents file Form 1NPR (WP-M1, `figureWiPartYear`). The credit for net tax paid to another state: Schedule OS
- * (`wiScheduleOs`, WP-M2), on Form 1 line 20 (2026: 21) and Form 1NPR line 50. Left to other packages: the nonresident
- * Form 1NPR (the nonresident tax below is the old approximation; see `legacyNonresidentTax`), the return itself (WP-O3).
+ * Part-year residents (WP-M1) and full-year nonresidents (WP-M2) file Form 1NPR (`figureWiPartYear`). The credit for net
+ * tax paid to another state: Schedule OS (`wiScheduleOs`, WP-M2), on Form 1 line 20 (2026: 21) and Form 1NPR line 50.
+ * Left to other packages: the return itself (WP-O3).
  * Wisconsin has no local income tax.
  */
 import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
@@ -735,6 +735,8 @@ function figureWiPartYear(ctx: StateContext, rules: WiYearRules, py: PartYearInf
   const fed = ctx.federal;
   const joint = input.filingStatus === 'married_joint';
   const status = wiFilingStatus(input.filingStatus, !!(input.household || {}).marriedAtYearEnd);
+  // A full-year nonresident files the same Form 1NPR: column B is Wisconsin-source income only.
+  const nr = ctx.residency === 'nonresident';
   const L: Record<string, number> = {};
   const notes: string[] = [...full.comp.notes.filter(n => !/Gross income is under/.test(n))];
   const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
@@ -806,9 +808,10 @@ function figureWiPartYear(ctx: StateContext, rules: WiYearRules, py: PartYearInf
   // School property tax credit: lines 43a and 43b (already limited to $300 / $150), times the ratio.
   const schoolA = R[`${pl(16)}a`] || 0;
   const schoolB = R[`${pl(16)}b`] || 0;
-  L['43a'] = schoolA;
-  L['43b'] = schoolB;
-  L['43c'] = dollars((schoolA + schoolB) * ratio);
+  // Nonresidents: "Nonresidents aren't eligible for the school property tax credit."
+  L['43a'] = nr ? 0 : schoolA;
+  L['43b'] = nr ? 0 : schoolB;
+  L['43c'] = dollars((L['43a'] + L['43b']) * ratio);
   if (restricted) L['40'] = 0; // the resident return already took the other credits away
   L['44'] = L['40'] + L['41'] + L['42'] + L['43c'];
   L['45'] = Math.max(0, L['39'] - L['44']);
@@ -846,7 +849,7 @@ function figureWiPartYear(ctx: StateContext, rules: WiYearRules, py: PartYearInf
   if (restricted) L['48'] = 0;
   // Line 50: Schedule OS for a part-year resident (line 31 = Form 1NPR line 30; line 33 = line 46 less lines 47-49).
   const osHome: OtherStateCreditHome = { income: Math.max(0, L['30']), tax: Math.max(0, L['46'] - L['47'] - L['48'] - L['49']) };
-  const osc: OtherStateCreditResult = restricted ? { total: 0, credited: [], lines: {}, notes: [] } : wiScheduleOs(ctx, osHome);
+  const osc: OtherStateCreditResult = restricted || nr ? { total: 0, credited: [], lines: {}, notes: [] } : wiScheduleOs(ctx, osHome);
   L['50'] = dollars(osc.total);
   L['51'] = L['47'] + L['48'] + L['49'] + L['50'];
   L['52'] = Math.max(0, L['46'] - L['51']);
@@ -854,7 +857,7 @@ function figureWiPartYear(ctx: StateContext, rules: WiYearRules, py: PartYearInf
   // ---- Lines 53-57: use tax, donations, penalties (as on Form 1).
   L['53'] = R[pl(23)] || 0;
   L['54'] = R[pl(24)] || 0;
-  L['55'] = R[pl(25)] || 0;
+  L['55'] = nr ? 0 : R[pl(25)] || 0; // line 55: nonresidents do not fill it in
   L['56'] = R[pl(26)] || 0;
   L['57'] = L['52'] + L['53'] + L['54'] + L['55'] + L['56'];
 
@@ -862,11 +865,14 @@ function figureWiPartYear(ctx: StateContext, rules: WiYearRules, py: PartYearInf
   L['58'] = R[pl(28)] || 0;
   L['59'] = R[pl(29)] || 0;
   L['60'] = 0;
-  L['61a'] = R[pl(31) + 'a'] || 0;
-  L['61b'] = R[pl(31) + 'b'] || 0;
+  // Line 61: "Nonresidents and part-year residents - don't fill in any amount. Only full-year Wisconsin residents are
+  // eligible for farmland preservation credit." (A joint return with one full-year resident spouse may claim it.)
+  const farmland = (R[pl(31) + 'a'] || 0) + (R[pl(31) + 'b'] || 0);
+  L['61a'] = 0;
+  L['61b'] = 0;
   L['62'] = R[pl(32)] || 0;
   L['63'] = 0;
-  L['64'] = R[pl(34)] || 0;
+  L['64'] = nr ? 0 : R[pl(34)] || 0; // line 64: only full-year and part-year residents are eligible
   L['65'] = R[pl(35)] || 0;
   L['67'] = L['58'] + L['59'] + L['60'] + L['61a'] + L['61b'] + L['62'] + L['63'] + L['64'] + L['65'];
   L['69'] = L['67'];
@@ -877,13 +883,18 @@ function figureWiPartYear(ctx: StateContext, rules: WiYearRules, py: PartYearInf
   L['75'] = L['73'];
 
   // ---- Notes on what the return leaves to the user or to later packages.
-  notes.push(`Form 1NPR: Wisconsin income ${L['30']} of federal income ${L['31']}; ratio ${(ratio).toFixed(4)} (line 32).`);
-  if ([...py.items].some(i => i.parts.some(p => p.how === 'days'))) {
+  notes.push(`Form 1NPR${nr ? ' (nonresident)' : ''}: Wisconsin income ${L['30']} of federal income ${L['31']}; ratio ${(ratio).toFixed(4)} (line 32).`);
+  if (nr) {
+    notes.push('Wisconsin taxes a nonresident only on Wisconsin-source income (column B): wages for work in Wisconsin, business, farm and rental income from Wisconsin, gains on Wisconsin real property. Interest, dividends, alimony, pensions and Social Security of a nonresident are not Wisconsin income.');
+    notes.push('Nonresidents are not eligible for the school property tax credit (line 43), the veterans and surviving spouses property tax credit (line 64) or the credit for tax paid to another state (line 50), and do not fill in line 55.');
+  } else if ([...py.items].some(i => i.parts.some(p => p.how === 'days'))) {
     notes.push('Column B counts the income you received while a Wisconsin resident. Items without a W-2 state line or an assignment were split by days of residence: assign them on the "Moved during the year?" panel if you received them at other times.');
   }
   notes.push('Schedule M: the Wisconsin additions and subtractions were split like the income they adjust (the rest by days of residence); enter them on Schedule M as received while a resident.');
   if (schedI) notes.push('The Schedule I adjustment was put in column A in full and in column B by days of residence.');
-  notes.push('Wages earned in Illinois, Indiana, Kentucky or Michigan while a resident of that state are not Wisconsin income (reciprocity).');
+  if (nr && ctx.nonresident?.reciprocalWages) notes.push('Reciprocity: wages a resident of Illinois, Indiana, Kentucky or Michigan earned in Wisconsin are not Wisconsin income (column B line 1). Other Wisconsin income, such as rent or self-employment income, stays taxable.');
+  else notes.push('Wages earned in Illinois, Indiana, Kentucky or Michigan while a resident of that state are not Wisconsin income (reciprocity).');
+  if (farmland > 0) notes.push('Farmland preservation credit (line 61): only full-year Wisconsin residents are eligible, so it is left off. On a joint return where one spouse was a full-year resident, that spouse may claim it: enter it by hand.');
   notes.push(...osc.notes);
   notes.push('The additional child and dependent care credit, working families credit, earned income credit and homestead credit are for full-year Wisconsin residents only (1NPR lines 41, 47, 60 and 63).');
   if (joint) notes.push('On a joint return where one spouse was a full-year Wisconsin resident, that spouse may claim the child care, stillborn child and earned income credits: figure them by hand (one set of residency dates is entered for both of you).');
@@ -952,7 +963,7 @@ function figureWiPartYear(ctx: StateContext, rules: WiYearRules, py: PartYearInf
 }
 
 function computeWiPartYear(ctx: StateContext, rules: WiYearRules): StateComputation {
-  const py = ctx.partYear!;
+  const py = ctx.residency === 'nonresident' ? ctx.nonresident! : ctx.partYear!;
   const choice = String((panelRows(ctx, 'wi-options')[0] || {}).retirement67 || 'auto');
   if (!rules.retirement67 || choice === 'no') return figureWiPartYear(ctx, rules, py, false).comp;
   if (choice === 'yes') return figureWiPartYear(ctx, rules, py, true).comp;
@@ -1114,7 +1125,8 @@ export const WI: StateModule<WiYearRules> = {
     form: 'Schedule OS',
     compute: (ctx, _rules, home) => wiScheduleOs(ctx, home),
   },
-  // Pre-M2 (still used: the nonresident Form 1NPR hook is not set): Wisconsin-source income less the year's maximum standard deduction for the status, on the year's schedule
+  nonresident: { method: 'income_ratio', form: 'Form 1NPR (nonresident)', compute: computeWiPartYear },
+  // Not used while `nonresident` is set. Pre-M2: Wisconsin-source income less the year's maximum standard deduction for the status, on the year's schedule
   // (the old table did the same with 2024 single-derived brackets for every year).
   legacyNonresidentTax: (sourced, status, rules) => {
     const st = wiFilingStatus(status, false);

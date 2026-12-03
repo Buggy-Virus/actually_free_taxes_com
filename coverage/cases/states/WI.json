@@ -3782,6 +3782,102 @@
         "stateReturnsCalc.WI.lines.52": 1972,
         "stateReturnsCalc.WI.amountOwed": 472
       }
+    },
+    {
+      "id": "WI.2025.nonresident_nv_wages",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
+      "sourceNote": "Form 1NPR 2025, full-year nonresident (Nevada), single. W-2s: 40,000 for work in Wisconsin (WI state line, 1,500 withheld) and 60,000 in Nevada. Line 30 Wisconsin income = 40,000; line 31 federal income = 100,000; line 32 = 0.4000; line 33 = the larger = 100,000; line 34c Standard Deduction Table on the line 31 income (row 100,000-100,500, single): 13,560 - 12% x (100,250 - 19,550) = 3,876; line 35 = 96,124; line 36c = 700; line 37 = 95,424; line 38 Tax Table row 95,400-95,500: 513.80 + 1,575.20 + 5.3% x 44,970 = 4,472.41 = 4,472; line 39 = 4,472 x 0.4000 = 1,788.8 = 1,789 = line 46 = line 52 = line 57 (no school property tax credit for nonresidents, no Schedule OS). Withholding 1,500: amount owed 289.",
+      "covers": [
+        "WI.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.residentStatus": "non_resident",
+        "stateReturnsCalc.WI.lines.30": 40000,
+        "stateReturnsCalc.WI.lines.31": 100000,
+        "stateReturnsCalc.WI.lines.32-x10000": 4000,
+        "stateReturnsCalc.WI.lines.34c": 3876,
+        "stateReturnsCalc.WI.lines.37": 95424,
+        "stateReturnsCalc.WI.lines.38": 4472,
+        "stateReturnsCalc.WI.lines.39": 1789,
+        "stateReturnsCalc.WI.lines.50": 0,
+        "stateReturnsCalc.WI.lines.52": 1789,
+        "stateReturnsCalc.WI.totalTax": 1789,
+        "stateReturnsCalc.WI.amountOwed": 289
+      }
+    },
+    {
+      "id": "WI.2025.nonresident_il_reciprocity_rent",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
+      "sourceNote": "Form 1NPR 2025 instructions: wages a resident of Illinois, Indiana, Kentucky or Michigan earns in Wisconsin are not Wisconsin income (reciprocity); rent from Wisconsin property is (line 11, Wisconsin column). Single, Illinois resident: W-2 50,000 for work in Wisconsin (no Wisconsin withholding); rental property in Wisconsin: rents 30,000 less expenses 6,000 and depreciation 4,000 = 20,000. Line 30 = 20,000; line 31 = 70,000; line 32 = 20,000 / 70,000 = 0.2857; line 33 = 70,000; line 34c (row 70,000-70,500): 13,560 - 12% x 50,700 = 7,476; line 35 = 62,524; line 37 = 61,824; line 38 Tax Table row 61,800-61,900: 513.80 + 1,575.20 + 5.3% x 11,370 = 2,691.61 = 2,692; line 39 = 2,692 x 0.2857 = 769.10 = 769 = line 52 = amount owed. Only Wisconsin's lines are expected.",
+      "covers": [
+        "WI.nonresident_sourcing",
+        "WI.reciprocity"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 30000,
+            "expenses": 6000,
+            "depreciation": 4000,
+            "propertyState": "WI"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WI.residentStatus": "non_resident",
+        "stateReturnsCalc.WI.lines.30": 20000,
+        "stateReturnsCalc.WI.lines.31": 70000,
+        "stateReturnsCalc.WI.lines.32-x10000": 2857,
+        "stateReturnsCalc.WI.lines.34c": 7476,
+        "stateReturnsCalc.WI.lines.38": 2692,
+        "stateReturnsCalc.WI.lines.39": 769,
+        "stateReturnsCalc.WI.totalTax": 769,
+        "stateReturnsCalc.WI.amountOwed": 769
+      }
     }
   ]
 }

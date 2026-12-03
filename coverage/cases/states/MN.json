@@ -3289,6 +3289,56 @@
         "stateReturnsCalc.MN.totalTax": 2473,
         "stateReturnsCalc.MN.amountOwed": 673
       }
+    },
+    {
+      "id": "MN.2025.resident_wi_wages_m1rcr",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-12/m1rcr-25.pdf",
+      "sourceNote": "Schedule M1RCR 2025 (Wisconsin, no reciprocity since 2010), full-year Minnesota resident, single. W-2s: 60,000 in Minnesota (3,000 withheld) and 40,000 for work in Wisconsin (WI state line). Wisconsin nonresident Form 1NPR 2025: line 30 = 40,000, line 31 = 100,000, line 32 = 0.4000; line 34c = 3,876 (row 100,000-100,500, single); line 37 = 95,424; line 38 = 4,472; line 39 = 1,789 = line 46 (no credits). Form M1: line 1 = 100,000; line 9 = 85,050; line 10 = 5,311 (Tax Table row 85,000-85,100) = lines 12 and 13. M1RCR: line 1 = 40,000; line 2 = 100,000; line 3 = 0.40000; line 4 = 5,311; line 5 = 2,124; line 6 = 1,789 (Form 1NPR tax before donations); line 7 = the smaller = 1,789 = M1C line 3 = Form M1 line 16; line 8 = 0; line 9 = 40,000 (wages in line 1); line 10 = 1.00000; line 11 = 0 (nothing refundable on M1REF line 6). Line 17 = 5,311 - 1,789 = 3,522; withholding 3,000: owe 522.",
+      "covers": [
+        "MN.credit_other_states",
+        "WI.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MN",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WI.totalTax": 1789,
+        "stateReturnsCalc.MN.lines.13": 5311,
+        "stateReturnsCalc.MN.lines.RCR-1": 40000,
+        "stateReturnsCalc.MN.lines.RCR-5": 2124,
+        "stateReturnsCalc.MN.lines.RCR-6": 1789,
+        "stateReturnsCalc.MN.lines.RCR-7": 1789,
+        "stateReturnsCalc.MN.lines.RCR-8": 0,
+        "stateReturnsCalc.MN.lines.RCR-11": 0,
+        "stateReturnsCalc.MN.lines.16": 1789,
+        "stateReturnsCalc.MN.totalTax": 3522,
+        "stateReturnsCalc.MN.amountOwed": 522
+      }
     }
   ]
 }
