@@ -2619,6 +2619,134 @@
         "stateReturnsCalc.MD.lines.20": 150000,
         "stateReturnsCalc.MD.lines.21": 7260
       }
+    },
+    {
+      "id": "MD.2025.part_year_single_move_in",
+      "jurisdiction": "MD",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "sourceNote": "2025 Maryland resident booklet, Instruction 26 (part-year residents), Instruction 16 and the tax table. Single; Texas January 1 - June 30, Maryland July 1 - December 31, 2025 (184 of 365 days). Line 1 = federal AGI for the whole year 73,650 (W-2s 30,000 Texas + 40,000 Maryland, interest 3,650). Line 12 (income received when not a resident) = 30,000 + 3,650 x 181/365 = 30,000 + 1,810 = 31,810 = line 15. Line 16 = 41,840. Worksheet 26A: 41,840 / 73,650 = 0.568092 (six places). Line 17: standard deduction 3,350 x 0.568092 = 1,903.11 = 1,903. Line 18 = 39,937. Line 19: one exemption 3,200 (chart 10A, federal AGI not over $100,000) x 0.568092 = 1,817.89 = 1,818. Line 20 = 38,119. Line 21 from the 2025 Maryland tax table (State tax, at least 38,100 but less than 38,150): 1,758. Maryland tax withheld 1,800: State overpayment 42 (the county tax, lines 28-33, is WP-L1 and not figured).",
+      "covers": [
+        "MD.part_year"
+      ],
+      "input": {
+        "residentState": "MD",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "MD",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.residentStatus": "part_year",
+        "stateReturnsCalc.MD.lines.1": 73650,
+        "stateReturnsCalc.MD.lines.12": 31810,
+        "stateReturnsCalc.MD.lines.16": 41840,
+        "stateReturnsCalc.MD.lines.26A-3-x1000000": 568092,
+        "stateReturnsCalc.MD.lines.17": 1903,
+        "stateReturnsCalc.MD.lines.19": 1818,
+        "stateReturnsCalc.MD.lines.20": 38119,
+        "stateReturnsCalc.MD.lines.21": 1758,
+        "stateReturnsCalc.MD.totalTax": 1758,
+        "stateReturnsCalc.MD.refund": 42
+      }
+    },
+    {
+      "id": "MD.2024.part_year_single_move_out",
+      "jurisdiction": "MD",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2024/Resident-Booklet.pdf",
+      "sourceNote": "2024 Maryland resident booklet, Instruction 26, Worksheet 16A and the tax table. Single; Maryland January 1 - April 30, 2024 (121 of 366 days), then Texas. Line 1 = 73,660 (W-2s 25,000 Maryland + 45,000 Texas, interest 3,660). Line 12 = 45,000 + 3,660 x 245/366 = 45,000 + 2,450 = 47,450. Line 16 = 26,210. Worksheet 26A: 26,210 / 73,660 = 0.355824. Worksheet 16A: 15% of line 16 = 3,931.50, limited to the $2,700 maximum; x 0.355824 = 960.72 = 961 (line 17). Line 18 = 25,249. Line 19: 3,200 x 0.355824 = 1,138.64 = 1,139. Line 20 = 24,110. Line 21 from the 2024 Maryland tax table (at least 24,100 but less than 24,150): 1,093. Maryland tax withheld 1,000: balance due 93 (county tax not figured, WP-L1).",
+      "covers": [
+        "MD.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MD",
+            "from": "2024-01-01",
+            "to": "2024-04-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-05-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "MD",
+                "stateWages": 25000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 45000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MD.residentStatus": "part_year",
+        "stateReturnsCalc.MD.lines.12": 47450,
+        "stateReturnsCalc.MD.lines.16": 26210,
+        "stateReturnsCalc.MD.lines.26A-3-x1000000": 355824,
+        "stateReturnsCalc.MD.lines.17": 961,
+        "stateReturnsCalc.MD.lines.19": 1139,
+        "stateReturnsCalc.MD.lines.20": 24110,
+        "stateReturnsCalc.MD.lines.21": 1093,
+        "stateReturnsCalc.MD.amountOwed": 93
+      }
     }
   ]
 }

@@ -89,7 +89,7 @@
         "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
         "finding": "Instruction 13 line 11 (2024, 2025): Social Security and Tier I, Tier II and supplemental railroad retirement benefits included in federal AGI are subtracted in full."
       },
-      "engineAnchor": "lines['11'] = dollars(pos(fed.socialSecurity?.taxable) + rrbTaxable);",
+      "engineAnchor": "lines['11'] = dollars((pos(fed.socialSecurity?.taxable) + rrbTaxable) * resShare('6b', '5b'));",
       "engineFile": "src/state-rules/md.ts",
       "testAnchor": "MD.2025.pension_exclusion_age_67",
       "testFile": "coverage/cases/states/MD.json",
@@ -275,7 +275,7 @@
       "form": "Form 502CR",
       "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, mdTaxTotal, Math.max(0, lines['16']));",
+      "engineAnchor": "legacyOtherStateCredit(ctx, mdTaxTotal, Math.max(0, lines['16']));",
       "gap": "502CR Part A uses the generic pre-M2 formula; the local tax credit (Part BB, line 31) is not figured. WP-M2 / WP-L1.",
       "verified": null,
       "engineFile": "src/state-rules/md.ts"
@@ -311,12 +311,20 @@
     {
       "id": "MD.part_year",
       "category": "part_year",
-      "title": "Part-year resident return (Form 502 with Part-year schedule)",
-      "form": "Form 502 (part-year resident instructions)",
-      "authority": "https://www.marylandtaxes.gov/forms/current_forms/Resident_Booklet.pdf",
-      "status": "not_modeled",
-      "gap": "No move dates; MD part-year proration of income, deductions and exemptions is not possible.",
-      "verified": null
+      "title": "Part-year resident return (Form 502, Instruction 26, Maryland income factor)",
+      "form": "Form 502 (part-year resident), Instruction 26, Worksheet 26A",
+      "authority": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+      "status": "partial",
+      "gap": "Form 502 for part-year residents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures): line 1 federal AGI for the whole year; line 12 the income of the nonresident period and line 5 its losses and adjustments, from the residency split (W-2 state lines; other items by days unless assigned); the additions and subtractions tied to income (line 2, line 8, line 11, 502SU code ab) limited to the resident-period share; Worksheet 26A factor (six places); the standard or itemized deduction and the exemptions prorated by it; the pension exclusion (Worksheet 13A line 5) prorated by months of residence; the State earned income, poverty level and refundable earned income credits on the prorated federal EIC / prorated poverty credit. Remaining: the pension exclusion's special factor when the pension began in the year of the move, and the 15-days-is-a-month count (this module's reading; the booklet does not say how to count a partial month); the child care, two-income and other 502SU subtractions are taken as entered (only those on Maryland-taxed income are allowed); the alternative allocation of itemized deductions on request is not offered; the county / Baltimore City tax for part-year residents (lines 28-33, rate of the last county of residence, local EIC and poverty credits prorated) is WP-L1 and not figured; Form 505 for Maryland-source income of the nonresident period and 502CR Part A for the resident period are WP-M2.",
+      "verified": {
+        "date": "2026-12-01",
+        "source": "https://www.marylandcomptroller.gov/content/dam/mdcomp/tax/instructions/2025/resident-booklet.pdf",
+        "finding": "2025 and 2024 Maryland resident booklets read 2026-12-01 (same part-year text): Instruction 26 (a) file Form 502; (h) line 1 federal AGI for the entire year; (i) losses or adjustments realized or paid while not a resident on line 5; (j) only subtractions that apply to income subject to Maryland tax, income received while not a resident on line 12; (k)-(n) deductions and exemptions prorated by the Maryland income factor; (o) the earned income, poverty level and refundable earned income credits prorated by it; Worksheet 26A line 16 / line 1 carried to six decimals, between 0 and 1 (0 when line 16 is 0 or less, 1 when line 1 is 0 or less). Instruction 13: Worksheet 13A as if a full-year resident, line 5 prorated by months of residence / 12 (or months of residence / months the pension was received when it began in the year of the move). Instruction 18: unless otherwise indicated, part-year residents do not prorate 502CR credits. Instruction 12-13 line 12 nonresident income. The tax table rows used by the cases were read by word position (2025: 38,100-38,150 $1,758; 2024: 24,100-24,150 $1,093)."
+      },
+      "engineFile": "src/state-rules/md.ts",
+      "engineAnchor": "const factor = !py ? 1 : lines['16'] <= 0 ? 0 : lines['1'] <= 0 ? 1",
+      "testFile": "coverage/cases/states/MD.json",
+      "testAnchor": "MD.2025.part_year_single_move_in"
     },
     {
       "id": "MD.eitc",
@@ -427,7 +435,7 @@
         "2025": "implemented",
         "2026": "partial"
       },
-      "engineAnchor": "lines['23'] = !dependentTaxpayer && taxOverEic && B18['3'] > B18['4'] && B18['2'] > 0 ? dollars(B18['2'] * rules.poverty.rate) : 0;",
+      "engineAnchor": "B18['5'] = !dependentTaxpayer && taxOverEic && B18['3'] > B18['4'] && B18['2'] > 0 ? dollars(B18['2'] * rules.poverty.rate) : 0;",
       "engineFile": "src/state-rules/md.ts",
       "testAnchor": "MD.2025.poverty_level_credit",
       "testFile": "coverage/cases/states/MD.json"

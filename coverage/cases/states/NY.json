@@ -2473,6 +2473,155 @@
         "stateReturnsCalc.NY.lines.19": 55000,
         "stateReturnsCalc.NY.lines.33": 55000
       }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2025.part_year_single_move_out",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "IT-203 (2025) and IT-203-I (2025), part-year resident. New York January 1 - June 30 (181 of 365 days), then Texas. Federal amount column: line 1 wages 70,000 (W-2s 40,000 New York + 30,000 Texas), line 2 interest 3,650, line 19 = line 31 = line 32 = 73,650. New York State amount column: line 1 = 40,000 (W-2 New York state line; Part-year resident income allocation worksheet Column D), line 2 = 3,650 x 181/365 = 1,810 (received while a resident, split by days), line 19 = line 31 = 41,810. Line 33 standard deduction single 8,000 (IT-203-I p. 19 table); line 34 = 65,650; line 35 = 0; lines 36-37 = 65,650. Line 38: New York AGI 73,650 is $107,650 or less and line 37 is $65,000 or more, so the tax rate schedule (IT-203-I 2025, single, over 13,900 but not over 80,650: 600 plus 5.5% of the excess) = 600 + 51,750 x 0.055 = 3,446.25 = 3,446. Line 39 household credit 0 (single, federal AGI over 28,000, table 1). Lines 40-44 = 3,446. Line 45 = 41,810 / 73,650 = 0.567685 = 0.5677 (four places). Line 46 = 3,446 x 0.5677 = 1,956.29 = 1,956 = line 50 = line 58. Withholding 2,000: refund 44.",
+      "covers": [
+        "NY.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 40000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.NY.residentStatus": "part_year",
+        "stateReturnsCalc.NY.lines.19": 73650,
+        "stateReturnsCalc.NY.lines.NYS-1": 40000,
+        "stateReturnsCalc.NY.lines.NYS-2": 1810,
+        "stateReturnsCalc.NY.lines.NYS-31": 41810,
+        "stateReturnsCalc.NY.lines.33": 8000,
+        "stateReturnsCalc.NY.lines.37": 65650,
+        "stateReturnsCalc.NY.lines.38": 3446,
+        "stateReturnsCalc.NY.lines.44": 3446,
+        "stateReturnsCalc.NY.lines.45-x10000": 5677,
+        "stateReturnsCalc.NY.lines.46": 1956,
+        "stateReturnsCalc.NY.lines.58": 1956,
+        "stateReturnsCalc.NY.totalTax": 1956,
+        "stateReturnsCalc.NY.refund": 44
+      }
+    },
+    {
+      "jurisdiction": "NY",
+      "id": "NY.2024.part_year_single_move_in_child_care_refund",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it203i_2024.pdf",
+      "sourceNote": "IT-203 (2024), IT-203-I (2024), IT-216 (2024) lines 15-22, part-year resident. Texas January 1 - August 31, New York September 1 - December 31, 2024. Federal amount column: line 1 = 20,000 (W-2s 14,000 Texas + 6,000 New York), line 19 = line 31 = line 32 = 20,000. New York State amount column: line 1 = 6,000 (W-2 New York state line), line 31 = 6,000. Line 33 standard deduction single 8,000; line 34 = 12,000; line 37 = 12,000. Line 38 from the 2024 New York State Tax Table (tax.ny.gov/pit/file/tax-tables/it201i-2024.htm), row at least 12,000 but less than 12,050, single: 501. Line 39 household credit table 1 (single, federal AGI over 7,000 but not over 20,000): 45. Line 40 = 456. Line 41 = 600 (NYS child and dependent care credit from Form IT-216, entered). Line 42 = 0; line 43 = 0; line 44 = 0. Line 45 = 6,000 / 20,000 = 0.3000; line 46 = 0 = line 50. IT-216 line 15 = IT-203 line 40 = 456; line 16 = 600 - 456 = 144 (IT-203-ATT line 30); line 17 = IT-203-ATT line 29 = 0; line 18 = 144; line 19 = Column D line 19 (federal AGI of the resident period) 6,000; line 20 = 20,000; line 21 = 0.3000; line 22 = 144 x 0.3 = 43.20 = 43 = IT-203-ATT line 9 = line 17 = IT-203 line 61. Withholding 150: line 66 = 193, refund 193.",
+      "covers": [
+        "NY.part_year"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-08-31"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2024-09-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 14000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 14000
+              }
+            ]
+          },
+          {
+            "box1": 6000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 6000,
+                "stateTaxWithheld": 150
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "credits",
+            "itemKey": "ny-other-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "childCareIt216": 600
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.NY.residentStatus": "part_year",
+        "stateReturnsCalc.NY.lines.NYS-31": 6000,
+        "stateReturnsCalc.NY.lines.38": 501,
+        "stateReturnsCalc.NY.lines.39": 45,
+        "stateReturnsCalc.NY.lines.40": 456,
+        "stateReturnsCalc.NY.lines.41": 600,
+        "stateReturnsCalc.NY.lines.44": 0,
+        "stateReturnsCalc.NY.lines.45-x10000": 3000,
+        "stateReturnsCalc.NY.lines.46": 0,
+        "stateReturnsCalc.NY.lines.ATT-30": 144,
+        "stateReturnsCalc.NY.lines.IT216-18": 144,
+        "stateReturnsCalc.NY.lines.ATT-9": 43,
+        "stateReturnsCalc.NY.lines.61": 43,
+        "stateReturnsCalc.NY.totalTax": 0,
+        "stateReturnsCalc.NY.refund": 193
+      }
     }
   ]
 }

@@ -415,6 +415,142 @@ function computeCt(ctx, rules) {
         creditedStates: osc.credited,
     };
 }
+/**
+ * WP-M1: Form CT-1040NR/PY for a part-year resident (method 'income_ratio'), read 2026-12-01 in the 2024 (Rev. 12/24) and
+ * 2025 (Rev. 12/25) forms and instructions, Schedule CT-SI and Schedule CT-1040AW. Lines 1-5 are Connecticut AGI as for a
+ * resident (computeCt). Line 6 is income from Connecticut sources (Schedule CT-SI line 30): Schedule CT-1040AW Column B
+ * (the resident period) plus Column D (Connecticut-source income of the nonresident period), each line federal income as
+ * modified by Schedule 1. Line 7 is the greater of lines 5 and 6, line 8 the tax on line 7 (tax tables or Tax Calculation
+ * Schedule; nothing at or under $12,000 / $15,000 / $19,000 / $24,000), line 9 = line 6 / line 5 (four places, between 0
+ * and 1; 1.0000 when line 6 is not less than line 5), line 10 = line 9 x line 8.
+ */
+function computeCtPartYear(ctx, rules) {
+    const py = ctx.partYear;
+    const full = computeCt(ctx, rules);
+    const F = full.lines;
+    const col = ctFilingStatus(ctx.input.filingStatus).column;
+    const L = {};
+    const notes = full.notes.filter(n => !/Schedule 3|Gross income is not over/.test(n));
+    const pl = (k) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' };
+    const share = (...keys) => {
+        const f = keys.reduce((t, k) => t + pl(k).federal, 0);
+        return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + pl(k).state, 0) / f)) : py.dayShare;
+    };
+    // Schedule 1 lines (CT-1040 numbering in computeCt) are the CT-1040NR/PY Schedule 1 lines (33-52 on this form).
+    ['31', '32', '33', '34', '35', '36', '36a', '37', '38', '39', '40', '41', '42', '43', '44', '45', '46', '47', '48', '48a', '48b', '48c', '48d', '49', '50'].forEach(k => { if (F[k] !== undefined)
+        L[`S1-${k}`] = F[k]; });
+    ['1', '2', '3', '4', '5'].forEach(k => { L[k] = F[k]; });
+    // ---- Schedule CT-1040AW Column A (federal income as modified) and Schedule CT-SI (Columns B + D), by line.
+    // Modifications go to the line of the income they modify; those not tied to a line follow the days of residence.
+    const siMap = [
+        ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-2a']], ['5', ['s1-3']], ['6', ['7']], ['7', ['s1-4']], ['8', ['4b']],
+        ['9', ['5b']], ['10', ['s1-5']], ['11', ['s1-6']], ['12', ['s1-7']], ['13', ['6b']], ['14', ['s1-1', 's1-8b', 's1-8z']],
+    ];
+    const mods = {
+        '2': num(F['31']) - num(F['39']),
+        '3': num(F['32']) - num(F['40']),
+        '13': -num(F['41']),
+        '14': -num(F['42']),
+        '9': -(num(F['43']) + num(F['44']) + num(F['45'])),
+    };
+    // The pension and IRA subtraction (line 48b on CT-1040) applies to lines 8 and 9 together.
+    const pensionSub = num(F['48b']);
+    const fed89 = pl('4b').federal + pl('5b').federal;
+    let colA15 = 0;
+    let si15 = 0;
+    siMap.forEach(([line, keys]) => {
+        let a = keys.reduce((t, k) => t + pl(k).federal, 0) + (mods[line] || 0);
+        if (line === '8' || line === '9')
+            a -= fed89 ? pensionSub * pl(line === '8' ? '4b' : '5b').federal / fed89 : (line === '9' ? pensionSub : 0);
+        L[`AW-${line}A`] = dollars(a);
+        L[`SI-${line}`] = dollars(a * share(...keys));
+        colA15 += L[`AW-${line}A`];
+        si15 += L[`SI-${line}`];
+    });
+    // Other modifications (fiduciary adjustment, bonus depreciation, CHET, ABLE, other subtractions...): by days of residence.
+    const otherMods = num(F['2']) - (num(F['31']) + num(F['32'])) - (num(F['4']) - num(F['39']) - num(F['40']) - num(F['41']) - num(F['42']) - num(F['43']) - num(F['44']) - num(F['45']) - pensionSub);
+    L['AW-14A'] += dollars(otherMods);
+    L['SI-14'] += dollars(otherMods * py.dayShare);
+    colA15 += dollars(otherMods);
+    si15 += dollars(otherMods * py.dayShare);
+    L['AW-15A'] = colA15;
+    L['SI-15'] = si15;
+    L['AW-29A'] = dollars(pl('adj').federal);
+    L['SI-29'] = dollars(pl('adj').federal * share('adj'));
+    L['AW-30A'] = L['AW-15A'] - L['AW-29A'];
+    L['SI-30'] = L['SI-15'] - L['SI-29'];
+    // "Line 30, Column A, must equal the amount on Form CT-1040NR/PY, Line 5": rounding by line can leave a dollar or two.
+    if (Math.abs(L['AW-30A'] - L['5']) > 2)
+        notes.push(`Schedule CT-1040AW Column A (${L['AW-30A'].toLocaleString('en-US')}) does not equal Connecticut AGI (${L['5'].toLocaleString('en-US')}): some income or modification is not tied to a federal line here; check Schedule CT-SI.`);
+    // ---- Lines 6-10.
+    L['6'] = L['SI-30'];
+    L['7'] = Math.max(L['5'], L['6']);
+    const zeroUpTo = { mfs: 12000, single: 15000, hoh: 19000, mfj: 24000 };
+    L['8'] = L['7'] <= zeroUpTo[col] ? 0 : ctIncomeTax(L['7'], col, rules);
+    const pct = L['6'] >= L['5'] ? 1 : L['5'] > 0 ? Math.min(1, Math.max(0, Math.round((L['6'] / L['5']) * 10000 + 1e-9) / 10000)) : 0;
+    L['9-x10000'] = Math.round(pct * 10000);
+    L['10'] = L['7'] <= 0 ? 0 : dollars(L['8'] * pct);
+    L['11'] = 0; // Schedule 2 for the resident period: WP-M2
+    L['12'] = Math.max(0, L['10'] - L['11']);
+    L['13'] = 0; // Form CT-6251: not figured
+    L['14'] = L['12'] + L['13'];
+    L['15'] = Math.min(L['14'], dollars(pos((panelRows(ctx, 'ct-credits')[0] || {}).ctItCredits)));
+    L['16'] = Math.max(0, L['14'] - L['15']);
+    L['17'] = num(F['15']);
+    L['18'] = L['16'] + L['17'];
+    L['19'] = L['18'];
+    L['20'] = num(F['18']);
+    L['21'] = num(F['19']);
+    L['22'] = num(F['20']);
+    L['22a'] = num(F['20b']);
+    L['22b'] = num(F['20c']);
+    L['22c'] = num(F['20d']);
+    L['23'] = L['20'] + L['21'] + L['22'] + L['22a'] + L['22b'] + L['22c'];
+    L['24'] = Math.max(0, L['23'] - L['19']);
+    L['28'] = Math.max(0, L['19'] - L['23']);
+    notes.unshift(`Part-year resident (Connecticut ${py.label}): Form CT-1040NR/PY taxes your income as a resident (line 7, ${L['7'].toLocaleString('en-US')}) and keeps the share from Connecticut sources (line 9, ${pct.toFixed(4)}).`);
+    if (num(F['68']) || num(F['20a']))
+        notes.push('The property tax credit (Schedule 3) and the Connecticut earned income tax credit are claimed on Form CT-1040 only: Form CT-1040NR/PY has no line for them, so a part-year resident gets neither.');
+    if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
+        notes.push('Credit for income taxes paid to qualifying jurisdictions during the resident period (line 11, Schedule 2) is not figured for a part-year resident yet (WP-M2).');
+    if (pos(ctx.federal.otherTaxesCalc.amt) > 0)
+        notes.push('You owe federal alternative minimum tax: Connecticut AMT (Form CT-6251, line 13) is not figured.');
+    notes.push('Special accrual: income you had a fixed right to before you moved (for example a bonus earned but paid later) belongs to the period before the move (Schedule CT-1040AW Column B if you moved out, Column C if you moved in). Assign such items to that period.');
+    if (L['S1-38'] || L['S1-50'])
+        notes.push('Schedule CT-SI: Schedule 1 modifications are split with the income line they modify; the others (CHET, ABLE, fiduciary and other modifications) by days of residence.');
+    const cr = [
+        { id: 'ct_it', line: '15', label: 'Schedule CT-IT Credit allowable credits', amount: L['15'], refundable: false },
+        { id: 'claim_of_right', line: '22a', label: 'Claim of right credit (Form CT-1040 CRC)', amount: L['22a'], refundable: true },
+        { id: 'pe_tax', line: '22b', label: 'Pass-through entity tax credit (Schedule CT-PE)', amount: L['22b'], refundable: true },
+        { id: 'historic_homes', line: '22c', label: 'Historic home rehabilitation credit', amount: L['22c'], refundable: true },
+    ].filter(c => c.amount > 0);
+    const payments = full.payments.map(p => ({ ...p, line: p.line === '18' ? '20' : p.line === '19' ? '21' : p.line === '20' ? '22' : p.line }));
+    const otherTaxes = L['17'] ? [{ line: '17', label: 'Individual use tax (Schedule 3)', amount: L['17'] }] : [];
+    const step = (l, label) => ({ line: l, label, amount: L[l] ?? 0 });
+    const steps = [
+        step('1', 'Federal adjusted gross income'), step('5', 'Connecticut adjusted gross income'),
+        step('6', 'Income from Connecticut sources (Schedule CT-SI)'), step('7', 'Greater of line 5 or line 6'),
+        step('8', 'Income tax on line 7'), step('9-x10000', 'Line 6 / line 5 (x 10,000)'), step('10', 'Connecticut tax (line 8 x line 9)'),
+        step('15', 'Schedule CT-IT credits'), step('16', 'Connecticut income tax'), step('17', 'Individual use tax'), step('19', 'Total tax'),
+        step('23', 'Payments and refundable credits'), step('24', 'Overpayment'), step('28', 'Tax due'),
+    ];
+    return {
+        filingStatus: full.filingStatus,
+        filingStatusLabel: full.filingStatusLabel,
+        startingPoint: { label: 'Form CT-1040NR/PY line 1: federal adjusted gross income', amount: L['1'] },
+        stateIncome: L['6'],
+        deductions: 0,
+        exemptions: 0,
+        taxableIncome: L['7'],
+        taxBeforeCredits: L['10'] + L['13'],
+        credits: cr,
+        otherTaxes,
+        payments,
+        lines: L,
+        steps,
+        notes,
+    };
+}
 const PANELS = [
     {
         key: 'ct-interest', section: 'adjustments', title: 'Connecticut interest facts (Schedule 1 lines 31, 32, 40)',
@@ -510,6 +646,8 @@ export const CT = {
     forms: { resident: 'Form CT-1040', nonresident: 'Form CT-1040NR/PY' },
     years: CT_RULES,
     computeResident: computeCt,
+    // WP-M1: Form CT-1040NR/PY for a part-year resident (tax on all income times the Connecticut-source share, line 9).
+    partYear: { method: 'income_ratio', form: 'Form CT-1040NR/PY (part-year resident)', compute: computeCtPartYear },
     // Pre-M2: Table B on the income sourced to Connecticut, no exemption (the old table did the same, with a head of
     // household schedule derived by a multiplier).
     legacyNonresidentTax: (sourced, status, rules) => {

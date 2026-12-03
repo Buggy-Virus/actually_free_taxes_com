@@ -161,15 +161,19 @@ assert.deepStrictEqual(fyB.map(r => [r.state, r.residentStatus, r.stateTaxLiabil
 // A single full-year period in another state than residentState wins (the periods are the newer input).
 assert.strictEqual(calculateTaxes(makeState({ ...fyBase, residencyPeriods: [{ id: 1, state: 'NC', from: '2025-01-01', to: '2025-12-31' }] })).stateReturnsCalc[0].state, 'NC');
 console.log('✓ One full-year period is the same full-year resident return');
-// (b) A move from Georgia to New Jersey (neither has a part-year method yet): two part-year returns that say so, never a
-// full-year resident return, and nothing counted in the totals.
+// (b) A move from Georgia to Massachusetts (neither has a part-year method yet; New Jersey, the first example, has one
+// since WP-M1): two part-year returns that say so, never a full-year resident return, and nothing counted in the totals.
 const mover = makeState({
     year: 2025, residentState: 'NJ',
     residencyPeriods: [{ id: 1, state: 'GA', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: 'NJ', locality: 'Newark', from: '2025-07-01', to: '2025-12-31' }],
     w2s: [{ box1: 80000, states: [{ state: 'GA', stateWages: 40000, stateTaxWithheld: 1500 }, { state: 'NJ', stateWages: 40000, stateTaxWithheld: 900 }] }],
 });
-const moverCalc = calculateTaxes(mover);
-for (const code of ['GA', 'NJ']) {
+const moverCalc = calculateTaxes(makeState({
+    year: 2025, residentState: 'MA',
+    residencyPeriods: [{ id: 1, state: 'GA', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: 'MA', locality: 'Boston', from: '2025-07-01', to: '2025-12-31' }],
+    w2s: [{ box1: 80000, states: [{ state: 'GA', stateWages: 40000, stateTaxWithheld: 1500 }, { state: 'MA', stateWages: 40000, stateTaxWithheld: 900 }] }],
+}));
+for (const code of ['GA', 'MA']) {
     const r = moverCalc.stateReturnsCalc.find(x => x.state === code);
     assert.strictEqual(r.residentStatus, 'part_year', `${code} is part-year`);
     assert.strictEqual(r.partYearNotFigured, true, `${code} part-year is not figured yet`);
