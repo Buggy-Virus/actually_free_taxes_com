@@ -239,38 +239,50 @@
       "id": "CT.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for income taxes paid to qualifying jurisdictions (Schedule 2)",
-      "form": "CT-1040, Schedule 2, lines 51-58",
+      "form": "CT-1040 Schedule 2 lines 51-59; CT-1040NR/PY Schedule 2 lines 53-61",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
       "status": "partial",
-      "engineAnchor": "legacyOtherStateCredit(ctx, Math.max(0, L['6'] - L['68']), agi)",
-      "gap": "Schedule 2 (line 7) uses the old generic ratio formula on CT AGI and line 6 less the property tax credit (line 55 is right, the ratio and income are not) until WP-M2: modified CT AGI (line 51), the per-jurisdiction worksheet, local taxes of qualifying jurisdictions, the employer compensation expense tax.",
+      "engineAnchor": "function ctOtherStateCredit(ctx: StateContext, _rules: CtYearRules, home: OtherStateCreditHome): OtherStateCreditResult {",
+      "gap": "Schedule 2 is figured per state for residents (CT-1040 lines 51-59: line 51 Connecticut AGI, line 53 the income sourced to and taxed by the other state from the income split, line 54 four places at most 1.0000, line 55 line 6 less line 11, lines 56-59) and part-year residents (CT-1040NR/PY lines 53-61: line 53 Schedule CT-1040AW line 30 column B, line 57 from Worksheet line 30 column 1 over line 6 times line 10, line 59 the tax prorated by residency-period income); nonresidents get none. Remaining: line 51 / 53 do not add back net losses from a qualifying jurisdiction; Worksheet line 19 (Connecticut modifications related to the other state's income) is left out; the tax paid is the other state's tax after its credits as this app figures it (not the return the filer actually files); local income taxes of qualifying jurisdictions, the employer compensation expense tax and pass-through entity taxes are not figured; the total is limited to line 55 / line 57 (the instructions' 'cannot exceed line 56 / line 58' read as the tax limit when there are several columns); column B line 30 splits modifications not tied to an income line by days.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-03",
         "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-instructions_1225.pdf",
-        "finding": "Schedule 2 lines 51-59 and the Schedule 2 Worksheet (pp. 11-13, 26): line 54 = line 53 / line 51 (four decimals, at most 1.0000), line 55 = line 6 less line 11, credit = lesser of line 56 and tax paid."
+        "finding": "Form CT-1040 instructions 2024, 2025 and 2026, Schedule 2 and the Schedule 2 Worksheet: qualifying jurisdiction = another state, its local governments or DC; income derived from sources there (wages for services there or from a Connecticut home office for an employer in a convenience-test state, a business there, real or tangible property there; intangibles only from a business there); no credit for tax on which the other state credited Connecticut tax; line 51 = line 5 plus net losses from qualifying jurisdictions; line 53 = Worksheet line 20 column 2; line 54 = 53 / 51, at most 1.0000, four places; line 55 = line 6 less line 11; line 56 = 54 x 55; line 57 income tax paid (the lesser of the liability and the tax paid, not withholding); line 58 the lesser of 56 and 57; line 59 the total. Form CT-1040NR/PY instructions 2024, 2025 and 2026, Schedule 2 (part-year residents only; 'Nonresidents may not claim a credit for income taxes paid to other jurisdictions'): lines 53-61 as coded, with the George example (tax paid prorated 15,000 / 20,000 x 1,200 = 900) and the Lynne example (line 56 .9800, line 57 2,367, line 58 2,320)."
       },
-      "engineFile": "src/state-rules/ct.ts"
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json",
+      "testAnchor": "CT.2025.resident_ny_wages_schedule_2"
     },
     {
       "id": "CT.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements",
-      "authority": "https://portal.ct.gov/drs",
+      "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-nrpy-instructions_1225.pdf",
       "status": "not_applicable",
-      "notes": "Connecticut has no income tax reciprocal agreements; the engine lists none.",
-      "verified": null
+      "notes": "Connecticut has no income tax reciprocal agreement: the nonresident return taxes all wages for services performed in Connecticut whatever the home state, and the engine lists none (reciprocalWith: []).",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-nrpy-instructions_1225.pdf",
+        "finding": "The 2024-2026 Form CT-1040NR/PY instructions (Schedule CT-SI line 1: 'Enter all wages ... you earned for services performed in Connecticut while you were a nonresident') and the DRS nonresident and part-year tax information page (portal.ct.gov/drs/individuals/nonresident-part-year/tax-information) name no reciprocal agreement and no exception for residents of any state."
+      }
     },
     {
       "id": "CT.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident CT-1040NR/PY: tax on all income times CT-source ratio; convenience-of-employer rule",
+      "title": "Nonresident CT-1040NR/PY: tax on all income times the Connecticut-source ratio (Schedule CT-SI)",
       "form": "CT-1040NR/PY, Schedule CT-SI",
-      "authority": "https://portal.ct.gov/drs/individuals/nonresident-part-year/tax-information",
+      "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-nrpy-instructions_1225.pdf",
       "status": "partial",
-      "engineAnchor": "Table B on the income sourced to Connecticut",
-      "gap": "Until WP-M2 the nonresident tax is Table B on the income tagged to Connecticut (now with the right head of household schedule), with no exemption, phase-outs or credits. CT-1040NR/PY figures the tax on all income with Tables A-E and prorates it; the convenience-of-the-employer rule is not modeled.",
-      "verified": null,
-      "engineFile": "src/state-rules/ct.ts"
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form CT-1040NR/PY (nonresident)', compute: computeCtPartYear },",
+      "gap": "Form CT-1040NR/PY for a nonresident is figured for 2024, 2025 and 2026 with the part-year computation: lines 1-5 Connecticut AGI as for a resident, line 6 Schedule CT-SI line 30 (the Connecticut-source income of the residency split: W-2 Connecticut wages (box 16), a rental by its property state, income the user assigns to Connecticut; interest and dividends only when assigned), line 7 the greater of lines 5 and 6, line 8 the tax tables or Tax Calculation Schedule, line 9 four places between 0 and 1, line 10; no Schedule 2 (nonresidents may not claim it), no property tax credit or CT EITC. Remaining: the app has no days input, so the Employee Apportionment Worksheet (working days, sales or mileage), the 15-day rule for nonresident employees (Conn. Gen. Stat. 12-711(b)(2)(A)) and the convenience-of-the-employer rule for residents of a state with a similar test (12-711(b)(2)(C)) are not figured: the user must enter the Connecticut wages on the W-2 state line; Schedule CT-1040BA business apportionment, the Connecticut-only recomputation of capital losses, passive losses and net operating losses, and Form CT-6251 (line 13) are not figured; Schedule 1 modifications not tied to an income line follow the day share (0 for a nonresident).",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-nrpy-instructions_1225.pdf",
+        "finding": "Form CT-1040NR/PY instructions 2024 (Rev. 12/24), 2025 (Rev. 12/25) and 2026 (Rev. 12/26): 'Nonresidents or part-year residents must calculate the tax in the same manner as resident individuals. Then ... prorate the tax'; line 9 = line 6 / line 5, four places, between 0 and 1; Schedule CT-SI line 1 for a nonresident: wages for services performed in Connecticut, with the Employee Apportionment Worksheet when the Connecticut part is not known (working day, sales or mileage basis); lines 2-3: interest and dividends only from a business carried on in Connecticut; line 4 alimony does not apply. Example 1 (Sue, nonresident) prints $1,441 for the tax on $40,000 single, the pre-2024 figure; the tables give $1,191. Conn. Gen. Stat. 12-711(b)(2) (cga.ct.gov chapter 229, read the same day): (A) a nonresident employee present in Connecticut 15 days or fewer has no Connecticut-source compensation; (C) days worked outside Connecticut for the employee's convenience count as Connecticut days if the employee's home state uses a similar test."
+      },
+      "engineFile": "src/state-rules/ct.ts",
+      "testFile": "coverage/cases/states/CT.json",
+      "testAnchor": "CT.2025.nrpy_example_1_sue_nonresident"
     },
     {
       "id": "CT.part_year",
@@ -279,7 +291,7 @@
       "form": "Form CT-1040NR/PY lines 1-28, Schedule CT-SI, Schedule CT-1040AW",
       "authority": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-nrpy-instructions_1225.pdf",
       "status": "partial",
-      "gap": "Form CT-1040NR/PY for part-year residents is figured for 2024 and 2025 (2026 uses the module's 2026 figures; the 2026 CT-1040NR/PY is not read): lines 1-5 Connecticut AGI as for a resident; Schedule CT-1040AW Column A (federal income as modified, the Schedule 1 modifications on the line of the income they modify) and Schedule CT-SI lines 1-30 from the residency split (Columns B + D: resident-period income plus Connecticut-source income of the nonresident period); line 7 the greater of lines 5 and 6, line 8 the tax tables or Tax Calculation Schedule (zero at or under $12,000 / $15,000 / $19,000 / $24,000), line 9 four places between 0 and 1, line 10; Schedule CT-IT credits, use tax, withholding, payments and lines 22a-22c. Remaining: items split by days unless assigned (the special accrual rule is not applied; the user must assign accrued items); modifications not tied to an income line (fiduciary adjustment, bonus depreciation, CHET, ABLE, other) are split by days of residence; partnership and S corporation income uses the residency split rather than days of residence; the Employee Apportionment Worksheet for wages of the nonresident period (WP-M2); Schedule 2 (line 11) for the resident period is WP-M2; Form CT-6251 (line 13) is not figured. The property tax credit and the CT EITC are not on Form CT-1040NR/PY, so a part-year resident gets neither.",
+      "gap": "Form CT-1040NR/PY for part-year residents is figured for 2024, 2025 and 2026 (the 2026 CT-1040NR/PY instructions, Rev. 12/26, print the same lines): lines 1-5 Connecticut AGI as for a resident; Schedule CT-1040AW Column A (federal income as modified, the Schedule 1 modifications on the line of the income they modify), Column B line 30 (the residency period) and Schedule CT-SI lines 1-30 from the residency split (Columns B + D: resident-period income plus Connecticut-source income of the nonresident period); line 7 the greater of lines 5 and 6, line 8 the tax tables or Tax Calculation Schedule (zero at or under $12,000 / $15,000 / $19,000 / $24,000), line 9 four places between 0 and 1, line 10; line 11 Schedule 2 for the residency period (see CT.credit_other_states); Schedule CT-IT credits, use tax, withholding, payments and lines 22a-22c. Remaining: items split by days unless assigned (the special accrual rule is not applied; the user must assign accrued items); modifications not tied to an income line (fiduciary adjustment, bonus depreciation, CHET, ABLE, other) are split by days of residence; partnership and S corporation income uses the residency split rather than days of residence; the Employee Apportionment Worksheet for wages of the nonresident period (the app has no days input; see CT.nonresident_sourcing); Form CT-6251 (line 13) is not figured. The property tax credit and the CT EITC are not on Form CT-1040NR/PY, so a part-year resident gets neither.",
       "verified": {
         "date": "2026-12-01",
         "source": "https://portal.ct.gov/-/media/drs/forms/2025/income/2025-ct-1040-nrpy-instructions_1225.pdf",
