@@ -259,12 +259,20 @@
     {
       "id": "NE.part_year",
       "category": "part_year",
-      "title": "Partial-year residents (Schedule III)",
-      "form": "Nebraska Schedule III",
+      "title": "Partial-year residents (Form 1040N with Schedule III)",
+      "form": "Nebraska Schedule III lines 1-12; Form 1040N lines 15, 16, 18-23, 44; Form 2441N line 12",
       "authority": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
-      "status": "not_modeled",
-      "gap": "No move dates in the inputs; the Schedule III partial-year computation (including the prorated EITC) is not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Schedule III is figured for partial-year residents for 2024, 2025 and 2026 (2026 with the final 2026 Schedule III, the same lines, exemption credit $176): Form 1040N lines 1-14 as for a resident; line 1 = all income of the resident period plus Nebraska-source income of the nonresident period from the residency split (W-2 state lines; other items by days unless assigned) plus the Form NFC addback; line 2 adjustments (IRA by wages and self-employment income, SEP and self-employment tax and health insurance by self-employment income, HSA and student loan interest by line 1 over the line 4 denominator, the rest by the line 1 share of total income); line 4 = line 3 / (line 5 + line 12 - line 13) to six decimals then five, capped at 1; line 6 = tax on line 14 less the elderly and nonrefundable child care credits; line 7 exemption credit; line 9 = line 8 x ratio = line 15; line 10 other tax x ratio; line 12 EIC x ratio = line 44; Form 2441N line 12 = line 11 x ratio; lines 18-20 and 23 zero; Federal Tax Liability Worksheet kept. Remaining: line 1 is income 'as stated on the federal return', so Schedule I subtractions (U.S. obligation interest, Social Security, military retirement) of the resident period stay in line 1 and leave only the denominator (my literal reading; the Department may expect otherwise); the 'directly related' adjustments (educator, business, moving into Nebraska, penalty, alimony) are not separated and take the line 1 share; 2026 adoption credit at the resident amount (2026 booklet not published); the joint-return rule when one spouse is a full-year resident is a note only; nonresident returns are WP-M2.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://revenue.nebraska.gov/sites/default/files/doc/tax-forms/2025/f_Individual_Income_Tax_Booklet.pdf",
+        "finding": "2024 and 2025 Nebraska Individual Income Tax Booklets read 2026-12-02: Schedule III (identical lines both years; exemption credit $166 / $171) and its instructions (line 1 'Partial-year residents must include all items of Nebraska income for a nonresident, plus all income earned while a Nebraska resident that is not taxed by another state', amounts 'as they were stated on the federal return'; line 4 'calculate the ratio to six decimal places and then round to five decimals ... cannot exceed 100%'; lines 6b/6c elderly and child care credits for partial-year residents; line 7 exemption credit not on line 18; line 10 other tax x ratio; lines 11-12 EIC 10% x ratio); Additional Schedule III Instructions (federal Schedule 1 Part II lines and the rule for each); Form 1040N lines 15, 16, 18, 20, 23, 44 instructions; Schedule II for residents only ('Partial-year residents must use Nebraska Schedule III'); the line 35 Federal Tax Liability Worksheet. 2024 and 2025 Form 2441N line 12 (line 11 x Schedule III ratio). 2026 final Schedule III (tax-forms/2026/f_1040n_schs.pdf): same lines, $176. Information Guide 8-645 (Determining Residency Status, May 2019): partial-year residents taxed on income derived from Nebraska sources, only adjustments related to that income. No official worked example with figures."
+      },
+      "engineFile": "src/state-rules/ne.ts",
+      "engineAnchor": "function computeNePartYear(ctx: StateContext, rules: NeYearRules)",
+      "testFile": "coverage/cases/states/NE.json",
+      "testAnchor": "NE.2025.part_year_single_move_out"
     },
     {
       "id": "NE.eitc",

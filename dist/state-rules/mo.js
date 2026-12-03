@@ -422,6 +422,151 @@ function computeMo(ctx, rules) {
         localTax: local > 0 ? { liability: local, withheld: local, label: 'Kansas City / St. Louis earnings tax (copied from W-2 box 19; WP-L2)' } : undefined,
     };
 }
+/** MO-NRI Part C line 3: a whole percent, half up ("91% instead of 90.5%"), or the exact percentage under 0.5%; at most 100%. */
+export function moIncomePercentage(moIncome, agi) {
+    if (moIncome <= 0)
+        return 0;
+    if (agi <= 0 || moIncome >= agi)
+        return 1;
+    const pct = (moIncome / agi) * 100;
+    return pct < 0.5 ? pct / 100 : Math.floor(pct + 0.5 + 1e-9) / 100;
+}
+/**
+ * Part-year resident (WP-M1): Form MO-1040 with Form MO-NRI (Missouri Income Percentage). Sources, read 2026-12-02 on
+ * dor.mo.gov: Form MO-NRI 2024 and 2025 (forms/MO-NRI_<year>.pdf, the same lines both years), the MO-1040 Instructions
+ * 2024 and 2025 (Part-year resident, p. 5; lines 31-33, p. 9; MO-WFTC), and the Nonresidents page
+ * (taxation/individual/additional-resources/non-residents.html). 2026 uses the 2025 form.
+ *
+ * The MO-1040 figures the tax on all income (lines 1-30, each spouse's share on a combined return). MO-NRI Part B: the
+ * Missouri-source column of each federal income line (for a part-year resident, the income received while living in
+ * Missouri, plus Missouri-source income while not), less the adjustments, plus or minus the Missouri-source MO-A
+ * modifications (line U); Part C: Missouri income / line 5Y (5S), rounded to a whole percent, to line 32; line 33 = line
+ * 30 x line 32. A part-year resident may instead file as a resident with the credit for tax paid to other states
+ * (Form MO-CR, WP-M2), whichever is to their advantage; only MO-NRI is figured here.
+ */
+function computeMoPartYear(ctx, rules) {
+    const py = ctx.partYear;
+    const input = ctx.input;
+    const full = computeMo(ctx, rules);
+    const F = full.lines;
+    const L = { ...F };
+    const notes = full.notes.filter(n => !/resident credit|MO-CR/.test(n));
+    const combined = input.filingStatus === 'married_joint';
+    const people = combined ? ['taxpayer', 'spouse'] : ['taxpayer'];
+    const P = (who) => (who === 'spouse' ? 'S' : 'Y');
+    const col = (k) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' };
+    const share = (...keys) => {
+        const fedT = keys.reduce((t, k) => t + col(k).federal, 0);
+        return fedT ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / fedT)) : py.dayShare;
+    };
+    // ---- Part B, lines A-U (both columns together, then divided between the spouses below).
+    const B = {};
+    const partB = [
+        ['A', ['1z']], ['B', ['2b']], ['C', ['3b']], ['D', ['s1-1']], ['E', ['s1-2a']], ['F', ['s1-3']], ['G', ['7']], ['H', ['s1-4']],
+        ['I', ['4b']], ['J', ['5b']], ['K', ['s1-5']], ['L', ['s1-6']], ['M', ['s1-7']], ['N', ['6b']], ['O', ['s1-8b', 's1-8z']],
+    ];
+    partB.forEach(([l, keys]) => { B[l] = dollars(keys.reduce((t, k) => t + col(k).state, 0)); });
+    B['P'] = partB.reduce((t, [l]) => t + B[l], 0);
+    B['Q'] = dollars(col('adj').state);
+    B['R'] = B['P'] - B['Q'];
+    // Lines S and T: the Missouri-source part of the MO-A modifications, each in the share of the income line it relates to
+    // (typed lines by days of residence).
+    const ma = (k) => people.reduce((t, w) => t + num(F[`MOA-${k}${P(w)}`]), 0);
+    B['S'] = dollars(ma('1') * py.dayShare + (ma('2') + ma('3') + ma('4') + ma('6')) * py.dayShare);
+    B['T'] = dollars(ma('8') * share('2b', '3b') + ma('9') * share('s1-1') + (ma('10') + ma('11')) * share('4b', '5b') + ma('18') * share('7')
+        + (ma('12') + ma('13') + ma('14') + ma('15') + ma('16') + ma('17')) * py.dayShare);
+    B['U'] = B['R'] + B['S'] - B['T'];
+    // ---- Part C: each spouse's Missouri income (wages by the owner of each W-2; the rest in the line 1 proportion), over
+    // the spouse's line 5.
+    const wagesOf = (who) => (input.w2s || []).reduce((t, w, i) => {
+        if ((combined && w.owner === 'spouse' ? 'spouse' : 'taxpayer') !== who)
+            return t;
+        const it = py.items.find(x => x.ref === `w2:${w.id ?? i}`);
+        return t + (it ? it.parts.reduce((s, p) => s + (p.periodState === ctx.code || p.sourceState === ctx.code ? p.amount : 0), 0) : 0);
+    }, 0);
+    const l1 = num(F['1Y']) + num(F['1S']);
+    const wagesAll = people.reduce((t, w) => t + wagesOf(w), 0);
+    const C = {};
+    people.forEach(w => {
+        const p = P(w);
+        const lineShare = !combined ? 1 : l1 > 0 ? num(F[`1${p}`]) / l1 : (w === 'taxpayer' ? 1 : 0);
+        C[`1${p}`] = combined ? dollars(wagesOf(w) + (B['U'] - wagesAll) * lineShare) : B['U'];
+        C[`2${p}`] = num(F[`5${p}`]);
+        C[`3${p}`] = moIncomePercentage(C[`1${p}`], C[`2${p}`]);
+    });
+    if (!combined) {
+        C['1S'] = 0;
+        C['2S'] = 0;
+        C['3S'] = 0;
+    }
+    // ---- MO-1040 lines 31-36: no resident credit with MO-NRI; line 33 = line 30 x line 32.
+    L['31Y'] = 0;
+    L['31S'] = 0;
+    L['32Y'] = Math.round(C['3Y'] * 10000) / 100;
+    L['32S'] = combined ? Math.round(C['3S'] * 10000) / 100 : 100;
+    L['33Y'] = dollars(num(F['30Y']) * C['3Y']);
+    L['33S'] = combined ? dollars(num(F['30S']) * C['3S']) : 0;
+    L['35Y'] = L['33Y'] + num(F['34Y']);
+    L['35S'] = L['33S'] + num(F['34S']);
+    L['36'] = L['35Y'] + L['35S'];
+    // ---- Lines 42-56 with the new line 36 (MO-WFTC line 9 is the tax left after MO-TC and the property tax credit).
+    const W = {};
+    W['6'] = num(F['WFTC-6']);
+    W['7'] = L['36'];
+    W['8'] = Math.min(num(F['42']), L['36']) + num(F['43']);
+    W['9'] = Math.max(0, W['7'] - W['8']);
+    const fedInc = ctx.federal.incomeLines || {};
+    const investment = pos(fedInc['2a']) + pos(fedInc['2b']) + pos(fedInc['3b']) + Math.max(0, num(fedInc['7']));
+    const wftcOk = W['6'] > 0 && input.filingStatus !== 'married_separate' && investment <= rules.wftc.investmentIncomeLimit;
+    W['10'] = wftcOk ? Math.min(W['6'], W['9']) : 0;
+    L['44'] = W['10'];
+    Object.entries(W).forEach(([k, v]) => { L[`WFTC-${k}`] = v; });
+    L['45'] = num(F['37']) + num(F['38']) + num(F['41']) + num(F['42']) + num(F['43']) + L['44'];
+    L['49'] = Math.max(0, L['45'] - L['36']);
+    const pr = panelRows(ctx, 'mo-payments')[0] || {};
+    let left = L['49'];
+    const take = (v) => { const x = Math.min(left, dollars(pos(v))); left -= x; return x; };
+    L['50'] = take(pr.applyToNextYear);
+    L['51'] = take(pr.trustFunds);
+    L['52'] = take(pr.mostDeposit);
+    L['53'] = left;
+    L['56'] = Math.max(0, L['36'] - L['45']);
+    Object.entries(B).forEach(([k, v]) => { L[`NRI-B-${k}`] = v; });
+    Object.entries(C).forEach(([k, v]) => { L[`NRI-C-${k}`] = k.startsWith('3') ? Math.round(v * 10000) / 100 : v; });
+    // ---- Notes.
+    const pctText = combined ? `${L['32Y']}% (yourself) and ${L['32S']}% (spouse)` : `${L['32Y']}%`;
+    notes.unshift(`Part-year resident (Missouri ${py.label}): Form MO-1040 figures the tax on all your income and Form MO-NRI keeps the part earned while you lived in Missouri (Missouri income percentage ${pctText}, line 32).`);
+    notes.push('Missouri taxes "all income earned while living in Missouri" (MO-NRI Part B). Items without a W-2 state line were split by days of residence: assign interest, dividends, gains and other items to the period in which you received them.');
+    notes.push('A part-year resident may instead file as a full-year resident and take the credit for tax paid to other states (Form MO-CR), whichever is to your advantage; Form MO-CR for part-year residents is not figured yet (WP-M2).');
+    if (B['S'] || B['T'])
+        notes.push('MO-NRI lines S and T: the Missouri modifications are split to the Missouri column in the share of the income they relate to (typed lines by days of residence). Enter your own if they differ.');
+    if (combined)
+        notes.push('MO-NRI Part C on a combined return: each spouse\'s Missouri income is their own W-2 wages of the Missouri period plus the rest of the Missouri income in the line 1Y / 1S proportion.');
+    if (L['44'])
+        notes.push('Missouri Working Family Tax Credit: the form asks for a "resident individual"; it is figured here for a part-year resident, limited to the tax after the Missouri income percentage. Check that you qualify.');
+    if (num(F['34Y']))
+        notes.push('Lump sum distribution tax (line 34): owed only on a distribution received while Missouri was your state of legal residence.');
+    if (num(F['43']))
+        notes.push('Property tax credit (line 43) is taken as entered from Form MO-PTS.');
+    const credits = full.credits.filter(c => c.id !== 'wftc');
+    if (L['44'] > 0)
+        credits.push({ id: 'wftc', line: '44', label: 'Missouri Working Family Tax Credit', amount: L['44'], refundable: false });
+    const st = (line, label) => ({ line, label, amount: L[line] || 0 });
+    return {
+        ...full,
+        stateIncome: B['U'],
+        taxBeforeCredits: L['33Y'] + L['33S'],
+        credits,
+        lines: L,
+        steps: [st('6', 'Missouri adjusted gross income (all income)'), st('25', 'Total deductions'), st('26', 'Missouri taxable income'),
+            st('30Y', 'Tax on all income (yourself)'), st('30S', 'Tax on all income (spouse)'), st('NRI-B-U', 'Missouri income (MO-NRI line U)'),
+            st('32Y', 'Missouri income percentage (yourself)'), st('32S', 'Missouri income percentage (spouse)'), st('33Y', 'Missouri tax (yourself)'),
+            st('33S', 'Missouri tax (spouse)'), st('36', 'Total tax'), st('37', 'Missouri tax withheld'), st('44', 'Working Family Tax Credit'),
+            st('49', 'Overpayment'), st('56', 'Amount due')],
+        notes,
+        creditedStates: undefined,
+    };
+}
 const owner = [['taxpayer', 'Yourself'], ['spouse', 'Spouse']];
 const PANELS = [
     {
@@ -507,6 +652,7 @@ export const MO = {
     forms: { resident: 'Form MO-1040', nonresident: 'Form MO-1040 (Form MO-NRI)' },
     years: MO_RULES,
     computeResident: computeMo,
+    partYear: { method: 'income_ratio', form: 'Form MO-1040 with Form MO-NRI (part-year resident)', compute: computeMoPartYear },
     // Pre-M2: Missouri-source income less the year's federal-equivalent standard deduction carried by the old table (2024
     // amounts), on the year's chart.
     legacyNonresidentTax: (sourced, status, rules) => {

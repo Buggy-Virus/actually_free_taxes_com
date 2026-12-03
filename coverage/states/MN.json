@@ -270,12 +270,20 @@
     {
       "id": "MN.part_year",
       "category": "part_year",
-      "title": "Part-year resident return",
-      "form": "Schedule M1NR",
-      "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-      "status": "not_modeled",
-      "gap": "No move dates exist in the inputs, so the M1NR allocation of income earned while resident is not possible.",
-      "verified": null
+      "title": "Part-year resident return (Schedule M1NR income ratio)",
+      "form": "Form M1 line 13 with Schedule M1NR lines 1-32; Schedule M1CWFC line 16; Schedule M1CD lines 10-13",
+      "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1nr-25.pdf",
+      "status": "partial",
+      "gap": "Schedule M1NR is figured for part-year residents for 2024, 2025 and 2026 (2026 with the 2025 schedule's lines and the module's provisional 2026 figures): Column A and Column B (Minnesota portion) of lines 1-8 from the residency split (W-2 state lines; other items by days unless assigned), U.S. bond interest left out of line 2 Column B and subtracted in Column A on line 25, lines 17-20 by the instructions' shares (IRA and HSA by Minnesota earned income, qualified plans and the self-employment lines by self-employment income, line 20 student loan interest of the resident period in both columns), line 28 (0 below the filing threshold), line 30 to five places, line 32 = line 30 x Form M1 line 12; M1CWFC line 16 (line 15 x line 30, or the Worksheet for Line 16 ratio below the threshold) and M1CD lines 10-13. Remaining: Minnesota gross income for the filing threshold is read as line 15 Column B; lines 9, 13 and 14 Column B by days of residence; lines 10-12, 22 and 24 (Schedule M1MB) not modeled; alimony paid, educator and business expenses, moving and the early withdrawal penalty go on line 16 by the line 15 ratio instead of their own rules (lines 16, 20, 21); the self-employed health insurance deduction follows the self-employment share; M1CD line 11 is earned income times the Minnesota share of wages and self-employment income; the K-12 education credit, renter's credit and other M1C / M1REF credits are taken as entered; the credit for tax paid to other states (Schedule M1CR) for part-year residents is WP-M2.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1nr-25.pdf",
+        "finding": "Schedule M1NR 2025 (2026-07/m1nr-25.pdf) and 2024 (2025-11/m1nr-24.pdf) with instructions, read 2026-12-02: same lines both years; Column B = income received while a Minnesota resident plus Minnesota-source income while a nonresident; line 2 B excludes U.S. bond interest; line 20 'Part-year residents: ... enter the same total on line 20, columns A and B'; line 25 = Schedule M1M lines 14 and 22, Column B not subtracted; line 28 = 15B - 27B, 0 when Minnesota gross income is below $14,575 (2024) / $14,950 (2025); line 30 = 28 / 29 to five decimal places, 1.0 if 28 > 29; line 32 = line 30 x Form M1 line 12 to Form M1 line 13. Form M1 2025 line 13; M1 instructions 2024, 2025 and 2026 line 13 (same text). Schedule M1CWFC 2024 and 2025 line 16: part-year residents multiply line 15 by M1NR line 30 (Worksheet for Line 16 below the threshold); full-year nonresidents are not eligible. Schedule M1CD 2025 lines 10-13: earned income, the part taxable to Minnesota, ratio to five places, line 9 x ratio. No official part-year worked example found (Fact Sheet 2's example has no figures)."
+      },
+      "engineFile": "src/state-rules/mn.ts",
+      "engineAnchor": "function computeMnPartYear(ctx: StateContext, rules: MnYearRules)",
+      "testFile": "coverage/cases/states/MN.json",
+      "testAnchor": "MN.2025.part_year_single_move_out"
     },
     {
       "id": "MN.eitc",

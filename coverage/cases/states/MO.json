@@ -1222,6 +1222,143 @@
         "stateReturnsCalc.MO.lines.30Y": 2534,
         "stateReturnsCalc.MO.refund": 466
       }
+    },
+    {
+      "id": "MO.2025.part_year_single_move_out",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-NRI_2025.pdf",
+      "sourceNote": "Form MO-1040 2025 with Form MO-NRI 2025, part-year resident. Missouri January 1 - June 30 (181 of 365 days), then Texas. Line 1 = 73,650 (W-2s 40,000 Missouri + 30,000 Texas, interest 3,650) = line 6. Line 9 federal tax: taxable income 57,900 (standard deduction 15,750), 2025 Tax Table row 57,900-57,950 = 7,658; line 12 = 15% (Missouri AGI 50,001-100,000); line 13 = 7,658 x 15% = 1,148.70 = 1,149; line 14 = 15,750; line 25 = 16,899; line 26 = 73,650 - 16,899 = 56,751; line 30Y (2025 tax chart, over 9,191: 256 + 4.7% of the excess) = 256 + 47,560 x 4.7% = 2,491.32 = 2,491. MO-NRI Part B: line A = 40,000 (wages while living in Missouri), line B = 3,650 x 181/365 = 1,810 (split by days), U = 41,810; Part C line 2 = 73,650; line 3 = 56.77% = 57% (whole percent). Line 33Y = 2,491 x 57% = 1,419.87 = 1,420 = line 36. Withholding 1,500: refund 80.",
+      "covers": [
+        "MO.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MO",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MO.residentStatus": "part_year",
+        "stateReturnsCalc.MO.lines.9": 7658,
+        "stateReturnsCalc.MO.lines.13": 1149,
+        "stateReturnsCalc.MO.lines.26": 56751,
+        "stateReturnsCalc.MO.lines.30Y": 2491,
+        "stateReturnsCalc.MO.lines.NRI-B-U": 41810,
+        "stateReturnsCalc.MO.lines.32Y": 57,
+        "stateReturnsCalc.MO.lines.33Y": 1420,
+        "stateReturnsCalc.MO.totalTax": 1420,
+        "stateReturnsCalc.MO.refund": 80
+      }
+    },
+    {
+      "id": "MO.2024.part_year_single_move_in_treasury_interest",
+      "jurisdiction": "MO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-NRI_2024.pdf",
+      "sourceNote": "Form MO-1040 2024 with Form MO-NRI 2024, part-year resident with U.S. Treasury interest. Texas January 1 - June 30, Missouri July 1 - December 31 (184 of 366 days). W-2s 30,000 Texas + 35,000 Missouri (1,000 withheld); 1099-INT box 3 U.S. Treasury interest 3,660. Federal AGI 68,660; MO-A line 8 subtracts 3,660; line 5Y = line 6 = 65,000. Line 9 federal tax: taxable income 54,060 (standard deduction 14,600), 2024 Tax Table row 54,050-54,100 = 6,950; line 12 = 15%; line 13 = 6,950 x 15% = 1,042.50 = 1,043; line 14 = 14,600; line 26 = 65,000 - 15,643 = 49,357; line 30Y (2024 chart, over 8,911: 248 + 4.8%) = 248 + 40,446 x 4.8% = 2,189.41 = 2,189. MO-NRI Part B: line A = 35,000, line B = 3,660 x 184/366 = 1,840 (received while living in Missouri), P = R = 36,840; line T = the Missouri part of MO-A line 8 = 1,840; U = 35,000. Part C: 35,000 / 65,000 = 53.85% = 54%. Line 33Y = 2,189 x 54% = 1,182.06 = 1,182 = line 36. Withholding 1,000: owe 182.",
+      "covers": [
+        "MO.part_year"
+      ],
+      "input": {
+        "residentState": "MO",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "MO",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 35000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 35000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Treasury",
+              "amount": 0,
+              "treasuryInterest": 3660
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MO.residentStatus": "part_year",
+        "stateReturnsCalc.MO.lines.6": 65000,
+        "stateReturnsCalc.MO.lines.9": 6950,
+        "stateReturnsCalc.MO.lines.26": 49357,
+        "stateReturnsCalc.MO.lines.30Y": 2189,
+        "stateReturnsCalc.MO.lines.NRI-B-B": 1840,
+        "stateReturnsCalc.MO.lines.NRI-B-T": 1840,
+        "stateReturnsCalc.MO.lines.NRI-B-U": 35000,
+        "stateReturnsCalc.MO.lines.32Y": 54,
+        "stateReturnsCalc.MO.lines.33Y": 1182,
+        "stateReturnsCalc.MO.amountOwed": 182
+      }
     }
   ]
 }

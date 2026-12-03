@@ -15,8 +15,8 @@
  * row (the $0-20 row is 0), with each bracket's base amount rounded to cents as the schedule prints it; every printed
  * 2024 and 2025 row was checked against that rule.
  *
- * Left to other packages: part-year and nonresident Schedule M1NR (WP-M1, WP-M2; the nonresident tax below is the old
- * approximation), the credit for tax paid to other states (Schedule M1CR; WP-M2 uses the old generic formula until then),
+ * Part-year residents: Schedule M1NR (computeMnPartYear, WP-M1). Left to other packages: the nonresident Schedule M1NR
+ * (WP-M2; the nonresident tax below is the old approximation), the credit for tax paid to other states (Schedule M1CR; WP-M2 uses the old generic formula until then),
  * the return itself (WP-O3). Minnesota has no local income tax.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
@@ -434,6 +434,219 @@ function computeMn(ctx: StateContext, rules: MnYearRules): StateComputation {
   };
 }
 
+/**
+ * Part-year resident (WP-M1): Form M1 with Schedule M1NR. Sources, read 2026-12-02 on revenue.state.mn.us:
+ * Schedule M1NR 2024 (2025-11/m1nr-24.pdf) and 2025 (2026-07/m1nr-25.pdf) with their instructions (same lines both
+ * years); Form M1 2025 line 13 and the M1 instructions 2024, 2025 and 2026 (line 13); Schedule M1CWFC 2024 and 2025
+ * (line 16, Worksheet for Line 16); Schedule M1CD 2025 (lines 10-13). 2026 uses the 2025 schedule's lines (the 2026 M1
+ * instructions keep line 13 as it was; the 2026 M1NR was not read).
+ *
+ * Lines 1-15 and 16-27 have Column A (total) and Column B (Minnesota portion: received while a resident, plus
+ * Minnesota-source income while not). Line 28 = 15B - 27B (0 below the filing threshold), line 29 = 15A - 27A, line 30
+ * = 28 / 29 to five places (1.0 when 28 is more than 29, 0 when 28 is zero), line 32 = line 30 x Form M1 line 12 (the
+ * tax on all income as a full-year resident) to Form M1 line 13. Refundable credits: M1CWFC line 16 = line 15 x M1NR
+ * line 30; M1CD line 13 = line 9 x the Minnesota share of earned income (lines 10-12).
+ */
+function computeMnPartYear(ctx: StateContext, rules: MnYearRules): StateComputation {
+  const py = ctx.partYear!;
+  const fed = ctx.federal;
+  const input = ctx.input;
+  const full = computeMn(ctx, rules);
+  const F = full.lines;
+  const L: Record<string, number> = {};
+  const NR: Record<string, number> = {};
+  const notes = full.notes.slice();
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+  const share = (...keys: string[]) => {
+    const fedT = keys.reduce((t, k) => t + col(k).federal, 0);
+    return fedT ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / fedT)) : py.dayShare;
+  };
+  const both = (line: string, keys: string[]) => {
+    NR[`${line}A`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));
+    NR[`${line}B`] = dollars(keys.reduce((t, k) => t + col(k).state, 0));
+  };
+
+  // ---- Lines 1-8: federal income lines.
+  both('1', ['1z']);
+  both('2', ['2b', '3b']);
+  // Line 2, Column B: "Do not include any interest or mutual fund dividends you received from U.S. bonds" (the part of
+  // Schedule M1M line 14 within the Minnesota column). Column A subtracts all of line 14 on line 25.
+  const usBondB = dollars(num(F['M1M-14']) * share('2b', '3b'));
+  NR['2B'] = Math.max(0, NR['2B'] - usBondB);
+  both('3', ['s1-3']);
+  both('4', ['7']);
+  // "Do not enter a capital loss that exceeds the loss claimed in column A."
+  if (NR['4A'] < 0) NR['4B'] = Math.max(NR['4A'], NR['4B']);
+  both('5', ['4b', '5b']);
+  both('6', ['s1-5']);
+  both('7', ['s1-6']);
+  both('8', ['6b', 's1-1', 's1-2a', 's1-4', 's1-7', 's1-8b', 's1-8z']);
+  // Line 9: other states' bond interest and dividends (Schedule M1M lines 1 and 2), Column B "received while a
+  // Minnesota resident": split by days of residence (the split does not carry tax-exempt interest).
+  NR['9A'] = num(F['M1M-1']) + num(F['M1M-2']);
+  NR['9B'] = dollars(NR['9A'] * py.dayShare);
+  // Lines 10-12 (Schedule M1MB, M1REF line 10) are not modeled. Line 13: Schedule M1M line 3; line 14: Schedule M1NC
+  // (the typed M1M line 9 amount). Column B by days of residence.
+  ['10', '11', '12'].forEach(l => { NR[`${l}A`] = 0; NR[`${l}B`] = 0; });
+  NR['13A'] = num(F['M1M-3']);
+  NR['13B'] = dollars(NR['13A'] * py.dayShare);
+  NR['14A'] = num(F['M1M-9']);
+  NR['14B'] = dollars(NR['14A'] * py.dayShare);
+  const inc = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12', '13', '14'];
+  NR['15A'] = inc.reduce((t, l) => t + NR[`${l}A`], 0);
+  NR['15B'] = inc.reduce((t, l) => t + NR[`${l}B`], 0);
+
+  // ---- Lines 16-27: adjustments. Column A is the federal Schedule 1 Part II line except line 20 (the resident part in
+  // both columns) and line 25 (Schedule M1M lines 14 and 22).
+  const sa = fed.schedule1Adjustments;
+  let restA = dollars(num(col('adj').federal));
+  const takeA = (v: number) => { const x = Math.min(Math.max(0, restA), dollars(pos(v))); restA -= x; return x; };
+  const earnedShare = share('1z', 's1-3', 's1-6');
+  const seShare = share('s1-3', 's1-6');
+  const iraDed = (sa?.ira?.persons || []).reduce((t, p) => t + pos(p?.deduction), 0);
+  const seRet = takeA(num(sa?.seRetirement?.deduction));
+  const ira = takeA(iraDed);
+  NR['17A'] = seRet + ira;
+  // Qualified plans by the step 3 self-employment share; IRA by the Minnesota share of earned income.
+  NR['17B'] = Math.min(NR['17A'], dollars(seRet * seShare + ira * earnedShare));
+  NR['18A'] = takeA(num(sa?.hsa?.deduction));
+  NR['18B'] = Math.min(NR['18A'], dollars(NR['18A'] * earnedShare));
+  // Worksheet for line 19: Schedule SE line 3 allocable to Minnesota over the total (steps 1-5), and the self-employed
+  // health insurance deduction by the same share (steps 6-10; the split has no separate health insurance basis).
+  const seTax = takeA(pos(fed.otherTaxesCalc?.selfEmploymentTax) / 2);
+  const seHealth = takeA(pos(input.adjustments?.seHealthInsurance));
+  NR['19A'] = seTax + seHealth;
+  NR['19B'] = Math.min(NR['19A'], dollars(NR['19A'] * seShare));
+  // Line 20: "Part-year residents: ... enter the same total on line 20, columns A and B": student loan interest paid
+  // while a Minnesota resident (by days of residence here).
+  const sli = takeA(num(sa?.studentLoanInterest));
+  NR['20A'] = dollars(sli * py.dayShare);
+  NR['20B'] = NR['20A'];
+  // Line 16 holds what is left of the federal adjustments (educator, business expenses, moving, alimony paid, penalty):
+  // Column B by the line 15 ratio.
+  const ratio15 = NR['15A'] > 0 ? Math.min(1, Math.max(0, NR['15B'] / NR['15A'])) : py.dayShare;
+  NR['16A'] = Math.max(0, restA);
+  NR['16B'] = dollars(NR['16A'] * ratio15);
+  ['21', '22', '23', '24', '26'].forEach(l => { NR[`${l}A`] = 0; NR[`${l}B`] = 0; });
+  // Line 25: "Net U.S. bond interest and active military pay ... (add lines 14 and 22 of Schedule M1M)"; Column B:
+  // "not included in column B of lines 1 or 2. Do not subtract these amounts on line 27, column B."
+  NR['25A'] = num(F['M1M-14']) + num(F['M1M-22']);
+  NR['25B'] = 0;
+  const adj = ['16', '17', '18', '19', '20', '21', '22', '23', '24', '25', '26'];
+  NR['27A'] = adj.reduce((t, l) => t + NR[`${l}A`], 0);
+  NR['27B'] = adj.reduce((t, l) => t + NR[`${l}B`], 0);
+
+  // ---- Lines 28-32. "If your Minnesota gross income is below $14,950 [2024: $14,575] or the result is zero or less,
+  // enter 0." Minnesota gross income is read here as line 15, Column B.
+  const threshold = rules.standard.single;
+  const belowThreshold = NR['15B'] < threshold;
+  const nr28Full = Math.max(0, NR['15B'] - NR['27B']);
+  NR['28'] = belowThreshold ? 0 : nr28Full;
+  NR['29'] = NR['15A'] - NR['27A'];
+  const ratioOf = (n: number, d: number) => (n <= 0 ? 0 : n > d ? 1 : Math.round((n / d) * 100000 + 1e-9) / 100000);
+  const r30 = ratioOf(NR['28'], NR['29']);
+  NR['30-x100000'] = Math.round(r30 * 100000);
+  NR['31'] = F['12'];
+  NR['32'] = dollars(NR['31'] * r30);
+
+  // ---- Form M1 lines 12-19.
+  ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'].forEach(l => { L[l] = F[l]; });
+  L['13'] = NR['32'];
+  L['13a'] = NR['28'];
+  L['13b'] = NR['29'];
+  L['14a'] = F['14a'];
+  L['14b'] = F['14b'] || 0;
+  L['15'] = L['13'] + L['14a'] + L['14b'];
+  // Line 16: Schedule M1C without the credit for tax paid to other states (Schedule M1CR, WP-M2).
+  const cr = panelRows(ctx, 'mn-credits')[0] || {};
+  L['16'] = Math.min(L['15'], dollars(pos(cr.marriageCredit) + pos(cr.otherNonrefundable)));
+  L['17'] = L['15'] - L['16'];
+  L['18'] = F['18'];
+  L['19'] = L['17'] + L['18'];
+
+  // ---- Refundable credits (Schedule M1REF).
+  // M1CWFC line 16: line 15 x M1NR line 30; below the filing threshold, the Worksheet for Line 16 (15B - 27B over line
+  // 29, five places).
+  const cwfcRatio = belowThreshold ? ratioOf(nr28Full, NR['29']) : r30;
+  const C: Record<string, number> = {};
+  C['15'] = num(F['CWFC-15']);
+  C['16-x100000'] = Math.round(cwfcRatio * 100000);
+  C['16'] = dollars(C['15'] * cwfcRatio);
+  // M1CD lines 10-13: earned income (both spouses if married), the part taxable to Minnesota, the ratio to five places.
+  const CD: Record<string, number> = {};
+  CD['9'] = num(F['CD-9']);
+  const people: PersonRole[] = input.filingStatus === 'married_joint' ? ['taxpayer', 'spouse'] : ['taxpayer'];
+  CD['10'] = dollars(people.reduce((t, p) => t + Math.max(0, num(fed.personIncome?.[p]?.earnedIncome)), 0));
+  CD['11'] = dollars(CD['10'] * earnedShare);
+  const r12 = CD['10'] > 0 ? Math.min(1, Math.round((CD['11'] / CD['10']) * 100000 + 1e-9) / 100000) : 0;
+  CD['12-x100000'] = Math.round(r12 * 100000);
+  CD['13'] = dollars(CD['9'] * r12);
+  const k12 = dollars(pos(cr.k12Credit));
+  const renter = dollars(pos(cr.rentersCredit));
+  const otherRef = dollars(pos(cr.otherRefundable));
+  L['22'] = CD['13'] + C['16'] + k12 + renter + otherRef;
+
+  // ---- Payments.
+  L['20'] = F['20'];
+  L['21'] = F['21'];
+  L['23'] = L['20'] + L['21'] + L['22'];
+  L['24'] = Math.max(0, L['23'] - L['19']);
+  L['26'] = Math.max(0, L['19'] - L['23']);
+  L['30'] = Math.min(L['24'], dollars(pos(cr.applyToNextYear)));
+  L['29'] = L['24'] - L['30'];
+
+  // ---- Notes.
+  notes.unshift(`Part-year resident (Minnesota ${py.label}): Schedule M1NR figures the tax on all your income as if you were a full-year resident (Form M1 line 12, ${F['12'].toLocaleString('en-US')}) and keeps the part your Minnesota income is of your total income (line 30, ${r30.toFixed(5)}).`);
+  notes.push('Minnesota taxes income received while you were a Minnesota resident (Schedule M1NR, Column B). Items without a W-2 state line were split by days of residence: assign interest, dividends, gains and other items to the period in which you received them.');
+  if (belowThreshold) notes.push(`Your Minnesota income (Schedule M1NR line 15, Column B, read here as Minnesota gross income) is under $${threshold.toLocaleString('en-US')}: line 28 is 0, so no Minnesota tax; the Child and Working Family Credits use the Worksheet for Line 16.`);
+  if (NR['9A'] || NR['13A'] || NR['14A']) notes.push('Schedule M1NR lines 9, 13 and 14 (other states\' bond interest, M1M line 3, M1NC) are split to Column B by days of residence: enter the part received while a Minnesota resident if it differs.');
+  if (NR['16A']) notes.push('Schedule M1NR line 16 holds the federal adjustments without a line of their own here (educator and business expenses, moving, alimony paid, early withdrawal penalty): their Minnesota part is figured by the line 15 ratio. Alimony paid and the early withdrawal penalty belong to the resident period only (lines 20 and 21): adjust if that applies.');
+  if (NR['20A']) notes.push('Schedule M1NR line 20: student loan interest paid while a Minnesota resident is figured by days of residence, in both columns.');
+  if (usBondB) notes.push('U.S. bond interest (Schedule M1M line 14) is left out of Schedule M1NR line 2, Column B, and subtracted in Column A on line 25.');
+  if (C['15']) notes.push(`Child and Working Family Credits: Schedule M1CWFC line 15 (${C['15'].toLocaleString('en-US')}) times the Minnesota ratio is line 16 (${C['16'].toLocaleString('en-US')}).`);
+  if (CD['9']) notes.push('Child and dependent care credit: Schedule M1CD line 11 (earned income taxable to Minnesota) is your earned income times the Minnesota share of wages and self-employment income.');
+  if (k12 || renter) notes.push('K-12 education credit and renter\'s credit are taken as entered: enter the amounts figured for a part-year resident on Schedules M1ED and M1RENT.');
+  if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for tax paid to other states (Schedule M1CR) on income of the Minnesota resident period is not figured for a part-year resident yet (WP-M2).');
+
+  const lines: Record<string, number> = { ...F, ...L };
+  Object.entries(NR).forEach(([k, v]) => { lines[`NR-${k}`] = v; });
+  Object.entries(C).forEach(([k, v]) => { lines[`CWFC-${k}`] = v; });
+  Object.entries(CD).forEach(([k, v]) => { lines[`CD-${k}`] = v; });
+  lines['REF-1'] = CD['13'];
+  lines['REF-2'] = C['16'];
+  lines[`REF-${rules.refTotal}`] = L['22'];
+
+  const credits: StateCredit[] = [
+    { id: 'm1c_other', line: '16', label: 'Marriage credit and other nonrefundable credits (Schedules M1MA, M1C)', amount: L['16'], refundable: false },
+    { id: 'child_care', line: '22', label: 'Child and dependent care credit (Schedule M1CD line 13, part-year)', amount: CD['13'], refundable: true },
+    { id: 'cwfc', line: '22', label: 'Child Tax Credit and Working Family Credit (Schedule M1CWFC line 16, part-year)', amount: C['16'], refundable: true },
+    { id: 'm1ref_other', line: '22', label: 'K-12 education, renter\'s and other refundable credits (Schedule M1REF)', amount: k12 + renter + otherRef, refundable: true },
+  ].filter(c => c.amount > 0);
+  const otherTaxes: StateLine[] = [];
+  if (L['14a']) otherTaxes.push({ line: '14a', label: 'Other taxes (recapture, lump-sum, net investment income)', amount: L['14a'] });
+  if (L['18']) otherTaxes.push({ line: '18', label: 'Nongame Wildlife Fund contribution', amount: L['18'] });
+  const step = (l: string, label: string): StateLine => ({ line: l, label, amount: lines[l] || 0 });
+  return {
+    filingStatus: full.filingStatus,
+    filingStatusLabel: full.filingStatusLabel,
+    startingPoint: full.startingPoint,
+    stateIncome: NR['28'],
+    deductions: full.deductions,
+    exemptions: full.exemptions,
+    taxableIncome: L['9'],
+    taxBeforeCredits: L['13'],
+    credits,
+    otherTaxes,
+    payments: full.payments,
+    lines,
+    steps: [step('1', 'Federal adjusted gross income'), step('9', 'Minnesota taxable income (all income)'), step('12', 'Tax on all income'),
+      step('NR-15B', 'Schedule M1NR line 15, Minnesota portion'), step('NR-28', 'Minnesota income (M1NR line 28)'), step('NR-29', 'Total income (M1NR line 29)'),
+      step('NR-30-x100000', 'Minnesota ratio (x 100,000)'), step('13', 'Minnesota tax (M1NR line 32)'), step('16', 'Nonrefundable credits'),
+      step('19', 'Total tax'), step('23', 'Payments and refundable credits'), step('24', 'Refund'), step('26', 'Amount you owe')],
+    notes,
+  };
+}
+
 const PANELS: StatePanelDef[] = [
   {
     key: 'mn-facts', section: 'adjustments', title: 'Minnesota income facts',
@@ -505,6 +718,7 @@ export const MN: StateModule<MnYearRules> = {
   forms: { resident: 'Form M1', nonresident: 'Form M1 with Schedule M1NR' },
   years: MN_RULES,
   computeResident: computeMn,
+  partYear: { method: 'income_ratio', form: 'Form M1 with Schedule M1NR (part-year resident)', compute: computeMnPartYear },
   // Pre-M2: Minnesota-source income less the year's standard deduction for the status, on the year's schedule (the old
   // table did the same with 2024 single-derived brackets for every year).
   legacyNonresidentTax: (sourced, status, rules) => {

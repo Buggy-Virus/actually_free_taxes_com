@@ -22,14 +22,15 @@
  * Dakota adjustments, line 20 is the tax from the Tax Table (under $100,000) or the rate schedules, and lines 21-23 are
  * the credits.
  *
- * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2: Schedule ND-1NR, line 10; the nonresident tax
- * below is the old approximation), the credit for tax paid to other states (WP-M2: line 21 uses the old generic
+ * Part-year residents: Schedule ND-1NR (computeNdPartYear, WP-M1). Left to other packages: the nonresident return (WP-M2:
+ * Schedule ND-1NR, line 10; the nonresident tax below is the old approximation), the credit for tax paid to other states (WP-M2: line 21 uses the old generic
  * formula), Schedule ND-1FA farm income averaging and Schedule ND-1CS, the ND-1TC credits beyond a typed total,
  * Schedule ND-1UT interest (line 37), late filing penalty and interest (line 34) and the return itself (WP-O3).
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { formRatio } from './residency.js';
 
 const NDT = 'https://www.tax.nd.gov/sites/www/files/documents/forms/individual';
 
@@ -353,6 +354,177 @@ function computeNd(ctx: StateContext, rules: NdYearRules): StateComputation {
   };
 }
 
+/**
+ * Part-year resident return (WP-M1): Form ND-1 with Schedule ND-1NR (2024 and 2025 schedules, SFN 28724, the same lines
+ * both years; 2026 with the 2025 schedule). Form ND-1 is completed through line 19 with the part-year rules for lines 6
+ * (capital gain worksheet lines 4a-4d) and 13 (qualified dividends reported on Schedule ND-1NR line 2, Column B);
+ * Schedule ND-1NR then splits income into Column A (federal return) and Column B (the North Dakota portion), and
+ * line 23 = the Tax Table tax on ND-1 line 19 x the line 20 ratio = ND-1 line 20. The marriage penalty credit takes the
+ * same ratio (worksheet lines 15-16).
+ */
+function computeNdPartYear(ctx: StateContext, rules: NdYearRules): StateComputation {
+  const py = ctx.partYear!;
+  const fed = ctx.federal;
+  const input = ctx.input;
+  const full = computeNd(ctx, rules);
+  const F = full.lines;
+  const lines: Record<string, number> = { ...F };
+  const NR: Record<string, number> = {};
+  const notes = full.notes.filter(n => !n.startsWith('An overpayment under') && !n.startsWith('A tax due under') && !n.startsWith('Your North Dakota tax less withholding'));
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+  const share = (...keys: string[]) => {
+    const fedT = keys.reduce((t, k) => t + col(k).federal, 0);
+    return fedT ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / fedT)) : py.dayShare;
+  };
+
+  // ---- Form ND-1 line 6: worksheet lines 4a-4d "using only the capital gains and losses reportable to North Dakota"
+  // (the Schedule D lines are not split by period: line 4d is line 3 times the North Dakota share of Form 1040 line 7),
+  // line 5 the smaller of lines 3 and 4d.
+  if (F['CG-3'] > 0) {
+    lines['CG-4d'] = dollars(F['CG-3'] * share('7'));
+    lines['CG-5'] = Math.min(F['CG-3'], lines['CG-4d']);
+    lines['CG-6'] = Math.min(lines['CG-5'], F['CG-6']);
+    lines['CG-7'] = lines['CG-5'] - lines['CG-6'];
+    lines['CG-8'] = dollars(lines['CG-7'] * rules.capitalGainPct);
+    lines['6'] = lines['CG-8'];
+  }
+  // Line 13: "multiply the portion of the qualified dividends ... that are reported to North Dakota by 40%".
+  lines['13'] = dollars(pos((fed.incomeLines || {})['3a']) * share('3b') * rules.qualifiedDividendPct);
+  lines['17'] = ['5', '6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16'].reduce((s, l) => s + lines[l], 0);
+  lines['18'] = Math.max(0, lines['4b'] - lines['17']);
+  lines['19'] = lines['18'];
+
+  // ---- Schedule ND-1NR lines 1-9: Column A from the federal return, Column B the North Dakota portion (all income
+  // received while a resident, North Dakota-source income while a nonresident). "If part or all of a North Dakota
+  // income amount reportable in Column B was entered on Form ND-1, line 5, 7, 8, 9, 10, 11, 14, or 15 ... because it
+  // is exempt from North Dakota income tax, only enter the taxable portion in Column B."
+  const both = (line: string, keys: string[]) => {
+    NR[`${line}A`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));
+    NR[`${line}B`] = dollars(keys.reduce((t, k) => t + col(k).state, 0));
+  };
+  both('1', ['1z']);
+  NR['1B'] = Math.max(0, NR['1B'] - dollars(F['11'] * share('1z')));
+  both('2', ['2b', '3b']);
+  NR['2B'] = Math.max(0, NR['2B'] - dollars(F['5'] * share('2b', '3b'))); // "Do not enter interest from U.S. obligations."
+  both('3', ['s1-3']);
+  both('4', ['7', 's1-4']);
+  both('5', ['4b', '5b']);
+  // Railroad Retirement 1099-Rs, peace officer and military retirement benefits (lines 8, 9, 14) are exempt.
+  const tier1 = dollars(pos(fed.socialSecurity?.taxable)) - F['15'];
+  const exemptRetire = Math.max(0, F['8'] - Math.max(0, tier1)) + F['9'] + F['14'];
+  NR['5B'] = Math.max(0, NR['5B'] - dollars(exemptRetire * share('4b', '5b')));
+  both('6', ['s1-5']);
+  both('7', ['s1-6']);
+  both('8', ['6b', 's1-1', 's1-2a', 's1-7', 's1-8b', 's1-8z']);
+  // Taxable Social Security (and tier 1 Railroad Retirement) is subtracted in full on ND-1 lines 15 and 8: its taxable
+  // portion in Column B is nil.
+  NR['8B'] = Math.max(Math.min(0, NR['8B']), NR['8B'] - dollars(col('6b').state));
+  const inc = ['1', '2', '3', '4', '5', '6', '7', '8'];
+  NR['9A'] = inc.reduce((t, l) => t + NR[`${l}A`], 0);
+  NR['9B'] = inc.reduce((t, l) => t + NR[`${l}B`], 0);
+
+  // ---- Lines 10-15: adjustments.
+  const sa = fed.schedule1Adjustments;
+  let rest = dollars(num(col('adj').federal));
+  const take = (v: number) => { const x = Math.min(Math.max(0, rest), dollars(pos(v))); rest -= x; return x; };
+  const incomeRatio = NR['9A'] > 0 ? Math.min(1, Math.max(0, NR['9B'] / NR['9A'])) : py.dayShare;
+  // Line 10: "If you were a part-year resident, enter expenses paid while a North Dakota resident" (by days here).
+  NR['10A'] = take(num(sa?.studentLoanInterest));
+  NR['10B'] = dollars(NR['10A'] * py.dayShare);
+  // Line 12: Schedule 1 lines 15-17 by North Dakota self-employment income over total self-employment income.
+  NR['12A'] = take(pos(fed.otherTaxesCalc?.selfEmploymentTax) / 2) + take(num(sa?.seRetirement?.deduction)) + take(pos(input.adjustments?.seHealthInsurance));
+  NR['12B'] = dollars(NR['12A'] * share('s1-3', 's1-6'));
+  // Line 13: IRA deduction by North Dakota earned income over total earned income.
+  NR['13A'] = take((sa?.ira?.persons || []).reduce((t, p) => t + pos(p?.deduction), 0));
+  NR['13B'] = dollars(NR['13A'] * share('1z', 's1-3', 's1-6'));
+  // Line 14 (and line 11, moving expenses, not separated): HSA "by a ratio equal to North Dakota income divided by
+  // total income"; the other lines (educator, business expenses, penalty, alimony, Archer MSA, 24a-24z) by the same ratio.
+  NR['11A'] = 0;
+  NR['11B'] = 0;
+  NR['14A'] = Math.max(0, rest);
+  NR['14B'] = dollars(NR['14A'] * incomeRatio);
+  NR['15A'] = ['10', '11', '12', '13', '14'].reduce((t, l) => t + NR[`${l}A`], 0);
+  NR['15B'] = ['10', '11', '12', '13', '14'].reduce((t, l) => t + NR[`${l}B`], 0);
+
+  // ---- Lines 16-20: the North Dakota income ratio, "Round to nearest four decimal places. If line 18 is more than
+  // line 19, enter 1. If line 18 is zero, enter 0."
+  NR['16'] = NR['9A'] - NR['15A'];
+  NR['17'] = F['5'] + F['10'];
+  NR['18'] = Math.max(0, NR['9B'] - NR['15B']);
+  NR['19'] = Math.max(0, NR['16'] - NR['17']);
+  const ratio = NR['18'] <= 0 ? 0 : NR['18'] > NR['19'] ? 1 : formRatio(NR['18'], NR['19'], 4);
+  NR['20-x10000'] = Math.round(ratio * 10000);
+  // ---- Lines 21-23.
+  NR['21'] = lines['19'];
+  NR['22'] = ndTax(NR['21'], scheduleOf(ndFilingStatus(input.filingStatus)), rules);
+  NR['23'] = dollars(NR['22'] * ratio);
+  lines['20'] = NR['23'];
+
+  // ---- Credits. Line 21 (Schedule ND-1CR for part-year residents) is WP-M2. Line 22: worksheet lines 1-14 on the
+  // part-year line 18, then line 16 = line 14 x the Schedule ND-1NR line 20 ratio.
+  lines['21'] = 0;
+  if (F['MP-3a'] !== undefined) {
+    const MP = ndMarriagePenaltyCredit(lines['18'], [F['MP-3a'], F['MP-3b']], rules);
+    Object.entries(MP).forEach(([k, v]) => { lines[`MP-${k}`] = v; });
+    lines['MP-15-x10000'] = NR['20-x10000'];
+    lines['MP-16'] = dollars((MP['14'] || 0) * ratio);
+    lines['22'] = lines['MP-16'];
+  }
+  lines['24'] = lines['21'] + lines['22'] + lines['23'];
+  lines['25'] = Math.max(0, lines['20'] - lines['24']);
+
+  // ---- Bottom line (payments unchanged).
+  const over = Math.max(0, lines['28'] - lines['25']);
+  const due = Math.max(0, lines['25'] - lines['28']);
+  lines['29'] = over < rules.minimumAmount ? 0 : over;
+  const pay = panelRows(ctx, 'nd-payments')[0] || {};
+  let left = lines['29'];
+  const takeOver = (v: unknown) => { const x = Math.min(left, dollars(pos(v))); left -= x; return x; };
+  lines['30'] = takeOver(pay.creditForward);
+  lines['31'] = takeOver(pay.contributions);
+  const refund = lines['29'] - lines['30'] - lines['31'];
+  lines['32'] = refund < rules.minimumAmount ? 0 : refund;
+  lines['33'] = due < rules.minimumAmount ? 0 : due;
+  lines['35'] = lines['33'] > 0 ? dollars(pos(pay.contributionsWithTaxDue)) : 0;
+  lines['36'] = lines['33'] + lines['35'];
+  if (over > 0 && over < rules.minimumAmount) notes.push('An overpayment under $5 is not refunded (Form ND-1 line 29).');
+  if (due > 0 && due < rules.minimumAmount) notes.push('A tax due under $5 does not have to be paid (Form ND-1 line 33).');
+  if (lines['25'] - lines['26'] >= 1000) notes.push('Your North Dakota tax less withholding is $1,000 or more: interest on underpaid estimated tax may apply (Schedule ND-1UT, line 37), not figured here.');
+
+  notes.push(`Part-year resident (${py.label}): Schedule ND-1NR taxes your North Dakota taxable income at the Tax Table rate, times ${(ratio * 100).toFixed(2)}% (line 18 North Dakota income over line 19 total income).`);
+  notes.push('Schedule ND-1NR Column B holds all income received while a North Dakota resident and North Dakota-source income while a nonresident. Items are split by your entries or, failing those, by days of residence; the law counts income by when it was received, so assign each item to its period where the split differs.');
+  notes.push('Exempt amounts typed for Form ND-1 line 7 (American Indian income) and Schedule ND-1SA lines 4, 5 and 10 are not taken out of Schedule ND-1NR Column B here; take out the North Dakota part yourself if you have them. The Armed Forces active-duty pay of a nonresident period (line 10) is not figured.');
+  notes.push('Credit for income tax paid to another state by a part-year resident (Schedule ND-1CR, Form ND-1 line 21) is not figured here (WP-M2); income from Minnesota or Montana exempt under reciprocity is also WP-M2.');
+  if (input.filingStatus === 'married_joint') notes.push('Married filing jointly: Schedule ND-1NR is completed on a joint basis when either spouse was a nonresident for part or all of the year; each spouse\'s residency is shown at the top.');
+
+  const credits: StateCredit[] = [
+    { id: 'marriage_penalty', line: '22', label: 'Marriage penalty credit (times the Schedule ND-1NR ratio)', amount: lines['22'], refundable: false },
+    { id: 'other_credits', line: '23', label: 'Other credits (Schedule ND-1TC)', amount: lines['23'], refundable: false },
+  ].filter(c => c.amount > 0);
+  Object.entries(NR).forEach(([k, v]) => { lines[`NR-${k}`] = v; });
+  const step = (line: string, label: string): StateLine => ({ line, label, amount: lines[line] || 0 });
+  const steps: StateLine[] = [
+    step('1a', 'Federal adjusted gross income'), step('1b', 'Federal taxable income'), step('17', 'Total subtractions'),
+    step('18', 'North Dakota taxable income'), step('NR-9B', 'Schedule ND-1NR line 9, Column B: North Dakota income'),
+    step('NR-18', 'Schedule ND-1NR line 18: North Dakota source income'), step('NR-19', 'Schedule ND-1NR line 19: total income'),
+    step('NR-20-x10000', 'Schedule ND-1NR line 20: ratio (x 10,000)'), step('NR-22', 'Tax on line 19 from the Tax Table'),
+    step('20', 'Tax (Schedule ND-1NR line 23)'), step('22', 'Marriage penalty credit'), step('23', 'Other credits'),
+    step('25', 'Net tax liability'), step('28', 'Total payments'), step('32', 'Refund'), step('36', 'Balance due'),
+  ];
+
+  return {
+    ...full,
+    stateIncome: NR['18'],
+    taxableIncome: lines['18'],
+    taxBeforeCredits: lines['20'],
+    credits,
+    lines,
+    steps,
+    notes,
+    creditedStates: undefined,
+  };
+}
+
 const PANELS: StatePanelDef[] = [
   {
     key: 'nd-retirement', section: 'adjustments', title: 'North Dakota retirement exclusions',
@@ -425,6 +597,7 @@ export const ND: StateModule<NdYearRules> = {
   forms: { resident: 'Form ND-1', nonresident: 'Form ND-1 (Schedule ND-1NR)' },
   years: ND_RULES,
   computeResident: computeNd,
+  partYear: { method: 'income_ratio', form: 'Form ND-1 with Schedule ND-1NR (part-year resident)', compute: computeNdPartYear },
   // Pre-M2: North Dakota-source income less the old table's fixed standard deduction, on the year's rate schedule.
   legacyNonresidentTax: (sourced, status, rules) => {
     const s = scheduleOf(ndFilingStatus(status));

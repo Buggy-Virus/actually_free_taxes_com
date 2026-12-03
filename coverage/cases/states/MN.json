@@ -2787,6 +2787,275 @@
         "stateReturnsCalc.MN.lines.9": 54700,
         "stateReturnsCalc.MN.lines.10": 3240
       }
+    },
+    {
+      "id": "MN.2025.part_year_single_move_out",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1nr-25.pdf",
+      "sourceNote": "Schedule M1NR 2025 and Form M1 2025, part-year resident. Minnesota January 1 - June 30 (181 of 365 days), then Texas. Form M1: line 1 federal AGI 73,650 (W-2s 40,000 Minnesota + 30,000 Texas, interest 3,650); line 4 standard deduction single 14,950 (Standard Deduction Table 2025; AGI under the 238,950 Worksheet A threshold); line 9 = 58,700; line 10 from the Tax Table row 58,700-58,800 (single): 5.35% x 32,570 = 1,742.50 plus 6.8% x (58,750 - 32,570) = 1,780.24, total 3,522.74 = 3,523 = line 12. Schedule M1NR: line 1 A 70,000, B 40,000 (W-2 Minnesota state line); line 2 A 3,650, B 3,650 x 181/365 = 1,810 (received while a resident, split by days); line 15 A 73,650, B 41,810; lines 16-27 none; line 28 = 41,810 (over the 14,950 threshold); line 29 = 73,650; line 30 = 41,810 / 73,650 = 0.567685 = 0.56768 (five places); line 32 = 3,523 x 0.56768 = 1,999.94 = 2,000 = Form M1 line 13 = line 15 = line 19. Withholding 1,800: owe 200.",
+      "covers": [
+        "MN.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MN",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MN.residentStatus": "part_year",
+        "stateReturnsCalc.MN.lines.9": 58700,
+        "stateReturnsCalc.MN.lines.12": 3523,
+        "stateReturnsCalc.MN.lines.NR-1B": 40000,
+        "stateReturnsCalc.MN.lines.NR-2B": 1810,
+        "stateReturnsCalc.MN.lines.NR-15A": 73650,
+        "stateReturnsCalc.MN.lines.NR-28": 41810,
+        "stateReturnsCalc.MN.lines.NR-29": 73650,
+        "stateReturnsCalc.MN.lines.NR-30-x100000": 56768,
+        "stateReturnsCalc.MN.lines.13": 2000,
+        "stateReturnsCalc.MN.totalTax": 2000,
+        "stateReturnsCalc.MN.amountOwed": 200
+      }
+    },
+    {
+      "id": "MN.2024.part_year_mfj_move_in",
+      "jurisdiction": "MN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2025-11/m1nr-24.pdf",
+      "sourceNote": "Schedule M1NR 2024 and Form M1 2024, married filing jointly, part-year residents. Texas January 1 - June 30, Minnesota July 1 - December 31 (184 of 366 days). Form M1: line 1 = 98,660 (W-2s 50,000 Texas + 45,000 Minnesota, interest 3,660); line 4 standard deduction 29,150; line 9 = 69,510; Tax Table row 69,500-69,600 (married filing jointly, 2024 schedule): 5.35% x 46,330 = 2,478.66 plus 6.8% x (69,550 - 46,330) = 1,578.96, total 4,057.62 = 4,058 = line 12. Schedule M1NR: line 1 B 45,000; line 2 B 3,660 x 184/366 = 1,840; line 15 A 98,660, B 46,840; line 28 = 46,840; line 29 = 98,660; line 30 = 46,840 / 98,660 = 0.474761 = 0.47476; line 32 = 4,058 x 0.47476 = 1,926.58 = 1,927 = Form M1 line 13. Withholding 2,000: refund 73.",
+      "covers": [
+        "MN.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MN",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "MN",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 45000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MN.residentStatus": "part_year",
+        "stateReturnsCalc.MN.lines.12": 4058,
+        "stateReturnsCalc.MN.lines.NR-2B": 1840,
+        "stateReturnsCalc.MN.lines.NR-28": 46840,
+        "stateReturnsCalc.MN.lines.NR-30-x100000": 47476,
+        "stateReturnsCalc.MN.lines.13": 1927,
+        "stateReturnsCalc.MN.totalTax": 1927,
+        "stateReturnsCalc.MN.refund": 73
+      }
+    },
+    {
+      "id": "MN.2025.part_year_hoh_cwfc",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf",
+      "sourceNote": "Head of household with one child (born 2020), Minnesota January 1 - September 30, then Texas. Form M1 2025: line 1 = 30,000 (W-2s 24,000 Minnesota + 6,000 Texas); line 4 head of household 22,500; line 5 dependent exemption 1 x 5,200 (Worksheet for line 5, AGI under the phase-out); line 9 = 2,300; Tax Table row 2,300-2,400: 5.35% x 2,350 = 125.73 = 126 = line 12. Schedule M1NR 2025: line 15 A 30,000, B 24,000 (over the 14,950 threshold); line 28 = 24,000; line 29 = 30,000; line 30 = 0.80000; line 32 = 126 x 0.8 = 100.8 = 101 = M1 line 13 = line 19. Schedule M1CWFC 2025: line 3 = 9,480 (earned income cap), line 4 = 4% = 379, line 8 = 1 x 1,750, line 9 = 2,129, line 10 = 30,000 under line 11 (31,950), so line 15 = 2,129; line 16 (part-year: line 15 x M1NR line 30) = 2,129 x 0.8 = 1,703.2 = 1,703 = M1REF line 2. Withholding 300 + 1,703 = 2,003 less 101: refund 1,902.",
+      "covers": [
+        "MN.part_year"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MN",
+            "from": "2025-01-01",
+            "to": "2025-09-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-10-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 24000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 24000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          },
+          {
+            "box1": 6000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 6000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MN.residentStatus": "part_year",
+        "stateReturnsCalc.MN.lines.12": 126,
+        "stateReturnsCalc.MN.lines.NR-30-x100000": 80000,
+        "stateReturnsCalc.MN.lines.13": 101,
+        "stateReturnsCalc.MN.lines.CWFC-15": 2129,
+        "stateReturnsCalc.MN.lines.CWFC-16": 1703,
+        "stateReturnsCalc.MN.lines.REF-2": 1703,
+        "stateReturnsCalc.MN.totalTax": 101,
+        "stateReturnsCalc.MN.refund": 1902,
+        "stateReturnsCalc.MN.lines.9": 2300
+      }
+    },
+    {
+      "id": "MN.2025.part_year_below_filing_threshold",
+      "jurisdiction": "MN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1nr-25.pdf",
+      "sourceNote": "Schedule M1NR 2025 instructions, 'If your Minnesota gross income is below the minimum filing requirement, and you had tax withheld': line 28 is 0. Texas January 1 - November 30, Minnesota December 1 - 31. W-2s 60,000 Texas + 5,000 Minnesota (withheld 200). Line 15 B = 5,000, under 14,950: line 28 = 0, line 30 = 0, line 32 = 0 = Form M1 line 13. Refund of the 200 withheld.",
+      "covers": [
+        "MN.part_year"
+      ],
+      "input": {
+        "residentState": "MN",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-11-30"
+          },
+          {
+            "id": 2,
+            "state": "MN",
+            "from": "2025-12-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          },
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 5000,
+                "stateTaxWithheld": 200
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MN.residentStatus": "part_year",
+        "stateReturnsCalc.MN.lines.NR-15B": 5000,
+        "stateReturnsCalc.MN.lines.NR-28": 0,
+        "stateReturnsCalc.MN.lines.13": 0,
+        "stateReturnsCalc.MN.totalTax": 0,
+        "stateReturnsCalc.MN.refund": 200
+      }
     }
   ]
 }
