@@ -1,4 +1,4 @@
-import { bracketTax, dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
 import { ALLOCATION_LINES, daysInYear, formRatio } from './residency.js';
 const PDF = 'https://www.tax.virginia.gov/sites/default/files/vatax-pdf';
 const FORMS = 'https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax';
@@ -280,7 +280,7 @@ function figureVa(ctx, rules, creditPath) {
         ['1', '2', '3'].forEach(c => { soi[`4-${c}`] = soi[`1-${c}`] + soi[`2-${c}`] + soi[`3-${c}`]; });
         ['1', '2', '3'].forEach(c => { soi[`7-${c}`] = soi[`4-${c}`] - soi[`6-${c}`]; });
         if (py.items.some(i => i.parts.some(p => p.periodState !== 'VA' && p.sourceState === 'VA' && p.amount))) {
-            notes.push('Income sourced to Virginia while you lived in another state is not on Form 760PY: it is reported on a Virginia nonresident return, Form 763 (760PY instructions, "Which Form to File"), which is not figured yet (WP-M2).');
+            notes.push('Income sourced to Virginia while you lived in another state is not on Form 760PY: it is reported on a second Virginia return, Form 763 (760PY instructions, "Which Form to File"), which this app does not figure next to the 760PY (one return per state for a part-year resident).');
         }
     }
     // ---- Line 2: Schedule ADJ additions.
@@ -626,12 +626,24 @@ function figureVa(ctx, rules, creditPath) {
     // ---- Line 16: tax. Below the filing threshold the tax is $0.
     const threshold = joint ? rules.filingThreshold.joint : rules.filingThreshold.single;
     const belowThreshold = lines['9'] < threshold;
-    lines['16'] = belowThreshold ? 0 : vaTax(lines['15'], rules);
+    // 763 (WP-M2): lines 1-15 are figured as a resident; line 16 is the Nonresident Allocation Percentage (one decimal),
+    // line 17 the nonresident taxable income (line 15 x line 16), line 18 the tax on line 17. No Spouse Tax Adjustment.
+    const nr = ctx.residency === 'nonresident' ? ctx.nonresident : undefined;
+    let alloc = {};
+    if (nr) {
+        alloc = vaNonresidentAllocation(nr, adj['1']);
+        lines['16-x10'] = alloc['15-x10'];
+        lines['17'] = dollars(Math.max(0, lines['15']) * alloc['15-x10'] / 1000);
+        lines['16'] = belowThreshold ? 0 : vaTax(lines['17'], rules);
+    }
+    else
+        lines['16'] = belowThreshold ? 0 : vaTax(lines['15'], rules);
     // ---- Line 17: Spouse Tax Adjustment (Filing Status 2).
     let staLines = {};
-    lines['17'] = 0;
+    if (!nr)
+        lines['17'] = 0;
     // 760PY has no Spouse Tax Adjustment (a married couple may file the combined return, Filing Status 4, instead).
-    if (joint && lines['16'] > 0 && !py) {
+    if (joint && lines['16'] > 0 && !py && !nr) {
         // Separate VAGI (worksheet at the bottom of p. 12): the spouse's share of FAGI, entered or estimated from the
         // documents each spouse owns, plus the spouse's additions, less the spouse's subtractions.
         const sta = panelRows(ctx, 'va-sta')[0] || {};
@@ -651,7 +663,13 @@ function figureVa(ctx, rules, creditPath) {
         lines['17'] = r.sta;
         lines['17-spouse-vagi'] = spouseVagi;
     }
-    lines['18'] = Math.max(0, lines['16'] - lines['17']);
+    // 763: line 18 is the tax on line 17 (kept on '16' above while the 760 lines are figured); 763 has no line 16 amount.
+    if (nr) {
+        lines['18'] = lines['16'];
+        delete lines['16'];
+    }
+    else
+        lines['18'] = Math.max(0, lines['16'] - lines['17']);
     // ---- Payments: lines 19a to 22.
     const wh = stateWithholding(ctx);
     const whBy = { taxpayer: 0, spouse: 0 };
@@ -662,11 +680,10 @@ function figureVa(ctx, rules, creditPath) {
     lines['20'] = dollars(other.find(p => p.id === 'estimated')?.amount || 0);
     lines['21'] = dollars(other.find(p => p.id === 'prior_year_overpayment')?.amount || 0);
     lines['22'] = dollars(other.find(p => p.id === 'extension')?.amount || 0);
-    // ---- Line 24: credit for tax paid to another state. Until WP-M2 implements Schedule OSC, the old generic formula.
-    // 760PY: Schedule OSC for the Virginia period is WP-M2, so a part-year return claims none yet.
-    const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['18'], lines['9']);
-    if (py && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Credit for tax paid to another state on income of your Virginia period (760PY line 24, Schedule OSC) is not figured for a part-year resident yet (WP-M2). The income of your period outside Virginia is already left out (760PY line 7), and no credit is allowed on that income.');
+    // ---- Line 24: Schedule OSC (WP-M2). Form 760 and 760PY: line 4 is Virginia taxable income (760 line 15, 760PY line
+    // 16), line 7 the tax (line 18). Form 763: the credit for residents of AZ, CA, DC and OR (line 4 = 763 line 17).
+    const osc = vaScheduleOsc(ctx, { taxable: nr ? lines['17'] : lines['15'], tax: lines['18'] });
+    osc.notes.forEach(n => notes.push(n));
     lines['24'] = Math.min(lines['18'], dollars(osc.total));
     // ---- Line 23: Credit for Low-Income Individuals or Virginia EIC (Schedule ADJ lines 10-17).
     let credit23 = 0;
@@ -682,16 +699,18 @@ function figureVa(ctx, rules, creditPath) {
         adj['12'] = qualifiesLic ? sectionA : 0;
         adj['13'] = adj['12'] * rules.lowIncome.perExemption;
         adj['14'] = dollars(pos(fed.creditsCalc?.eitc));
-        const nonrefRate = py ? VA_PY_EIC_RATE : rules.eic.nonrefundableEicRate;
+        // 760PY and Schedule 763 ADJ line 15: 20% of the federal EIC, nonrefundable.
+        const nonrefRate = py || nr ? VA_PY_EIC_RATE : rules.eic.nonrefundableEicRate;
         const nonrefEic = nonrefRate === null ? 0 : dollars(adj['14'] * nonrefRate);
         if (nonrefRate !== null) {
             adj['15'] = nonrefEic;
             adj['16a'] = Math.max(adj['13'], nonrefEic);
         }
         // 760PY: line 16 is the greater of lines 13 and 15, line 17 the lower of it and the tax: no refundable credit.
-        adj['16b'] = py ? 0 : dollars(adj['14'] * rules.eic.refundableRate);
+        adj['16b'] = py || nr ? 0 : dollars(adj['14'] * rules.eic.refundableRate);
         const nonrefBase = nonrefRate === null ? adj['13'] : adj['16a'];
-        const room = rules.eic.nonrefundableAfterOsc ? Math.max(0, lines['18'] - lines['24']) : lines['18'];
+        // Schedule 763 ADJ line 17: the lesser of line 16 and Form 763 line 18 reduced by the Schedule OSC credit.
+        const room = rules.eic.nonrefundableAfterOsc || nr ? Math.max(0, lines['18'] - lines['24']) : lines['18'];
         const nonref = Math.min(nonrefBase, room);
         // Line 17: the option that benefits the filer most (a nonrefundable credit is worth only the tax it removes).
         const effectiveNonref = Math.min(nonref, Math.max(0, lines['18'] - lines['24']));
@@ -712,7 +731,7 @@ function figureVa(ctx, rules, creditPath) {
     // ---- Lines 26 to 36. Nonrefundable credits together cannot exceed line 18.
     let room = lines['18'];
     const take = (amt) => { const a = Math.min(amt, room); room -= a; return a; };
-    const order = rules.eic.nonrefundableAfterOsc ? ['24', '23', '25'] : ['23', '24', '25'];
+    const order = rules.eic.nonrefundableAfterOsc || nr ? ['24', '23', '25'] : ['23', '24', '25'];
     const allowed = {};
     order.forEach(l => { allowed[l] = l === '23' && credit23Refundable ? credit23 : take(lines[l]); });
     lines['23'] = allowed['23'];
@@ -751,7 +770,7 @@ function figureVa(ctx, rules, creditPath) {
         if (l === '23')
             credit(credit23Refundable ? 'va_eic_refundable' : 'low_income_or_eic', '23', credit23Refundable ? 'Refundable Virginia Earned Income Credit' : (adj['13'] && adj['13'] >= (adj['15'] || 0) ? 'Credit for Low-Income Individuals' : 'Virginia Earned Income Credit'), lines['23'], credit23Refundable);
         if (l === '24')
-            credit('other_states', '24', 'Credit for tax paid to another state (Schedule OSC; generic formula until WP-M2)', lines['24'], false);
+            credit('other_states', '24', nr ? 'Credit for tax paid to your home state (Schedule OSC, Form 763)' : 'Credit for tax paid to another state (Schedule OSC)', lines['24'], false);
         if (l === '25')
             credit('schedule_cr', '25', 'Schedule CR credits', lines['25'], false);
     });
@@ -767,7 +786,7 @@ function figureVa(ctx, rules, creditPath) {
     if (lines['31'])
         otherTaxes.push({ line: '31', label: 'Voluntary contributions (Schedule VAC)', amount: lines['31'] });
     const prefixed = (prefix, rec) => Object.fromEntries(Object.entries(rec).map(([k, v]) => [`${prefix}-${k}`, v]));
-    Object.assign(lines, prefixed('ADJ', adj), prefixed('A', A), prefixed('ALW', limitLines), prefixed('AGE', ageLines), prefixed('STA', staLines));
+    Object.assign(lines, prefixed('ADJ', adj), prefixed('A', A), prefixed('ALW', limitLines), prefixed('AGE', ageLines), prefixed('STA', staLines), prefixed('AL', alloc), osc.lines);
     // 760PY: the lines under their 760PY numbers, with the Schedule of Income (SOI-<line>-<column>).
     const out = py ? { ...vaPartYearLines(lines), ...prefixed('SOI', soi) } : lines;
     if (py) {
@@ -775,8 +794,20 @@ function figureVa(ctx, rules, creditPath) {
         if (married)
             notes.push('Married couples: Form 760PY lets each spouse prorate by his or her own period of residence, and offers the combined return (Filing Status 4) instead of the Spouse Tax Adjustment. This return uses one period for both spouses and Filing Status 2; Filing Status 4 is not figured.');
     }
+    if (nr) {
+        notes.unshift(`Nonresident: Form 763 figures your Virginia taxable income as if you were a resident (line 15, ${lines['15'].toLocaleString('en-US')}), keeps the Virginia share of your income (Nonresident Allocation Percentage ${(alloc['15-x10'] / 10).toFixed(1)}%: line 17, ${lines['17'].toLocaleString('en-US')}) and figures the tax on it (line 18).`);
+        if (nr.reciprocalWages)
+            notes.push('Your Virginia wages are exempt under the agreement with your home state (Form 763 instructions, "Exceptions for Certain Nonresidents"): they are left out of Column B; other Virginia income stays taxed. For Kentucky and District of Columbia residents the exception needs daily commuting and no place of abode in Virginia (not asked).');
+    }
     const step = (line, label) => ({ line, label, amount: out[line] });
-    const steps = py ? [
+    const steps = nr ? [
+        step('1', 'Federal adjusted gross income'), step('2', 'Additions (Schedule 763 ADJ)'), step('7', 'Subtractions (Schedule 763 ADJ)'),
+        step('9', 'Virginia adjusted gross income'), step(itemized ? '10' : '11', itemized ? 'Itemized deductions (Virginia Schedule A)' : 'Standard deduction'),
+        step('12', 'Exemptions'), step('15', 'Virginia taxable income computed as a resident'), step('16-x10', 'Nonresident allocation percentage (x10)'),
+        step('17', 'Nonresident taxable income'), step('18', 'Income tax'), step('23', 'Low-income credit or Virginia Earned Income Credit'),
+        step('24', 'Credit for tax paid to your home state (Schedule OSC)'), step('25', 'Schedule CR credits'), step('26', 'Total payments and credits'),
+        step('27', 'Tax you owe'), step('28', 'Overpayment'), step('35', 'Amount you owe'), step('36', 'Your refund'),
+    ] : py ? [
         step('1', 'Federal adjusted gross income'), step('2', 'Additions (Schedule 760PY ADJ)'), step('4', 'Age deduction (prorated)'),
         step('5', 'Social Security of the Virginia period'), step('6', 'State income tax refund received while a resident'),
         step('7', 'Income of the period outside Virginia (Schedule of Income)'), step('8', 'Subtractions (Schedule 760PY ADJ)'),
@@ -806,11 +837,11 @@ function figureVa(ctx, rules, creditPath) {
         comp: {
             filingStatus: status.code,
             filingStatusLabel: status.label,
-            startingPoint: { label: `Form ${py ? '760PY' : '760'} line 1: federal adjusted gross income`, amount: lines['1'] },
+            startingPoint: { label: `Form ${nr ? '763' : py ? '760PY' : '760'} line 1: federal adjusted gross income`, amount: lines['1'] },
             stateIncome: lines['9'],
             deductions: lines['10'] + lines['11'] + lines['13'],
             exemptions: lines['12'],
-            taxableIncome: lines['15'],
+            taxableIncome: nr ? lines['17'] : lines['15'],
             taxBeforeCredits: lines['18'],
             credits,
             otherTaxes,
@@ -819,6 +850,9 @@ function figureVa(ctx, rules, creditPath) {
             steps,
             notes,
             creditedStates: osc.credited,
+            // For another state's credit: Virginia AGI (Form 763: the Virginia-source income, allocation line 14 column B) and
+            // the tax less the nonrefundable credits other than Schedule OSC.
+            creditBase: { income: nr ? Math.max(0, alloc['14-B']) : Math.max(0, lines['9']), tax: Math.max(0, lines['18'] - (credit23Refundable ? 0 : lines['23']) - lines['25']) },
         },
     };
 }
@@ -855,6 +889,114 @@ export function estimateSpouseFagi(ctx) {
             t += num(sale.proceeds) - num(sale.costBasis) + num(sale.adjustmentAmount);
     });
     return dollars(t);
+}
+/** Schedule OSC: residents claim no credit for these states' tax (AZ, CA, OR credit it on their nonresident return; DC refunds it). On Form 763 Virginia credits residents of these states. */
+export const VA_OSC_NONRESIDENT = ['AZ', 'CA', 'DC', 'OR'];
+/** Border State Computation (760 booklet, Special Circumstances). */
+export const VA_BORDER_STATES = ['KY', 'MD', 'NC', 'WV'];
+/** States whose residents' Virginia wages, and whose tax on a Virginia resident's wages, the exceptions cover. */
+export const VA_RECIPROCAL = ['DC', 'KY', 'MD', 'PA', 'WV'];
+/** Schedule OSC line 3 categories: earned or business income and capital gains (wages, business, farm, gains). */
+const VA_OSC_QUALIFYING = ['1z', 's1-3', 's1-6', '7', 's1-4'];
+/** A percentage to one decimal place, as a whole number of tenths, between 0.1% and 100% (Schedule OSC line 8). */
+function vaPctX10(n, d) {
+    if (d <= 0)
+        return 1000;
+    return Math.min(1000, Math.max(1, Math.round((n / d) * 1000 + 1e-9)));
+}
+/**
+ * WP-M2: Form 763 Nonresident Allocation Percentage (2024 and 2025 instructions). Column A lines 1-11 the federal income
+ * by type (not reduced by adjustments), line 12 Schedule 763 ADJ line 1; Column B the Virginia-source part from the
+ * income split (reciprocal wages already out). Line 15 = line 14 B / line 14 A to one decimal place, 0% to 100%, as
+ * tenths (`15-x10`). Federal Social Security and state tax refunds are not on the table.
+ */
+export function vaNonresidentAllocation(nr, otherStateInterest) {
+    const rows = [['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-2a']], ['5', ['s1-3']], ['6', ['7']], ['7', ['s1-4']],
+        ['8', ['4b', '5b']], ['9', ['s1-5']], ['10', ['s1-6']], ['11', ['s1-7', 's1-8b', 's1-8z']]];
+    const L = {};
+    rows.forEach(([ln, keys]) => {
+        L[`${ln}-A`] = dollars(keys.reduce((t, k) => t + num(nr.lines[k]?.federal), 0));
+        L[`${ln}-B`] = dollars(keys.reduce((t, k) => t + num(nr.lines[k]?.state), 0));
+    });
+    L['12-A'] = dollars(otherStateInterest);
+    L['12-B'] = 0;
+    L['14-A'] = rows.reduce((t, [ln]) => t + L[`${ln}-A`], 0) + L['12-A'];
+    L['14-B'] = rows.reduce((t, [ln]) => t + L[`${ln}-B`], 0);
+    L['15-x10'] = L['14-B'] <= 0 ? 0 : L['14-A'] <= 0 ? 1000 : Math.min(1000, Math.round((L['14-B'] / L['14-A']) * 1000 + 1e-9));
+    return L;
+}
+/**
+ * WP-M2: Schedule OSC, Credit for Tax Paid to Another State (2024 and 2025 schedules; 760 booklet and 763 instructions).
+ * One computation per state, lines `OSC-<ST>-3` to `OSC-<ST>-10` (line 8 as tenths of a percent, `OSC-<ST>-8-x10`).
+ * Form 760 / 760PY: no credit for AZ, CA, OR or DC tax; line 3 is the income of the Virginia resident period the income
+ * split sources to that state, limited to earned or business income and capital gains (wages of a KY, MD, PA, WV or DC
+ * job left out: exempt there), at most the income that state's return taxes; line 5 that state's tax after its own
+ * credits, in the share of line 3 in its income (only tax on qualifying income); line 8 = line 3 / line 4 (the Border
+ * State Computation's 100% when the only other state is KY, MD, NC or WV, the income is wages or business income and
+ * Virginia taxable income is at least line 3); line 9 = line 7 x line 8; line 10 = lesser of lines 5 and 9. Form 763:
+ * the home return of a resident of AZ, CA, DC or OR; line 3 its taxable income, line 4 Form 763 line 17, line 8 = line 4
+ * / line 3, line 9 = line 5 x line 8, line 10 = lesser of lines 7 and 9.
+ */
+export function vaScheduleOsc(ctx, home) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    const nonresident = ctx.residency === 'nonresident';
+    const put = (st, k, v) => { out.lines[`OSC-${st}-${k}`] = v; };
+    if (nonresident) {
+        const homes = ctx.nonresident?.homeStates || [];
+        const returns = ctx.otherStateReturns.filter(r => VA_OSC_NONRESIDENT.includes(r.state) && homes.includes(r.state) && r.hasIncomeTax && otherStateBase(r).tax > 0);
+        for (const r of returns) {
+            const base = otherStateBase(r);
+            const o3 = dollars(Math.max(0, r.stateTaxableIncome > 0 ? r.stateTaxableIncome : base.income));
+            const o4 = dollars(Math.max(0, home.taxable));
+            const o5 = dollars(base.tax);
+            const o7 = dollars(Math.max(0, home.tax));
+            const pct = o4 <= 0 ? 0 : vaPctX10(o4, o3);
+            const o9 = dollars(o5 * pct / 1000);
+            const o10 = Math.min(o7, o9);
+            [['3', o3], ['4', o4], ['5', o5], ['7', o7], ['8-x10', pct], ['9', o9], ['10', o10]].forEach(([k, v]) => put(r.state, k, v));
+            out.total += o10;
+            out.credited.push({ fromState: r.state, sourceTaxPaid: o5, homeAttributableTax: o9, creditAllowed: o10 });
+            out.notes.push(`Schedule OSC (Form 763): Virginia credits the ${r.state} tax on the income both tax: ${r.state} tax ${o5} x ${(pct / 10).toFixed(1)}% (Virginia taxable income ${o4} / ${r.state} taxable income ${o3}) = ${o9}; credit ${o10}.`);
+        }
+        return out;
+    }
+    const all = creditableReturns(ctx);
+    const skipped = all.filter(r => VA_OSC_NONRESIDENT.includes(r.state)).map(r => r.state);
+    const returns = all.filter(r => !VA_OSC_NONRESIDENT.includes(r.state));
+    let nonQualifying = false;
+    for (const r of returns) {
+        const base = otherStateBase(r);
+        const by = sourcedWhileResident(ctx, r);
+        const wages = VA_RECIPROCAL.includes(r.state) ? 0 : num(by['1z']);
+        const other = VA_OSC_QUALIFYING.filter(k => k !== '1z').reduce((t, k) => t + num(by[k]), 0);
+        const qual = Math.max(0, wages + other);
+        if (num(by['11']) > qual + 0.5)
+            nonQualifying = true;
+        const o3 = dollars(Math.min(qual, base.income));
+        if (o3 <= 0)
+            continue;
+        const o4 = dollars(Math.max(0, home.taxable));
+        const o5 = dollars(base.income > o3 ? base.tax * o3 / base.income : base.tax);
+        const o7 = dollars(Math.max(0, home.tax));
+        const earnedOrBusiness = wages + num(by['s1-3']);
+        const border = returns.length === 1 && VA_BORDER_STATES.includes(r.state) && Math.abs(qual - earnedOrBusiness) < 0.5 && o4 >= o3;
+        const pct = border ? 1000 : vaPctX10(o3, o4);
+        const o9 = dollars(o7 * pct / 1000);
+        const o10 = Math.min(o5, o9);
+        [['3', o3], ['4', o4], ['5', o5], ['7', o7], ['8-x10', pct], ['9', o9], ['10', o10]].forEach(([k, v]) => put(r.state, k, v));
+        if (border)
+            put(r.state, 'border', 1);
+        out.total += o10;
+        out.credited.push({ fromState: r.state, sourceTaxPaid: o5, homeAttributableTax: o9, creditAllowed: o10 });
+        out.notes.push(`Schedule OSC for ${r.state}: qualifying income ${o3} of Virginia taxable income ${o4} (${(pct / 10).toFixed(1)}%${border ? ', Border State Computation' : ''}) x Virginia tax ${o7} = ${o9}; ${r.state} tax ${o5}; credit ${o10}.`);
+    }
+    if (skipped.length)
+        out.notes.push(`No Virginia credit for tax paid to ${skipped.join(', ')}: claim it on that state's nonresident return (Arizona, California, Oregon) or get the District of Columbia withholding refunded (760 booklet, "Exceptions").`);
+    if (nonQualifying)
+        out.notes.push('Schedule OSC counts only earned or business income and capital gains taxed by both states: rent, interest, dividends, pensions and other income taxed by the other state get no Virginia credit (rent and K-1 income that is business income are not told apart: both are left out).');
+    if (out.credited.length)
+        out.notes.push('Schedule OSC takes the other state\'s income and tax from its return as figured here (its tax after its own credits, its income as its return defines it, not its taxable income after deductions).');
+    return out;
 }
 function computeVa(ctx, rules) {
     const base = figureVa(ctx, rules, false);
@@ -1034,7 +1176,12 @@ export const VA = {
     computeResident: computeVa,
     // WP-M1: Form 760PY with the Virginia Schedule of Income: figureVa reads ctx.partYear (the "760PY" branches).
     partYear: { method: 'prorated_deductions', form: 'Form 760PY (part-year resident)', compute: computeVa },
-    // Pre-M2: the old table's nonresident method (income sourced to Virginia less the whole standard deduction), with
+    // WP-M2: Form 763, figureVa reads ctx.nonresident (the "763" branches): tax on line 15 times the allocation percentage.
+    nonresident: { method: 'income_ratio', form: 'Form 763 (nonresident)', compute: computeVa },
+    // WP-M2: Schedule OSC; figureVa calls vaScheduleOsc at line 24. On Form 763 Virginia credits the tax residents of these
+    // states pay at home (763 instructions, "Credit For Taxes Paid To Another State").
+    otherStateCredit: { form: 'Schedule OSC', nonresidentCreditFor: VA_OSC_NONRESIDENT, compute: (ctx, _rules, home) => vaScheduleOsc(ctx, { taxable: home.income, tax: home.tax }) },
+    // Not used while `nonresident` is set. Pre-M2: the old table's nonresident method (income sourced to Virginia less the whole standard deduction), with
     // this year's standard deduction and the one rate schedule for every status.
     legacyNonresidentTax: (sourced, status, rules) => {
         const s = vaFilingStatus(status).code;
@@ -1042,7 +1189,8 @@ export const VA = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: r2(bracketTax(taxable, rules.brackets)), deduction };
     },
-    // Booklet p. 7 (filing exceptions for nonresidents): DC, KY, MD, PA, WV. Until WP-M2, as in the old table.
+    // Form 763 instructions, "Exceptions for Certain Nonresidents" (2024 and 2025): salaries and wages of residents of KY
+    // and DC (daily commuters without a Virginia abode) and of MD, PA and WV (taxed at home) are exempt. Wages only.
     reciprocalWith: ['DC', 'KY', 'MD', 'PA', 'WV'],
     panels: PANELS,
 };

@@ -2319,6 +2319,190 @@
         "stateReturnsCalc.VA.totalTax": 1171,
         "stateReturnsCalc.VA.amountOwed": 171
       }
+    },
+    {
+      "id": "VA.2025.nonresident_nv_wages",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-763-instructions.pdf",
+      "sourceNote": "2025 Form 763 and instructions (Nonresident Allocation Percentage Table lines 1-15, line 16 'one decimal place ... 0.3163 becomes 31.6%', line 17, line 18 from the Tax Rate Schedule). Single, Nevada resident: Virginia W-2 60,000 (Virginia withholding 2,500), Nevada W-2 40,000. Line 9 VAGI = 100,000; line 11 standard deduction 8,750; line 12 exemption 930; line 15 = 100,000 - 9,680 = 90,320. Allocation table line 14: column A 100,000, column B 60,000; line 15 = 60.0%. Line 17 = 90,320 x 60.0% = 54,192. Line 18 = 720 + (54,192 - 17,000) x 5.75% = 2,858.54 = 2,859. Line 19a 2,500; owed 359.",
+      "covers": [
+        "VA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.15": 90320,
+        "stateReturnsCalc.VA.lines.AL-14-B": 60000,
+        "stateReturnsCalc.VA.lines.16-x10": 600,
+        "stateReturnsCalc.VA.lines.17": 54192,
+        "stateReturnsCalc.VA.lines.18": 2859,
+        "stateReturnsCalc.VA.totalTax": 2859,
+        "stateReturnsCalc.VA.amountOwed": 359
+      }
+    },
+    {
+      "id": "VA.2024.nonresident_md_reciprocity_rent",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-763-instructions.pdf",
+      "sourceNote": "Two-state case. 2024 Form 763 instructions ('Exceptions for Certain Nonresidents': a Maryland resident's Virginia wages are exempt; other Virginia income stays taxed), 2024 Maryland Form 502CR Part A (Group II: Virginia is reciprocal for wages only). Single, Maryland resident: Virginia W-2 50,000; rental property in Virginia 18,000 - 5,000 - 3,000 = 10,000. Form 763: line 9 VAGI 60,000; line 15 = 60,000 - 8,500 - 930 = 50,570; allocation table line 14 column A 60,000, column B 10,000 (wages left out); 16.7%; line 17 = 50,570 x 16.7% = 8,445.19 = 8,445; line 18 = 60 + 60 + (8,445 - 5,000) x 5% = 292.25 = 292. Maryland 502CR Part A credits the 292 (A-VA-15).",
+      "covers": [
+        "VA.nonresident_sourcing",
+        "VA.reciprocity"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MD",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 18000,
+            "expenses": 5000,
+            "depreciation": 3000,
+            "propertyState": "VA"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.AL-14-A": 60000,
+        "stateReturnsCalc.VA.lines.AL-14-B": 10000,
+        "stateReturnsCalc.VA.lines.16-x10": 167,
+        "stateReturnsCalc.VA.lines.17": 8445,
+        "stateReturnsCalc.VA.totalTax": 292,
+        "stateReturnsCalc.MD.lines.A-VA-15": 292
+      }
+    },
+    {
+      "id": "VA.2025.resident_pa_1099nec_osc",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
+      "sourceNote": "Two-state case. 2025 Schedule OSC and the 760 booklet's Schedule OSC instructions (qualifying income: earned income, business income, gains from tangible property; line 8 'If filing Form 760 ... divide Line 3 by Line 4 ... one decimal place'), 2025 PA-40. Single, Virginia resident: Virginia W-2 60,000; 1099-NEC 20,000 for work in Pennsylvania (business income, not covered by the PA-VA wage agreement). Federal AGI = 80,000 - half SE tax (20,000 x 92.35% x 15.3% / 2 = 1,413) = 78,587. Form 760 line 15 = 78,587 - 8,750 - 930 = 68,907; line 16/18 = 720 + 51,907 x 5.75% = 3,704.65 = 3,705. PA-40 (nonresident): net profits 20,000 x 3.07% = 614. OSC: line 3 = 20,000; line 4 = 68,907; line 5 = 614; line 7 = 3,705; line 8 = 29.0%; line 9 = 1,074.45 = 1,074; line 10 = 614. Line 24 = 614; tax 3,091.",
+      "covers": [
+        "VA.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "VA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "N",
+              "amount": 20000,
+              "state": "PA"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 614,
+        "stateReturnsCalc.VA.lines.15": 68907,
+        "stateReturnsCalc.VA.lines.18": 3705,
+        "stateReturnsCalc.VA.lines.OSC-PA-3": 20000,
+        "stateReturnsCalc.VA.lines.OSC-PA-8-x10": 290,
+        "stateReturnsCalc.VA.lines.OSC-PA-9": 1074,
+        "stateReturnsCalc.VA.lines.OSC-PA-10": 614,
+        "stateReturnsCalc.VA.lines.24": 614,
+        "stateReturnsCalc.VA.totalTax": 3091
+      }
+    },
+    {
+      "id": "VA.2025.nonresident_ca_reverse_osc",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-763-instructions.pdf",
+      "sourceNote": "Two-state case. 2025 Form 763 line 24 instructions (Virginia credits nonresidents who live in Arizona, California, the District of Columbia or Oregon on Schedule OSC) and 2025 Schedule OSC (line 8 'If filing Form 763, divide Line 4 by Line 3'; line 9 'multiply Line 5 by Line 8'; line 10 'the lesser of Line 7 or Line 9'). California gives no credit for Virginia tax (Virginia is on its reverse-credit list). Single, California resident: California W-2 80,000; Virginia W-2 40,000 (Virginia withholding 1,800). Form 763: line 15 = 120,000 - 8,750 - 930 = 110,320; 33.3%; line 17 = 36,736.56 = 36,737; line 18 = 720 + 19,737 x 5.75% = 1,854.88 = 1,855. California (as figured here): taxable income 114,294, tax 6,915. OSC: line 3 = 114,294; line 4 = 36,737; line 5 = 6,915; line 7 = 1,855; line 8 = 32.1%; line 9 = 6,915 x 32.1% = 2,219.72 = 2,220; line 10 = 1,855. Virginia tax 0; refund 1,800.",
+      "covers": [
+        "VA.credit_other_states",
+        "VA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 80000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.17": 36737,
+        "stateReturnsCalc.VA.lines.18": 1855,
+        "stateReturnsCalc.VA.lines.OSC-CA-8-x10": 321,
+        "stateReturnsCalc.VA.lines.OSC-CA-9": 2220,
+        "stateReturnsCalc.VA.lines.24": 1855,
+        "stateReturnsCalc.VA.totalTax": 0,
+        "stateReturnsCalc.VA.refund": 1800,
+        "stateReturnsCalc.CA.totalTax": 6915
+      }
     }
   ]
 }
