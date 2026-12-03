@@ -1,5 +1,5 @@
-import { formRatio } from './residency.js';
-import { dollars, legacyOtherStateCredit, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding } from './common.js';
+import { ALLOCATION_LINES, formRatio, incomeSourcedWhileResident } from './residency.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, sourcedWhileResident, stateWithholding } from './common.js';
 import { computeEic } from '../family-credits.js';
 import { TAX_CONSTANTS } from '../tax-engine.js';
 const CUR = 'https://tax.illinois.gov/content/dam/soi/en/web/tax/forms/incometax/documents/currentyear/individual';
@@ -255,7 +255,7 @@ const SCHEDULE_M_SUBTRACTIONS = [
  * resident. Column A is the federal amount, Column B the Illinois portion from the residency split (income received
  * while an Illinois resident plus Illinois-source income while not). Returns the lines with the prefix 'NR-'.
  */
-export function ilScheduleNr(py, il, fed, input, rate) {
+export function ilScheduleNr(py, il, fed, input, rate, nr) {
     const L = {};
     const col = (k) => py.lines[k] || { federal: 0, state: 0, resident: 0, sourced: 0, basis: 'days' };
     // Step 3, Lines 5-19: federal Form 1040 / Schedule 1 lines, as the schedule lists them.
@@ -285,21 +285,46 @@ export function ilScheduleNr(py, il, fed, input, rate) {
     const restShare = col('adj').federal ? col('adj').state / col('adj').federal : py.dayShare;
     L['NR-31'] = dollars(iraB);
     L['NR-36A'] = dollars(adjA);
-    L['NR-36'] = dollars(student + alimony + iraB + rest * restShare);
+    if (nr) {
+        // Nonresident instructions: Line 24 (HSA), 30 (alimony paid), 32 (student loan interest) and 34 (Archer MSA) are
+        // the Column A amount; Lines 26-28 (self-employment) are Column A times the ISE decimal (self-employment income in
+        // Column B over Schedule SE income). The app holds the other adjustments as one total, so the rest (mostly the
+        // self-employment lines) takes the ISE decimal.
+        const hsa = Math.min(Math.max(0, adjA - student - alimony - ira), pos(fed.schedule1Adjustments?.hsa?.deduction));
+        const seA = col('s1-3').federal + col('s1-6').federal;
+        const seB = col('s1-3').state + col('s1-6').state;
+        const ise = seA > 0 ? Math.min(1, Math.max(0, seB / seA)) : 0;
+        const restNr = Math.max(0, adjA - student - alimony - ira - hsa);
+        L['NR-24'] = dollars(hsa);
+        L['NR-36'] = dollars(student + alimony + hsa + iraB + restNr * ise);
+    }
+    else {
+        L['NR-36'] = dollars(student + alimony + iraB + rest * restShare);
+    }
     L['NR-37'] = il['1'];
     L['NR-38'] = L['NR-21'] - L['NR-36'];
+    const m = nr ? nr.m : {};
+    const mv = (k) => pos(m[k]);
     // Step 4. Line 39: tax-exempt interest received as an Illinois resident (in the proportion of the interest line).
+    // Nonresidents: "Interest and dividends, except from a business, are not taxed by Illinois."
     const interest = col('2b');
     const residentInterestShare = interest.federal ? interest.resident / interest.federal : py.dayShare;
-    L['NR-39'] = dollars(il['2'] * residentInterestShare);
+    L['NR-39'] = nr ? 0 : dollars(il['2'] * residentInterestShare);
     // Line 40 / 44: the Schedule M items received while a resident; the app holds them as totals, so by days of residence.
-    L['NR-40'] = dollars(il['3'] * py.dayShare);
+    // Nonresidents (Line 40): the recapture of Illinois 529 and ABLE deductions (Schedule M Lines 7 and 9). Additions from
+    // Schedules K-1-P and K-1-T and the Form IL-4562 amounts count only in the Illinois share the schedules report,
+    // which the app does not hold: they are left out (a note says so).
+    L['NR-40'] = nr ? mv('7') + mv('9') : dollars(il['3'] * py.dayShare);
     L['NR-41'] = L['NR-38'] + L['NR-39'] + L['NR-40'];
     // Line 42: "For most taxpayers, this is the total of Column B, Lines 13, 14, and 18", up to IL-1040 Line 5.
-    L['NR-42'] = Math.min(il['5'], Math.max(0, L['NR-13'] + L['NR-14'] + L['NR-18']));
+    // Nonresidents: "Do not enter an amount on this line."
+    L['NR-42'] = nr ? 0 : Math.min(il['5'], Math.max(0, L['NR-13'] + L['NR-14'] + L['NR-18']));
     // Line 43: the Illinois overpayment included in Column B, Line 8.
     L['NR-43'] = Math.min(il['6'], Math.max(0, L['NR-8']));
-    L['NR-44'] = dollars(il['7'] * py.dayShare);
+    // Nonresidents (Line 44): Bright Start / Bright Directions / College Illinois contributions (M-13), claim of right
+    // (M-15), job training (M-16), Illinois ABLE contributions (M-20) in full; military pay (M-21) to the extent it is in
+    // Column B, Line 5. The other subtractions count only when their income is in Column B: left out.
+    L['NR-44'] = nr ? mv('13') + mv('15') + mv('16') + mv('20') + Math.min(mv('21'), Math.max(0, L['NR-5'])) : dollars(il['7'] * py.dayShare);
     L['NR-45'] = L['NR-42'] + L['NR-43'] + L['NR-44'];
     // Step 5.
     L['NR-46'] = Math.max(0, L['NR-41'] - L['NR-45']);
@@ -313,6 +338,156 @@ export function ilScheduleNr(py, il, fed, input, rate) {
     L['NR-51'] = Math.max(0, L['NR-46'] - L['NR-50']);
     L['NR-52'] = Math.max(0, dollars(L['NR-51'] * rate));
     return L;
+}
+/** Schedule CR Lines 1-15 with the federal line (allocation key) each one takes. */
+const CR_INCOME = [
+    ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-1']], ['5', ['s1-2a']], ['6', ['s1-3']], ['7', ['7']], ['8', ['s1-4']],
+    ['9', ['4b']], ['10', ['5b']], ['11', ['s1-5']], ['12', ['s1-6']], ['13', ['s1-7']], ['14', ['6b']], ['15', ['s1-8b', 's1-8z']],
+];
+/**
+ * Column B lines that can hold income (instructions): wages not shown as Illinois wages (Line 1), business, capital
+ * gains on property outside Illinois, other gains, rents and royalties from outside Illinois, farm income (Lines 6-8,
+ * 11, 12), unemployment from another state (Line 13), other states' gambling winnings (Line 15). Lines 2-5, 9, 10 and 14
+ * (nonbusiness interest and dividends, refunds, alimony, IRA, pensions, Social Security): "Do not enter an amount" or
+ * not non-Illinois income for a resident.
+ */
+const CR_B_KEYS = ['1z', 's1-3', '7', 's1-4', 's1-5', 's1-6', 's1-7', 's1-8b'];
+/** Schedule CR, Line 1 Column B: "do not include any wages you received for working in Iowa, Kentucky, Michigan, or Wisconsin". */
+const IL_RECIPROCAL = ['IA', 'KY', 'MI', 'WI'];
+/**
+ * Schedule CR (2024 and 2025 have the same lines), one schedule for every other state together. `il` holds the IL-1040
+ * lines (and the Schedule NR lines of a part-year resident), `m` the Schedule M lines. Column A is base income: the
+ * federal lines for a resident, the resident period's part of the Schedule NR lines for a part-year resident
+ * (Publication 111). Column B is the part of Column A received while an Illinois resident and sourced to another state by
+ * the income split, on the lines that can hold it. Line 43 = B / A to three places (1.000 when B is more); a part-year
+ * resident's Step 5 (Lines 44-49) gives the tax Line 52 takes. Line 51 is the tax of every other state's return (a
+ * part-year resident: the share on income of the Illinois resident period). Line 55 = the lesser of Line 51 and Line 54.
+ * Lines prefixed `CR-`, with `A` and `B` for the columns.
+ */
+export function ilScheduleCr(ctx, rules, il, m, py) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident')
+        return out; // "A nonresident may not take a credit on Illinois Schedule CR."
+    const returns = creditableReturns(ctx);
+    if (!returns.length)
+        return out;
+    const L = out.lines;
+    const fed = ctx.federal;
+    const v = (k) => num(il[k]);
+    const fedLine = (k) => num(ALLOCATION_LINES.find(l => l.key === k)?.federal(fed));
+    const colA = (k) => (py ? num(py.lines[k]?.resident) : fedLine(k));
+    // Column B by allocation line: income of the Illinois resident period sourced to another state.
+    const b = {};
+    const items = ctx.allocation?.items;
+    if (items) {
+        const others = new Set();
+        items.forEach(i => i.parts.forEach(p => { if (p.periodState === 'IL' && p.sourceState && p.sourceState !== 'IL')
+            others.add(p.sourceState); }));
+        others.forEach(s => {
+            const by = incomeSourcedWhileResident(items, fed, 'IL', s);
+            CR_B_KEYS.forEach(k => { if (!(k === '1z' && IL_RECIPROCAL.includes(s)))
+                b[k] = (b[k] || 0) + num(by[k]); });
+        });
+    }
+    else {
+        b['1z'] = returns.reduce((t, r) => t + otherStateBase(r).income, 0);
+    }
+    // Step 2, Lines 1-17.
+    CR_INCOME.forEach(([line, keys]) => {
+        L[`CR-${line}A`] = dollars(keys.reduce((t, k) => t + colA(k), 0));
+        L[`CR-${line}B`] = dollars(keys.reduce((t, k) => t + num(b[k]), 0));
+    });
+    L['CR-16A'] = CR_INCOME.reduce((t, [line]) => t + L[`CR-${line}A`], 0);
+    L['CR-16B'] = CR_INCOME.reduce((t, [line]) => t + L[`CR-${line}B`], 0);
+    L['CR-17A'] = L['CR-16A'];
+    L['CR-17B'] = L['CR-16B'];
+    // Lines 18-32. Column B (instructions): HSA (Line 20), alimony paid (26), student loan interest (28) and Archer MSA (30)
+    // are the Column A amount; the IRA deduction (27) is Column A times non-Illinois earned income over earned income from
+    // all sources; the self-employment lines (22-24) Column A times the NSE decimal. The app holds the other adjustments as
+    // one total, so that rest takes the NSE decimal.
+    const adjFed = Math.max(0, num(fed.incomeLines?.['9']) - num(fed.agiCalc.result));
+    L['CR-32A'] = dollars(py ? Math.max(0, num(py.lines['adj']?.resident)) : adjFed);
+    const scale = adjFed > 0 ? L['CR-32A'] / adjFed : 0;
+    const student = Math.min(adjFed, pos(fed.schedule1Adjustments?.studentLoanInterest));
+    const alimony = Math.min(adjFed - student, pos(ctx.input.adjustments?.alimonyPaid));
+    const ira = Math.min(adjFed - student - alimony, pos(fed.schedule1Adjustments?.ira?.deduction));
+    const hsa = Math.min(adjFed - student - alimony - ira, pos(fed.schedule1Adjustments?.hsa?.deduction));
+    const rest = Math.max(0, adjFed - student - alimony - ira - hsa);
+    const earnedA = colA('1z') + colA('s1-2a') + colA('s1-3') + colA('s1-6');
+    const earnedB = num(b['1z']) + num(b['s1-3']) + num(b['s1-6']);
+    const seA = colA('s1-3') + colA('s1-6');
+    const nse = seA > 0 ? Math.min(1, Math.max(0, (num(b['s1-3']) + num(b['s1-6'])) / seA)) : 0;
+    const iraShare = earnedA > 0 ? Math.min(1, Math.max(0, earnedB / earnedA)) : 0;
+    L['CR-32B'] = Math.min(L['CR-32A'], dollars(scale * (student + alimony + hsa + ira * iraShare + rest * nse)));
+    L['CR-33A'] = L['CR-17A'] - L['CR-32A'];
+    L['CR-33B'] = L['CR-17B'] - L['CR-32B'];
+    // Step 3. Column A from the IL-1040 (part-year: Schedule NR Lines 39, 40, 42, 43, 44). Column B: Lines 34, 35, 37, 38
+    // hold business or pass-through amounts only, none of which the app sources outside Illinois; Line 39 takes the
+    // Bright Start / College Illinois (M-13), job training (M-16) and ABLE (M-20) subtractions, and military pay (M-21) to
+    // the extent it is in Column B, Line 1 (a part-year resident: the resident period's share by days).
+    const share = py ? py.dayShare : 1;
+    L['CR-34A'] = py ? v('NR-39') : v('2');
+    L['CR-35A'] = py ? v('NR-40') : v('3');
+    L['CR-34B'] = 0;
+    L['CR-35B'] = 0;
+    L['CR-36A'] = L['CR-33A'] + L['CR-34A'] + L['CR-35A'];
+    L['CR-36B'] = L['CR-33B'];
+    L['CR-37A'] = py ? v('NR-42') : v('5');
+    L['CR-38A'] = py ? v('NR-43') : v('6');
+    L['CR-39A'] = py ? v('NR-44') : v('7');
+    L['CR-37B'] = 0;
+    L['CR-38B'] = 0;
+    const mv = (k) => pos(m[k]);
+    L['CR-39B'] = Math.min(L['CR-39A'], dollars(share * (mv('13') + mv('16') + mv('20'))) + Math.min(dollars(share * mv('21')), Math.max(0, L['CR-1B'])));
+    L['CR-40A'] = L['CR-37A'] + L['CR-38A'] + L['CR-39A'];
+    L['CR-40B'] = L['CR-37B'] + L['CR-38B'] + L['CR-39B'];
+    L['CR-41A'] = Math.max(0, L['CR-36A'] - L['CR-40A']);
+    L['CR-41B'] = Math.max(0, L['CR-36B'] - L['CR-40B']);
+    // Step 4: "Divide Column B, Line 42 by Column A, Line 42 (round to three decimal places) ... If Column B, Line 42 is
+    // greater than Column A, Line 42, enter 1.000."
+    L['CR-42A'] = L['CR-41A'];
+    L['CR-42B'] = L['CR-41B'];
+    const d43 = L['CR-42B'] <= 0 ? 0 : L['CR-42B'] >= L['CR-42A'] ? 1 : formRatio(L['CR-42B'], L['CR-42A'], 3);
+    L['CR-43-x1000'] = Math.round(d43 * 1000);
+    // Step 5, part-year residents: Lines 44-49.
+    let tax52 = v('12');
+    if (py) {
+        L['CR-44'] = v('9');
+        const d45 = L['CR-42A'] <= 0 ? 0 : L['CR-42A'] >= L['CR-44'] ? 1 : formRatio(L['CR-42A'], L['CR-44'], 3);
+        L['CR-45-x1000'] = Math.round(d45 * 1000);
+        L['CR-46'] = v('10');
+        L['CR-47'] = dollars(d45 * L['CR-46']);
+        L['CR-48'] = L['CR-42A'] - L['CR-47'];
+        L['CR-49'] = Math.max(0, dollars(L['CR-48'] * rules.rate));
+        tax52 = L['CR-49'];
+    }
+    // Step 6. Line 51: "the total tax you paid to all other states ... minus all credits allowed"; a part-year resident
+    // includes "only the tax on income earned or received while an Illinois resident" (the instructions' example: tax x
+    // income of the Illinois resident period / the income the other state taxed).
+    const paid = returns.map(r => {
+        const base = otherStateBase(r);
+        let tax = dollars(base.tax);
+        if (py) {
+            const inc = Math.max(0, num(sourcedWhileResident(ctx, r)['11']));
+            tax = base.income > 0 ? dollars(base.tax * Math.min(1, inc / base.income)) : tax;
+        }
+        L[`CR-51-${r.state}`] = tax;
+        return { state: r.state, tax };
+    }).filter(p => p.tax > 0);
+    L['CR-51'] = paid.reduce((t, p) => t + p.tax, 0);
+    L['CR-52'] = tax52;
+    L['CR-54'] = dollars(L['CR-52'] * d43);
+    L['CR-55'] = Math.max(0, Math.min(L['CR-51'], L['CR-54']));
+    out.total = L['CR-55'];
+    // One schedule for all states: the credit is shown by state in proportion to each state's Line 51 tax.
+    paid.forEach(p => {
+        const part = L['CR-51'] > 0 ? p.tax / L['CR-51'] : 0;
+        out.credited.push({ fromState: p.state, sourceTaxPaid: p.tax, homeAttributableTax: r2(L['CR-54'] * part), creditAllowed: r2(L['CR-55'] * part) });
+    });
+    if (out.total > 0 || L['CR-51'] > 0) {
+        out.notes.push(`Schedule CR: Column B is the income ${py ? 'of your Illinois resident period ' : ''}that Illinois sources to other states (wages for work done there, except in Iowa, Kentucky, Michigan and Wisconsin; business, rent and gains from property there; unemployment from another state); interest, dividends, retirement income and Social Security stay Illinois income. Line 51 is the other states' tax as this app figures their returns: check it against the returns you file. Adjustments other than the IRA, HSA, student loan and alimony deductions take the share of self-employment income sourced outside Illinois.`);
+    }
+    return out;
 }
 function computeIl(ctx, rules) {
     const input = ctx.input;
@@ -438,10 +613,22 @@ function computeIl(ctx, rules) {
         notes.push(`Federal AGI is over $${(joint ? rules.agiLimit.joint : rules.agiLimit.other).toLocaleString('en-US')}: no Illinois exemption allowance, property tax credit or K-12 education expense credit.`);
     // ---- Schedule NR (WP-M1): a part-year resident completes Lines 1-10 as a full-year resident (above), then Schedule NR
     // gives Lines 11 and 12: the Illinois portion of base income less the exemption allowance prorated by Line 48.
-    const py = ctx.residency === 'part_year' ? ctx.partYear : undefined;
+    // WP-M2: a nonresident files the same Schedule NR with the nonresident instructions (Illinois-source income only).
+    const nr = ctx.residency === 'nonresident';
+    const py = ctx.residency === 'part_year' ? ctx.partYear : nr ? ctx.nonresident : undefined;
     if (py) {
-        Object.assign(lines, ilScheduleNr(py, lines, fed, input, rules.rate));
-        notes.push(`Part-year resident (Illinois ${py.label}): Schedule NR figures the Illinois portion of your income (Column B) and prorates your exemption allowance by Line 48 (${lines['NR-48'].toFixed(3)}).`);
+        Object.assign(lines, ilScheduleNr(py, lines, fed, input, rules.rate, nr ? { m: M } : undefined));
+        if (nr) {
+            const reciprocal = !!ctx.nonresident?.reciprocalWages;
+            notes.push(`Nonresident: Schedule NR taxes only Illinois-source income (wages for work in Illinois, business and farm income from Illinois, rent and gains from property in Illinois, Illinois lottery and gambling winnings); interest, dividends, retirement income and Social Security are not taxed by Illinois. Your exemption allowance is prorated by Line 48 (${lines['NR-48'].toFixed(3)}).${reciprocal ? ' Your wages are left out under the reciprocal agreement with your home state (Schedule NR, Line 5): it covers wages only, not other Illinois income.' : ''}`);
+            if (['2', '3', '5', '8', '11'].some(k => pos(M[k]) > 0))
+                notes.push('Schedule M additions from Schedules K-1-P or K-1-T, Form IL-4562 and other income count on Schedule NR Line 40 only in the Illinois share those schedules report: they are left out of Line 40 here.');
+            if (['14', '17', '19', '22', '23', '24', '26', '27', '28', '29', '30', '31', '34', '35', '36', '37', '38', '39', '40', '41'].some(k => pos(M[k]) > 0))
+                notes.push('Schedule M subtractions other than college savings, ABLE, job training, claim of right and military pay count on Schedule NR Line 44 only when their income is in Column B: they are left out here.');
+        }
+        else {
+            notes.push(`Part-year resident (Illinois ${py.label}): Schedule NR figures the Illinois portion of your income (Column B) and prorates your exemption allowance by Line 48 (${lines['NR-48'].toFixed(3)}).`);
+        }
     }
     // ---- Step 5: net income and tax.
     lines['11'] = py ? lines['NR-51'] : Math.max(0, lines['9'] - lines['10']);
@@ -450,10 +637,11 @@ function computeIl(ctx, rules) {
     lines['13'] = dollars(pos(other.recapture));
     lines['14'] = Math.max(0, lines['12'] + lines['13']);
     // ---- Step 6: nonrefundable credits, in the order Schedule ICR and the form apply them; Line 18 cannot exceed Line 14.
-    // Part-year residents: Schedule CR for income earned while an Illinois resident is WP-M2, so Line 15 is not figured.
-    const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, lines['14'], lines['9']);
-    if (py && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Credit for tax paid to other states (Line 15, Schedule CR) is not figured for a part-year resident yet (WP-M2).');
+    // Line 15: Schedule CR, for residents and part-year residents (Step 5 for the resident period); never a nonresident.
+    const osc = nr ? { total: 0, credited: [], lines: {}, notes: [] }
+        : ilScheduleCr(ctx, rules, lines, M, ctx.residency === 'part_year' ? py : undefined);
+    Object.assign(lines, osc.lines);
+    osc.notes.forEach(n => notes.push(n));
     lines['15'] = Math.min(lines['14'], dollars(osc.total));
     const prop = panelRows(ctx, 'il-property-tax');
     const propertyTax = prop.reduce((s, r) => s + pos(r.propertyTax), 0);
@@ -553,7 +741,7 @@ function computeIl(ctx, rules) {
         notes.push('More than $1,000 owed after withholding: Illinois may charge a late-payment penalty for underpayment of estimated tax (Line 34, Form IL-2210). IDOR figures it and bills you.');
     // ---- For the shared engine.
     const credits = [
-        { id: 'other_states', line: '15', label: 'Income tax paid to another state (Schedule CR; generic formula until WP-M2)', amount: lines['15'], refundable: false },
+        { id: 'other_states', line: '15', label: 'Credit for tax paid to other states (Schedule CR)', amount: lines['15'], refundable: false },
         { id: 'property_tax', line: '16', label: 'Property tax credit (Schedule ICR Section A)', amount: icr['5'], refundable: false },
         { id: 'k12_education', line: '16', label: 'K-12 education expense credit (Schedule ICR Section B)', amount: icr['8'], refundable: false },
         { id: 'volunteer_emergency_worker', line: '16', label: 'Volunteer emergency worker credit (Schedule ICR Section C)', amount: icr['11'], refundable: false },
@@ -606,6 +794,9 @@ function computeIl(ctx, rules) {
         steps,
         notes,
         creditedStates: osc.credited,
+        // What another state's credit reads from this return: Illinois base income (Schedule NR Line 46 for a part-year
+        // resident or nonresident) and the income tax after the Schedule ICR and 1299-C credits.
+        creditBase: { income: py ? lines['NR-46'] : lines['9'], tax: Math.max(0, lines['14'] - lines['16'] - lines['17']) },
     };
 }
 const owner = [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse']];
@@ -797,14 +988,19 @@ export const IL = {
     computeResident: computeIl,
     // WP-M1: the part-year return is Form IL-1040 with Schedule NR (computeIl reads ctx.partYear).
     partYear: { method: 'prorated_deductions', form: 'Form IL-1040 with Schedule NR (part-year resident)', compute: computeIl },
-    // Pre-M2: the old table's nonresident tax, kept so multi-state returns do not change before WP-M2: income sourced to
-    // Illinois less the old table's $2,775 ($5,550 joint, and qualifying surviving spouse) allowance, at the rate.
+    // WP-M2: nonresidents file the same IL-1040 with Schedule NR (computeIl reads ctx.nonresident).
+    nonresident: { method: 'prorated_deductions', form: 'Form IL-1040 with Schedule NR (nonresident)', compute: computeIl },
+    // Schedule CR: computeIl calls ilScheduleCr at Line 15 with the IL-1040 lines. Called alone (the engine never does),
+    // the hook takes `home` as Line 9 and Line 12.
+    otherStateCredit: { form: 'Schedule CR', compute: (ctx, rules, home) => ilScheduleCr(ctx, rules, { '9': home.income, '12': home.tax }, {}) },
+    // The old table's nonresident approximation. Not used while `nonresident` is set.
     legacyNonresidentTax: (sourced, status, rules) => {
         const deduction = status === 'married_joint' || status === 'qualifying_surviving_spouse' ? 5550 : 2775;
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: r2(taxable * rules.rate), deduction };
     },
-    // Booklet, "Who must file": reciprocal agreements with Iowa, Kentucky, Michigan and Wisconsin.
+    // Booklet, "Who must file", and Schedule NR Lines 3 and 5 (2024, 2025): reciprocal agreements with Iowa, Kentucky,
+    // Michigan and Wisconsin cover wages, salaries, tips and other employee compensation only.
     reciprocalWith: ['IA', 'KY', 'MI', 'WI'],
     panels: PANELS,
 };
