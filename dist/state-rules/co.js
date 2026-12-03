@@ -1,4 +1,4 @@
-import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 const CDOR = 'https://tax.colorado.gov/sites/default/files/documents';
 const FORM_2024 = {
@@ -46,6 +46,7 @@ export const CO_RULES = {
             { upTo: 233000, single: 323, joint: 646 }, { upTo: 302000, single: 350, joint: 700 }, { upTo: Infinity, single: 565, joint: 1130 }],
         form: FORM_2024,
         ad: AD_2024,
+        crOsc: ['25', '26', '27', '28', '29', '30', '31'],
         legacyStandard: { single: 14600, mfj: 29200, hoh: 21900 },
         provisional: [],
     },
@@ -66,6 +67,7 @@ export const CO_RULES = {
             { upTo: 233000, single: 35, joint: 70 }, { upTo: 299000, single: 37, joint: 74 }, { upTo: Infinity, single: 59, joint: 118 }],
         form: FORM_2025,
         ad: AD_2025,
+        crOsc: ['28', '29', '30', '31', '32', '33', '34'],
         legacyStandard: { single: 15750, mfj: 31500, hoh: 23625 },
         provisional: [],
     },
@@ -83,6 +85,7 @@ export const CO_RULES = {
         tabor: null,
         form: { ...FORM_2025, overtime: '8' },
         ad: AD_2025,
+        crOsc: ['28', '29', '30', '31', '32', '33', '34'],
         legacyStandard: { single: 16100, mfj: 32200, hoh: 24150 },
         provisional: [
             'Colorado has not published the 2026 DR 0104 or its booklet: line numbers follow the 2025 form (the overtime addback is shown on line 8), the rate is the statutory 4.4% (a temporary TABOR rate reduction, if any, is not known), and no TABOR sales tax refund is figured.',
@@ -261,8 +264,15 @@ function computeCo(ctx, rules) {
     L.recapture = dollars(pos(opts.recapture));
     L.taxSubtotal = L.tax + L.amt + L.recapture;
     // ---- Nonrefundable credits (DR 0104CR line 17 and lines 18-20), the credit for tax paid to other states included.
+    // Total modified Colorado AGI (Income Tax Topics: Credit for Tax Paid to Another State, Jan. 2024): federal AGI with
+    // the Colorado additions and subtractions, except the state income tax, QBI and deduction addbacks (lines 2-4), the
+    // conservation easement addback and the charitable contribution subtraction. The 2026 overtime addback is left out
+    // too (a deduction below AGI, like line 4). The gross Colorado tax is the tax plus the AMT (lines 13 and 14).
+    const mcagi = agi + L.meals + L.college + L.able + L.other - (L.subtractions - AD.charity);
+    const home = { tax: L.tax + L.amt, income: mcagi };
     const credits = panelRows(ctx, 'co-credits')[0] || {};
-    const osc = legacyOtherStateCredit(ctx, L.tax, Math.max(0, L.taxable));
+    const osc = ctx.residency === 'resident' ? coOtherStateCredit(ctx, rules, home) : { total: 0, credited: [], lines: {}, notes: [] };
+    osc.notes.forEach(n => notes.push(n));
     const otherStates = dollars(osc.total);
     const crNonref = dollars(pos(credits.nonrefundable));
     const zones = dollars(pos(credits.zones));
@@ -349,8 +359,9 @@ function computeCo(ctx, rules) {
     });
     Object.entries(CR).forEach(([k, v]) => { lines[`CR-${k}`] = v; });
     lines['AD-12-contributions'] = itemized ? 0 : dollars(charityCouldDeduct);
+    Object.assign(lines, osc.lines);
     const cr = [
-        { id: 'other_states', line: F.nonrefundable, label: 'Credit for tax paid to other states (DR 0104CR; generic formula until WP-M2)', amount: Math.min(otherStates, L.taxSubtotal), refundable: false },
+        { id: 'other_states', line: F.nonrefundable, label: 'Credit for tax paid to another state (DR 0104CR Part II)', amount: Math.min(otherStates, L.taxSubtotal), refundable: false },
         { id: 'cr_nonrefundable', line: F.nonrefundable, label: 'Other nonrefundable credits (DR 0104CR)', amount: L.nonrefundable - Math.min(otherStates, L.taxSubtotal), refundable: false },
         { id: 'zones', line: F.zones, label: 'Enterprise zone, CHIPS zone and strategic capital credits', amount: L.zones, refundable: false },
         { id: 'child_tax_credit', line: F.refundable, label: 'Colorado child tax credit and family affordability tax credit (DR 0104CN)', amount: CR['1'], refundable: true },
@@ -396,7 +407,59 @@ function computeCo(ctx, rules) {
         steps,
         notes,
         creditedStates: osc.credited,
+        creditBase: { income: mcagi, tax: Math.max(0, L.netTax + Math.min(otherStates, L.taxSubtotal) - L.recapture) },
     };
+}
+/**
+ * DR 0104CR Part II, credit for tax paid to another state (Book104_2025 lines 27-34, 2024 booklet lines 24-31; Income
+ * Tax Topics: Credit for Tax Paid to Another State, Jan. 2024), one schedule per state. Line 28 is the gross Colorado
+ * tax (DR 0104 lines 13 and 14, not reduced by credits; a part-year resident's apportioned tax, DR 0104PN line 36);
+ * line 29 the modified Colorado AGI from sources in the other state (for a part-year resident only what relates to the
+ * resident period); line 30 the total modified Colorado AGI (a part-year resident's DR 0104PN line 33); line 31 = 29 /
+ * 30 as a percentage to four decimal places (exposed x 1,000,000, at most 100%); line 32 = 28 x 31; line 33 the net tax
+ * accrued to the other state (its tax after its own credits; a part-year resident's prorated by the income it taxed
+ * that was received while a Colorado resident over all the income it taxed); line 34 the smaller of 32 and 33. With
+ * more than one state, the total credit is limited by the same lines for all states together (`CR-ALL-`). Lines are
+ * prefixed `CR-<state>-` with the year's printed numbers. Nonresidents get no credit.
+ */
+export function coOtherStateCredit(ctx, rules, home) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident')
+        return out;
+    const [l28, l29, l30, l31, l32, l33, l34] = rules.crOsc;
+    const gross = dollars(Math.max(0, home.tax));
+    const total = dollars(home.income);
+    const pctOf = (n) => (n <= 0 ? 0 : total <= 0 ? 1 : Math.min(1, Math.round((n / total) * 1000000 + 1e-9) / 1000000));
+    let sum29 = 0;
+    creditableReturns(ctx).forEach(r => {
+        const base = otherStateBase(r);
+        const line29 = dollars(sourcedWhileResident(ctx, r)['11'] || 0);
+        if (line29 <= 0)
+            return;
+        const pct = pctOf(line29);
+        const line32 = dollars(gross * pct);
+        const otherIncome = Math.max(0, base.income);
+        const line33 = ctx.residency === 'part_year'
+            ? dollars(base.tax * (otherIncome > 0 ? Math.min(1, line29 / otherIncome) : 1)) : dollars(base.tax);
+        const line34 = Math.max(0, Math.min(line32, line33));
+        const p = `CR-${r.state}-`;
+        Object.assign(out.lines, { [p + l28]: gross, [p + l29]: line29, [p + l30]: total, [`${p}${l31}-x1000000`]: Math.round(pct * 1000000), [p + l32]: line32, [p + l33]: line33, [p + l34]: line34 });
+        out.credited.push({ fromState: r.state, sourceTaxPaid: line33, homeAttributableTax: line32, creditAllowed: line34 });
+        out.total += line34;
+        sum29 += line29;
+    });
+    if (out.credited.length > 1) {
+        const pct = pctOf(sum29);
+        const limit = dollars(gross * pct);
+        const taxAll = out.credited.reduce((t, c) => t + c.sourceTaxPaid, 0);
+        Object.assign(out.lines, { [`CR-ALL-${l28}`]: gross, [`CR-ALL-${l29}`]: sum29, [`CR-ALL-${l30}`]: total, [`CR-ALL-${l31}-x1000000`]: Math.round(pct * 1000000), [`CR-ALL-${l32}`]: limit, [`CR-ALL-${l33}`]: taxAll, [`CR-ALL-${l34}`]: Math.min(limit, out.total) });
+        out.total = Math.min(limit, out.total);
+        out.notes.push('DR 0104CR Part II for all states together limits the total credit to the Colorado tax on your income from outside Colorado; losses from a state that has no return here are not counted in that limit.');
+    }
+    if (out.credited.length) {
+        out.notes.push(`DR 0104CR Part II: line ${l29} is the income from sources in the other state ${ctx.residency === 'part_year' ? 'received while you were a Colorado resident ' : ''}as the income split gives it (federal AGI amounts, without Colorado's additions and subtractions for that income), and line ${l33} the other state's tax as its return here figures it, after its own credits${ctx.residency === 'part_year' ? ', prorated by the income it taxed that you received while a Colorado resident' : ''}. Check both against your filed return and submit a copy of it.`);
+    }
+    return out;
 }
 /**
  * Part-year residents (WP-M1): DR 0104 with DR 0104PN, 2024 and 2025 (the PN in DR0104_book_2024.pdf and
@@ -408,7 +471,10 @@ function computeCo(ctx, rules) {
  * 100%. The TABOR refund is for full-year residents only.
  */
 function computeCoPartYear(ctx, rules) {
-    const py = ctx.partYear;
+    // A nonresident files the same DR 0104PN with the nonresident split (WP-M2; Income Tax Topics: Part-Year Residents &
+    // Nonresidents): no EITC, child care or child tax credit, no TABOR refund, no credit for tax paid to another state.
+    const nr = ctx.residency === 'nonresident';
+    const py = (nr ? ctx.nonresident : ctx.partYear);
     const full = computeCo(ctx, rules);
     const FL = full.lines;
     const F = rules.form;
@@ -487,20 +553,26 @@ function computeCoPartYear(ctx, rules) {
     L.taxSubtotal = L.tax + L.amt + L.recapture;
     const typedCredits = panelRows(ctx, 'co-credits')[0] || {};
     const crNonref = dollars(pos(typedCredits.nonrefundable));
-    L.nonrefundable = Math.min(L.taxSubtotal, crNonref);
+    // DR 0104CR Part II for a part-year resident: the apportioned tax and modified Colorado AGI (PN line 33).
+    const osc = nr ? { total: 0, credited: [], lines: {}, notes: [] }
+        : coOtherStateCredit(ctx, rules, { tax: P['36'] + L.amt, income: P['33'] });
+    const oscAllowed = Math.min(L.taxSubtotal, dollars(osc.total));
+    L.nonrefundable = Math.min(L.taxSubtotal, oscAllowed + crNonref);
     L.zones = Math.min(L.taxSubtotal - L.nonrefundable, dollars(pos(typedCredits.zones)));
     L.netTax = L.taxSubtotal - L.nonrefundable - L.zones;
     L.totalTax = L.netTax + (L.repayment || 0);
     const CR = {};
     Object.keys(FL).filter(k => k.startsWith('CR-')).forEach(k => { CR[k.slice(3)] = FL[k]; });
-    CR['CN-12-x1000000'] = Math.round(capped * 1000000);
-    CR['CN-13'] = dollars(num(CR['CN-11']) * capped);
+    // Nonresidents may not claim the EITC, the child care credits or the child tax credit (Income Tax Topics).
+    const kept = nr ? 0 : capped;
+    CR['CN-12-x1000000'] = Math.round(kept * 1000000);
+    CR['CN-13'] = dollars(num(CR['CN-11']) * kept);
     CR['1'] = CR['CN-13'];
     CR['0347-9-12'] = num(CR['2']);
-    CR['0347-13-x1000000'] = Math.round(capped * 1000000);
-    CR['0347-14'] = dollars(num(CR['2']) * capped);
+    CR['0347-13-x1000000'] = Math.round(kept * 1000000);
+    CR['0347-14'] = dollars(num(CR['2']) * kept);
     CR['2'] = CR['0347-14'];
-    CR['6'] = dollars(num(CR['5']) * capped);
+    CR['6'] = dollars(num(CR['5']) * kept);
     CR['26'] = CR['1'] + CR['2'] + CR['6'] + num(CR['9']) + num(CR['other']);
     L.refundable = CR['26'];
     L.paySubtotal = L.withheld + L.carryPrior + L.estimated + L.extension + L.otherPrepay + L.gce + L.vehicle + L.refundable;
@@ -517,10 +589,17 @@ function computeCoPartYear(ctx, rules) {
         lines[F[k]] = v; });
     Object.entries(CR).forEach(([k, v]) => { lines[`CR-${k}`] = v; });
     Object.entries(P).forEach(([k, v]) => { lines[`PN-${k}`] = v; });
-    notes.unshift(`Part-year resident (Colorado ${py.label}): the tax on all your income as if you were a full-year resident (DR 0104PN line 35, ${P['35'].toLocaleString('en-US')}) is multiplied by the share of your modified AGI that is Colorado's (line 34, ${(pct * 100).toFixed(4)}%).`);
+    Object.assign(lines, osc.lines);
+    osc.notes.forEach(n => notes.push(n));
+    if (nr)
+        notes.unshift(`Nonresident (DR 0104PN, full-year nonresident): the tax on all your income as if you were a Colorado resident (line 35, ${P['35'].toLocaleString('en-US')}) is multiplied by the share of your modified AGI from Colorado sources (line 34, ${(pct * 100).toFixed(4)}%).`);
+    else
+        notes.unshift(`Part-year resident (Colorado ${py.label}): the tax on all your income as if you were a full-year resident (DR 0104PN line 35, ${P['35'].toLocaleString('en-US')}) is multiplied by the share of your modified AGI that is Colorado's (line 34, ${(pct * 100).toFixed(4)}%).`);
     if (at('tabor') > 0 || full.credits.some(c => c.id === 'tabor'))
-        notes.push('TABOR state sales tax refund: only full-year Colorado residents qualify, so a part-year return has none.');
-    if (CR['CN-11'] || CR['0347-9-12'] || CR['5'])
+        notes.push(`TABOR state sales tax refund: only full-year Colorado residents qualify, so a ${nr ? 'nonresident' : 'part-year'} return has none.`);
+    if (nr && (CR['CN-11'] || CR['0347-9-12'] || CR['5']))
+        notes.push('Nonresidents may not claim the Colorado earned income tax credit, the child care credits or the child tax credit (Income Tax Topics: Part-Year Residents & Nonresidents).');
+    else if (CR['CN-11'] || CR['0347-9-12'] || CR['5'])
         notes.push('The child tax credit, the child care credit and the earned income tax credit are multiplied by the line 34 percentage (at most 100%).');
     if (!adjAssigned && P['22'])
         notes.push('Federal adjustments (DR 0104PN line 23): student loan interest and alimony by Colorado income over total income, the early withdrawal penalty by the interest of your resident period, the others by Colorado wages and self-employment income over the total.');
@@ -528,12 +607,13 @@ function computeCoPartYear(ctx, rules) {
         notes.push('Colorado additions and subtractions tied to income (bond and U.S. interest, refunds, social security, pensions, military retirement) count in the Colorado column in the proportion of that income in the Colorado column; additions and subtractions you typed are taken as entered.');
     if (L.amt)
         notes.push('Colorado alternative minimum tax (DR 0104AMT) for a part-year resident is taken as entered.');
-    if (full.credits.some(c => c.id === 'other_states') || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Credit for tax paid to another state (DR 0104CR Part II): part-year residents generally do not qualify, except on income received while a Colorado resident and taxed by the other state; not figured yet (WP-M2).');
-    if (num(py.lines['9']?.sourced) > 0)
+    if (!nr && num(py.lines['9']?.sourced) > 0)
         notes.push('Colorado-source income of your nonresident period is in the Colorado column (W-2 state lines and assigned items).');
+    if (nr)
+        notes.push('The Colorado column holds the income sourced to Colorado (W-2 state lines, Colorado rental property and assigned items); retirement income of a nonresident is not Colorado-source income.');
     const cr = [
-        { id: 'cr_nonrefundable', line: F.nonrefundable, label: 'Nonrefundable credits (DR 0104CR)', amount: L.nonrefundable, refundable: false },
+        { id: 'other_states', line: F.nonrefundable, label: 'Credit for tax paid to another state (DR 0104CR Part II)', amount: oscAllowed, refundable: false },
+        { id: 'cr_nonrefundable', line: F.nonrefundable, label: 'Nonrefundable credits (DR 0104CR)', amount: L.nonrefundable - oscAllowed, refundable: false },
         { id: 'zones', line: F.zones, label: 'Enterprise zone, CHIPS zone and strategic capital credits', amount: L.zones, refundable: false },
         { id: 'child_tax_credit', line: F.refundable, label: 'Colorado child tax credit, apportioned (DR 0104CN line 13)', amount: CR['1'], refundable: true },
         { id: 'child_care', line: F.refundable, label: 'Child and dependent care expenses credit, apportioned (DR 0347 line 14)', amount: CR['2'], refundable: true },
@@ -558,7 +638,8 @@ function computeCoPartYear(ctx, rules) {
         lines,
         steps,
         notes,
-        creditedStates: undefined,
+        creditedStates: osc.credited.length ? osc.credited : undefined,
+        creditBase: { income: P['33'], tax: Math.max(0, L.netTax + oscAllowed - L.recapture) },
     };
 }
 const PANELS = [
@@ -646,8 +727,9 @@ export const CO = {
     years: CO_RULES,
     computeResident: computeCo,
     partYear: { method: 'income_ratio', form: 'DR 0104 with DR 0104PN (part-year resident)', compute: computeCoPartYear },
-    // Pre-M2: Colorado-source income less the year's federal basic standard deduction, at the year's rate (the old table
-    // did the same with the 2024 deduction and 4.4% for every year).
+    nonresident: { method: 'income_ratio', form: 'DR 0104 with DR 0104PN (nonresident)', compute: computeCoPartYear },
+    otherStateCredit: { form: 'DR 0104CR Part II', compute: coOtherStateCredit },
+    // The old table's nonresident method. Not used while `nonresident` is set.
     legacyNonresidentTax: (sourced, status, rules) => {
         const deduction = status === 'married_joint' || status === 'qualifying_surviving_spouse' ? rules.legacyStandard.mfj
             : status === 'head_of_household' ? rules.legacyStandard.hoh : rules.legacyStandard.single;

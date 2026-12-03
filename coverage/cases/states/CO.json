@@ -2676,6 +2676,250 @@
         "stateReturnsCalc.CO.totalTax": 1911,
         "stateReturnsCalc.CO.refund": 89
       }
+    },
+    {
+      "id": "CO.2025.nonresident_nv_wages",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/Book104_2025.pdf",
+      "sourceNote": "2025 DR 0104 with DR 0104PN (Book104_2025.pdf; Income Tax Topics: Part-Year Residents & Nonresidents, Feb. 2024: a nonresident figures the tax as a full-year resident and multiplies it by the apportionment percentage; wages are Colorado-source where the work is performed). Single, Nevada resident all year. Colorado W-2 40,000 (Colorado tax withheld 1,000), Nevada W-2 60,000, interest 1,000 (not Colorado-source). DR 0104 line 1 federal taxable income 101,000 - 15,750 = 85,250 = line 12. PN line 4 / 5: 100,000 / 40,000; line 6 / 7: 1,000 / 0; lines 20 / 21, 24 / 25, 32 / 33: 101,000 / 40,000. Line 34 = 40,000 / 101,000 = 39.6040% (fourth decimal place). Line 35: 4.4% x 85,250 = 3,751. Line 36 = 3,751 x 0.396040 = 1,485.55 -> 1,486 = DR 0104 line 13. No TABOR refund (full-year residents only). Withheld 1,000 (line 24): amount owed 486.",
+      "covers": [
+        "CO.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 1000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CO.residentStatus": "non_resident",
+        "stateReturnsCalc.CO.lines.12": 85250,
+        "stateReturnsCalc.CO.lines.PN-20": 101000,
+        "stateReturnsCalc.CO.lines.PN-33": 40000,
+        "stateReturnsCalc.CO.lines.PN-34-x1000000": 396040,
+        "stateReturnsCalc.CO.lines.PN-35": 3751,
+        "stateReturnsCalc.CO.lines.PN-36": 1486,
+        "stateReturnsCalc.CO.lines.13": 1486,
+        "stateReturnsCalc.CO.lines.38": 0,
+        "stateReturnsCalc.CO.totalTax": 1486,
+        "stateReturnsCalc.CO.amountOwed": 486
+      }
+    },
+    {
+      "id": "CO.2024.nonresident_mfj_child_no_refundable_credits",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "2024 DR 0104 with DR 0104PN (DR0104_book_2024.pdf) and Income Tax Topics: Part-Year Residents & Nonresidents (Feb. 2024): 'Nonresidents may not claim any of the following credits: Colorado earned income tax credit, Child care expenses tax credit, Low-income child care expenses tax credit, Child tax credit'. Married filing jointly, Nevada residents, one child born 2021-03-01 (under 6). Taxpayer's Colorado W-2 30,000 (Colorado tax withheld 600), spouse's Nevada W-2 20,000. DR 0104 line 1 = 50,000 - 29,200 = 20,800 = line 11. Line 35 (PN): tax table row 20,700-20,800 at 4.25%: 20,750 x 4.25% = 881.88 -> 882. Line 34 = 30,000 / 50,000 = 60.0000%. Line 36 = 882 x 0.60 = 529.2 -> 529 = DR 0104 line 12. A resident would have the child tax credit (DR 0104CN line 4, 600) and the family affordability credit (line 7, 2,100) and the EITC; as nonresidents DR 0104CN line 13 and DR 0104CR line 6 are 0 and DR 0104CR line 26 is 0. Withheld 600: refund 71.",
+      "covers": [
+        "CO.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 30000,
+                "stateTaxWithheld": 600
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2021-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CO.residentStatus": "non_resident",
+        "stateReturnsCalc.CO.lines.11": 20800,
+        "stateReturnsCalc.CO.lines.PN-35": 882,
+        "stateReturnsCalc.CO.lines.PN-34-x1000000": 600000,
+        "stateReturnsCalc.CO.lines.12": 529,
+        "stateReturnsCalc.CO.lines.CR-CN-13": 0,
+        "stateReturnsCalc.CO.lines.CR-6": 0,
+        "stateReturnsCalc.CO.lines.CR-26": 0,
+        "stateReturnsCalc.CO.totalTax": 529,
+        "stateReturnsCalc.CO.refund": 71
+      }
+    },
+    {
+      "id": "CO.2025.resident_az_wages_dr0104cr",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/ITT_Credit_for_Tax_Paid_to_Another_State_Jan_2024.pdf",
+      "sourceNote": "Income Tax Topics: Credit for Tax Paid to Another State (Jan. 2024) and 2025 DR 0104CR Part II lines 28-34 (Book104_2025.pdf). Single, Colorado resident all year. Arizona W-2 30,000 (Arizona tax withheld 700), Colorado W-2 50,000 (Colorado tax withheld 2,000). Arizona Form 140NR (az.ts): ratio 30,000 / 80,000 = .375, standard deduction 15,750 x .375 = 5,906, taxable 24,094 x 2.5% = 602 (Arizona totalTax, its tax after its own credits). Colorado: line 1 = 80,000 - 15,750 = 64,250 = line 12; line 13 = 4.4% x 64,250 = 2,827. DR 0104CR line 28 (DR 0104 lines 13 + 14) = 2,827; line 29 modified Colorado AGI from Arizona sources 30,000; line 30 total modified Colorado AGI = federal AGI 80,000 (no additions or subtractions); line 31 = 37.5000%; line 32 = 2,827 x .375 = 1,060.13 -> 1,060; line 33 tax liability to Arizona 602; line 34 = smaller = 602 = DR 0104 line 17. Line 21 = 2,827 - 602 = 2,225. TABOR (line 38) for modified AGI 80,000 (up to 105,000): 25. Payments 2,000 + 25 = 2,025: amount owed 200.",
+      "covers": [
+        "CO.credit_other_states",
+        "AZ.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 30000,
+                "stateTaxWithheld": 700
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.totalTax": 602,
+        "stateReturnsCalc.CO.lines.13": 2827,
+        "stateReturnsCalc.CO.lines.CR-AZ-28": 2827,
+        "stateReturnsCalc.CO.lines.CR-AZ-29": 30000,
+        "stateReturnsCalc.CO.lines.CR-AZ-30": 80000,
+        "stateReturnsCalc.CO.lines.CR-AZ-31-x1000000": 375000,
+        "stateReturnsCalc.CO.lines.CR-AZ-32": 1060,
+        "stateReturnsCalc.CO.lines.CR-AZ-33": 602,
+        "stateReturnsCalc.CO.lines.CR-AZ-34": 602,
+        "stateReturnsCalc.CO.lines.17": 602,
+        "stateReturnsCalc.CO.lines.21": 2225,
+        "stateReturnsCalc.CO.creditForOtherStates": 602,
+        "stateReturnsCalc.CO.totalTax": 2225,
+        "stateReturnsCalc.CO.amountOwed": 200
+      }
+    },
+    {
+      "id": "CO.2025.part_year_az_rent_dr0104cr",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/ITT_Credit_for_Tax_Paid_to_Another_State_Jan_2024.pdf",
+      "sourceNote": "Income Tax Topics: Credit for Tax Paid to Another State (Jan. 2024), 'Part year residents' and its example (State A resident to June 30, rental property in State A: the other state's tax is prorated by the income it taxed that was realized while a Colorado resident over all the income it taxed; the limit uses the apportioned tax and DR 0104PN line 33), with the 2025 DR 0104PN and DR 0104CR lines 28-34. Single; Arizona January 1 - June 30 (181 days), Colorado July 1 - December 31 (184 days). Arizona W-2 20,000 (Arizona tax withheld 300), Colorado W-2 40,000 (Colorado tax withheld 1,500), Arizona rental 3,650 split by days: 1,810 Arizona period, 1,840 Colorado period. Arizona Form 140PY (az.ts): Arizona column 20,000 + 3,650 = 23,650, standard deduction 15,750 not prorated, 7,900 x 2.5% = 198 (Arizona totalTax). Colorado: line 1 = 63,650 - 15,750 = 47,900; PN line 35: table row 47,800-47,900, 47,850 x 4.4% = 2,105.40 -> 2,105; PN lines 16 / 17 rent 3,650 / 1,840; line 32 / 33 = 63,650 / 41,840; line 34 = 65.7345%; line 36 = 2,105 x .657345 = 1,383.71 -> 1,384. DR 0104CR line 28 = 1,384; line 29 = 1,840 (Arizona-source rent of the Colorado period); line 30 = 41,840; line 31 = 1,840 / 41,840 = 4.3977%; line 32 = 1,384 x .043977 = 60.86 -> 61; line 33 = 198 x 1,840 / 23,650 = 15.40 -> 15; line 34 = 15. Net tax 1,384 - 15 = 1,369; withheld 1,500: refund 131. No TABOR refund.",
+      "covers": [
+        "CO.credit_other_states",
+        "CO.part_year",
+        "AZ.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CO",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "CO",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 20000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 3650,
+            "expenses": 0,
+            "depreciation": 0,
+            "propertyState": "AZ"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.totalTax": 198,
+        "stateReturnsCalc.CO.residentStatus": "part_year",
+        "stateReturnsCalc.CO.lines.PN-35": 2105,
+        "stateReturnsCalc.CO.lines.PN-36": 1384,
+        "stateReturnsCalc.CO.lines.CR-AZ-28": 1384,
+        "stateReturnsCalc.CO.lines.CR-AZ-29": 1840,
+        "stateReturnsCalc.CO.lines.CR-AZ-30": 41840,
+        "stateReturnsCalc.CO.lines.CR-AZ-31-x1000000": 43977,
+        "stateReturnsCalc.CO.lines.CR-AZ-32": 61,
+        "stateReturnsCalc.CO.lines.CR-AZ-33": 15,
+        "stateReturnsCalc.CO.lines.CR-AZ-34": 15,
+        "stateReturnsCalc.CO.lines.17": 15,
+        "stateReturnsCalc.CO.totalTax": 1369,
+        "stateReturnsCalc.CO.refund": 131
+      }
     }
   ]
 }
