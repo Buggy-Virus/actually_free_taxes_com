@@ -2973,6 +2973,221 @@
         "stateReturnsCalc.WV.lines.7": 48500,
         "stateReturnsCalc.WV.lines.8": 1466
       }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.part_year_single_move_out_rate_schedule",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "2025 IT-140 booklet: Schedule A (pp. 7-8) and its instructions (pp. 18, 30-32); Rate Schedule I (p. 35). West Virginia January 1 - June 30 (181 of 365 days), then Texas. Wages 40,000 (West Virginia state line, WV withholding 1,500) and 30,000 (Texas); interest 3,650 split by days: 3,650 x 181/365 = 1,810 to the resident period. Line 1 = line 4 = 73,650; line 6 one exemption 2,000; line 7 = 71,650. Schedule A Part I line 1, tentative tax from the rate schedule (not the tax table): 2,053.50 + 4.82% x 11,650 = 2,615.03 = 2,615. Schedule A: line 1 column B 40,000, line 2 column B 1,810, column C 0; line 24 = 26 = 41,810. Part I line 2 = 41,810, line 3 = 73,650, 41,810 / 73,650 = 0.567685 = 0.5677 (four places); line 4 = 2,615 x 0.5677 = 1,484.54 = 1,485 = IT-140 line 8 = line 10. Withholding 1,500: refund 15.",
+      "covers": [
+        "WV.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "WV",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WV.residentStatus": "part_year",
+        "stateReturnsCalc.WV.lines.7": 71650,
+        "stateReturnsCalc.WV.lines.A-I-1": 2615,
+        "stateReturnsCalc.WV.lines.A-2B": 1810,
+        "stateReturnsCalc.WV.lines.A-26": 41810,
+        "stateReturnsCalc.WV.lines.A-I-ratio-x10000": 5677,
+        "stateReturnsCalc.WV.lines.8": 1485,
+        "stateReturnsCalc.WV.totalTax": 1485,
+        "stateReturnsCalc.WV.refund": 15
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2024.part_year_mfj_move_in_wv_source_pension_excluded",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2024/it140.PersonalIncomeTaxFormsAndInstructions.2024.pdf",
+      "sourceNote": "2024 IT-140 booklet, Schedule A and instructions; Rate Schedule I 2024 (p. 35: $60,000 and over, 2,183.50 plus 5.12%). Texas January 1 - March 31, West Virginia April 1 - December 31. Married filing jointly. W-2 A 60,000 (WV state line, resident period, WV withholding 2,500); W-2 B 5,000 for work in West Virginia while living in Texas (assigned to the Texas period with source state WV: column C); pension 6,000 received in the Texas period (column B 0, and column C 0: 'Pension and annuity income received by a nonresident is NOT subject to West Virginia tax'). Line 1 = line 4 = 71,000; line 6 two exemptions 4,000; line 7 = 67,000. Part I line 1 = 2,183.50 + 5.12% x 7,000 = 2,541.90 = 2,542. Schedule A line 24 = 26 = 60,000 + 5,000 = 65,000; 65,000 / 71,000 = 0.915493 = 0.9155; line 4 = 2,542 x 0.9155 = 2,327.20 = 2,327 = line 8. Withholding 2,500: refund 173.",
+      "covers": [
+        "WV.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "WV",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "WV",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          },
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 6000,
+              "grossDistribution": 6000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1,
+            "state": "WV"
+          },
+          {
+            "id": 2,
+            "item": "source:1",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WV.residentStatus": "part_year",
+        "stateReturnsCalc.WV.lines.7": 67000,
+        "stateReturnsCalc.WV.lines.A-I-1": 2542,
+        "stateReturnsCalc.WV.lines.A-1C": 5000,
+        "stateReturnsCalc.WV.lines.A-4A": 6000,
+        "stateReturnsCalc.WV.lines.A-4B": 0,
+        "stateReturnsCalc.WV.lines.A-4C": 0,
+        "stateReturnsCalc.WV.lines.A-26": 65000,
+        "stateReturnsCalc.WV.lines.A-I-ratio-x10000": 9155,
+        "stateReturnsCalc.WV.lines.8": 2327,
+        "stateReturnsCalc.WV.refund": 173
+      }
+    },
+    {
+      "jurisdiction": "WV",
+      "id": "WV.2025.part_year_family_tax_credit_on_allocated_tax",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.wv.gov/Documents/PIT/2025/it140.PersonalIncomeTaxFormsAndInstructions.2025.pdf",
+      "sourceNote": "2025 IT-140 booklet: Schedule A Part I, Schedule FTC-1 (line 7 = IT-140 line 8) and the 2025 Family Tax Credit Table 1 (family size 1: 100% up to 15,650, then 10 points less per 300). Single; Texas January 1 - June 30, West Virginia July 1 - December 31; wages 15,800, of which 10,000 assigned to the West Virginia period (WV withholding 100). Line 1 = 15,800 (over 10,000, so no low-income exclusion); line 6 = 2,000; line 7 = 13,800. Part I line 1 = 222 + 2.96% x 3,800 = 334.48 = 334; Schedule A line 26 = 10,000; 10,000 / 15,800 = 0.632911 = 0.6329; line 4 = 334 x 0.6329 = 211.39 = 211 = line 8. FTC-1: line 4 modified AGI 15,800, line 5 family size 1, line 6 = 90% (15,650 < 15,800 <= 15,950), line 7 = 211, line 8 = 189.90 = 190 = Recap line 2. Line 10 = 211 - 190 = 21. Withholding 100: refund 79.",
+      "covers": [
+        "WV.part_year"
+      ],
+      "input": {
+        "residentState": "WV",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "WV",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 15800,
+            "states": [
+              {
+                "state": "WV",
+                "stateWages": 10000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:0",
+            "periodId": 2,
+            "amount": 10000
+          },
+          {
+            "id": 2,
+            "item": "w2:0",
+            "periodId": 1
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WV.residentStatus": "part_year",
+        "stateReturnsCalc.WV.lines.A-I-1": 334,
+        "stateReturnsCalc.WV.lines.A-I-ratio-x10000": 6329,
+        "stateReturnsCalc.WV.lines.8": 211,
+        "stateReturnsCalc.WV.lines.FTC-6": 90,
+        "stateReturnsCalc.WV.lines.FTC-8": 190,
+        "stateReturnsCalc.WV.lines.10": 21,
+        "stateReturnsCalc.WV.refund": 79
+      }
     }
   ]
 }

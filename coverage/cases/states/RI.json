@@ -1777,6 +1777,518 @@
         "stateReturnsCalc.RI.lines.3": 0,
         "stateReturnsCalc.RI.lines.8": 0
       }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.vendor_test3_part_year_schedule_iii",
+      "year": 2025,
+      "kind": "vendor_scenario",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/2025_1040NR_Tests.pdf",
+      "sourceNote": "2025 RI-1040NR software vendor Test 3 (Kevin Owens, part-year resident, married filing separately, federal AGI 65,250, one exemption, RI resident 07/11/2025-12/31/2025), RI-1040NR Schedule III Part 1 as printed (pp. 8-9). Inputs rebuild each column: line 1 wages 40,000 (B 21,450, C 18,550, D 7,210); line 2 interest 2,500 (1,500 / 1,000 / 300); line 3 business (1099-NEC) 11,500 (7,000 / 4,500 / 150); line 4 capital gain 5,000 (3,000 / 2,000 / 425); line 5 pension 3,200 (2,000 / 1,200 / 375); line 6 farm (Schedule F) 2,000 (1,200 / 800 / 140); line 7 unemployment 6,050 (2,050 / 4,000 / 2,000); line 9 adjustments 5,000 (3,200 / 1,800 / 600; the half self-employment tax deduction 953.75 plus alimony paid 4,046.25 to reach the test's 5,000); line 11 modifications -3,157 (B -2,557, D -300; entered as one decreasing Schedule M amount and the column B and D amounts on the part-year panel, since the test's Schedule M letters are data-entry values). Columns: assignment rows put each amount in the RI period (B) or the Texas period, with state RI for the D part. Printed results: line 12 column A 62,093; line 13 42,143; line 14 0.6787; line 15 (RI-1040NR line 10) 1,728; line 16 1,173. Check of line 15: 62,093 - 10,900 (MFS) - 5,100 = 46,093, tax table row 46,050-46,100 = 1,728. Part 2 (other-state credit through RI-1040NR-MU) is WP-M2 and not asserted.",
+      "covers": [
+        "RI.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_separate",
+        "residentState": "RI",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-07-10"
+          },
+          {
+            "id": 2,
+            "state": "RI",
+            "from": "2025-07-11",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 28660,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 2500,
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "proceeds": 15000,
+              "costBasis": 10000,
+              "term": "long"
+            }
+          ],
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-NEC",
+              "payer": "Client",
+              "amount": 11500
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 3200,
+              "grossDistribution": 3200,
+              "distributionCode": "7"
+            },
+            {
+              "id": 3,
+              "type": "Schedule F",
+              "payer": "Farm",
+              "amount": 2000
+            },
+            {
+              "id": 4,
+              "type": "1099-G",
+              "payer": "DLT",
+              "amount": 6050
+            }
+          ]
+        },
+        "adjustments": {
+          "alimonyPaid": 4046.25
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:0",
+            "periodId": 2,
+            "amount": 21450
+          },
+          {
+            "id": 2,
+            "item": "w2:0",
+            "periodId": 1,
+            "state": "RI",
+            "amount": 7210
+          },
+          {
+            "id": 3,
+            "item": "w2:0",
+            "periodId": 1
+          },
+          {
+            "id": 4,
+            "item": "interest",
+            "periodId": 2,
+            "amount": 1500
+          },
+          {
+            "id": 5,
+            "item": "interest",
+            "periodId": 1,
+            "state": "RI",
+            "amount": 300
+          },
+          {
+            "id": 6,
+            "item": "interest",
+            "periodId": 1
+          },
+          {
+            "id": 7,
+            "item": "source:1",
+            "periodId": 2,
+            "amount": 7000
+          },
+          {
+            "id": 8,
+            "item": "source:1",
+            "periodId": 1,
+            "state": "RI",
+            "amount": 150
+          },
+          {
+            "id": 9,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 10,
+            "item": "capital",
+            "periodId": 2,
+            "amount": 3000
+          },
+          {
+            "id": 11,
+            "item": "capital",
+            "periodId": 1,
+            "state": "RI",
+            "amount": 425
+          },
+          {
+            "id": 12,
+            "item": "capital",
+            "periodId": 1
+          },
+          {
+            "id": 13,
+            "item": "source:2",
+            "periodId": 2,
+            "amount": 2000
+          },
+          {
+            "id": 14,
+            "item": "source:2",
+            "periodId": 1,
+            "state": "RI",
+            "amount": 375
+          },
+          {
+            "id": 15,
+            "item": "source:2",
+            "periodId": 1
+          },
+          {
+            "id": 16,
+            "item": "source:3",
+            "periodId": 2,
+            "amount": 1200
+          },
+          {
+            "id": 17,
+            "item": "source:3",
+            "periodId": 1,
+            "state": "RI",
+            "amount": 140
+          },
+          {
+            "id": 18,
+            "item": "source:3",
+            "periodId": 1
+          },
+          {
+            "id": 19,
+            "item": "source:4",
+            "periodId": 2,
+            "amount": 2050
+          },
+          {
+            "id": 20,
+            "item": "source:4",
+            "periodId": 1,
+            "state": "RI",
+            "amount": 2000
+          },
+          {
+            "id": 21,
+            "item": "source:4",
+            "periodId": 1
+          },
+          {
+            "id": 22,
+            "item": "adjustments",
+            "periodId": 2,
+            "amount": 3200
+          },
+          {
+            "id": 23,
+            "item": "adjustments",
+            "periodId": 1,
+            "state": "RI",
+            "amount": 600
+          },
+          {
+            "id": 24,
+            "item": "adjustments",
+            "periodId": 1
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "RI",
+            "section": "adjustments",
+            "itemKey": "ri-modifications",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "other_dec",
+                "amount": 3157
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "RI",
+            "section": "adjustments",
+            "itemKey": "ri-part-year",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "modsMethod": "entered",
+                "modsResidentPeriod": -2557,
+                "modsNonresidentRiSource": -300
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.RI.residentStatus": "part_year",
+        "stateReturnsCalc.RI.lines.S3-1B": 21450,
+        "stateReturnsCalc.RI.lines.S3-1D": 7210,
+        "stateReturnsCalc.RI.lines.S3-8A": 70250,
+        "stateReturnsCalc.RI.lines.S3-9A": 5000,
+        "stateReturnsCalc.RI.lines.S3-10A": 65250,
+        "stateReturnsCalc.RI.lines.S3-11A": -3157,
+        "stateReturnsCalc.RI.lines.S3-12A": 62093,
+        "stateReturnsCalc.RI.lines.S3-13": 42143,
+        "stateReturnsCalc.RI.lines.S3-14-x10000": 6787,
+        "stateReturnsCalc.RI.lines.S3-15": 1728,
+        "stateReturnsCalc.RI.lines.S3-16": 1173,
+        "stateReturnsCalc.RI.lines.11": 1173
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.part_year_single_move_out",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/2025%201040NR%20Instructions_d.pdf",
+      "sourceNote": "RI-1040NR (2025) with RI Schedule III, instructions pp. I-4, I-8 and I-9. Rhode Island January 1 - June 30 (181 of 365 days), then Texas. Wages 40,000 (W-2 RI state line, so the RI period) and 30,000 (W-2 Texas state line, Texas period); 1099-INT box 3 U.S. Treasury interest 3,650, split by days: 3,650 x 181/365 = 1,810 in the RI period. Federal AGI 73,650. Schedule M line 1a U.S. obligation interest -3,650: line 2 = -3,650, line 3 = 70,000. Line 4 single 10,900; line 6 one exemption 5,100; line 7 = 54,000; line 8 tax table row 54,000-54,050 (3.75% of the 54,025 midpoint = 2,025.94) = 2,026; line 9 = 0; line 10 = 2,026. Schedule III: column A line 12 = 70,000; column B line 10 = 40,000 + 1,810 = 41,810, line 11 = the line 1a modification attributable to column B interest, -3,650 x 1,810 / 3,650 = -1,810 (the module's reading), line 12 = 40,000; column D = 0 (the Texas wages are not RI-source). Line 13 = 40,000; line 14 = 40,000 / 70,000 = 0.571428 = 0.5714; line 16 = 2,026 x 0.5714 = 1,157.66 = 1,158 = line 11 = line 16a. Withholding 1,500: overpayment 342.",
+      "covers": [
+        "RI.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "RI",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 0,
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Treasury",
+              "amount": 0,
+              "treasuryInterest": 3650
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.RI.residentStatus": "part_year",
+        "stateReturnsCalc.RI.lines.3": 70000,
+        "stateReturnsCalc.RI.lines.8": 2026,
+        "stateReturnsCalc.RI.lines.S3-2B": 1810,
+        "stateReturnsCalc.RI.lines.S3-11B": -1810,
+        "stateReturnsCalc.RI.lines.S3-12B": 40000,
+        "stateReturnsCalc.RI.lines.S3-13": 40000,
+        "stateReturnsCalc.RI.lines.S3-14-x10000": 5714,
+        "stateReturnsCalc.RI.lines.11": 1158,
+        "stateReturnsCalc.RI.totalTax": 1158,
+        "stateReturnsCalc.RI.refund": 342
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2024.part_year_mfj_move_in_ri_source",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2024-12/2024%20NR%20Instructions%20-%20Updated%2012092024.pdf",
+      "sourceNote": "RI-1040NR (2024) with RI Schedule III (instructions pp. I-4, I-8). Texas January 1 - March 31, Rhode Island April 1 - December 31. Married filing jointly. W-2 A 60,000 (RI state line, RI period, RI withholding 2,000); W-2 B 15,000 earned in Texas while living there (Texas state line); W-2 C 5,000 from a Rhode Island employer for work in Rhode Island while living in Texas (assigned to the Texas period with source state RI: Schedule III column D). Federal AGI 80,000 = line 3. Line 4 MFJ 21,150; line 6 two exemptions x 4,950 = 9,900; line 7 = 48,950; line 8 tax table row 48,950-49,000 (3.75% of 48,975 = 1,836.56) = 1,837 = line 10. Schedule III: column B line 12 = 60,000; column D line 12 = 5,000; line 13 = 65,000; line 14 = 65,000 / 80,000 = 0.8125; line 16 = 1,837 x 0.8125 = 1,492.56 = 1,493. Withholding 2,000: overpayment 507.",
+      "covers": [
+        "RI.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "RI",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "RI",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 15000
+              }
+            ]
+          },
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:2",
+            "periodId": 1,
+            "state": "RI"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.RI.residentStatus": "part_year",
+        "stateReturnsCalc.RI.lines.7": 48950,
+        "stateReturnsCalc.RI.lines.10": 1837,
+        "stateReturnsCalc.RI.lines.S3-12B": 60000,
+        "stateReturnsCalc.RI.lines.S3-12D": 5000,
+        "stateReturnsCalc.RI.lines.S3-13": 65000,
+        "stateReturnsCalc.RI.lines.S3-14-x10000": 8125,
+        "stateReturnsCalc.RI.lines.11": 1493,
+        "stateReturnsCalc.RI.refund": 507
+      }
+    },
+    {
+      "jurisdiction": "RI",
+      "id": "RI.2025.part_year_hoh_eic_allocated",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.ri.gov/sites/g/files/xkgbur541/files/2025-11/2025%201040NR%20Instructions_d.pdf",
+      "sourceNote": "RI-1040NR (2025) Schedule EIC lines 35-39 (instructions p. I-9) with RI Schedule III line 14. Head of household, one qualifying child; wages 12,710 only, so the federal EIC is 4,328 (2025 EIC Table row 12,700-12,750, 1 child; case FED.2025.eic_table_hoh_1_12700). Rhode Island January 1 - September 30, then Texas; 9,000 of the wages assigned to the RI period, the rest to Texas; RI withholding 100. Line 3 = 12,710; line 4 HOH 16,350, line 5 = 0, line 7 = 0, tax 0, line 11 = 0. Schedule III line 13 = 9,000; line 14 = 9,000 / 12,710 = 0.708104 = 0.7081. Line 35 = 4,328; line 37 = 4,328 x 16% = 692.48; line 38 = 0.7081; line 39 = 692.48 x 0.7081 = 490.345 = 490.35 = line 17d. Line 17f = 100 + 490.35 = 590.35; refund 590.",
+      "covers": [
+        "RI.part_year"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "residentState": "TX",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false,
+          "paidOverHalfHomeCost": true
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child 1",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "RI",
+            "from": "2025-01-01",
+            "to": "2025-09-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-10-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 12710,
+            "states": [
+              {
+                "state": "RI",
+                "stateWages": 9000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:0",
+            "periodId": 1,
+            "amount": 9000
+          },
+          {
+            "id": 2,
+            "item": "w2:0",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 4328,
+        "stateReturnsCalc.RI.residentStatus": "part_year",
+        "stateReturnsCalc.RI.lines.11": 0,
+        "stateReturnsCalc.RI.lines.37": 692,
+        "stateReturnsCalc.RI.lines.38-x10000": 7081,
+        "stateReturnsCalc.RI.lines.39": 490,
+        "stateReturnsCalc.RI.refund": 590
+      }
     }
   ]
 }

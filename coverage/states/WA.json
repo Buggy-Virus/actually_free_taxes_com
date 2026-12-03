@@ -242,15 +242,20 @@
     {
       "id": "WA.part_year",
       "category": "part_year",
-      "title": "Part-year residents: allocation of gains by domicile at the time of sale",
-      "authority": "https://dor.wa.gov/taxes-rates/other-taxes/capital-gains-tax",
-      "status": "not_modeled",
-      "gap": "Gains on intangibles are allocated to Washington if the taxpayer was domiciled there at the time of sale; with no move dates the engine cannot allocate, and taxes all gains of a WA resident.",
+      "title": "Part-year residents: capital gains tax return with gains allocated by domicile at the time of sale",
+      "form": "Capital Gains Tax Return (filed on My DOR): adjusted capital gain with non-Washington sales taken out, deductions and tax as on the resident return",
+      "authority": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+      "status": "partial",
+      "gap": "Figured for 2024-2026: Washington taxes no wages, so nothing is split by days of residence. A long-term Form 8949 sale with a date sold counts when that date falls in a Washington period; a sale made while domiciled elsewhere has its gain subtracted or its loss added back (RCW 82.87.100(1)(b), .010(11)(c)); the standard and charitable deductions are allowed in full (not prorated). Remaining: long-term amounts with no sale date (capital gain distributions, K-1 and Form 4797 amounts, sales without a date sold) follow only the user's assignment of the capital gain in the 'Moved during the year?' panel, as a share of the Form 1040 line 7 item (which also holds short-term and dated amounts, so the share is approximate when they are mixed); without an assignment they are counted in full as Washington's, with a note; tangible personal property (.100(1)(a): location at the time of sale, or in Washington during the year or the prior year while a resident at the time of sale and not taxed elsewhere) is treated like an intangible unless the user marks it; a long-term loss carryover from losses while domiciled elsewhere must be marked in the exemptions panel (WAC 458-20-301 Example 11) and is not detected; a nonresident period's gains on tangible property in Washington, and the credit for tax another state charges on the same gains beyond the existing panel, are WP-M2.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
-        "finding": "RCW 82.87.020(11)(c): a resident is a resident for the part of the year domiciled or maintaining an abode in Washington; .100(1)(b): intangible gains allocated by domicile at the time of sale."
-      }
+        "date": "2026-12-03",
+        "source": "https://app.leg.wa.gov/WAC/default.aspx?cite=458-20-301",
+        "finding": "Read 2026-12-03. RCW 82.87.100(1)(b): long-term gains and losses from intangible personal property are allocated to Washington if the taxpayer was domiciled in Washington at the time of the sale or exchange; (1)(a) tangible personal property allocated if located in Washington at the time of sale, or located in Washington during the taxable year or the preceding year, the taxpayer was a resident at the time of sale and the gain is not subject to another state's tax; .010(11)(c) a resident is a resident for the portion of the year domiciled in Washington; .060(1) one standard deduction per individual (spouses share one), no proration. WAC 458-20-301 (effective July 29, 2024): standard deduction a flat amount with no proration; Example 11: a $1,000,000 federal long-term loss carryforward from losses while domiciled in Oregon is added back, so a $4,000,000 gain realized after becoming domiciled in Washington gives Washington capital gains of $4,000,000 before exemptions and deductions (federal net long-term gain $3,000,000)."
+      },
+      "engineFile": "src/state-rules/wa.ts",
+      "engineAnchor": "function computeWaPartYear(ctx: StateContext, rules: WaYearRules)",
+      "testFile": "coverage/cases/states/WA.json",
+      "testAnchor": "WA.2024.part_year_wac_example_11_carryover_from_before_move"
     },
     {
       "id": "WA.eitc",

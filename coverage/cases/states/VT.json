@@ -3594,6 +3594,221 @@
         "stateReturnsCalc.VT.lines.IN112-II-12": 150,
         "stateReturnsCalc.VT.credits.veteran.amount": 150
       }
+    },
+    {
+      "jurisdiction": "VT",
+      "id": "VT.2025.part_year_mfj_move_in_rate_schedule_example",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-Instr-2025.pdf",
+      "sourceNote": "Form IN-111 (2025) with Schedule IN-113 (2025, instructions Part I, line 35) and IN-111 instructions lines 15-16. Texas January 1 - April 30, Vermont May 1 - December 31. Married filing jointly. W-2 80,000 (Vermont state line, so the Vermont period; Vermont withholding 2,500) and W-2 30,900 (Texas state line). Federal AGI 110,900 = line 3. Line 4 MFJ 15,300; line 5e two exemptions x 5,300 = 10,600; line 7 = 85,000. Line 8 = 2,929: the IN-111 instructions' rate schedule example (taxable income $85,000, MFJ, Schedule Y-1: base 2,764 + 6.6% of 2,500 = 2,929). Line 14 = 2,929. IN-113: line 14A = 27 = 30 = 110,900; line 14B = 28 = 80,000; line 29 = 31 = 30,900; line 34 = 80,000; line 35 = 80,000 / 110,900 = 72.1371% (four decimals). Line 16 = 2,929 x 0.721371 = 2,112.90 = 2,113 = line 20 = line 25. Withholding 2,500: refund 387.",
+      "covers": [
+        "VT.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "VT",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-04-30"
+          },
+          {
+            "id": 2,
+            "state": "VT",
+            "from": "2025-05-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 80000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          },
+          {
+            "box1": 30900,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30900
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "VT",
+            "section": "credits",
+            "itemKey": "vt-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "none"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VT.residentStatus": "part_year",
+        "stateReturnsCalc.VT.lines.7": 85000,
+        "stateReturnsCalc.VT.lines.8": 2929,
+        "stateReturnsCalc.VT.lines.14": 2929,
+        "stateReturnsCalc.VT.lines.IN113-14B": 80000,
+        "stateReturnsCalc.VT.lines.IN113-29": 30900,
+        "stateReturnsCalc.VT.lines.IN113-34": 80000,
+        "stateReturnsCalc.VT.lines.IN113-35-pct-x10000": 721371,
+        "stateReturnsCalc.VT.lines.16": 2113,
+        "stateReturnsCalc.VT.totalTax": 2113,
+        "stateReturnsCalc.VT.refund": 387
+      }
+    },
+    {
+      "jurisdiction": "VT",
+      "id": "VT.2025.part_year_single_move_out_interest_by_days",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-113-Instr-2025.pdf",
+      "sourceNote": "Form IN-111 (2025) with Schedule IN-113. Vermont January 1 - June 30 (181 of 365 days), then Texas. Wages 50,000 (Vermont state line, Vermont withholding 2,000) and 20,000 (Texas); interest 3,650 split by days: 3,650 x 181/365 = 1,810 to Vermont. Federal AGI 73,650. Line 4 single 7,650; line 5e 5,300; line 7 = 60,700; line 8 from the tax table (under 75,000), row 60,700-60,800: Schedule X at the 60,750 midpoint, 1,655 + 6.6% x 11,350 = 2,404.10 = 2,404 = line 14. IN-113 line 2A 3,650, 2B 1,810; line 14B = 51,810 = line 28 = line 34; line 27 = 73,650; line 35 = 51,810 / 73,650 = 70.3462%. Line 16 = 2,404 x 0.703462 = 1,691.12 = 1,691. Withholding 2,000: refund 309.",
+      "covers": [
+        "VT.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "VT",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VT.residentStatus": "part_year",
+        "stateReturnsCalc.VT.lines.8": 2404,
+        "stateReturnsCalc.VT.lines.IN113-2B": 1810,
+        "stateReturnsCalc.VT.lines.IN113-34": 51810,
+        "stateReturnsCalc.VT.lines.IN113-35-pct-x10000": 703462,
+        "stateReturnsCalc.VT.lines.16": 1691,
+        "stateReturnsCalc.VT.refund": 309
+      }
+    },
+    {
+      "jurisdiction": "VT",
+      "id": "VT.2024.part_year_single_eitc_prorated",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.vermont.gov/sites/tax/files/documents/IN-112-Instr-2024.pdf",
+      "sourceNote": "Form IN-111 (2024), Schedule IN-113 (2024) and Schedule IN-112 (2024) Part II lines 6-12 (instructions: part-year residents complete lines 9-12). Single, no qualifying child, born 1990; wages 14,210 only, so the federal EIC is 334 (2024 EIC Table row 14,200-14,250, no children; case FED.2024.eic_table_single_0_14200). Vermont January 1 - July 31, then Texas; 9,000 of the wages assigned to the Vermont period (Vermont withholding 100), the rest to Texas. Line 7 = 14,210 - 7,400 - 5,100 = 1,710; tax table row 1,700-1,800 (3.35% of the 1,750 midpoint = 58.63) = 59 = line 14. IN-113 line 14A = 14,210, 14B = 9,000; line 35 = 9,000 / 14,210 = 63.3357%; line 16 = 59 x 0.633357 = 37.37 = 37. IN-112 Part II: line 6 = 334, line 7 = 38% = 126.92 = 127, line 8 = 127; line 9 = 9,000, line 10 = 14,210, line 11 = 63.3357%, line 12 = 127 x 0.633357 = 80.44 = 80 = IN-111 line 26c. Payments 100 + 80 = 180; refund 180 - 37 = 143.",
+      "covers": [
+        "VT.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "VT",
+            "from": "2024-01-01",
+            "to": "2024-07-31"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-08-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 14210,
+            "states": [
+              {
+                "state": "VT",
+                "stateWages": 9000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:0",
+            "periodId": 1,
+            "amount": 9000
+          },
+          {
+            "id": 2,
+            "item": "w2:0",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "creditsCalc.eitc": 334,
+        "stateReturnsCalc.VT.residentStatus": "part_year",
+        "stateReturnsCalc.VT.lines.14": 59,
+        "stateReturnsCalc.VT.lines.IN113-35-pct-x10000": 633357,
+        "stateReturnsCalc.VT.lines.16": 37,
+        "stateReturnsCalc.VT.lines.IN112-II-8": 127,
+        "stateReturnsCalc.VT.lines.IN112-II-11-pct-x10000": 633357,
+        "stateReturnsCalc.VT.lines.IN112-II-12": 80,
+        "stateReturnsCalc.VT.lines.26c": 80,
+        "stateReturnsCalc.VT.refund": 143
+      }
     }
   ]
 }

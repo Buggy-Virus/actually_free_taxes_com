@@ -20,13 +20,17 @@
  * - dor.wa.gov "Income tax" page: the 9.9% tax on adjusted gross income over $1 million (SB 6346) starts January 1, 2028;
  *   outside the supported years.
  *
- * Not figured: part-year allocation by domicile at the time of sale (WP-M1), nonresidents' gains on tangible property in
+ * Part-year residents (WP-M1, read 2026-12-03): RCW 82.87.100(1) and .010(11)(c), and WAC 458-20-301 (effective
+ * 7/29/24: allocation, the standard deduction, Example 11 on a carryover from before the move); see `computeWaPartYear`.
+ *
+ * Not figured: nonresidents' gains on tangible property in
  * Washington (WP-M2), section 1256 contracts, penalties and interest, and the Working Families Tax Credit (a sales-tax
  * refund by separate application; a note points to it).
  */
 import type { FilingStatus, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { num, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { dayOfYear } from './residency.js';
 
 const DOR = 'https://dor.wa.gov';
 const CG_PAGE = `${DOR}/taxes-rates/other-taxes/capital-gains-tax`;
@@ -109,7 +113,10 @@ const EXEMPT_KINDS: [string, string][] = [
   ['carryover_excluded', 'Long-term loss carryover from before 2022, or from exempt or non-Washington sales (.020(1)(c)-(e))'],
 ];
 
-function computeWa(ctx: StateContext, rules: WaYearRules): StateComputation {
+/** Part-year allocation (RCW 82.87.100(1)) that `computeWaPartYear` adds to the exemptions step; none on a full-year return. */
+interface WaAllocation { addBack: number; subtract: number }
+
+function computeWa(ctx: StateContext, rules: WaYearRules, alloc?: WaAllocation): StateComputation {
   const fed = ctx.federal;
   const input = ctx.input;
   const status = waFilingStatus(input.filingStatus);
@@ -132,6 +139,12 @@ function computeWa(ctx: StateContext, rules: WaYearRules): StateComputation {
     const gain = sale ? sale.gain : num(r.amount);
     if (gain < 0) addBack += -gain; else subtract += gain;
   });
+  if (alloc) {
+    lines['B-alloc-add'] = r2(alloc.addBack);
+    lines['B-alloc-subtract'] = r2(alloc.subtract);
+    addBack += alloc.addBack;
+    subtract += alloc.subtract;
+  }
   lines['B-add'] = r2(addBack);
   lines['B-subtract'] = r2(subtract);
   lines['C'] = r2(lines['A'] + lines['B-add'] - lines['B-subtract']);
@@ -228,6 +241,87 @@ function computeWa(ctx: StateContext, rules: WaYearRules): StateComputation {
   };
 }
 
+const money = (n: number): string => `$${Math.abs(n).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 2 })}`;
+
+/**
+ * Part-year resident (WP-M1). Washington taxes no wages or other income, so nothing is split by days of residence. A
+ * long-term gain or loss on an intangible asset is allocated to Washington when the seller was domiciled in Washington at
+ * the time of the sale or exchange (RCW 82.87.100(1)(b)); a resident is one for the part of the year domiciled here
+ * (.010(11)(c)). The return is otherwise the resident return: the standard and charitable deductions are not prorated
+ * (.060, .080; WAC 458-20-301), and a non-Washington gain or loss is taken out the way .020(1) takes out a
+ * non-Washington sale.
+ *
+ * - A long-term Form 8949 sale with a date sold in the year counts when that date falls in a Washington period; otherwise
+ *   its gain is subtracted or its loss added back. Sales the user already marked in the exemptions panel are left to it.
+ * - Long-term amounts with no sale date (capital gain distributions, K-1 and Form 4797 amounts on Schedule D, sales with
+ *   no date sold) follow only the user's own assignments of the capital gain to periods in the "Moved during the year?"
+ *   panel, as a share of the Form 1040 line 7 item. What is not assigned stays in full, with a note: the days split is
+ *   never applied to gains.
+ * - The long-term loss carryover (Schedule D line 14) is left to the exemptions panel's carryover row (WAC 458-20-301
+ *   Example 11: a carryover from losses while domiciled elsewhere is added back).
+ */
+function computeWaPartYear(ctx: StateContext, rules: WaYearRules): StateComputation {
+  const py = ctx.partYear;
+  if (!py) return computeWa(ctx, rules);
+  const fed = ctx.federal;
+  const sd = fed.scheduleD?.lines || {};
+  const sales = ctx.input.otherIncome?.capitalSales || [];
+  const marked = panelRows(ctx, 'wa-exempt-sales');
+  const markedIds = new Set(marked.filter(r => r.saleId !== undefined && r.saleId !== '').map(r => String(r.saleId)));
+  const inWa = (day: number): boolean => py.periods.some(p => day >= p.startDay && day <= p.endDay);
+  const notes: string[] = [];
+  let addBack = 0;
+  let subtract = 0;
+
+  // ---- Dated long-term sales: domicile on the date sold. `undated` keeps what has no date and is not already marked.
+  let undated = num(sd['15']) - num(sd['14']);
+  const outside: string[] = [];
+  (fed.scheduleD?.form8949 || []).filter(r => r.term === 'long').forEach(row => {
+    const sale = sales.find(x => String(x.id) === String(row.id));
+    const day = sale?.dateSold ? dayOfYear(sale.dateSold, ctx.year) : null;
+    const isMarked = markedIds.has(String(row.id));
+    if (day === null || day < 1 || day > py.yearDays) { if (isMarked) undated -= row.gain; return; }
+    undated -= row.gain;
+    if (isMarked || inWa(day)) return;
+    if (row.gain < 0) addBack += -row.gain; else subtract += row.gain;
+    outside.push(`${row.description || `sale ${row.id}`} (sold ${sale?.dateSold}, ${row.gain < 0 ? 'loss' : 'gain'} ${money(row.gain)})`);
+  });
+  // Amounts marked in the exemptions panel without a sale number are already taken out.
+  marked.forEach(r => { if ((r.saleId === undefined || r.saleId === '') && String(r.kind) !== 'carryover_excluded') undated -= num(r.amount); });
+  undated = r2(undated);
+  if (outside.length) notes.push(`Long-term sales made while you were not domiciled in Washington are not allocated to Washington (RCW 82.87.100(1)(b)) and are left out: ${outside.join('; ')}.`);
+
+  // ---- Undated long-term amounts: the user's assignments of the capital gain, never days of residence.
+  if (Math.abs(undated) >= 0.005) {
+    const item = py.items.find(i => i.ref === 'capital');
+    const parts = item ? item.parts : [];
+    const assignedOut = parts.filter(p => p.how === 'assigned' && p.periodState !== ctx.code).reduce((t, p) => t + p.amount, 0);
+    const unassigned = parts.filter(p => p.how !== 'assigned').reduce((t, p) => t + Math.abs(p.amount), 0);
+    const share = item && item.amount !== 0 ? Math.min(1, Math.max(0, assignedOut / item.amount)) : 0;
+    const out = r2(undated * share);
+    if (out > 0) subtract += out; else addBack += -out;
+    const kind = undated < 0 ? 'loss' : 'gain';
+    if (share > 0) notes.push(`${money(undated)} of long-term ${kind} has no sale date in the year (capital gain distributions, K-1 or Form 4797 amounts, or sales without a date sold). It follows your assignment of the capital gain to periods in the "Moved during the year?" panel: ${(share * 100).toFixed(2)}% falls in periods outside Washington, so ${money(out)} is left out.`);
+    if (!item || item.amount === 0 || unassigned >= 0.005) {
+      notes.push(`${money(undated)} of long-term ${kind} has no sale date in the year${share > 0 ? ' and part of the capital gain is not assigned to a period' : ' and the capital gain is not assigned to a period in the "Moved during the year?" panel'}. Washington allocates a gain by domicile on the date of the sale, not by days of residence, so ${share > 0 ? 'the unassigned part is' : 'it is'} counted in full as Washington's. Enter each sale's date sold, or assign the capital gain to the periods, if any of it was realized while you were not domiciled in Washington.`);
+    }
+  }
+
+  // ---- Notes.
+  notes.unshift('Washington taxes no wages or other income: the part-year return is the capital gains tax return, and the days-of-residence split is not used. A long-term gain or loss on stocks, bonds and other intangibles counts only if you were domiciled in Washington when you sold (RCW 82.87.100(1)(b)).');
+  if (num(sd['14']) !== 0) notes.push(`Your long-term loss carryover (${money(num(sd['14']))}) counts only to the extent it came from Washington sales while you were domiciled here. Mark a carryover from losses while domiciled elsewhere in the exemptions panel ("Long-term loss carryover ...") so it is added back (RCW 82.87.020(1)(c); WAC 458-20-301 Example 11).`);
+  notes.push('Gains on tangible personal property (collectibles, for example) follow a different rule: allocated to Washington if the property was in Washington when sold, or was in Washington during the year or the year before while you were a resident at the time of sale and the gain is not taxed by another state (RCW 82.87.100(1)(a)). They are treated here like intangibles; mark an exception in the exemptions panel. Gains on tangible property in Washington sold while you lived elsewhere are not figured (WP-M2).');
+  notes.push(`The standard deduction (${money(rules.standardDeduction)}) and the charitable deduction are allowed in full on a part-year return; Washington does not prorate them (RCW 82.87.060, .080; WAC 458-20-301).`);
+
+  const res = computeWa(ctx, rules, { addBack: r2(addBack), subtract: r2(subtract) });
+  const steps = res.steps.slice();
+  const at = steps.findIndex(s => s.label.startsWith('Plus long-term losses'));
+  steps.splice(at < 0 ? 0 : at, 0,
+    { line: '', label: 'Of which: losses on sales made while not domiciled in Washington', amount: res.lines['B-alloc-add'] || 0 },
+    { line: '', label: 'Of which: gains on sales made while not domiciled in Washington', amount: res.lines['B-alloc-subtract'] || 0 });
+  return { ...res, steps, notes: [...notes, ...res.notes] };
+}
+
 /**
  * Nonresident: Washington taxes no wages or other income of a nonresident. A nonresident owes the capital gains tax only
  * on gains from tangible personal property located in Washington (RCW 82.87.100(1)(a)), which the app cannot identify:
@@ -303,6 +397,7 @@ export const WA: StateModule<WaYearRules> = {
   years: WA_RULES,
   computeResident: computeWa,
   computeNonresident: computeWaNonresident,
+  partYear: { method: 'separate_schedule', form: 'Capital Gains Tax Return (part-year resident)', compute: computeWaPartYear },
   // Washington taxes no wages: no reciprocal agreements.
   reciprocalWith: [],
   // No tax on wages: the return is labelled with the one tax it figures, not as an income tax return.
