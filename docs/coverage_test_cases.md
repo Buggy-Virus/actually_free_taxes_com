@@ -11,14 +11,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 413 | 0 | 138 | 42 | 233 | 116 | 9 |
-| States + DC | 2319 | 22 | 178 | 402 | 1717 | 262 | 17 |
+| States + DC | 2340 | 22 | 178 | 402 | 1738 | 263 | 14 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 2732 | 22 | 316 | 444 | 1950 | 381 | 29 |
+| All | 2753 | 22 | 316 | 444 | 1971 | 382 | 26 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 840 | 6 | 105 | 193 | 536 |
-| 2025 | 1364 | 8 | 175 | 206 | 975 |
+| 2024 | 846 | 6 | 105 | 193 | 542 |
+| 2025 | 1379 | 8 | 175 | 206 | 990 |
 | 2026 | 528 | 8 | 36 | 45 | 439 |
 
 ## By jurisdiction
@@ -36,7 +36,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado (CO) | 59 | 0 | 0 | 10 | 49 | 5 | 0 |
 | Connecticut (CT) | 81 | 0 | 17 | 20 | 44 | 8 | 0 |
 | Delaware (DE) | 38 | 0 | 7 | 4 | 27 | 8 | 0 |
-| District of Columbia (DC) | 38 | 0 | 2 | 10 | 26 | 5 | 0 |
+| District of Columbia (DC) | 42 | 0 | 2 | 10 | 30 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Georgia (GA) | 51 | 0 | 2 | 0 | 49 | 5 | 0 |
 | Hawaii (HI) | 55 | 0 | 5 | 8 | 42 | 3 | 0 |
@@ -48,7 +48,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Kentucky (KY) | 57 | 0 | 3 | 20 | 34 | 5 | 0 |
 | Louisiana (LA) | 36 | 0 | 0 | 8 | 28 | 4 | 0 |
 | Maine (ME) | 55 | 0 | 1 | 14 | 40 | 6 | 0 |
-| Maryland (MD) | 61 | 0 | 3 | 12 | 46 | 4 | 1 |
+| Maryland (MD) | 66 | 0 | 3 | 12 | 51 | 4 | 0 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 49 | 0 | 4 | 2 | 43 | 9 | 1 |
 | Minnesota (MN) | 69 | 0 | 0 | 10 | 59 | 2 | 1 |
@@ -58,7 +58,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Nebraska (NE) | 30 | 0 | 0 | 0 | 30 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 48 | 0 | 3 | 10 | 35 | 9 | 1 |
+| New Jersey (NJ) | 52 | 0 | 3 | 10 | 39 | 9 | 0 |
 | New Mexico (NM) | 43 | 0 | 9 | 3 | 31 | 9 | 0 |
 | New York (NY) | 69 | 0 | 2 | 18 | 49 | 8 | 0 |
 | North Carolina (NC) | 67 | 0 | 0 | 16 | 51 | 8 | 0 |
@@ -74,9 +74,9 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Texas (TX) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Utah (UT) | 54 | 0 | 0 | 0 | 54 | 8 | 0 |
 | Vermont (VT) | 85 | 0 | 2 | 16 | 67 | 7 | 0 |
-| Virginia (VA) | 53 | 0 | 8 | 6 | 39 | 11 | 0 |
+| Virginia (VA) | 57 | 0 | 8 | 6 | 43 | 12 | 0 |
 | Washington (WA) | 23 | 0 | 1 | 0 | 22 | 6 | 0 |
-| West Virginia (WV) | 66 | 0 | 8 | 18 | 40 | 6 | 1 |
+| West Virginia (WV) | 70 | 0 | 8 | 18 | 44 | 6 | 0 |
 | Wisconsin (WI) | 83 | 0 | 4 | 21 | 58 | 11 | 0 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (29)
+## 1. Implemented entries with no case (26)
 
 `--strict-cases` fails on this list.
 
@@ -131,24 +131,21 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `CA.reciprocity` | No reciprocal agreements; reverse-credit arrangement with AZ, OR, VA, GU |
 | `FL.filing_status_requirements` | Florida has no individual income tax return for wages |
 | `IA.itemized_deductions` | Federal itemized deductions (flow through federal taxable income) |
-| `MD.reciprocity` | Reciprocity with DC, PA, VA and WV |
 | `MA.additions_subtractions.commuter` | MA commuter deduction (transit pass and tolls over $150, max $750) |
 | `MI.reciprocity` | Reciprocity with IL, IN, KY, MN, OH, WI |
 | `MN.other_lines` | Nongame wildlife check-off, refund applied to next year, use tax |
 | `NV.filing_status_requirements` | Nevada has no individual income tax return for wages |
 | `NH.filing_status_requirements` | New Hampshire has no individual income tax return for wages |
-| `NJ.reciprocity` | NJ-PA reciprocal agreement on compensation |
 | `OR.reciprocity` | Reciprocal agreements |
 | `SD.filing_status_requirements` | South Dakota has no individual income tax return for wages |
 | `TN.filing_status_requirements` | Tennessee has no individual income tax return for wages |
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
-| `WV.reciprocity` | Reciprocity with Kentucky, Maryland, Ohio, Pennsylvania and Virginia (WV/IT-104R) |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 | `NY.nyc_resident.rates` | NYC resident tax rate schedule (3.078% to 3.876%, four brackets per filing status) applied to NYC taxable income |
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (228)
+## 2. Implemented entries whose only cases are hand calculations (232)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -244,7 +241,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `DE.education_529` | Exclusion of contributions to Delaware-sponsored 529 ($1,000 / $2,000 MFJ, AGI limits) and ABLE ($5,000 / $10,000) | `DE.2025.interest_and_529` |
 | `DC.retirement_income.social_security` | Social Security and railroad retirement excluded | `DC.2025.social_security_subtracted` |
 | `DC.itemized_deductions` | DC itemized deductions (no income tax deduction, real estate tax uncapped, high-income reduction) | `DC.2025.itemized_calc_f_limitation`, `DC.2024.part_year_move_in_mfj_itemized_child_care` |
-| `DC.reciprocity` | DC residents' wages exempt in Maryland and Virginia; DC does not tax nonresident wages | `DC.2025.nonresident_md_reciprocity` |
+| `DC.reciprocity` | DC residents' wages exempt in Maryland and Virginia; DC does not tax nonresident wages | `DC.2025.nonresident_md_reciprocity`, `DC.2024.resident_md_rent_calc_k` |
 | `GA.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `GA.2024.retiree_65_exclusion_social_security`, `GA.2025.retiree_65_exclusion_social_security`, `GA.2026.retiree_65_exclusion_social_security` |
 | `GA.standard_deduction` | Georgia standard deduction | `GA.2024.single_60k`, `GA.2024.mfj_100k_two_children`, `GA.2024.hoh_40k_one_child`, `GA.2024.mfs_50k`, `GA.2024.qss_70k`, `GA.2025.single_60k`, `GA.2025.mfj_100k_two_children`, `GA.2025.hoh_40k_one_child`, `GA.2025.mfs_50k`, `GA.2025.qss_70k`, `GA.2026.single_60k`, `GA.2026.mfj_100k_two_children`, `GA.2026.hoh_40k_one_child`, `GA.2026.mfs_50k`, `GA.2026.qss_70k` |
 | `GA.rates_brackets` | Flat income tax rate | `GA.2024.single_60k`, `GA.2024.mfj_100k_two_children`, `GA.2024.mfs_50k`, `GA.2024.zero_income`, `GA.2025.single_60k`, `GA.2025.mfj_100k_two_children`, `GA.2025.mfs_50k`, `GA.2025.zero_income`, `GA.2026.single_60k`, `GA.2026.mfj_100k_two_children`, `GA.2026.mfs_50k`, `GA.2026.zero_income` |
@@ -283,6 +280,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `ME.education_529` | NextGen 529 deduction ($1,000 per beneficiary, income limited) and student loan repayment credit | `ME.2024.plan_529_contributions_per_beneficiary`, `ME.2025.plan_529_contributions_per_beneficiary` |
 | `MD.retirement_income.social_security` | Social Security and railroad retirement subtraction | `MD.2024.pension_exclusion_age_67`, `MD.2025.pension_exclusion_age_67` |
 | `MD.capital_gains` | Capital gains (taxed as ordinary income; see 2% surtax) | `MD.2024.capital_gain_no_tax_2024`, `MD.2025.capital_gain_tax_502cg` |
+| `MD.reciprocity` | Reciprocity with DC, PA, VA and WV | `MD.2025.nonresident_pa_reciprocity_rent`, `MD.2024.resident_pa_rent_502cr` |
 | `MI.filing_status_requirements` | MI filing requirement and filing status | `MI.2024.hoh_files_single_one_child`, `MI.2024.mfs_50k`, `MI.2025.hoh_files_single_one_child`, `MI.2025.mfs_50k`, `MI.2026.hoh_files_single_one_child`, `MI.2026.mfs_50k` |
 | `MI.additions_subtractions.tips_overtime` | MI deduction for qualified tips and overtime (2026-2028) | `MI.2026.tips_subtraction_2025_pa_24` |
 | `MI.retirement_income.social_security` | Social Security and military retirement subtraction | `MI.2024.retiree_born_1950_section_d`, `MI.2024.tier3_standard_deduction_born_1957`, `MI.2025.retiree_born_1950_section_d`, `MI.2025.tier3_standard_deduction_born_1957`, `MI.2026.retiree_born_1950_section_d`, `MI.2026.tier3_standard_deduction_born_1957`, `MI.2025.military_retirement_subtraction` |
@@ -309,6 +307,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `NJ.additions_subtractions` | NJ income inclusions and exclusions (HSA, unemployment, US obligations, other-state bonds) | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.interest_categories` |
 | `NJ.retirement_income.social_security` | Social Security and Railroad Retirement fully exempt | `NJ.2024.social_security_and_unemployment_excluded`, `NJ.2025.social_security_and_unemployment_excluded`, `NJ.2026.social_security_and_unemployment_excluded`, `NJ.2025.pension_exclusion_full_military_exempt` |
 | `NJ.capital_gains` | Net gains from disposition of property (no loss offset, no carryover) | `NJ.2025.capital_loss_not_netted` |
+| `NJ.reciprocity` | NJ-PA reciprocal agreement on compensation | `NJ.2024.nonresident_pa_reciprocity_1099nec`, `NJ.2025.resident_pa_rent_coj` |
 | `NJ.education_529` | NJBEST 529 contribution deduction (up to $10,000, gross income up to $200,000) | `NJ.2025.njbest_deduction_limit` |
 | `NJ.other_lines.contributions_carryforward` | Charitable fund check-offs and credit of overpayment to next year | `NJ.2025.payments_credit_forward_contributions` |
 | `NM.retirement_income.social_security` | Social Security income exemption (income-limited) | `NM.2025.social_security_exempt`, `NM.2025.social_security_over_limit` |
@@ -366,6 +365,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `VA.retirement_income.social_security` | Subtraction of Social Security and Tier 1 Railroad Retirement benefits | `VA.2025.age_deduction_full_born_1938_social_security` |
 | `VA.retirement_income.age_deduction` | Age deduction (up to $12,000 per taxpayer age 65+, income-tested for those born after 1939-01-01) | `VA.2025.age_deduction_income_tested_single`, `VA.2025.age_deduction_full_born_1938_social_security`, `VA.2025.age_deduction_married_both_income_tested`, `VA.2024.age_deduction_income_tested_single`, `VA.2025.born_1961_01_02_not_65`, `VA.2025.savers_529_owner_70`, `VA.2025.age_deduction_kept_when_credit_no_better` |
 | `VA.retirement_income.military_retirement` | Military retirement income subtraction | `VA.2024.military_benefits_30000_and_low_income_credit`, `VA.2025.military_benefits_40000` |
+| `VA.reciprocity` | Reciprocal agreements with DC, KY, MD, PA and WV (Form VA-4 / 763-S refund) | `VA.2024.nonresident_md_reciprocity_rent` |
 | `VA.eitc` | Virginia Earned Income Credit (20% nonrefundable or refundable 15% (2024) / 20% (2025-2026)) and low-income credit alternative | `VA.2025.hoh_two_children_refundable_eic`, `VA.2024.hoh_two_children_refundable_eic_15pct` |
 | `VA.child_dependent_credits` | Child and dependent care expense subtraction | `VA.2025.child_care_deduction_form_2441` |
 | `VA.education_529` | Virginia529 / CollegeAmerica contribution deduction (up to $4,000 per account per year, unlimited at age 70+) | `VA.2025.savers_529_two_accounts`, `VA.2025.savers_529_owner_70` |
@@ -376,6 +376,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `WA.business_income` | Qualified family-owned small business deduction | `WA.2025.family_business_deduction`, `WA.2025.family_business_over_revenue_limit` |
 | `WA.other_credits` | Credit for B&O tax paid on the same sale | `WA.2025.bo_credit` |
 | `WV.retirement_income.social_security` | Social Security modification (100% exempt below AGI $50,000 / $100,000 MFJ; partial above, phasing to 100% by 2026) | `WV.2024.single_70_social_security_above_50k`, `WV.2024.single_66_social_security_below_50k`, `WV.2025.single_70_social_security_above_50k`, `WV.2025.single_66_social_security_below_50k`, `WV.2026.single_70_social_security_above_50k`, `WV.2026.single_66_social_security_below_50k` |
+| `WV.reciprocity` | Reciprocity with Kentucky, Maryland, Ohio, Pennsylvania and Virginia (WV/IT-104R) | `WV.2025.nonresident_pa_reciprocity_rent`, `WV.2024.resident_pa_rent_schedule_e` |
 | `WI.retirement_income.social_security` | Social Security benefits fully exempt | `WI.2024.social_security_subtracted`, `WI.2025.social_security_subtracted`, `WI.2026.social_security_subtracted` |
 | `WI.retirement_income.age67_subtraction` | New 2025 retirement income subtraction for age 67+ (up to $24,000 per person) | `WI.2024.retirement_5000_low_income_65`, `WI.2025.retirement_5000_low_income_65`, `WI.2026.retirement_5000_low_income_65`, `WI.2025.age67_retirement_subtraction`, `WI.2026.age67_retirement_subtraction` |
 | `WI.reciprocity` | Reciprocity with Illinois, Indiana, Kentucky and Michigan (Form W-220) | `WI.2025.nonresident_il_reciprocity_rent` |
