@@ -6,6 +6,7 @@
 import assert from 'assert';
 import { calculateTaxes, getStateTaxRule, reciprocalListOf, stateNameOf, STATE_TAX_RULES, SUPPORTED_TAX_YEARS } from '../tax-engine.js';
 import { STATE_MODULES } from '../state-rules/index.js';
+import { azForm309 } from '../state-rules/az.js';
 import { finalizeModuleReturn, runModuleReturn } from '../state-rules/engine.js';
 import { collectStateDocuments } from '../state-rules/common.js';
 import { allocateIncome, partYearInfo, residencyPlan, formRatio, monthsOfResidence } from '../state-rules/residency.js';
@@ -260,5 +261,14 @@ assert.ok(!(waPy.notes || []).some(n => n.includes('split by days of residence')
 const njPy = calculateTaxes({ ...waMover, residencyPeriods: [{ id: 1, state: 'NJ', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: 'TX', from: '2025-07-01', to: '2025-12-31' }] }).stateReturnsCalc.find(r => r.state === 'NJ')!;
 assert.ok((njPy.notes || []).some(n => n.includes('split by days of residence')), 'the days-split note stays on a state that uses the split');
 console.log('✓ A module can leave off the days-split note (Washington)');
+
+// (g) WP-M2, Arizona Form 309 Part II: the instructions' two worked examples (2024 and 2025 instructions, same figures).
+// Mr. and Mrs. F (State XY): 730 x 16,000 / 58,000 (.2759) = 201; 486 x 16,000 / 16,000 = 486; credit 201.
+const xy = azForm309({ line7: 730, line8: 16000, line9: 58000, line12: 486, line13: 16000, line14: 16000 });
+assert.deepStrictEqual([xy['10-x10000'], xy['11'], xy['15-x10000'], xy['16'], xy['17']], [2759, 201, 10000, 486, 201]);
+// Mr. and Mrs. R (State Z): 2,086 x 47,000 / 87,000 (.5402) = 1,127; 2,154 x 47,000 / 68,875 (.6824) = 1,470; credit 1,127.
+const z = azForm309({ line7: 2086, line8: 47000, line9: 87000, line12: 2154, line13: 47000, line14: 68875 });
+assert.deepStrictEqual([z['10-x10000'], z['11'], z['15-x10000'], z['16'], z['17']], [5402, 1127, 6824, 1470, 1127]);
+console.log('✓ Arizona Form 309 matches the instructions\' worked examples');
 
 console.log('\nState framework checks passed.');
