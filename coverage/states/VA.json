@@ -65,7 +65,7 @@
       "form": "Form 760 line 5",
       "authority": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
       "status": "implemented",
-      "engineAnchor": "lines['5'] = ssTaxable;",
+      "engineAnchor": "lines['5'] = py ? dollars(ssTaxable * resShare('6b')) : ssTaxable;",
       "testAnchor": "VA.2025.age_deduction_full_born_1938_social_security",
       "gap": null,
       "verified": {
@@ -275,7 +275,7 @@
       "form": "Form 760 line 24; Schedule OSC",
       "authority": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['18'], lines['9']);",
+      "engineAnchor": "legacyOtherStateCredit(ctx, lines['18'], lines['9']);",
       "testAnchor": null,
       "gap": "Line 24 still uses the pre-M2 generic formula (common legacyOtherStateCredit): tax times other-state income over VAGI, limited to the other state's approximated tax. Schedule OSC (income taxed by both states over Virginia taxable income, only earned income, business income and gains from tangible property, and no credit for income taxed by AZ, CA, DC or OR) is WP-M2. For 2025 the low-income credit is limited to line 18 less this credit, as Schedule ADJ line 17 says.",
       "verified": {
@@ -322,12 +322,20 @@
     {
       "id": "VA.part_year",
       "category": "part_year",
-      "title": "Part-year resident return Form 760PY",
-      "form": "Form 760PY",
+      "title": "Part-year resident return Form 760PY (Schedule of Income, prorated standard deduction and exemptions)",
+      "form": "Form 760PY, Virginia Schedule of Income, Schedule 760PY ADJ",
       "authority": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
-      "status": "not_modeled",
-      "gap": "No part-year support: the app takes one full-year resident state and no move dates, so Form 760PY income allocation and prorated deductions/exemptions are not available.",
-      "verified": null
+      "status": "partial",
+      "gap": "Form 760PY is figured for 2024 and 2025 (2026 uses the module's 2026 figures, as the resident return): line 1 federal AGI; the Schedule of Income from the residency split (W-2 state lines; other items by days unless assigned) with line 7 the income of the period outside Virginia; lines 5 and 6 and the computed Schedule 760PY ADJ amounts (other-state bond interest, U.S. obligation interest, unemployment) limited to the Virginia-period share; the age deduction and all exemptions times the Ratio Schedule factor (days on a 365-day calendar, three places; exemptions not prorated when all income is of the Virginia period); the standard deduction times the Standard Deductions Worksheet percentage (three places), after the dependent's earned-income limit; the low-income credit or the 20% nonrefundable Virginia EIC on whole-year family income, limited to the tax (no refundable EIC on 760PY); no Spouse Tax Adjustment. Remaining: Virginia Schedule A itemized deductions are each prorated by days of residence (the app has no payment dates; 760PY allows only expenses paid while a resident); typed Schedule ADJ additions, subtractions and deductions and conformity modifications are taken as entered for the Virginia period; one residency period for both spouses (760PY prorates each spouse by his or her own period) and no Filing Status 4 combined return; Schedule OSC for the Virginia period and Form 763 for Virginia-source income of the nonresident period are WP-M2.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
+        "finding": "2025 and 2024 Form 760PY instructions, Forms 760PY and Schedules of Income (taxforms/individual-income-tax/<year>/760py-<year>.pdf, 760py-schedule-income-<year>.pdf) read 2026-12-02. Which Form to File: Virginia-source income received while living elsewhere goes on Form 763. Lines 1-10: Schedule of Income line 7 column 1 on line 1; line 5 Social Security attributable to the period of residence; line 6 refunds received while a resident; line 7 Schedule of Income line 9 column 3. Line 11 itemized: expenses paid while a resident, limitations on the Virginia-period income. Line 12 Standard Deductions Worksheet: Virginia-period income / federal AGI as a percentage, not over 100%, one decimal of a percent (0.3163 becomes 31.6%), times $8,750 / $17,500 (2025) or $8,500 / $17,000 (2024), dependent's limit first (example: 51.9% x $1,200 = $622.80 = $623). Line 13 / Schedule of Income Part 2: ($930 x personal and dependent + $800 x 65-or-over and blind) x Ratio Schedule factor, rounded ($930 x .504 for a July 1 move = $469); no proration when 100% of FAGI was earned while a resident. Age Deduction Worksheet column B: the Ratio Schedule factor. Ratio Schedule p. 39 (2025) / 2024: a 365-day calendar without February 29, factor = days of residence including the move date / 365, three places (Jan 1 1.000, Mar 15 in .800, Jul 1 in .504, Oct 19 out .800, Mar 1 out .164; 2024 Feb 1 in .915, Mar 1 in .838). Schedule 760PY ADJ lines 10-17: worksheet income for the whole year, $300 per exemption or 20% of federal EIC, line 17 the lower of line 16 and the tax (nonrefundable)."
+      },
+      "engineFile": "src/state-rules/va.ts",
+      "engineAnchor": "export function vaRatioFactor(",
+      "testFile": "coverage/cases/states/VA.json",
+      "testAnchor": "VA.2025.part_year_single_move_in"
     },
     {
       "id": "VA.eitc",
@@ -336,7 +344,7 @@
       "form": "Form 760 line 23; Schedule ADJ Section D",
       "authority": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760-instructions.pdf",
       "status": "implemented",
-      "engineAnchor": "adj['16b'] = dollars(adj['14'] * rules.eic.refundableRate);",
+      "engineAnchor": "adj['16b'] = py ? 0 : dollars(adj['14'] * rules.eic.refundableRate);",
       "testAnchor": "VA.2025.hoh_two_children_refundable_eic",
       "gap": null,
       "verified": {

@@ -1920,6 +1920,405 @@
         "stateReturnsCalc.VA.lines.36": 779,
         "stateReturnsCalc.VA.refund": 779
       }
+    },
+    {
+      "id": "VA.2025.part_year_dependent_limited_standard_deduction",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
+      "sourceNote": "2025 Form 760PY instructions p. 13, Line 12, EXAMPLE (Standard Deduction Limited): a person claimed as a dependent moved to Virginia on June 25, 2025; before the move $5,000 of unearned income in another state; while in Virginia $4,200 of bank interest and $1,200 from a summer job. Standard Deductions Worksheet line 3 = 51.9%, line 4 = $1,200 (earned income, less than $8,750), line 5 = $622.80, entered on line 12 as $623. The other figures follow from the example's facts: Schedule of Income line 9 column 3 = 5,000 (760PY line 7) and VAGI = 10,400 - 5,000 = 5,400, under the $11,950 filing threshold, so the tax is $0 (p. 12, Line 10). Days: Texas January 1 - June 24, Virginia June 25 - December 31.",
+      "covers": [
+        "VA.part_year"
+      ],
+      "input": {
+        "residentState": "VA",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-24"
+          },
+          {
+            "id": 2,
+            "state": "VA",
+            "from": "2025-06-25",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 1200,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 1200
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank in Texas",
+              "amount": 5000
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank in Virginia",
+              "amount": 4200
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "source:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VA.residentStatus": "part_year",
+        "stateReturnsCalc.VA.lines.1": 10400,
+        "stateReturnsCalc.VA.lines.7": 5000,
+        "stateReturnsCalc.VA.lines.10": 5400,
+        "stateReturnsCalc.VA.lines.SD-3-x1000": 519,
+        "stateReturnsCalc.VA.lines.SD-4": 1200,
+        "stateReturnsCalc.VA.lines.12": 623,
+        "stateReturnsCalc.VA.totalTax": 0
+      }
+    },
+    {
+      "id": "VA.2024.part_year_dependent_limited_standard_deduction",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760py-instructions.pdf",
+      "sourceNote": "2024 Form 760PY instructions, Line 12, EXAMPLE (Standard Deduction Limited), the same facts as in 2025 with a move on June 25, 2024: line 3 = 51.9%, line 4 = $1,200 (less than the $8,500 standard deduction), line 12 = $622.80, rounded to $623. VAGI 5,400 is under the $11,950 filing threshold: tax $0. Days: Texas January 1 - June 24, Virginia June 25 - December 31, 2024.",
+      "covers": [
+        "VA.part_year"
+      ],
+      "input": {
+        "residentState": "VA",
+        "taxpayer": {
+          "canBeClaimedAsDependent": true
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-06-24"
+          },
+          {
+            "id": 2,
+            "state": "VA",
+            "from": "2024-06-25",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 1200,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 1200
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Bank in Texas",
+              "amount": 5000
+            },
+            {
+              "id": 2,
+              "type": "1099-INT",
+              "payer": "Bank in Virginia",
+              "amount": 4200
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "source:1",
+            "periodId": 1
+          },
+          {
+            "id": 2,
+            "item": "source:2",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VA.residentStatus": "part_year",
+        "stateReturnsCalc.VA.lines.7": 5000,
+        "stateReturnsCalc.VA.lines.10": 5400,
+        "stateReturnsCalc.VA.lines.SD-3-x1000": 519,
+        "stateReturnsCalc.VA.lines.12": 623,
+        "stateReturnsCalc.VA.totalTax": 0
+      }
+    },
+    {
+      "id": "VA.2025.part_year_exemption_july_1_move_in",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.tax.virginia.gov/sites/default/files/taxforms/individual-income-tax/2025/760py-schedule-income-2025.pdf",
+      "sourceNote": "2025 Virginia Schedule of Income, Part 2 (Prorated Exemptions Worksheet), and the 2025 760PY instructions p. 18: single, no dependents, moved to Virginia on July 1: $930 x .504 (Ratio Schedule factor for a July 1 move to Virginia) = $468.72, rounded to $469 (760PY line 13). Income in both periods, so the exemption is prorated.",
+      "covers": [
+        "VA.part_year"
+      ],
+      "input": {
+        "residentState": "VA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "VA",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.PE-10-x1000": 504,
+        "stateReturnsCalc.VA.lines.13": 469
+      }
+    },
+    {
+      "id": "VA.2024.part_year_exemption_july_1_move_in",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760py-instructions.pdf",
+      "sourceNote": "2024 Form 760PY instructions, Schedule of Income Part 2: single, no dependents, moved to Virginia on July 1: $930 x .504 (Ratio Schedule factor for July 1) = $468.72, rounded to $469. The 2024 Ratio Schedule is a 365-day calendar without February 29 (July 1 in: 184 days / 365).",
+      "covers": [
+        "VA.part_year"
+      ],
+      "input": {
+        "residentState": "VA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "VA",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.VA.lines.PE-10-x1000": 504,
+        "stateReturnsCalc.VA.lines.13": 469
+      }
+    },
+    {
+      "id": "VA.2025.part_year_single_move_in",
+      "jurisdiction": "VA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2025-760py-instructions.pdf",
+      "sourceNote": "2025 Form 760PY and instructions (pp. 12-13 lines 1-17, Standard Deductions Worksheet, p. 18 Schedule of Income, p. 39 Ratio Schedule, p. 40 Tax Rate Schedule). Single; Texas January 1 - June 30, Virginia July 1 - December 31, 2025 (184 of 365 days). Schedule of Income Part 1: wages 70,000 (Column 2: the Virginia W-2, 40,000), interest 3,650 (typed total, split by days: Column 2 3,650 x 184/365 = 1,840). Line 7 Column 1 = 73,650 = 760PY line 1; Column 2 41,840; Column 3 31,810 = 760PY line 7. Line 10 VAGI = 73,650 - 31,810 = 41,840. Standard Deductions Worksheet: 41,840 / 73,650 = 0.5681 = 56.8%; 8,750 x .568 = 4,970 (line 12). Line 13: 930 x .504 (July 1) = 468.72 = 469. Line 16 = 41,840 - 4,970 - 469 = 36,401. Line 17 (Tax Rate Schedule, over $17,000: $720 + 5.75% of the excess) = 720 + 1,115.56 = 1,835.56 = 1,836. Withheld 1,800: tax you owe 36.",
+      "covers": [
+        "VA.part_year"
+      ],
+      "input": {
+        "residentState": "VA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "VA",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.residentStatus": "part_year",
+        "stateReturnsCalc.VA.lines.1": 73650,
+        "stateReturnsCalc.VA.lines.SOI-9-2": 41840,
+        "stateReturnsCalc.VA.lines.7": 31810,
+        "stateReturnsCalc.VA.lines.10": 41840,
+        "stateReturnsCalc.VA.lines.SD-3-x1000": 568,
+        "stateReturnsCalc.VA.lines.12": 4970,
+        "stateReturnsCalc.VA.lines.13": 469,
+        "stateReturnsCalc.VA.lines.16": 36401,
+        "stateReturnsCalc.VA.lines.17": 1836,
+        "stateReturnsCalc.VA.lines.18": 1836,
+        "stateReturnsCalc.VA.totalTax": 1836,
+        "stateReturnsCalc.VA.amountOwed": 36
+      }
+    },
+    {
+      "id": "VA.2024.part_year_joint_move_out",
+      "jurisdiction": "VA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.virginia.gov/sites/default/files/vatax-pdf/2024-760py-instructions.pdf",
+      "sourceNote": "2024 Form 760PY and instructions (lines 1-18, Standard Deductions Worksheet, Schedule of Income, Ratio Schedule, Tax Rate Schedule). Married filing jointly (Filing Status 2); Virginia January 1 - March 31, Texas April 1 - December 31, 2024. Wages: taxpayer's Virginia W-2 30,000 (VA withheld 1,000), spouse's Texas W-2 60,000; interest 3,660 split by days (366): Virginia 91 days = 910. Schedule of Income line 7: Column 1 93,660, Column 2 30,910, Column 3 62,750 (760PY line 7). VAGI = 30,910 (over the $23,900 joint threshold). Standard Deductions Worksheet: 30,910 / 93,660 = 0.3300 = 33.0%; 17,000 x .330 = 5,610. Exemptions: 2 x 930 = 1,860 x .247 (Ratio Schedule, moved out March 31: 90 days of a 365-day calendar) = 459.42 = 459. Line 16 = 30,910 - 5,610 - 459 = 24,841. Line 17 = 720 + 5.75% x 7,841 = 1,170.86 = 1,171 (no Spouse Tax Adjustment on 760PY). Withheld 1,000: tax you owe 171.",
+      "covers": [
+        "VA.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "VA",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "VA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.VA.residentStatus": "part_year",
+        "stateReturnsCalc.VA.lines.1": 93660,
+        "stateReturnsCalc.VA.lines.7": 62750,
+        "stateReturnsCalc.VA.lines.10": 30910,
+        "stateReturnsCalc.VA.lines.SD-3-x1000": 330,
+        "stateReturnsCalc.VA.lines.12": 5610,
+        "stateReturnsCalc.VA.lines.PE-10-x1000": 247,
+        "stateReturnsCalc.VA.lines.13": 459,
+        "stateReturnsCalc.VA.lines.16": 24841,
+        "stateReturnsCalc.VA.lines.17": 1171,
+        "stateReturnsCalc.VA.totalTax": 1171,
+        "stateReturnsCalc.VA.amountOwed": 171
+      }
     }
   ]
 }
