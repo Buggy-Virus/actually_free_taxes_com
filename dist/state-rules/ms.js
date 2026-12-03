@@ -1,4 +1,5 @@
 import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, sourceStateOf } from './common.js';
+import { formRatio } from './residency.js';
 const MSDOR = 'https://www.dor.ms.gov/sites/default/files/tax-forms/individual';
 // Booklet p. 6 (2024 and 2025) and the DOR exemption and deduction charts: exemption $12,000 married / $8,000 head of
 // family / $6,000 single, $1,500 per dependent and per age 65 or blind box; standard deduction $4,600 / $2,300 /
@@ -437,6 +438,193 @@ function computeMs(ctx, rules) {
         creditedStates: osc.credited,
     };
 }
+/**
+ * WP-M1: part-year resident return, Form 80-205. Read 2026-12-02: the 2024 and 2025 Resident, Non-Resident and
+ * Part-Year Resident Income Tax Instructions (80100241.pdf; "80100251 2.pdf", pp. 4, 12-14 and 27) and Form 80-205
+ * (2024 "80205248.pdf", 2025 "80205258 1.pdf"; the two years have the same lines).
+ *
+ * A part-year resident is "taxed only on income earned while a resident of Mississippi and you will prorate your
+ * deductions and exemptions" (p. 4). Page 2 has two columns, "Total Income From All Sources" and "Mississippi Income
+ * ONLY" (lines 39-67, the 80-105 lines 38-66 one lower): the Mississippi column of each income line is the line times
+ * the Mississippi part of the federal line it is built from (the residency split). Adjustments are prorated "in the ratio
+ * that income from sources within Mississippi (Line 50, Mississippi Only Income) bears to the total income from all
+ * sources (line 50, Total Income From All Sources)" (the booklet's example: moving expense $2,000 x 20,000 / 50,000 =
+ * $800); National Guard and Reserve pay (line 56) carries no proration note and is excluded in full, up to the
+ * Mississippi wages. Line 13c = line 13a (Mississippi AGI, line 67) / line 13b (AGI from all sources), at most 100%; the
+ * form's field holds the percentage to six decimals. Lines 14b and 15b: the deduction and exemptions times line 13c.
+ * Lines 16-19 in columns A and B (line 68 splits Mississippi AGI between the spouses of a combined return; the deduction
+ * and exemptions are divided as on the resident return), line 20 from the Schedule of Tax Computation, line 21 Form
+ * 80-401 credits. The credit for tax paid to another state is "not applicable on the Non-Resident Return".
+ */
+function computeMsPartYear(ctx, rules) {
+    const py = ctx.partYear;
+    const full = computeMs(ctx, rules);
+    const F = full.lines;
+    const facts = gatherFacts(ctx, rules);
+    const L = {};
+    const notes = full.notes.filter(n => !/^Combined return|overpayment, \$|underestimated tax/.test(n));
+    const col = (k) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' };
+    const share = (...keys) => {
+        const f = keys.reduce((t, k) => t + col(k).federal, 0);
+        return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / f)) : py.dayShare;
+    };
+    const combined = /combined/.test(full.filingStatusLabel);
+    ['7', '8', '9', '10', '11', '12'].forEach(k => { L[k] = F[k]; });
+    // ---- Page 2, lines 39-50: both columns (80-105 line n is 80-205 line n + 1).
+    const incomeMap = [
+        ['38', ['1z']], ['39', ['s1-3']], ['40', ['7']], ['41', ['s1-5']], ['42', ['s1-6']], ['43', ['2b']], ['44', ['3b']],
+        ['45', ['s1-2a']], ['46', ['4b', '5b']], ['47', ['s1-7']], ['48', ['s1-8b', 's1-8z']],
+    ];
+    const nr = (l) => String(Number(l) + 1);
+    const msSpouse = {};
+    incomeMap.forEach(([l, keys]) => {
+        const s = share(...keys);
+        L[nr(l)] = facts.L[l].taxpayer + facts.L[l].spouse;
+        L[`MS-${nr(l)}`] = dollars(L[nr(l)] * s);
+        msSpouse[nr(l)] = dollars(facts.L[l].spouse * s);
+    });
+    // The spouse's Mississippi wages from the spouse's own W-2s (each W-2 is its own item in the split).
+    if (combined) {
+        let sp = 0;
+        (ctx.input.w2s || []).forEach((w, i) => {
+            if (w.owner !== 'spouse')
+                return;
+            const it = py.items.find(x => x.ref === `w2:${w.id ?? i}`);
+            if (it && it.amount)
+                sp += it.parts.reduce((t, p) => t + (p.periodState === 'MS' || p.sourceState === 'MS' ? p.amount : 0), 0);
+        });
+        const fedWages = col('1z').federal;
+        msSpouse['39'] = Math.min(L['MS-39'], dollars(fedWages ? sp * (L['39'] / fedWages) : sp));
+    }
+    L['50'] = incomeMap.reduce((t, [l]) => t + L[nr(l)], 0);
+    L['MS-50'] = incomeMap.reduce((t, [l]) => t + L[`MS-${nr(l)}`], 0);
+    const msSpouseIncome = incomeMap.reduce((t, [l]) => t + msSpouse[nr(l)], 0);
+    // ---- Lines 51-67: adjustments prorated by the line 50 ratio (not rounded on the form).
+    const adjRatio = L['50'] > 0 ? Math.min(1, Math.max(0, L['MS-50'] / L['50'])) : py.dayShare;
+    let msSpouseAdj = 0;
+    ADJ_LINES.forEach(l => {
+        const total = facts.L[l].taxpayer + facts.L[l].spouse;
+        L[nr(l)] = total;
+        if (l === '55') {
+            // National Guard or Reserve pay: no proration note; excluded in full when it is in the Mississippi wages.
+            L[`MS-${nr(l)}`] = Math.min(total, Math.max(0, L['MS-39']));
+            msSpouseAdj += Math.min(facts.L[l].spouse, Math.max(0, msSpouse['39']));
+        }
+        else {
+            L[`MS-${nr(l)}`] = dollars(total * adjRatio);
+            msSpouseAdj += dollars(facts.L[l].spouse * adjRatio);
+        }
+    });
+    L['66'] = ADJ_LINES.reduce((t, l) => t + L[nr(l)], 0);
+    L['MS-66'] = ADJ_LINES.reduce((t, l) => t + L[`MS-${nr(l)}`], 0);
+    L['67'] = L['50'] - L['66'];
+    L['MS-67'] = L['MS-50'] - L['MS-66'];
+    // Line 68: a combined return splits Mississippi AGI between taxpayer and spouse by ownership.
+    const msB = combined ? msSpouseIncome - msSpouseAdj : 0;
+    const msA = L['MS-67'] - msB;
+    if (combined) {
+        L['68-T'] = msA;
+        L['68-S'] = msB;
+    }
+    // ---- Lines 13-15: proration.
+    L['13a'] = L['MS-67'];
+    L['13b'] = L['67'];
+    const ratio = formRatio(L['13a'], L['13b'], 8);
+    L['13c-x100000000'] = Math.round(ratio * 1e8);
+    L['14a'] = full.deductions;
+    L['14b'] = dollars(L['14a'] * ratio);
+    L['15a'] = full.exemptions;
+    L['15b'] = dollars(L['15a'] * ratio);
+    // ---- Lines 16-20 by column.
+    let d17A = L['14b'];
+    let d18A = L['15b'];
+    if (combined) {
+        const allocA = msAllocate(L['14b'] + L['15b'], msA, msB, rules.zeroBand);
+        d17A = Math.min(L['14b'], allocA);
+        d18A = allocA - d17A;
+    }
+    L['16A'] = msA;
+    L['17A'] = d17A;
+    L['18A'] = d18A;
+    L['19A'] = msA - d17A - d18A;
+    if (combined) {
+        L['16B'] = msB;
+        L['17B'] = L['14b'] - d17A;
+        L['18B'] = L['15b'] - d18A;
+        L['19B'] = msB - L['17B'] - L['18B'];
+    }
+    L['20'] = msTax(L['19A'], combined ? L['19B'] : 0, rules);
+    // ---- Lines 21-38.
+    L['21'] = F['19'];
+    L['22'] = Math.max(0, L['20'] - L['21']);
+    L['23'] = F['21'];
+    L['24'] = F['22'];
+    L['25'] = L['22'] + L['23'] + L['24'];
+    L['26'] = F['24'];
+    L['27'] = F['25'];
+    L['28'] = F['26'];
+    L['30'] = L['26'] + L['27'] + L['28'];
+    L['31'] = Math.max(0, L['30'] - L['25']);
+    L['33'] = L['31']; // interest and penalty (line 32, Form 80-320) not figured
+    const pay = panelRows(ctx, 'ms-payments')[0] || {};
+    L['34'] = Math.min(L['33'], dollars(pos(pay.creditForward)));
+    L['35'] = L['33'] - L['34'];
+    L['36'] = Math.max(0, L['25'] - L['30']);
+    L['38'] = L['36'];
+    Object.entries(F).forEach(([k, v]) => { if (k.startsWith('A-') || k.startsWith('401-') || k === '14-itemized')
+        L[k] = v; });
+    // ---- Notes.
+    notes.unshift(`Part-year resident (Mississippi ${py.label}): Form 80-205 taxes the income earned while a Mississippi resident (Mississippi AGI ${L['13a'].toLocaleString('en-US')}); the ${F['14-itemized'] ? 'itemized' : 'standard'} deduction and the exemptions are multiplied by line 13c (${(ratio * 100).toFixed(6)}%).`);
+    notes.push('Mississippi taxes a part-year resident on the income earned while a Mississippi resident. Income items not assigned to a residency period were split by days of residence: assign interest, dividends, gains and other income to the period in which you received them.');
+    notes.push('The Mississippi column of each income line is the line times the Mississippi part of the federal income it is built from; adjustments are prorated by the line 50 ratio (booklet p. 12). Check the Mississippi column against what you received while a resident.');
+    if (F['14-itemized'])
+        notes.push('Part-year residents may claim only the itemized deduction expenses incurred while a Mississippi resident (booklet p. 14); this return prorates the full-year Form 80-108 total by line 13c. Enter only the Mississippi-period expenses if they are lower.');
+    if (combined)
+        notes.push(`Combined return: Mississippi AGI is split between you and your spouse by ownership (line 68), each column with $${rules.zeroBand} taxed at 0%; the prorated deduction and exemptions are divided to give the least tax.`);
+    if (L['21'] > 0)
+        notes.push('Form 80-401 credits (line 21) are taken in full: the instructions give no part-year rule for them.');
+    if (F['18'] || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
+        notes.push('The credit for income tax paid to another state is "not applicable on the Non-Resident Return" (Form 80-205): income taxed by another state while you lived there belongs in its column, not Mississippi\'s.');
+    if (pos(pay.contributions) > 0)
+        notes.push('Form 80-205 has no line for voluntary contributions from the overpayment; they are not taken out of the refund.');
+    if (L['25'] > 200 && L['26'] < dollars(L['25'] * 0.8) && L['27'] === 0)
+        notes.push('Less than 80% of the tax was withheld and the tax is over $200: interest on underestimated tax may apply (Form 80-320), not figured here.');
+    const lineMap = { '19': '21', '21': '23', '22': '24', '24': '26', '25': '27', '26': '28' };
+    const credits = full.credits.filter(c => c.id !== 'other_states').map(c => ({ ...c, line: lineMap[c.line || ''] || c.line }));
+    const otherTaxes = full.otherTaxes.map(t => ({ ...t, line: lineMap[t.line] || t.line }));
+    const payments = full.payments.map(p => ({ ...p, line: lineMap[p.line || ''] || p.line }));
+    const steps = [
+        { line: '50', label: 'Total income from all sources', amount: L['50'] },
+        { line: '13b', label: 'Adjusted gross income from all sources', amount: L['13b'] },
+        { line: '13a', label: 'Mississippi adjusted gross income (Mississippi income only)', amount: L['13a'] },
+        { line: '13c', label: 'Mississippi AGI / AGI from all sources', amount: ratio },
+        { line: '14b', label: 'Mississippi deduction (line 14a x 13c)', amount: L['14b'] },
+        { line: '15b', label: 'Mississippi exemption (line 15a x 13c)', amount: L['15b'] },
+        { line: '19', label: 'Mississippi taxable income', amount: L['19A'] + (combined ? L['19B'] : 0) },
+        { line: '20', label: `Income tax (0% on $${rules.zeroBand}, ${(rules.rate * 100).toFixed(2).replace(/0$/, '')}% above)`, amount: L['20'] },
+        { line: '21', label: 'Other credits (Form 80-401)', amount: L['21'] },
+        { line: '25', label: 'Total Mississippi income tax', amount: L['25'] },
+        { line: '30', label: 'Total payments', amount: L['30'] },
+        { line: '35', label: 'Refund', amount: L['35'] },
+        { line: '38', label: 'Total due', amount: L['38'] },
+    ];
+    return {
+        ...full,
+        startingPoint: { label: 'Form 80-205 line 13a: Mississippi adjusted gross income (Mississippi income only)', amount: L['13a'] },
+        stateIncome: L['13a'],
+        deductions: L['14b'],
+        exemptions: L['15b'],
+        taxableIncome: Math.max(0, L['19A'] + (combined ? L['19B'] : 0)),
+        taxBeforeCredits: L['20'],
+        credits,
+        otherTaxes,
+        payments,
+        lines: L,
+        steps,
+        notes,
+        creditedStates: [],
+    };
+}
 const OWNER = [['taxpayer', 'You'], ['spouse', 'Spouse']];
 const PANELS = [
     {
@@ -552,6 +740,8 @@ export const MS = {
     forms: { resident: 'Form 80-105', nonresident: 'Form 80-205' },
     years: MS_RULES,
     computeResident: computeMs,
+    // WP-M1: Form 80-205, the Mississippi column taxed with the deduction and exemptions times line 13c.
+    partYear: { method: 'prorated_deductions', form: 'Form 80-205 (part-year resident)', compute: computeMsPartYear },
     // Pre-M2: Mississippi-source income less the standard deduction for the status (no exemptions, as the old table),
     // 0% on the first $10,000 and the year's rate above.
     legacyNonresidentTax: (sourced, status, rules) => {

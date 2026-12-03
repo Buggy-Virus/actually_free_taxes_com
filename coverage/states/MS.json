@@ -242,12 +242,20 @@
     {
       "id": "MS.part_year",
       "category": "part_year",
-      "title": "Part-year residents file Form 80-205",
-      "form": "Form 80-205",
-      "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
-      "status": "not_modeled",
-      "gap": "No move dates in the inputs; part-year allocation and proration on Form 80-205 is not modeled.",
-      "verified": null
+      "title": "Part-year resident return (Form 80-205, prorated deduction and exemptions)",
+      "form": "Form 80-205 lines 6-38 and page 2 lines 39-68 (Mississippi Income ONLY column)",
+      "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "status": "partial",
+      "gap": "Form 80-205 for part-year residents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures on the 2025 form; the 2026 Form 80-205 is not published): the Mississippi Income ONLY column from the residency split, adjustments prorated by the line 50 ratio (National Guard pay in full up to the Mississippi wages), line 13c, the deduction and exemptions times 13c, a combined return's line 68 split (spouse's wages from the spouse's W-2s, other income in proportion) and the division of the deduction and exemptions, the Schedule of Tax Computation, Form 80-401 credits. Remaining: Mississippi taxes income earned while a resident, so items not assigned to a period are split by days (approximation); the Mississippi column of each line is the line times the Mississippi part of the federal income it is built from (exempt interest, nontaxable dividends and retirement exclusions follow that split); itemized deductions are the full-year Form 80-108 total prorated, though only expenses incurred while a resident may be claimed; the line 13c rounding is read from the form's field (six decimals of the percentage), the instructions state none; Form 80-401 credits are taken in full (no part-year rule found); interest on underestimated tax (Form 80-320) is not figured; the credit for tax paid to another state is not available on Form 80-205; nonresident returns are WP-M2.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "Read 2026-12-02: 2025 and 2024 Resident, Non-Resident and Part-Year Resident Income Tax Instructions (\"80100251 2.pdf\", 80100241.pdf): p. 4 part-year residents file Form 80-205, 'taxed only on income earned while a resident of Mississippi and you will prorate your deductions and exemptions'; p. 7 line 18 credit for income tax paid to another state 'not applicable on the Non-Resident Return'; p. 12 adjustments prorated by line 50 Mississippi / total income, at most 100%, with the moving expense example ($2,000 x 20,000/50,000 = $800); pp. 13-14 lines 67-68 and 13a-15b (exemptions and the standard or itemized deduction prorated by line 13c, at most 100%; 'part-year residents are authorized to claim only the itemized deduction expenses incurred while a Mississippi resident'); p. 27 Schedule of Tax Computation. Form 80-205 (Rev. 09/24 and 09/25, same lines): lines 6-38, page 2 lines 39-68; line 13c field: two digits, a decimal point and six digits of the percentage."
+      },
+      "engineFile": "src/state-rules/ms.ts",
+      "engineAnchor": "function computeMsPartYear(ctx: StateContext, rules: MsYearRules)",
+      "testFile": "coverage/cases/states/MS.json",
+      "testAnchor": "MS.2025.part_year_single_move_out"
     },
     {
       "id": "MS.eitc",
