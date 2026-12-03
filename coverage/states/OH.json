@@ -233,16 +233,18 @@
       "category": "credit_other_states",
       "title": "Resident credit for tax paid to other states",
       "form": "IT 1040 Schedule of Credits, resident credit (IT RC)",
-      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itrc.pdf",
       "status": "partial",
-      "gap": "Line 39 uses the pre-M2 generic formula, not the IT RC. WP-M2.",
+      "gap": "Schedule IT RC is figured line by line for 2024 and 2025 (2026 on the 2025 form) for full-year and part-year residents: Column A by state is the Ohio-resident-period AGI the income split sources to that state, without wages earned in IN, KY, MI, PA or WV, and at most the income that state taxed; Column B is that state's tax after its credits; line 4 carried to four digits without rounding; line 7 = lesser of line 2 and line 4 x (Schedule of Credits line 37 - line 38). Remaining: Column A is figured at federal AGI level, so Schedule of Adjustments deductions tied to that income (business income deduction, refunds) are not taken out of it; a part-year resident's Column B is the other state's tax in the share of Column A income over that state's income (the app's reading of 'Income earned while a nonresident of Ohio is not eligible'); composite returns, IRS Notice 2020-75 PTE taxes and the rule on taxes deducted federally are not asked; no credit for countries or cities (not asked).",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
-        "finding": "IT RC: Ohio AGI taxed by another state (Column A) and tax paid there (Column B); Schedule of Credits line 39 (2024: 38)."
+        "date": "2026-12-03",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itrc.pdf",
+        "finding": "2024 and 2025 IT RC forms (lines 1-7; line 5 is Schedule of Credits line 37 minus 38 in 2025, 36 minus 37 in 2024) and the 2024 and 2025 IT 1040 booklets ('IT RC - Ohio Resident Credit Calculation'; Schedule of Credits line 39, 2024: 38): Column A 'the portion of your Ohio adjusted gross income (AGI) included on an income tax return for another state or the District of Columbia'; reciprocal-state wages not entered; 'Full-year nonresidents are not entitled to this credit'; no worked example."
       },
       "engineFile": "src/state-rules/oh.ts",
-      "engineAnchor": "legacyOtherStateCredit(ctx, C['37'], L['3'])"
+      "engineAnchor": "export function ohItRc(ctx: StateContext",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.resident_ny_wages_it_rc"
     },
     {
       "id": "OH.reciprocity",
@@ -251,31 +253,35 @@
       "form": "Form IT 4NR (employee certificate)",
       "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
       "status": "partial",
-      "gap": "State list matches and each partner lists Ohio (IN, KY, MI, PA, WV entries). Reciprocity now covers wages only. Remaining: the exception for shareholder-employees owning 20% or more of an S corporation is not asked; the IT 4NR certificate and the IT 10 / refund-of-withholding path are not flagged.",
+      "gap": "State list matches the 2024 and 2025 booklets and each partner lists Ohio (IN, KY, MI, PA, WV entries). Wages only: a nonresident of a partner state deducts the Ohio wages on Schedule of Adjustments line 14 and other Ohio income stays taxed; an Ohio resident's wages earned in those states are left out of IT RC Column A. Remaining: the exception for compensation from a pass-through entity owned 20% or more is not asked; the IT 4NR certificate and the IT 10 / refund-of-withholding path are not flagged.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-03",
         "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
-        "finding": "Booklet \"Who Must File\": a full-year nonresident living in Indiana, Kentucky, Michigan, Pennsylvania or West Virginia does not file if the only Ohio income is wages; Schedule of Adjustments line 14 for part-year residents."
+        "finding": "2024 and 2025 booklets: 'Who Must File' (a full-year nonresident living in Indiana, Kentucky, Michigan, Pennsylvania, or West Virginia does not file if the only Ohio-sourced income is wages); Schedule of Adjustments line 14 'Reciprocity Wages' (compensation only, not rents, gains, gambling or nonemployee pay; not from a 20%-owned pass-through entity); IT RC Column A 'Do not enter wages ... earned in Indiana, Kentucky, Michigan, Pennsylvania, or West Virginia'."
       },
       "engineFile": "src/state-rules/oh.ts",
       "engineAnchor": "reciprocalWith: ['IN', 'KY', 'MI', 'PA', 'WV'],",
-      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: IN, KY, MI, PA (2025 PA-40 booklet), WV (West Virginia entry) list OH."
+      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: IN, KY, MI, PA (2025 PA-40 booklet), WV (West Virginia entry) list OH.",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2024.nonresident_pa_reciprocity_rent"
     },
     {
       "id": "OH.nonresident_sourcing",
       "category": "nonresident_sourcing",
       "title": "Nonresident: tax on all income less nonresident credit (IT NRC)",
-      "form": "IT 1040 Schedule IT NRC",
-      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+      "form": "IT 1040 Schedule IT NRC (Parts A and C)",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itnrc.pdf",
       "status": "partial",
-      "gap": "Until WP-M2 the nonresident tax is the old table's approximation kept in the module: Ohio-source income less $2,400 ($4,800 joint) on 0% / 2.75% / 3.5% brackets with no base amount, not the IT NRC.",
+      "gap": "A full-year nonresident files the IT 1040 on all income (full exemptions and credits) and takes the IT NRC nonresident credit with Parts A and C (Part B is for part-year residents only): Column B of lines 1-4 is the income split's Ohio-source income; line 19 is carried to four digits without rounding; line 20 = line 19 x Schedule of Credits line 37 (2024: 36). A resident of IN, KY, MI, PA or WV deducts the Ohio wages on Schedule of Adjustments line 14. Remaining: line 5 business income follows the split's share of the business lines, not the Section III property / payroll / sales apportionment; Schedule of Adjustments additions and deductions not tied to an income line are not counted as related to Ohio activities; the nonresident statement (IT NRS) and municipal taxes are not figured.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
-        "finding": "Ohio taxes a nonresident's whole federal AGI and allows the IT NRC credit for non-Ohio income."
+        "date": "2026-12-03",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itnrc.pdf",
+        "finding": "2024 and 2025 IT NRC forms and booklets ('IT NRC - Ohio Nonresident Credit Calculation', pp. 35-40 of 2025): 'All Ohio part-year residents and full-year nonresidents must complete Part A and Part C. Only Ohio part-year residents must complete Part B'; line 1 Column B is compensation for services performed in Ohio; lines 7 and 8 only amounts 'Related to Ohio activities'; Schedule of Adjustments line 14 'Reciprocity Wages'."
       },
       "engineFile": "src/state-rules/oh.ts",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, _rules) => {"
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form IT 1040 with Schedule IT NRC (nonresident)'",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.nonresident_nv_wages"
     },
     {
       "id": "OH.part_year",
@@ -284,7 +290,7 @@
       "form": "IT 1040 Schedule of Credits line 38 (2024: 37); Schedule IT NRC Section I lines 1-20",
       "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itnrc.pdf",
       "status": "partial",
-      "gap": "A part-year resident files the IT 1040 on all income (full exemptions and credits) and takes the nonresident credit of Schedule IT NRC: Column B of lines 1-4 and 10-14 is the residency split's Ohio column (received while a resident, or Ohio-source income of the nonresident period), Part C line 19 is carried to four digits without rounding and line 20 = line 19 x Schedule of Credits line 37 (2024: 36); figured for 2024 and 2025, and for 2026 with the 2025 form (the 2026 IT NRC is not published, and the new 2026 Schedule of Adjustments lines QCG / VCG are not on line 8). Remaining: line 5 business income is the Schedule of Business Income total in the split's share of the business lines, not the Section III property / payroll / sales apportionment; Schedule of Adjustments additions and deductions not tied to an income line (lines 7 and 8) are counted by days of residence; MSA earnings deducted on line 45 are not removed from line 10; the form's separate dates for each spouse are not supported (one set of periods for the return); the resident credit (IT RC, line 39) for the resident period and the IT NRC for full-year nonresidents are WP-M2; school district (SD 100 part-year guidance) and municipal taxes are local packages.",
+      "gap": "A part-year resident files the IT 1040 on all income (full exemptions and credits) and takes the nonresident credit of Schedule IT NRC: Column B of lines 1-4 and 10-14 is the residency split's Ohio column (received while a resident, or Ohio-source income of the nonresident period), Part C line 19 is carried to four digits without rounding and line 20 = line 19 x Schedule of Credits line 37 (2024: 36); figured for 2024 and 2025, and for 2026 with the 2025 form (the 2026 IT NRC is not published, and the new 2026 Schedule of Adjustments lines QCG / VCG are not on line 8). Remaining: line 5 business income is the Schedule of Business Income total in the split's share of the business lines, not the Section III property / payroll / sales apportionment; Schedule of Adjustments additions and deductions not tied to an income line (lines 7 and 8) are counted by days of residence; MSA earnings deducted on line 45 are not removed from line 10; the form's separate dates for each spouse are not supported (one set of periods for the return); the resident credit (IT RC, line 39) for the resident period is figured (see OH.credit_other_states); school district (SD 100 part-year guidance) and municipal taxes are local packages.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itnrc.pdf",
