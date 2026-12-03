@@ -1,4 +1,4 @@
-import { bracketTax, dollars, legacyOtherStateCredit, num, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 const MTDOR = 'https://revenue.mt.gov/files/Forms';
 const SCHED_I_2024 = {
     muni: '1', recoveries: '2', savingsNq: '3', stateTax: '4', creditExpenses: '5', otherAdd: '6', transitionAdd: '7', federalRecovery: '8', addTotal: '9',
@@ -301,9 +301,25 @@ function computeMt(ctx, rules) {
     const netLtcg = hasSchD ? Math.max(0, Math.min(num(sd['15']), num(sd['16']))) : Math.max(0, num((fed.incomeLines || {})['7']));
     const W = mtTaxWorksheet(lines['7'], dollars(netLtcg), status, rules);
     lines['8'] = W['13'];
-    // ---- Line 9: nonrefundable credits (Schedule III Part I lines 1-13).
-    const osc = legacyOtherStateCredit(ctx, lines['8'], Math.max(0, lines['7']));
+    // ---- Line 9: nonrefundable credits (Schedule III Part I lines 1-13). Line 1: Schedule III Part II for a full-year
+    // resident (the part-year return calls it itself). Line 3a = Form 1040 line 9 without the net long-term capital
+    // gains; line 3b = the federal adjustments related to producing income (all but IRA, HSA, student loan interest and
+    // alimony paid: "Voluntary expenses ... are not considered directly related to the production of income"); line 5 =
+    // page 2 line 12; line 13 = the net long-term capital gains (2024: Schedule D line 15); line 15 = page 2 line 11.
+    const totalIncome = dollars(num((fed.incomeLines || {})['9']));
+    const sa = fed.schedule1Adjustments;
+    const personalAdj = pos(sa?.ira?.deduction) + pos(sa?.hsa?.deduction) + pos(sa?.studentLoanInterest) + pos(input.adjustments?.alimonyPaid);
+    const sd15 = num(sd['15']);
+    const ltcg13 = year === 2024 && sd15 !== 0 ? Math.max(0, dollars(sd15)) : W['2'] ?? dollars(netLtcg);
+    const cr3b = Math.max(0, dollars(totalIncome - lines['1'] - personalAdj));
+    const crHome = { income: Math.max(0, totalIncome - ltcg13 - cr3b), tax: W['12'] ?? lines['8'], ltcg: ltcg13, ltcgTax: W['11'] ?? 0 };
+    const osc = ctx.residency === 'resident' ? mtScheduleIIIPartII(ctx, crHome) : { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'resident' && osc.credited.length) {
+        osc.lines['SIII-II-3a'] = totalIncome - ltcg13;
+        osc.lines['SIII-II-3b'] = cr3b;
+    }
     lines['SIII-1'] = Math.min(lines['8'], dollars(osc.total));
+    notes.push(...osc.notes);
     lines['SIII-2-13'] = dollars(pos(tx.nonrefundableCredits));
     lines['9'] = lines['SIII-1'] + lines['SIII-2-13'];
     lines['10'] = Math.max(0, lines['8'] - lines['9']);
@@ -382,7 +398,7 @@ function computeMt(ctx, rules) {
     rules.provisional.forEach(n => notes.push(n));
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
     const credits = [
-        nonref('other_states', 'SIII-1', 'Credit for income tax paid to another state (generic formula until WP-M2)', lines['SIII-1']),
+        nonref('other_states', 'SIII-1', 'Credit for income tax paid to another state (Schedule III Part II)', lines['SIII-1']),
         nonref('other_nonrefundable', 'SIII-2-13', 'Other nonrefundable credits (Schedule III lines 2-13)', lines['SIII-2-13']),
         { id: 'eitc', line: '15', label: `Montana earned income tax credit (${Math.round(rules.eitcRate * 100)}% of federal)`, amount: lines['15'], refundable: true },
         { id: 'elderly_homeowner_renter', line: '16', label: 'Elderly homeowner/renter credit (Schedule 2EC)', amount: lines['16'], refundable: true },
@@ -418,11 +434,82 @@ function computeMt(ctx, rules) {
         credits,
         otherTaxes,
         payments,
-        lines: Object.assign(lines, Object.fromEntries(Object.entries(W).map(([k, v]) => [`P2-${k}`, v])), Object.fromEntries(Object.entries(S).map(([k, v]) => [`SI-${k}`, v])), Object.fromEntries(Object.entries(P2).map(([k, v]) => [`MSA-${k}`, v])), Object.fromEntries(Object.entries(E).map(([k, v]) => [`EC-${k}`, v]))),
+        lines: Object.assign(lines, Object.fromEntries(Object.entries(W).map(([k, v]) => [`P2-${k}`, v])), Object.fromEntries(Object.entries(S).map(([k, v]) => [`SI-${k}`, v])), Object.fromEntries(Object.entries(P2).map(([k, v]) => [`MSA-${k}`, v])), Object.fromEntries(Object.entries(E).map(([k, v]) => [`EC-${k}`, v])), osc.lines),
         steps,
         notes,
         creditedStates: osc.credited,
+        // For another state's credit: Montana income (total income less the related adjustments) and line 8 less the other
+        // nonrefundable credits.
+        creditBase: { income: Math.max(0, totalIncome - cr3b), tax: Math.max(0, lines['8'] - lines['SIII-2-13']) },
     };
+}
+const MT_RECIPROCAL = ['ND'];
+/**
+ * Schedule III Part II, Credit for income taxes paid to another state or country (WP-M2), one page per state. Sources,
+ * read 2026-12-03 on revenue.mt.gov: 2025 and 2024 Form 2 (Schedule III Part II, lines 1-21) and the 2025 and 2024
+ * Form 2 instructions ("Schedule III - Tax Credits", Part I line 1 and Part II); the same lines both years; 2026 uses
+ * them. Full-year and part-year residents only, on income received while a Montana resident.
+ *
+ * Ordinary income tax: line 1 the income sourced and taxable to the other state, without net long-term capital gains
+ * (from the residency split; North Dakota wages left out under reciprocity); line 2 all income sourced and taxable to
+ * the other state (the income it taxed); line 3 (`home.income`): full year Form 1040 line 9 without the net long-term
+ * gains less the related adjustments (3a - 3b), part-year Schedule II line 16; line 4 the other state's tax; line 5
+ * (`home.tax`): page 2 line 12 or Schedule II line 19; line 6 = 1 / 2 and line 8 = 1 / 3 to six places, at most 1;
+ * line 7 = 4 x 6; line 9 = 5 x 8; line 10 = the least of 4, 7 and 9. Net long-term capital gains tax, lines 11-20, the
+ * same way: line 11 the gains sourced and taxable to the other state, 12 = line 2, 13 (`home.ltcg`), 14 the other
+ * state's tax, 15 (`home.ltcgTax`), 16 = 11 / 12, 17 = 14 x 16, 18 = 11 / 13, 19 = 15 x 18, 20 = the least of 14, 17
+ * and 19. Line 21 = 10 + 20 to Part I line 1. Lines are `SIII-<ST>-<n>` (ratios `-x1000000`).
+ */
+export function mtScheduleIIIPartII(ctx, home) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident' || home.tax + (home.ltcgTax || 0) <= 0)
+        return out;
+    const L = out.lines;
+    let recip = false;
+    creditableReturns(ctx).forEach(r => {
+        const base = otherStateBase(r);
+        const by = sourcedWhileResident(ctx, r);
+        let inc = num(by['11']);
+        if (ctx.allocation && MT_RECIPROCAL.includes(r.state) && num(by['1z']) > 0) {
+            inc -= num(by['1z']);
+            recip = true;
+        }
+        const l2 = dollars(Math.max(0, base.income));
+        const both = dollars(Math.max(0, Math.min(inc, l2)));
+        if (both <= 0)
+            return;
+        const l11 = home.ltcg ? dollars(Math.max(0, Math.min(num(by['7']), both, home.ltcg))) : 0;
+        const l1 = both - l11;
+        const l4 = dollars(base.tax);
+        const l3 = dollars(home.income);
+        const l6 = mtRatio(l1, l2);
+        const l7 = dollars(l4 * l6);
+        const l8 = mtRatio(l1, l3);
+        const l9 = dollars(home.tax * l8);
+        const l10 = l1 > 0 ? Math.min(l4, l7, l9) : 0;
+        const k = `SIII-${r.state}-`;
+        Object.assign(L, { [`${k}1`]: l1, [`${k}2`]: l2, [`${k}3`]: l3, [`${k}4`]: l4, [`${k}5`]: home.tax, [`${k}6-x1000000`]: Math.round(l6 * 1000000), [`${k}7`]: l7, [`${k}8-x1000000`]: Math.round(l8 * 1000000), [`${k}9`]: l9, [`${k}10`]: l10 });
+        let l20 = 0;
+        if (l11 > 0) {
+            const l13 = dollars(home.ltcg || 0);
+            const l15 = dollars(home.ltcgTax || 0);
+            const l16 = mtRatio(l11, l2);
+            const l17 = dollars(l4 * l16);
+            const l18 = mtRatio(l11, l13);
+            const l19 = dollars(l15 * l18);
+            l20 = Math.min(l4, l17, l19);
+            Object.assign(L, { [`${k}11`]: l11, [`${k}12`]: l2, [`${k}13`]: l13, [`${k}14`]: l4, [`${k}15`]: l15, [`${k}16-x1000000`]: Math.round(l16 * 1000000), [`${k}17`]: l17, [`${k}18-x1000000`]: Math.round(l18 * 1000000), [`${k}19`]: l19, [`${k}20`]: l20 });
+        }
+        L[`${k}21`] = l10 + l20;
+        out.credited.push({ fromState: r.state, sourceTaxPaid: l4, homeAttributableTax: l9 + (L[`${k}19`] || 0), creditAllowed: l10 + l20 });
+        out.total += l10 + l20;
+    });
+    if (out.credited.length) {
+        out.notes.push(`Credit for income tax paid to another state (Schedule III Part II, line 21 to Part I line 1): ${out.credited.map(c => `${c.fromState} ${c.creditAllowed}`).join(', ')}. Line 1 is the income received while a Montana resident and sourced to the other state, read from the income split; lines 4 and 14 are that state's tax as this app figures it. Taxes paid by a pass-through entity and foreign taxes are not included: add them by hand if they apply.`);
+    }
+    if (recip)
+        out.notes.push('Wages earned in North Dakota are not on Schedule III: under the reciprocity agreement North Dakota does not tax them. If North Dakota tax was withheld, file a North Dakota return for a refund.');
+    return out;
 }
 /** Schedule II ratios (lines 17 and 22): six decimal places, not more than 1, not less than 0. */
 export function mtRatio(montana, total) {
@@ -438,7 +525,9 @@ export function mtRatio(montana, total) {
  * keys use the 2025 line numbers; 2024 prints lines 15-25 one line lower (line 15 is reserved; 16a-16c are 17a-17c).
  */
 function computeMtPartYear(ctx, rules) {
-    const py = ctx.partYear;
+    // A full-year nonresident files the same Schedule II (Montana source income only; no resident period).
+    const nr = ctx.residency === 'nonresident';
+    const py = nr ? ctx.nonresident : ctx.partYear;
     const fed = ctx.federal;
     const year = ctx.year;
     const full = computeMt(ctx, rules);
@@ -511,7 +600,11 @@ function computeMtPartYear(ctx, rules) {
     // ---- Page 1 from line 8.
     const L = {};
     L['8'] = S['25'];
-    L['SIII-1'] = 0;
+    // Schedule III Part I line 1: Part II for a part-year resident (line 3 = Schedule II line 16, line 5 = line 19, line
+    // 13 = line 21, line 15 = line 24); a nonresident may not claim it.
+    const crHome = { income: S['16'], tax: S['19'], ltcg: S['21'], ltcgTax: S['24'] };
+    const osc = nr ? { total: 0, credited: [], lines: {}, notes: [] } : mtScheduleIIIPartII(ctx, crHome);
+    L['SIII-1'] = Math.min(L['8'], dollars(osc.total));
     L['SIII-2-13'] = num(R['SIII-2-13']);
     L['9'] = L['SIII-1'] + L['SIII-2-13'];
     L['10'] = Math.max(0, L['8'] - L['9']);
@@ -524,7 +617,8 @@ function computeMtPartYear(ctx, rules) {
     E['4'] = Math.max(0, dollars(col('1z').resident + col('s1-3').resident + col('s1-6').resident));
     E['5-x1000000'] = E['3'] > 0 ? Math.round(Math.min(1, E['4'] / E['3']) * 1000000) : 0;
     E['6'] = E['3'] > 0 ? dollars(E['2'] * Math.min(1, E['4'] / E['3'])) : 0;
-    L['15'] = E['6'];
+    // "Nonresidents do not qualify for the Montana EITC."
+    L['15'] = nr ? 0 : E['6'];
     ['11a', '11b', '11c', '11d', '11e', '11', '12', '13', '14', '16', '17', '19'].forEach(k => { L[k] = num(R[k]); });
     L['21'] = L['11'] + L['12'] + L['13'] + L['14'] + L['15'] + L['16'] + L['17'] - L['19'];
     L['22'] = Math.max(0, L['10'] - L['21']);
@@ -540,24 +634,36 @@ function computeMtPartYear(ctx, rules) {
         const m = /^(\d+)(.*)$/.exec(k);
         return m && Number(m[1]) >= 15 ? `${Number(m[1]) + 1}${m[2]}` : k;
     };
-    const lines = { ...R, ...L };
+    const lines = { ...R, ...L, ...osc.lines };
     Object.entries(S).forEach(([k, v]) => { lines[`SII-${sk(k)}`] = v; });
     Object.entries(E).forEach(([k, v]) => { lines[`EITC-${k}`] = v; });
-    notes.unshift(`Part-year resident (Montana ${py.label}): the ordinary income tax as a resident is multiplied by Montana source ordinary income over everywhere ordinary income (Schedule II, ${ordRatio.toFixed(6)})${S['20'] > 0 ? `, and the net long-term capital gains tax by the Montana share of those gains (${cgRatio.toFixed(6)})` : ''}.`);
-    if (E['2'] > 0)
-        notes.push('Montana EITC (Worksheet A): multiplied by your Montana earned income of the resident period over your federal earned income.');
-    if (num(R['SIII-1']) > 0 || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Credit for income tax paid to another state (Schedule III Part II): only on income received while a Montana resident and taxed by the other state; not figured yet (WP-M2).');
+    const ratioNote = `the ordinary income tax as a resident is multiplied by Montana source ordinary income over everywhere ordinary income (Schedule II, ${ordRatio.toFixed(6)})${S['20'] > 0 ? `, and the net long-term capital gains tax by the Montana share of those gains (${cgRatio.toFixed(6)})` : ''}.`;
+    if (nr) {
+        notes.unshift(`Nonresident: ${ratioNote}`);
+        notes.push('Montana taxes a nonresident on Montana source income (Schedule II): wages for work in Montana, business, farm and rental income from Montana, gains on Montana property, Montana unemployment and lottery winnings. Interest, dividends, pensions, IRAs, alimony and Social Security of a nonresident are not Montana source income.');
+        if (ctx.nonresident?.reciprocalWages)
+            notes.push('North Dakota reciprocity: wages a North Dakota resident earned in Montana are not Montana source income (Schedule II line 1). Other Montana income, such as rent, stays taxable.');
+        if (E['2'] > 0)
+            notes.push('Nonresidents do not qualify for the Montana EITC (line 15).');
+        notes.push('A nonresident may not claim the credit for income taxes paid to another state (Schedule III Part II).');
+    }
+    else {
+        notes.unshift(`Part-year resident (Montana ${py.label}): ${ratioNote}`);
+        if (E['2'] > 0)
+            notes.push('Montana EITC (Worksheet A): multiplied by your Montana earned income of the resident period over your federal earned income.');
+    }
+    notes.push(...osc.notes);
     if (S['16b'] > 0)
         notes.push('Adjustments related to producing income (self-employment deductions, the early withdrawal penalty, educator expenses) reduce both the Montana source and the everywhere ordinary income (Schedule II lines 1, 2, 6b and 16b), in the Montana share of the related income.');
     if (S['20'] > 0)
         notes.push('Montana source net long-term capital gains (Schedule II line 21) are taken in the Montana share of your capital gain line.');
     if (si('otherAdd') || si('recoveries'))
         notes.push('Schedule I additions you typed are not counted as Montana source income on Schedule II line 14; recoveries are Montana source only by the ratio of the year of the deduction.');
-    if (num(py.lines['9']?.sourced) > 0)
+    if (!nr && num(py.lines['9']?.sourced) > 0)
         notes.push('Montana source income of your nonresident period is in the Montana source amounts (W-2 state lines and assigned items).');
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
     const credits = [
+        nonref('other_states', 'SIII-1', 'Credit for income tax paid to another state (Schedule III Part II)', L['SIII-1']),
         nonref('other_nonrefundable', 'SIII-2-13', 'Other nonrefundable credits (Schedule III lines 2-13)', L['SIII-2-13']),
         { id: 'eitc', line: '15', label: 'Montana earned income tax credit, part-year (Worksheet A)', amount: L['15'], refundable: true },
         { id: 'elderly_homeowner_renter', line: '16', label: 'Elderly homeowner/renter credit (Schedule 2EC)', amount: L['16'], refundable: true },
@@ -579,7 +685,10 @@ function computeMtPartYear(ctx, rules) {
         lines,
         steps,
         notes,
-        creditedStates: undefined,
+        creditedStates: osc.credited.length ? osc.credited : undefined,
+        // For another state's credit: Montana source income (ordinary and net long-term gains) and the tax on it less the
+        // other nonrefundable credits.
+        creditBase: { income: S['15'] + S['21'], tax: Math.max(0, L['8'] - L['SIII-2-13']) },
     };
 }
 const PANELS = [
@@ -692,14 +801,20 @@ export const MT = {
     years: MT_RULES,
     computeResident: computeMt,
     partYear: { method: 'income_ratio', form: 'Form 2 with Schedule II (part-year resident)', compute: computeMtPartYear },
-    // Pre-M2: Montana-source income less the old table's deduction, on the year's ordinary rates.
+    nonresident: { method: 'income_ratio', form: 'Form 2 with Schedule II (nonresident)', compute: computeMtPartYear },
+    otherStateCredit: {
+        form: 'Schedule III Part II',
+        compute: (ctx, _rules, home) => mtScheduleIIIPartII(ctx, home),
+    },
+    // Not used while `nonresident` is set. Pre-M2: Montana-source income less the old table's deduction, on the year's
+    // ordinary rates.
     legacyNonresidentTax: (sourced, status, rules) => {
         const st = mtFilingStatus(status);
         const deduction = LEGACY_DEDUCTION[scheduleOf(st)];
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: mtOrdinaryTax(taxable, st, rules), deduction };
     },
-    // North Dakota (wages only; WP-M2 reworks it).
-    reciprocalWith: ['ND'],
+    // North Dakota, wages only (2024 and 2025 Form 2 instructions, "North Dakota Reciprocity").
+    reciprocalWith: MT_RECIPROCAL,
     panels: PANELS,
 };
