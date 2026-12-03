@@ -2171,6 +2171,245 @@
         "stateReturnsCalc.IA.refund": 586.9
       },
       "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.nonresident_nv_wages",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "sourceNote": "2025 IA 1040 with IA 126, full-year nonresident (Nevada); IA 126 line instructions in the 2025 Expanded Instructions (media/4435). W-2s: 40,000 for work in Iowa (IA state line, 1,000 withheld) and 60,000 in Nevada. Federal AGI 100,000, standard deduction 15,750, taxable income 84,250 = IA 1040 line 2 = line 4. Line 5 = 84,250 x 3.8% = 3,201.50; line 8 = 40 (one personal exemption credit) = line 11; line 12 = 3,161.50. IA 126: line 1 Column B = 40,000 (wages for work in Iowa), line 13 = 40,000; line 14 = 100,000, line 16 = 100,000; no adjustments; line 27 = 40,000, line 28 = 100,000; line 29 = 40.0000%; line 30 = 60.0000%; line 31 = 3,201.50, line 32 = 40, line 33 = 3,161.50; line 34 = 3,161.50 x 60% = 1,896.90 = IA 1040 line 13. Line 14 = 1,264.60 = line 18 = line 22 (nonresidents may not claim the IA 130). Withholding 1,000: owe 264.60.",
+      "covers": [
+        "IA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IA.residentStatus": "non_resident",
+        "stateReturnsCalc.IA.lines.4": 84250,
+        "stateReturnsCalc.IA.lines.12": 3161.5,
+        "stateReturnsCalc.IA.lines.126-1": 40000,
+        "stateReturnsCalc.IA.lines.126-13": 40000,
+        "stateReturnsCalc.IA.lines.126-28": 100000,
+        "stateReturnsCalc.IA.lines.126-29-x1000000": 400000,
+        "stateReturnsCalc.IA.lines.126-34": 1896.9,
+        "stateReturnsCalc.IA.lines.13": 1896.9,
+        "stateReturnsCalc.IA.lines.14": 1264.6,
+        "stateReturnsCalc.IA.lines.15": 0,
+        "stateReturnsCalc.IA.lines.22": 1264.6,
+        "stateReturnsCalc.IA.amountOwed": 264.6
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.nonresident_il_reciprocity_rent",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "sourceNote": "2025 Expanded Instructions (media/4435), Iowa-Illinois Reciprocal Agreement: wages and salaries an Illinois resident earns in Iowa are not taxed by Iowa; other income, such as rent from Iowa property, is not covered. Single, Illinois resident: W-2 25,000 for work in Iowa (no Iowa withholding); rental property in Iowa: rents 15,000 less expenses 3,000 and depreciation 2,000 = 10,000 (Schedule 1 line 5). Federal AGI 35,000, taxable income 19,250 = IA 1040 line 4. Line 5 = 19,250 x 3.8% = 731.50; line 11 = 40; line 12 = 691.50 (the Tax Reduction Worksheet line 3, 35,000 - 9,000, is larger). IA 126: line 1 Column B = 0 (reciprocity), line 8 = 10,000, line 13 = 10,000; line 16 = 35,000; line 27 = 10,000, line 28 = 35,000; line 29 = 28.5714%; line 30 = 71.4286%; line 33 = 691.50; line 34 = 691.50 x 71.4286% = 493.93 = line 13. Line 14 = 197.57 = line 22 = amount due. Only Iowa's lines are expected.",
+      "covers": [
+        "IA.nonresident_sourcing",
+        "IA.reciprocity"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 25000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 15000,
+            "expenses": 3000,
+            "depreciation": 2000,
+            "propertyState": "IA"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IA.residentStatus": "non_resident",
+        "stateReturnsCalc.IA.lines.12": 691.5,
+        "stateReturnsCalc.IA.lines.126-1": 0,
+        "stateReturnsCalc.IA.lines.126-8": 10000,
+        "stateReturnsCalc.IA.lines.126-13": 10000,
+        "stateReturnsCalc.IA.lines.126-28": 35000,
+        "stateReturnsCalc.IA.lines.126-29-x1000000": 285714,
+        "stateReturnsCalc.IA.lines.13": 493.93,
+        "stateReturnsCalc.IA.lines.14": 197.57,
+        "stateReturnsCalc.IA.amountOwed": 197.57
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.resident_pa_wages_ia130",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "sourceNote": "2025 IA 130 line instructions (Expanded Instructions, media/4435), full-year Iowa resident, single. W-2s: 60,000 in Iowa (2,500 withheld) and 40,000 for work in Pennsylvania (PA state line). Pennsylvania nonresident PA-40: compensation 40,000 x 3.07% = 1,228. IA 1040: line 4 = 100,000 - 15,750 = 84,250; line 5 = 3,201.50; line 11 = 40; line 12 = 3,161.50 = line 14. IA 130: line 1 = 40,000 = line 13; line 14 federal total income 100,000, line 15 = 0, line 16 = 100,000; line 17 = 40.0000%; line 18 = 3,161.50; line 19 = 1,264.60; line 20 = 1,228 = line 22; line 23 = the smaller = 1,228 = IA 1040 line 15. Line 16 = 3,161.50 - 1,228 = 1,933.50 = line 18 = line 22. Withholding 2,500: refund 566.50.",
+      "covers": [
+        "IA.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "IA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 1228,
+        "stateReturnsCalc.IA.lines.14": 3161.5,
+        "stateReturnsCalc.IA.lines.130-PA-13": 40000,
+        "stateReturnsCalc.IA.lines.130-PA-16": 100000,
+        "stateReturnsCalc.IA.lines.130-PA-17-x1000000": 400000,
+        "stateReturnsCalc.IA.lines.130-PA-19": 1264.6,
+        "stateReturnsCalc.IA.lines.130-PA-22": 1228,
+        "stateReturnsCalc.IA.lines.130-PA-23": 1228,
+        "stateReturnsCalc.IA.lines.15": 1228,
+        "stateReturnsCalc.IA.credits.other_states.amount": 1228,
+        "stateReturnsCalc.IA.lines.22": 1933.5,
+        "stateReturnsCalc.IA.refund": 566.5
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.part_year_pa_wages_ia130",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "sourceNote": "2025 IA 130 (part-year residents, lines 24-27) and IA 126, Expanded Instructions (media/4435). Iowa January 1 - June 30, then Texas. W-2s: 40,000 in Iowa (1,500 withheld), 20,000 for work in Pennsylvania while an Iowa resident (PA state line, assigned to the Iowa period with Pennsylvania as its source), 30,000 in Texas. Pennsylvania nonresident PA-40: 20,000 x 3.07% = 614. IA 1040: line 4 = 90,000 - 15,750 = 74,250; line 5 = 2,821.50; line 11 = 40; line 12 = 2,781.50. IA 126: line 1 = 60,000 (wages while an Iowa resident) = line 13; line 16 = 90,000; line 29 = 66.6667%; line 30 = 33.3333%; line 33 = 2,781.50; line 34 = 2,781.50 x 33.3333% = 927.17 = line 13. Line 14 = 1,854.33. IA 130: line 13 = 20,000; line 16 (IA 126 line 13) = 60,000; line 17 = 33.3333%; line 18 = 1,854.33; line 19 = 618.11; line 20 = 614 = line 22; line 24 = 20,000; line 25 = 100.0000%; line 26 = 614; line 27 = the smaller = 614 = IA 1040 line 15. Line 16 = 1,240.33 = line 22. Withholding 1,500: refund 259.67.",
+      "covers": [
+        "IA.credit_other_states",
+        "IA.part_year",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "IA",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 20000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1,
+            "state": "PA"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IA.residentStatus": "part_year",
+        "stateReturnsCalc.PA.totalTax": 614,
+        "stateReturnsCalc.IA.lines.12": 2781.5,
+        "stateReturnsCalc.IA.lines.126-13": 60000,
+        "stateReturnsCalc.IA.lines.126-29-x1000000": 666667,
+        "stateReturnsCalc.IA.lines.13": 927.17,
+        "stateReturnsCalc.IA.lines.14": 1854.33,
+        "stateReturnsCalc.IA.lines.130-PA-13": 20000,
+        "stateReturnsCalc.IA.lines.130-PA-16": 60000,
+        "stateReturnsCalc.IA.lines.130-PA-19": 618.11,
+        "stateReturnsCalc.IA.lines.130-PA-26": 614,
+        "stateReturnsCalc.IA.lines.130-PA-27": 614,
+        "stateReturnsCalc.IA.lines.15": 614,
+        "stateReturnsCalc.IA.lines.22": 1240.33,
+        "stateReturnsCalc.IA.refund": 259.67
+      },
+      "rounding": "cent"
     }
   ]
 }

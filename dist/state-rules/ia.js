@@ -1,4 +1,4 @@
-import { bracketTax, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
 const IADOR = 'https://revenue.iowa.gov/media';
@@ -206,7 +206,8 @@ function computeIa(ctx, rules) {
         }
     }
     L['5'] = exempt ? 0 : Math.max(0, tax);
-    L['6'] = r2(pos(facts.lumpSumTax));
+    // Line 6: "Nonresidents receiving lump-sum distributions are not subject to Iowa lump-sum tax."
+    L['6'] = ctx.residency === 'nonresident' ? 0 : r2(pos(facts.lumpSumTax));
     L['7'] = r2(L['5'] + L['6']);
     // ---- Lines 8-12: exemption credits, tuition and textbook, volunteer credit.
     const depCount = fed.dependentsCalc.fromList ? fed.dependentsCalc.people.filter(p => p.dependent).length
@@ -235,8 +236,12 @@ function computeIa(ctx, rules) {
     // Lines 13-18.
     L['13'] = 0; // nonresident / part-year credit (IA 126): residents only here
     L['14'] = L['12'];
-    const osc = legacyOtherStateCredit(ctx, L['14'], Math.max(0, L['4']));
+    // Line 15: IA 130 for a full-year resident (the part-year return calls it itself). Line 16 of the IA 130 is federal
+    // total income (line 14) plus the Schedule 1 line 13 modifications less the federal NOL (line 15); line 18 is line 14.
+    const home130 = { tax: L['14'], income: r2(num(fed.incomeLines?.['9']) + S['13'] - S['10A']) };
+    const osc = ctx.residency === 'resident' ? iaForm130(ctx, home130) : { total: 0, credited: [], lines: {}, notes: [] };
     L['15'] = Math.min(L['14'], r2(osc.total));
+    notes.push(...osc.notes);
     L['16'] = r2(L['14'] - L['15']);
     L['17'] = Math.min(L['16'], r2(pos(facts.ia148Nonrefundable)));
     L['18'] = r2(L['16'] - L['17']);
@@ -282,7 +287,7 @@ function computeIa(ctx, rules) {
         { id: 'tuition', line: '9', label: 'Tuition and textbook credit', amount: L['9'], refundable: false },
         { id: 'volunteer', line: '10', label: 'Volunteer firefighter / EMS / reserve peace officer credit', amount: L['10'], refundable: false },
         { id: 'tax_reduction', line: '12', label: 'Income tax reduction (worksheet 41-146)', amount: r2(Math.max(0, L['7'] - L['11']) - L['12']), refundable: false },
-        { id: 'other_states', line: '15', label: 'Out-of-state tax credit (IA 130; generic formula until WP-M2)', amount: L['15'], refundable: false },
+        { id: 'other_states', line: '15', label: 'Out-of-state tax credit (IA 130)', amount: L['15'], refundable: false },
         { id: 'ia148', line: '17', label: 'Other nonrefundable Iowa credits (IA 148)', amount: L['17'], refundable: false },
         { id: 'fuel', line: '23', label: 'Iowa fuel tax credit (IA 4136)', amount: L['23'], refundable: true },
         { id: 'child_care', line: '24', label: L['24-ecd'] > L['24-care'] ? 'Early childhood development credit' : 'Child and dependent care credit', amount: L['24'], refundable: true },
@@ -297,7 +302,7 @@ function computeIa(ctx, rules) {
     const otherTaxes = [];
     if (L['21'])
         otherTaxes.push({ line: '21', label: 'Contributions (Fish/Wildlife, Child Abuse Prevention)', amount: L['21'] });
-    const lines = { ...L };
+    const lines = { ...L, ...osc.lines };
     Object.entries(S).forEach(([k, v]) => { lines[`S1-${k}`] = v; });
     const step = (k, label) => ({ line: k, label, amount: L[k] ?? 0 });
     const steps = [
@@ -322,10 +327,74 @@ function computeIa(ctx, rules) {
         steps,
         notes,
         creditedStates: osc.credited,
+        // For another state's credit: IA 130 line 16 (total Iowa income) and line 18 (IA 1040 line 14).
+        creditBase: { income: home130.income, tax: home130.tax },
     };
 }
 /**
- * Part-year resident (WP-M1): IA 1040 with Schedule IA 126. Sources, read 2026-12-02 on revenue.iowa.gov: 2025 IA 126
+ * IA 130, Iowa Out-of-State Tax Credit (WP-M2), one per state. Sources, read 2026-12-03 on revenue.iowa.gov: the IA 130
+ * line instructions in the 2025 Expanded Instructions (media/4435, "Out-of-State Tax Credit") and the 2024 Expanded
+ * Instructions (media/4152), the same lines both years; 2026 uses them too. "Only Iowa residents or part-year residents
+ * ... Nonresidents of Iowa may NOT claim this credit"; a part-year resident only on income included on the IA 126.
+ *
+ * Line 13: gross income received while an Iowa resident and taxed by the other state (lines 1-12; this module reads it
+ * at AGI level from the residency split, at most the income that state taxed; Illinois wages are left out under the
+ * reciprocal agreement). Line 16 = `home.income` (full year: line 14 federal total income + line 15 Schedule 1 line 13
+ * less the federal NOL; part-year: IA 126 line 13). Line 17 = 13 / 16 to the ten-thousandth of a percent, at most
+ * 100%. Line 18 = IA 1040 line 14 (`home.tax`); line 19 = 18 x 17. Line 20 the other state's tax after its
+ * nonrefundable credits; line 21 (pass-through entity tax) is not asked; line 22 = 20 + 21. Full-year residents: line
+ * 23 = the smaller of 19 and 22. Part-year residents: line 24 the gross income the other state taxed, line 25 = 13 /
+ * 24 (ten-thousandth of a percent, at most 100%), line 26 = 22 x 25, line 27 = the smaller of 19 and 26. To IA 1040
+ * line 15. Lines are `130-<ST>-<n>` (percentages `-x1000000`).
+ */
+export function iaForm130(ctx, home, py) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident' || home.tax <= 0)
+        return out;
+    const L = out.lines;
+    let ilWages = false;
+    creditableReturns(ctx).forEach(r => {
+        const base = otherStateBase(r);
+        const by = sourcedWhileResident(ctx, r);
+        let inc = num(by['11']);
+        // "For Iowa residents with W-2 income from Illinois, see Iowa - Illinois Reciprocal Agreement": not taxed there.
+        if (ctx.allocation && r.state === 'IL' && num(by['1z']) > 0) {
+            inc -= num(by['1z']);
+            ilWages = true;
+        }
+        const l13 = r2(Math.max(0, Math.min(inc, base.income)));
+        if (l13 <= 0)
+            return;
+        const l16 = r2(home.income);
+        const l17 = l16 > 0 ? formRatio(l13, l16, 6) : 1;
+        const l19 = r2(home.tax * l17);
+        const l22 = r2(base.tax);
+        const k = `130-${r.state}-`;
+        Object.assign(L, { [`${k}13`]: l13, [`${k}16`]: l16, [`${k}17-x1000000`]: Math.round(l17 * 1000000), [`${k}18`]: home.tax, [`${k}19`]: l19, [`${k}20`]: l22, [`${k}22`]: l22 });
+        let allowed;
+        if (py) {
+            const l24 = r2(base.income);
+            const l25 = l24 > 0 ? formRatio(l13, l24, 6) : 1;
+            const l26 = r2(l22 * l25);
+            allowed = Math.min(l19, l26);
+            Object.assign(L, { [`${k}24`]: l24, [`${k}25-x1000000`]: Math.round(l25 * 1000000), [`${k}26`]: l26, [`${k}27`]: allowed });
+        }
+        else {
+            allowed = Math.min(l19, l22);
+            L[`${k}23`] = allowed;
+        }
+        out.credited.push({ fromState: r.state, sourceTaxPaid: l22, homeAttributableTax: l19, creditAllowed: allowed });
+        out.total = r2(out.total + allowed);
+    });
+    if (out.credited.length) {
+        out.notes.push(`Out-of-state tax credit (IA 130, line 15): ${out.credited.map(c => `${c.fromState} ${c.creditAllowed.toFixed(2)}`).join(', ')}. Line 13 is the income ${py ? 'received while an Iowa resident and ' : ''}taxed by the other state, read from the income split; line 20 is that state's tax as this app figures it. Tax paid by a pass-through entity or mutual fund (line 21) and lump-sum taxes are not included: add them by hand if they apply.`);
+    }
+    if (ilWages)
+        out.notes.push('Illinois wages are not on the IA 130: under the Iowa-Illinois reciprocal agreement Illinois does not tax them (file IL-W-5-NR with your employer; ask Illinois for a refund of any Illinois tax withheld).');
+    return out;
+}
+/**
+ * Part-year resident (WP-M1) and full-year nonresident (WP-M2): IA 1040 with Schedule IA 126. Sources, read 2026-12-02 on revenue.iowa.gov: 2025 IA 126
  * (media/4385, 41-126) and 2024 IA 126 (media/4097); the IA 126 line instructions in the 2025 Expanded Instructions
  * (media/4435, "Line 13: Credit for Nonresident or Part-Year Resident", and the web page of the same name) and the 2024
  * Expanded Instructions (media/4152); the 2025 and 2024 line 24 (child and dependent care, early childhood development)
@@ -339,7 +408,9 @@ function computeIa(ctx, rules) {
  * (100% - that percentage) to IA 1040 line 13. Lines 24 and 25 are multiplied by the Iowa income percentage.
  */
 function computeIaPartYear(ctx, rules) {
-    const py = ctx.partYear;
+    // A full-year nonresident files the same IA 126 (Column B: Iowa-source income only; no resident period).
+    const nr = ctx.residency === 'nonresident';
+    const py = nr ? ctx.nonresident : ctx.partYear;
     const fed = ctx.federal;
     const input = ctx.input;
     const full = computeIa(ctx, rules);
@@ -390,17 +461,21 @@ function computeIaPartYear(ctx, rules) {
     let restA = r2(num(col('adj').federal));
     const takeA = (v) => { const x = Math.min(Math.max(0, restA), r2(pos(v))); restA = r2(restA - x); return x; };
     const iraDed = (sa?.ira?.persons || []).reduce((t, p) => t + pos(p?.deduction), 0);
-    // Line 17: IRA, Keogh and SEP "payments made ... while an Iowa resident" (by days of residence).
+    // Line 17: IRA, Keogh and SEP "payments made ... while an Iowa resident" (by days of residence); "Nonresidents: Enter
+    // nothing in column B".
     T['17A'] = r2(takeA(num(sa?.seRetirement?.deduction)) + takeA(iraDed));
-    T['17B'] = r2(T['17A'] * py.dayShare);
+    T['17B'] = nr ? 0 : r2(T['17A'] * py.dayShare);
     // Line 18: "the portion of the self-employment tax attributable to the self-employment income earned while an Iowa
     // resident".
     T['18A'] = takeA(pos(fed.otherTaxesCalc?.selfEmploymentTax) / 2);
     T['18B'] = r2(T['18A'] * share('s1-3', 's1-6'));
     // Line 19: IA Schedule 1 line 15 and the federal self-employed health insurance deduction; premiums paid while an
     // Iowa resident (by days of residence).
-    T['19A'] = r2(S('15') + takeA(pos(input.adjustments?.seHealthInsurance)));
-    T['19B'] = r2(T['19A'] * py.dayShare);
+    // Nonresidents: the self-employed premiums by the Iowa share of self-employment income, the wage earners' premiums
+    // (Schedule 1 line 15) by the Iowa share of wages.
+    const seHealth = takeA(pos(input.adjustments?.seHealthInsurance));
+    T['19A'] = r2(S('15') + seHealth);
+    T['19B'] = nr ? r2(S('15') * share('1z') + seHealth * share('s1-3', 's1-6')) : r2(T['19A'] * py.dayShare);
     // Lines 20 and 21 (penalty, alimony paid) have no amounts of their own in the federal inputs: they are in "other"
     // with the remaining federal adjustments.
     T['20A'] = 0;
@@ -449,8 +524,12 @@ function computeIaPartYear(ctx, rules) {
     // ---- IA 1040 lines 13-34.
     L['13'] = T[N.credit];
     L['14'] = Math.max(0, r2(F['12'] - L['13']));
-    L['15'] = 0; // IA 130 for a part-year resident: WP-M2
-    L['16'] = L['14'];
+    // Line 15: IA 130 for a part-year resident (line 16 of the IA 130 = IA 126 line 13; line 18 = IA 1040 line 14).
+    // Nonresidents may not claim it.
+    const home130 = { tax: L['14'], income: T['13'] };
+    const osc = nr ? { total: 0, credited: [], lines: {}, notes: [] } : iaForm130(ctx, home130, py);
+    L['15'] = Math.min(L['14'], osc.total);
+    L['16'] = r2(L['14'] - L['15']);
     L['17'] = Math.min(L['16'], num(F['17']));
     L['18'] = r2(L['16'] - L['17']);
     L['19'] = 0;
@@ -466,9 +545,20 @@ function computeIaPartYear(ctx, rules) {
     L['32'] = r2(L['31a'] - L['33']);
     L['34'] = Math.max(0, r2(L['22'] - L['30']));
     Object.entries(T).forEach(([k, v]) => { L[`126-${k}`] = v; });
+    Object.assign(L, osc.lines);
     // ---- Notes.
-    notes.unshift(`Part-year resident (Iowa ${py.label}): the IA 1040 figures the tax on all your income, and Schedule IA 126 gives a credit for the part that is not Iowa income (Iowa income percentage ${(pct * 100).toFixed(4)}%; credit ${L['13'].toLocaleString('en-US', { minimumFractionDigits: 2 })} on line 13).`);
-    notes.push('Iowa taxes income received while you were an Iowa resident (IA 126 Column B). Items without a W-2 state line were split by days of residence: assign interest, dividends, gains and other items to the period in which you received them.');
+    const credit126 = `Iowa income percentage ${(pct * 100).toFixed(4)}%; credit ${L['13'].toLocaleString('en-US', { minimumFractionDigits: 2 })} on line 13`;
+    if (nr) {
+        notes.unshift(`Nonresident: the IA 1040 figures the tax on all your income, and Schedule IA 126 gives a credit for the part that is not Iowa-source income (${credit126}).`);
+        notes.push('Iowa taxes a nonresident on Iowa-source income (IA 126 Column B): wages for work in Iowa, business, farm and rental income from Iowa, gains on Iowa property. Interest, dividends, pensions and other personal income of a nonresident are not Iowa income.');
+        if (ctx.nonresident?.reciprocalWages)
+            notes.push('Iowa-Illinois reciprocal agreement: wages and salaries an Illinois resident earned in Iowa are not Iowa-source income (IA 126 line 1). Other Iowa income, such as rent from Iowa property, stays taxable.');
+        notes.push('Nonresidents may not claim the out-of-state tax credit (IA 130).');
+    }
+    else {
+        notes.unshift(`Part-year resident (Iowa ${py.label}): the IA 1040 figures the tax on all your income, and Schedule IA 126 gives a credit for the part that is not Iowa income (${credit126}).`);
+        notes.push('Iowa taxes income received while you were an Iowa resident (IA 126 Column B). Items without a W-2 state line were split by days of residence: assign interest, dividends, gains and other items to the period in which you received them.');
+    }
     if (underThousand)
         notes.push('Your Iowa-source net income (IA 126) is under $1,000: you are exempt from Iowa tax and file only to claim a refund (100% on the credit percentage line).');
     if (typedMods || S('17') || S('19') || T['17A'] || T['19A'])
@@ -477,16 +567,16 @@ function computeIaPartYear(ctx, rules) {
         notes.push('IA 126: federal adjustments without a line of their own here (educator expenses, early withdrawal penalty, alimony paid, student loan interest, moving) are split to the Iowa column by the share of Iowa-source gross income. Alimony and the penalty belong to the Iowa period only (lines 20 and 21): adjust if that applies.');
     if (L['24'] || L['25'])
         notes.push('Child and dependent care / early childhood development credit (line 24) and the Iowa earned income credit (line 25) are multiplied by the Iowa income percentage.');
-    if (num(F['6']))
+    if (num(F['6']) && !nr)
         notes.push('Lump-sum tax (line 6): a part-year resident owes it only on a distribution received while an Iowa resident. Check the amount entered.');
     if (num(F['17']) || num(F['26']))
-        notes.push('IA 148 credits: a part-year resident claims them in the ratio of Iowa-source net income to all-source net income. Enter the prorated amounts.');
+        notes.push('IA 148 credits: a nonresident or part-year resident claims them in the ratio of Iowa-source net income to all-source net income. Enter the prorated amounts.');
     if (L['18'] > 0)
         notes.push('Iowa school district and EMS surtax (line 19) is not figured yet: it will be added with the local tax packages.');
-    if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Out-of-state tax credit (IA 130, line 15) for income earned while an Iowa resident and taxed by another state is not figured for a part-year resident yet (WP-M2).');
+    notes.push(...osc.notes);
     const cr = full.credits.filter(c => !['other_states', 'child_care', 'eitc'].includes(c.id));
     cr.push({ id: 'part_year', line: '13', label: 'Nonresident or part-year resident credit (IA 126)', amount: L['13'], refundable: false });
+    cr.push({ id: 'other_states', line: '15', label: 'Out-of-state tax credit (IA 130)', amount: L['15'], refundable: false });
     cr.push({ id: 'child_care', line: '24', label: num(F['24-ecd']) > num(F['24-care']) ? 'Early childhood development credit (x Iowa income percentage)' : 'Child and dependent care credit (x Iowa income percentage)', amount: L['24'], refundable: true });
     cr.push({ id: 'eitc', line: '25', label: 'Iowa earned income tax credit (x Iowa income percentage)', amount: L['25'], refundable: true });
     const credits = cr.filter(c => c.amount > 0);
@@ -502,7 +592,9 @@ function computeIaPartYear(ctx, rules) {
             step('13', 'Nonresident / part-year resident credit'), step('18', 'Iowa tax after credits'), step('30', 'Refundable credits and payments'),
             step('31a', 'Overpayment'), step('34', 'Amount due')],
         notes,
-        creditedStates: undefined,
+        creditedStates: osc.credited.length ? osc.credited : undefined,
+        // For another state's credit: Iowa-source gross income (IA 126 line 13, IA 130 line 16) and IA 1040 line 14.
+        creditBase: { income: home130.income, tax: home130.tax },
     };
 }
 const PANELS = [
@@ -582,8 +674,13 @@ export const IA = {
     years: IA_RULES,
     computeResident: computeIa,
     partYear: { method: 'income_ratio', form: 'IA 1040 with Schedule IA 126 (part-year resident)', compute: computeIaPartYear },
-    // Pre-M2: the year's schedule on the income sourced to Iowa, no deduction or credits (the old table taxed it less a
-    // standard deduction Iowa no longer has, on the 2024 schedule).
+    nonresident: { method: 'income_ratio', form: 'IA 1040 with Schedule IA 126 (nonresident)', compute: computeIaPartYear },
+    otherStateCredit: {
+        form: 'IA 130',
+        compute: (ctx, _rules, home) => iaForm130(ctx, home, ctx.residency === 'part_year' ? ctx.partYear : undefined),
+    },
+    // Not used while `nonresident` is set. Pre-M2: the year's schedule on the income sourced to Iowa, no deduction or
+    // credits.
     legacyNonresidentTax: (sourced, status, rules) => {
         const taxable = Math.max(0, sourced);
         return { taxable, tax: iaRateTax(taxable, status === 'married_joint', rules), deduction: 0 };
