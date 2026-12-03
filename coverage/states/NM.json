@@ -268,12 +268,20 @@
     {
       "id": "NM.part_year",
       "category": "part_year",
-      "title": "Part-year residents (PIT-B allocation)",
-      "form": "Schedule PIT-B",
-      "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
-      "status": "not_modeled",
-      "gap": "No move dates in the inputs; PIT-B allocation of income earned while resident is not modeled.",
-      "verified": null
+      "title": "Part-year and first-year resident return (PIT-1 with Schedule PIT-B, tax on all income times the New Mexico percentage)",
+      "form": "Form PIT-1 lines 9-42 with Schedule PIT-B lines 1-14 (column 1 total, column 2 New Mexico)",
+      "authority": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
+      "status": "partial",
+      "gap": "PIT-1 with Schedule PIT-B for part-year and first-year residents is figured for 2024, 2025 and 2026 (2026 uses the module's provisional 2026 figures on the 2025 forms; no 2026 PIT-B is published): PIT-1 through line 17 on all income, PIT-B lines 1-14 with column 2 from the residency split (interest, dividends and pensions only for the resident period, Tables B-2 and B-3), the Line 10 Column 2 Worksheet, line 12 rounded to four decimals of a percent, line 13 including the line 19 lump-sum tax, line 14 to PIT-1 line 18, business credits, PIT-RC and the working families tax credit in full. Remaining: New Mexico taxes income received while a resident, so items not assigned to a period are split by days (approximation); Schedule 1 line 5 income is all shown on line 4 (pass-through income is not split onto line 6 with the entity's New Mexico share); the business and farm apportionment worksheet (PIT-B page 2) is not figured (line 8 follows the residency split); the ordinary income part of a Form 4972 lump-sum distribution is not allocated on line 3; the PIT-RC six-month physical presence test is the user's check box, not derived from the dates; the credit for tax paid to another state (line 20) and nonresident returns are WP-M2.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
+        "finding": "Read 2026-12-02: 2025 Schedule PIT-B (2025pit-b.pdf) and its instructions (2025pit-b-ins.pdf), 2025 PIT-1 instructions (2025pit-1-ins.pdf) and the 2024 PIT packet (PITbook2024.pdf, the same PIT-B lines). PIT-B lines 1-14; Tables B-1 (part-year: wages earned while a resident), B-2 (interest and dividends received while a resident; nonresidents zero), B-3 (pensions received while a resident), B-7 (other income); Line 10 Column 2 Worksheet (line 9 column 2 / column 1 x 100, 'ROUND the percentage on line 4 to four decimal places', times column 1 adjustments); line 12 'Round to four decimal places', not below zero, over 100% enter 100.0000; line 13 tax on PIT-1 line 17 plus line 19; line 14 = line 12 x line 13 to PIT-1 line 18 (box 18a 'B'), line 22 'Add only line 18, then subtract lines 20 and 21'. PIT-1 instructions: PIT-RC rebates need physical presence in New Mexico for at least six months; the working families tax credit 'If you were a New Mexico resident during any part of 2025'; the line 14 exemption may be claimed in full by part-year and first-year residents. No numeric part-year example in the instructions."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "engineAnchor": "function computeNmPartYear(ctx: StateContext, rules: NmYearRules)",
+      "testFile": "coverage/cases/states/NM.json",
+      "testAnchor": "NM.2025.part_year_single_move_out"
     },
     {
       "id": "NM.eitc",

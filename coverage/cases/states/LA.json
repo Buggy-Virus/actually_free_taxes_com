@@ -1506,6 +1506,227 @@
     "stateReturnsCalc.LA.lines.7": 50000,
     "stateReturnsCalc.LA.lines.11": 1125
    }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.part_year_single_move_out",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540Bi-2025.pdf",
+   "sourceNote": "Form IT-540B (2025) and IT-540Bi (2025), part-year resident. Louisiana January 1 - June 30 (181 of 365 days), then Texas. NPR Worksheet Federal column: line 1 wages 70,000 (W-2s 40,000 Louisiana + 30,000 Texas), line 2 interest 3,650, line 12 = 73,650. Louisiana column ('income that was earned or sourced in Louisiana'): line 1 = 40,000 (W-2 Louisiana state line), line 2 = 3,650 x 181/365 = 1,810 (received while a resident, split by days), line 12 = line 18 = line 21 = 41,810. IT-540B line 7 = 73,650; line 8 = 41,810; line 9 = 41,810 / 73,650 = 56.7685% carried to two decimal places, 'DO NOT ROUND UP' = 56.76%. Line 10 standard deduction single $12,500 (not prorated); lines 11A-11E 0 (no federal itemizing). Line 12 = 41,810 - 12,500 = 29,310; line 13 = 29,310 x .03 = 879.30 = 879 = line 15 = line 20 = line 23 = line 25. Line 28 withholding 1,000: line 34 = line 40 refund 121.",
+   "covers": [
+    "LA.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "TX",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "LA",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "TX",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 40000,
+        "stateTaxWithheld": 1000
+       }
+      ]
+     },
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 30000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "interest": 3650
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.LA.residentStatus": "part_year",
+    "stateReturnsCalc.LA.lines.NPR-F-12": 73650,
+    "stateReturnsCalc.LA.lines.NPR-1": 40000,
+    "stateReturnsCalc.LA.lines.NPR-2": 1810,
+    "stateReturnsCalc.LA.lines.NPR-21": 41810,
+    "stateReturnsCalc.LA.lines.7": 73650,
+    "stateReturnsCalc.LA.lines.8": 41810,
+    "stateReturnsCalc.LA.lines.9-x10000": 5676,
+    "stateReturnsCalc.LA.lines.10": 12500,
+    "stateReturnsCalc.LA.lines.12": 29310,
+    "stateReturnsCalc.LA.lines.13": 879,
+    "stateReturnsCalc.LA.lines.25": 879,
+    "stateReturnsCalc.LA.totalTax": 879,
+    "stateReturnsCalc.LA.refund": 121
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2024.part_year_hoh_tax_computation_worksheet",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540Bi-2024-D10.pdf",
+   "sourceNote": "Form IT-540B (2024) and IT-540Bi (2024), part-year resident, head of household with one dependent child. Louisiana January 1 - June 30, 2024 (182 of 366 days), then Texas. NPR Worksheet: Federal column line 1 wages 70,000 (40,000 Louisiana W-2 + 30,000 Texas W-2), line 2 interest 3,660, line 12 = 73,660; Louisiana column line 1 = 40,000, line 2 = 3,660 x 182/366 = 1,820, line 12 = line 17 = line 20 = 41,820. Line 7 = 73,660; line 8 = 41,820; line 9 = 41,820 / 73,660 = 56.774% to two decimals, not rounded up = 56.77%. Line 10E = 0 (no itemizing); line 11 = 41,820. Tax Computation Worksheet ('DO NOT USE RESIDENT TAX TABLES'): A = 41,820; B = 12,500 (filing status 4 uses the $12,500 first bracket); C1 = 9,000 (status 4); C2 = 1,000 (one dependent on line 6C); C3 = 10,000; D = 56.77%; E = 10,000 x .5677 = 5,677; F = (12,500 - 5,677) x 1.85% = 6,823 x .0185 = 126.2255 = 126.23; G = lesser of 41,820 - 12,500 = 29,320 or 37,500 = 29,320 (E does not exceed B) x 3.5% = 1,026.20; H = 41,820 - 50,000 < 0 = 0; I = 126.23 + 1,026.20 = 1,152.43 = 1,152 = line 12 = line 24. Line 27 withholding 1,500: refund (line 39) 348.",
+   "covers": [
+    "LA.part_year"
+   ],
+   "input": {
+    "filingStatus": "head_of_household",
+    "residentState": "TX",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "LA",
+      "from": "2024-01-01",
+      "to": "2024-06-30"
+     },
+     {
+      "id": 2,
+      "state": "TX",
+      "from": "2024-07-01",
+      "to": "2024-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 40000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     },
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 30000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "interest": 3660
+    },
+    "dependents": {
+     "childrenCount": 0,
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid1",
+       "dateOfBirth": "2014-03-03",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.LA.residentStatus": "part_year",
+    "stateReturnsCalc.LA.lines.NPR-2": 1820,
+    "stateReturnsCalc.LA.lines.NPR-20": 41820,
+    "stateReturnsCalc.LA.lines.7": 73660,
+    "stateReturnsCalc.LA.lines.8": 41820,
+    "stateReturnsCalc.LA.lines.9-x10000": 5677,
+    "stateReturnsCalc.LA.lines.11": 41820,
+    "stateReturnsCalc.LA.lines.TCW-C3": 10000,
+    "stateReturnsCalc.LA.lines.TCW-E": 5677,
+    "stateReturnsCalc.LA.lines.TCW-F-x100": 12623,
+    "stateReturnsCalc.LA.lines.TCW-G-x100": 102620,
+    "stateReturnsCalc.LA.lines.12": 1152,
+    "stateReturnsCalc.LA.lines.24": 1152,
+    "stateReturnsCalc.LA.totalTax": 1152,
+    "stateReturnsCalc.LA.refund": 348
+   }
+  },
+  {
+   "jurisdiction": "LA",
+   "id": "LA.2025.part_year_move_in_itemizer",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.ldr.la.gov/taxforms/IT540Bi-2025.pdf",
+   "sourceNote": "Form IT-540B (2025), part-year resident moving into Louisiana: Texas January 1 - March 31, Louisiana April 1 - December 31. W-2s 20,000 (Texas) and 80,000 (Louisiana, withholding 2,000); federal AGI 100,000. Federal Schedule A: medical 25,010 less 7.5% of 100,000 = 17,510 (line 4), state income tax withheld 2,000 (line 5a), mortgage interest 10,000, line 17 = 29,510, more than the 2025 federal standard deduction. NPR Louisiana column line 1 = 80,000 = line 21 = IT-540B line 8; line 7 = 100,000; line 9 = 80.00%. Line 10 = 12,500. Line 11A = 29,510; 11B = 17,510; 11C = 15,750 (status 1); 11D = 1,760; 11E = 1,760 x 80% = 1,408. Line 12 = 80,000 - 12,500 - 1,408 = 66,092; line 13 = 66,092 x .03 = 1,982.76 = 1,983. Withholding 2,000: refund 17.",
+   "covers": [
+    "LA.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "LA",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "TX",
+      "from": "2025-01-01",
+      "to": "2025-03-31"
+     },
+     {
+      "id": 2,
+      "state": "LA",
+      "from": "2025-04-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 20000
+       }
+      ]
+     },
+     {
+      "box1": 80000,
+      "states": [
+       {
+        "state": "LA",
+        "stateWages": 80000,
+        "stateTaxWithheld": 2000
+       }
+      ]
+     }
+    ],
+    "itemizedDeductions": {
+     "medicalExpenses": 25010,
+     "realEstateTax": 0,
+     "mortgageInterest": 10000,
+     "charity": 0
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.LA.residentStatus": "part_year",
+    "stateReturnsCalc.LA.lines.8": 80000,
+    "stateReturnsCalc.LA.lines.9-x10000": 8000,
+    "stateReturnsCalc.LA.lines.11A": 29510,
+    "stateReturnsCalc.LA.lines.11B": 17510,
+    "stateReturnsCalc.LA.lines.11D": 1760,
+    "stateReturnsCalc.LA.lines.11E": 1408,
+    "stateReturnsCalc.LA.lines.12": 66092,
+    "stateReturnsCalc.LA.lines.13": 1983,
+    "stateReturnsCalc.LA.totalTax": 1983,
+    "stateReturnsCalc.LA.refund": 17
+   }
   }
  ]
 }

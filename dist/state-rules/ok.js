@@ -369,6 +369,240 @@ function computeOk(ctx, rules) {
         creditedStates: osc.credited,
     };
 }
+/**
+ * Part-year resident return (WP-M1): Form 511-NR with Schedules 511-NR-1 (income allocation), 511-NR-A (additions),
+ * 511-NR-B (subtractions), 511-NR-C (adjustments), 511-NR-E (child care / child tax credit) and 511-NR-F (EIC).
+ *
+ * Sources, read 2026-12-02 on oklahoma.gov/tax: the 2024 and 2025 Form 511-NR packets
+ * (forms/individuals/past-year/2024/511-NR-Pkt-2024.pdf, past-year/2025/511-NR-Pkt-2025.pdf) and the 2026 packet
+ * (forms/individuals/current/511-NR-Pkt.pdf). Oklahoma figures the tax on income from all sources as if a full-year
+ * resident (lines 7-16: no Schedule 511-E proration), then multiplies the tax base by the Oklahoma percentage, line 6
+ * (AGI from Oklahoma sources) over line 7 (AGI from all sources), not over 100% (lines 17-18). The Oklahoma column
+ * holds income received while a resident plus Oklahoma-source income received while a nonresident.
+ *
+ * Lines are kept in the 2025 numbering and renumbered for 2024, whose form repeats line 7 as line 8 (2025 line n, from
+ * line 8 on, is 2024 line n + 1). The 2026 packet keeps the 2025 numbering.
+ */
+function computeOkPartYear(ctx, rules) {
+    const R = computeOk(ctx, rules);
+    const py = ctx.partYear;
+    if (!py)
+        return R;
+    const r = R.lines;
+    const fed = ctx.federal;
+    const year = ctx.year;
+    const st = okFilingStatus(ctx.input.filingStatus);
+    const joint = st.key === 'joint';
+    const notes = [];
+    const K = {}; // Form 511-NR, 2025 numbering; two-column lines as 'n-F' and 'n-OK'
+    const S1 = {}; // Schedule 511-NR-1: 'F-n' and 'OK-n'
+    const SA = {}; // Schedule 511-NR-A
+    const SB = {}; // Schedule 511-NR-B
+    const SE = {}; // Schedule 511-NR-E
+    const SF = {}; // Schedule 511-NR-F
+    const col = (k) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' };
+    // Oklahoma's part of a line (state column over federal), or of an item; days of residence when there is none.
+    const lineShare = (...keys) => {
+        const f = keys.reduce((t, k) => t + col(k).federal, 0);
+        return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / f)) : py.dayShare;
+    };
+    const itemShare = (ref) => {
+        const it = py.items.find(i => i.ref === ref);
+        if (!it || !it.amount)
+            return null;
+        const ok = it.parts.reduce((t, p) => t + (p.periodState === 'OK' || p.sourceState === 'OK' ? p.amount : 0), 0);
+        return Math.min(1, Math.max(0, ok / it.amount));
+    };
+    // The packets state no rounding for the percentages of line 17 and Schedules 511-NR-E and F: they are kept to a
+    // hundredth of a percent, as this module does for the resident Schedules 511-E, F and G (this session's own reading).
+    const pct = (a, b) => (b > 0 ? Math.max(0, Math.min(1, Math.round(a / b * 10000) / 10000)) : (a > 0 ? 1 : 0));
+    const typed = panelRows(ctx, 'ok-schedules');
+    const typedSum = (line) => dollars(typed.filter(t => String(t.line) === line).reduce((s, t) => s + pos(t.amount), 0));
+    // ---- Schedule 511-NR-1: income allocation (lines 1-14 as Form 1040 and Schedule 1; line 15 the rest).
+    const map = [['1', '1z'], ['2', '2b'], ['3', '3b'], ['4', '4b'], ['5', '5b'], ['6', '6b'], ['7', '7'], ['8', 's1-1'],
+        ['9', 's1-2a'], ['10', 's1-3'], ['11', 's1-4'], ['12', 's1-5'], ['13', 's1-6'], ['14', 's1-7']];
+    map.forEach(([l, k]) => { S1[`F-${l}`] = dollars(col(k).federal); S1[`OK-${l}`] = dollars(col(k).state); });
+    const upTo14 = (c) => map.reduce((s, [l]) => s + S1[`${c}-${l}`], 0);
+    S1['F-15'] = dollars(col('9').federal) - upTo14('F');
+    S1['OK-15'] = dollars(col('9').state) - upTo14('OK');
+    S1['F-16'] = upTo14('F') + S1['F-15'];
+    S1['OK-16'] = upTo14('OK') + S1['OK-15'];
+    S1['F-17'] = dollars(col('adj').federal);
+    S1['OK-17'] = dollars(col('adj').state);
+    S1['OK-18'] = S1['OK-16'] - S1['OK-17'];
+    S1['F-19'] = S1['F-16'] - S1['F-17'];
+    K['1'] = S1['OK-18'];
+    K['2'] = r['1'];
+    // ---- Schedule 511-NR-A: additions. Federal column as resident Schedule 511-B (its line 2, out-of-state losses, has no
+    // 511-NR line: they stay in the federal column); Oklahoma column by the line's share (typed lines by total income).
+    const s9 = lineShare('9');
+    const aFrom = [['1', '1', lineShare('2b')], ['2', '3', s9], ['3', '4', s9], ['4', '5', s9], ['5', '6', s9], ['6', '7', s9], ['7', '8', s9], ['8', '9', s9]];
+    aFrom.forEach(([l, b, sh]) => { SA[`F-${l}`] = r[`B-${b}`] || 0; SA[`OK-${l}`] = dollars(SA[`F-${l}`] * sh); });
+    SA['F-9'] = aFrom.reduce((s, [l]) => s + SA[`F-${l}`], 0);
+    SA['OK-9'] = aFrom.reduce((s, [l]) => s + SA[`OK-${l}`], 0);
+    // ---- Schedule 511-NR-B: subtractions. The retirement exclusions (lines 3-7) apply to the Oklahoma amounts of each
+    // person's distributions, with the same $10,000 limits ("This exclusion is not prorated").
+    const retire = panelRows(ctx, 'ok-retirement');
+    const sum = { csrs: { taxpayer: 0, spouse: 0 }, military: { taxpayer: 0, spouse: 0 }, gov: { taxpayer: 0, spouse: 0 }, other: { taxpayer: 0, spouse: 0 }, rrb: { taxpayer: 0, spouse: 0 } };
+    (fed.retirementDistributions || []).forEach(d => {
+        if (d.line === 'none')
+            return;
+        const who = joint && d.owner === 'spouse' ? 'spouse' : 'taxpayer';
+        const kind = String((retire.find(x => String(x.sourceId) === String(d.id)) || {}).kind || 'other');
+        const k = (kind === 'gov' && d.codes.includes('1') ? 'other' : kind);
+        if (sum[k])
+            sum[k][who] += pos(d.taxable) * (itemShare(`source:${d.id}`) ?? lineShare(d.line === 'ira' ? '4b' : '5b'));
+    });
+    const both = (f) => f('taxpayer') + f('spouse');
+    const b5 = (w) => Math.min(rules.retirementExclusion, sum.gov[w]);
+    const bFrom = [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7'], ['8', '8'], ['9', '9'], ['10', '10'],
+        ['11', '11'], ['13', '12'], ['14', '13'], ['15', '14'], ['16', '15'], ['17', '16'], ['18', '17']];
+    bFrom.forEach(([l, a]) => { SB[`F-${l}`] = r[`A-${a}`] || 0; SB[`OK-${l}`] = dollars(SB[`F-${l}`] * s9); });
+    SB['F-12'] = 0;
+    SB['OK-12'] = 0; // nonresident military wages: not for part-year residents
+    SB['OK-1'] = dollars(SB['F-1'] * lineShare('2b'));
+    SB['OK-2'] = S1['OK-6'];
+    SB['OK-3'] = dollars(both(w => sum.csrs[w]));
+    SB['OK-4'] = dollars(both(w => sum.military[w]));
+    SB['OK-5'] = dollars(both(b5));
+    SB['OK-6'] = dollars(both(w => Math.min(Math.max(0, rules.retirementExclusion - b5(w)), sum.other[w])));
+    SB['OK-7'] = dollars(both(w => sum.rrb[w]));
+    SB['OK-14'] = dollars(SB['F-14'] * lineShare('s1-1'));
+    SB['F-19'] = bFrom.reduce((s, [l]) => s + SB[`F-${l}`], 0);
+    SB['OK-19'] = bFrom.reduce((s, [l]) => s + SB[`OK-${l}`], 0);
+    // ---- Lines 3-9.
+    K['3-F'] = SA['F-9'];
+    K['3-OK'] = SA['OK-9'];
+    K['4-F'] = K['2'] + K['3-F'];
+    K['4-OK'] = K['1'] + K['3-OK'];
+    K['5-F'] = SB['F-19'];
+    K['5-OK'] = SB['OK-19'];
+    K['6'] = K['4-OK'] - K['5-OK'];
+    K['7'] = K['4-F'] - K['5-F'];
+    K['8'] = r['8'];
+    K['9'] = K['7'] - K['8'];
+    // ---- Lines 10-16: deductions and exemptions in full, tax on all income, child care / child tax credit.
+    K['10'] = r['10'] ?? r['E-1'] ?? 0;
+    K['11'] = r['F-total'] * rules.exemption;
+    K['12'] = K['10'] + K['11'];
+    K['13'] = Math.max(0, K['9'] - K['12']);
+    K['14a'] = okTax(K['13'], st.column, rules);
+    K['14b'] = typedSum('14b');
+    K['14'] = K['14a'] + K['14b'];
+    if (r['F-5'] !== undefined) {
+        SE['5'] = r['F-5'];
+        SE['6-x10000'] = K['7'] < K['2'] ? Math.round(pct(K['7'], K['2']) * 10000) : 10000;
+        SE['7'] = dollars(SE['5'] * SE['6-x10000'] / 10000);
+    }
+    K['15'] = Math.min(SE['7'] || 0, K['14']);
+    K['16'] = Math.max(0, K['14'] - K['15']);
+    // ---- Lines 17-23: Oklahoma percentage, Oklahoma income tax, credits, use tax.
+    const share = pct(K['6'], K['7']);
+    K['17-x10000'] = Math.round(share * 10000);
+    K['18'] = dollars(K['16'] * share);
+    K['19'] = 0;
+    K['20'] = Math.min(typedSum('17'), K['18']);
+    K['21'] = Math.max(0, K['18'] - K['19'] - K['20']);
+    const ut = panelRows(ctx, 'ok-use-tax')[0];
+    let useTax = 0;
+    if (ut) {
+        const method = String(ut.method || 'none');
+        const rate = pos(ut.rate) > 0 ? pos(ut.rate) : 0.07;
+        if (method === 'records')
+            useTax = dollars(Math.max(0, pos(ut.purchases) * rate - pos(ut.otherStateTax)));
+        // Worksheet Two line 1: the Use Tax Table amount for federal AGI, multiplied by the line 17 percentage.
+        else if (method === 'table')
+            useTax = dollars(Math.max(0, okUseTaxFromTable(K['2'], rules) * share + pos(ut.purchases1000OrMore) * rate - pos(ut.otherStateTax)));
+    }
+    K['22'] = useTax;
+    K['23'] = K['21'] + K['22'];
+    // ---- Lines 24-42: payments, refundable credits, refund or tax due. The earned income credit (Schedule 511-NR-F) is
+    // 5% of the 2020-rules federal EIC times line 6 over line 2.
+    K['24'] = r['21'];
+    K['25'] = r['22'];
+    K['26'] = r['23'];
+    K['27'] = r['27'];
+    SF['1'] = r['G-1'] || 0;
+    SF['2-x100'] = Math.round(SF['1'] * 5);
+    SF['3-x10000'] = Math.round(pct(K['6'], K['2']) * 10000);
+    SF['4'] = dollars(SF['1'] * 0.05 * SF['3-x10000'] / 10000);
+    K['28'] = SF['4'];
+    K['29'] = r['29'];
+    K['30'] = 0;
+    K['31'] = ['24', '25', '26', '27', '28', '29', '30'].reduce((s, l) => s + K[l], 0);
+    K['32'] = 0;
+    K['33'] = K['31'] - K['32'];
+    K['34'] = Math.max(0, K['33'] - K['23']);
+    const pay = panelRows(ctx, 'ok-payments')[0] || {};
+    let left = K['34'];
+    const take = (v) => { const x = Math.min(left, dollars(pos(v))); left -= x; return x; };
+    K['35'] = take(pay.applyToNextYear);
+    K['36'] = take(pay.donations);
+    K['37'] = K['35'] + K['36'];
+    K['38'] = K['34'] - K['37'];
+    K['39'] = Math.max(0, K['23'] - K['33']);
+    K['42'] = K['39'];
+    // 2024 repeats line 7 as line 8, so every line from 8 on is one higher.
+    const ln = (k) => {
+        const m = /^(\d+)(.*)$/.exec(k);
+        return year === 2024 && m && Number(m[1]) >= 8 ? `${Number(m[1]) + 1}${m[2]}` : k;
+    };
+    const lines = {};
+    Object.entries(K).forEach(([k, v]) => { lines[ln(k)] = v; });
+    if (year === 2024)
+        lines['8'] = K['7'];
+    const prefixed = (p, o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [`${p}-${k}`, v]));
+    Object.assign(lines, prefixed('NR1', S1), prefixed('NRA', SA), prefixed('NRB', SB), prefixed('NRE', SE), prefixed('NRF', SF), Object.fromEntries(Object.entries(r).filter(([k]) => /^(D-|G-|F-total$|Fa$|Fb$|Fc$|10-itemized$)/.test(k))));
+    notes.push(`Part-year resident (${py.label}): Form 511-NR. The tax is figured on income from all sources as if you were a full-year resident, then multiplied by Oklahoma AGI over AGI from all sources (line ${ln('17')}: ${(share * 100).toFixed(2)}%).`);
+    notes.push('Oklahoma taxes the income you received while a resident and Oklahoma-source income received while a nonresident, less income from real or tangible property, business activities and sales of real property outside Oklahoma. Income without its own state was split by days of residence, which is only an approximation: assign each income item to the period it was received in for the Oklahoma column of Schedule 511-NR-1.');
+    if (r['4'] > 0)
+        notes.push(`You entered $${r['4']} of out-of-state business or property income (resident Form 511 line 4). Form 511-NR has no such line: assign that income to the other state so it stays out of the Oklahoma column.`);
+    notes.push(`The credit for tax paid to another state (line ${ln('19')}, Form 511-TX) is not figured yet (WP-M2).`);
+    const dropped = [r['24'] ? 'the low income property tax credit (Form 538-H)' : '', r['26'] ? 'the natural disaster credit (Form 576)' : ''].filter(Boolean);
+    if (dropped.length)
+        notes.push(`Form 511-NR has no line for ${dropped.join(' or ')}: left out.`);
+    notes.push('The sales tax relief credit (Form 538-S) is for full-year residents and is not on Form 511-NR.');
+    if (S1['F-19'] !== K['2'])
+        notes.push(`Schedule 511-NR-1 line 19 ($${S1['F-19']}) differs from federal AGI ($${K['2']}) by rounding; line 2 uses federal AGI.`);
+    (rules.provisional || []).forEach(n => notes.push(n));
+    const nonref = (id, line, label, amount) => ({ id, line: ln(line), label, amount, refundable: false });
+    const refund = (id, line, label, amount) => ({ id, line: ln(line), label, amount, refundable: true });
+    const credits = [
+        nonref('form_511cr', '20', 'Other credits (Form 511-CR)', K['20']),
+        refund('form578', '27', 'Credit from Form 578', K['27']),
+        refund('eic', '28', 'Oklahoma earned income credit (Schedule 511-NR-F)', K['28']),
+        refund('homeschool', '29', 'Parental choice tax credit for homeschool expenses (Form 591-D)', K['29']),
+    ].filter(c => c.amount > 0);
+    const payments = R.payments.map(p => ({ ...p, line: ln(p.id === 'withholding' ? '24' : p.id === 'extension' ? '26' : '25') }));
+    const otherTaxes = useTax ? [{ line: ln('22'), label: 'Oklahoma use tax', amount: useTax }] : [];
+    const step = (line, label) => ({ line: ln(line), label, amount: K[line] || 0 });
+    const steps = [
+        step('1', 'Oklahoma source income (Schedule 511-NR-1)'), step('2', 'Federal adjusted gross income'),
+        step('6', 'Adjusted gross income: Oklahoma sources'), step('7', 'Adjusted gross income: all sources'),
+        step('8', 'Adjustments (Schedule 511-NR-C)'), step('12', `Deductions and exemptions (${r['10-itemized'] ? 'itemized' : 'standard'}, ${r['F-total']} x $${rules.exemption})`),
+        step('13', 'Taxable income (all sources)'), step('14', 'Tax on all income'), step('15', 'Child care / child tax credit'),
+        step('16', 'Tax base'), { line: ln('17'), label: 'Oklahoma percentage (%)', amount: Math.round(share * 10000) / 100 },
+        step('18', 'Oklahoma income tax'), step('20', 'Other credits (Form 511-CR)'), step('22', 'Use tax'), step('23', 'Balance'),
+        step('24', 'Oklahoma withholding'), step('28', 'Earned income credit'), step('33', 'Total payments and credits'),
+        step('34', 'Overpayment'), step('38', 'Refund'), step('39', 'Tax due'),
+    ];
+    return {
+        filingStatus: R.filingStatus,
+        filingStatusLabel: R.filingStatusLabel,
+        startingPoint: { label: `Form 511-NR line 2: federal adjusted gross income`, amount: K['2'] },
+        stateIncome: K['9'],
+        deductions: K['10'],
+        exemptions: K['11'],
+        taxableIncome: K['13'],
+        taxBeforeCredits: K['18'],
+        credits,
+        otherTaxes,
+        payments,
+        lines,
+        steps,
+        notes,
+    };
+}
 const TYPED_LINES = [
     ['A8', '511-A line 8: Oklahoma depletion'], ['A9', '511-A line 9: Oklahoma net operating loss'], ['A10', '511-A line 10: exempt tribal income'],
     ['A11', '511-A line 11: gains on exempt government obligations'], ['A12', '511-A line 12: Oklahoma capital gain deduction (Form 561)'],
@@ -489,6 +723,7 @@ export const OK = {
     forms: { resident: 'Form 511', nonresident: 'Form 511-NR' },
     years: OK_RULES,
     computeResident: computeOk,
+    partYear: { method: 'income_ratio', form: 'Form 511-NR (part-year resident)', compute: computeOkPartYear },
     // Pre-M2: Oklahoma-source income less the standard deduction, from the year's table (the old table used the 2024
     // single brackets for every year, doubled for joint filers and x1.4 for head of household).
     legacyNonresidentTax: (sourced, status, rules) => {

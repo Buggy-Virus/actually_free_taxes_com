@@ -27,13 +27,15 @@
  * A and B, each spouse taxed separately); this module figures both for a federal joint return and keeps the smaller tax
  * unless the user picks one.
  *
- * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2: AR1000NR; the nonresident tax below is the
- * old approximation), the credit for tax paid to another state (WP-M2: AR1000TC line 2 uses the old generic formula),
+ * Part-year residents (WP-M1): Form AR1000NR with the line 38C apportionment, `computeArPartYear`.
+ *
+ * Left to other packages: nonresident returns (WP-M2: AR1000NR; the nonresident tax below is the old approximation), the credit for tax paid to another state (WP-M2: AR1000TC line 2 uses the old generic formula),
  * and the return itself (WP-O3).
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { formRatio } from './residency.js';
 
 const DFA = 'https://www.dfa.arkansas.gov/wp-content/uploads';
 
@@ -904,6 +906,98 @@ function computeAr(ctx: StateContext, rules: ArYearRules): StateComputation {
   return best.comp;
 }
 
+/**
+ * WP-M1: part-year resident return, Form AR1000NR. Read 2026-12-02: the 2024 and 2025 AR1000F and AR1000NR Instructions
+ * (pp. 12-15: "NONRESIDENTS AND PART YEAR RESIDENTS", lines 38A-38D) and the 2024 and 2025 AR1000NR forms.
+ *
+ * Columns A (and B for status 4) are figured "as if you were a full year resident. List all of your income from all
+ * sources for the entire year" (computeAr, unchanged), down to line 38, the net tax after all credits. Column C is "the
+ * total combined income (of both spouses) derived from Arkansas sources and/or received as Arkansas residents (no matter
+ * where the income was earned)": each Arkansas income line times the Arkansas part of the federal line it is built from
+ * (the residency split). Line 38C = line 25 column C / line 25 columns A and B, "a decimal rounded to six places. Do not
+ * exceed 100%"; line 38D = line 38 x line 38C, the apportioned tax that payments are set against (lines 47 and 51).
+ */
+function computeArPartYear(ctx: StateContext, rules: ArYearRules): StateComputation {
+  const py = ctx.partYear!;
+  const full = computeAr(ctx, rules);
+  const F = full.lines;
+  const L: Record<string, number> = { ...F };
+  const notes = full.notes.filter(n => !/generic formula|underestimate penalty|overpayment, \$/.test(n));
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+  const share = (...keys: string[]) => {
+    const f = keys.reduce((t, k) => t + col(k).federal, 0);
+    return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / f)) : py.dayShare;
+  };
+  const ab = (l: string) => (F[l] || 0) + (F[`${l}-B`] || 0);
+
+  // ---- Column C, lines 8-25.
+  const cMap: [string, string[]][] = [
+    ['8', ['1z']], ['10', ['2b']], ['11', ['3b']], ['12', ['s1-2a']], ['13', ['s1-3']], ['14', ['7']], ['15', ['s1-4']],
+    ['16', ['4b', '5b']], ['18A', ['4b', '5b']], ['18B', ['4b', '5b']], ['19', ['s1-5']], ['20', ['s1-6']], ['21', ['s1-7']],
+    ['22', ['s1-8b', 's1-8z']],
+  ];
+  cMap.forEach(([line, keys]) => { L[`C-${line}`] = dollars(ab(line) * share(...keys)); });
+  L['C-23'] = cMap.reduce((t, [line]) => t + L[`C-${line}`], 0);
+  L['C-24'] = dollars(ab('24') * share('adj'));
+  L['C-25'] = L['C-23'] - L['C-24'];
+
+  // ---- Line 38: net tax of columns A and B, without the other state tax credit (WP-M2 for a part-year resident).
+  const osc = F['TC-2'] || 0;
+  if (osc) {
+    L['TC-2'] = 0;
+    L['TC-9'] = F['TC-9'] - osc;
+    L['36'] = L['TC-9'];
+    L['37'] = F['34'] + F['35'] + L['36'];
+    L['38'] = Math.max(0, F['33'] - L['37']);
+  }
+
+  // ---- Lines 38A-38D: apportionment.
+  L['38A'] = L['C-25'];
+  L['38B'] = ab('25');
+  const ratio = formRatio(L['38A'], L['38B'], 6);
+  L['38C-x1000000'] = Math.round(ratio * 1000000);
+  L['38D'] = dollars(L['38'] * ratio);
+
+  // ---- Lines 47-51 against the apportioned tax.
+  L['47'] = Math.max(0, F['46'] - L['38D']);
+  L['51'] = Math.max(0, L['38D'] - F['46']);
+  const pay = panelRows(ctx, 'ar-payments')[0] || {};
+  let left = L['47'];
+  const take = (v: unknown) => { const x = Math.min(left, dollars(pos(v))); left -= x; return x; };
+  L['48'] = take(pay.creditForward);
+  L['49'] = take(pay.contributions);
+  L['50'] = L['47'] - L['48'] - L['49'];
+
+  notes.unshift(`Part-year resident (Arkansas ${py.label}): Form AR1000NR figures the tax on all your income as if you were a full-year resident (net tax, line 38: $${L['38']}) and keeps the part your Arkansas income is of it (line 38C, ${ratio.toFixed(6)}): $${L['38D']}.`);
+  notes.push('Arkansas taxes the income received while an Arkansas resident (column C). Income items not assigned to a residency period were split by days of residence: assign interest, dividends, gains and other income to the period in which you received them.');
+  notes.push('Column C of each Arkansas income line is the line times the Arkansas part of the federal income it is built from (exempt amounts, the $6,000 retirement exemption and adjustments follow the same split). Check column C against the items you received while an Arkansas resident.');
+  if (osc || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Other State Tax Credit (AR1000TC line 2) for income of the Arkansas resident period taxed by another state is not figured for a part-year resident yet (WP-M2).');
+  if (L['48'] + L['49'] > 0) notes.push(`Of your $${L['47']} overpayment, $${L['48'] + L['49']} goes to next year's estimated tax (line 48) or AR1000CO contributions (line 49); $${L['50']} is refunded.`);
+  if (L['38D'] >= 1000 && F['39A'] + F['39B'] + F['40'] < dollars(L['38D'] * 0.9)) notes.push('Apportioned tax is $1,000 or more and withholding plus estimated payments are under 90% of it: an underestimate penalty may apply (Form AR2210, lines 52A-52B), not figured here.');
+
+  const steps: StateLine[] = [
+    ...full.steps.filter(s => ['23', '25', '27', '28', '30', '33', '34', '35', '36'].includes(s.line)),
+    { line: '38', label: 'Net tax as a full-year resident', amount: L['38'] },
+    { line: '38A', label: 'Arkansas adjusted gross income (column C)', amount: L['38A'] },
+    { line: '38C', label: 'Arkansas percentage of income', amount: ratio },
+    { line: '38D', label: 'Apportioned tax liability', amount: L['38D'] },
+    { line: '44', label: 'Total payments', amount: F['44'] },
+    { line: '50', label: 'Refund', amount: L['50'] },
+    { line: '51', label: 'Tax due', amount: L['51'] },
+  ];
+  return {
+    ...full,
+    stateIncome: L['C-25'],
+    taxBeforeCredits: L['38D'],
+    // Lines 34-36 are subtracted before the apportionment (line 38); only the early childhood credit (line 43) is left.
+    credits: full.credits.filter(c => c.refundable),
+    lines: L,
+    steps,
+    notes,
+    creditedStates: [],
+  };
+}
+
 const OWNER: [string, string][] = [['taxpayer', 'You'], ['spouse', 'Spouse']];
 
 const PANELS: StatePanelDef[] = [
@@ -1048,6 +1142,8 @@ export const AR: StateModule<ArYearRules> = {
   forms: { resident: 'Form AR1000F', nonresident: 'Form AR1000NR' },
   years: AR_RULES,
   computeResident: computeAr,
+  // WP-M1: Form AR1000NR, the full-year net tax (line 38) times the Arkansas percentage of income (line 38C).
+  partYear: { method: 'income_ratio', form: 'Form AR1000NR (part-year resident)', compute: computeArPartYear },
   // Pre-M2: Arkansas-source income less the standard deduction (twice for a joint return), through the year's table.
   legacyNonresidentTax: (sourced, status, rules) => {
     const deduction = rules.standardDeduction * (status === 'married_joint' ? 2 : 1);

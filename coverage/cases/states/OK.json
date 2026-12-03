@@ -1722,6 +1722,240 @@
         "stateReturnsCalc.OK.lines.B-1": 200,
         "stateReturnsCalc.OK.lines.C-1": 40000
       }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.part_year_single_move_out",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",
+      "sourceNote": "Form 511-NR (2025), part-year resident: Oklahoma January 1 - June 30, then Texas. Schedule 511-NR-1: wages federal 50,000 (W-2s 20,000 Oklahoma + 30,000 Texas), Oklahoma column 20,000. Line 1 = 20,000; line 2 = 50,000; no additions or subtractions: line 6 = 20,000, line 7 = 50,000; line 10 standard deduction 6,350; line 11 = 1 x 1,000; line 13 = 42,650; line 14 from the 2025 tax table row 42,650-42,700, single column: 1,839; line 16 = 1,839; line 17 = 20,000 / 50,000 = 40%; line 18 = 1,839 x 0.40 = 735.60 = 736. Withholding 900: overpayment and refund 164.",
+      "covers": [
+        "OK.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "OK",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 20000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OK.residentStatus": "part_year",
+        "stateReturnsCalc.OK.lines.1": 20000,
+        "stateReturnsCalc.OK.lines.2": 50000,
+        "stateReturnsCalc.OK.lines.6": 20000,
+        "stateReturnsCalc.OK.lines.7": 50000,
+        "stateReturnsCalc.OK.lines.13": 42650,
+        "stateReturnsCalc.OK.lines.14": 1839,
+        "stateReturnsCalc.OK.lines.16": 1839,
+        "stateReturnsCalc.OK.lines.17-x10000": 4000,
+        "stateReturnsCalc.OK.lines.18": 736,
+        "stateReturnsCalc.OK.lines.38": 164,
+        "stateReturnsCalc.OK.totalTax": 736,
+        "stateReturnsCalc.OK.refund": 164
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2024.part_year_mfj_move_in_child_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2024/511-NR-Pkt-2024.pdf",
+      "sourceNote": "Form 511-NR (2024 numbering: line 8 repeats line 7, so the later lines are one higher than in 2025), married filing jointly, two children, Texas January 1 - June 30, then Oklahoma. Schedule 511-NR-1 wages: federal 80,000 (W-2s 50,000 Texas + 30,000 Oklahoma), Oklahoma column 30,000. Line 1 = 30,000; line 2 = line 7 = line 8 = line 10 = 80,000; line 11 standard deduction 12,700; line 12 = 4 x 1,000; line 14 = 63,300; line 15 from the 2024 tax table row 63,300-63,350, joint column: 2,631 (tax at 63,325: 307 on the first 14,400 plus 4.75% of 48,925 = 2,630.94). Line 16 (Schedule 511-NR-E): federal child tax credit 4,000 x 5% = 200, not prorated because line 7 is not smaller than line 2. Line 17 = 2,431; line 18 = 30,000 / 80,000 = 37.5%; line 19 = 2,431 x 0.375 = 911.63 = 912. Withholding 700: tax due (line 40) 212.",
+      "covers": [
+        "OK.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "OK",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OK",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 30000,
+                "stateTaxWithheld": 700
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2014-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OK.residentStatus": "part_year",
+        "stateReturnsCalc.OK.lines.1": 30000,
+        "stateReturnsCalc.OK.lines.2": 80000,
+        "stateReturnsCalc.OK.lines.7": 80000,
+        "stateReturnsCalc.OK.lines.8": 80000,
+        "stateReturnsCalc.OK.lines.13": 16700,
+        "stateReturnsCalc.OK.lines.14": 63300,
+        "stateReturnsCalc.OK.lines.15": 2631,
+        "stateReturnsCalc.OK.lines.NRE-7": 200,
+        "stateReturnsCalc.OK.lines.16": 200,
+        "stateReturnsCalc.OK.lines.17": 2431,
+        "stateReturnsCalc.OK.lines.18-x10000": 3750,
+        "stateReturnsCalc.OK.lines.19": 912,
+        "stateReturnsCalc.OK.lines.40": 212,
+        "stateReturnsCalc.OK.amountOwed": 212
+      }
+    },
+    {
+      "jurisdiction": "OK",
+      "id": "OK.2025.part_year_move_in_interest_use_tax",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://oklahoma.gov/content/dam/ok/en/tax/documents/forms/individuals/past-year/2025/511-NR-Pkt-2025.pdf",
+      "sourceNote": "Form 511-NR (2025), single, Texas January 1 - June 30, then Oklahoma (184 of 365 days). Schedule 511-NR-1: wages federal 36,725 (W-2s 24,000 Oklahoma + 12,725 Texas), Oklahoma 24,000; interest 3,650, Oklahoma column split by days: 3,650 x 184/365 = 1,840. Line 1 = 25,840; line 2 = line 7 = 40,375; line 10 = 6,350; line 11 = 1,000; line 13 = 33,025; line 14 from the 2025 tax table row 33,000-33,050, single column: 1,380 (tax at 33,025: 153.50 + 4.75% of 25,825 = 1,380.19). Line 17 = 25,840 / 40,375 = 64%; line 18 = 1,380 x 0.64 = 883.20 = 883. Line 22 use tax, Worksheet Two: Use Tax Table for federal AGI 40,375 (row 40,295-42,170): 23 x 64% = 14.72 = 15. Line 23 = 898; withholding 1,000: refund 102.",
+      "covers": [
+        "OK.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OK",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OK",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 24000,
+            "states": [
+              {
+                "state": "OK",
+                "stateWages": 24000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 12725,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 12725
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "OK",
+            "section": "credits",
+            "itemKey": "ok-use-tax",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "method": "table"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OK.residentStatus": "part_year",
+        "stateReturnsCalc.OK.lines.NR1-OK-2": 1840,
+        "stateReturnsCalc.OK.lines.1": 25840,
+        "stateReturnsCalc.OK.lines.7": 40375,
+        "stateReturnsCalc.OK.lines.13": 33025,
+        "stateReturnsCalc.OK.lines.14": 1380,
+        "stateReturnsCalc.OK.lines.17-x10000": 6400,
+        "stateReturnsCalc.OK.lines.18": 883,
+        "stateReturnsCalc.OK.lines.22": 15,
+        "stateReturnsCalc.OK.lines.23": 898,
+        "stateReturnsCalc.OK.refund": 102
+      }
     }
   ]
 }

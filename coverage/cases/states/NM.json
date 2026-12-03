@@ -1824,6 +1824,215 @@
     "stateReturnsCalc.NM.lines.17": 23900,
     "stateReturnsCalc.NM.lines.18": 820
    }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.part_year_single_move_out",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
+   "sourceNote": "PIT-1 with Schedule PIT-B (2025), part-year resident: New Mexico January 1 - June 30, then Texas. PIT-1: line 9 = 50,000 (W-2s 20,000 New Mexico + 30,000 Texas); line 12 federal standard deduction 15,750; line 14 = 0 (AGI over 36,667); line 17 = 34,250; tax from the 2025 rate table row 34,200-34,300, single: 1,201 (at 34,250: 82.50 + 352 + 731 + 4.7% of 750 = 1,200.75). PIT-B: line 1 = 50,000 / 20,000 (wages earned while a resident, Table B-1); line 11 = 50,000 / 20,000; line 12 = 40.0000%; line 13 = 1,201; line 14 = 480.40 = 480 = PIT-1 line 18. Withholding 500: refund 20.",
+   "covers": [
+    "NM.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "TX",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "NM",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "TX",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 20000,
+        "stateTaxWithheld": 500
+       }
+      ]
+     },
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 30000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.residentStatus": "part_year",
+    "stateReturnsCalc.NM.lines.17": 34250,
+    "stateReturnsCalc.NM.lines.B-1-1": 50000,
+    "stateReturnsCalc.NM.lines.B-1-2": 20000,
+    "stateReturnsCalc.NM.lines.B-11-2": 20000,
+    "stateReturnsCalc.NM.lines.B-12-x1000000": 400000,
+    "stateReturnsCalc.NM.lines.B-13": 1201,
+    "stateReturnsCalc.NM.lines.18": 480,
+    "stateReturnsCalc.NM.lines.22": 480,
+    "stateReturnsCalc.NM.lines.42": 20,
+    "stateReturnsCalc.NM.totalTax": 480,
+    "stateReturnsCalc.NM.refund": 20
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2024.first_year_mfj_interest_adjustment",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf",
+   "sourceNote": "PIT-1 with Schedule PIT-B (2024 PIT packet), married filing jointly, Texas January 1 - March 31, then New Mexico from April 1 (275 of 366 days; first-year resident). PIT-1: line 9 = 63,360 (wages 15,000 Texas + 45,000 New Mexico, interest 3,660, educator expenses 300); line 12 standard deduction 29,200; line 14 = 0 (AGI over 55,000); line 17 = 34,160; tax from the 2024 rate table row 34,100-34,200, joint: 1,265 (at 34,150: 136 + 256 + 376 + 4.9% of 10,150 = 1,265.35). PIT-B: line 1 = 60,000 / 45,000; line 2 = 3,660 / 2,750 (interest received while a resident, Table B-2, split by days: 3,660 x 275/366); line 9 = 63,660 / 47,750; line 10: 300, column 2 by the Line 10 Column 2 Worksheet: 47,750 / 63,660 = 75.0079% (rounded to four decimals) x 300 = 225.02 = 225; line 11 = 63,360 / 47,525; line 12 = 47,525 / 63,360 = 75.0079%; line 14 = 1,265 x 0.750079 = 948.85 = 949. Withholding 1,200: refund 251.",
+   "covers": [
+    "NM.part_year"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "NM",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "TX",
+      "from": "2024-01-01",
+      "to": "2024-03-31"
+     },
+     {
+      "id": 2,
+      "state": "NM",
+      "from": "2024-04-01",
+      "to": "2024-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 15000,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 15000
+       }
+      ]
+     },
+     {
+      "box1": 45000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 45000,
+        "stateTaxWithheld": 1200
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "interest": 3660
+    },
+    "adjustments": {
+     "educatorExpenses": 300
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.residentStatus": "part_year",
+    "stateReturnsCalc.NM.lines.9": 63360,
+    "stateReturnsCalc.NM.lines.17": 34160,
+    "stateReturnsCalc.NM.lines.B-2-2": 2750,
+    "stateReturnsCalc.NM.lines.B-9-2": 47750,
+    "stateReturnsCalc.NM.lines.B-W10-5-x1000000": 750079,
+    "stateReturnsCalc.NM.lines.B-10-2": 225,
+    "stateReturnsCalc.NM.lines.B-11-2": 47525,
+    "stateReturnsCalc.NM.lines.B-12-x1000000": 750079,
+    "stateReturnsCalc.NM.lines.B-13": 1265,
+    "stateReturnsCalc.NM.lines.18": 949,
+    "stateReturnsCalc.NM.lines.42": 251,
+    "stateReturnsCalc.NM.refund": 251
+   }
+  },
+  {
+   "jurisdiction": "NM",
+   "id": "NM.2025.part_year_pension_received_while_resident",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
+   "sourceNote": "PIT-1 with Schedule PIT-B (2025), single, New Mexico January 1 - June 30 (181 of 365 days), then Texas. PIT-1: line 9 = 60,000 (wages 30,000 New Mexico + 22,700 Texas, pension 7,300); line 12 = 15,750; line 14 = 0; line 17 = 44,250; tax from the 2025 rate table row 44,200-44,300, single: 1,671 (at 44,250: 82.50 + 352 + 731 + 4.7% of 10,750 = 1,670.75). PIT-B: line 1 = 52,700 / 30,000; line 3 = 7,300 / 3,620 (the part of the pension received while a resident, Table B-3, split by days: 7,300 x 181/365); line 11 = 60,000 / 33,620; line 12 = 33,620 / 60,000 = 56.0333%; line 14 = 1,671 x 0.560333 = 936.32 = 936. Withholding 900: tax due 36.",
+   "covers": [
+    "NM.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "TX",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "NM",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "TX",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 30000,
+        "stateTaxWithheld": 900
+       }
+      ]
+     },
+     {
+      "box1": 22700,
+      "states": [
+       {
+        "state": "TX",
+        "stateWages": 22700
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-R",
+       "payer": "Pension",
+       "amount": 7300,
+       "grossDistribution": 7300,
+       "distributionCode": "7"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.residentStatus": "part_year",
+    "stateReturnsCalc.NM.lines.17": 44250,
+    "stateReturnsCalc.NM.lines.B-3-1": 7300,
+    "stateReturnsCalc.NM.lines.B-3-2": 3620,
+    "stateReturnsCalc.NM.lines.B-11-2": 33620,
+    "stateReturnsCalc.NM.lines.B-12-x1000000": 560333,
+    "stateReturnsCalc.NM.lines.B-13": 1671,
+    "stateReturnsCalc.NM.lines.18": 936,
+    "stateReturnsCalc.NM.lines.33": 36,
+    "stateReturnsCalc.NM.amountOwed": 36
+   }
   }
  ]
 }

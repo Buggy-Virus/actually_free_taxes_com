@@ -15,8 +15,9 @@
  *   are not published, so every other 2025 figure is carried (partial).
  * Read 2026-11-30.
  *
- * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2: IT-540B; the nonresident tax below is the
- * old approximation), the credit for taxes paid to other states (WP-M2: Schedule C line 1 uses the old generic formula),
+ * Part-year residents (WP-M1): Form IT-540B with the NPR Worksheet, `computeLaPartYear`.
+ *
+ * Left to other packages: nonresident returns (WP-M2: IT-540B; the nonresident tax below is the old approximation), the credit for taxes paid to other states (WP-M2: Schedule C line 1 uses the old generic formula),
  * the return itself (WP-O3). Louisiana has no local income tax.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
@@ -409,6 +410,287 @@ function computeLa(ctx: StateContext, rules: LaYearRules): StateComputation {
   };
 }
 
+/** IT-540B line 9: "Carry out to two decimal places in the percentage ... DO NOT ROUND UP. The percentage cannot exceed 100%." */
+function laNprRatio(laAgi: number, fedAgi: number): number {
+  if (laAgi <= 0) return 0;
+  if (fedAgi <= laAgi) return 1; // "When Federal AGI is less than Louisiana income, the ratio shall be 100 percent"
+  return Math.min(1, Math.floor((laAgi / fedAgi) * 10000 + 1e-9) / 10000);
+}
+
+/** 2024 IT-540B line number for a 2025 one: line 10 (standard deduction) was added in 2025, so lines 11 and up are one lower. */
+function itbLineIn2024(k: string): string {
+  const m = /^(\d+)([A-E]?)$/.exec(k);
+  return m && Number(m[1]) >= 11 ? `${Number(m[1]) - 1}${m[2]}` : k;
+}
+/** 2024 NPR worksheet line for a 2025 one: line 17 (bonus depreciation add-back) was added in 2025. */
+function nprLineIn2024(k: string): string {
+  const m = /^(\d+)([A-F]?)$/.exec(k);
+  return m && Number(m[1]) >= 18 ? `${Number(m[1]) - 1}${m[2]}` : k;
+}
+
+/**
+ * WP-M1: part-year resident return, Form IT-540B with the Nonresident and Part-Year Resident (NPR) Worksheet. Read
+ * 2026-12-02: IT-540Bi 2024 (dam.ldr.la.gov/taxforms/IT540Bi-2024-D10.pdf) with Form IT-540B WEB 2024, and IT-540Bi 2025
+ * (dam.ldr.la.gov/taxforms/IT540Bi-2025.pdf) with Form IT-540B WEB 2025.
+ *
+ * - NPR Worksheet lines 1-12: Federal column from Form 1040; Louisiana column "the amount of income that was earned or
+ *   sourced in Louisiana" (the residency split: received while a resident plus Louisiana-source income while not).
+ *   Line 8 (Social Security) has no Louisiana column. Lines 13-17 additions, 19A-19F exempt income "included on Line 12
+ *   in the Louisiana column", line 21 Louisiana AGI (2024: lines 13-16, 18A-18F, 20).
+ * - Line 9: Louisiana AGI / federal AGI, two decimals in the percentage, not rounded up, at most 100%.
+ * - 2025 on: line 10 the full standard deduction ($12,500 / $25,000, not prorated), line 11E the excess federal itemized
+ *   deductions (medical) times line 9, line 12 = line 8 - 10 - 11E, line 13 = 3% of line 12.
+ * - 2024: line 10E the excess itemized deductions times line 9, line 11 = line 8 - 10E, line 12 from the Tax Computation
+ *   Worksheet ("DO NOT USE RESIDENT TAX TABLES"): the combined personal exemption-standard deduction and $1,000 for each
+ *   65-or-older, blind and dependent exemption (C3) times line 9, taken out of the first bracket (then the second), the
+ *   brackets 1.85% / 3.5% / 4.25% on line 11.
+ * - Credits: Schedules C-NR, F-NR, J-NR and I-NR. IT-540B has no Louisiana earned income credit line and no credit for
+ *   taxes paid to other states (Schedule C-NR lists neither). The child care credits are "only ... for child care expenses
+ *   incurred in Louisiana during the time a person was a Louisiana resident" (Louisiana Child Care Credit Instructions):
+ *   the federal Form 2441 expenses cannot be split, so they are left out with a note.
+ */
+function computeLaPartYear(ctx: StateContext, rules: LaYearRules): StateComputation {
+  const py = ctx.partYear!;
+  const input = ctx.input;
+  const fed = ctx.federal;
+  const year = ctx.year;
+  const status = laFilingStatus(input.filingStatus);
+  const joint = status.group === 'mfj';
+  const notes: string[] = [];
+  const K: Record<string, number> = {}; // IT-540B lines, 2025 numbering
+  const N: Record<string, number> = {}; // NPR worksheet: Federal column 'F-n', Louisiana column 'n' (2025 numbering)
+  const sources = input.otherIncome?.sources || [];
+  const people: PersonRole[] = joint ? ['taxpayer', 'spouse'] : ['taxpayer'];
+  const ownerOf = (x: { owner?: PersonRole }): PersonRole => (joint && x.owner === 'spouse' ? 'spouse' : 'taxpayer');
+  const ages: Record<PersonRole, number | null> = { taxpayer: ageAtYearEnd(input.taxpayer?.dateOfBirth, year), spouse: ageAtYearEnd(input.spouse?.dateOfBirth, year) };
+  const is65 = (p: PersonRole) => (ages[p] ?? 0) >= 65;
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+  // Louisiana's part of a line (state column over federal), or of an item; days of residence when there is none.
+  const lineShare = (...keys: string[]) => {
+    const f = keys.reduce((t, k) => t + col(k).federal, 0);
+    return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / f)) : py.dayShare;
+  };
+  const residentShare = (key: string) => (col(key).federal ? Math.min(1, Math.max(0, col(key).resident / col(key).federal)) : py.dayShare);
+  const itemShare = (ref: string): number | null => {
+    const it = py.items.find(i => i.ref === ref);
+    if (!it || !it.amount) return null;
+    const la = it.parts.reduce((t, p) => t + (p.periodState === 'LA' || p.sourceState === 'LA' ? p.amount : 0), 0);
+    return Math.min(1, Math.max(0, la / it.amount));
+  };
+
+  // ---- NPR Worksheet lines 1-12.
+  const nprMap: [string, string[]][] = [
+    ['1', ['1z']], ['2', ['2b']], ['3', ['3b']], ['4', ['s1-3', 's1-6']], ['5', ['7', 's1-4']], ['6', ['4b', '5b']],
+    ['7', ['s1-5']], ['8', ['6b']], ['9', ['s1-1', 's1-2a', 's1-7', 's1-8b', 's1-8z']],
+  ];
+  nprMap.forEach(([line, keys]) => {
+    N[`F-${line}`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));
+    // Line 8: "Do not enter the taxable amount of your social security benefits in the Louisiana column" (La. R.S. 47:44.2).
+    N[line] = line === '8' ? 0 : dollars(keys.reduce((t, k) => t + col(k).state, 0));
+  });
+  N['F-10'] = nprMap.reduce((t, [l]) => t + N[`F-${l}`], 0);
+  N['10'] = nprMap.reduce((t, [l]) => t + N[l], 0);
+  N['F-11'] = dollars(col('adj').federal);
+  N['11'] = dollars(col('adj').state);
+  N['F-12'] = N['F-10'] - N['F-11'];
+  N['12'] = N['10'] - N['11'];
+
+  // ---- Lines 13-17: additions (Louisiana column).
+  const intFacts = panelRows(ctx, 'la-interest-facts')[0] || {};
+  const typedE = panelRows(ctx, 'la-schedule-e');
+  const typed = (code: string) => dollars(typedE.filter(r => String(r.code) === code).reduce((s, r) => s + pos(r.amount), 0));
+  // Line 13: other states' bond interest "earned while you were domiciled in Louisiana": the resident part of interest.
+  const exemptInterest = sources.reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.taxExemptInterest) : 0) + (x.type === '1099-DIV' ? pos(x.exemptInterestDividends) : 0), 0);
+  N['13'] = dollars(Math.max(0, exemptInterest - pos(intFacts.louisianaObligationInterest)) * residentShare('2b'));
+  N['14'] = typed('2B');
+  N['15'] = typed('2C');
+  N['16'] = typed('2D');
+  N['17'] = typed('2E');
+  N['18'] = Math.max(0, N['12'] + N['13'] + N['14'] + N['15'] + N['16'] + N['17']);
+
+  // ---- Lines 19A-19F: exempt income included in the Louisiana column.
+  const X: Record<string, number> = {};
+  X['01E'] = dollars(sources.reduce((s, x, i) => s + (x.type === '1099-INT' ? pos(x.treasuryInterest) * (itemShare(`source:${x.id ?? i}`) ?? lineShare('2b')) : 0), 0)
+    + pos(intFacts.usObligationDividends) * lineShare('3b'));
+  const rFacts = panelRows(ctx, 'la-retirement');
+  const exemptBy: Record<string, number> = { '02E': 0, '03E': 0, '04E': 0, '05E': 0 };
+  const otherRet: Record<PersonRole, number> = { taxpayer: 0, spouse: 0 };
+  (fed.retirementDistributions || []).forEach(d => {
+    if (d.line === 'none' || !(d.taxable > 0)) return;
+    const laPart = d.taxable * (itemShare(`source:${d.id}`) ?? lineShare('4b', '5b'));
+    const f = rFacts.find(r => String(r.sourceId) === String(d.id));
+    const code = f ? String(f.kind || '') : '';
+    if (code in exemptBy) exemptBy[code] += laPart;
+    else otherRet[ownerOf(d)] += laPart;
+  });
+  Object.keys(exemptBy).forEach(c => { X[c] = dollars(exemptBy[c]); });
+  // 06E: retirement income "taxable to Louisiana", up to the year's limit for each person 65 or older.
+  X['06E'] = (is65('taxpayer') ? Math.min(rules.retirementExemption65, dollars(otherRet.taxpayer)) : 0)
+    + (joint && is65('spouse') ? Math.min(rules.retirementExemption65, dollars(otherRet.spouse)) : 0);
+  if (people.some(p => ages[p] === null) && otherRet.taxpayer + otherRet.spouse > 0) notes.push('Exempt income code 06E needs age 65 or older: enter each filer\'s birth date.');
+  const startCap = joint ? rules.start.joint : rules.start.single;
+  X['09E'] = dollars(panelRows(ctx, 'la-start').reduce((s, r) => s + Math.min(startCap, pos(r.amount)), 0));
+  TYPED_E.forEach(([c]) => { X[c] = typed(c); });
+  N['20'] = Object.values(X).reduce((s, v) => s + v, 0);
+  N['21'] = Math.max(0, N['18'] - N['20']);
+
+  // ---- IT-540B lines 7-13 (2024: 7-12).
+  const fagi = Math.max(0, dollars(num(fed.agiCalc.result)));
+  K['7'] = fagi;
+  K['8'] = N['21'];
+  const ratio = laNprRatio(K['8'], K['7']);
+  K['9-x10000'] = Math.round(ratio * 10000);
+  const itemized = fed.itemizedCalc.chosenMethod === 'itemized';
+  const schA = fed.itemizedCalc.scheduleALines || {};
+  if (itemized) {
+    K['11A'] = dollars(pos(schA['17']));
+    K['11B'] = dollars(pos(schA['4']));
+    K['11C'] = rules.federalStandard === 'federal' ? dollars(pos(fed.itemizedCalc.basicStandardDeduction ?? fed.itemizedCalc.standardDeduction)) : rules.federalStandard[status.group];
+    K['11D'] = Math.max(0, K['11B'] - K['11C']);
+  } else K['11D'] = 0;
+  K['11E'] = dollars(K['11D'] * ratio);
+  let exemptionCount = 0;
+  if (rules.tables) {
+    // 2024 Tax Computation Worksheet.
+    const t = rules.tables;
+    const [b1, b2] = status.group === 'mfj' || status.group === 'qss' ? t.brackets.joint : t.brackets.single;
+    const boxes = people.filter(is65).length + people.filter(p => !!(p === 'taxpayer' ? input.taxpayer?.blind : input.spouse?.blind)).length;
+    const deps = fed.dependentsCalc.fromList ? fed.dependentsCalc.people.filter(p => p.dependent).length
+      : Math.max(0, Math.round(num(input.dependents?.childrenCount) + num(input.dependents?.otherDependentsCount)));
+    exemptionCount = boxes + deps;
+    K['12'] = Math.max(0, K['8'] - K['11E']); // 2024 line 11, Louisiana net income
+    const W: Record<string, number> = {};
+    W['A'] = K['12'];
+    W['B'] = Math.min(W['A'], b1);
+    W['C1'] = t.cpesd[status.group];
+    W['C2'] = exemptionCount * t.perExemption;
+    W['C3'] = W['C1'] + W['C2'];
+    W['E'] = dollars(W['C3'] * ratio);
+    W['F'] = Math.round(Math.max(0, W['B'] - W['E']) * t.rates[0] * 100) / 100;
+    W['G-base'] = Math.max(0, Math.min(W['A'] - W['B'], b2 - b1) - Math.max(0, W['E'] - W['B']));
+    W['G'] = Math.round(W['G-base'] * t.rates[1] * 100) / 100;
+    W['H-base'] = Math.max(0, W['A'] - b2);
+    W['H'] = Math.round(W['H-base'] * t.rates[2] * 100) / 100;
+    W['I'] = dollars(W['F'] + W['G'] + W['H']);
+    K['13'] = W['I'];
+    // Lines F-H are in cents ("rounding to the nearest cent"): exposed as whole numbers.
+    Object.entries(W).forEach(([k, v]) => { K[['F', 'G', 'H'].includes(k) ? `TCW-${k}-x100` : `TCW-${k}`] = ['F', 'G', 'H'].includes(k) ? Math.round(v * 100) : v; });
+  } else {
+    K['10'] = (rules.standardDeduction as Record<LaGroup, number>)[status.group];
+    K['12'] = Math.max(0, K['8'] - K['10'] - K['11E']);
+    K['13'] = dollars(K['12'] * (rules.flatRate as number));
+  }
+
+  // ---- Credits by priority.
+  const cr = panelRows(ctx, 'la-credits')[0] || {};
+  const rc = rules.refundableChildCare;
+  K['14'] = Math.min(K['13'], dollars(pos(cr.priority1))); // Schedule C-NR line 5
+  K['15'] = Math.max(0, K['13'] - K['14']);
+  K['16'] = 0; // refundable child care credit: see the note
+  K['17'] = fagi <= rc.maxAgi ? dollars(pos(cr.schoolReadinessRefundable)) : 0;
+  K['18'] = dollars(pos(cr.priority2Other)); // Schedule F-NR line 9
+  K['19'] = K['16'] + K['17'] + K['18'];
+  K['20'] = Math.max(0, K['15'] - K['19']);
+  K['21'] = Math.max(0, K['19'] - K['15']);
+  const J: Record<string, number> = { '2': 0 };
+  J['other'] = dollars(pos(cr.priority3Other) + (fagi > rc.maxAgi ? pos(cr.schoolReadinessNonrefundable) : 0) + pos(cr.carryforwards));
+  J['16'] = J['2'] + J['other'];
+  K['22'] = Math.min(K['20'], J['16']);
+  K['23'] = K['20'] - K['22'];
+  if (J['16'] > K['22']) notes.push(`$${J['16'] - K['22']} of Priority 3 credits (Schedule J-NR) exceeds the tax; the school readiness credit carries forward up to five years (not tracked).`);
+
+  // ---- Lines 24A-49.
+  const ut = panelRows(ctx, 'la-use-tax')[0] || {};
+  K['24A'] = dollars(pos(ut.purchases) * rules.useTaxRate);
+  K['24B'] = dollars(pos(ut.evRoadFee));
+  K['25'] = K['23'] + K['24A'] + K['24B'];
+  K['26'] = K['21'];
+  K['27'] = dollars(pos(cr.priority4)); // Schedule I-NR line 6
+  const wh = stateWithholding(ctx);
+  K['28'] = dollars(wh.amount);
+  const ln = (k: string) => (rules.tables ? itbLineIn2024(k) : k);
+  const other = paymentsFromPanel(ctx, { priorYearOverpayment: ln('29'), estimated: ln('31'), extension: ln('32') });
+  K['29'] = dollars(other.find(p => p.id === 'prior_year_overpayment')?.amount || 0);
+  K['30'] = 0; // composite partnership payments: not an input
+  K['31'] = dollars(other.find(p => p.id === 'estimated')?.amount || 0);
+  K['32'] = dollars(other.find(p => p.id === 'extension')?.amount || 0);
+  K['33'] = K['26'] + K['27'] + K['28'] + K['29'] + K['30'] + K['31'] + K['32'];
+  K['34'] = Math.max(0, K['33'] - K['25']);
+  K['36'] = K['34']; // the underpayment penalty (line 35, Form R-210NR) is not figured
+  const pay = panelRows(ctx, 'la-payments')[0] || {};
+  let left = K['36'];
+  const take = (v: unknown) => { const x = Math.min(left, dollars(pos(v))); left -= x; return x; };
+  K['37'] = take(pay.donations);
+  K['38'] = K['36'] - K['37'];
+  K['39'] = take(pay.creditForward);
+  K['40'] = K['38'] - K['39'];
+  K['41'] = Math.max(0, K['25'] - K['33']);
+
+  // ---- Notes.
+  notes.unshift(`Part-year resident (Louisiana ${py.label}): Form IT-540B taxes your Louisiana adjusted gross income (NPR Worksheet, Louisiana column: income earned while a Louisiana resident and Louisiana-source income while not)${rules.tables ? `, with the personal exemption-standard deduction and exemptions multiplied by line 9 (${(ratio * 100).toFixed(2)}%)` : `, less the full standard deduction (line 10)`}.`);
+  notes.push('Louisiana taxes a part-year resident on the income earned while a Louisiana resident. Income items not assigned to a residency period were split by days of residence: assign interest, dividends, gains and other income to the period in which you received them.');
+  notes.push('Part-year residents may instead file Form IT-540 as a full-year resident (all income, with the credit for taxes paid to other states) when that is more beneficial (IT-540 instructions; Revenue Ruling 05-008). This return figures Form IT-540B only.');
+  if (pos(fed.creditsCalc.childCareCredit) > 0 || pos((fed.creditsCalc.form2441 || {})['3']) > 0) notes.push('Louisiana child care credits are allowed only for child care expenses incurred in Louisiana while you were a Louisiana resident, so they are not figured from your federal Form 2441 here. Figure them on the Louisiana Child Care Credit Worksheet with those expenses (IT-540B lines 16 and Schedule J-NR line 2).');
+  if (pos(fed.creditsCalc.eitc) > 0) notes.push('Form IT-540B has no Louisiana earned income credit; it is claimed on the resident Form IT-540.');
+  if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Form IT-540B has no credit for taxes paid to other states (Schedule C-NR). Income taxed by another state while you lived there should not be in the Louisiana column; the resident credit on Form IT-540 is WP-M2.');
+  if (N['13'] || X['01E'] || Object.keys(exemptBy).some(c => X[c]) || X['06E']) notes.push('The Louisiana-column additions and exemptions (NPR lines 13 and 19A-19F) follow the split of the income they relate to; check them against what you received while a Louisiana resident.');
+  if (TYPED_E.some(([c]) => X[c]) || N['14'] + N['15'] + N['16'] + N['17'] > 0) notes.push('Schedule E items you typed are used in full on the NPR Worksheet: enter only the Louisiana-column amounts.');
+  rules.provisional.forEach(n => notes.push(n));
+
+  const credits: StateCredit[] = [
+    { id: 'priority1_other', line: ln('14'), label: 'Nonrefundable Priority 1 credits (Schedule C-NR)', amount: K['14'], refundable: false },
+    { id: 'priority3', line: ln('22'), label: 'Nonrefundable Priority 3 credits (Schedule J-NR)', amount: K['22'], refundable: false },
+    { id: 'school_readiness_refundable', line: ln('17'), label: 'Refundable school readiness credit', amount: K['17'], refundable: true },
+    { id: 'priority2_other', line: ln('18'), label: 'Other refundable Priority 2 credits (Schedule F-NR)', amount: K['18'], refundable: true },
+    { id: 'priority4', line: ln('27'), label: 'Refundable Priority 4 credits (Schedule I-NR)', amount: K['27'], refundable: true },
+  ].filter(c => c.amount > 0);
+  const payments: StatePayment[] = [];
+  if (K['28'] > 0) payments.push({ id: 'withholding', line: ln('28'), label: 'Louisiana tax withheld', amount: K['28'], sourceIds: wh.sourceIds });
+  other.forEach(p => payments.push({ ...p, amount: dollars(p.amount) }));
+  const otherTaxes: StateLine[] = [];
+  if (K['24A'] > 0) otherTaxes.push({ line: ln('24A'), label: 'Consumer use tax', amount: K['24A'] });
+  if (K['24B'] > 0) otherTaxes.push({ line: ln('24B'), label: 'Electric and hybrid vehicle road usage fee', amount: K['24B'] });
+
+  const L: Record<string, number> = {};
+  Object.entries(K).forEach(([k, v]) => { if (!(rules.tables && k === '10')) L[k.startsWith('TCW-') || k.startsWith('9-') ? k : ln(k)] = v; });
+  Object.entries(N).forEach(([k, v]) => {
+    if (rules.tables && k === '17') return; // no bonus depreciation add-back line in 2024
+    const m = /^(F-)?(.*)$/.exec(k) as RegExpExecArray;
+    L[`NPR-${m[1] || ''}${rules.tables ? nprLineIn2024(m[2]) : m[2]}`] = v;
+  });
+  Object.entries(X).forEach(([k, v]) => { if (v) L[`NPR-${k}`] = v; });
+  const step = (k: string, label: string): StateLine => ({ line: ln(k), label, amount: K[k] });
+  const steps: StateLine[] = [
+    step('7', 'Federal adjusted gross income'),
+    step('8', 'Louisiana adjusted gross income (NPR Worksheet, Louisiana column)'),
+    { line: '9', label: 'Louisiana income / federal income', amount: ratio },
+    ...(rules.tables ? [] : [step('10', 'Louisiana standard deduction')]),
+    step('11E', 'Allowable excess itemized deductions (x line 9)'),
+    step('12', rules.tables ? 'Louisiana net income' : 'Louisiana taxable income'),
+    step('13', rules.tables ? `Louisiana income tax (Tax Computation Worksheet, ${exemptionCount} exemptions x line 9)` : 'Louisiana income tax (3%)'),
+    step('14', 'Priority 1 credits'), step('19', 'Refundable Priority 2 credits'), step('22', 'Priority 3 credits'),
+    step('25', 'Total tax'), step('33', 'Credits and payments'), step('40', 'Refund'), step('41', 'Amount you owe'),
+  ];
+
+  return {
+    filingStatus: status.code,
+    filingStatusLabel: status.label,
+    startingPoint: { label: 'IT-540B line 8: Louisiana adjusted gross income (NPR Worksheet)', amount: K['8'] },
+    stateIncome: K['8'],
+    deductions: (K['10'] || 0) + K['11E'] + (rules.tables ? K['TCW-E'] : 0),
+    exemptions: 0,
+    taxableIncome: K['12'],
+    taxBeforeCredits: K['13'],
+    credits,
+    otherTaxes,
+    payments,
+    lines: Object.assign(L, Object.fromEntries(Object.entries(J).map(([k, v]) => [`J-NR-${k}`, v]))),
+    steps,
+    notes,
+    creditedStates: [],
+  };
+}
+
 const PANELS: StatePanelDef[] = [
   {
     key: 'la-retirement', section: 'adjustments', title: 'LA retirement income (Schedule E codes 02E-06E)',
@@ -495,6 +777,9 @@ export const LA: StateModule<LaYearRules> = {
   forms: { resident: 'Form IT-540', nonresident: 'Form IT-540B' },
   years: LA_RULES,
   computeResident: computeLa,
+  // WP-M1: Form IT-540B with the NPR Worksheet (Louisiana column taxed; excess itemized deductions, and in 2024 the
+  // exemptions, times the line 9 ratio).
+  partYear: { method: 'prorated_deductions', form: 'Form IT-540B (part-year resident)', compute: computeLaPartYear },
   // Pre-M2: Louisiana-source income less the year's deduction, at the year's rates (2024: the table schedule with one
   // exemption set; 2025 on: 3%).
   legacyNonresidentTax: (sourced, status, rules) => {
