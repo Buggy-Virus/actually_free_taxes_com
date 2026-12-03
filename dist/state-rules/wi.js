@@ -1,4 +1,4 @@
-import { bracketTax, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 import { formRatio } from './residency.js';
 const WIDOR = 'https://www.revenue.wi.gov';
@@ -448,9 +448,12 @@ function figureWi(ctx, rules, claimRetirement67) {
     else
         F['18'] = 0;
     F['19'] = dollars(pos(credits.scheduleCrNonrefundable));
-    // Line 20: net tax paid to another state (old generic formula until WP-M2).
-    const osc = legacyOtherStateCredit(ctx, F['12'], Math.max(0, F['7']));
+    // Line 20 (2026: 21): Schedule OS for a full-year resident (the part-year return calls it itself). Line 31 = Form 1
+    // line 7; line 33 = Form 1 line 12 less lines 13 through 19 (2026: 13 through 20, with the stillborn child credit).
+    const osHome = { income: Math.max(0, F['7']), tax: Math.max(0, F['12'] - F['13'] - F['14'] - F['15'] - F['16a'] - F['16b'] - F['17'] - F['18'] - F['19'] - stillborn) };
+    const osc = ctx.residency === 'resident' && !restricted ? wiScheduleOs(ctx, osHome) : { total: 0, credited: [], lines: {}, notes: [] };
     F['20'] = dollars(osc.total);
+    notes.push(...osc.notes);
     if (restricted) {
         ['13', '14', '15', '16a', '16b', '17', '18', '19', '20'].forEach(k => { F[k] = 0; });
         notes.push('The retirement income subtraction for age 67 or older (Schedule SB line 16) is claimed, so no credit on lines 13-20 and 30-35 or Schedule CR is allowed.');
@@ -515,7 +518,7 @@ function figureWi(ctx, rules, claimRetirement67) {
         { id: 'school_property', line: rules.stillbornCredit ? '17' : '16', label: 'School property tax credit', amount: F['16a'] + F['16b'], refundable: false },
         { id: 'married_couple', line: rules.stillbornCredit ? '19' : '18', label: 'Married couple credit (Schedule 2)', amount: F['18'], refundable: false },
         { id: 'schedule_cr', line: rules.stillbornCredit ? '20' : '19', label: 'Nonrefundable credits (Schedule CR)', amount: F['19'], refundable: false },
-        { id: 'other_states', line: rules.stillbornCredit ? '21' : '20', label: 'Net tax paid to another state (Schedule OS; generic formula until WP-M2)', amount: F['20'], refundable: false },
+        { id: 'other_states', line: rules.stillbornCredit ? '21' : '20', label: 'Net tax paid to another state (Schedule OS)', amount: F['20'], refundable: false },
         { id: 'eitc', line: rules.stillbornCredit ? '31' : '30', label: 'Wisconsin earned income credit', amount: F['30'], refundable: true },
         { id: 'farmland', line: rules.stillbornCredit ? '32' : '31', label: 'Farmland preservation credit', amount: F['31a'] + F['31b'], refundable: true },
         { id: 'repayment', line: rules.stillbornCredit ? '33' : '32', label: 'Repayment credit', amount: F['32'], refundable: true },
@@ -560,6 +563,7 @@ function figureWi(ctx, rules, claimRetirement67) {
         step(pl(21), 'Nonrefundable credits'), step(pl(22), 'Net tax'), step(pl(27), 'Total tax'),
         step(pl(37), 'Payments and refundable credits'), step(pl(41), 'Refund'), step(pl(45), 'Amount you owe'),
     ];
+    Object.assign(lines, osc.lines);
     const comp = {
         filingStatus: status.code,
         filingStatusLabel: status.label,
@@ -576,8 +580,71 @@ function figureWi(ctx, rules, claimRetirement67) {
         steps,
         notes,
         creditedStates: restricted ? [] : osc.credited,
+        // For another state's credit: Schedule OS line 31 (Form 1 line 7) and line 33.
+        creditBase: { income: osHome.income, tax: osHome.tax },
     };
     return { comp, net: F['41'] - F['45'] };
+}
+/** Reciprocity: no credit for the tax of these states on wages (Schedule OS instructions). */
+const WI_RECIPROCAL = ['IL', 'IN', 'KY', 'MI'];
+/** Schedule OS line 38: "If claiming a credit for net tax paid to Minnesota, Iowa, Illinois, or Michigan, fill in the amount from line 37". */
+const WI_NO_LIMIT = ['MN', 'IA', 'IL', 'MI'];
+/**
+ * Schedule OS, Credit for Net Tax Paid to Another State (WP-M2), one column per state. Sources, read 2026-12-03 on
+ * revenue.wi.gov: Schedule OS 2025, 2024 and 2026 and their instructions (the same lines all three years). Full-year
+ * and part-year residents only, on income taxed by Wisconsin and the other state while a Wisconsin resident.
+ *
+ * Part II: line 19 the income taxable to both (from the residency split, at most the income the other state taxed;
+ * wages taxed by Illinois, Indiana, Kentucky or Michigan are left out: reciprocity); line 20 the income the other state
+ * taxed; line 21 = 19 / 20 to four places (1.0000 when line 20 is less); line 22 the other state's net tax after its
+ * credits; line 23 = 21 x 22, rounded. Part IV: line 30 = line 19; line 31 (`home.income`) Form 1 line 7 or Form 1NPR
+ * line 30; line 32 = 30 / 31 to four places (1.0000 when line 31 is less); line 33 (`home.tax`) the Wisconsin net income
+ * tax; line 34 = 32 x 33, rounded; line 37 = line 23 (Part III, pass-through entity tax, is not modeled); line 38 = the
+ * smaller of 34 and 37, or line 37 for Minnesota, Iowa, Illinois and Michigan (lines 30-34 skipped). Lines are
+ * `OS-<ST>-<n>` (ratios `-x10000`).
+ */
+export function wiScheduleOs(ctx, home) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident' || home.tax <= 0)
+        return out;
+    const L = out.lines;
+    const ratio4 = (n, d) => (d < n || d <= 0 ? 1 : formRatio(n, d, 4));
+    let recip = false;
+    creditableReturns(ctx).forEach(r => {
+        const base = otherStateBase(r);
+        const by = sourcedWhileResident(ctx, r);
+        let inc = num(by['11']);
+        if (ctx.allocation && WI_RECIPROCAL.includes(r.state) && num(by['1z']) > 0) {
+            inc -= num(by['1z']);
+            recip = true;
+        }
+        const l20 = dollars(Math.max(0, base.income));
+        const l19 = dollars(Math.max(0, Math.min(inc, l20)));
+        if (l19 <= 0)
+            return;
+        const l21 = ratio4(l19, l20);
+        const l22 = dollars(base.tax);
+        const l23 = dollars(l21 * l22);
+        const k = `OS-${r.state}-`;
+        Object.assign(L, { [`${k}19`]: l19, [`${k}20`]: l20, [`${k}21-x10000`]: Math.round(l21 * 10000), [`${k}22`]: l22, [`${k}23`]: l23, [`${k}35`]: l23, [`${k}37`]: l23 });
+        let l38 = l23;
+        if (!WI_NO_LIMIT.includes(r.state)) {
+            const l31 = dollars(home.income);
+            const l32 = ratio4(l19, l31);
+            const l34 = dollars(l32 * home.tax);
+            l38 = Math.min(l34, l23);
+            Object.assign(L, { [`${k}30`]: l19, [`${k}31`]: l31, [`${k}32-x10000`]: Math.round(l32 * 10000), [`${k}33`]: home.tax, [`${k}34`]: l34 });
+        }
+        L[`${k}38`] = l38;
+        out.credited.push({ fromState: r.state, sourceTaxPaid: l22, homeAttributableTax: L[`${k}34`] ?? l23, creditAllowed: l38 });
+        out.total += l38;
+    });
+    if (out.credited.length) {
+        out.notes.push(`Credit for net tax paid to another state (Schedule OS line 41): ${out.credited.map(c => `${c.fromState} ${c.creditAllowed}`).join(', ')}. Line 19 is the income taxed by both states while you were a Wisconsin resident, read from the income split at the federal amount (Wisconsin taxes only 70% of a long-term capital gain: adjust line 19 if you have one); line 22 is the other state's net tax as this app figures it. Tax paid by a pass-through entity (Part III) is not included.`);
+    }
+    if (recip)
+        out.notes.push('Wages earned in Illinois, Indiana, Kentucky or Michigan are not on Schedule OS: under the reciprocity agreements those states do not tax a Wisconsin resident\'s wages. If tax was withheld, file that state\'s return for a refund.');
+    return out;
 }
 function computeWi(ctx, rules) {
     const choice = String((panelRows(ctx, 'wi-options')[0] || {}).retirement67 || 'auto');
@@ -724,9 +791,12 @@ function figureWiPartYear(ctx, rules, py, claimRetirement67) {
     else
         L['48'] = 0;
     L['49'] = R[pl(19)] || 0; // Schedule CR, as entered
-    L['50'] = 0; // Schedule OS: WP-M2
     if (restricted)
         L['48'] = 0;
+    // Line 50: Schedule OS for a part-year resident (line 31 = Form 1NPR line 30; line 33 = line 46 less lines 47-49).
+    const osHome = { income: Math.max(0, L['30']), tax: Math.max(0, L['46'] - L['47'] - L['48'] - L['49']) };
+    const osc = restricted ? { total: 0, credited: [], lines: {}, notes: [] } : wiScheduleOs(ctx, osHome);
+    L['50'] = dollars(osc.total);
     L['51'] = L['47'] + L['48'] + L['49'] + L['50'];
     L['52'] = Math.max(0, L['46'] - L['51']);
     // ---- Lines 53-57: use tax, donations, penalties (as on Form 1).
@@ -760,7 +830,8 @@ function figureWiPartYear(ctx, rules, py, claimRetirement67) {
     notes.push('Schedule M: the Wisconsin additions and subtractions were split like the income they adjust (the rest by days of residence); enter them on Schedule M as received while a resident.');
     if (schedI)
         notes.push('The Schedule I adjustment was put in column A in full and in column B by days of residence.');
-    notes.push('Wages earned in Illinois, Indiana, Kentucky or Michigan while a resident of that state are not Wisconsin income (reciprocity), and the credit for net tax paid to another state on income taxed while a Wisconsin resident (line 50, Schedule OS) is not figured yet (WP-M2).');
+    notes.push('Wages earned in Illinois, Indiana, Kentucky or Michigan while a resident of that state are not Wisconsin income (reciprocity).');
+    notes.push(...osc.notes);
     notes.push('The additional child and dependent care credit, working families credit, earned income credit and homestead credit are for full-year Wisconsin residents only (1NPR lines 41, 47, 60 and 63).');
     if (joint)
         notes.push('On a joint return where one spouse was a full-year Wisconsin resident, that spouse may claim the child care, stillborn child and earned income credits: figure them by hand (one set of residency dates is entered for both of you).');
@@ -780,6 +851,7 @@ function figureWiPartYear(ctx, rules, py, claimRetirement67) {
     if (rules.stillbornCredit)
         lines['42'] = 0;
     Object.entries(S2).forEach(([k, v]) => { lines[`S2-${k}`] = v; });
+    Object.assign(lines, osc.lines);
     Object.keys(R).filter(k => /^(SB|AD|WD)-/.test(k)).forEach(k => { lines[k] = R[k]; });
     const n = (l) => String(rules.stillbornCredit && l >= 42 && l <= 45 ? l + 1 : l);
     const cr = [
@@ -788,6 +860,7 @@ function figureWiPartYear(ctx, rules, py, claimRetirement67) {
         { id: 'school_property', line: `${n(43)}c`, label: 'School property tax credit (prorated)', amount: L['43c'], refundable: false },
         { id: 'married_couple', line: '48', label: 'Married couple credit (Schedule 2)', amount: L['48'], refundable: false },
         { id: 'schedule_cr', line: '49', label: 'Nonrefundable credits (Schedule CR)', amount: L['49'], refundable: false },
+        { id: 'other_states', line: '50', label: 'Net tax paid to another state (Schedule OS)', amount: L['50'], refundable: false },
         { id: 'farmland', line: '61', label: 'Farmland preservation credit', amount: L['61a'] + L['61b'], refundable: true },
         { id: 'repayment', line: '62', label: 'Repayment credit', amount: L['62'], refundable: true },
         { id: 'veterans_property', line: '64', label: 'Veterans and surviving spouses property tax credit', amount: L['64'], refundable: true },
@@ -827,7 +900,9 @@ function figureWiPartYear(ctx, rules, py, claimRetirement67) {
         lines,
         steps,
         notes,
-        creditedStates: [],
+        creditedStates: osc.credited,
+        // For another state's credit: Schedule OS line 31 (Form 1NPR line 30) and line 33.
+        creditBase: { income: osHome.income, tax: osHome.tax },
     };
     return { comp, net: L['71'] - L['75'] };
 }
@@ -991,7 +1066,11 @@ export const WI = {
     years: WI_RULES,
     computeResident: computeWi,
     partYear: { method: 'income_ratio', form: 'Form 1NPR (part-year resident)', compute: computeWiPartYear },
-    // Pre-M2: Wisconsin-source income less the year's maximum standard deduction for the status, on the year's schedule
+    otherStateCredit: {
+        form: 'Schedule OS',
+        compute: (ctx, _rules, home) => wiScheduleOs(ctx, home),
+    },
+    // Pre-M2 (still used: the nonresident Form 1NPR hook is not set): Wisconsin-source income less the year's maximum standard deduction for the status, on the year's schedule
     // (the old table did the same with 2024 single-derived brackets for every year).
     legacyNonresidentTax: (sourced, status, rules) => {
         const st = wiFilingStatus(status, false);
@@ -999,6 +1078,6 @@ export const WI = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: bracketTax(taxable, rules.brackets[st.schedule]), deduction };
     },
-    reciprocalWith: ['IL', 'IN', 'KY', 'MI'],
+    reciprocalWith: WI_RECIPROCAL,
     panels: PANELS,
 };

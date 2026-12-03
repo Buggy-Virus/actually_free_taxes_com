@@ -236,18 +236,19 @@
       "id": "WI.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for net tax paid to another state (Schedule OS)",
-      "form": "Form 1 line 20; Schedule OS",
-      "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
+      "form": "Schedule OS lines 19-23 and 30-41; Form 1 line 20 (2026: 21); Form 1NPR line 50",
+      "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleOS-Inst.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, F['12'], Math.max(0, F['7']));",
-      "testAnchor": null,
-      "gap": "The module uses the old generic formula (legacyOtherStateCredit) until WP-M2 implements Schedule OS: net tax paid to the other state on income Wisconsin also taxes, limited to Wisconsin net tax, with no credit for wages taxed by a reciprocal state.",
+      "engineAnchor": "export function wiScheduleOs(ctx: StateContext, home: OtherStateCreditHome)",
+      "testAnchor": "WI.2025.resident_pa_wages_os",
+      "gap": "Schedule OS is figured for full-year and part-year residents for 2024, 2025 and 2026 (the same lines all three years): line 19 = line 30 is the income received while a Wisconsin resident and taxed by the other state (from the residency split, at most the income it taxed; wages taxed by Illinois, Indiana, Kentucky or Michigan left out: reciprocity); line 20 the income the other state taxed; lines 21 and 32 to four places (1.0000 when the divisor is less); line 22 the other state's net tax as this app figures it; line 31 = Form 1 line 7 or Form 1NPR line 30; line 33 = Form 1 line 12 less lines 13-19 (2026: 13-20) or Form 1NPR line 46 less lines 47-49; line 38 the smaller of 34 and 37, or line 37 for Minnesota, Iowa, Illinois and Michigan; none when the age-67 retirement subtraction is claimed. Remaining: line 19 is read at AGI level from the residency split (Wisconsin taxes 70% of a net long-term capital gain: not adjusted, a note says so); Part III (tax paid by a tax-option S corporation or partnership) and the fiscal-year entity exception for nonresidents are not modeled.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1-Inst.pdf",
-        "finding": "Line 20: Schedule OS; no credit for tax paid to Illinois, Indiana, Kentucky or Michigan on earned income."
+        "date": "2026-12-03",
+        "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleOS-Inst.pdf",
+        "finding": "Schedule OS 2025, 2024 and 2026 with instructions (revenue.wi.gov TaxForms<year>/<year>-ScheduleOS[f|-Inst].pdf), read 2026-12-03, the same lines: full-year or part-year residents (part-year: a Wisconsin resident when the income taxed by both states was received; nonresidents only for a fiscal-year pass-through entity); no Schedule OS for Illinois, Indiana, Kentucky or Michigan tax on wages (refund from that state), but other income taxed there qualifies; Part II line 19 income taxable to both, 20 income taxed by the other state, 21 = 19 / 20 four places (1.0000 if 20 is less), 22 the other state's net tax after all credits, 23 = 21 x 22 rounded; Part IV 30 income taxable to both, 31 Form 1 line 7 or Form 1NPR line 30, 32 = 30 / 31 four places, 33 Form 1 line 12 less lines 13-19 (2026 Form 1: less 13-20) or Form 1NPR line 46 less 47-49, 34 = 32 x 33, 37 = 35 + 36, 38 smaller of 34 and 37 except Minnesota, Iowa, Illinois, Michigan (line 37); 41 to Form 1 line 20 (2026: 21) or Form 1NPR line 50."
       },
-      "engineFile": "src/state-rules/wi.ts"
+      "engineFile": "src/state-rules/wi.ts",
+      "testFile": "coverage/cases/states/WI.json"
     },
     {
       "id": "WI.reciprocity",
@@ -256,7 +257,7 @@
       "form": "Form W-220; Form 1NPR refund",
       "authority": "https://www.revenue.wi.gov/Pages/FAQS/pcs-nonres.aspx",
       "status": "implemented",
-      "engineAnchor": "reciprocalWith: ['IL', 'IN', 'KY', 'MI'],",
+      "engineAnchor": "reciprocalWith: WI_RECIPROCAL,",
       "testAnchor": null,
       "verified": {
         "date": "2026-12-03",
@@ -264,7 +265,7 @@
         "finding": "2025 Form 1 instructions, other-state credit caution: no credit for taxes paid to Illinois, Indiana, Kentucky or Michigan on earned income (wages, salaries, tips, commissions, bonuses) from working there; file a return with that state for a refund of tax withheld. Reciprocity covers earned income only."
       },
       "engineFile": "src/state-rules/wi.ts",
-      "notes": "WP-M2 (2026-12-03): reciprocity now covers wages only for every state. A resident of a partner state with only W-2 wages in this state gets the reciprocity return (withholding refunded); 1099 income tagged to this state and rent from property in it stay taxed on the nonresident return. Pair check: IL, IN, KY and MI entries list WI."
+      "notes": "WP-M2 (2026-12-03): reciprocity covers wages only. A resident of a partner state with only W-2 wages in Wisconsin gets the reciprocity return (withholding refunded); 1099 income tagged to Wisconsin and rent from Wisconsin property stay taxed on the nonresident return (still the old approximation: Form 1NPR for nonresidents is not built). Schedule OS leaves a Wisconsin resident's wages taxed by Illinois, Indiana, Kentucky or Michigan out of line 19 and credits those states' tax on other income (case WI.2025.resident_il_rent_os). Pair check: IL, IN, KY and MI entries list WI; Schedule OS 2024-2026 instructions name the four states."
     },
     {
       "id": "WI.nonresident_sourcing",
@@ -286,7 +287,7 @@
       "form": "Form 1NPR lines 1-75 (2026: stillborn credit line 42, lines 42-45 renumbered 43-46); Schedule 1 lines 5-11; Schedule 2",
       "authority": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-inst.pdf",
       "status": "partial",
-      "gap": "Form 1NPR for part-year residents is figured for 2024, 2025 and 2026: column A from the federal return, column B from the residency split (W-2 state lines; other items by days unless assigned), line 32 = line 30 / line 31 to four places rounded (1.0000 when either is zero, never over 1), tax on the larger of lines 30 and 31 less the standard deduction for the line 31 income and the full exemptions, times the ratio; itemized deduction credit (Schedule 1 line 11) and school property tax credit (line 43c / 2026 44c) prorated; blind worker, Schedule CR, farmland, repayment and veterans credits as on Form 1; married couple credit on each spouse's column B wages; child care, stillborn child, working families, earned income and homestead credits 0 (full-year residents only). Remaining: Schedule M is not figured line by line — the Form 1 Schedule AD additions and Schedule SB subtractions are put in column B by the share of the income line each adjusts (municipal interest by interest, capital gain by capital gain, refunds, unemployment, Social Security and retirement by their lines) and the rest by days of residence; column B adjustments (lines 17-28) follow the residency split of all adjustments; the Schedule I adjustment is in column B by days; one set of residency dates is used for both spouses (a joint return with one full-year resident spouse may claim the child care, stillborn and earned income credits: not figured); wages of a resident of Illinois, Indiana, Kentucky or Michigan (reciprocity) and Schedule OS line 50 are WP-M2.",
+      "gap": "Form 1NPR for part-year residents is figured for 2024, 2025 and 2026: column A from the federal return, column B from the residency split (W-2 state lines; other items by days unless assigned), line 32 = line 30 / line 31 to four places rounded (1.0000 when either is zero, never over 1), tax on the larger of lines 30 and 31 less the standard deduction for the line 31 income and the full exemptions, times the ratio; itemized deduction credit (Schedule 1 line 11) and school property tax credit (line 43c / 2026 44c) prorated; blind worker, Schedule CR, farmland, repayment and veterans credits as on Form 1; married couple credit on each spouse's column B wages; child care, stillborn child, working families, earned income and homestead credits 0 (full-year residents only). Line 50: Schedule OS (line 31 = Form 1NPR line 30; line 33 = line 46 less lines 47-49). Remaining: Schedule M is not figured line by line — the Form 1 Schedule AD additions and Schedule SB subtractions are put in column B by the share of the income line each adjusts (municipal interest by interest, capital gain by capital gain, refunds, unemployment, Social Security and retirement by their lines) and the rest by days of residence; column B adjustments (lines 17-28) follow the residency split of all adjustments; the Schedule I adjustment is in column B by days; one set of residency dates is used for both spouses (a joint return with one full-year resident spouse may claim the child care, stillborn and earned income credits: not figured); wages earned in Wisconsin during the nonresident period by a resident of Illinois, Indiana, Kentucky or Michigan (reciprocity) are left with the nonresident Form 1NPR, not yet built; lines 61a-61b take the Form 1 farmland preservation credit although the instructions say part-year residents do not fill them in.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://www.revenue.wi.gov/TaxForms2025/2025-Form1NPR-Inst.pdf",
