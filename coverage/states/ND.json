@@ -250,12 +250,20 @@
     {
       "id": "ND.part_year",
       "category": "part_year",
-      "title": "Part-year resident return",
-      "form": "Schedule ND-1NR",
-      "authority": "https://www.tax.nd.gov/individual-income-tax",
-      "status": "not_modeled",
-      "gap": "No move dates; part-year residents cannot be modeled.",
-      "verified": null
+      "title": "Part-year resident return (Form ND-1 with Schedule ND-1NR income ratio)",
+      "form": "Schedule ND-1NR lines 1-23; Form ND-1 lines 6, 13, 18-22",
+      "authority": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28724-schedule-nd-1nr-2025.pdf",
+      "status": "partial",
+      "gap": "Schedule ND-1NR is figured for part-year residents for 2024, 2025 and 2026 (2026 with the 2025 schedule): Form ND-1 through line 19 with the part-year capital gain worksheet (lines 4a-4d: line 3 times the North Dakota share of Form 1040 line 7, since Schedule D is not split by period) and line 13 (40% of the qualified dividends in Column B); Column A from the federal return and Column B from the residency split (W-2 state lines; other items by days unless assigned) less the exempt portions entered on ND-1 lines 5, 8, 9, 11, 14 and 15; adjustments 10 (student loan interest by days), 12 (self-employment lines by self-employment income), 13 (IRA by earned income), 14 (the rest, including HSA, by line 9 B over A); line 20 to four decimals (1 when line 18 exceeds line 19, 0 when line 18 is zero); line 23 = Tax Table tax on line 19 x ratio = ND-1 line 20; marriage penalty credit worksheet on the part-year line 18 with lines 15-16. Remaining: line 11 moving expenses and the Schedule 1 'other' lines are not separated and take the income ratio; typed exempt amounts (ND-1 line 7, Schedule ND-1SA lines 4, 5, 10) and the nonresident-period active-duty pay (line 10) are not taken out of Column B; Schedule ND-1FA farm averaging is not applied; line 21 credit for tax paid to another state (Schedule ND-1CR) and Minnesota/Montana reciprocity are WP-M2.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://www.tax.nd.gov/sites/www/files/documents/forms/individual/2025-iit/28724-schedule-nd-1nr-2025.pdf",
+        "finding": "Schedule ND-1NR 2024 (2024-iit/28724-schedule-nd-1-nr-2024.pdf) and 2025 (2025-iit/28724-schedule-nd-1nr-2025.pdf) read 2026-12-02, the same lines and instructions: Column A from the federal return, Column B the portion reportable to North Dakota (all items received while a resident, North Dakota-source items while a nonresident; only the taxable portion of amounts exempted on ND-1 lines 5, 7-11, 14, 15 or Schedule ND-1SA lines 4, 5, 10; no U.S. obligation interest on line 2; social security by the taxable fraction of gross benefits received while a resident); line 10 'If you were a part-year resident, enter expenses paid while a North Dakota resident'; line 12 by self-employment income, line 13 by earned income, line 14 HSA by North Dakota income over total income; lines 16-20 with 'Round to nearest four decimal places. If line 18 is more than line 19, enter 1'; lines 21-23 Tax Table tax on ND-1 line 19 times the ratio to ND-1 line 20. 2024 and 2025 Individual Income Tax booklets: ND-1 line 13 for part-year residents 40% of the qualified dividends on Schedule ND-1NR line 2 Column B; capital gain worksheet lines 4a-4d for part-year residents; line 20 and the marriage penalty credit worksheet lines 15-16 (ratio from Schedule ND-1NR line 20); line 21 Schedule ND-1CR for part-year residents. No official worked example."
+      },
+      "engineFile": "src/state-rules/nd.ts",
+      "engineAnchor": "function computeNdPartYear(ctx: StateContext, rules: NdYearRules)",
+      "testFile": "coverage/cases/states/ND.json",
+      "testAnchor": "ND.2025.part_year_single_move_out"
     },
     {
       "id": "ND.eitc",
