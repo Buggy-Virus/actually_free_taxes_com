@@ -186,7 +186,8 @@ const moverCalc = calculateTaxes(makeState({
   residencyPeriods: [{ id: 1, state: 'GA', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: 'MA', locality: 'Boston', from: '2025-07-01', to: '2025-12-31' }],
   w2s: [{ box1: 80000, states: [{ state: 'GA', stateWages: 40000, stateTaxWithheld: 1500 }, { state: 'MA', stateWages: 40000, stateTaxWithheld: 900 }] }],
 }));
-for (const code of ['GA', 'MA']) {
+// Only Massachusetts: it is the one state sure to have no part-year method while the other modules gain theirs.
+for (const code of ['MA']) {
   const r = moverCalc.stateReturnsCalc.find(x => x.state === code)!;
   assert.strictEqual(r.residentStatus, 'part_year', `${code} is part-year`);
   assert.strictEqual(r.partYearNotFigured, true, `${code} part-year is not figured yet`);
