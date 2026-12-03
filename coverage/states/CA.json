@@ -272,13 +272,19 @@
       "id": "CA.credit_other_states",
       "category": "credit_other_states",
       "title": "Credit for net income taxes paid to other states (Schedule S)",
-      "form": "Schedule S; Form 540, credit code 187",
+      "form": "Schedule S; Form 540 line 43 / Form 540NR line 58, credit code 187",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-s-instructions.html",
       "status": "partial",
-      "engineAnchor": "legacyOtherStateCredit(ctx, lines['35'], lines['17'])",
-      "gap": "Until WP-M2 the module uses the old generic formula (lower of the other state's tax and CA tax times the share of income) on line 43. Schedule S rules (no credit for tax paid to AZ, GU, OR, VA; double-taxed income over CA AGI) are WP-M2.",
-      "verified": null,
-      "engineFile": "src/state-rules/ca.ts"
+      "engineAnchor": "function caOtherStateCredit(ctx: StateContext, _rules: CaYearRules, home: OtherStateCreditHome): OtherStateCreditResult {",
+      "gap": "Schedule S Part II (lines 2-12) is figured per state on Form 540 (line 43), on Form 540NR for part-year residents and for nonresidents who live in Arizona, Oregon or Virginia (line 58). Residents get it only for the listed states (General Information C); double-taxed income is the income received while a California resident that the income split sources to the other state, limited to the income that state taxed (its return's creditBase). Remaining: Part I is not asked item by item; California's own sourcing rules (independent contractors where the benefit is received, intangibles where the owner lives) are followed only as far as the income split assigns items; Virginia dual residents, DC dual residents and unincorporated business tax, NH and TN business taxes, Guam, pass-through entity taxes and the PTE elective tax adjustment are not offered.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-s-instructions.html",
+        "finding": "2025 and 2024 Schedule S instructions and forms read 2026-12-03 (2024 adds that Indiana is no longer a reverse credit state from 2017): residents may claim the credit for the listed states (AL, AS, AR, CO, CT, DE, DC dual residents/UBT, GA, HI, ID, IL, IN, IA, KS, KY, LA, ME, MD, MA, MI, MN, MS, MO, MT, NE, NH business profits tax, NJ, NM, NY, NC, ND, OH, OK, PA, PR, RI, SC, TN excise, UT, VT, VI, VA dual residents, WV, WI), only on income with a source in the other state under California law; nonresidents who are residents of AZ, GU, OR or VA may claim it. Line 2 Form 540 line 48 / 540NR line 63 without the credit; line 4 Form 540 line 17 / 540NR line 32; lines 5 and 10 four places, not over 1.0000; line 9 residents only the items taxed by the other state, nonresidents total AGI taxed by the state of residence; line 12 the smaller of lines 6 and 11, code 187. 540NR booklet 2025: code 187 on lines 58-60, not prorated."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.nonresident_az_resident_schedule_s"
     },
     {
       "id": "CA.reciprocity",
@@ -286,23 +292,35 @@
       "title": "No reciprocal agreements; reverse-credit arrangement with AZ, OR, VA, GU",
       "form": "Form 540NR, Schedule S",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540-s-instructions.html",
-      "status": "partial",
+      "status": "implemented",
       "engineAnchor": "reciprocalWith: [],",
-      "gap": "The CA module lists no reciprocal states. The legacy AZ rule still lists CA, so a CA resident's AZ wages are treated as exempt from AZ tax; the reverse-credit arrangements with AZ, OR, VA and GU are WP-M2.",
-      "verified": null,
-      "engineFile": "src/state-rules/ca.ts"
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540-s-instructions.html",
+        "finding": "Schedule S instructions 2025 and 2024, General Information C and D: no reciprocity; credit lists for residents and for nonresidents of AZ, GU, OR, VA."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "notes": "WP-M2 (2026-12-03): no reciprocal states (California appears on no state's reciprocity list). The reverse credit is module otherStateCredit.nonresidentCreditFor ['AZ', 'OR', 'VA']: a California nonresident who lives there takes Schedule S on Form 540NR and the home state gives no credit for California tax. Arizona's old reciprocalWith entry for CA is removed (AZ.reciprocity). Guam is not a state code here.",
+      "testFile": "coverage/cases/states/AZ.json",
+      "testAnchor": "AZ.2025.nonresident_ca_resident_form_309"
     },
     {
       "id": "CA.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident Form 540NR: tax on total income times CA-source ratio",
+      "title": "Nonresident Form 540NR: tax on total income times the California-source share",
       "form": "Form 540NR, Schedule CA (540NR)",
-      "authority": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.html",
+      "authority": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) =>",
-      "gap": "Until WP-M2 the module keeps the old approximation: CA-source income less the standard deduction through the year's schedule. Form 540NR (tax on all income times the CA ratio, prorated exemption credits) is WP-M2.",
-      "verified": null,
-      "engineFile": "src/state-rules/ca.ts"
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'FTB Form 540NR (nonresident)', compute: computeCaPartYear },",
+      "gap": "Form 540NR for nonresidents is figured as for part-year residents (CA.part_year) with Schedule CA (540NR) column E the California-source part of each line from the income split (W-2 state lines; 1099s, K-1s, rentals and business with a California state or assigned to California). Remaining: as CA.part_year (adjustments follow the line they modify; FTB 3514 credits, Schedule P AMT and Schedule G-1 not figured); the renter's credit is never claimed (it needs a California principal residence); the child and dependent care credit is the full-year figure with a note.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
+        "finding": "540NR booklets 2024 and 2025 read 2026-12-01 and 2026-12-03: one form for nonresidents and part-year residents; Schedule CA (540NR) column E is California-source income for a nonresident; lines 31-42 and Part IV as in CA.part_year; lines 58-60 special credits (code 187 Schedule S) not prorated."
+      },
+      "engineFile": "src/state-rules/ca.ts",
+      "testFile": "coverage/cases/states/CA.json",
+      "testAnchor": "CA.2025.nonresident_nv_wages"
     },
     {
       "id": "CA.part_year",
@@ -311,7 +329,7 @@
       "form": "Form 540NR",
       "authority": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
       "status": "partial",
-      "gap": "Form 540NR for part-year residents is figured (lines 31-42 by the ratio method, Schedule CA (540NR) column E, Part IV, exemption credits prorated by line 38, lines 51-55, renter's credit, Behavioral Health Services Tax) for 2024 and 2025; 2026 uses the module's provisional 2026 figures (no 2026 540NR booklet published when read). Remaining: column E is the residency split of each federal line (income items split by days unless assigned) with Schedule CA adjustments following the line they modify, not the per-line part-year worksheet rules (IRA and other Section C adjustments by their own ratios); FTB 3514 credits (CalEITC, YCTC, FYTC), Schedule P AMT and Schedule G-1 are not figured for part-year; the credit for taxes paid to other states (Schedule S) is WP-M2; the renter's credit test (six months of rent on a California principal residence) is read as six months of California residence.",
+      "gap": "Form 540NR for part-year residents is figured (lines 31-42 by the ratio method, Schedule CA (540NR) column E, Part IV, exemption credits prorated by line 38, lines 51-55, renter's credit, Behavioral Health Services Tax) for 2024 and 2025; 2026 uses the module's provisional 2026 figures (no 2026 540NR booklet published when read). Remaining: column E is the residency split of each federal line (income items split by days unless assigned) with Schedule CA adjustments following the line they modify, not the per-line part-year worksheet rules (IRA and other Section C adjustments by their own ratios); FTB 3514 credits (CalEITC, YCTC, FYTC), Schedule P AMT and Schedule G-1 are not figured for part-year; Schedule S is figured on line 58 (see CA.credit_other_states); the renter's credit test (six months of rent on a California principal residence) is read as six months of California residence.",
       "verified": {
         "date": "2026-12-01",
         "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",

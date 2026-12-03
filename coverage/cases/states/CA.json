@@ -3294,6 +3294,154 @@
         "stateReturnsCalc.CA.lines.42": 745,
         "stateReturnsCalc.CA.refund": 155
       }
+    },
+    {
+      "id": "CA.2025.nonresident_nv_wages",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540nr-booklet.pdf",
+      "sourceNote": "2025 Form 540NR booklet and tax rate schedule X. Single, resident of Nevada all year. California W-2 60,000 (California tax withheld 2,000), Nevada W-2 60,000. Lines 13-17 AGI from all sources 120,000; line 18 standard deduction 5,706; line 19 = 114,294; line 31 = schedule X: 3,201.97 + (114,294 - 72,724) x 9.3% = 7,067.98 -> 7,068; line 11 exemption credit 153. Schedule CA (540NR) line 27 column E (California-source wages) 60,000 = line 32. Part IV line 3 = 60,000 / 120,000 = .5000; line 4 = 5,706 x .5 = 2,853; line 5 = line 35 = 57,147. Line 36 = 7,068 / 114,294 = .06184 -> .0618; line 37 = 57,147 x .0618 = 3,531.68 -> 3,532. Line 38 = 57,147 / 114,294 = .5000; line 39 = 153 x .5 = 76.50 -> 77. Line 40 = 3,455 = line 42 = line 63 = line 74. Line 81 withheld 2,000; amount owed 1,455.",
+      "covers": [
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.residentStatus": "non_resident",
+        "stateReturnsCalc.CA.lines.19": 114294,
+        "stateReturnsCalc.CA.lines.31": 7068,
+        "stateReturnsCalc.CA.lines.32": 60000,
+        "stateReturnsCalc.CA.lines.IV-4": 2853,
+        "stateReturnsCalc.CA.lines.35": 57147,
+        "stateReturnsCalc.CA.lines.36-x10000": 618,
+        "stateReturnsCalc.CA.lines.37": 3532,
+        "stateReturnsCalc.CA.lines.39": 77,
+        "stateReturnsCalc.CA.lines.63": 3455,
+        "stateReturnsCalc.CA.totalTax": 3455,
+        "stateReturnsCalc.CA.amountOwed": 1455
+      }
+    },
+    {
+      "id": "CA.2024.nonresident_nv_wages",
+      "jurisdiction": "CA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2024/2024-540nr-booklet.pdf",
+      "sourceNote": "2024 Form 540NR booklet and tax rate schedule X. Single, resident of Nevada all year. California W-2 50,000 (California tax withheld 1,500), Nevada W-2 70,000. Line 17 = 120,000; line 18 = 5,540; line 19 = 114,460; line 31 = 3,108.72 + (114,460 - 70,606) x 9.3% = 7,187.14 -> 7,187; exemption credit 149. Line 32 = column E 50,000. Part IV line 3 = 50,000 / 120,000 = .4167; line 4 = 5,540 x .4167 = 2,308.52 -> 2,309; line 35 = 47,691. Line 36 = 7,187 / 114,460 = .06279 -> .0628; line 37 = 47,691 x .0628 = 2,994.99 -> 2,995. Line 38 = 47,691 / 114,460 = .4167; line 39 = 149 x .4167 = 62.09 -> 62. Line 42 = 2,933 = line 63. Withheld 1,500; owed 1,433.",
+      "covers": [
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 70000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CA.residentStatus": "non_resident",
+        "stateReturnsCalc.CA.lines.31": 7187,
+        "stateReturnsCalc.CA.lines.35": 47691,
+        "stateReturnsCalc.CA.lines.37": 2995,
+        "stateReturnsCalc.CA.lines.39": 62,
+        "stateReturnsCalc.CA.lines.63": 2933,
+        "stateReturnsCalc.CA.totalTax": 2933,
+        "stateReturnsCalc.CA.amountOwed": 1433
+      }
+    },
+    {
+      "id": "CA.2025.nonresident_az_resident_schedule_s",
+      "jurisdiction": "CA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ftb.ca.gov/forms/2025/2025-540-s-instructions.html",
+      "sourceNote": "Two-state case (California nonresident credit for Arizona tax). 2025 Schedule S instructions (General Information D: nonresidents who are residents of Arizona may claim the credit; line 2 = Form 540NR line 63 without the credit; line 4 = 540NR line 32; nonresident Part I column (b) the double-taxed income in Schedule CA (540NR) column E, column (c) the part of it in the AGI taxed by the state of residence; line 9 the total AGI taxed by that state) and the 2025 540NR booklet (line 58 code 187). Single, Arizona resident all year: Arizona W-2 80,000 (Arizona withheld 2,000), California W-2 40,000 (California withheld 1,500). Arizona Form 140: AGI 120,000 - standard deduction 15,750 = 104,250 x 2.5% = 2,606.25 -> 2,606 (no Arizona credit for California tax: Form 309 instructions). Form 540NR: line 19 = 120,000 - 5,706 = 114,294, line 31 = 7,068; line 32 = 40,000; Part IV line 3 = .3333, line 4 = 5,706 x .3333 = 1,901.81 -> 1,902; line 35 = 38,098; line 36 .0618; line 37 = 38,098 x .0618 = 2,354.46 -> 2,354; line 38 = 38,098 / 114,294 = .3333; line 39 = 153 x .3333 = 51; line 42 = 2,303. Schedule S: line 2 = 2,303; lines 3 and 8 = 40,000; line 4 = 40,000; line 5 = 1.0000; line 6 = 2,303; line 7 = 2,606; line 9 = 120,000; line 10 = .3333; line 11 = 2,606 x .3333 = 868.58 -> 869; line 12 = 869 -> line 58. Line 63 = 2,303 - 869 = 1,434; withheld 1,500, refund 66.",
+      "covers": [
+        "CA.credit_other_states",
+        "CA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AZ",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 80000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.46": 2606,
+        "stateReturnsCalc.AZ.lines.51": 0,
+        "stateReturnsCalc.CA.residentStatus": "non_resident",
+        "stateReturnsCalc.CA.lines.42": 2303,
+        "stateReturnsCalc.CA.lines.S-AZ-7": 2606,
+        "stateReturnsCalc.CA.lines.S-AZ-10-x10000": 3333,
+        "stateReturnsCalc.CA.lines.S-AZ-11": 869,
+        "stateReturnsCalc.CA.lines.S-AZ-12": 869,
+        "stateReturnsCalc.CA.lines.58": 869,
+        "stateReturnsCalc.CA.lines.63": 1434,
+        "stateReturnsCalc.CA.totalTax": 1434,
+        "stateReturnsCalc.CA.refund": 66
+      }
     }
   ]
 }
