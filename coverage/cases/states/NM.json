@@ -2033,6 +2033,297 @@
     "stateReturnsCalc.NM.lines.33": 36,
     "stateReturnsCalc.NM.amountOwed": 36
    }
+  },
+  {
+   "id": "NM.2025.nonresident_nv_wages",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
+   "sourceNote": "2025 Schedule PIT-B with its instructions (Table B-1 non-resident: wages 'earned inside New Mexico or that came from services performed in New Mexico'; Table B-2: nonresidents enter zero interest and dividends; line 12 = line 11 column 2 / column 1 to four decimal places of the percentage; line 13 the tax on PIT-1 line 17; line 14 = 12 x 13 to PIT-1 line 18) and the 2025 PIT-1 instructions (PIT-RC rebates and the working families tax credit need New Mexico residence). Single, Nevada resident. New Mexico W-2 40,000 (New Mexico tax withheld 1,800), Nevada W-2 60,000, interest 1,000. PIT-1 line 9 = 101,000; line 12 = 15,750; line 17 = 85,250; rate table tax on 85,250 = 3,635. PIT-B line 11: column 1 = 101,000, column 2 = 40,000; line 12 = 39.6040%; line 14 = 3,635 x .396040 = 1,439.61 -> 1,440 = PIT-1 line 18 = 22 = 23. Lines 24 and 25 = 0; withheld 1,800: refund 360.",
+   "covers": [
+    "NM.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "NV",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 40000,
+        "stateTaxWithheld": 1800
+       }
+      ]
+     },
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "NV",
+        "stateWages": 60000
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "interest": 1000
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.residentStatus": "non_resident",
+    "stateReturnsCalc.NM.lines.17": 85250,
+    "stateReturnsCalc.NM.lines.B-11-1": 101000,
+    "stateReturnsCalc.NM.lines.B-11-2": 40000,
+    "stateReturnsCalc.NM.lines.B-2-2": 0,
+    "stateReturnsCalc.NM.lines.B-12-x1000000": 396040,
+    "stateReturnsCalc.NM.lines.B-13": 3635,
+    "stateReturnsCalc.NM.lines.18": 1440,
+    "stateReturnsCalc.NM.lines.22": 1440,
+    "stateReturnsCalc.NM.lines.24": 0,
+    "stateReturnsCalc.NM.lines.25": 0,
+    "stateReturnsCalc.NM.totalTax": 1440,
+    "stateReturnsCalc.NM.refund": 360
+   },
+   "jurisdiction": "NM"
+  },
+  {
+   "id": "NM.2024.nonresident_mfj_no_pit_rc",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/efeb0b3f-5393-49b4-b2a8-a5c72ef37e90/PITbook2024.pdf",
+   "sourceNote": "2024 PIT packet (PITbook2024.pdf): Schedule PIT-B instructions (non-resident wages for services performed in New Mexico; line 12 four decimal places; line 13 tax on PIT-1 line 17; line 14 to PIT-1 line 18) and Schedule PIT-RC ('I was a resident of New Mexico during any part of the tax year'). Married filing jointly, Nevada residents, one child born 2023. Taxpayer's New Mexico W-2 50,000 (New Mexico tax withheld 1,500), spouse's Nevada W-2 30,000. PIT-1 line 9 = 80,000; line 12 = 29,200; line 17 = 50,800; rate table tax (2024 joint) = 2,079. PIT-B line 12 = 62.5000%; line 14 = 1,299.38 -> 1,299 = PIT-1 line 18. No child income tax credit or other PIT-RC credit and no working families tax credit (nonresidents): line 24 = 25 = 0; withheld 1,500: refund 201.",
+   "covers": [
+    "NM.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "NV",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 50000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     },
+     {
+      "box1": 30000,
+      "owner": "spouse",
+      "states": [
+       {
+        "state": "NV",
+        "stateWages": 30000
+       }
+      ]
+     }
+    ],
+    "dependents": {
+     "list": [
+      {
+       "id": 1,
+       "name": "Baby",
+       "dateOfBirth": "2023-03-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.residentStatus": "non_resident",
+    "stateReturnsCalc.NM.lines.B-12-x1000000": 625000,
+    "stateReturnsCalc.NM.lines.B-13": 2079,
+    "stateReturnsCalc.NM.lines.18": 1299,
+    "stateReturnsCalc.NM.lines.24": 0,
+    "stateReturnsCalc.NM.lines.25": 0,
+    "stateReturnsCalc.NM.totalTax": 1299,
+    "stateReturnsCalc.NM.refund": 201
+   },
+   "jurisdiction": "NM"
+  },
+  {
+   "id": "NM.2025.resident_az_wages_line20_worksheet",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+   "sourceNote": "2025 PIT-1 instructions, line 20 and the 'Line 20. Worksheet for Computation of Allowable Credit for Taxes Paid to Other States by New Mexico Residents' (column 1 New Mexico, column 2 the other state: line 1 tax due; line 2 taxable income it was figured on, after the state's allocation and apportionment; line 3 = 1 / 2 to four decimal places; line 4 income taxed by both, not more than line 2; line 5 = 3 x 4; line 6 the lesser line 5, not more than column 1 line 1). Single New Mexico resident: Arizona W-2 30,000 (Arizona tax withheld 700), New Mexico W-2 50,000 (New Mexico tax withheld 2,000). Arizona Form 140NR as this app figures it: taxable income 24,094, tax 602. PIT-1 line 17 = 64,250; line 18 = 2,611. Worksheet: column 1 line 3 = 2,611 / 64,250 = .0406, line 4 = 30,000, line 5 = 1,218; column 2 line 3 = 602 / 24,094 = .0250, line 4 = 24,094, line 5 = 602.35 -> 602; line 6 = 602. Line 22 = 2,009; withheld 2,000: tax due 9.",
+   "covers": [
+    "NM.credit_other_states"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "NM",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "AZ",
+        "stateWages": 30000,
+        "stateTaxWithheld": 700
+       }
+      ]
+     },
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 50000,
+        "stateTaxWithheld": 2000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.residentStatus": "resident",
+    "stateReturnsCalc.NM.lines.W20-AZ-1-1": 2611,
+    "stateReturnsCalc.NM.lines.W20-AZ-2-1": 64250,
+    "stateReturnsCalc.NM.lines.W20-AZ-3-1-x10000": 406,
+    "stateReturnsCalc.NM.lines.W20-AZ-5-1": 1218,
+    "stateReturnsCalc.NM.lines.W20-AZ-1-2": 602,
+    "stateReturnsCalc.NM.lines.W20-AZ-2-2": 24094,
+    "stateReturnsCalc.NM.lines.W20-AZ-3-2-x10000": 250,
+    "stateReturnsCalc.NM.lines.W20-AZ-5-2": 602,
+    "stateReturnsCalc.NM.lines.W20-AZ-6": 602,
+    "stateReturnsCalc.NM.lines.20": 602,
+    "stateReturnsCalc.NM.lines.22": 2009,
+    "stateReturnsCalc.NM.creditForOtherStates": 602,
+    "stateReturnsCalc.NM.amountOwed": 9,
+    "stateReturnsCalc.AZ.totalTax": 602
+   },
+   "jurisdiction": "NM"
+  },
+  {
+   "id": "NM.2025.resident_ny_wages_apportioned_taxable_income",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+   "sourceNote": "2025 PIT-1 line 20 worksheet (column 2 line 2: 'If applicable, enter the state's taxable income after applying the state's allocation and apportionment percentage'). Single New Mexico resident: New York W-2 30,000 (New York tax withheld 1,500), New Mexico W-2 50,000 (New Mexico tax withheld 2,000). New York IT-203 as this app figures it: New York taxable income 72,000 on all income, income percentage 30,000 / 80,000 = 37.5%, tax 1,424; after the percentage the taxable income is 72,000 x .375 = 27,000 (this app's reading of 'after applying the state's allocation and apportionment percentage': the state's share of federal AGI). Column 1: 2,611 / 64,250 = .0406, line 4 = 30,000, line 5 = 1,218. Column 2: 1,424 / 27,000 = .0527, line 4 = 27,000, line 5 = 1,422.90 -> 1,423. Line 6 = 1,218 = PIT-1 line 20; line 22 = 1,393; withheld 2,000: refund 607.",
+   "covers": [
+    "NM.credit_other_states"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "NM",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "NY",
+        "stateWages": 30000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     },
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 50000,
+        "stateTaxWithheld": 2000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.NM.residentStatus": "resident",
+    "stateReturnsCalc.NM.lines.W20-NY-2-2": 27000,
+    "stateReturnsCalc.NM.lines.W20-NY-3-2-x10000": 527,
+    "stateReturnsCalc.NM.lines.W20-NY-5-2": 1423,
+    "stateReturnsCalc.NM.lines.W20-NY-5-1": 1218,
+    "stateReturnsCalc.NM.lines.W20-NY-6": 1218,
+    "stateReturnsCalc.NM.lines.20": 1218,
+    "stateReturnsCalc.NM.lines.22": 1393,
+    "stateReturnsCalc.NM.refund": 607,
+    "stateReturnsCalc.NY.totalTax": 1424
+   },
+   "jurisdiction": "NM"
+  },
+  {
+   "id": "NM.2025.part_year_az_rent_line20_worksheet",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+   "sourceNote": "2025 PIT-1 instructions, line 20 ('If you file a Schedule PIT-B, a credit for tax paid to another state is only allowed when you enter income that must be allocated or apportioned to New Mexico in PIT-B, column 2') and the line 20 worksheet (New Mexico line 2: 'PIT-1, line 17 (New Mexico Taxable Income) multiplied by the New Mexico percentage, if any, on PIT-B, line 12'). Single; Arizona resident January 1 - June 30, New Mexico resident July 1 - December 31. Arizona W-2 20,000 (Arizona tax withheld 300), New Mexico W-2 40,000 (New Mexico tax withheld 1,500), Arizona rental 3,650 split by days (1,810 / 1,840). Arizona Form 140PY as this app figures it: taxable income 7,900, tax 198. PIT-1 line 17 = 47,900; PIT-B line 11 = 63,650 / 41,840; line 12 = 65.7345%; line 14 = 1,210 = PIT-1 line 18. Worksheet column 1: line 2 = 47,900 x .657345 = 31,486.83 -> 31,487; line 3 = 1,210 / 31,487 = .0384; line 4 = 1,840 (Arizona rent received while a New Mexico resident, in PIT-B column 2); line 5 = 70.66 -> 71. Column 2: line 3 = 198 / 7,900 = .0251; line 4 = 1,840; line 5 = 46.18 -> 46. Line 6 = 46 = PIT-1 line 20; line 22 = 1,164; withheld 1,500: refund 336.",
+   "covers": [
+    "NM.credit_other_states",
+    "NM.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "NM",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "AZ",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "NM",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "AZ",
+        "stateWages": 20000,
+        "stateTaxWithheld": 300
+       }
+      ]
+     },
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "NM",
+        "stateWages": 40000,
+        "stateTaxWithheld": 1500
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "scheduleERental": {
+      "grossRents": 3650,
+      "expenses": 0,
+      "depreciation": 0,
+      "propertyState": "AZ"
+     }
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.NM.residentStatus": "part_year",
+    "stateReturnsCalc.NM.lines.18": 1210,
+    "stateReturnsCalc.NM.lines.W20-AZ-2-1": 31487,
+    "stateReturnsCalc.NM.lines.W20-AZ-3-1-x10000": 384,
+    "stateReturnsCalc.NM.lines.W20-AZ-5-1": 71,
+    "stateReturnsCalc.NM.lines.W20-AZ-2-2": 7900,
+    "stateReturnsCalc.NM.lines.W20-AZ-3-2-x10000": 251,
+    "stateReturnsCalc.NM.lines.W20-AZ-5-2": 46,
+    "stateReturnsCalc.NM.lines.W20-AZ-6": 46,
+    "stateReturnsCalc.NM.lines.20": 46,
+    "stateReturnsCalc.NM.lines.22": 1164,
+    "stateReturnsCalc.NM.refund": 336,
+    "stateReturnsCalc.AZ.totalTax": 198
+   },
+   "jurisdiction": "NM"
   }
  ]
 }

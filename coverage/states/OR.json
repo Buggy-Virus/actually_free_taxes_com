@@ -262,18 +262,20 @@
     {
       "id": "OR.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for income taxes paid to another state",
-      "form": "Schedule OR-ASC, credit code 800",
-      "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-inst_101-040-1_2025.pdf",
+      "title": "Credit for income taxes paid to another state (credit code 802)",
+      "form": "Schedule OR-ASC Section D / OR-ASC-NP Section G (2024: F), credit code 802",
+      "authority": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines",
-      "gap": "The credit for income taxes paid to another state (OR-ASC codes 800 / 802) still uses the old generic formula (lower of the other state's tax and Oregon tax times other-state wages over income) until WP-M2 implements Oregon's computation.",
+      "engineAnchor": "export function orOtherStateCredit(ctx: StateContext, _rules: OrYearRules, home: OtherStateCreditHome): OtherStateCreditResult {",
+      "gap": "Credit code 802 is figured per state: full-year residents (OR-40 line 27) for every state but Arizona, California, Indiana and Virginia, the smallest of the Oregon tax after other credits, the tax paid and Formula I; nonresidents living in those four (OR-40-N line 52, reverse credit: those states give no credit for Oregon tax) and part-year residents (OR-40-P line 51: resident period as a resident, nonresident period for those four with Formula II). Remaining: the mutually-taxed income is the income the engine's split sources to the other state (federal AGI amounts, without Oregon modifications tied to it, and without the other state's own exclusions); the other state's tax is its tax as this app figures it; a part-year return splits the Oregon tax and modified AGI between the periods by the Oregon column's AGI of each period (the publication does not say how) and prorates the other state's tax by income for the resident period; carryforward credits are not taken before the credit; code 815 (pass-through entity taxes), the sale-of-residence credit and amended-return claims when one of the four states refuses its credit are not offered.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-03",
         "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
-        "finding": "OR-17 (2025) credit code 802: income taxes paid to another state on mutually-taxed income, claimed on Schedule OR-ASC Section D with the state's postal code."
+        "finding": "Publication OR-17 2025 (Rev. 01-29-26) pages 99-103, 'Income taxes paid to another state on mutually-taxed income' (ORS 316.082, 316.131), credit code 802: 'Oregon is one of five states that allow a credit to be claimed by a nonresident for tax paid to the nonresident's home state'; the other four are Arizona, California, Indiana and Virginia; full-year residents claim the credit on the Oregon return only for states other than those four; full-year resident: smallest of Oregon tax after all other credits, tax actually paid, Formula I = modified AGI taxed by both states / modified AGI x Oregon tax after all other credits ('Full-year residents don't use Formula II'); nonresident: smallest of the Oregon tax, tax paid to the home state, Formula I and Formula II = modified AGI taxed by both / total income on the other state's return x other state's tax after all other credits; part-year residents: resident period (states other than the four, no Formula II) plus nonresident period (only the four); Oregon tax after all other credits excludes the kicker, the sale-of-residence credit, claim of right and PTE-E credits; modified AGI excludes the federal tax subtraction; examples Manar ($300), Ezra ($178), Mary ($100); claimed on OR-ASC section D or OR-ASC-NP with code 802 and the state's postal code; no carryforward. 2025 Schedule OR-ASC-NP: Section G standard credits (codes 800-834, state abbreviation for 802 or 815) to OR-40-N line 52 / OR-40-P line 51."
       },
-      "engineFile": "src/state-rules/or.ts"
+      "engineFile": "src/state-rules/or.ts",
+      "testAnchor": "OR.2025.resident_il_wages_code802",
+      "testFile": "coverage/cases/states/OR.json"
     },
     {
       "id": "OR.reciprocity",
@@ -283,24 +285,30 @@
       "status": "implemented",
       "engineAnchor": "reciprocalWith: [], // Oregon has no reciprocal wage agreement with any state",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
-        "finding": "Oregon has no wage reciprocity agreement; nonresidents are taxed on Oregon-source income (OR-40-N)."
+        "date": "2026-12-03",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+        "finding": "Publication OR-17 2025 and the 2025 Form OR-40-N / OR-40-P instructions name no reciprocal wage agreement; nonresidents are taxed on Oregon-source income ('wages ... while physically working within Oregon'); the 'Nonresident reciprocity' paragraph under credit code 802 is a credit arrangement with Arizona, California, Indiana and Virginia."
       },
       "engineFile": "src/state-rules/or.ts",
-      "notes": "WP-M2 (2026-12-03): Oregon has no reciprocal wage agreement, and Arizona no longer lists Oregon (its arrangement is a credit rule: an Oregon resident takes Arizona Form 309 on Form 140NR; AZ.reciprocity). California's Schedule S likewise credits Oregon residents on Form 540NR."
+      "notes": "WP-M2 (2026-12-03): Oregon has no reciprocal wage agreement, and Arizona no longer lists Oregon (its arrangement is a credit rule: an Oregon resident takes Arizona Form 309 on Form 140NR; AZ.reciprocity). California's Schedule S likewise credits Oregon residents on Form 540NR. Publication OR-17 2025 (credit code 802) names Arizona, California, Indiana and Virginia as the states that, with Oregon, credit a nonresident for tax paid to the home state; this is a credit rule, not wage reciprocity: Oregon nonresidents from those states file Form OR-40-N and take the credit there (OR.credit_other_states). Checked against the other modules: az.ts (Oregon on AZ_NO_RESIDENT_CREDIT and AZ_NONRESIDENT_CREDIT_FOR), ca.ts (Oregon not on CA_RESIDENT_CREDIT, on CA_NONRESIDENT_CREDIT_FOR), va.ts (Oregon on VA_OSC_NONRESIDENT) and in.ts (Oregon on IN_REVERSE_CREDIT, Group C) all agree with Publication OR-17."
     },
     {
       "id": "OR.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident return OR-40-N: tax on all income times Oregon percentage",
+      "title": "Nonresident return OR-40-N: Oregon-source income less deductions x Oregon percentage",
       "form": "Form OR-40-N",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "The module keeps the old approximation (Oregon-source income less the full standard deduction, now on the year's Chart S or J) until WP-M2. Form OR-40-N figures tax on total income and multiplies by the Oregon percentage, prorating deductions, the federal tax subtraction and credits; not modeled.",
-      "verified": null,
-      "engineFile": "src/state-rules/or.ts"
+      "engineAnchor": "nonresident: { method: 'prorated_deductions', form: 'Form OR-40-N', compute: computeOrPartYear },",
+      "gap": "Form OR-40-N is figured for nonresidents for 2024 and 2025 (2026 on the module's provisional figures) with the part-year computation's F and S columns and the nonresident split: the Oregon column holds W-2 wages on Oregon state lines, Oregon rental property and items assigned to Oregon; line 35 the Oregon percentage; line 42 = (deduction + federal tax subtraction + modifications) x line 35; 2025 line 43 the tip and overtime modifications (codes 680, 681) in the proportion of the Oregon column's wages; line 46 the chart tax on line 45; the exemption credit, political contribution and retirement income credits, earned income credit, Kids Credit and 529 / ABLE credits prorated; the kicker in full; the credit for tax paid to the home state for residents of Arizona, California, Indiana and Virginia (OR.credit_other_states). Remaining: interest, dividends and gains count only when assigned to Oregon; the Oregon column of the adjustments uses the nonresident split, not the per-adjustment formulas; additions and subtractions tied to income follow the Oregon share of their income line; typed modifications and credits are taken as entered; installment interest is taken as entered (a nonresident figures it only on Oregon property); the Kids Credit uses the resident worksheet's qualifying income (the instructions' nonresident line 1 is 34F less lines 40, 41 and 43); Schedules OR-FIA-40-N and OR-PTE-NR are not offered; transit taxes are WP-L3.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
+        "finding": "Form OR-40-N 2025 and 2024 (form-or-40-n_101-048_<year>.pdf) and the 2025 OR-40-N / OR-40-P instructions (Rev. 12-30-25): lines 7-34 F and S columns as on Form OR-40-P; line 35 = 34S / 34F (Table 4); line 36 = line 34S; lines 37-39 deduction; line 40 federal tax liability; line 41 modifications (OR-ASC-NP D7); line 42 'Deductions and modifications multiplied by the Oregon percentage' (worksheet: lines 39 + 40 + 41 x line 35, 'These are your prorated deductions and modifications'); line 43 (2025) modifications not multiplied, OR-ASC-NP E7 (2024: charitable art donation); line 45 = 36 - 44; line 46 tax from the rate chart; line 51 exemption credit 'must be prorated by your Oregon percentage'; line 52 standard credits; 2025 lines 57 kicker, 58 withholding ... 62 EIC, 63 Kids Credit, 64 refundable credits; 2024 lines 57 withholding ... 61 EIC, 62 Kids Credit, 63 kicker, 64 refundable credits; 66 overpayment, 67 net tax, 77 net refund. Publication OR-17 2025: nonresidents claim the tip and overtime deductions as modifications 680 / 681 not multiplied by the Oregon percentage, limited to the Oregon column; vehicle loan interest as modification 658."
+      },
+      "engineFile": "src/state-rules/or.ts",
+      "testAnchor": "OR.2025.nonresident_nv_wages",
+      "testFile": "coverage/cases/states/OR.json"
     },
     {
       "id": "OR.part_year",
@@ -309,7 +317,7 @@
       "form": "Form OR-40-P",
       "authority": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
       "status": "partial",
-      "gap": "Form OR-40-P is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; no 2026 form is published): lines 7-20 F and S columns from the residency split (W-2 state lines; other items by days unless assigned); line 35 (three places, Table 4 rules, at most 100%); lines 36-44 as a full-year resident with line 44 from the rate chart formula; line 45 = line 44 x line 35; the exemption credit, political contribution (809) and retirement income (811) credits, earned income credit, Kids Credit and 529 / ABLE credits (896, 897) prorated; the kicker in full. Remaining: the Oregon column of the adjustments (21S-28S) uses the residency split of the adjustments, not the per-adjustment formulas; additions and subtractions tied to income follow the Oregon share of their income line; typed additions, subtractions, modifications (line 41) and typed credits are taken as entered; Schedules OR-FIA-40-P and OR-PTE-PY are not offered; the credit for income taxes paid to another state is WP-M2; transit and Portland-area local taxes are WP-L3.",
+      "gap": "Form OR-40-P is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; no 2026 form is published): lines 7-20 F and S columns from the residency split (W-2 state lines; other items by days unless assigned); line 35 (three places, Table 4 rules, at most 100%); lines 36-44 as a full-year resident with line 44 from the rate chart formula; line 45 = line 44 x line 35; the exemption credit, political contribution (809) and retirement income (811) credits, earned income credit, Kids Credit and 529 / ABLE credits (896, 897) prorated; the kicker in full; the credit for income taxes paid to another state (code 802, OR.credit_other_states) for the resident period and, for Arizona, California, Indiana and Virginia, the nonresident period. Remaining: the Oregon column of the adjustments (21S-28S) uses the residency split of the adjustments, not the per-adjustment formulas; additions and subtractions tied to income follow the Oregon share of their income line; the tip, overtime and vehicle loan interest deductions are taken as subtractions on line 33 (Publication OR-17 2025 has part-year residents take them as modifications 656, 657 and 658 on line 41); typed additions, subtractions, modifications (line 41) and typed credits are taken as entered; Schedules OR-FIA-40-P and OR-PTE-PY are not offered; transit and Portland-area local taxes are WP-L3.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",

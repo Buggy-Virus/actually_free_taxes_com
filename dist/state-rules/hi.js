@@ -1,4 +1,4 @@
-import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { ALLOCATION_LINES } from './residency.js';
 const DOTAX = 'https://files.hawaii.gov/tax/forms';
 const RATES = [0.014, 0.032, 0.055, 0.064, 0.068, 0.072, 0.076, 0.079, 0.0825, 0.09, 0.10, 0.11];
@@ -86,6 +86,70 @@ export function hiTax(taxable, sched, rules) {
     if (x < rules.tableLimit)
         return dollars(hiScheduleTax(Math.floor(x / 50) * 50 + 25, sched, rules));
     return dollars(hiScheduleTax(x, sched, rules));
+}
+/**
+ * Schedule CR line 12 (line 11 in 2024): the Other State and Foreign Tax Credit Worksheet of the 2024 and 2025 N-11 and
+ * N-15 instructions, lines 1-20. `home.income` is the taxable income (line 1), `home.tax` the tax of the Tax Computation
+ * Worksheet (line 13). The worksheet is one for all states: line 3 adds the income sourced to each state that taxed it
+ * (received while a Hawaii resident, and no more than the income that state taxed), line 5 the tax of each state on that
+ * income (a return's tax times that income over the income the state taxed, when the state taxed more). The credit is
+ * the Hawaii tax on taxable income less the Hawaii tax on the Hawaii-source part (lines 10-17), no more than the other
+ * states' tax (line 9) and the tax after refundable credits (line 19). Foreign tax (lines 6-8) is not asked for.
+ * Nonresidents get none.
+ */
+export function hiOtherStateCredit(ctx, rules, home) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident')
+        return out;
+    const sched = hiFilingStatus(ctx.input.filingStatus).sched;
+    const states = [];
+    creditableReturns(ctx).forEach((r) => {
+        const base = otherStateBase(r);
+        const sourced = sourcedWhileResident(ctx, r);
+        const income = Math.max(0, Math.min(dollars(sourced['11'] || 0), dollars(base.income)));
+        if (income <= 0)
+            return;
+        const tax = base.income > income ? dollars(base.tax * income / base.income) : dollars(base.tax);
+        states.push({ r, income, tax, gain: Math.max(0, dollars(sourced['7'] || 0)) });
+    });
+    if (!states.length)
+        return out;
+    const W = {};
+    W['1'] = dollars(home.income);
+    W['2'] = Math.max(0, dollars(home.ltcg || 0));
+    W['3'] = states.reduce((t, x) => t + x.income, 0);
+    W['4'] = Math.min(W['2'], states.reduce((t, x) => t + x.gain, 0));
+    W['5'] = states.reduce((t, x) => t + x.tax, 0);
+    W['6'] = 0;
+    W['7'] = 0;
+    W['8'] = 0;
+    W['9'] = W['5'] + W['8'];
+    W['10'] = W['1'] - W['3'];
+    W['11'] = Math.max(0, W['2'] - W['4']);
+    W['12'] = W['10'] - W['11'];
+    W['13'] = dollars(home.tax);
+    W['14'] = hiTax(Math.max(0, W['12']), sched, rules);
+    W['15'] = dollars(W['11'] * rules.capitalGains.rate);
+    W['16'] = W['14'] + W['15'];
+    W['17'] = Math.max(0, W['13'] - W['16']);
+    W['18'] = Math.min(W['9'], W['17']);
+    W['19'] = Math.max(0, dollars(home.cap ?? home.tax));
+    W['20'] = Math.min(W['18'], W['19']);
+    Object.entries(W).forEach(([k, v]) => { out.lines[`OSC-${k}`] = v; });
+    states.forEach(x => { out.lines[`OSC-3-${x.r.state}`] = x.income; out.lines[`OSC-5-${x.r.state}`] = x.tax; });
+    // The worksheet gives one amount; it is set against each state's tax in turn for the credited-state list.
+    let left = W['20'];
+    states.forEach(x => {
+        const credit = Math.min(left, x.tax);
+        left -= credit;
+        const share = W['3'] > 0 ? dollars(W['17'] * x.income / W['3']) : 0;
+        if (credit > 0)
+            out.credited.push({ fromState: x.r.state, sourceTaxPaid: x.tax, homeAttributableTax: share, creditAllowed: credit });
+    });
+    out.total = W['20'];
+    if (W['20'] > 0)
+        out.notes.push(`Schedule CR line ${ctx.year === 2024 ? 11 : 12}: credit for income tax paid to ${states.map(x => x.r.state).join(', ')} of $${W['20']} (Other State and Foreign Tax Credit Worksheet). Attach a copy of the other state's return, and do not also deduct that tax as an itemized deduction.`);
+    return out;
 }
 function computeHi(ctx, rules) {
     const fed = ctx.federal;
@@ -294,7 +358,13 @@ function computeHi(ctx, rules) {
     lines['33'] = lines['28'] + lines['29'] + lines['30'] + lines['31'] + lines['32'];
     lines['34'] = lines['27'] - lines['33'];
     // ---- Line 35: nonrefundable credits, limited to line 34 (zero when line 34 is zero or less).
-    const osc = legacyOtherStateCredit(ctx, lines['27'], Math.max(0, hiAgi));
+    // Schedule CR line 12 (line 11 in 2024): only on the resident return; the part-year return (which refigures this one
+    // as column A) figures its own on column B, so the credit is never taken twice.
+    const osc = ctx.residency === 'resident'
+        ? hiOtherStateCredit(ctx, rules, { tax: lines['27'], income: lines['26'], cap: lines['34'], ltcg: lines['27a'] || 0 })
+        : { total: 0, credited: [], lines: {}, notes: [] };
+    Object.assign(lines, osc.lines);
+    osc.notes.forEach(n => notes.push(n));
     lines['CR-12'] = dollars(osc.total);
     lines['CR-other'] = typedSum('CR-nonrefundable');
     lines['CR-33'] = lines['CR-12'] + lines['CR-other'];
@@ -326,7 +396,7 @@ function computeHi(ctx, rules) {
     const refund = (id, line, label, amount) => ({ id, line, label, amount, refundable: true });
     const otherStatesAllowed = Math.min(lines['CR-12'], lines['35']);
     const credits = [
-        nonref('other_states', 'CR-12', 'Income tax paid to another state (generic formula until WP-M2)', otherStatesAllowed),
+        nonref('other_states', 'CR-12', `Credit for income taxes paid to other states (Schedule CR line ${year === 2024 ? 11 : 12})`, otherStatesAllowed),
         nonref('schedule_cr', '35', 'Other nonrefundable credits (Schedule CR)', lines['35'] - otherStatesAllowed),
         refund('food_excise', '28', 'Refundable food/excise tax credit (Form N-311)', lines['28']),
         refund('renters', '29', 'Credit for low-income household renters (Schedule X Part I)', lines['29']),
@@ -365,6 +435,8 @@ function computeHi(ctx, rules) {
         steps,
         notes,
         creditedStates: osc.credited,
+        // What another state's credit reads as the Hawaii tax: Hawaii AGI and the balance before the other-state credit.
+        creditBase: { income: hiAgi, tax: Math.max(0, lines['36']) + otherStatesAllowed },
     };
 }
 /**
@@ -388,9 +460,16 @@ export function hiRatio(hawaii, total) {
  * full-year resident (N-11 line 20); column B is all income of the period of residency and Hawaii-source income of the
  * period of nonresidency, with the Hawaii modifications in the same proportion. The standard deduction, the exemptions
  * and the itemized deductions not tied to Hawaii are multiplied by the line 37 ratio; the tax is on line 43.
+ *
+ * WP-M2: the same form for a nonresident (`ctx.nonresident`): column B holds Hawaii-source income only (IRA
+ * distributions and pensions zero), the itemized deductions follow Worksheets NR-1 to NR-6, and the food/excise,
+ * renters and dependent care credits are not allowed ("may not be claimed by nonresidents"); the EITC (Form N-356) and
+ * the child passenger restraint credit are. Line 52 includes Schedule CR line 12 (line 11 in 2024), the credit for tax
+ * paid to another state on column B income of the period of residency (`hiOtherStateCredit`; none for a nonresident).
  */
 function computeHiPartYear(ctx, rules) {
-    const py = ctx.partYear;
+    const nr = ctx.residency === 'nonresident';
+    const py = (nr ? ctx.nonresident : ctx.partYear);
     const full = computeHi(ctx, rules);
     const F = full.lines;
     const fed = ctx.federal;
@@ -437,6 +516,37 @@ function computeHiPartYear(ctx, rules) {
     W['1'] = L['B-35'];
     W['2'] = L['A-35'];
     W['3-x100'] = L['37-x100'];
+    const NR = {};
+    if (nr) {
+        // Itemized Deductions Worksheet for Nonresidents: medical (NR-1), gifts (NR-4) and the deductions that cannot be
+        // tied to an activity or property (NR-6 lines 26 and 32) are prorated by line 37. NR-2 takes Hawaii income taxes
+        // only (the Hawaii withholding and estimated payments, up to the state income taxes on federal Schedule A) and
+        // NR-3 home mortgage interest on Hawaii property only: the return does not say which property a real estate tax or
+        // mortgage is on, so lines 9 and 11-14 are zero and a note says so. NR-5 needs a casualty in Hawaii (zero).
+        NR['1'] = L['B-35'];
+        NR['2'] = L['A-35'];
+        NR['3-x100'] = L['37-x100'];
+        NR['4'] = num(F['W-A-1']);
+        NR['5'] = dollars(NR['4'] * ratio);
+        NR['6'] = dollars(Math.max(0, NR['1'] * 0.075));
+        NR['7'] = Math.max(0, NR['5'] - NR['6']);
+        NR['8'] = Math.min(num(F['W-A-5']), F['37'] + F['38']);
+        NR['9'] = 0;
+        NR['10'] = NR['8'] + NR['9'];
+        NR['15'] = 0;
+        NR['19'] = num(F['W-A-18']);
+        NR['20'] = dollars(NR['19'] * ratio);
+        NR['23'] = 0;
+        NR['26'] = num(F['W-A-26']);
+        NR['27'] = dollars(NR['26'] * ratio);
+        NR['28'] = NR['27'];
+        NR['29'] = dollars(Math.max(0, NR['1'] * 0.02));
+        NR['30'] = Math.max(0, NR['28'] - NR['29']);
+        NR['32'] = num(F['W-A-30']);
+        NR['33'] = dollars(NR['32'] * ratio);
+        NR['34'] = NR['30'] + NR['33'];
+        NR['35'] = NR['7'] + NR['10'] + NR['15'] + NR['20'] + NR['23'] + NR['34'];
+    }
     W['4'] = num(F['W-A-1']);
     W['5'] = dollars(W['4'] * ratio);
     W['6'] = dollars(Math.max(0, W['1'] * 0.075));
@@ -471,8 +581,8 @@ function computeHiPartYear(ctx, rules) {
     W['63'] = W['7'] + W['18'] + W['29'] + W['34'] + W['43'] + W['62'];
     // Total Itemized Deductions Worksheet on line 35, column B.
     const threshold = st.key === 'mfs' ? rules.itemizedLimit.mfsThreshold : rules.itemizedLimit.threshold;
-    W['T-1'] = W['63'];
-    W['T-3'] = W['7'] + dollars(num(F['W-A-13']) * ratio) + W['43'] + W['61'];
+    W['T-1'] = nr ? NR['35'] : W['63'];
+    W['T-3'] = nr ? NR['7'] + NR['23'] + NR['33'] : W['7'] + dollars(num(F['W-A-13']) * ratio) + W['43'] + W['61'];
     W['T-11'] = W['T-1'];
     if (W['T-3'] < W['T-1'] && L['B-35'] > threshold) {
         W['T-5'] = dollars((W['T-1'] - W['T-3']) * 0.8);
@@ -485,7 +595,17 @@ function computeHiPartYear(ctx, rules) {
     L['40a'] = F['SD-E'] !== undefined ? F['SD-E'] : fullStd;
     L['40b'] = dollars(L['40a'] * ratio);
     const itemize = W['T-11'] > L['40b'] || (st.key === 'mfs' && !!facts.spouseItemizes);
-    if (itemize) {
+    if (itemize && nr) {
+        L['38a'] = NR['7'];
+        L['38b'] = NR['10'];
+        L['38c'] = NR['15'];
+        L['38d'] = NR['20'];
+        L['38e'] = NR['23'];
+        L['38f'] = NR['34'];
+        L['39'] = W['T-11'];
+        notes.push('Hawaii itemized deductions for a nonresident (Worksheets NR-1 to NR-6): only Hawaii income taxes, real estate taxes and home mortgage interest on Hawaii property, and casualty losses in Hawaii count, and medical expenses and gifts are prorated by the line 37 ratio. The return cannot tell which property a real estate tax or mortgage is on, so those are left out here: add them on your N-15 if the property is in Hawaii.');
+    }
+    else if (itemize) {
         L['38a'] = W['7'];
         L['38b'] = W['18'];
         L['38c'] = W['29'];
@@ -529,16 +649,18 @@ function computeHiPartYear(ctx, rules) {
     // ---- Lines 45-50: refundable credits.
     // Form N-311 and Schedule X Part I: only for people present (resident) in Hawaii more than nine months; read here from
     // the residency periods (more than three quarters of the year's days).
-    const nineMonths = py.residentDays > py.yearDays * 0.75;
+    const nineMonths = !nr && py.residentDays > py.yearDays * 0.75;
     L['PY-nine-months'] = nineMonths ? 1 : 0;
     L['45'] = nineMonths ? F['28'] : 0;
     L['46'] = nineMonths ? F['29'] : 0;
-    if (!nineMonths && (F['28'] > 0 || F['29'] > 0))
+    if (nr && (F['28'] > 0 || F['29'] > 0 || F['30'] > 0))
+        notes.push('The food/excise tax credit (Form N-311) and the Schedule X credits (renters, child and dependent care) may not be claimed by nonresidents.');
+    else if (!nineMonths && (F['28'] > 0 || F['29'] > 0))
         notes.push('The food/excise tax credit (Form N-311) and the renters credit (Schedule X Part I) need more than nine months in Hawaii during the year, so neither is claimed.');
     // Schedule X Part II: "Part-year residents may only claim child and dependent care expenses during the period of Hawaii
     // residency" (with earned income of the period): the full-year credit prorated by days of residence, with a note.
-    L['47'] = dollars(F['30'] * py.dayShare);
-    if (F['30'] > 0)
+    L['47'] = nr ? 0 : dollars(F['30'] * py.dayShare);
+    if (F['30'] > 0 && !nr)
         notes.push('Schedule X Part II: only dependent care expenses paid while a Hawaii resident (and earned income of that period) count. The credit is the full-year credit prorated by days of residence here; refigure it on your expenses of the period.');
     L['48'] = F['31'];
     // Form N-356 lines 4-7: 40% of the federal EIC times Hawaii AGI (column B) over federal AGI (line 36).
@@ -549,11 +671,18 @@ function computeHiPartYear(ctx, rules) {
     L['49'] = L['N356-7'] + crRefundTyped;
     L['50'] = L['45'] + L['46'] + L['47'] + L['48'] + L['49'];
     L['51'] = L['44'] - L['50'];
-    // Line 52: Schedule CR nonrefundable credits as entered (the credit for tax paid to another state is WP-M2).
-    L['52'] = Math.min(typedSum('CR-nonrefundable'), Math.max(0, L['51']));
+    // Line 52: Schedule CR nonrefundable credits: line 12 (line 11 in 2024), the credit for income taxes paid to other
+    // states on column B income of the period of residency (Other State and Foreign Tax Credit Worksheet, lines 1, 13
+    // and 19 from lines 43, 44 and 51), and the credits as entered.
+    const osc = hiOtherStateCredit(ctx, rules, { tax: L['44'], income: L['43'], cap: L['51'], ltcg: L['44a'] || 0 });
+    Object.assign(L, osc.lines);
+    osc.notes.forEach(n => notes.push(n));
+    L['CR-12'] = osc.total;
+    L['52'] = Math.min(L['CR-12'] + typedSum('CR-nonrefundable'), Math.max(0, L['51']));
     L['53'] = L['51'] - L['52'];
-    if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Schedule CR, the credit for income tax paid to another state on income of your period of Hawaii residency, is not figured for a part-year resident yet (WP-M2).');
+    const otherStatesAllowed = Math.min(L['CR-12'], L['52']);
+    if (nr && creditableReturns(ctx).length)
+        notes.push('Hawaii gives nonresidents no credit for income tax paid to their home state or another state (Schedule CR instructions); your home state may credit the Hawaii tax.');
     // ---- Lines 54-64: payments.
     L['54'] = F['37'];
     L['55'] = F['38'];
@@ -566,14 +695,18 @@ function computeHiPartYear(ctx, rules) {
     L['63'] = Math.min(L['62'], F['46']);
     L['64a'] = L['62'] - L['63'];
     L['65'] = Math.max(0, L['53'] - L['58']);
-    notes.push(`Part-year Hawaii resident (${py.label}): Form N-15. Column B holds all income of your period of residency and Hawaii-source income of the rest of the year; the standard deduction and exemptions are multiplied by the line 37 ratio ${ratio.toFixed(2)}.`);
-    if (py.items.some(i => i.parts.some(p => p.how === 'days')))
+    if (nr)
+        notes.push(`Nonresident of Hawaii: Form N-15. Column B holds only your Hawaii-source income (IRA distributions and pensions are not taxed); the standard deduction and exemptions are multiplied by the line 37 ratio ${ratio.toFixed(2)}.`);
+    else
+        notes.push(`Part-year Hawaii resident (${py.label}): Form N-15. Column B holds all income of your period of residency and Hawaii-source income of the rest of the year; the standard deduction and exemptions are multiplied by the line 37 ratio ${ratio.toFixed(2)}.`);
+    if (!nr && py.items.some(i => i.parts.some(p => p.how === 'days')))
         notes.push('Hawaii taxes the income you received while a resident (and Hawaii-source income otherwise); only income that cannot be placed in either period is allocated by the time of residence. Income not assigned to a residency period is split by days of residence here: assign each item to the period in which you received it.');
     if (L['B-adjustments'] !== 0)
         notes.push('Adjustments to income in column B follow the residency split of the adjustments; N-15 lines 21-34 allow some of them by the share of the related income (for example the IRA deduction by Hawaii earned income). Check column B on your N-15.');
     const refund = (id, line, label, amount) => ({ id, line, label, amount, refundable: true });
     const credits = [
-        { id: 'schedule_cr', line: '52', label: 'Nonrefundable credits (Schedule CR)', amount: L['52'], refundable: false },
+        { id: 'other_states', line: 'CR-12', label: `Credit for income taxes paid to other states (Schedule CR line ${ctx.year === 2024 ? 11 : 12})`, amount: otherStatesAllowed, refundable: false },
+        { id: 'schedule_cr', line: '52', label: 'Nonrefundable credits (Schedule CR)', amount: L['52'] - otherStatesAllowed, refundable: false },
         refund('food_excise', '45', 'Refundable food/excise tax credit (Form N-311)', L['45']),
         refund('renters', '46', 'Credit for low-income household renters (Schedule X Part I)', L['46']),
         refund('dependent_care', '47', 'Credit for child and dependent care expenses (Schedule X Part II, prorated)', L['47']),
@@ -601,9 +734,12 @@ function computeHiPartYear(ctx, rules) {
         credits,
         otherTaxes: full.otherTaxes.map(t => ({ ...t, line: '61' })),
         payments,
-        lines: Object.assign(L, Object.fromEntries(Object.entries(W).map(([k, v]) => [`PY-${k}`, v]))),
+        lines: Object.assign(L, Object.fromEntries(Object.entries(W).filter(([k]) => !nr || k.startsWith('T-')).map(([k, v]) => [`PY-${k}`, v])), Object.fromEntries(Object.entries(NR).map(([k, v]) => [`NR-${k}`, v]))),
         steps,
         notes,
+        creditedStates: osc.credited,
+        // What another state's credit reads as the Hawaii tax: Hawaii AGI (column B) and the balance before the credit.
+        creditBase: { income: L['B-35'], tax: Math.max(0, L['53']) + otherStatesAllowed },
     };
 }
 const TYPED_LINES = [
@@ -715,6 +851,10 @@ export const HI = {
     computeResident: computeHi,
     // WP-M1: Form N-15 with columns A and B; deductions and exemptions times the line 37 ratio.
     partYear: { method: 'prorated_deductions', form: 'Form N-15 (part-year resident)', compute: computeHiPartYear },
+    // WP-M2: Form N-15 for a nonresident, Hawaii-source income in column B, deductions and exemptions times line 37.
+    nonresident: { method: 'prorated_deductions', form: 'Form N-15 (nonresident)', compute: computeHiPartYear },
+    // WP-M2: Schedule CR line 12 (line 11 in 2024), Other State and Foreign Tax Credit Worksheet; none for nonresidents.
+    otherStateCredit: { form: 'Schedule CR line 12 (Other State and Foreign Tax Credit Worksheet)', compute: hiOtherStateCredit },
     // Pre-M2: Hawaii-source income less the standard deduction, from the year's table (the old table used the 2025
     // brackets for every year and a 1.4x head of household schedule).
     legacyNonresidentTax: (sourced, status, rules) => {

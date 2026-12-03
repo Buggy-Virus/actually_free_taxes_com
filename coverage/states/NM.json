@@ -231,14 +231,20 @@
     {
       "id": "NM.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for taxes paid to another state (Schedule PIT-B / PIT-1 line 20)",
-      "form": "Form PIT-1, line 20; Schedule PIT-B",
-      "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
+      "title": "Credit for taxes paid to another state (PIT-1 line 20 worksheet)",
+      "form": "Form PIT-1, line 20; Line 20 Worksheet for Computation of Allowable Credit for Taxes Paid to Other States by New Mexico Residents",
+      "authority": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['18'] + lines['19'],",
-      "gap": "Line 20 uses the generic pre-M2 formula (lesser of the other state's tax and New Mexico tax times the share of income). The line 20 worksheet (tax on income taxed by both states, allocated on PIT-B) is WP-M2.",
-      "verified": null,
-      "engineFile": "src/state-rules/nm.ts"
+      "engineAnchor": "export function nmOtherStateCredit(ctx: StateContext, _rules: NmYearRules, home: OtherStateCreditHome): OtherStateCreditResult {",
+      "gap": "The line 20 worksheet is figured per state for residents (tax on PIT-1 lines 18 and 19, line 17 taxable income) and part-year residents (PIT-1 line 18 from PIT-B line 14, line 17 x PIT-B line 12), with each state's average effective tax rate to four decimals applied to the income taxed by both states; nonresidents get none. Remaining: the income taxed by both states is the income the engine's split sources to the other state while a New Mexico resident (federal AGI amounts); the other state's tax and taxable income are from its return as this app figures it, and when that return reports the taxable income of the whole year (a state that taxes all income and then applies its percentage) its share of federal AGI is applied to it (this app's reading of 'after applying the state's allocation and apportionment percentage'); the credit for tax a pass-through entity paid for the filer and the 185-day resident with a home in another state are not separated.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
+        "finding": "2025 PIT-1 instructions, LINE 20 (page PIT-1-28): 'A resident of New Mexico who must pay tax to another state on income that is also taxable in New Mexico may take a credit'; not more than the New Mexico tax liability, the tax paid to the other state or the New Mexico tax on the income taxed in both; tax withheld is not tax paid; 'If you file a Schedule PIT-B, a credit for tax paid to another state is only allowed when you enter income that must be allocated or apportioned to New Mexico in PIT-B, column 2'. Line 20 worksheet (page PIT-1-31): columns 1 (New Mexico) and 2 (other state); line 1 tax due; line 2 taxable income, after the state's allocation and apportionment percentage (New Mexico: PIT-1 line 17 x PIT-B line 12); line 3 = 1 / 2 to four decimal places; line 4 income subject to tax in both states, not more than line 2; line 5 = 3 x 4; line 6 the lesser line 5, not more than column 1 line 1. The 2024 packet (PITbook2024.pdf, page PIT-1-30) prints the same worksheet."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "testAnchor": "NM.2025.resident_az_wages_line20_worksheet",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.reciprocity",
@@ -246,7 +252,7 @@
       "title": "No reciprocal agreements",
       "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
       "status": "not_applicable",
-      "notes": "New Mexico has no reciprocal wage agreement with any state; the engine's NM rule correctly lists none.",
+      "notes": "New Mexico has no reciprocal wage agreement with any state; the engine's NM rule correctly lists none. WP-M2 (2026-12-03): the 2025 PIT-1 and PIT-B instructions name no reciprocal agreement; a nonresident's wages for services performed in New Mexico are New Mexico income (Table B-1), and New Mexico gives nonresidents no credit for tax paid to their home state (line 20 is for residents).",
       "verified": {
         "date": "2026-11-30",
         "source": "https://realfile.tax.newmexico.gov/2025pit-1-ins.pdf",
@@ -256,14 +262,20 @@
     {
       "id": "NM.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident allocation and apportionment (Schedule PIT-B)",
-      "form": "Schedule PIT-B",
-      "authority": "https://www.tax.newmexico.gov/individuals/personal-income-tax-information/",
+      "title": "Nonresident PIT-1 with Schedule PIT-B (tax on all income x New Mexico percentage)",
+      "form": "Form PIT-1 with Schedule PIT-B",
+      "authority": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "NM computes tax on all net taxable income and multiplies by the NM-source percentage from PIT-B. The engine taxes NM-source income directly after a full standard deduction, which understates tax. The gross royalty income under $5,000 shortcut is not offered.",
-      "verified": null,
-      "engineFile": "src/state-rules/nm.ts"
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form PIT-1 with Schedule PIT-B (nonresident)', compute: computeNmPartYear },",
+      "gap": "PIT-1 with Schedule PIT-B is figured for nonresidents for 2024 and 2025 (2026 on the module's provisional figures) with the part-year computation and the nonresident split: column 2 holds W-2 wages on New Mexico state lines, New Mexico rental property and items assigned to New Mexico, with nonbusiness interest, dividends and pensions zero (Tables B-2 and B-3); line 12 the percentage; line 14 = line 12 x the tax on all income to PIT-1 line 18; no credit for tax paid to another state, no PIT-RC rebates or credits and no working families tax credit. Remaining: the business and farm apportionment worksheet (PIT-B page 2) is not figured; Schedule 1 line 5 income is all on line 4; a nonresident with a commercial domicile in New Mexico (interest and dividends from New Mexico operations) and the gross royalty income election under $5,000 (box 18a) are not offered; the 185-day physical presence rule that makes a nonresident a resident is not checked.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
+        "finding": "2025 Schedule PIT-B instructions: one schedule for first-year, part-year residents and non-residents; Table B-1 'Non-resident: Enter all wages, salaries, tips, etc. earned inside New Mexico or that came from services performed in New Mexico'; Table B-2 'Non-residents with no commercial domicile in New Mexico, enter zero'; Table B-3 'Pension and annuity income of a non-resident are not allocated to New Mexico'; line 12 percentage to four decimal places, not below zero, 100.0000 when over 100%; line 13 tax on PIT-1 line 17 (plus line 19); line 14 to PIT-1 line 18. 2025 PIT-1 instructions: non-resident = not domiciled and not physically present 185 days; working families tax credit for a resident 'during any part of 2025'; PIT-RC instructions: rebates and credits need New Mexico residence during the year. The 2024 packet (PITbook2024.pdf) has the same PIT-B lines and tables."
+      },
+      "engineFile": "src/state-rules/nm.ts",
+      "testAnchor": "NM.2025.nonresident_nv_wages",
+      "testFile": "coverage/cases/states/NM.json"
     },
     {
       "id": "NM.part_year",
@@ -272,7 +284,7 @@
       "form": "Form PIT-1 lines 9-42 with Schedule PIT-B lines 1-14 (column 1 total, column 2 New Mexico)",
       "authority": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",
       "status": "partial",
-      "gap": "PIT-1 with Schedule PIT-B for part-year and first-year residents is figured for 2024, 2025 and 2026 (2026 uses the module's provisional 2026 figures on the 2025 forms; no 2026 PIT-B is published): PIT-1 through line 17 on all income, PIT-B lines 1-14 with column 2 from the residency split (interest, dividends and pensions only for the resident period, Tables B-2 and B-3), the Line 10 Column 2 Worksheet, line 12 rounded to four decimals of a percent, line 13 including the line 19 lump-sum tax, line 14 to PIT-1 line 18, business credits, PIT-RC and the working families tax credit in full. Remaining: New Mexico taxes income received while a resident, so items not assigned to a period are split by days (approximation); Schedule 1 line 5 income is all shown on line 4 (pass-through income is not split onto line 6 with the entity's New Mexico share); the business and farm apportionment worksheet (PIT-B page 2) is not figured (line 8 follows the residency split); the ordinary income part of a Form 4972 lump-sum distribution is not allocated on line 3; the PIT-RC six-month physical presence test is the user's check box, not derived from the dates; the credit for tax paid to another state (line 20) and nonresident returns are WP-M2.",
+      "gap": "PIT-1 with Schedule PIT-B for part-year and first-year residents is figured for 2024, 2025 and 2026 (2026 uses the module's provisional 2026 figures on the 2025 forms; no 2026 PIT-B is published): PIT-1 through line 17 on all income, PIT-B lines 1-14 with column 2 from the residency split (interest, dividends and pensions only for the resident period, Tables B-2 and B-3), the Line 10 Column 2 Worksheet, line 12 rounded to four decimals of a percent, line 13 including the line 19 lump-sum tax, line 14 to PIT-1 line 18, business credits, PIT-RC and the working families tax credit in full. Remaining: New Mexico taxes income received while a resident, so items not assigned to a period are split by days (approximation); Schedule 1 line 5 income is all shown on line 4 (pass-through income is not split onto line 6 with the entity's New Mexico share); the business and farm apportionment worksheet (PIT-B page 2) is not figured (line 8 follows the residency split); the ordinary income part of a Form 4972 lump-sum distribution is not allocated on line 3; the PIT-RC six-month physical presence test is the user's check box, not derived from the dates; the credit for tax paid to another state (line 20) is figured on the line 20 worksheet for income in PIT-B column 2 (NM.credit_other_states); nonresidents file the same PIT-1 with PIT-B (NM.nonresident_sourcing).",
       "verified": {
         "date": "2026-12-02",
         "source": "https://realfile.tax.newmexico.gov/2025pit-b-ins.pdf",

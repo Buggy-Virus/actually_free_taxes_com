@@ -240,14 +240,20 @@
     {
       "id": "ID.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for income tax paid to other states (Form 39R Part C)",
-      "form": "Form 40 Line 21; Form 39R",
+      "title": "Credit for income tax paid to other states (Form 39R Part C; Form 39NR Part C)",
+      "form": "Form 39R Part C (Form 40 line 21; 2024 line 22); Form 39NR Part C (Form 43 line 43)",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['20'],",
-      "gap": "Line 21 uses the generic pre-M2 formula; Form 39R Part C (credit limited by the ratio of income taxed by both states) is WP-M2.",
-      "verified": null,
-      "engineFile": "src/state-rules/id.ts"
+      "engineAnchor": "export function idOtherStateCredit(ctx: StateContext, _rules: IdYearRules, home: OtherStateCreditHome): OtherStateCreditResult {",
+      "gap": "Form 39R Part C (residents: Idaho tax x double-taxed income / Idaho adjusted income, at most the other state's tax) and Form 39NR Part C (part-year residents: the smaller of the Idaho tax x double-taxed income / Idaho adjusted income and the other state's tax x double-taxed income / that state's income) are figured per state, ratios to four decimal places; nonresidents get none. Remaining: the double-taxed income is the income the engine's split sources to the other state while an Idaho resident (federal amounts, without the Idaho modifications and the restatement of the other state's income the instructions ask for); the other state's tax is its tax as this app figures it, after its credits; taxes a pass-through entity paid for the filer (composite returns) and Form 39NR Part D (residents on active military duty) are not offered.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+        "finding": "2025 Form 39R Part C lines 1-7 (line 1 Form 40 line 20; line 2 'Federal adjusted gross income earned in other state and both states taxed, adjusted for Idaho modifications'; line 3 Idaho adjusted income, Form 40 line 11; line 4 = 2 / 3 rounded to four digits; line 5 = 1 x 4; line 6 'Other state's tax due minus its income tax credits'; line 7 smaller of 5 or 6 to Form 40 line 21, not more than line 20) and Form 39NR Part C lines 1-10 ('Nonresidents can't claim this credit'; line 1 Form 43 line 31 column B; line 2 federal AGI earned in the other state; line 3 income both taxed; line 4 Form 43 line 42; line 5 = 3 / 1; line 6 = 4 x 5; line 7 other state's tax; line 8 = 3 / 2; line 9 = 7 x 8; line 10 smaller of 6 or 9 to Form 43 line 43). The 2024 booklet has the same instructions (Form 39R line 7 to Form 40 line 22, not more than line 21)."
+      },
+      "engineFile": "src/state-rules/id.ts",
+      "testAnchor": "ID.2025.resident_or_wages_39r_part_c",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.reciprocity",
@@ -261,23 +267,25 @@
         "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
         "finding": "No reciprocal agreement; residents working in Oregon or Utah claim the credit for tax paid to other states."
       },
-      "notes": "Idaho has no reciprocal wage agreement with any state; residents working in Oregon or Utah claim the other-state credit. The engine has no reciprocalWith entry for ID."
+      "notes": "Idaho has no reciprocal wage agreement with any state; residents working in Oregon or Utah claim the other-state credit. The engine has no reciprocalWith entry for ID. WP-M2 (2026-12-03): the 2025 and 2024 booklets name no reciprocal agreement; a nonresident's wages for work performed in Idaho are Idaho income (Form 43 line 7), and Idaho gives nonresidents no credit for tax paid to their home state, so no reverse credit applies either."
     },
     {
       "id": "ID.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident and part-year return (Form 43)",
-      "form": "Form 43",
+      "title": "Nonresident return Form 43 with Form 39NR (deductions x Idaho percentage, tax on Idaho income)",
+      "form": "Form 43 with Form 39NR",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "Form 43 computes tax on total income and multiplies by Idaho income / total income (and prorates the child credit). The engine taxes Idaho wages + 1099 + rental minus the full unprorated 2024 standard deduction at 5.695%, with no zero-tax amount, no proration, and no $10 building fund tax. Nonresidents with Idaho gross income of $2,500 or more must file; that test is missing.",
+      "engineAnchor": "nonresident: { method: 'prorated_deductions', form: 'Form 43 with Form 39NR (nonresident)', compute: computeIdPartYear },",
+      "gap": "Form 43 is figured for nonresidents for 2024 and 2025 (2026 on the module's provisional figures) with the part-year computation and the nonresident split: column B holds W-2 wages on Idaho state lines, Idaho rental property and items assigned to Idaho; line 38 the Idaho percentage; line 39 the larger deduction x line 38; line 40 Worksheet 1-A apportioned; line 42 the tax worksheet on line 41; the permanent building fund tax; no credit for tax paid to other states, child tax credit, food tax / grocery credit or credit for maintaining a home (lines 43, 46, 63, 64: 'Nonresidents don't qualify'). Remaining: interest, dividends and gains count only when assigned to Idaho; adjustments follow the instructions' worksheets on the nonresident split; Form 39NR lines tied to income follow the Idaho share of their income line; typed additions and subtractions are taken as entered in both columns; the filing test (Idaho gross income over $2,500) is not checked; Form 402 apportionment of a business operated in and outside Idaho is not offered.",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-12-03",
         "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-        "finding": "Form 43 worksheet also subtracts $4,811/$9,622 and multiplies by 5.3% before applying the Idaho percentage (Form 43 line 42)."
+        "finding": "2025 booklet EIN00046_03-02-2026 and 2024 booklet EIN00046_10-23-2024, Form 43 instructions: one form for part-year residents and nonresidents; Idaho amounts are income 'while an Idaho resident or part-year resident' and from Idaho sources while a nonresident (wages for 'All work performed in Idaho while a nonresident'; interest from a personal Idaho bank account is not Idaho income of a nonresident); line 38 four decimal places; line 39 = 37 x 38; line 41 = 31B - 39 - 40; line 42 tax worksheet; line 43 'Nonresidents don't qualify for this credit'; line 46 'Nonresidents don't qualify for this credit'; line 63 food tax credit 'Nonresidents don't qualify'; line 64 'Part-year residents and nonresidents don't qualify'; every nonresident with more than $2,500 gross income from Idaho sources must file."
       },
-      "engineFile": "src/state-rules/id.ts"
+      "engineFile": "src/state-rules/id.ts",
+      "testAnchor": "ID.2025.nonresident_nv_wages",
+      "testFile": "coverage/cases/states/ID.json"
     },
     {
       "id": "ID.part_year",
@@ -286,7 +294,7 @@
       "form": "Form 43",
       "authority": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
       "status": "partial",
-      "gap": "Form 43 is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures and has no child tax credit; no 2026 form is published): lines 7-20 Idaho amounts from the residency split (W-2 state lines; other items by days unless assigned; line 19 takes the state tax refunds and taxable Social Security of the Idaho period); lines 21-25 by the instructions' worksheets (IRA and HSA by Idaho earned income, student loan interest and alimony by line 20 over federal total income, the early withdrawal penalty by Idaho interest, educator expenses by Idaho wages, the other adjustments as self-employment deductions by Idaho business income); lines 28-31 in two columns with Form 39NR Parts A and B; line 38 (four decimal places, 0 to 100%, 100% when column A is negative and column B positive); line 39 = the larger deduction x line 38; line 40 = Idaho Worksheet 1-A (tips and overtime by Idaho wages, car loan interest and the senior deduction by line 20 over federal total income, QBI by Idaho business income); line 42 tax worksheet; the child tax credit ($17.08 a month in Idaho per child) and the food tax / grocery credit (monthly amounts, more than 15 days counts as a month) limited to the tax and not refunded. Remaining: column B of the Form 39NR lines tied to income (bond and U.S. interest, refunds, Social Security, child care, health insurance premiums, the retirement benefits deduction line 22g) follows the Idaho share of the related income line, not the exact amounts; additions and subtractions typed by line are taken as entered in both columns, and column A takes the resident Form 39R totals (Part B lines 23 and 25 are not told apart); the Parental Choice Tax Credit has no Form 43 line and is left out; Form 402 apportionment of a business operated in and outside Idaho is not offered; the credit for income tax paid to other states (Form 39NR Part C, line 43) is WP-M2.",
+      "gap": "Form 43 is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures and has no child tax credit; no 2026 form is published): lines 7-20 Idaho amounts from the residency split (W-2 state lines; other items by days unless assigned; line 19 takes the state tax refunds and taxable Social Security of the Idaho period); lines 21-25 by the instructions' worksheets (IRA and HSA by Idaho earned income, student loan interest and alimony by line 20 over federal total income, the early withdrawal penalty by Idaho interest, educator expenses by Idaho wages, the other adjustments as self-employment deductions by Idaho business income); lines 28-31 in two columns with Form 39NR Parts A and B; line 38 (four decimal places, 0 to 100%, 100% when column A is negative and column B positive); line 39 = the larger deduction x line 38; line 40 = Idaho Worksheet 1-A (tips and overtime by Idaho wages, car loan interest and the senior deduction by line 20 over federal total income, QBI by Idaho business income); line 42 tax worksheet; line 43 the credit for income tax paid to other states (Form 39NR Part C, ID.credit_other_states); the child tax credit ($17.08 a month in Idaho per child) and the food tax / grocery credit (monthly amounts, more than 15 days counts as a month) limited to the tax and not refunded. Remaining: column B of the Form 39NR lines tied to income (bond and U.S. interest, refunds, Social Security, child care, health insurance premiums, the retirement benefits deduction line 22g) follows the Idaho share of the related income line, not the exact amounts; additions and subtractions typed by line are taken as entered in both columns, and column A takes the resident Form 39R totals (Part B lines 23 and 25 are not told apart); the Parental Choice Tax Credit has no Form 43 line and is left out; line 64 (maintaining a home) is taken from the resident figure although the instructions say part-year residents don't qualify; Form 402 apportionment of a business operated in and outside Idaho is not offered.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",

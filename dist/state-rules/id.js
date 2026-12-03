@@ -1,4 +1,4 @@
-import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding, twoRatioCredit } from './common.js';
 import { monthsOfResidence } from './residency.js';
 const UP = 'https://tax.idaho.gov/wp-content/uploads/forms';
 const STAT = 'https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30';
@@ -226,9 +226,10 @@ function computeId(ctx, rules) {
     lines['20'] = idTax(lines['19'], st.joint, rules);
     if (L.taxCopy)
         lines[L.taxCopy] = lines['20'];
-    // ---- Credits.
-    const osc = legacyOtherStateCredit(ctx, lines['20'], Math.max(0, lines['11']));
+    // ---- Credits. Form 39R Part C (residents only: a part-year or nonresident return figures its own line 43).
+    const osc = ctx.residency === 'resident' ? idOtherStateCredit(ctx, rules, { tax: lines['20'], income: lines['11'] }) : { total: 0, credited: [], lines: {}, notes: [] };
     const otherState = Math.min(lines['20'], dollars(osc.total));
+    osc.notes.forEach(n => notes.push(n));
     const partD = typedSum('partD');
     const form44 = typedSum('form44');
     // Child tax credit worksheet: $205 per qualifying child (IRC 24(c): under 17), limited to the tax after lines 21-23.
@@ -303,7 +304,7 @@ function computeId(ctx, rules) {
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
     const refund = (id, line, label, amount) => ({ id, line, label, amount, refundable: true });
     const credits = [
-        nonref('other_states', L.otherState, 'Income tax paid to other states (generic formula until WP-M2)', otherState),
+        nonref('other_states', L.otherState, 'Income tax paid to other states (Form 39R Part C)', otherState),
         nonref('form39r_part_d', L.partD, 'Credits for charitable contributions and live organ donations (Form 39R Part D)', partD),
         nonref('form44', L.form44, 'Business income tax credits (Form 44)', form44),
         nonref('child_tax_credit', L.ctc, `Idaho child tax credit (${ctcChildren} x $${rules.childCredit})`, ctc),
@@ -348,11 +349,68 @@ function computeId(ctx, rules) {
         credits,
         otherTaxes,
         payments,
-        lines: Object.assign(lines, Object.fromEntries(Object.entries(A).map(([k, v]) => [`A-${k}`, v])), Object.fromEntries(Object.entries(B).map(([k, v]) => [`B-${k}`, v]))),
+        lines: Object.assign(lines, Object.fromEntries(Object.entries(A).map(([k, v]) => [`A-${k}`, v])), Object.fromEntries(Object.entries(B).map(([k, v]) => [`B-${k}`, v])), osc.lines),
         steps,
         notes,
         creditedStates: osc.credited,
+        // The tax other states credit: line 20 less the credits other than line 21 (the child tax credit as it would be
+        // without the credit for tax paid to other states); the permanent building fund tax is not an income tax.
+        creditBase: { income: lines['11'], tax: Math.max(0, lines['20'] - partD - form44 - Math.min(lines['W-ctc-2'], Math.max(0, lines['20'] - partD - form44))) },
     };
+}
+/**
+ * The credit for income tax paid to other states, one Part C for each state (2024 and 2025 booklets).
+ * - Form 39R Part C (residents): line 1 Idaho tax (Form 40 line 20); line 2 the federal AGI derived in the other state
+ *   that both states taxed (the income of the year sourced there by the engine's split, at most the income that state
+ *   taxed); line 3 Idaho adjusted income (Form 40 line 11); line 4 = 2 / 3 to four decimal places; line 5 = 1 x 4; line 6
+ *   the other state's tax less its income tax credits; line 7 the smaller of 5 and 6, at most the Idaho tax.
+ * - Form 39NR Part C (part-year residents): line 1 Idaho adjusted income (Form 43 line 31 column B); line 2 the federal
+ *   AGI earned in the other state (the income on that state's return); line 3 the income both states taxed (received
+ *   while an Idaho resident and sourced there); line 4 Idaho tax (Form 43 line 42); line 5 = 3 / 1 and line 8 = 3 / 2, to
+ *   four decimal places; line 6 = 4 x 5; line 7 the other state's tax less its credits; line 9 = 7 x 8; line 10 the
+ *   smaller of 6 and 9, at most line 42.
+ * - Nonresidents "don't qualify for this credit" (Form 43 instructions, line 43).
+ * Lines are `39R-C-<state>-<line>` and `39NR-C-<state>-<line>`; percentages x 10,000.
+ */
+export function idOtherStateCredit(ctx, _rules, home) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident')
+        return out;
+    const py = ctx.residency === 'part_year';
+    let room = Math.max(0, dollars(home.tax));
+    creditableReturns(ctx).forEach((r) => {
+        const base = otherStateBase(r);
+        const both = Math.max(0, Math.min(dollars(sourcedWhileResident(ctx, r)['11'] || 0), dollars(base.income)));
+        if (both <= 0)
+            return;
+        let credit;
+        let share;
+        if (py) {
+            const t = twoRatioCredit({ homeTax: dollars(home.tax), homeIncome: dollars(home.income), doubleTaxedHome: both, otherTax: dollars(base.tax), otherIncome: dollars(base.income), doubleTaxedOther: both, decimals: 4, round: dollars });
+            const p = `39NR-C-${r.state}-`;
+            Object.assign(out.lines, { [`${p}1`]: dollars(home.income), [`${p}2`]: dollars(base.income), [`${p}3`]: both, [`${p}4`]: dollars(home.tax), [`${p}5-x10000`]: Math.round(t.homeRatio * 10000), [`${p}6`]: t.homeShare, [`${p}7`]: dollars(base.tax), [`${p}8-x10000`]: Math.round(t.otherRatio * 10000), [`${p}9`]: t.otherShare });
+            credit = Math.min(room, t.credit);
+            share = t.homeShare;
+            out.lines[`${p}10`] = credit;
+        }
+        else {
+            const ratio = home.income > 0 ? Math.round((both / dollars(home.income)) * 10000 + 1e-9) / 10000 : 1;
+            const p = `39R-C-${r.state}-`;
+            const line5 = dollars(dollars(home.tax) * ratio);
+            Object.assign(out.lines, { [`${p}1`]: dollars(home.tax), [`${p}2`]: both, [`${p}3`]: dollars(home.income), [`${p}4-x10000`]: Math.round(ratio * 10000), [`${p}5`]: line5, [`${p}6`]: dollars(base.tax) });
+            credit = Math.min(room, line5, dollars(base.tax));
+            share = line5;
+            out.lines[`${p}7`] = credit;
+        }
+        if (credit <= 0)
+            return;
+        room -= credit;
+        out.total += credit;
+        out.credited.push({ fromState: r.state, sourceTaxPaid: dollars(base.tax), homeAttributableTax: share, creditAllowed: credit });
+    });
+    if (out.credited.length)
+        out.notes.push(`${py ? 'Form 39NR' : 'Form 39R'} Part C: the double-taxed income is the income received while an Idaho resident that the other state also taxes, at most the income that state taxed (federal amounts: enter your own figures if Idaho additions or subtractions change them); the other state's tax is its tax as this return figures it, after its credits. Include a copy of that state's return.`);
+    return out;
 }
 /** Months of the year with more than 15 days of Idaho residence (food tax credit and child tax credit worksheets). */
 export function idahoMonths(periods, year) {
@@ -374,7 +432,9 @@ export function idPercentage(idaho, federal) {
  * child tax credit and food tax credit by months in Idaho (lines 46 and 63, not refunded).
  */
 function computeIdPartYear(ctx, rules) {
-    const py = ctx.partYear;
+    // Form 43 for a nonresident (WP-M2) runs the same columns with the nonresident split; `nr` marks what differs.
+    const nr = ctx.residency === 'nonresident';
+    const py = (nr ? ctx.nonresident : ctx.partYear);
     const fed = ctx.federal;
     const year = ctx.year;
     const full = computeId(ctx, rules);
@@ -491,9 +551,11 @@ function computeIdPartYear(ctx, rules) {
     L['40'] = W['1A-19'];
     L['41'] = L['31B'] - L['39'] - L['40'];
     L['42'] = idTax(Math.max(0, L['41']), st.joint, rules);
-    // ---- Credits (lines 43-47), the food tax credit first: the child tax credit worksheet subtracts it.
-    const months = idahoMonths(py.periods, year);
-    L['43'] = 0;
+    // ---- Credits (lines 43-47), the food tax credit first: the child tax credit worksheet subtracts it. Line 43: Form
+    // 39NR Part C for a part-year resident; "Nonresidents don't qualify" for lines 43, 46, 63 and 64.
+    const months = nr ? 0 : idahoMonths(py.periods, year);
+    const osc = idOtherStateCredit(ctx, rules, { tax: L['42'], income: L['31B'] });
+    L['43'] = Math.min(Math.max(0, L['42']), dollars(osc.total));
     L['44'] = Math.min(L['42'], typedSum('partD'));
     L['45'] = Math.min(L['42'] - L['44'], typedSum('form44'));
     const food = rules.foodCredit;
@@ -530,7 +592,7 @@ function computeIdPartYear(ctx, rules) {
     L['53'] = L['47'] + L['48'] + L['49'] + L['50'] + L['51'] + L['52'];
     L['54-61'] = num(R[RL.donations]);
     L['62'] = L['53'] + L['54-61'];
-    L['64'] = num(R['44']);
+    L['64'] = nr ? 0 : num(R['44']);
     L['65'] = num(R['45']);
     L['66'] = num(R['46']);
     L['67'] = num(R['47']);
@@ -543,27 +605,32 @@ function computeIdPartYear(ctx, rules) {
     L['75'] = Math.max(0, L['70'] - L['62'] - L['72']);
     L['76-apply'] = Math.min(L['75'], dollars(pos((panelRows(ctx, 'id-payments')[0] || {}).applyToNextYear)));
     L['76'] = L['75'] - L['76-apply'];
-    notes.unshift(`Part-year resident (Idaho ${py.label}): Form 43. Your deductions are multiplied by the Idaho percentage (line 38, ${(pct * 100).toFixed(2)}%) and the tax is figured on Idaho taxable income (line 41).`);
+    if (nr)
+        notes.unshift(`Nonresident: Form 43. Your deductions are multiplied by the Idaho percentage (line 38, ${(pct * 100).toFixed(2)}%) and the tax is figured on Idaho taxable income (line 41). Nonresidents get no credit for tax paid to other states, child tax credit, ${year >= 2025 ? 'food tax credit' : 'grocery credit'} or credit for maintaining a home (lines 43, 46, 63, 64).`);
+    else
+        notes.unshift(`Part-year resident (Idaho ${py.label}): Form 43. Your deductions are multiplied by the Idaho percentage (line 38, ${(pct * 100).toFixed(2)}%) and the tax is figured on Idaho taxable income (line 41).`);
+    osc.notes.forEach(n => notes.push(n));
     if (L['63'] < W['FTC-6'] && !facts.donateFoodCredit)
         notes.push(`${year >= 2025 ? 'Food tax credit' : 'Grocery credit'}: part-year residents get the credit for the months they lived in Idaho, limited to the tax on line 42 less line 43; the rest is not refunded.`);
     else if (L['63'] > 0)
         notes.push(`${year >= 2025 ? 'Food tax credit' : 'Grocery credit'} for ${months} month(s) in Idaho (more than 15 days counts as a month); part-year residents don't get a refund of any excess.`);
     if (W['CTC-3'] > 0)
         notes.push(`Idaho child tax credit for the ${months} month(s) you lived in Idaho (Form 43 worksheet).`);
-    if (num(R[RL.otherState]) > 0 || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Credit for income tax paid to other states (Form 39NR Part C): only on income of the Idaho period that another state also taxed; not figured yet (WP-M2).');
     if (NR['A-4A'] || NR['B-otherA'])
         notes.push('Form 39NR additions and subtractions you typed are in both columns as entered; enter only the Idaho part of each for column B.');
     if (num(R[RL.parental ?? '']) > 0)
         notes.push('The Parental Choice Tax Credit has no line on Form 43; it is left out of the part-year return.');
-    if (num(py.lines['9']?.sourced) > 0)
+    if (!nr && num(py.lines['9']?.sourced) > 0)
         notes.push('Idaho-source income of your nonresident period is in the Idaho amounts (W-2 state lines and assigned items).');
+    if (nr)
+        notes.push('Idaho amounts (column B) of a nonresident: wages for work in Idaho (W-2 Idaho state lines), Idaho rental property and items you assign to Idaho; interest from an Idaho bank account is not Idaho income for a nonresident.');
     const lines = { ...L };
     Object.entries(NR).forEach(([k, v]) => { lines[`NR-${k}`] = v; });
     Object.entries(W).forEach(([k, v]) => { lines[`W-${k}`] = v; });
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
     const refund = (id, line, label, amount) => ({ id, line, label, amount, refundable: true });
     const credits = [
+        nonref('other_states', '43', 'Income tax paid to other states (Form 39NR Part C)', L['43']),
         nonref('form39nr_part_e', '44', 'Credits for charitable contributions and live organ donations (Form 39NR Part E)', L['44']),
         nonref('form44', '45', 'Business income tax credits (Form 44)', L['45']),
         nonref('child_tax_credit', '46', `Idaho child tax credit, ${months} month(s) in Idaho`, L['46']),
@@ -591,6 +658,7 @@ function computeIdPartYear(ctx, rules) {
         step('46', 'Idaho child tax credit'), step('53', 'Total tax'), step('63', 'Food tax credit'), step('70', 'Total payments and other credits'),
         step('74', 'Total due'), step('76', 'Refund'),
     ];
+    Object.assign(lines, osc.lines);
     return {
         ...full,
         startingPoint: { label: 'Form 43 line 28: federal adjusted gross income', amount: L['28A'] },
@@ -604,7 +672,8 @@ function computeIdPartYear(ctx, rules) {
         lines,
         steps,
         notes,
-        creditedStates: undefined,
+        creditedStates: osc.credited.length ? osc.credited : undefined,
+        creditBase: { income: L['31B'], tax: Math.max(0, L['47'] + L['43']) },
     };
 }
 const TYPED_39R = [
@@ -706,6 +775,8 @@ export const ID = {
     years: ID_RULES,
     computeResident: computeId,
     partYear: { method: 'prorated_deductions', form: 'Form 43 with Form 39NR (part-year resident)', compute: computeIdPartYear },
+    nonresident: { method: 'prorated_deductions', form: 'Form 43 with Form 39NR (nonresident)', compute: computeIdPartYear },
+    otherStateCredit: { form: 'Form 39R Part C / Form 39NR Part C', compute: idOtherStateCredit },
     // Pre-M2: Idaho-source income less the old table's standard deduction, at the year's rate above the zero-tax amount.
     legacyNonresidentTax: (sourced, status, rules) => {
         const st = idFilingStatus(status);
