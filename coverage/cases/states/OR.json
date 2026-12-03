@@ -2078,6 +2078,376 @@
         "stateReturnsCalc.OR.lines.57": 2500,
         "stateReturnsCalc.OR.amountOwed": 794
       }
+    },
+    {
+      "id": "OR.2025.nonresident_nv_wages",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2025.pdf",
+      "sourceNote": "2025 Form OR-40-N (form-or-40-n_101-048_2025.pdf) with the 2025 OR-40-N / OR-40-P instructions (line 35 Table 4; line 42 worksheet: lines 39 + 40 + 41 x line 35 'These are your prorated deductions and modifications'; tax from the 2025 rate charts). Single, Nevada resident. Oregon W-2 40,000 (Oregon tax withheld 2,500), Nevada W-2 60,000, interest 1,000. Line 34F = 101,000, 34S = 40,000; line 35 = 40,000 / 101,000 = .39604 -> 39.6%. Line 36 = 40,000; line 38 = 2,835 (2025 single); line 40 = 8,500 (federal tax on 85,250 taxable is more than the 2025 cap and AGI is under the phase-out); line 42 = (2,835 + 8,500) x .396 = 4,488.66 -> 4,489; line 45 = 35,511; line 46 Chart S = 661 + 8.75% x (35,511 - 11,100) = 2,796.96 -> 2,797. Line 51 exemption credit 0 (federal AGI over 100,000, single). Line 56 = 2,797; line 58 withheld 2,500; line 67 net tax 297.",
+      "covers": [
+        "OR.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 1000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.residentStatus": "non_resident",
+        "stateReturnsCalc.OR.lines.34F": 101000,
+        "stateReturnsCalc.OR.lines.34S": 40000,
+        "stateReturnsCalc.OR.lines.35-x1000": 396,
+        "stateReturnsCalc.OR.lines.42": 4489,
+        "stateReturnsCalc.OR.lines.45": 35511,
+        "stateReturnsCalc.OR.lines.46": 2797,
+        "stateReturnsCalc.OR.lines.56": 2797,
+        "stateReturnsCalc.OR.lines.58": 2500,
+        "stateReturnsCalc.OR.lines.67": 297,
+        "stateReturnsCalc.OR.totalTax": 2797,
+        "stateReturnsCalc.OR.amountOwed": 297
+      },
+      "jurisdiction": "OR"
+    },
+    {
+      "id": "OR.2024.nonresident_mfj_exemption_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/form-or-40-n_or-40-p-inst_101-048-1_2024.pdf",
+      "sourceNote": "2024 Form OR-40-N (form-or-40-n_101-048_2024.pdf) with the 2024 OR-40-N / OR-40-P instructions. Married filing jointly, Nevada residents, one dependent born 2023. Taxpayer's Oregon W-2 50,000 (Oregon tax withheld 3,000), spouse's Nevada W-2 30,000. Line 34F = 80,000, 34S = 50,000; line 35 = 62.5%. Line 38 = 5,495 (2024 joint); line 40 = federal tax liability 3,635 (tax table on 50,800 taxable = 5,635, less the 2,000 child tax credit; under the 8,250 cap); line 42 = (5,495 + 3,635) x .625 = 5,706.25 -> 5,706; line 45 = 44,294; line 46 Chart J (2024) = 3,274. Line 51 exemption credit = 3 x 249 x .625 = 466.88 -> 467; line 56 = 2,807. Kids Credit 0 (qualifying income over the limit). Line 57 withheld 3,000 (2024 numbering); line 66 overpayment 193.",
+      "covers": [
+        "OR.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 50000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2023-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.residentStatus": "non_resident",
+        "stateReturnsCalc.OR.lines.35-x1000": 625,
+        "stateReturnsCalc.OR.lines.40": 3635,
+        "stateReturnsCalc.OR.lines.42": 5706,
+        "stateReturnsCalc.OR.lines.46": 3274,
+        "stateReturnsCalc.OR.lines.51": 467,
+        "stateReturnsCalc.OR.lines.56": 2807,
+        "stateReturnsCalc.OR.lines.57": 3000,
+        "stateReturnsCalc.OR.lines.66": 193,
+        "stateReturnsCalc.OR.totalTax": 2807,
+        "stateReturnsCalc.OR.refund": 193
+      },
+      "jurisdiction": "OR"
+    },
+    {
+      "id": "OR.2025.resident_il_wages_code802",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Publication OR-17 2025, 'Income taxes paid to another state on mutually-taxed income' (credit code 802): a full-year resident's credit is the smallest of the Oregon tax after all other credits, the tax paid to the other state and Formula I = (modified AGI taxed by both states / modified AGI) x Oregon tax after all other credits; modified AGI is federal AGI with the Oregon additions and subtractions, without the federal tax subtraction (Example 5, Manar). Single Oregon resident: Illinois W-2 30,000 (Illinois tax withheld 1,500), Oregon W-2 50,000 (Oregon tax withheld 4,000). Illinois nonresident return as this app figures it: (30,000 - 2,850 x .375 exemption = 1,069) = 28,931 x 4.95% = 1,432. OR-40: line 15 = 80,000 - 8,500 = 71,500; line 19 = 68,665; line 20 Chart S = 661 + 8.75% x 57,565 = 5,697.94 -> 5,698; line 25 = 256. Modified AGI = 80,000; Oregon tax after other credits = 5,698 - 256 = 5,442; Formula I = 30,000 / 80,000 x 5,442 = 2,040.75 -> 2,041; credit = 1,432 (the Illinois tax). Line 27 = 1,432; line 28 = 1,688; line 31 = 4,010; withheld 4,000: tax to pay 10.",
+      "covers": [
+        "OR.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 50000,
+                "stateTaxWithheld": 4000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OR.residentStatus": "resident",
+        "stateReturnsCalc.OR.lines.802-IL-both": 30000,
+        "stateReturnsCalc.OR.lines.802-IL-magi": 80000,
+        "stateReturnsCalc.OR.lines.802-IL-ortax": 5442,
+        "stateReturnsCalc.OR.lines.802-IL-F1": 2041,
+        "stateReturnsCalc.OR.lines.802-IL-paid": 1432,
+        "stateReturnsCalc.OR.lines.802-IL-credit": 1432,
+        "stateReturnsCalc.OR.lines.27": 1432,
+        "stateReturnsCalc.OR.lines.31": 4010,
+        "stateReturnsCalc.OR.creditForOtherStates": 1432,
+        "stateReturnsCalc.OR.totalTax": 4010,
+        "stateReturnsCalc.OR.amountOwed": 10,
+        "stateReturnsCalc.IL.totalTax": 1432
+      },
+      "jurisdiction": "OR"
+    },
+    {
+      "id": "OR.2025.nonresident_ca_reverse_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Publication OR-17 2025, credit code 802, 'Nonresident reciprocity' and 'Nonresidents': a resident of Arizona, California, Indiana or Virginia claims the credit on the Oregon nonresident return for tax paid to the home state; the credit is the smallest of the Oregon tax after all other credits, the tax paid to the home state, Formula I and Formula II = (modified AGI taxed by both states / total income on the other state's return) x other state's tax after all other credits (Example 7, Mary). Single California resident: Oregon W-2 30,000 (Oregon tax withheld 2,000), California W-2 50,000. California Form 540 as this app figures it: tax 3,196 on 80,000, no Schedule S credit for Oregon (California's resident credit list leaves Oregon out). OR-40-N: line 35 = 30,000 / 80,000 = 37.5%; line 42 = (2,835 + 8,500) x .375 = 4,250.63 -> 4,251; line 45 = 25,749; line 46 = 661 + 8.75% x 14,649 = 1,942.79 -> 1,943; line 51 = 256 x .375 = 96. Oregon tax after other credits 1,847; mutually-taxed income 30,000; Formula I = 30,000 / 30,000 x 1,847 = 1,847; Formula II = 30,000 / 80,000 x 3,196 = 1,198.5 -> 1,199; credit 1,199. Line 52 = 1,199; line 56 = 648; withheld 2,000: overpayment 1,352.",
+      "covers": [
+        "OR.credit_other_states",
+        "OR.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.OR.residentStatus": "non_resident",
+        "stateReturnsCalc.OR.lines.46": 1943,
+        "stateReturnsCalc.OR.lines.51": 96,
+        "stateReturnsCalc.OR.lines.802-CA-ortax": 1847,
+        "stateReturnsCalc.OR.lines.802-CA-F1": 1847,
+        "stateReturnsCalc.OR.lines.802-CA-F2": 1199,
+        "stateReturnsCalc.OR.lines.802-CA-credit": 1199,
+        "stateReturnsCalc.OR.lines.52": 1199,
+        "stateReturnsCalc.OR.lines.56": 648,
+        "stateReturnsCalc.OR.creditForOtherStates": 1199,
+        "stateReturnsCalc.OR.totalTax": 648,
+        "stateReturnsCalc.OR.refund": 1352,
+        "stateReturnsCalc.CA.creditForOtherStates": 0,
+        "stateReturnsCalc.CA.totalTax": 3196
+      },
+      "jurisdiction": "OR"
+    },
+    {
+      "id": "OR.2025.part_year_il_rent_code802",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Publication OR-17 2025, credit code 802, 'Part-year residents': for the part of the year as a resident, the smallest of the Oregon tax on mutually-taxed income while a resident after all other credits, the tax on that same income actually paid to a state other than Arizona, California, Indiana or Virginia, and Formula I (Example 6, Ezra). Single; Illinois resident January 1 - June 30, Oregon resident July 1 - December 31. Illinois W-2 20,000 (Illinois tax withheld 800), Oregon W-2 40,000 (Oregon tax withheld 2,500), Illinois rental 3,650 split by days (1,810 / 1,840). Illinois part-year return as this app figures it: Illinois column 23,650; 23,650 - 2,850 x .372 (1,060) = 22,590 x 4.95% = 1,118. OR-40-P: 34F = 63,650, 34S = 41,840; line 35 = .657; line 40 = 5,513; line 43 = 55,302; line 44 = 4,529; line 45 = 4,529 x .657 = 2,975.55 -> 2,976; line 50 = 256 x .657 = 168. All of the Oregon column was received while a resident: Oregon tax after other credits 2,808, modified AGI 41,840; mutually-taxed income 1,840 (Illinois rent received while an Oregon resident); Illinois tax on it 1,118 x 1,840 / 23,650 = 86.98 -> 87; Formula I = 1,840 / 41,840 x 2,808 = 123.49 -> 123; credit 87. Line 51 = 87; line 55 = 2,721; withheld 2,500: tax to pay 221.",
+      "covers": [
+        "OR.credit_other_states",
+        "OR.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OR",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "IL",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OR",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "IL",
+                "stateWages": 20000,
+                "stateTaxWithheld": 800
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 40000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 3650,
+            "expenses": 0,
+            "depreciation": 0,
+            "propertyState": "IL"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.residentStatus": "part_year",
+        "stateReturnsCalc.OR.lines.45": 2976,
+        "stateReturnsCalc.OR.lines.50": 168,
+        "stateReturnsCalc.OR.lines.802-IL-R-both": 1840,
+        "stateReturnsCalc.OR.lines.802-IL-R-ortax": 2808,
+        "stateReturnsCalc.OR.lines.802-IL-R-paid": 87,
+        "stateReturnsCalc.OR.lines.802-IL-R-F1": 123,
+        "stateReturnsCalc.OR.lines.802-IL-R-credit": 87,
+        "stateReturnsCalc.OR.lines.51": 87,
+        "stateReturnsCalc.OR.lines.55": 2721,
+        "stateReturnsCalc.OR.totalTax": 2721,
+        "stateReturnsCalc.OR.amountOwed": 221,
+        "stateReturnsCalc.IL.totalTax": 1118
+      },
+      "jurisdiction": "OR"
+    },
+    {
+      "id": "OR.2025.part_year_move_to_ca_nonresident_period_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.oregon.gov/dor/forms/FormsPubs/publication-or-17_101-431_2025.pdf",
+      "sourceNote": "Publication OR-17 2025, credit code 802, 'Part-year residents': for the part of the year as a nonresident, the credit is claimed on the Oregon return only for tax paid to Arizona, California, Indiana or Virginia, the smallest of the Oregon tax on mutually-taxed income from the nonresident period after all other credits, the tax paid to that state, Formula I and Formula II. Single; Oregon resident January 1 - June 30, California resident July 1 - December 31. Oregon W-2 20,000 (Oregon tax withheld 1,200), California W-2 40,000, Oregon rental 3,650 split by days (1,810 / 1,840). California part-year return as this app figures it: tax 1,224 on 41,840 (no credit for Oregon). OR-40-P: 34F = 63,650, 34S = 23,650; line 35 = .372; line 44 = 4,529; line 45 = 1,684.79 -> 1,685; line 50 = 256 x .372 = 95. Oregon tax after other credits 1,590, split by the Oregon column's AGI of each period (this app's reading; the publication does not say how): resident period 21,810 / 23,650 -> 1,466, nonresident period 124 on 1,840 of modified AGI. Mutually-taxed income 1,840 (Oregon rent received while a California resident); Formula I = 1,840 / 1,840 x 124 = 124; Formula II = 1,840 / 41,840 x 1,224 = 53.83 -> 54; credit 54. Line 51 = 54; line 55 = 1,536; withheld 1,200: tax to pay 336.",
+      "covers": [
+        "OR.credit_other_states",
+        "OR.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "CA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "OR",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "CA",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 20000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "CA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 800
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 3650,
+            "expenses": 0,
+            "depreciation": 0,
+            "propertyState": "OR"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OR.residentStatus": "part_year",
+        "stateReturnsCalc.OR.lines.45": 1685,
+        "stateReturnsCalc.OR.lines.802-CA-NR-both": 1840,
+        "stateReturnsCalc.OR.lines.802-CA-NR-ortax": 124,
+        "stateReturnsCalc.OR.lines.802-CA-NR-F1": 124,
+        "stateReturnsCalc.OR.lines.802-CA-NR-F2": 54,
+        "stateReturnsCalc.OR.lines.802-CA-NR-credit": 54,
+        "stateReturnsCalc.OR.lines.51": 54,
+        "stateReturnsCalc.OR.lines.55": 1536,
+        "stateReturnsCalc.OR.totalTax": 1536,
+        "stateReturnsCalc.OR.amountOwed": 336,
+        "stateReturnsCalc.CA.creditForOtherStates": 0
+      },
+      "jurisdiction": "OR"
     }
   ]
 }
