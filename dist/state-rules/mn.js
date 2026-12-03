@@ -1,4 +1,4 @@
-import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
 const MNDOR = 'https://www.revenue.state.mn.us/sites/default/files';
 const RATES = [0.0535, 0.068, 0.0785, 0.0985];
@@ -261,11 +261,17 @@ function computeMn(ctx, rules) {
     L['14a'] = dollars(pos(facts.otherTaxes));
     L['14b'] = 0;
     L['15'] = L['13'] + L['14a'] + L['14b'];
-    // ---- Line 16: nonrefundable credits (Schedule M1C), the credit for tax paid to other states (M1CR) included.
+    // ---- Line 16: nonrefundable credits (Schedule M1C), the credit for tax paid to other states (M1C line 3: Schedules
+    // M1CR and M1RCR line 7) included. M1CR line 4 is Form M1 line 13 less M1C lines 1-2 and 4-9 (the typed credits);
+    // line 2 is the Worksheet for Line 2: line 1 plus Schedule M1M lines 1 and 2, less M1M line 14 (U.S. bond interest).
+    // Only a full-year resident takes it here: the part-year return calls the schedule itself.
     const credits = panelRows(ctx, 'mn-credits')[0] || {};
-    const osc = legacyOtherStateCredit(ctx, L['10'], Math.max(0, L['9']));
-    const m1c = dollars(osc.total + pos(credits.marriageCredit) + pos(credits.otherNonrefundable));
+    const m1cOther = dollars(pos(credits.marriageCredit) + pos(credits.otherNonrefundable));
+    const crHome = { tax: Math.max(0, L['13'] - m1cOther), income: L['1'] + M['1'] + M['2'] - M['14'] };
+    const osc = ctx.residency === 'resident' ? mnScheduleM1cr(ctx, crHome) : { total: 0, credited: [], lines: {}, notes: [] };
+    const m1c = dollars(osc.total) + m1cOther;
     L['16'] = Math.min(L['15'], m1c);
+    notes.push(...osc.notes);
     L['17'] = L['15'] - L['16'];
     L['18'] = dollars(pos(credits.nongameWildlife));
     L['19'] = L['17'] + L['18'];
@@ -309,9 +315,9 @@ function computeMn(ctx, rules) {
         notes.push('The Minnesota Child Tax Credit needs each child\'s date of birth (dependents list): children entered only as a count were not counted.');
     const ref = {
         '1': CD['9'], '2': C['15'], '3': dollars(pos(credits.k12Credit)), '4': dollars(pos(credits.rentersCredit)),
-        other: dollars(pos(credits.otherRefundable)),
+        '6': dollars(osc.lines['RCR-11'] || 0), other: dollars(pos(credits.otherRefundable)),
     };
-    ref.total = ref['1'] + ref['2'] + ref['3'] + ref['4'] + ref.other;
+    ref.total = ref['1'] + ref['2'] + ref['3'] + ref['4'] + ref['6'] + ref.other;
     L['22'] = ref.total;
     // ---- Payments, lines 20-30.
     const wh = stateWithholding(ctx);
@@ -338,12 +344,15 @@ function computeMn(ctx, rules) {
     Object.entries(CD).forEach(([k, v]) => { lines[`CD-${k}`] = k === '6' ? Math.round(v * 100) : v; });
     lines[`REF-1`] = ref['1'];
     lines[`REF-2`] = ref['2'];
+    lines[`REF-6`] = ref['6'];
     lines[`REF-${rules.refTotal}`] = ref.total;
+    Object.assign(lines, osc.lines);
     const cr = [
-        { id: 'other_states', line: '16', label: 'Credit for tax paid to other states (Schedule M1CR; generic formula until WP-M2)', amount: Math.min(dollars(osc.total), L['15']), refundable: false },
+        { id: 'other_states', line: '16', label: 'Credit for tax paid to other states (Schedules M1CR and M1RCR, M1C line 3)', amount: Math.min(dollars(osc.total), L['15']), refundable: false },
         { id: 'm1c_other', line: '16', label: 'Marriage credit and other nonrefundable credits (Schedules M1MA, M1C)', amount: L['16'] - Math.min(dollars(osc.total), L['15']), refundable: false },
         { id: 'child_care', line: '22', label: 'Child and dependent care credit (Schedule M1CD)', amount: ref['1'], refundable: true },
         { id: 'cwfc', line: '22', label: 'Child Tax Credit and Working Family Credit (Schedule M1CWFC)', amount: ref['2'], refundable: true },
+        { id: 'wisconsin_refundable', line: '22', label: 'Credit for tax paid to Wisconsin on wages (Schedule M1RCR line 11, M1REF line 6)', amount: ref['6'], refundable: true },
         { id: 'm1ref_other', line: '22', label: 'K-12 education, renter\'s and other refundable credits (Schedule M1REF)', amount: ref['3'] + ref['4'] + ref.other, refundable: true },
     ].filter(c => c.amount > 0);
     const payments = [];
@@ -376,6 +385,9 @@ function computeMn(ctx, rules) {
             step('10', 'Tax'), step('16', 'Nonrefundable credits'), step('19', 'Total tax'), step('23', 'Payments and refundable credits'), step('24', 'Refund'), step('26', 'Amount you owe')],
         notes,
         creditedStates: osc.credited,
+        // For another state's credit: M1CR line 2 (the income Minnesota's tax is imposed on) and the tax after the M1C
+        // credits other than the credit for tax paid to other states.
+        creditBase: { income: crHome.income, tax: crHome.tax },
     };
 }
 /**
@@ -390,9 +402,16 @@ function computeMn(ctx, rules) {
  * = 28 / 29 to five places (1.0 when 28 is more than 29, 0 when 28 is zero), line 32 = line 30 x Form M1 line 12 (the
  * tax on all income as a full-year resident) to Form M1 line 13. Refundable credits: M1CWFC line 16 = line 15 x M1NR
  * line 30; M1CD line 13 = line 9 x the Minnesota share of earned income (lines 10-12).
+ *
+ * Full-year nonresidents (WP-M2) file the same Schedule M1NR (2024 and 2025 instructions, read 2026-12-03): Column B is
+ * Minnesota-source income, line 20 is zero in both columns ("Nonresidents: Enter zero on line 20, columns A and B"),
+ * M1CWFC lines 15 and 16 are 0 ("If you are a full-year nonresident, you are not eligible"), M1CD lines 10-13 apply
+ * ("If you are a part-year or nonresident, you may be eligible ... based on your percentage of earned income taxable to
+ * Minnesota"), and there is no credit for tax paid to other states (M1CR: a full- or part-year resident only).
  */
 function computeMnPartYear(ctx, rules) {
-    const py = ctx.partYear;
+    const nr = ctx.residency === 'nonresident';
+    const py = nr ? ctx.nonresident : ctx.partYear;
     const fed = ctx.federal;
     const input = ctx.input;
     const full = computeMn(ctx, rules);
@@ -461,9 +480,9 @@ function computeMnPartYear(ctx, rules) {
     NR['19A'] = seTax + seHealth;
     NR['19B'] = Math.min(NR['19A'], dollars(NR['19A'] * seShare));
     // Line 20: "Part-year residents: ... enter the same total on line 20, columns A and B": student loan interest paid
-    // while a Minnesota resident (by days of residence here).
+    // while a Minnesota resident (by days of residence here). "Nonresidents: Enter zero on line 20, columns A and B."
     const sli = takeA(num(sa?.studentLoanInterest));
-    NR['20A'] = dollars(sli * py.dayShare);
+    NR['20A'] = nr ? 0 : dollars(sli * py.dayShare);
     NR['20B'] = NR['20A'];
     // Line 16 holds what is left of the federal adjustments (educator, business expenses, moving, alimony paid, penalty):
     // Column B by the line 15 ratio.
@@ -498,9 +517,14 @@ function computeMnPartYear(ctx, rules) {
     L['14a'] = F['14a'];
     L['14b'] = F['14b'] || 0;
     L['15'] = L['13'] + L['14a'] + L['14b'];
-    // Line 16: Schedule M1C without the credit for tax paid to other states (Schedule M1CR, WP-M2).
+    // Line 16: Schedule M1C. Line 3, the credit for tax paid to other states (M1CR / M1RCR, part-year residents only):
+    // line 2 is M1NR lines 22B + 24B + 26B + 28 less lines 10B-14B (lines 10-12, 22, 24 and 26 are 0 here); line 4 is
+    // Form M1 line 13 less M1C lines 1-2 and 4-9.
     const cr = panelRows(ctx, 'mn-credits')[0] || {};
-    L['16'] = Math.min(L['15'], dollars(pos(cr.marriageCredit) + pos(cr.otherNonrefundable)));
+    const m1cOther = dollars(pos(cr.marriageCredit) + pos(cr.otherNonrefundable));
+    const crHome = { tax: Math.max(0, L['13'] - m1cOther), income: NR['22B'] + NR['24B'] + NR['26B'] + NR['28'] - ['10', '11', '12', '13', '14'].reduce((t, l) => t + NR[`${l}B`], 0) };
+    const osc = nr ? { total: 0, credited: [], lines: {}, notes: [] } : mnScheduleM1cr(ctx, crHome, py);
+    L['16'] = Math.min(L['15'], dollars(osc.total) + m1cOther);
     L['17'] = L['15'] - L['16'];
     L['18'] = F['18'];
     L['19'] = L['17'] + L['18'];
@@ -512,6 +536,10 @@ function computeMnPartYear(ctx, rules) {
     C['15'] = num(F['CWFC-15']);
     C['16-x100000'] = Math.round(cwfcRatio * 100000);
     C['16'] = dollars(C['15'] * cwfcRatio);
+    if (nr) {
+        C['15'] = 0;
+        C['16'] = 0;
+    } // M1CWFC: "If you are a full-year nonresident, you are not eligible."
     // M1CD lines 10-13: earned income (both spouses if married), the part taxable to Minnesota, the ratio to five places.
     const CD = {};
     CD['9'] = num(F['CD-9']);
@@ -524,7 +552,8 @@ function computeMnPartYear(ctx, rules) {
     const k12 = dollars(pos(cr.k12Credit));
     const renter = dollars(pos(cr.rentersCredit));
     const otherRef = dollars(pos(cr.otherRefundable));
-    L['22'] = CD['13'] + C['16'] + k12 + renter + otherRef;
+    const wiRef = dollars(osc.lines['RCR-11'] || 0);
+    L['22'] = CD['13'] + C['16'] + k12 + renter + wiRef + otherRef;
     // ---- Payments.
     L['20'] = F['20'];
     L['21'] = F['21'];
@@ -534,8 +563,17 @@ function computeMnPartYear(ctx, rules) {
     L['30'] = Math.min(L['24'], dollars(pos(cr.applyToNextYear)));
     L['29'] = L['24'] - L['30'];
     // ---- Notes.
-    notes.unshift(`Part-year resident (Minnesota ${py.label}): Schedule M1NR figures the tax on all your income as if you were a full-year resident (Form M1 line 12, ${F['12'].toLocaleString('en-US')}) and keeps the part your Minnesota income is of your total income (line 30, ${r30.toFixed(5)}).`);
-    notes.push('Minnesota taxes income received while you were a Minnesota resident (Schedule M1NR, Column B). Items without a W-2 state line were split by days of residence: assign interest, dividends, gains and other items to the period in which you received them.');
+    if (nr) {
+        notes.unshift(`Full-year nonresident: Schedule M1NR figures the tax on all your income as if you were a Minnesota resident (Form M1 line 12, ${F['12'].toLocaleString('en-US')}) and keeps the part your Minnesota-source income is of your total income (line 30, ${r30.toFixed(5)}).`);
+        notes.push('Column B holds Minnesota-source income only: wages for work in Minnesota (W-2 state line), rent from Minnesota property, and items you assign to Minnesota. Interest, dividends, pensions and IRA distributions are not Minnesota income of a nonresident.');
+        if (ctx.nonresident?.reciprocalWages)
+            notes.push('Wages earned in Minnesota while a resident of Michigan or North Dakota are covered by reciprocity and left out of line 1, Column B (Form MWR). The agreement requires that you returned home at least once a month.');
+        notes.push('A full-year nonresident cannot claim the Child Tax Credit and Working Family Credit (Schedule M1CWFC) or the credit for tax paid to other states (Schedule M1CR).');
+    }
+    else {
+        notes.unshift(`Part-year resident (Minnesota ${py.label}): Schedule M1NR figures the tax on all your income as if you were a full-year resident (Form M1 line 12, ${F['12'].toLocaleString('en-US')}) and keeps the part your Minnesota income is of your total income (line 30, ${r30.toFixed(5)}).`);
+        notes.push('Minnesota taxes income received while you were a Minnesota resident (Schedule M1NR, Column B). Items without a W-2 state line were split by days of residence: assign interest, dividends, gains and other items to the period in which you received them.');
+    }
     if (belowThreshold)
         notes.push(`Your Minnesota income (Schedule M1NR line 15, Column B, read here as Minnesota gross income) is under $${threshold.toLocaleString('en-US')}: line 28 is 0, so no Minnesota tax; the Child and Working Family Credits use the Worksheet for Line 16.`);
     if (NR['9A'] || NR['13A'] || NR['14A'])
@@ -551,20 +589,24 @@ function computeMnPartYear(ctx, rules) {
     if (CD['9'])
         notes.push('Child and dependent care credit: Schedule M1CD line 11 (earned income taxable to Minnesota) is your earned income times the Minnesota share of wages and self-employment income.');
     if (k12 || renter)
-        notes.push('K-12 education credit and renter\'s credit are taken as entered: enter the amounts figured for a part-year resident on Schedules M1ED and M1RENT.');
-    if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Credit for tax paid to other states (Schedule M1CR) on income of the Minnesota resident period is not figured for a part-year resident yet (WP-M2).');
+        notes.push(`K-12 education credit and renter's credit are taken as entered: enter the amounts figured for a ${nr ? 'nonresident' : 'part-year resident'} on Schedules M1ED and M1RENT.`);
+    notes.push(...osc.notes);
     const lines = { ...F, ...L };
     Object.entries(NR).forEach(([k, v]) => { lines[`NR-${k}`] = v; });
     Object.entries(C).forEach(([k, v]) => { lines[`CWFC-${k}`] = v; });
     Object.entries(CD).forEach(([k, v]) => { lines[`CD-${k}`] = v; });
+    Object.assign(lines, osc.lines);
     lines['REF-1'] = CD['13'];
     lines['REF-2'] = C['16'];
+    lines['REF-6'] = wiRef;
     lines[`REF-${rules.refTotal}`] = L['22'];
+    const oscAllowed = Math.min(dollars(osc.total), L['16']);
     const credits = [
-        { id: 'm1c_other', line: '16', label: 'Marriage credit and other nonrefundable credits (Schedules M1MA, M1C)', amount: L['16'], refundable: false },
-        { id: 'child_care', line: '22', label: 'Child and dependent care credit (Schedule M1CD line 13, part-year)', amount: CD['13'], refundable: true },
+        { id: 'other_states', line: '16', label: 'Credit for tax paid to other states (Schedules M1CR and M1RCR, part-year, M1C line 3)', amount: oscAllowed, refundable: false },
+        { id: 'm1c_other', line: '16', label: 'Marriage credit and other nonrefundable credits (Schedules M1MA, M1C)', amount: L['16'] - oscAllowed, refundable: false },
+        { id: 'child_care', line: '22', label: `Child and dependent care credit (Schedule M1CD line 13, ${nr ? 'nonresident' : 'part-year'})`, amount: CD['13'], refundable: true },
         { id: 'cwfc', line: '22', label: 'Child Tax Credit and Working Family Credit (Schedule M1CWFC line 16, part-year)', amount: C['16'], refundable: true },
+        { id: 'wisconsin_refundable', line: '22', label: 'Credit for tax paid to Wisconsin on wages (Schedule M1RCR line 11, M1REF line 6)', amount: wiRef, refundable: true },
         { id: 'm1ref_other', line: '22', label: 'K-12 education, renter\'s and other refundable credits (Schedule M1REF)', amount: k12 + renter + otherRef, refundable: true },
     ].filter(c => c.amount > 0);
     const otherTaxes = [];
@@ -591,7 +633,96 @@ function computeMnPartYear(ctx, rules) {
             step('NR-30-x100000', 'Minnesota ratio (x 100,000)'), step('13', 'Minnesota tax (M1NR line 32)'), step('16', 'Nonrefundable credits'),
             step('19', 'Total tax'), step('23', 'Payments and refundable credits'), step('24', 'Refund'), step('26', 'Amount you owe')],
         notes,
+        creditedStates: osc.credited,
+        // For another state's credit: the Minnesota income (M1CR line 2 as a part-year return defines it) and the tax after
+        // the M1C credits other than the credit for tax paid to other states.
+        creditBase: { income: crHome.income, tax: crHome.tax },
     };
+}
+const MN_RECIPROCAL = ['MI', 'ND'];
+const ratio5 = (n, d) => (n <= 0 || d <= 0 ? 0 : n >= d ? 1 : Math.round((n / d) * 100000 + 1e-9) / 100000);
+/**
+ * WP-M2: Schedule M1CR, Credit for Income Tax Paid to Another State, one per state, and Schedule M1RCR, Credit for Tax
+ * Paid to Wisconsin (2024, 2025 and 2026 schedules and instructions, read 2026-12-03 on revenue.state.mn.us; the three
+ * years have the same lines). `home.tax` is line 4 (Form M1 line 13 less M1C lines 1-2 and 4-9), `home.income` line 2.
+ *
+ * Line 1: AGI received while a Minnesota resident and taxed by the other state (the residency split's income sourced to
+ * that state during the Minnesota period, at most the income that state taxed; wages earned in Michigan or North
+ * Dakota are left out: reciprocity). Line 3 = 1 / 2 to five places (1.00000 when line 1 is more). Line 5 = line 4 x
+ * line 3. Line 6: the other state's tax before withholding. Full-year residents: line 7 = the smaller of 5 and 6.
+ * Part-year residents: line 8 the income the other state taxed, line 9 = 1 / 8 to five places, line 10 = 6 x 9,
+ * line 11 = the smaller of 5 and 10. Lines are `CR-<ST>-<n>` (ratios `CR-<ST>-3-x100000`).
+ *
+ * Wisconsin (M1RCR, lines `RCR-<n>`): lines 1-6 as M1CR (line 6 from Form 1NPR), line 7 = the smaller of 5 and 6
+ * (part-year: the Worksheet for Line 7, the smaller of line 5 and line 6 x line 1 / Wisconsin income); line 8 = 6 - 7;
+ * line 9 the wages in line 1; line 10 = 9 / 1 to five places; line 11 = 8 x 10, refundable on M1REF line 6 (part-year:
+ * the Worksheet for Line 11, line 6 x line 9 / Wisconsin income, less line 7). Line 7 of every schedule goes on M1C
+ * line 3.
+ */
+export function mnScheduleM1cr(ctx, home, py) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident' || home.tax <= 0)
+        return out; // line 4: "If the result is zero or less, STOP HERE."
+    const L = out.lines;
+    const line2 = dollars(home.income);
+    let recip = false;
+    creditableReturns(ctx).forEach(r => {
+        const base = otherStateBase(r);
+        const by = sourcedWhileResident(ctx, r);
+        let inc = num(by['11']);
+        if (ctx.allocation && MN_RECIPROCAL.includes(r.state) && num(by['1z']) > 0) {
+            inc -= num(by['1z']);
+            recip = true;
+        }
+        const l1 = dollars(Math.max(0, Math.min(inc, base.income)));
+        if (l1 <= 0)
+            return;
+        const l3 = ratio5(l1, line2);
+        const l5 = dollars(home.tax * l3);
+        const l6 = dollars(base.tax);
+        const otherIncome = dollars(base.income);
+        if (r.state === 'WI') {
+            const k = 'RCR-';
+            let l7;
+            let l11;
+            const l9 = dollars(Math.max(0, Math.min(l1, num(by['1z']))));
+            if (py) {
+                // Worksheets for Lines 7 and 11 (part-year residents): shares of the Wisconsin tax by Form 1NPR Wisconsin income.
+                l7 = Math.max(0, Math.min(l5, otherIncome > 0 ? dollars(l6 * Math.min(1, l1 / otherIncome)) : l6));
+                l11 = Math.max(0, (otherIncome > 0 ? dollars(l6 * Math.min(1, l9 / otherIncome)) : 0) - l7);
+            }
+            else {
+                l7 = Math.min(l5, l6);
+                l11 = dollars((l6 - l7) * ratio5(l9, l1));
+            }
+            Object.assign(L, { [`${k}1`]: l1, [`${k}2`]: line2, [`${k}3-x100000`]: Math.round(l3 * 100000), [`${k}4`]: home.tax, [`${k}5`]: l5, [`${k}6`]: l6, [`${k}7`]: l7, [`${k}8`]: l6 - l7, [`${k}9`]: l9, [`${k}10-x100000`]: Math.round(ratio5(l9, l1) * 100000), [`${k}11`]: l11 });
+            out.credited.push({ fromState: r.state, sourceTaxPaid: l6, homeAttributableTax: l5, creditAllowed: l7 });
+            out.total += l7;
+            out.notes.push(`Credit for tax paid to Wisconsin (Schedule M1RCR): ${l7} on M1C line 3${l11 ? `, and ${l11} refundable on Schedule M1REF line 6 for the Wisconsin tax on wages above the Minnesota limit` : ''}.`);
+            return;
+        }
+        const k = `CR-${r.state}-`;
+        Object.assign(L, { [`${k}1`]: l1, [`${k}2`]: line2, [`${k}3-x100000`]: Math.round(l3 * 100000), [`${k}4`]: home.tax, [`${k}5`]: l5, [`${k}6`]: l6 });
+        let allowed;
+        if (py) {
+            const l9 = ratio5(l1, otherIncome);
+            const l10 = dollars(l6 * l9);
+            allowed = Math.min(l5, l10);
+            Object.assign(L, { [`${k}8`]: otherIncome, [`${k}9-x100000`]: Math.round(l9 * 100000), [`${k}10`]: l10, [`${k}11`]: allowed });
+        }
+        else {
+            allowed = Math.min(l5, l6);
+            L[`${k}7`] = allowed;
+        }
+        out.credited.push({ fromState: r.state, sourceTaxPaid: l6, homeAttributableTax: l5, creditAllowed: allowed });
+        out.total += allowed;
+    });
+    const others = out.credited.filter(c => c.fromState !== 'WI');
+    if (others.length)
+        out.notes.push(`Credit for tax paid to other states (Schedule M1CR, one per state): ${others.map(c => `${c.fromState} ${c.creditAllowed}`).join(', ')}. Line 1 is the income of your Minnesota resident period sourced to and taxed by that state, and line 6 that state's tax as this app figures it: check them against your filed returns.`);
+    if (recip)
+        out.notes.push('Schedule M1CR line 1 leaves out wages earned in Michigan or North Dakota: under reciprocity those states refund their tax on them.');
+    return out;
 }
 const PANELS = [
     {
@@ -664,14 +795,18 @@ export const MN = {
     years: MN_RULES,
     computeResident: computeMn,
     partYear: { method: 'income_ratio', form: 'Form M1 with Schedule M1NR (part-year resident)', compute: computeMnPartYear },
-    // Pre-M2: Minnesota-source income less the year's standard deduction for the status, on the year's schedule (the old
-    // table did the same with 2024 single-derived brackets for every year).
+    nonresident: { method: 'income_ratio', form: 'Form M1 with Schedule M1NR (nonresident)', compute: computeMnPartYear },
+    otherStateCredit: { form: 'Schedule M1CR (Schedule M1RCR for Wisconsin)', compute: (ctx, _rules, home) => mnScheduleM1cr(ctx, home, ctx.residency === 'part_year' ? ctx.partYear : undefined) },
+    // Not used while `nonresident` is set. Pre-M2: Minnesota-source income less the year's standard deduction for the
+    // status, on the year's schedule (the old table did the same with 2024 single-derived brackets for every year).
     legacyNonresidentTax: (sourced, status, rules) => {
         const st = mnStatus(status);
         const deduction = rules.standard[st];
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: Math.max(0, mnScheduleTax(taxable, rules.brackets[st])), deduction };
     },
-    reciprocalWith: ['MI', 'ND'],
+    // 2024 and 2025 Form M1 instructions and Schedule M1NR instructions: "Minnesota has reciprocity agreements with
+    // Michigan and North Dakota"; M1CR: no credit for Michigan or North Dakota tax on personal service income.
+    reciprocalWith: MN_RECIPROCAL,
     panels: PANELS,
 };
