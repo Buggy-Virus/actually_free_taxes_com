@@ -1,4 +1,4 @@
-import { bracketTax, dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 const WVD = 'https://tax.wv.gov/Documents';
 const sched = (rates, step) => [
     { rate: rates[0], min: 0, max: step[0] },
@@ -285,14 +285,17 @@ function computeWv(ctx, rules) {
     const recapTyped = panelRows(ctx, 'wv-recap');
     const recapOther = dollars(recapTyped.reduce((s, r) => s + pos(r.amount), 0));
     R['other'] = recapOther;
-    // Recap line 1 (Schedule E): the old generic formula until WP-M2; Schedule E line 9 limits it to the tax left after
-    // recap lines 2-26, so it is applied last.
-    const osc = legacyOtherStateCredit(ctx, lines['8'], Math.max(0, lines['4']));
+    // Recap line 1 (Schedule E, WP-M2): line 9 limits it to the tax left after recap lines 2-26, so it is applied last.
+    // Only a full-year resident's return figures it here; computeWvScheduleA figures the part-year one.
     let left = lines['8'];
     const takeCredit = (v) => { const x = Math.min(left, v); left -= x; return x; };
     const allowed2 = takeCredit(R['2']);
     const allowed18 = takeCredit(R['18']);
     const allowedOther = takeCredit(recapOther);
+    const osc = ctx.residency === 'resident'
+        ? wvScheduleE(ctx, rules, { tax: lines['8'], wvIncome: lines['4'], taxable: lines['7'], otherCredits: allowed2 + allowed18 + allowedOther, mfs: st.mfs, partYear: false })
+        : { total: 0, credited: [], lines: {}, notes: [] };
+    osc.notes.forEach(n => notes.push(n));
     R['1'] = takeCredit(dollars(osc.total));
     R['27'] = allowed2 + allowed18 + allowedOther + R['1'];
     lines['9'] = R['27'];
@@ -369,7 +372,7 @@ function computeWv(ctx, rules) {
         nonref('family_tax_credit', 'R-2', `Family Tax Credit (${FTC['6']}% of the tax)`, allowed2),
         nonref('child_care', 'R-18', 'Child and dependent care credit (50% of the federal credit)', allowed18),
         nonref('recap_other', 'R', 'Other Tax Credit Recap credits', allowedOther),
-        nonref('other_states', 'R-1', 'Credit for income tax paid to another state (Schedule E; generic formula until WP-M2)', R['1']),
+        nonref('other_states', 'R-1', 'Credit for income tax paid to another state (Schedule E)', R['1']),
         refund('non_family_adoption', '17', 'Non-family adoption tax credit (Schedule NFA-1)', lines['17']),
         refund('senior_citizen', '18', 'Senior citizen tax credit (Form SCTC-A)', lines['18']),
         refund('heptc', '19', 'Homestead excess property tax credit (Schedule HEPTC-1)', lines['19']),
@@ -403,11 +406,65 @@ function computeWv(ctx, rules) {
         credits,
         otherTaxes,
         payments,
-        lines: Object.assign(lines, Object.fromEntries(Object.entries(M).map(([k, v]) => [`M-${k}`, v])), Object.fromEntries(Object.entries(LI).map(([k, v]) => [`LI-${k}`, v])), Object.fromEntries(Object.entries(FTC).map(([k, v]) => [`FTC-${k}`, v])), Object.fromEntries(Object.entries(R).map(([k, v]) => [`R-${k}`, v])), Object.fromEntries(Object.entries(H).map(([k, v]) => [`H-${k}`, v])), Object.fromEntries(Object.entries(UT).map(([k, v]) => [`UT-${k}`, v]))),
+        lines: Object.assign(lines, Object.fromEntries(Object.entries(M).map(([k, v]) => [`M-${k}`, v])), Object.fromEntries(Object.entries(LI).map(([k, v]) => [`LI-${k}`, v])), Object.fromEntries(Object.entries(FTC).map(([k, v]) => [`FTC-${k}`, v])), Object.fromEntries(Object.entries(R).map(([k, v]) => [`R-${k}`, v])), Object.fromEntries(Object.entries(H).map(([k, v]) => [`H-${k}`, v])), Object.fromEntries(Object.entries(UT).map(([k, v]) => [`UT-${k}`, v])), osc.lines),
         steps,
         notes,
         creditedStates: osc.credited,
+        // WP-M2: what another state's credit reads: West Virginia AGI and the tax after the Recap credits other than Schedule E.
+        creditBase: { income: Math.max(0, lines['4']), tax: Math.max(0, lines['8'] - (R['27'] - R['1'])) },
     };
+}
+/** States whose wages (and unemployment) Schedule E leaves out: the reciprocal agreements (Schedule E instructions). */
+export const WV_RECIPROCAL = ['KY', 'MD', 'OH', 'PA', 'VA'];
+/**
+ * WP-M2: Schedule E, Credit for Income Tax Paid to Another State (2024 and 2025 booklets, form p. 14, instructions
+ * p. 33). One per state, lines `E-<ST>-1` to `E-<ST>-10`: line 1 the other state's tax on income also taxed by West
+ * Virginia (its tax after its own credits, in the share of line 3 in its income); line 2 IT-140 line 8; line 3 the net
+ * income from that state in West Virginia income (the income split's income of the resident period sourced there,
+ * without wages and unemployment earned in KY, MD, OH, PA or VA, at most the income its return taxes); line 4 West
+ * Virginia AGI (IT-140 line 4; part-year: Schedule A line 26); line 5 = line 2 x line 3 / line 4; line 6 IT-140 line 7
+ * less line 3 (part-year: line 4 less line 3); line 7 the rate schedule on line 6; line 8 = line 2 - line 7; line 9 =
+ * line 2 less Recap lines 2-26; line 10 the smallest of lines 1, 2, 5, 8 and 9. Nonresidents get none.
+ */
+export function wvScheduleE(ctx, rules, o) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident')
+        return out;
+    let recip = false;
+    for (const r of creditableReturns(ctx)) {
+        const base = otherStateBase(r);
+        const by = sourcedWhileResident(ctx, r);
+        let inc = num(by['11']);
+        if (ctx.allocation && WV_RECIPROCAL.includes(r.state)) {
+            const out1 = num(by['1z']) + num(by['s1-7']);
+            if (out1 > 0) {
+                inc -= out1;
+                recip = true;
+            }
+        }
+        const E = {};
+        E['3'] = dollars(Math.max(0, Math.min(inc, base.income)));
+        if (E['3'] <= 0)
+            continue;
+        E['1'] = dollars(base.income > E['3'] ? base.tax * E['3'] / base.income : base.tax);
+        E['2'] = dollars(o.tax);
+        E['4'] = dollars(Math.max(0, o.wvIncome));
+        E['5'] = E['4'] > 0 ? dollars(E['2'] * Math.min(1, E['3'] / E['4'])) : 0;
+        E['6'] = Math.max(0, (o.partYear ? E['4'] : dollars(o.taxable)) - E['3']);
+        E['7'] = dollars(bracketTax(E['6'], o.mfs ? rules.scheduleII : rules.scheduleI));
+        E['8'] = Math.max(0, E['2'] - E['7']);
+        E['9'] = Math.max(0, E['2'] - dollars(o.otherCredits));
+        E['10'] = Math.min(E['1'], E['2'], E['5'], E['8'], E['9']);
+        Object.entries(E).forEach(([k, v]) => { out.lines[`E-${r.state}-${k}`] = v; });
+        out.total += E['10'];
+        out.credited.push({ fromState: r.state, sourceTaxPaid: E['1'], homeAttributableTax: Math.min(E['5'], E['8']), creditAllowed: E['10'] });
+        out.notes.push(`Schedule E for ${r.state}: ${r.state} tax ${E['1']}; West Virginia tax ${E['2']} x income from ${r.state} ${E['3']} / West Virginia income ${E['4']} = ${E['5']}; West Virginia tax less the tax without that income ${E['8']}; credit ${E['10']}.`);
+    }
+    if (out.credited.length)
+        out.notes.push('Schedule E takes the other state\'s tax and income from its return as figured here (its tax after its own credits, its income as its return defines it).');
+    if (recip)
+        out.notes.push('Schedule E leaves out wages and unemployment compensation earned in Kentucky, Maryland, Ohio, Pennsylvania or Virginia: the reciprocal agreements exempt them there (a Pennsylvania or Virginia resident for more than 183 days is not asked).');
+    return out;
 }
 /**
  * Schedule A lines 1-13 and the federal lines each takes, with the lines whose column C (West Virginia source income of the
@@ -427,9 +484,15 @@ const WV_SCHED_A_ROWS = [
  * period, plus income taxed by West Virginia but exempt federally), line 3 federal AGI, line 4 = line 1 x (line 2 / line 3
  * rounded to four decimal places) = IT-140 line 8. The Tax Credit Recap then works on that tax (the Family Tax Credit is a
  * percentage of line 8). Sources: 2024 and 2025 IT-140 booklets (pp. 7-8 Schedule A, pp. 18 and 30-32 instructions).
+ *
+ * Nonresident (WP-M2): the same calculation ("Nonresidents and part-year residents must first complete lines 1 through 7
+ * of Form IT-140, then complete Schedule A"): column B is empty and column C holds the West Virginia source income (the
+ * income split, wages of a reciprocal-state resident already left out). Part-year residents also get Schedule E on
+ * Recap line 1 (income of the resident period reported on Schedule A); nonresidents do not.
  */
-function computeWvPartYear(ctx, rules) {
-    const py = ctx.partYear;
+function computeWvScheduleA(ctx, rules) {
+    const nonres = ctx.residency === 'nonresident';
+    const py = (nonres ? ctx.nonresident : ctx.partYear);
     const full = computeWv(ctx, rules);
     const F = full.lines;
     const lines = { ...F };
@@ -477,7 +540,7 @@ function computeWvPartYear(ctx, rules) {
     lines['A-I-4'] = dollars(lines['A-I-1'] * ratio);
     lines['8'] = lines['A-I-4'];
     // ---- Tax Credit Recap on the allocated tax: Family Tax Credit (FTC-1 line 7 = IT-140 line 8), child care credit,
-    // other credits; Schedule E (line 1) for a part-year resident is WP-M2.
+    // other credits, then Schedule E (line 1) for a part-year resident.
     lines['FTC-7'] = lines['8'];
     lines['FTC-8'] = dollars(lines['FTC-7'] * num(F['FTC-6']) / 100);
     lines['R-2'] = lines['FTC-8'];
@@ -486,8 +549,12 @@ function computeWvPartYear(ctx, rules) {
     const allowed2 = takeCredit(lines['R-2']);
     const allowed18 = takeCredit(num(F['R-18']));
     const allowedOther = takeCredit(num(F['R-other']));
-    lines['R-1'] = 0;
-    lines['R-27'] = allowed2 + allowed18 + allowedOther;
+    const osc = nonres
+        ? { total: 0, credited: [], lines: {}, notes: [] }
+        : wvScheduleE(ctx, rules, { tax: lines['8'], wvIncome: lines['A-26'], taxable: F['7'], otherCredits: allowed2 + allowed18 + allowedOther, mfs: st.mfs, partYear: true });
+    Object.assign(lines, osc.lines);
+    lines['R-1'] = takeCredit(dollars(osc.total));
+    lines['R-27'] = allowed2 + allowed18 + allowedOther + lines['R-1'];
     lines['9'] = lines['R-27'];
     lines['10'] = Math.max(0, lines['8'] - lines['9']);
     lines['14'] = lines['10'] + lines['11'] + lines['12'] + lines['13'];
@@ -500,14 +567,18 @@ function computeWvPartYear(ctx, rules) {
     lines['27'] = take(pay.applyToNextYear);
     lines['28'] = lines['25'] - lines['26'] - lines['27'];
     // ---- Notes.
-    notes.unshift(`Part-year resident (West Virginia ${py.label}): the tax on your taxable income from the rate schedule (Schedule A Part I line 1, ${lines['A-I-1'].toLocaleString('en-US')}) is multiplied by your West Virginia income over your federal AGI (line 4, ${ratio.toFixed(4)}).`);
-    notes.push('West Virginia taxes income received from all sources while a resident, West Virginia source income of the nonresident period, and special accruals (IT-140 instructions). Income not assigned on the "Moved during the year?" panel is split by days of residence, which is only an approximation: assign each item to the period you received it in, and mark income earned in West Virginia while living elsewhere with the state WV. Moving out: income accrued before the move (for example an installment sale) belongs to the resident period.');
+    notes.unshift(nonres
+        ? `Nonresident: the tax on all your taxable income from the rate schedule (Schedule A Part I line 1, ${lines['A-I-1'].toLocaleString('en-US')}) is multiplied by your West Virginia source income over your federal AGI (line 4, ${ratio.toFixed(4)}).`
+        : `Part-year resident (West Virginia ${py.label}): the tax on your taxable income from the rate schedule (Schedule A Part I line 1, ${lines['A-I-1'].toLocaleString('en-US')}) is multiplied by your West Virginia income over your federal AGI (line 4, ${ratio.toFixed(4)}).`);
+    osc.notes.forEach(n => notes.push(n));
+    if (nonres && ctx.nonresident?.reciprocalWages)
+        notes.push('Your West Virginia wages are exempt under the agreement with your home state (Schedule A Part II: residents of Kentucky, Maryland, Ohio, Pennsylvania and Virginia): they are left out of column C; other West Virginia income stays taxed. A Pennsylvania or Virginia resident who spent more than 183 days in West Virginia files as a resident (not asked).');
+    if (!nonres)
+        notes.push('West Virginia taxes income received from all sources while a resident, West Virginia source income of the nonresident period, and special accruals (IT-140 instructions). Income not assigned on the "Moved during the year?" panel is split by days of residence, which is only an approximation: assign each item to the period you received it in, and mark income earned in West Virginia while living elsewhere with the state WV. Moving out: income accrued before the move (for example an installment sale) belongs to the resident period.');
     if (lines['A-25'])
         notes.push('Schedule A line 25 (income exempt federally but taxed by West Virginia): your Schedule M additions are counted for the resident period, interest by the share of interest received while a resident and the others by days of residence. Check them against what you received while a resident.');
     if (lines['R-2'] || F['R-18'])
         notes.push('The Family Tax Credit and the child and dependent care credit are figured on the allocated tax as on a resident return; the booklet gives no separate part-year rule for them.');
-    if (F['R-1'] || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
-        notes.push('Credit for tax paid to another state (Schedule E, Recap line 1) on income earned while a West Virginia resident and reported on Schedule A is not figured for a part-year resident yet (WP-M2).');
     if (F['19'] || F['18'])
         notes.push('Senior citizen and homestead excess property tax credits are taken as on a resident return.');
     const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
@@ -515,6 +586,7 @@ function computeWvPartYear(ctx, rules) {
         nonref('family_tax_credit', 'R-2', `Family Tax Credit (${num(F['FTC-6'])}% of the tax)`, allowed2),
         nonref('child_care', 'R-18', 'Child and dependent care credit (50% of the federal credit)', allowed18),
         nonref('recap_other', 'R', 'Other Tax Credit Recap credits', allowedOther),
+        nonref('other_states', 'R-1', 'Credit for income tax paid to another state (Schedule E)', lines['R-1']),
         ...full.credits.filter(c => c.refundable),
     ].filter(c => c.amount > 0);
     const step = (line, label) => ({ line, label, amount: lines[line] || 0 });
@@ -540,6 +612,10 @@ function computeWvPartYear(ctx, rules) {
         lines,
         steps,
         notes,
+        creditedStates: osc.credited,
+        // WP-M2: what another state's credit reads: West Virginia income (Schedule A line 26) and the tax after the Recap
+        // credits other than Schedule E.
+        creditBase: { income: Math.max(0, lines['A-26']), tax: Math.max(0, lines['8'] - (lines['R-27'] - lines['R-1'])) },
     };
 }
 const TYPED_LINES = [
@@ -685,8 +761,16 @@ export const WV = {
     forms: { resident: 'Form IT-140', nonresident: 'Form IT-140 (Schedule A)' },
     years: WV_RULES,
     computeResident: computeWv,
-    partYear: { method: 'income_ratio', form: 'Form IT-140 with Schedule A (part-year resident)', compute: computeWvPartYear },
-    // Pre-M2: West Virginia-source income less one $2,000 exemption per filer, at the year's rates (the old table used the
+    partYear: { method: 'income_ratio', form: 'Form IT-140 with Schedule A (part-year resident)', compute: computeWvScheduleA },
+    // WP-M2: Schedule A Part I for a nonresident (column C West Virginia source income).
+    nonresident: { method: 'income_ratio', form: 'Form IT-140 with Schedule A (nonresident)', compute: computeWvScheduleA },
+    // WP-M2: Schedule E (residents and part-year residents; computeWv and computeWvScheduleA call it at Recap line 1). West
+    // Virginia gives nonresidents no credit, so no reverse-credit states.
+    otherStateCredit: {
+        form: 'Schedule E',
+        compute: (ctx, rules, home) => wvScheduleE(ctx, rules, { tax: home.tax, wvIncome: home.income, taxable: home.income, otherCredits: 0, mfs: wvFilingStatus(ctx.input.filingStatus).mfs, partYear: ctx.residency === 'part_year' }),
+    },
+    // Not used while `nonresident` is set. Pre-M2: West Virginia-source income less one $2,000 exemption per filer, at the year's rates (the old table used the
     // 2024 rates for every year and a $2,000 / $4,000 "standard deduction" West Virginia does not have).
     legacyNonresidentTax: (sourced, status, rules) => {
         const st = wvFilingStatus(status);
@@ -694,6 +778,6 @@ export const WV = {
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: wvTax(taxable, st.mfs, rules), deduction };
     },
-    reciprocalWith: ['KY', 'MD', 'OH', 'PA', 'VA'],
+    reciprocalWith: WV_RECIPROCAL,
     panels: PANELS,
 };
