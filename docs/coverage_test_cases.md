@@ -11,14 +11,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 413 | 0 | 138 | 42 | 233 | 116 | 9 |
-| States + DC | 2151 | 21 | 152 | 402 | 1576 | 253 | 13 |
+| States + DC | 2160 | 21 | 155 | 402 | 1582 | 253 | 13 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 2564 | 21 | 290 | 444 | 1809 | 372 | 25 |
+| All | 2573 | 21 | 293 | 444 | 1815 | 372 | 25 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 786 | 6 | 95 | 193 | 492 |
-| 2025 | 1253 | 7 | 159 | 206 | 881 |
+| 2024 | 790 | 6 | 96 | 193 | 495 |
+| 2025 | 1258 | 7 | 161 | 206 | 884 |
 | 2026 | 525 | 8 | 36 | 45 | 436 |
 
 ## By jurisdiction
@@ -34,7 +34,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Arkansas (AR) | 60 | 0 | 6 | 18 | 36 | 2 | 0 |
 | California (CA) | 72 | 0 | 3 | 24 | 45 | 3 | 0 |
 | Colorado (CO) | 56 | 0 | 0 | 10 | 46 | 5 | 0 |
-| Connecticut (CT) | 78 | 0 | 15 | 20 | 43 | 8 | 0 |
+| Connecticut (CT) | 81 | 0 | 17 | 20 | 44 | 8 | 0 |
 | Delaware (DE) | 33 | 0 | 4 | 4 | 25 | 8 | 0 |
 | District of Columbia (DC) | 34 | 0 | 0 | 10 | 24 | 5 | 0 |
 | Florida (FL) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -48,7 +48,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Kentucky (KY) | 57 | 0 | 3 | 20 | 34 | 5 | 0 |
 | Louisiana (LA) | 33 | 0 | 0 | 8 | 25 | 4 | 0 |
 | Maine (ME) | 52 | 0 | 0 | 14 | 38 | 6 | 0 |
-| Maryland (MD) | 59 | 0 | 3 | 12 | 44 | 4 | 1 |
+| Maryland (MD) | 61 | 0 | 3 | 12 | 46 | 4 | 1 |
 | Massachusetts (MA) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | Michigan (MI) | 49 | 0 | 4 | 2 | 43 | 9 | 1 |
 | Minnesota (MN) | 60 | 0 | 0 | 10 | 50 | 2 | 1 |
@@ -58,9 +58,9 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Nebraska (NE) | 27 | 0 | 0 | 0 | 27 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 46 | 0 | 2 | 10 | 34 | 8 | 0 |
+| New Jersey (NJ) | 48 | 0 | 3 | 10 | 35 | 8 | 0 |
 | New Mexico (NM) | 40 | 0 | 9 | 3 | 28 | 9 | 0 |
-| New York (NY) | 60 | 0 | 2 | 18 | 40 | 8 | 0 |
+| New York (NY) | 62 | 0 | 2 | 18 | 42 | 8 | 0 |
 | North Carolina (NC) | 64 | 0 | 0 | 16 | 48 | 8 | 0 |
 | North Dakota (ND) | 67 | 0 | 0 | 15 | 52 | 9 | 0 |
 | Ohio (OH) | 59 | 0 | 11 | 0 | 48 | 2 | 0 |

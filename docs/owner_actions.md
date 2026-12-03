@@ -1,6 +1,6 @@
 # Owner Actions
 
-Work that only the owner can do: things a Claude session cannot do, or must not do without the owner. Sessions add a row here when they hit such a step, and move it to "Done" when the owner has finished it. Last updated 2026-12-01.
+Work that only the owner can do: things a Claude session cannot do, or must not do without the owner. Sessions add a row here when they hit such a step, and move it to "Done" when the owner has finished it. Last updated 2026-12-02.
 
 Each item says what to do, why a session cannot, and what it unblocks.
 
@@ -17,6 +17,8 @@ Each item says what to do, why a session cannot, and what it unblocks.
 | B1 | Some federal rules are marked `implemented` although a few rare inputs are missing (Form 4563, Puerto Rico income, qualified conservation contributions, the SALT cap precedent). Should they go back to `partial`? | They stay `implemented`, with the missing input named in the entry. | An honest count of finished federal rules. |
 | B2 | Rare forms (for example Form 1040-NR, 8621, 3520, 8990, 6781): implement them, or detect the situation and tell the user the app cannot prepare their return? This is decision D3 in [implementation_plan.md](./implementation_plan.md). | Nothing is built. WP-F9 does not start. | WP-F9. |
 | B3 | Part-year returns split income that nobody assigned to a state by days of residence in each state. This is a session's own default, not a rule read from every state. Is it acceptable as the default? | It stays, and each return names the items split this way. | Confidence in the part-year returns of all states, which build on this split. |
+| B4 | Confirm a departure from an official example. The Connecticut CT-1040NR/PY instructions print $1,441 as the tax on $40,000 for a single filer. A session found that this matches the rates from before 2024 and that the 2025 tax table shows $1,191, so the test case expects $1,191. Open the 2025 Connecticut tax table and check the row. | The case keeps the table value. | Trust in the Connecticut part-year cases. |
+| B5 | The branch `feature/efile-api` (your commit 5559dd2 of 2026-11-16, in the folder `actually_free_taxes_com_feature-efile-api`) adds a direct e-file API layer and is not merged. It predates the audit, and the plan's decision D1 says not to build transmission. Merge it, keep it aside, or delete it? | It stays unmerged and untouched. | Nothing in the plan depends on it. |
 
 ## 3. Applications to tax authorities
 
