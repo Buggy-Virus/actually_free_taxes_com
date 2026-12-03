@@ -255,12 +255,20 @@
     {
       "id": "UT.part_year",
       "category": "part_year",
-      "title": "Part-year resident TC-40B",
+      "title": "Part-year resident TC-40 with Schedule TC-40B (net tax x Utah income decimal)",
       "form": "TC-40B",
-      "authority": "https://tax.utah.gov/forms/current/tc-40inst.pdf",
-      "status": "not_modeled",
-      "gap": "No part-year support: no move dates or residency-period allocation.",
-      "verified": null
+      "authority": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+      "status": "partial",
+      "gap": "TC-40B is figured for 2024 and 2025, and for 2026 from the draft instructions (TC-40 lines renumbered, TC-40B unchanged): TC-40 through line 24 as a full-year resident; TC-40B lines 1-14 column A (Utah) and column B (total) from the residency split (W-2 state lines; other items by days unless assigned); line 39 (four decimal places, 0 to 1, 0 when either column is zero); line 40 = line 23 - line 24; line 41 = line 40 x line 39 to TC-40 line 25; the apportionable refundable credits (TC-40A Part 6) multiplied by the decimal. Remaining: the adjustments (lines 19-36) are in column A in the proportion of the residency split of the adjustments, and only the HSA, SEP, IRA and student loan lines are shown apart; non-Utah municipal interest (code 57), U.S. government interest (code 71), railroad retirement (code 78) and the state tax refund (line 32) follow the Utah share of their income line; additions and subtractions typed by code are taken as entered in column A (the nonresident active duty military pay of code 82 must not be in column A line 1, which the W-2 state lines do not check); the credit for income tax paid to another state (TC-40S, code 17) is WP-M2.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://files.tax.utah.gov/tax/forms/current/tc-40inst.pdf",
+        "finding": "2025 TC-40 instructions (TC-40B pp. 28-29, line 25, TC-40A Parts 3 and 6, 'Part-Year Resident' defined p. 4, TC-40S 'Part-year residents rarely qualify'), 2024 TC-40 instructions (same TC-40B rules), TC-40B 2024 and 2025 forms (forms/2024/tc-40b.pdf, forms/current/tc-40b.pdf: same lines 1-41) and the draft 2026 TC-40 instructions (forms/drafts/tc-40inst.pdf, TC-40_B: TC-40 through line 21, line 40 = line 20 - line 21, line 41 to line 22) read 2026-12-02: column A = income from Utah sources while not a resident plus all income while a resident; line 38 column B must equal TC-40 line 9; line 39 = 38A / 38B 'Round to four decimal places. Do not enter a decimal greater than 1.0000, and do not enter a negative number. (If the amount in column A or column B is zero, enter 0.0000 on line 39.)'; line 41 = line 40 x line 39; Part 3 and Part 6 credits 'must be apportioned for nonresidents and part-year residents'. No worked example of TC-40B is published."
+      },
+      "engineFile": "src/state-rules/ut.ts",
+      "engineAnchor": "partYear: { method: 'income_ratio', form: 'Form TC-40 with TC-40B (part-year resident)', compute: computeUtPartYear }",
+      "testFile": "coverage/cases/states/UT.json",
+      "testAnchor": "UT.2025.part_year_single_move_in"
     },
     {
       "id": "UT.eitc",

@@ -1402,6 +1402,321 @@
         "stateReturnsCalc.AZ.lines.57": 435,
         "stateReturnsCalc.AZ.refund": 460
       }
+    },
+    {
+      "id": "AZ.2025.part_year_ratio_example_1",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PYi.pdf",
+      "sourceNote": "2025 Form 140PY instructions p. 10, line 27 Examples, first row: Arizona gross income (line 26) $17,516, federal adjusted gross income (line 25) $32,000, 17,516/32,000 = .547375, enter .547. Return built to those two figures: Arizona January 1 - June 30, Texas July 1 - December 31, 2025; an Arizona W-2 of 17,516 and a Texas W-2 of 14,484 (each W-2's state line goes to the period in that state).",
+      "covers": [
+        "AZ.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 17516,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 17516
+              }
+            ]
+          },
+          {
+            "box1": 14484,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 14484
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.residentStatus": "part_year",
+        "stateReturnsCalc.AZ.lines.25": 32000,
+        "stateReturnsCalc.AZ.lines.26": 17516,
+        "stateReturnsCalc.AZ.lines.27-x1000": 547
+      }
+    },
+    {
+      "id": "AZ.2024.part_year_ratio_example_2",
+      "jurisdiction": "AZ",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2024_140PYi.pdf",
+      "sourceNote": "2024 Form 140PY instructions, line 27 Examples, second row: Arizona gross income $25,650, federal adjusted gross income $92,100, 25,650/92,100 = .278501, enter .279. Return built to those figures: Texas January 1 - March 31, Arizona April 1 - December 31, 2024; an Arizona W-2 of 25,650 and a Texas W-2 of 66,450.",
+      "covers": [
+        "AZ.part_year"
+      ],
+      "input": {
+        "residentState": "AZ",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "AZ",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 66450,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 66450
+              }
+            ]
+          },
+          {
+            "box1": 25650,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 25650
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.residentStatus": "part_year",
+        "stateReturnsCalc.AZ.lines.25": 92100,
+        "stateReturnsCalc.AZ.lines.26": 25650,
+        "stateReturnsCalc.AZ.lines.27-x1000": 279
+      }
+    },
+    {
+      "id": "AZ.2025.part_year_ratio_example_3_capped",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PYi.pdf",
+      "sourceNote": "2025 Form 140PY instructions p. 10, line 27 Examples, third row: Arizona gross income $10,000, federal adjusted gross income $9,000, 10,000/9,000 = 1.11111, enter 1.000 (\"Do not enter more than 1.000\"). Return built to those figures: Arizona January 1 - June 30, Texas July 1 - December 31, 2025; an Arizona W-2 of 10,000 and a short-term capital loss of 1,000 on a sale assigned to the Texas period (federal line 7 -1,000, Arizona column 0).",
+      "covers": [
+        "AZ.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 10000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock C",
+              "dateAcquired": "2025-02-01",
+              "dateSold": "2025-09-01",
+              "proceeds": 1000,
+              "costBasis": 2000,
+              "term": "short"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "capital",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.lines.25": 9000,
+        "stateReturnsCalc.AZ.lines.26": 10000,
+        "stateReturnsCalc.AZ.lines.27-x1000": 1000
+      }
+    },
+    {
+      "id": "AZ.2025.part_year_mfj_move_out_dependents",
+      "jurisdiction": "AZ",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2025_140PYi.pdf",
+      "sourceNote": "2025 Form 140PY and instructions. Married filing jointly, two children under 17, taxpayer born 1955 (box 8 = 1). Arizona January 1 - April 30 (120 days), Nevada May 1 - December 31, 2025. Arizona W-2 50,000 (Arizona tax withheld 600), Nevada W-2 60,000, interest 3,650 split by days: Arizona 120 x 10 = 1,200. Line 25 federal AGI 113,650; line 26 Arizona gross income 51,200; line 27 = 51,200 / 113,650 = .450506 -> .451 (three places). No additions or subtractions: line 45 = 51,200. Line 46 = 1 x 2,100; line 50 = 2,100; line 51 = 2,100 x .451 = 947.1 -> 947; line 52 = 50,253. Line 53 standard deduction, married filing joint, $31,500, not prorated (Tax Tip p. 23); line 55 = 18,753; line 56 = 18,753 x 2.5% = 468.83 -> 469. Line 59: Table I 2 x $100 = 200 x .451 = 90.20, federal AGI under $400,000 so no reduction -> 90. Line 60: Worksheet I 50,253 + 947 = 51,200, over $20,000 -> 0. Line 62 = 469 - 90 = 379. Line 63 withheld 600; line 66 excise credit: line 25 over $25,000 -> 0; line 70 overpayment 221 = refund (line 88).",
+      "covers": [
+        "AZ.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NV",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "from": "2025-01-01",
+            "to": "2025-04-30"
+          },
+          {
+            "id": 2,
+            "state": "NV",
+            "from": "2025-05-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 50000,
+                "stateTaxWithheld": 600
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.residentStatus": "part_year",
+        "stateReturnsCalc.AZ.lines.25": 113650,
+        "stateReturnsCalc.AZ.lines.26": 51200,
+        "stateReturnsCalc.AZ.lines.27-x1000": 451,
+        "stateReturnsCalc.AZ.lines.51": 947,
+        "stateReturnsCalc.AZ.lines.52": 50253,
+        "stateReturnsCalc.AZ.lines.53": 31500,
+        "stateReturnsCalc.AZ.lines.55": 18753,
+        "stateReturnsCalc.AZ.lines.56": 469,
+        "stateReturnsCalc.AZ.lines.59": 90,
+        "stateReturnsCalc.AZ.lines.60": 0,
+        "stateReturnsCalc.AZ.lines.62": 379,
+        "stateReturnsCalc.AZ.totalTax": 379,
+        "stateReturnsCalc.AZ.refund": 221
+      }
+    },
+    {
+      "id": "AZ.2024.part_year_single_move_in",
+      "jurisdiction": "AZ",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://azdor.gov/sites/default/files/document/FORMS_INDIVIDUAL_2024_140PYi.pdf",
+      "sourceNote": "2024 Form 140PY and instructions. Single, one dependent age 17 or over (box 10b). Texas January 1 - June 30 (182 days), Arizona July 1 - December 31, 2024 (184 days of 366). Texas W-2 20,000, Arizona W-2 40,000 (Arizona tax withheld 900), interest 3,660 split by days: Arizona 184 x 10 = 1,840. Line 25 = 63,660; line 26 = 41,840; line 27 = 41,840 / 63,660 = .657241 -> .657. No exemptions (line 51 = 0); line 52 = 41,840. Line 53 standard deduction, single, 2024: $14,600, not prorated; line 55 = 27,240; line 56 = 27,240 x 2.5% = 681. Line 59: Table I 1 x $25 = 25 x .657 = 16.43; federal AGI under $200,000 -> 16. Line 60: 41,840 over $10,000 -> 0. Line 62 = 681 - 16 = 665; withheld 900; refund 235.",
+      "covers": [
+        "AZ.part_year"
+      ],
+      "input": {
+        "residentState": "AZ",
+        "dependents": {
+          "childrenCount": 0,
+          "otherDependentsCount": 1
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "AZ",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 40000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.AZ.residentStatus": "part_year",
+        "stateReturnsCalc.AZ.lines.25": 63660,
+        "stateReturnsCalc.AZ.lines.26": 41840,
+        "stateReturnsCalc.AZ.lines.27-x1000": 657,
+        "stateReturnsCalc.AZ.lines.53": 14600,
+        "stateReturnsCalc.AZ.lines.55": 27240,
+        "stateReturnsCalc.AZ.lines.56": 681,
+        "stateReturnsCalc.AZ.lines.59": 16,
+        "stateReturnsCalc.AZ.totalTax": 665,
+        "stateReturnsCalc.AZ.refund": 235
+      }
     }
   ]
 }

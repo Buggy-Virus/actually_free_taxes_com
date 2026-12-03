@@ -28,8 +28,9 @@
  * tax is read from the tax table: the table reproduces the brackets with the tax at each bracket start in whole dollars
  * and the income at each row's midpoint (checked against every printed row of the 2024 and 2025 tables).
  *
- * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2: Forms OR-40-P / OR-40-N; the nonresident
- * tax below is the old approximation), the credit for tax paid to another state (WP-M2: credit code 800 series uses the
+ * Part-year residents (WP-M1): Form OR-40-P, `computeOrPartYear`.
+ *
+ * Left to other packages: nonresident returns (WP-M2: Form OR-40-N; the nonresident tax below is the old approximation), the credit for tax paid to another state (WP-M2: credit code 800 series uses the
  * old generic formula), the transit taxes and Portland-area local taxes (WP-L3: W-2 box 19 is copied as the local tax),
  * and the return itself (WP-O3).
  */
@@ -533,6 +534,186 @@ function computeOr(ctx: StateContext, rules: OrYearRules): StateComputation {
   };
 }
 
+/**
+ * Form OR-40-P line 35 (2024 and 2025 instructions, Table 4): line 34S / line 34F rounded to three decimal places, not
+ * more than 100% or less than 0, with the rules for zero and negative amounts.
+ */
+export function orPercentage(oregon: number, federal: number): number {
+  if (oregon > 0 && federal <= 0) return 1;
+  if (oregon < 0 && federal < 0) {
+    const o = -oregon;
+    const f = -federal;
+    return o <= f ? 1 : Math.round((f / o) * 1000 + 1e-9) / 1000;
+  }
+  if (oregon <= 0) return 0;
+  return Math.min(1, Math.round((oregon / federal) * 1000 + 1e-9) / 1000);
+}
+
+/**
+ * Part-year residents (WP-M1): Form OR-40-P, 2024 and 2025 (form-or-40-p_101-055_<year>.pdf; Form OR-40-N and OR-40-P
+ * instructions form-or-40-n_or-40-p-inst_101-048-1_<year>.pdf; Schedule OR-ASC-NP instructions; Publication OR-CODES).
+ *
+ * Lines 7-34 have a federal (F) and an Oregon (S) column: income from all sources while a resident plus Oregon-source
+ * income while a nonresident. Line 35, the Oregon percentage (34S / 34F, three places, at most 100%). Lines 36-44 are
+ * a full-year resident's figures (line 36 = 34F, the deduction and the federal tax subtraction in full, line 44 the tax
+ * on all taxable income, from the rate chart formula); line 45 = line 44 x line 35. The exemption credit (line 50), the political contribution and
+ * retirement income credits (codes 809, 811, "PR" in OR-CODES), the earned income credit (line 61; 2024 line 60), the
+ * Kids Credit (line 62; 2024 line 61) and the 529 / ABLE credits (codes 896, 897) are multiplied by line 35. The kicker
+ * (2025 line 56) is not.
+ */
+function computeOrPartYear(ctx: StateContext, rules: OrYearRules): StateComputation {
+  const py = ctx.partYear!;
+  const full = computeOr(ctx, rules);
+  const R = full.lines;
+  const RL = rules.lineMap;
+  const P: Record<string, number> = {};
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+  const share = (...keys: string[]) => {
+    const fedT = keys.reduce((t, k) => t + col(k).federal, 0);
+    return fedT ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / fedT)) : py.dayShare;
+  };
+  const asc = (k: string) => num(R[`ASC-${k}`]);
+  const notes = full.notes.slice();
+
+  // ---- Lines 7-20: income, F and S columns.
+  const incomeMap: [string, string[]][] = [
+    ['7', ['1z']], ['8', ['2b']], ['9', ['3b']], ['10', ['s1-1']], ['11', ['s1-2a']], ['12', ['s1-3']], ['13', ['7']], ['14', ['s1-4']],
+    ['15', ['4b']], ['16', ['5b']], ['17', ['s1-5']], ['18', ['s1-6']], ['19', ['6b', 's1-7', 's1-8b', 's1-8z']],
+  ];
+  incomeMap.forEach(([line, keys]) => {
+    P[`${line}F`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));
+    P[`${line}S`] = dollars(keys.reduce((t, k) => t + col(k).state, 0));
+  });
+  P['20F'] = incomeMap.reduce((t, [l]) => t + P[`${l}F`], 0);
+  P['20S'] = incomeMap.reduce((t, [l]) => t + P[`${l}S`], 0);
+  // ---- Lines 21-29: adjustments. The federal column is the federal total; the Oregon column takes the residency split
+  // of the adjustments (by days unless assigned), not the line 21S-26S formulas.
+  P['29F'] = num(R['7']);
+  P['28F'] = P['20F'] - P['29F'];
+  P['28S'] = dollars(col('adj').state);
+  P['29S'] = P['20S'] - P['28S'];
+  // ---- Lines 30-34: additions and subtractions. Oregon column: the part tied to income in the Oregon column.
+  P['30F'] = num(R['8']);
+  P['30S'] = dollars(asc('A-interest') * share('2b', '3b')) + dollars(asc('A-vehicle') * py.dayShare) + asc('A-other');
+  P['31F'] = P['29F'] + P['30F'];
+  P['31S'] = P['29S'] + P['30S'];
+  P['32F'] = num(R['11']);
+  P['32S'] = dollars(P['32F'] * share('6b'));
+  P['33F'] = num(R['12']) + num(R['13']);
+  P['33S'] = dollars(num(R['12']) * share('s1-1')) + dollars(asc('B-315') * share('2b')) + dollars(asc('B-307') * share('4b', '5b'))
+    + dollars((asc('B-390') + asc('B-391')) * share('1z')) + dollars(asc('B-392') * py.dayShare) + asc('B-other');
+  P['34F'] = P['31F'] - P['32F'] - P['33F'];
+  P['34S'] = P['31S'] - P['32S'] - P['33S'];
+  const pct = orPercentage(P['34S'], P['34F']);
+  P['35-x1000'] = Math.round(pct * 1000);
+
+  // ---- Lines 36-45: deductions and tax as a full-year resident, then the Oregon percentage.
+  P['36'] = P['34F'];
+  P['37'] = num(R['16']);
+  P['38'] = num(R['17']);
+  P['39'] = num(R['18']);
+  P['40'] = num(R['10']);
+  P['41'] = 0;
+  P['42'] = P['39'] + P['40'] + P['41'];
+  P['43'] = Math.max(0, P['36'] - P['42']);
+  // Line 44: "Calculate your tax using the applicable formula in the tax rate chart" (Form OR-40-N / OR-40-P instructions;
+  // the part-year booklet has no tax table, unlike Form OR-40 under $50,000).
+  P['44'] = dollars(chartBaseTax(P['43'], rules.brackets[orFilingStatus(ctx.input.filingStatus).chart]));
+  P['45'] = dollars(P['44'] * pct);
+  P['46'] = num(R['21']);
+  P['47'] = num(R['22']);
+  P['48'] = P['46'] + P['47'];
+  P['49'] = P['45'] + P['48'];
+
+  // ---- Lines 50-55: credits. Exemption credit, political contribution (809) and retirement income (811) credits
+  // prorated; other standard credits typed as entered; the credit for tax paid to another state (800s) is WP-M2.
+  P['50'] = dollars(num(R['25']) * pct);
+  const political = dollars(num(R['26']) * pct);
+  const retirement = dollars(asc('D-811') * pct);
+  P['51'] = political + retirement + asc('D-other');
+  P['52'] = P['50'] + P['51'];
+  P['53'] = Math.max(0, P['49'] - P['52']);
+  P['54'] = Math.min(P['53'], num(R['30']));
+  P['55'] = P['53'] - P['54'];
+
+  // ---- Payments and refundable credits (2025 lines 56-63; 2024 has no kicker line, 56-63 shifted up by one).
+  const k = rules.kicker !== null && RL.kicker ? 0 : -1;
+  const line = (n: number) => String(n + k);
+  if (k === 0) P['56'] = num(R[RL.kicker as string]);
+  P[line(57)] = num(R[RL.withholding]);
+  P[line(58)] = num(R[RL.priorYear]);
+  P[line(59)] = num(R[RL.estimated]);
+  P[line(60)] = num(R[RL.k1]);
+  P[`${line(61)}-federal`] = num(R[`${RL.eic}-federal`]);
+  P[line(61)] = dollars(num(R[RL.eic]) * pct);
+  P[line(62)] = dollars(num(R[RL.kids]) * pct);
+  P['63'] = dollars((asc('F-896') + asc('F-897')) * pct) + asc('F-other');
+  const payLines = (k === 0 ? ['56'] : []).concat([line(57), line(58), line(59), line(60), line(61), line(62), '63']);
+  P['64'] = payLines.reduce((t, l) => t + (P[l] || 0), 0);
+  P['65'] = Math.max(0, P['64'] - P['55']);
+  P['66'] = Math.max(0, P['55'] - P['64']);
+  P['70'] = P['66']; // penalties and interest (67-69) are not figured
+  P['71'] = P['65'];
+  const pay = panelRows(ctx, 'or-payments')[0] || {};
+  let left = P['71'];
+  const take = (v: unknown) => { const a = Math.min(left, dollars(pos(v))); left -= a; return a; };
+  P['72'] = take(pay.applyToNextYear);
+  P['73'] = take(pay.charitableCheckoff);
+  P['74'] = take(pay.savingsPlanDeposit);
+  P['75'] = P['72'] + P['73'] + P['74'];
+  P['76'] = P['71'] - P['75'];
+
+  notes.unshift(`Part-year resident (Oregon ${py.label}): Form OR-40-P figures the tax on all your taxable income as if you were a full-year resident (line 44, ${P['44'].toLocaleString('en-US')}) and multiplies it by your Oregon percentage (line 35, ${(pct * 100).toFixed(1)}%).`);
+  notes.push('Adjustments in the Oregon column (lines 21S-28S) follow the residency split of the adjustments (by days unless you assign them), not the per-adjustment formulas of the instructions.');
+  if (P['30S'] || P['33S'] || P['32S']) notes.push('Oregon additions and subtractions tied to income (municipal and U.S. interest, refunds, Social Security, federal pension, tips and overtime) count in the Oregon column in the proportion of that income in the Oregon column; additions, subtractions and credits you typed are taken as entered (enter credits marked PR in Publication OR-CODES already prorated).');
+  if (asc('D-800') || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for income taxes paid to another state (Schedule OR-ASC-NP) is not figured for a part-year resident yet (WP-M2).');
+  if (pos(pay.politicalParty)) notes.push('Political party checkoff: Form OR-40-P has no line for it here; it is not taken from the refund.');
+  if (full.localTax) notes.push('Oregon transit taxes and the Portland-area taxes (Metro SHS, Multnomah County PFA) for a part-year resident are local packages (WP-L3) and are not figured.');
+
+  const credits: StateCredit[] = [];
+  const add = (id: string, l: string, label: string, amount: number, refundable: boolean) => { if (amount > 0) credits.push({ id, line: l, label, amount, refundable }); };
+  let room = P['49'];
+  const nonref = (id: string, l: string, label: string, amount: number) => { const a = Math.min(room, amount); room -= a; add(id, l, label, a, false); };
+  nonref('exemption', '50', 'Exemption credit, prorated', P['50']);
+  nonref('political', '51', 'Political contribution credit (code 809), prorated', political);
+  nonref('retirement_income', '51', 'Retirement income credit (code 811), prorated', retirement);
+  nonref('or_asc_standard', '51', 'Other standard credits (Schedule OR-ASC-NP)', asc('D-other'));
+  nonref('carryforward', '54', 'Carryforward credits (Schedule OR-ASC-NP)', P['54']);
+  if (k === 0) add('kicker', '56', 'Oregon surplus credit (kicker)', P['56'], true);
+  add('eic', line(61), 'Oregon earned income credit, prorated', P[line(61)], true);
+  add('kids', line(62), 'Oregon Kids Credit, prorated', P[line(62)], true);
+  add('or_asc_refundable', '63', 'Refundable credits (Schedule OR-ASC-NP)', P['63'], true);
+  const payments: StatePayment[] = full.payments.map(p => ({
+    ...p,
+    line: p.line === RL.withholding ? line(57) : p.line === RL.priorYear ? line(58) : p.line === RL.estimated ? line(59) : p.line === RL.k1 ? line(60) : p.line,
+  }));
+  const otherTaxes: StateLine[] = [];
+  if (P['46']) otherTaxes.push({ line: '46', label: 'Interest on certain installment sales', amount: P['46'] });
+  if (P['47']) otherTaxes.push({ line: '47', label: 'Tax recaptures (Schedule OR-ASC-NP)', amount: P['47'] });
+  const step = (l: string, label: string): StateLine => ({ line: l, label, amount: P[l] || 0 });
+  const steps: StateLine[] = [
+    step('34F', 'Income after subtractions (federal column)'), step('34S', 'Income after subtractions (Oregon column)'),
+    step('35-x1000', 'Oregon percentage (x 1,000)'), step('39', 'Deduction'), step('40', 'Federal tax liability subtraction'),
+    step('43', 'Taxable income'), step('44', 'Tax on all taxable income'), step('45', 'Oregon income tax (x Oregon percentage)'),
+    step('50', 'Exemption credit'), step('55', 'Tax after credits'), step('64', 'Payments and refundable credits'),
+    step('66', 'Tax to pay'), step('76', 'Net refund'),
+  ];
+  return {
+    ...full,
+    startingPoint: { label: 'Form OR-40-P line 34F: income after subtractions (federal column)', amount: P['34F'] },
+    stateIncome: P['34S'],
+    taxableIncome: P['43'],
+    taxBeforeCredits: P['49'],
+    credits,
+    otherTaxes,
+    payments,
+    lines: P,
+    steps,
+    notes,
+    creditedStates: undefined,
+  };
+}
+
 const PANELS: StatePanelDef[] = [
   {
     key: 'or-facts', section: 'adjustments', title: 'Oregon facts',
@@ -641,6 +822,7 @@ export const OR: StateModule<OrYearRules> = {
   forms: { resident: 'Form OR-40', nonresident: 'Form OR-40-N' },
   years: OR_RULES,
   computeResident: computeOr,
+  partYear: { method: 'income_ratio', form: 'Form OR-40-P (part-year resident)', compute: computeOrPartYear },
   // Pre-M2: Oregon-source income less the full standard deduction, on the year's chart (the old table used the 2024
   // single brackets for every year, doubled for joint filers).
   legacyNonresidentTax: (sourced, status, rules) => {

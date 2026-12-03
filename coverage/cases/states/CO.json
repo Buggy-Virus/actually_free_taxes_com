@@ -2463,6 +2463,219 @@
         "additionalDeductionsCalc.overtimeDeduction": 5000,
         "stateReturnsCalc.CO.lines.8": 5000
       }
+    },
+    {
+      "id": "CO.2025.part_year_single_move_in",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104PN_2025.pdf",
+      "sourceNote": "2025 DR 0104PN and Book 104 (line 13: part-year residents transfer DR 0104PN line 36). Single; Texas January 1 - June 30, Colorado July 1 - December 31, 2025 (184 of 365 days). Texas W-2 30,000, Colorado W-2 40,000 (Colorado tax withheld 1,000), interest 3,650 split by days: Colorado 184 x 10 = 1,840. DR 0104 line 1 federal taxable income 73,650 - 15,750 = 57,900 = line 12 (no additions or subtractions). PN line 4 / 5: 70,000 / 40,000; line 6 / 7: 3,650 / 1,840; line 20 = 73,650, line 21 = 41,840; no adjustments; lines 24 / 25, 28 / 29, 32 / 33 = 73,650 / 41,840. Line 34 = 41,840 / 73,650 = 56.8092% (fourth decimal place of the percentage). Line 35: tax on 57,900 (over $50,000: 4.4% x 57,900 = 2,547.60) = 2,548. Line 36 = 2,548 x 0.568092 = 1,447.50 -> 1,447 (2,548 x 0.568092 = 1,447.498). Withheld 1,000: amount owed 447. No TABOR refund (full-year residents only).",
+      "covers": [
+        "CO.part_year"
+      ],
+      "input": {
+        "residentState": "CO",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "CO",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CO.residentStatus": "part_year",
+        "stateReturnsCalc.CO.lines.12": 57900,
+        "stateReturnsCalc.CO.lines.PN-20": 73650,
+        "stateReturnsCalc.CO.lines.PN-21": 41840,
+        "stateReturnsCalc.CO.lines.PN-33": 41840,
+        "stateReturnsCalc.CO.lines.PN-34-x1000000": 568092,
+        "stateReturnsCalc.CO.lines.PN-35": 2548,
+        "stateReturnsCalc.CO.lines.PN-36": 1447,
+        "stateReturnsCalc.CO.lines.13": 1447,
+        "stateReturnsCalc.CO.lines.38": 0,
+        "stateReturnsCalc.CO.totalTax": 1447,
+        "stateReturnsCalc.CO.amountOwed": 447
+      }
+    },
+    {
+      "id": "CO.2024.part_year_mfj_move_out_child_tax_credit",
+      "jurisdiction": "CO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/DR0104_book_2024.pdf",
+      "sourceNote": "2024 DR 0104 booklet: DR 0104PN, the 2024 tax table (4.25%) and DR 0104CN (https://tax.colorado.gov/sites/tax/files/documents/DR0104CN_2024.pdf, lines 11-13). Married filing jointly, one child born 2022. Colorado January 1 - March 31 (91 of 366 days), Texas April 1 - December 31, 2024. Colorado W-2 15,000 (Colorado tax withheld 300), Texas W-2 41,000, interest 3,660 split by days: Colorado 91 x 10 = 910. Federal AGI 59,660 (no federal EITC: over the one-child limit); taxable income 59,660 - 29,200 = 30,460 = DR 0104 line 11. PN line 20 = 59,660, line 21 = 15,910 = lines 33; line 34 = 15,910 / 59,660 = 26.6678%. Line 35: tax table row $30,400-$30,500 = $1,294. Line 36 = 1,294 x 0.266678 = 345.08 -> 345 = DR 0104 line 12. DR 0104CN: child under 6, AGI not over $60,000 joint: child tax credit $600 (line 4), family affordability tax credit $1,660 (line 7, row $55,001-$60,000); line 11 = 2,260; line 12 = 26.6678%; line 13 = 2,260 x 0.266678 = 602.69 -> 603 (DR 0104CR line 1). Payments 300 + 603 = 903; refund 903 - 345 = 558. No TABOR refund.",
+      "covers": [
+        "CO.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "TX",
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2022-05-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CO",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 15000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 15000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          },
+          {
+            "box1": 41000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 41000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.CO.residentStatus": "part_year",
+        "stateReturnsCalc.CO.lines.11": 30460,
+        "stateReturnsCalc.CO.lines.PN-33": 15910,
+        "stateReturnsCalc.CO.lines.PN-34-x1000000": 266678,
+        "stateReturnsCalc.CO.lines.PN-35": 1294,
+        "stateReturnsCalc.CO.lines.PN-36": 345,
+        "stateReturnsCalc.CO.lines.CR-CN-11": 2260,
+        "stateReturnsCalc.CO.lines.CR-CN-13": 603,
+        "stateReturnsCalc.CO.totalTax": 345,
+        "stateReturnsCalc.CO.refund": 558
+      }
+    },
+    {
+      "id": "CO.2025.part_year_percentage_over_100",
+      "jurisdiction": "CO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.colorado.gov/sites/default/files/documents/ITT_Part-Year_Residents_&_Nonresidents_Feb_2024.pdf",
+      "sourceNote": "Income Tax Topics: Part-Year Residents & Nonresidents (Feb. 2024) p. 1: 'If the taxpayer's modified Colorado adjusted gross income is greater than their modified federal adjusted gross income, the taxpayer's apportionment percentage will be greater than 100%'; 2025 DR 0104PN line 36 multiplies line 35 by line 34 with no limit (the 100% limit is only for the EITC, child tax credit and child care credit). Single; Colorado January 1 - June 30, Texas July 1 - December 31, 2025. Colorado W-2 60,000 (withheld 2,000); a short-term capital loss of 3,000 on a sale assigned to the Texas period. Federal AGI 57,000; taxable income 57,000 - 15,750 = 41,250 = DR 0104 line 12. PN line 32 = 57,000, line 33 = 60,000, line 34 = 105.2632%. Line 35: 2025 tax table row $41,200-$41,300 = $1,815. Line 36 = 1,815 x 1.052632 = 1,910.53 -> 1,911. Refund 2,000 - 1,911 = 89.",
+      "covers": [
+        "CO.part_year"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "CO",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "CO",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock C",
+              "dateAcquired": "2025-02-01",
+              "dateSold": "2025-09-01",
+              "proceeds": 1000,
+              "costBasis": 4000,
+              "term": "short"
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "capital",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.CO.lines.12": 41250,
+        "stateReturnsCalc.CO.lines.PN-32": 57000,
+        "stateReturnsCalc.CO.lines.PN-33": 60000,
+        "stateReturnsCalc.CO.lines.PN-34-x1000000": 1052632,
+        "stateReturnsCalc.CO.lines.PN-35": 1815,
+        "stateReturnsCalc.CO.lines.PN-36": 1911,
+        "stateReturnsCalc.CO.totalTax": 1911,
+        "stateReturnsCalc.CO.refund": 89
+      }
     }
   ]
 }

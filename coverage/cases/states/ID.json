@@ -1290,6 +1290,160 @@
     "stateReturnsCalc.ID.lines.19": 35850,
     "stateReturnsCalc.ID.lines.20": 1390
    }
+  },
+  {
+   "id": "ID.2025.part_year_single_move_in",
+   "jurisdiction": "ID",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+   "sourceNote": "2025 Idaho booklet (EIN00046_03-02-2026): Form 43 and its instructions (pp. 15-24: lines 7-20 Idaho amounts, line 38 'Round to four digits to the right of the decimal point', line 39 = line 37 x line 38, line 42 tax worksheet 5.3% over $4,811, line 63 Food Tax Credit $12.92 a month for part-year residents, more than 15 days counts as a month, limited to line 42 minus line 43, not refunded). No official worked example of Form 43. Single, Washington January 1 - July 31, Idaho August 1 - December 31, 2025 (5 months, 153 of 365 days). Washington W-2 35,000; Idaho W-2 25,000 (Idaho tax withheld 900); interest 730 split by days: Idaho 153 x 2 = 306. Form 43: line 20 = 27 = 31 column B = 25,306; line 28 / 31 column A = 60,730; line 37 = standard deduction 15,750; line 38 = 25,306 / 60,730 = .416697 -> 41.67%; line 39 = 15,750 x .4167 = 6,563.03 -> 6,563; line 41 = 25,306 - 6,563 = 18,743; line 42 = (18,743 - 4,811) x 5.3% = 738.40 -> 738; line 63 = 5 x 12.92 = 64.60 -> 65; line 47 = 738; line 52 permanent building fund 10; line 53 = 62 = 748; line 70 = 65 + 900 = 965; refund 217.",
+   "covers": [
+    "ID.part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "ID",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "WA",
+      "from": "2025-01-01",
+      "to": "2025-07-31"
+     },
+     {
+      "id": 2,
+      "state": "ID",
+      "from": "2025-08-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 35000,
+      "states": [
+       {
+        "state": "WA",
+        "stateWages": 35000
+       }
+      ]
+     },
+     {
+      "box1": 25000,
+      "states": [
+       {
+        "state": "ID",
+        "stateWages": 25000,
+        "stateTaxWithheld": 900
+       }
+      ]
+     }
+    ],
+    "otherIncome": {
+     "interest": 730
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.ID.residentStatus": "part_year",
+    "stateReturnsCalc.ID.lines.20": 25306,
+    "stateReturnsCalc.ID.lines.31A": 60730,
+    "stateReturnsCalc.ID.lines.31B": 25306,
+    "stateReturnsCalc.ID.lines.38-x10000": 4167,
+    "stateReturnsCalc.ID.lines.39": 6563,
+    "stateReturnsCalc.ID.lines.41": 18743,
+    "stateReturnsCalc.ID.lines.42": 738,
+    "stateReturnsCalc.ID.lines.63": 65,
+    "stateReturnsCalc.ID.lines.53": 748,
+    "stateReturnsCalc.ID.totalTax": 748,
+    "stateReturnsCalc.ID.refund": 217
+   }
+  },
+  {
+   "id": "ID.2024.part_year_mfj_move_out_children",
+   "jurisdiction": "ID",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
+   "sourceNote": "2024 Idaho booklet (EIN00046_10-23-2024): Form 43 instructions (line 22 worksheet: student loan interest x line 20 / federal total income; line 38; line 42 tax worksheet 5.695% over $9,346; line 46 child tax credit worksheet: months in Idaho x $17.08 x qualifying children, limited to line 42 less lines 43, 63, 44 and 45; line 63 grocery credit $10 a month each for part-year residents, more than 15 days counts as a month). No official worked example of Form 43. Married filing jointly, children born 2015 and 2018. Idaho January 1 - May 10 (4 months: May has 10 days), Nevada May 11 - December 31, 2024. Idaho W-2 24,000 (Idaho tax withheld 600), Nevada W-2 56,000, student loan interest 2,000; federal AGI 78,000. Form 43: line 20 = 24,000; line 22 = 2,000 x 24,000 / 80,000 = 600; line 27 = 31 column B = 23,400; line 31 column A = 78,000; line 38 = 30.00%; line 39 = 29,200 x .30 = 8,760; line 41 = 14,640; line 42 = (14,640 - 9,346) x 5.695% = 301.49 -> 301; line 63 = 4 people x 4 months x $10 = 160; line 46 = 4 x 17.08 = 68.32 x 2 = 136.64 -> 137 (limit 301 - 160 = 141); line 47 = 164; line 52 = 10; line 53 = 174; line 70 = 160 + 600 = 760; refund 586.",
+   "covers": [
+    "ID.part_year"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "NV",
+    "dependents": {
+     "list": [
+      {
+       "id": 1,
+       "name": "Kid",
+       "dateOfBirth": "2015-03-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      },
+      {
+       "id": 2,
+       "name": "Kid",
+       "dateOfBirth": "2018-07-01",
+       "relationship": "son_daughter",
+       "monthsLivedWithYou": 12,
+       "idType": "ssn"
+      }
+     ]
+    },
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "ID",
+      "from": "2024-01-01",
+      "to": "2024-05-10"
+     },
+     {
+      "id": 2,
+      "state": "NV",
+      "from": "2024-05-11",
+      "to": "2024-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 24000,
+      "states": [
+       {
+        "state": "ID",
+        "stateWages": 24000,
+        "stateTaxWithheld": 600
+       }
+      ]
+     },
+     {
+      "box1": 56000,
+      "states": [
+       {
+        "state": "NV",
+        "stateWages": 56000
+       }
+      ]
+     }
+    ],
+    "adjustments": {
+     "studentLoan": 2000
+    }
+   },
+   "expect": {
+    "stateReturnsCalc.ID.residentStatus": "part_year",
+    "stateReturnsCalc.ID.lines.22": 600,
+    "stateReturnsCalc.ID.lines.31A": 78000,
+    "stateReturnsCalc.ID.lines.31B": 23400,
+    "stateReturnsCalc.ID.lines.38-x10000": 3000,
+    "stateReturnsCalc.ID.lines.39": 8760,
+    "stateReturnsCalc.ID.lines.42": 301,
+    "stateReturnsCalc.ID.lines.63": 160,
+    "stateReturnsCalc.ID.lines.46": 137,
+    "stateReturnsCalc.ID.lines.53": 174,
+    "stateReturnsCalc.ID.totalTax": 174,
+    "stateReturnsCalc.ID.refund": 586
+   }
   }
  ]
 }
