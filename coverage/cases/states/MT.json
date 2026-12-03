@@ -1605,6 +1605,163 @@
         "stateReturnsCalc.MT.lines.7": 20190,
         "stateReturnsCalc.MT.lines.8": 949
       }
+    },
+    {
+      "id": "MT.2025.part_year_single_move_in",
+      "jurisdiction": "MT",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2025_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2025 Form 2 instructions (lines 11-12 and Schedule II, pp. 12 and 23-29; 2025 rates p. 12) and the 2025 Form 2 Schedule II (lines 1-25: line 16 = Form 1040 line 9 less certain adjustments and net long-term capital gains; line 17 'Round to 6 decimal places and do not enter more than 1.000000'; line 19 = line 18 x line 17). Single, Washington January 1 - May 31, Montana June 1 - December 31, 2025 (214 of 365 days). Washington W-2 20,000; Montana W-2 40,000 (Montana tax withheld 1,500); interest 730 split by days: Montana 214 x 2 = 428. Form 2: line 1 = 60,730; line 2 = 15,750; line 3 = line 7 = 44,980; page 2 line 12 = 44,980 x 5.9% - 253 = 2,400.82 -> 2,401. Schedule II: line 1 = 40,000; line 2 = 428; line 15 = 40,428; line 16 = 60,730; line 17 = 40,428 / 60,730 = .66570064 -> .665701; line 19 = 2,401 x .665701 = 1,598.35 -> 1,598 = line 25 = page 1 line 8. Tax due 1,598 - 1,500 = 98. The booklet's line 11-12 example (Marla, a nonresident) divides by Montana taxable income ($10,000 / $50,000 = 20%) while Schedule II line 16 divides by everywhere ordinary income (Form 1040 line 9); this case follows the form.",
+      "covers": [
+        "MT.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MT",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "WA",
+            "from": "2025-01-01",
+            "to": "2025-05-31"
+          },
+          {
+            "id": 2,
+            "state": "MT",
+            "from": "2025-06-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "WA",
+                "stateWages": 20000
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 730
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MT.residentStatus": "part_year",
+        "stateReturnsCalc.MT.lines.7": 44980,
+        "stateReturnsCalc.MT.lines.P2-12": 2401,
+        "stateReturnsCalc.MT.lines.SII-15": 40428,
+        "stateReturnsCalc.MT.lines.SII-16": 60730,
+        "stateReturnsCalc.MT.lines.SII-17-x1000000": 665701,
+        "stateReturnsCalc.MT.lines.SII-19": 1598,
+        "stateReturnsCalc.MT.lines.8": 1598,
+        "stateReturnsCalc.MT.totalTax": 1598,
+        "stateReturnsCalc.MT.amountOwed": 98
+      }
+    },
+    {
+      "id": "MT.2024.part_year_mfj_move_out_capital_gain_eitc",
+      "jurisdiction": "MT",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.mt.gov/files/forms/Montana-Individual-Income-Tax-Return-Form-2-Instructions/2024_Montana_Individual_Income_Tax_Return_Form_2_Instructions.pdf",
+      "sourceNote": "2024 Form 2 instructions (Schedule II; line 15 Worksheet A, Montana EITC for part-year residents: Montana earned income of the resident period over federal earned income; 2024 rates p. 14; capital gains 3% / 4.1%) and the 2024 Form 2 Schedule II (line 15 reserved, so lines 16-26 are one line lower than 2025: line 17c and line 21 Schedule D line 15). Married filing jointly, one child born 2020. Montana January 1 - March 31 (91 of 366 days), South Dakota April 1 - December 31, 2024. Montana W-2 12,000 (Montana tax withheld 300), South Dakota W-2 26,000, capital gain distributions 3,660 split by days: Montana 91 x 10 = 910. Federal AGI 41,660. Form 2: line 2 = 29,200; line 3 = line 7 = 12,460; page 2: line 2 = 3,660 net long-term capital gains, line 4 = 8,800, line 8 = 3,660 x 3% = 109.80 -> 110 = line 11; line 12 = 8,800 x 4.7% = 413.60 -> 414. Schedule II: line 16 = 12,000; line 17 = 41,660 - 3,660 = 38,000; line 18 = .315789; line 20 = 414 x .315789 = 130.74 -> 131; line 22 = 910; line 23 = 910 / 3,660 = .248634; line 25 = 110 x .248634 = 27.35 -> 27; line 26 = 158 = page 1 line 8. EITC Worksheet A: federal EITC 2,290 (2024 EIC table, one child, joint, row 41,650-41,700) x 10% = 229; line 5 = 12,000 / 38,000; line 6 = 229 x .315789 = 72.32 -> 72 (page 1 line 15). Payments 300 + 72 = 372; refund 372 - 158 = 214.",
+      "covers": [
+        "MT.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "SD",
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2020-06-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MT",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "SD",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 12000,
+            "states": [
+              {
+                "state": "MT",
+                "stateWages": 12000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          },
+          {
+            "box1": 26000,
+            "states": [
+              {
+                "state": "SD",
+                "stateWages": 26000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 0,
+              "capitalGainDistributions": 3660
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MT.residentStatus": "part_year",
+        "stateReturnsCalc.MT.lines.7": 12460,
+        "stateReturnsCalc.MT.lines.P2-11": 110,
+        "stateReturnsCalc.MT.lines.P2-12": 414,
+        "stateReturnsCalc.MT.lines.SII-16": 12000,
+        "stateReturnsCalc.MT.lines.SII-17": 38000,
+        "stateReturnsCalc.MT.lines.SII-18-x1000000": 315789,
+        "stateReturnsCalc.MT.lines.SII-20": 131,
+        "stateReturnsCalc.MT.lines.SII-22": 910,
+        "stateReturnsCalc.MT.lines.SII-23-x1000000": 248634,
+        "stateReturnsCalc.MT.lines.SII-25": 27,
+        "stateReturnsCalc.MT.lines.8": 158,
+        "stateReturnsCalc.MT.totalTax": 158,
+        "stateReturnsCalc.MT.lines.EITC-1": 2290,
+        "stateReturnsCalc.MT.lines.EITC-6": 72,
+        "stateReturnsCalc.MT.lines.15": 72,
+        "stateReturnsCalc.MT.refund": 214
+      }
     }
   ]
 }

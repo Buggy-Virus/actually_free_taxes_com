@@ -424,6 +424,164 @@ function computeMt(ctx, rules) {
         creditedStates: osc.credited,
     };
 }
+/** Schedule II ratios (lines 17 and 22): six decimal places, not more than 1, not less than 0. */
+export function mtRatio(montana, total) {
+    if (total <= 0)
+        return montana > 0 ? 1 : 0;
+    return Math.min(1, Math.max(0, Math.round((montana / total) * 1000000 + 1e-9) / 1000000));
+}
+/**
+ * Part-year resident (WP-M1): Form 2 as a resident through page 2 (the ordinary income tax on line 12 and the net
+ * long-term capital gains tax on line 11), then Schedule II: each tax times the ratio of Montana source income to income
+ * from all sources (ordinary income lines 1-17, net long-term capital gains lines 20-22), the sum to page 1 line 8. The
+ * Montana EITC is allowed in the proportion of Montana earned income of the resident period (Worksheet A). Schedule II
+ * keys use the 2025 line numbers; 2024 prints lines 15-25 one line lower (line 15 is reserved; 16a-16c are 17a-17c).
+ */
+function computeMtPartYear(ctx, rules) {
+    const py = ctx.partYear;
+    const fed = ctx.federal;
+    const year = ctx.year;
+    const full = computeMt(ctx, rules);
+    const R = full.lines;
+    const SI = rules.schedI;
+    const si = (k) => { const ln = SI[k]; return ln ? num(R[`SI-${ln}`]) : 0; };
+    const tx = panelRows(ctx, 'mt-credits')[0] || {};
+    const col = (k) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' };
+    const share = (...keys) => {
+        const fedT = keys.reduce((t, k) => t + col(k).federal, 0);
+        return fedT ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / fedT)) : py.dayShare;
+    };
+    const st = (...keys) => dollars(keys.reduce((t, k) => t + col(k).state, 0));
+    const notes = full.notes.slice();
+    const S = {};
+    // ---- Adjustments directly related to income that can be sourced to Montana (lines 1, 2, 6b and 16b): self-employment
+    // deductions, the early withdrawal penalty and educator expenses. IRA, HSA, student loan interest and alimony paid are
+    // not (the instructions: voluntary expenses "do not result in an adjustment").
+    const sa = fed.schedule1Adjustments;
+    const adjFed = dollars(col('adj').federal);
+    const personal = pos(sa?.ira?.deduction) + pos(sa?.hsa?.deduction) + pos(sa?.studentLoanInterest) + pos(ctx.input.adjustments?.alimonyPaid);
+    const penalty = Math.min(Math.max(0, adjFed - personal), pos(ctx.input.adjustments?.earlyWithdrawalPenalty) + (ctx.input.otherIncome?.sources || []).reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.earlyWithdrawalPenalty) : 0), 0));
+    const educator = Math.min(Math.max(0, adjFed - personal - penalty), pos(ctx.input.adjustments?.educatorExpenses));
+    const seAdj = Math.max(0, adjFed - personal - penalty - educator);
+    // ---- Net long-term capital gains: 2025 page 2 line 2; 2024 Schedule D line 15 (lines 17c and 21).
+    const p2 = num(R['P2-2']);
+    const sd15 = num(fed.scheduleD?.lines?.['15']);
+    const ltcg = year === 2024 && sd15 !== 0 ? Math.max(0, dollars(sd15)) : p2;
+    const ltcgMt = dollars(ltcg * share('7'));
+    // ---- Lines 1-15: Montana source ordinary income.
+    S['1'] = st('1z') - dollars(educator * share('1z'));
+    S['2'] = st('2b') - dollars(penalty * share('2b'));
+    S['3'] = st('3b');
+    S['4'] = 0; // local income tax refunds only; state income tax refunds are not Montana source income
+    S['5'] = st('s1-2a');
+    S['6a'] = st('s1-3');
+    S['6b'] = dollars(seAdj * share('s1-3', 's1-5', 's1-6'));
+    S['6'] = S['6a'] - S['6b'];
+    S['7'] = st('7') - ltcgMt;
+    S['8'] = st('s1-4');
+    S['9'] = st('4b', '5b') - dollars(si('rr2') * share('4b', '5b'));
+    S['10a'] = st('s1-5');
+    S['10b'] = 0;
+    S['10'] = S['10a'];
+    S['11a'] = st('s1-6');
+    S['11b'] = 0;
+    S['11'] = S['11a'];
+    S['12'] = st('6b') - dollars(si('rr1') * share('6b'));
+    S['13'] = st('s1-7', 's1-8b', 's1-8z');
+    // Line 14: Schedule I additions that are income: other states' bond interest of the resident period, nonqualified MSA
+    // and first-time homebuyer withdrawals in full.
+    S['14'] = dollars(si('muni') * share('2b', '3b')) + si('savingsNq');
+    S['15'] = S['1'] + S['2'] + S['3'] + S['4'] + S['5'] + S['6'] + S['7'] + S['8'] + S['9'] + S['10'] + S['11'] + S['12'] + S['13'] + S['14'];
+    // ---- Line 16: everywhere ordinary income = Form 1040 line 9 less the adjustments above and net long-term gains.
+    S['16a'] = dollars(col('9').federal);
+    S['16b'] = dollars(seAdj + penalty + educator);
+    S['16c'] = ltcg;
+    S['16'] = S['16a'] - S['16b'] - S['16c'];
+    const ordRatio = mtRatio(S['15'], S['16']);
+    S['17-x1000000'] = Math.round(ordRatio * 1000000);
+    S['18'] = num(R['P2-12']);
+    S['19'] = dollars(S['18'] * ordRatio);
+    S['20'] = ltcg;
+    S['21'] = ltcgMt;
+    const cgRatio = S['20'] > 0 ? mtRatio(S['21'], S['20']) : 0;
+    S['22-x1000000'] = Math.round(cgRatio * 1000000);
+    S['23'] = num(R['P2-11']);
+    S['24'] = dollars(S['23'] * cgRatio);
+    S['25'] = S['19'] + S['24'];
+    // ---- Page 1 from line 8.
+    const L = {};
+    L['8'] = S['25'];
+    L['SIII-1'] = 0;
+    L['SIII-2-13'] = num(R['SIII-2-13']);
+    L['9'] = L['SIII-1'] + L['SIII-2-13'];
+    L['10'] = Math.max(0, L['8'] - L['9']);
+    // Line 15: Worksheet A, Montana earned income of the resident period (Schedule II lines 1, 6 and 11 while a resident)
+    // over federal earned income.
+    const E = {};
+    E['1'] = num(R['EITC-1']);
+    E['2'] = num(R['EITC-2']);
+    E['3'] = dollars(pos(fed.creditsCalc.eic?.earnedIncome));
+    E['4'] = Math.max(0, dollars(col('1z').resident + col('s1-3').resident + col('s1-6').resident));
+    E['5-x1000000'] = E['3'] > 0 ? Math.round(Math.min(1, E['4'] / E['3']) * 1000000) : 0;
+    E['6'] = E['3'] > 0 ? dollars(E['2'] * Math.min(1, E['4'] / E['3'])) : 0;
+    L['15'] = E['6'];
+    ['11a', '11b', '11c', '11d', '11e', '11', '12', '13', '14', '16', '17', '19'].forEach(k => { L[k] = num(R[k]); });
+    L['21'] = L['11'] + L['12'] + L['13'] + L['14'] + L['15'] + L['16'] + L['17'] - L['19'];
+    L['22'] = Math.max(0, L['10'] - L['21']);
+    L['23'] = Math.max(0, L['21'] - L['10']);
+    let left = L['23'];
+    const take = (v) => { const x = Math.min(left, dollars(pos(v))); left -= x; return x; };
+    L['24'] = take(tx.applyToNextYear);
+    L['25'] = take(tx.deposit529);
+    L['26'] = L['23'] - L['24'] - L['25'];
+    const sk = (k) => {
+        if (year !== 2024)
+            return k;
+        const m = /^(\d+)(.*)$/.exec(k);
+        return m && Number(m[1]) >= 15 ? `${Number(m[1]) + 1}${m[2]}` : k;
+    };
+    const lines = { ...R, ...L };
+    Object.entries(S).forEach(([k, v]) => { lines[`SII-${sk(k)}`] = v; });
+    Object.entries(E).forEach(([k, v]) => { lines[`EITC-${k}`] = v; });
+    notes.unshift(`Part-year resident (Montana ${py.label}): the ordinary income tax as a resident is multiplied by Montana source ordinary income over everywhere ordinary income (Schedule II, ${ordRatio.toFixed(6)})${S['20'] > 0 ? `, and the net long-term capital gains tax by the Montana share of those gains (${cgRatio.toFixed(6)})` : ''}.`);
+    if (E['2'] > 0)
+        notes.push('Montana EITC (Worksheet A): multiplied by your Montana earned income of the resident period over your federal earned income.');
+    if (num(R['SIII-1']) > 0 || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0))
+        notes.push('Credit for income tax paid to another state (Schedule III Part II): only on income received while a Montana resident and taxed by the other state; not figured yet (WP-M2).');
+    if (S['16b'] > 0)
+        notes.push('Adjustments related to producing income (self-employment deductions, the early withdrawal penalty, educator expenses) reduce both the Montana source and the everywhere ordinary income (Schedule II lines 1, 2, 6b and 16b), in the Montana share of the related income.');
+    if (S['20'] > 0)
+        notes.push('Montana source net long-term capital gains (Schedule II line 21) are taken in the Montana share of your capital gain line.');
+    if (si('otherAdd') || si('recoveries'))
+        notes.push('Schedule I additions you typed are not counted as Montana source income on Schedule II line 14; recoveries are Montana source only by the ratio of the year of the deduction.');
+    if (num(py.lines['9']?.sourced) > 0)
+        notes.push('Montana source income of your nonresident period is in the Montana source amounts (W-2 state lines and assigned items).');
+    const nonref = (id, line, label, amount) => ({ id, line, label, amount, refundable: false });
+    const credits = [
+        nonref('other_nonrefundable', 'SIII-2-13', 'Other nonrefundable credits (Schedule III lines 2-13)', L['SIII-2-13']),
+        { id: 'eitc', line: '15', label: 'Montana earned income tax credit, part-year (Worksheet A)', amount: L['15'], refundable: true },
+        { id: 'elderly_homeowner_renter', line: '16', label: 'Elderly homeowner/renter credit (Schedule 2EC)', amount: L['16'], refundable: true },
+        { id: 'refundable_credits', line: '17', label: 'Refundable credits (Schedule III lines 15-16)', amount: L['17'], refundable: true },
+    ].filter(c => c.amount > 0);
+    const step = (k, label) => ({ line: `SII-${sk(k)}`, label, amount: S[k] ?? 0 });
+    const steps = [
+        { line: '7', label: 'Montana taxable income (as a resident)', amount: num(R['7']) },
+        step('15', 'Montana source ordinary income'), step('16', 'Everywhere ordinary income'), step('17-x1000000', 'Ordinary income ratio (x 1,000,000)'),
+        step('19', 'Montana source ordinary income tax'), step('24', 'Montana source net long-term capital gains tax'),
+        { line: '8', label: 'Tax on Montana source income', amount: L['8'] }, { line: '15', label: 'Earned income tax credit', amount: L['15'] },
+        { line: '21', label: 'Total payments', amount: L['21'] }, { line: '22', label: 'Tax due', amount: L['22'] }, { line: '26', label: 'Refund', amount: L['26'] },
+    ];
+    return {
+        ...full,
+        stateIncome: S['15'],
+        taxBeforeCredits: L['8'],
+        credits,
+        lines,
+        steps,
+        notes,
+        creditedStates: undefined,
+    };
+}
 const PANELS = [
     {
         key: 'mt-retirement', section: 'adjustments', title: 'Montana retirement and railroad benefits (Schedule I)',
@@ -533,6 +691,7 @@ export const MT = {
     forms: { resident: 'Form 2', nonresident: 'Form 2 with Schedule II' },
     years: MT_RULES,
     computeResident: computeMt,
+    partYear: { method: 'income_ratio', form: 'Form 2 with Schedule II (part-year resident)', compute: computeMtPartYear },
     // Pre-M2: Montana-source income less the old table's deduction, on the year's ordinary rates.
     legacyNonresidentTax: (sourced, status, rules) => {
         const st = mtFilingStatus(status);
