@@ -718,6 +718,262 @@
       "expect": {
         "stateReturnsCalc.WA.totalTax": 0
       }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "worked_example",
+      "id": "WA.2024.part_year_wac_example_11_carryover_from_before_move",
+      "year": 2024,
+      "source": "https://app.leg.wa.gov/WAC/default.aspx?cite=458-20-301",
+      "sourceNote": "WAC 458-20-301 Example 11 (read 2026-12-03): John had a $1,003,000 long-term capital loss while domiciled in Oregon, $1,000,000 of it carried forward federally; he became domiciled in Washington in 2024 and sold stock while domiciled in Washington for a $4,000,000 long-term gain. Federal net long-term capital gain 3,000,000; the carryforward is added back under RCW 82.87.020(1)(c), so his Washington capital gains are 4,000,000 before exemptions and deductions (the example's figure). Here Oregon January 1 - March 31, Washington from April 1; stock sold August 15 (inside the Washington period, so not taken out); the carryover marked 'carryover_excluded' in the exemptions panel. By hand beyond the example: 4,000,000 - 270,000 (2024 standard deduction, not prorated: RCW 82.87.060, WAC 458-20-301) = 3,730,000 x 7% = 261,100 (no 2.9% tier in 2024).",
+      "covers": [
+        "WA.part_year",
+        "WA.capital_gains",
+        "WA.additions_subtractions",
+        "WA.standard_deduction"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "OR",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "WA",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 0,
+            "longTermCarryover": 1000000
+          },
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock",
+              "dateAcquired": "2015-01-01",
+              "dateSold": "2024-08-15",
+              "proceeds": 5000000,
+              "costBasis": 1000000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "WA",
+            "section": "adjustments",
+            "itemKey": "wa-exempt-sales",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "kind": "carryover_excluded",
+                "amount": 1000000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WA.residentStatus": "part_year",
+        "scheduleD.lines.15": 3000000,
+        "stateReturnsCalc.WA.lines.A": 3000000,
+        "stateReturnsCalc.WA.lines.B-alloc-subtract": 0,
+        "stateReturnsCalc.WA.lines.B-add": 1000000,
+        "stateReturnsCalc.WA.lines.C": 4000000,
+        "stateReturnsCalc.WA.lines.D-standard": 270000,
+        "stateReturnsCalc.WA.lines.E": 3730000,
+        "stateReturnsCalc.WA.lines.F": 261100
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.part_year_move_out_sales_by_date_sold",
+      "year": 2025,
+      "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+      "sourceNote": "RCW 82.87.100(1)(b): a long-term gain or loss on an intangible is allocated to Washington if the taxpayer was domiciled in Washington at the time of the sale; .010(11)(c): resident for the part of the year domiciled here. Washington January 1 - June 30, then Texas. Stock A sold March 10: 800,000 - 200,000 = 600,000 (Washington). Stock B sold September 15: 500,000 - 100,000 = 400,000 (Texas: subtracted). Stock C sold October 1: 50,000 - 100,000 = -50,000 (Texas: loss added back). Federal net long-term gain 950,000; + 50,000 - 400,000 = 600,000 (not 950,000 x 181/365: the days split is not used). Less 278,000 (2025 standard deduction, in full) = 322,000 x 7% = 22,540; under the 1,000,000 tier.",
+      "covers": [
+        "WA.part_year",
+        "WA.capital_gains",
+        "WA.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "TX",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "WA",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "otherIncome": {
+          "capitalSales": [
+            {
+              "id": 1,
+              "description": "Stock A",
+              "dateAcquired": "2018-01-01",
+              "dateSold": "2025-03-10",
+              "proceeds": 800000,
+              "costBasis": 200000
+            },
+            {
+              "id": 2,
+              "description": "Stock B",
+              "dateAcquired": "2018-01-01",
+              "dateSold": "2025-09-15",
+              "proceeds": 500000,
+              "costBasis": 100000
+            },
+            {
+              "id": 3,
+              "description": "Stock C",
+              "dateAcquired": "2018-01-01",
+              "dateSold": "2025-10-01",
+              "proceeds": 50000,
+              "costBasis": 100000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WA.residentStatus": "part_year",
+        "stateReturnsCalc.WA.lines.A": 950000,
+        "stateReturnsCalc.WA.lines.B-alloc-add": 50000,
+        "stateReturnsCalc.WA.lines.B-alloc-subtract": 400000,
+        "stateReturnsCalc.WA.lines.C": 600000,
+        "stateReturnsCalc.WA.lines.D-standard": 278000,
+        "stateReturnsCalc.WA.lines.E": 322000,
+        "stateReturnsCalc.WA.lines.F": 22540
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2025.part_year_move_in_undated_gain_by_assignment",
+      "year": 2025,
+      "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+      "sourceNote": "RCW 82.87.100(1)(b) as above. Texas January 1 - April 30, Washington from May 1. Capital gain distributions of 800,000 (1099-DIV box 2a, Schedule D line 13) carry no sale date, so they follow the user's assignment of the capital gain (Form 1040 line 7, 800,000) in the 'Moved during the year?' panel: 300,000 to the Texas period, the rest to Washington. Not in Washington: 300,000 / 800,000 = 37.5% of 800,000 = 300,000 subtracted. 800,000 - 300,000 = 500,000; less 278,000 = 222,000 x 7% = 15,540.",
+      "covers": [
+        "WA.part_year",
+        "WA.capital_gains"
+      ],
+      "input": {
+        "residentState": "WA",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-04-30"
+          },
+          {
+            "id": 2,
+            "state": "WA",
+            "from": "2025-05-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 1000,
+              "capitalGainDistributions": 800000
+            }
+          ]
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "capital",
+            "periodId": 1,
+            "amount": 300000
+          },
+          {
+            "id": 2,
+            "item": "capital",
+            "periodId": 2
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.WA.residentStatus": "part_year",
+        "stateReturnsCalc.WA.lines.A": 800000,
+        "stateReturnsCalc.WA.lines.B-alloc-subtract": 300000,
+        "stateReturnsCalc.WA.lines.C": 500000,
+        "stateReturnsCalc.WA.lines.E": 222000,
+        "stateReturnsCalc.WA.lines.F": 15540
+      }
+    },
+    {
+      "jurisdiction": "WA",
+      "kind": "hand_calculation",
+      "id": "WA.2026.part_year_undated_gain_unassigned_counted_in_full",
+      "year": 2026,
+      "source": "https://app.leg.wa.gov/RCW/default.aspx?cite=82.87&full=true",
+      "sourceNote": "RCW 82.87.100(1)(b): allocation by domicile on the date of the sale, not by days of residence. Washington January 1 - May 31, then Idaho. Capital gain distributions of 400,000 with no date and no assignment in the 'Moved during the year?' panel: the app does not split them by days (151/365 would give 165,479) and counts them in full, with a note asking for dates or an assignment. 400,000 - 290,000 (2026 standard deduction, in full) = 110,000 x 7% = 7,700.",
+      "covers": [
+        "WA.part_year",
+        "WA.capital_gains"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "WA",
+            "from": "2026-01-01",
+            "to": "2026-05-31"
+          },
+          {
+            "id": 2,
+            "state": "ID",
+            "from": "2026-06-01",
+            "to": "2026-12-31"
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 1000,
+              "capitalGainDistributions": 400000
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.WA.residentStatus": "part_year",
+        "stateReturnsCalc.WA.lines.A": 400000,
+        "stateReturnsCalc.WA.lines.B-alloc-subtract": 0,
+        "stateReturnsCalc.WA.lines.C": 400000,
+        "stateReturnsCalc.WA.lines.E": 110000,
+        "stateReturnsCalc.WA.lines.F": 7700
+      }
     }
   ]
 }
