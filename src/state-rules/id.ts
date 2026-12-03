@@ -20,9 +20,12 @@
  * deductions less state and local income or sales taxes and the federal standard deduction, then the federal QBI and
  * Schedule 1-A deductions (line 18), and taxes the rest above a zero-tax amount at one rate.
  *
- * Left to other packages: part-year and nonresident returns (WP-M1, WP-M2: Form 43; the nonresident tax below is the old
- * approximation), the credit for tax paid to other states (WP-M2: Form 39R Part C, generic formula here) and the return
- * itself (WP-O3). Idaho has no local income tax.
+ * Part-year residents (WP-M1): Form 43 with Form 39NR, `computeIdPartYear` (the 2024 and 2025 booklets, which carry Form 43
+ * and its instructions, and Idaho Worksheet 1-A 2025 (EFO00341_03-02-2026), read 2026-12-02).
+ *
+ * Left to other packages: nonresident returns (WP-M2: Form 43; the nonresident tax below is the old approximation), the
+ * credit for tax paid to other states (WP-M2: Form 39R Part C, generic formula here; Form 39NR Part C, not on a part-year
+ * return yet) and the return itself (WP-O3). Idaho has no local income tax.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
@@ -416,6 +419,241 @@ function computeId(ctx: StateContext, rules: IdYearRules): StateComputation {
   };
 }
 
+/** Months of the year with more than 15 days of Idaho residence (food tax credit and child tax credit worksheets). */
+export function idahoMonths(periods: { state: string; startDay: number; endDay: number }[], year: number): number {
+  let months = 0;
+  for (let m = 0; m < 12; m++) {
+    const first = Math.round((Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / 86400000) + 1;
+    const last = Math.round((Date.UTC(year, m + 1, 1) - Date.UTC(year, 0, 1)) / 86400000);
+    const days = periods.filter(p => p.state === 'ID').reduce((s, p) => s + Math.max(0, Math.min(last, p.endDay) - Math.max(first, p.startDay) + 1), 0);
+    if (days > 15) months++;
+  }
+  return months;
+}
+
+/** Form 43 line 38: line 31 column B over column A, four decimal places, 0 to 1; 100% when A is negative and B positive. */
+export function idPercentage(idaho: number, federal: number): number {
+  if (federal < 0 && idaho > 0) return 1;
+  if (!federal) return idaho > 0 ? 1 : 0;
+  return Math.min(1, Math.max(0, Math.round((idaho / federal) * 10000 + 1e-9) / 10000));
+}
+
+/**
+ * Part-year resident (WP-M1): Form 43 with Form 39NR. The Idaho amounts of income (lines 7-20) and adjustments (lines
+ * 21-27, with the instructions' worksheets), additions and subtractions in two columns (lines 28-31, Form 39NR Parts A
+ * and B), the larger of the itemized and standard deductions times the Idaho percentage (lines 37-39), the QBI and
+ * Schedule 1-A deductions apportioned (line 40, Idaho Worksheet 1-A), the tax on Idaho taxable income (lines 41-42), the
+ * child tax credit and food tax credit by months in Idaho (lines 46 and 63, not refunded).
+ */
+function computeIdPartYear(ctx: StateContext, rules: IdYearRules): StateComputation {
+  const py = ctx.partYear!;
+  const fed = ctx.federal;
+  const year = ctx.year;
+  const full = computeId(ctx, rules);
+  const R = full.lines;
+  const RL = rules.lines;
+  const st = idFilingStatus(ctx.input.filingStatus);
+  const joint = st.key === 'joint';
+  const facts = panelRows(ctx, 'id-facts')[0] || {};
+  const typed = panelRows(ctx, 'id-39r');
+  const typedSum = (key: string) => dollars(typed.filter(r => String(r.line) === key).reduce((s, r) => s + pos(r.amount), 0));
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+  const share = (...keys: string[]) => {
+    const fedT = keys.reduce((t, k) => t + col(k).federal, 0);
+    return fedT ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / fedT)) : py.dayShare;
+  };
+  const notes = full.notes.slice();
+  const L: Record<string, number> = {};
+  ['6a', '6b', '6c', '6d'].forEach(k => { L[k] = num(R[k]); });
+
+  // ---- Lines 7-20: Idaho amounts of income (line 19: other income, the state tax refunds and taxable Social Security of
+  // the Idaho period).
+  const incomeMap: [string, string[]][] = [
+    ['7', ['1z']], ['8', ['2b']], ['9', ['3b']], ['10', ['s1-2a']], ['11', ['s1-3']], ['12', ['7']], ['13', ['s1-4']],
+    ['14', ['4b']], ['15', ['5b']], ['16', ['s1-5']], ['17', ['s1-6']], ['18', ['s1-7']], ['19', ['s1-8b', 's1-8z', 's1-1', '6b']],
+  ];
+  incomeMap.forEach(([l, keys]) => { L[l] = dollars(keys.reduce((t, k) => t + col(k).state, 0)); });
+  L['20'] = incomeMap.reduce((t, [l]) => t + L[l], 0);
+  const fedTotal = dollars(col('9').federal);
+  const incomeRatio = fedTotal > 0 ? Math.min(1, Math.max(0, L['20'] / fedTotal)) : py.dayShare;
+
+  // ---- Lines 21-27: Idaho adjustments. Line 21 IRA and HSA by earned income of the Idaho period; line 22 student loan
+  // interest and alimony by line 20 over federal total income; line 23 self-employment deductions by the Idaho share of
+  // business income; line 24 the early withdrawal penalty by the Idaho share of interest; line 25 educator expenses by
+  // the Idaho share of wages. When the adjustments are assigned to periods, each is taken in that proportion.
+  const sa = fed.schedule1Adjustments;
+  const adjFed = dollars(col('adj').federal);
+  const iraHsa = pos(sa?.ira?.deduction) + pos(sa?.hsa?.deduction);
+  const loanAlimony = pos(sa?.studentLoanInterest) + pos(ctx.input.adjustments?.alimonyPaid);
+  const penalty = pos(ctx.input.adjustments?.earlyWithdrawalPenalty) + (ctx.input.otherIncome?.sources || []).reduce((s, x) => s + (x.type === '1099-INT' ? pos(x.earlyWithdrawalPenalty) : 0), 0);
+  const restAdj = Math.max(0, adjFed - iraHsa - loanAlimony - penalty);
+  const educator = Math.min(restAdj, pos(ctx.input.adjustments?.educatorExpenses));
+  const seAdj = restAdj - educator;
+  const assigned = py.items.some(i => i.ref === 'adjustments' && i.parts.some(p => p.how === 'assigned'));
+  const adjShare = adjFed ? Math.min(1, Math.max(0, col('adj').state / col('adj').federal)) : py.dayShare;
+  L['W-21-3-x10000'] = Math.round((assigned ? adjShare : share('1z', 's1-3', 's1-6')) * 10000);
+  L['21'] = dollars(iraHsa * (assigned ? adjShare : share('1z', 's1-3', 's1-6')));
+  L['W-22-3-x10000'] = Math.round((assigned ? adjShare : incomeRatio) * 10000);
+  L['22'] = dollars(loanAlimony * (assigned ? adjShare : incomeRatio));
+  L['23'] = dollars(seAdj * (assigned ? adjShare : share('s1-3', 's1-5', 's1-6')));
+  L['24'] = dollars(penalty * (assigned ? adjShare : share('2b')));
+  L['25'] = dollars(educator * (assigned ? adjShare : share('1z')));
+  L['26'] = L['21'] + L['22'] + L['23'] + L['24'] + L['25'];
+  L['27'] = L['20'] - L['26'];
+
+  // ---- Lines 28-31: federal (A) and Idaho (B) columns. Column A takes the resident Form 39R totals.
+  L['28A'] = dollars(num(fed.agiCalc.result));
+  L['28B'] = L['27'];
+  const NR: Record<string, number> = {};
+  // Part A: non-Idaho bond interest earned while a resident (in the proportion of the Idaho interest and dividends); the
+  // additions typed by line as entered in both columns.
+  NR['A-1A'] = num(R['A-3']);
+  NR['A-1B'] = dollars(NR['A-1A'] * share('2b', '3b'));
+  NR['A-4A'] = num(R['A-7']) - NR['A-1A'];
+  NR['A-4B'] = NR['A-4A'];
+  NR['A-5A'] = NR['A-1A'] + NR['A-4A'];
+  NR['A-5B'] = NR['A-1B'] + NR['A-4B'];
+  // Part B: the state tax refund, U.S. government interest, child care (Idaho earned income over earned income), Social
+  // Security and railroad benefits, health insurance premiums (line 20 over federal total income) and the retirement
+  // benefits deduction (lines 22e-22i) in their Idaho proportion; the rest as entered in both columns.
+  const b = (k: string) => num(R[`B-${k}`]);
+  NR['B-2A'] = b('2'); NR['B-2B'] = dollars(b('2') * share('s1-1'));
+  NR['B-3A'] = b('3'); NR['B-3B'] = dollars(b('3') * share('2b', '3b'));
+  NR['B-4A'] = b('6'); NR['B-4B'] = dollars(b('6') * share('1z', 's1-3', 's1-6'));
+  NR['B-5A'] = b('7'); NR['B-5B'] = dollars(b('7') * share('6b'));
+  NR['B-18A'] = b('18'); NR['B-18B'] = dollars(b('18') * incomeRatio);
+  ['8a', '8b', '8c', '8d', '8e', '8f'].forEach(k => { NR[`B-22${k.slice(1)}`] = b(k); });
+  const qualifiedIdaho = dollars(b('8e') * share('4b', '5b'));
+  NR['B-22g'] = qualifiedIdaho;
+  NR['B-22h-x10000'] = b('8e') ? Math.round(Math.min(1, qualifiedIdaho / b('8e')) * 10000) : 0;
+  NR['B-22i'] = b('8e') ? dollars(b('8f') * Math.min(1, qualifiedIdaho / b('8e'))) : 0;
+  NR['B-otherA'] = b('24') - NR['B-2A'] - NR['B-3A'] - NR['B-4A'] - NR['B-5A'] - NR['B-18A'] - b('8f');
+  NR['B-otherB'] = NR['B-otherA'];
+  NR['B-27A'] = b('24');
+  NR['B-27B'] = NR['B-2B'] + NR['B-3B'] + NR['B-4B'] + NR['B-5B'] + NR['B-18B'] + NR['B-22i'] + NR['B-otherB'];
+  L['29A'] = NR['A-5A']; L['29B'] = NR['A-5B'];
+  L['30A'] = NR['B-27A']; L['30B'] = NR['B-27B'];
+  L['31A'] = L['28A'] + L['29A'] - L['30A'];
+  L['31B'] = L['28B'] + L['29B'] - L['30B'];
+
+  // ---- Lines 32-42: deductions times the Idaho percentage, Worksheet 1-A, tax.
+  L['32a'] = num(R['12a']); L['32b'] = num(R['12b']); L['32c'] = num(R['12c']);
+  L['33'] = num(R['13']); L['34'] = num(R['14']); L['35'] = num(R['15']); L['36'] = num(R['16']);
+  L['37'] = Math.max(L['35'], L['36']);
+  const pct = idPercentage(L['31B'], L['31A']);
+  L['38-x10000'] = Math.round(pct * 10000);
+  L['39'] = dollars(L['37'] * pct);
+  const adc = fed.additionalDeductionsCalc;
+  const W: Record<string, number> = {};
+  W['1A-3'] = dollars(pos(adc?.tipsDeduction) * share('1z'));
+  W['1A-6'] = dollars(pos(adc?.overtimeDeduction) * share('1z'));
+  W['1A-11'] = dollars(pos(adc?.carLoanInterestDeduction) * incomeRatio);
+  W['1A-16'] = dollars(pos(adc?.seniorDeduction) * incomeRatio);
+  W['1A-17'] = W['1A-3'] + W['1A-6'] + W['1A-11'] + W['1A-16'];
+  W['QBI-4'] = dollars(pos(fed.qbiDeduction) * share('s1-3', 's1-5', 's1-6'));
+  W['1A-19'] = W['1A-17'] + W['QBI-4'];
+  L['40'] = W['1A-19'];
+  L['41'] = L['31B'] - L['39'] - L['40'];
+  L['42'] = idTax(Math.max(0, L['41']), st.joint, rules);
+
+  // ---- Credits (lines 43-47), the food tax credit first: the child tax credit worksheet subtracts it.
+  const months = idahoMonths(py.periods, year);
+  L['43'] = 0;
+  L['44'] = Math.min(L['42'], typedSum('partD'));
+  L['45'] = Math.min(L['42'] - L['44'], typedSum('form44'));
+  const food = rules.foodCredit;
+  const is65 = (who: PersonRole) => { const dob = (who === 'spouse' ? ctx.input.spouse : ctx.input.taxpayer)?.dateOfBirth; return !!dob && dob <= `${year - 64}-01-01`; };
+  const claimable = (who: PersonRole) => !!(who === 'spouse' ? ctx.input.spouse : ctx.input.taxpayer)?.canBeClaimedAsDependent;
+  const foodRows = panelRows(ctx, 'id-food-months');
+  const monthsOf = (who: string) => { const r = foodRows.find(x => String(x.who) === who); return r ? Math.min(months, Math.max(0, Math.round(pos(r.months)))) : months; };
+  const foodFor = (m: number, older: boolean) => (m >= 12 ? (older ? food.perPerson65 : food.perPerson) : (older ? food.perMonth65 : food.perMonth) * m);
+  let foodRaw = 0;
+  if (!claimable('taxpayer')) {
+    foodRaw += foodFor(monthsOf('taxpayer'), is65('taxpayer'));
+    if (joint && !claimable('spouse')) foodRaw += foodFor(monthsOf('spouse'), is65('spouse'));
+    const depRows = foodRows.filter(x => String(x.who) === 'dependent').slice(0, L['6c']);
+    foodRaw += (L['6c'] - depRows.length) * foodFor(months, false) + depRows.reduce((s, r) => s + foodFor(Math.min(months, Math.max(0, Math.round(pos(r.months)))), false), 0);
+  }
+  W['FTC-6'] = dollars(foodRaw);
+  W['FTC-7'] = Math.max(0, L['42'] - L['43']);
+  L['63'] = facts.donateFoodCredit ? 0 : Math.min(W['FTC-6'], W['FTC-7']);
+  const depCalc = fed.dependentsCalc;
+  const kids = depCalc.fromList ? depCalc.people.filter(p => p.childTaxCredit || (p.qualifyingChild && p.age !== null && p.age < 17)).length : pos(ctx.input.dependents?.childrenCount);
+  W['CTC-1'] = months;
+  W['CTC-2'] = Math.round(months * Math.round((rules.childCredit / 12) * 100)) / 100;
+  W['CTC-3'] = dollars(W['CTC-2'] * kids);
+  W['CTC-9'] = Math.max(0, L['42'] - L['43'] - L['63'] - L['44'] - L['45']);
+  L['46'] = Math.min(W['CTC-3'], W['CTC-9']);
+  L['47'] = Math.max(0, L['42'] - L['43'] - L['44'] - L['45'] - L['46']);
+
+  // ---- Other taxes, donations, payments (lines 48-76).
+  L['48'] = num(R[RL.fuels]); L['49'] = num(R[RL.useTax]); L['50'] = num(R[RL.recapture]); L['51'] = num(R[RL.qie]); L['52'] = num(R[RL.pbf]);
+  L['53'] = L['47'] + L['48'] + L['49'] + L['50'] + L['51'] + L['52'];
+  L['54-61'] = num(R[RL.donations]);
+  L['62'] = L['53'] + L['54-61'];
+  L['64'] = num(R['44']); L['65'] = num(R['45']); L['66'] = num(R['46']); L['67'] = num(R['47']); L['68'] = num(R['48']); L['69'] = num(R['49']);
+  L['70'] = L['63'] + L['64'] + L['65'] + L['66'] + L['67'] + L['68'] + L['69'];
+  L['71'] = Math.max(0, L['62'] - L['70']);
+  L['72'] = 0;
+  L['74'] = L['71'] + L['72'];
+  L['75'] = Math.max(0, L['70'] - L['62'] - L['72']);
+  L['76-apply'] = Math.min(L['75'], dollars(pos((panelRows(ctx, 'id-payments')[0] || {}).applyToNextYear)));
+  L['76'] = L['75'] - L['76-apply'];
+
+  notes.unshift(`Part-year resident (Idaho ${py.label}): Form 43. Your deductions are multiplied by the Idaho percentage (line 38, ${(pct * 100).toFixed(2)}%) and the tax is figured on Idaho taxable income (line 41).`);
+  if (L['63'] < W['FTC-6'] && !facts.donateFoodCredit) notes.push(`${year >= 2025 ? 'Food tax credit' : 'Grocery credit'}: part-year residents get the credit for the months they lived in Idaho, limited to the tax on line 42 less line 43; the rest is not refunded.`);
+  else if (L['63'] > 0) notes.push(`${year >= 2025 ? 'Food tax credit' : 'Grocery credit'} for ${months} month(s) in Idaho (more than 15 days counts as a month); part-year residents don't get a refund of any excess.`);
+  if (W['CTC-3'] > 0) notes.push(`Idaho child tax credit for the ${months} month(s) you lived in Idaho (Form 43 worksheet).`);
+  if (num(R[RL.otherState]) > 0 || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for income tax paid to other states (Form 39NR Part C): only on income of the Idaho period that another state also taxed; not figured yet (WP-M2).');
+  if (NR['A-4A'] || NR['B-otherA']) notes.push('Form 39NR additions and subtractions you typed are in both columns as entered; enter only the Idaho part of each for column B.');
+  if (num(R[RL.parental ?? '']) > 0) notes.push('The Parental Choice Tax Credit has no line on Form 43; it is left out of the part-year return.');
+  if (num(py.lines['9']?.sourced) > 0) notes.push('Idaho-source income of your nonresident period is in the Idaho amounts (W-2 state lines and assigned items).');
+
+  const lines: Record<string, number> = { ...L };
+  Object.entries(NR).forEach(([k, v]) => { lines[`NR-${k}`] = v; });
+  Object.entries(W).forEach(([k, v]) => { lines[`W-${k}`] = v; });
+  const nonref = (id: string, line: string, label: string, amount: number): StateCredit => ({ id, line, label, amount, refundable: false });
+  const refund = (id: string, line: string, label: string, amount: number): StateCredit => ({ id, line, label, amount, refundable: true });
+  const credits: StateCredit[] = [
+    nonref('form39nr_part_e', '44', 'Credits for charitable contributions and live organ donations (Form 39NR Part E)', L['44']),
+    nonref('form44', '45', 'Business income tax credits (Form 44)', L['45']),
+    nonref('child_tax_credit', '46', `Idaho child tax credit, ${months} month(s) in Idaho`, L['46']),
+    refund('food_tax_credit', '63', year >= 2025 ? 'Food tax credit (part-year, not refunded beyond the tax)' : 'Grocery credit (part-year, not refunded beyond the tax)', L['63']),
+    refund('maintaining_home', '64', 'Maintaining a home for a family member 65 or older or developmentally disabled', L['64']),
+    refund('fuels_refund', '65', 'Special fuels / gasoline tax refund (Form 75)', L['65']),
+    refund('tax_reimbursement', '69', 'Tax reimbursement incentive / claim of right credit', L['69']),
+  ].filter(c => c.amount > 0);
+  const relabel: Record<string, string> = { '46': '66', '47': '67', '48': '68' };
+  const payments: StatePayment[] = full.payments.map(p => ({ ...p, line: relabel[p.line || ''] || p.line }));
+  const otherTaxes: StateLine[] = [];
+  const addTax = (line: string, label: string) => { if (L[line] > 0) otherTaxes.push({ line, label, amount: L[line] }); };
+  addTax('48', 'Fuels use tax'); addTax('49', 'Sales/use tax on untaxed purchases'); addTax('50', 'Recapture of income tax credits');
+  addTax('51', 'Recapture of qualified investment exemption'); addTax('52', 'Permanent building fund tax'); addTax('54-61', 'Donations');
+  const step = (line: string, label: string): StateLine => ({ line, label, amount: L[line] || 0 });
+  const steps: StateLine[] = [
+    step('20', 'Idaho total income'), step('27', 'Idaho adjusted gross income'), step('31A', 'Total adjusted income (federal)'),
+    step('31B', 'Total adjusted income (Idaho)'), step('38-x10000', 'Idaho percentage (x 10,000)'), step('39', 'Deductions x Idaho percentage'),
+    step('40', 'QBI and Schedule 1-A deductions, apportioned'), step('41', 'Idaho taxable income'), step('42', 'Tax'),
+    step('46', 'Idaho child tax credit'), step('53', 'Total tax'), step('63', 'Food tax credit'), step('70', 'Total payments and other credits'),
+    step('74', 'Total due'), step('76', 'Refund'),
+  ];
+  return {
+    ...full,
+    startingPoint: { label: 'Form 43 line 28: federal adjusted gross income', amount: L['28A'] },
+    stateIncome: L['31B'],
+    deductions: L['39'] + L['40'],
+    taxableIncome: Math.max(0, L['41']),
+    taxBeforeCredits: L['42'],
+    credits,
+    otherTaxes,
+    payments,
+    lines,
+    steps,
+    notes,
+    creditedStates: undefined,
+  };
+}
+
 const TYPED_39R: [string, string][] = [
   ['A1', '39R Part A line 1: federal net operating loss deduction'], ['A2', '39R Part A line 2: capital loss carryover from before Idaho residency'],
   ['A4', '39R Part A line 4: nonqualified withdrawal from an Idaho college savings account'], ['A5', '39R Part A line 5: bonus depreciation'],
@@ -517,6 +755,7 @@ export const ID: StateModule<IdYearRules> = {
   forms: { resident: 'Form 40', nonresident: 'Form 43' },
   years: ID_RULES,
   computeResident: computeId,
+  partYear: { method: 'prorated_deductions', form: 'Form 43 with Form 39NR (part-year resident)', compute: computeIdPartYear },
   // Pre-M2: Idaho-source income less the old table's standard deduction, at the year's rate above the zero-tax amount.
   legacyNonresidentTax: (sourced, status, rules) => {
     const st = idFilingStatus(status);
