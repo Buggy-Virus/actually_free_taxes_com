@@ -20,14 +20,15 @@
  * subtracts the exemption and other credits. Amounts are kept to the cent: Iowa allows whole-dollar rounding but
  * computes adjustments to the cent.
  *
- * Left to other packages: the school district and EMS surtaxes (line 19; WP-L3), part-year and nonresident IA 126
- * (WP-M1, WP-M2; the nonresident tax below is the old approximation), the out-of-state credit IA 130 (WP-M2 uses the
+ * Part-year residents: IA 126 (computeIaPartYear, WP-M1). Left to other packages: the school district and EMS surtaxes
+ * (line 19; WP-L3), the nonresident IA 126 (WP-M2; the nonresident tax below is the old approximation), the out-of-state credit IA 130 (WP-M2 uses the
  * old generic formula until then), the return itself (WP-O3).
  */
 import type { BracketDef, FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { bracketTax, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { ageAtEndOfYear } from '../household.js';
+import { formRatio } from './residency.js';
 
 const IADOR = 'https://revenue.iowa.gov/media';
 const MEDIA = (id: number) => `${IADOR}/${id}/download?inline`;
@@ -371,6 +372,177 @@ function computeIa(ctx: StateContext, rules: IaYearRules): StateComputation {
   };
 }
 
+/**
+ * Part-year resident (WP-M1): IA 1040 with Schedule IA 126. Sources, read 2026-12-02 on revenue.iowa.gov: 2025 IA 126
+ * (media/4385, 41-126) and 2024 IA 126 (media/4097); the IA 126 line instructions in the 2025 Expanded Instructions
+ * (media/4435, "Line 13: Credit for Nonresident or Part-Year Resident", and the web page of the same name) and the 2024
+ * Expanded Instructions (media/4152); the 2025 and 2024 line 24 (child and dependent care, early childhood development)
+ * and line 25 (Iowa EITC) instructions for nonresidents and part-year residents. 2026 uses the 2025 schedule.
+ *
+ * The IA 1040 is figured on all income as a full-year resident (lines 1-12). IA 126: lines 1-13 Iowa-source gross
+ * income (received while an Iowa resident, plus Iowa-source income while not), net of the Schedule 1 modifications of
+ * each line; line 14 federal total income, line 15 the Schedule 1 line 13 modifications less the federal NOL, line 16
+ * all-source income; the adjustments in columns A and B (2025 lines 17-26, 2024 lines 17-24); the Iowa income
+ * percentage to the ten-thousandth of a percent (2025 line 29, 2024 line 27); the credit = (IA 1040 line 5 - line 11) x
+ * (100% - that percentage) to IA 1040 line 13. Lines 24 and 25 are multiplied by the Iowa income percentage.
+ */
+function computeIaPartYear(ctx: StateContext, rules: IaYearRules): StateComputation {
+  const py = ctx.partYear!;
+  const fed = ctx.federal;
+  const input = ctx.input;
+  const full = computeIa(ctx, rules);
+  const F = full.lines;
+  const L: Record<string, number> = { ...F };
+  const T: Record<string, number> = {}; // IA 126, keyed by the year's printed line numbers ('1', '17A', '17B', ...)
+  const notes = full.notes.filter(n => !/school district and EMS surtax/.test(n));
+  const y25 = ctx.year >= 2025;
+  // The year's printed line numbers for the lines that moved (2025 added lines 22 and 24).
+  const N = y25
+    ? { c529: '22', cap: '23', farm: '24', other: '25', total: '26', iaNet: '27', allNet: '28', pct: '29', cpct: '30', tax: '31', cr: '32', after: '33', credit: '34' }
+    : { c529: '', cap: '22', farm: '', other: '23', total: '24', iaNet: '25', allNet: '26', pct: '27', cpct: '28', tax: '29', cr: '30', after: '31', credit: '32' };
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+  const share = (...keys: string[]) => {
+    const fedT = keys.reduce((t, k) => t + col(k).federal, 0);
+    return fedT ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k).state, 0) / fedT)) : py.dayShare;
+  };
+  const st = (...keys: string[]) => keys.reduce((t, k) => t + col(k).state, 0);
+  const S = (k: string) => num(F[`S1-${k}`]);
+
+  // ---- Part I, lines 1-13: Iowa-source income, with each line's Schedule 1 modifications netted out ("If any income
+  // claimed on lines 1-12 are modified by any amounts claimed on IA 1040, Schedule 1, lines 1-11, net out those
+  // modifications directly on each applicable line"), in the share of the line received while a resident.
+  T['1'] = r2(st('1z') - S('6B') * share('1z'));
+  T['2'] = r2(st('2b') + (S('1A') - S('1B')) * share('2b'));
+  T['3'] = r2(st('3b') + (S('2A') - S('2B')) * share('3b'));
+  T['4'] = r2(st('s1-2a'));
+  T['5'] = r2(st('s1-3'));
+  T['6'] = r2(st('7'));
+  T['7'] = r2(st('s1-4'));
+  T['8'] = r2(st('s1-5'));
+  T['9'] = r2(st('s1-6'));
+  T['10'] = r2(st('s1-7') - S('8B') * share('s1-7'));
+  T['11'] = r2(Math.max(0, st('s1-8b')));
+  // Line 12: other income, "non-exempt pension, annuity, and IRA income received while an Iowa resident", and the
+  // Schedule 1 lines 3, 9 and 11 modifications (typed totals, by days of residence).
+  const retireB = st('4b', '5b') - (S('4B') + S('7B')) * share('4b', '5b');
+  const ssB = st('6b') - S('5B') * share('6b');
+  const typedMods = S('3A') - S('3B') + S('9A') - S('9B') + S('11A') - S('11B');
+  T['12'] = r2(st('s1-1', 's1-8z') + retireB + ssB + typedMods * py.dayShare);
+  T['13'] = r2(['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'].reduce((t, l) => t + T[l], 0));
+
+  // ---- Part II, lines 14-16.
+  T['14'] = r2(col('9').federal);
+  T['15'] = r2(S('13') - S('10A'));
+  T['16'] = r2(T['14'] + T['15']);
+
+  // ---- Part III: adjustments. Column A: the federal Schedule 1 Part II lines and the Iowa Schedule 1 lines named;
+  // Column B as each line's instruction says.
+  const sa = fed.schedule1Adjustments;
+  let restA = r2(num(col('adj').federal));
+  const takeA = (v: number) => { const x = Math.min(Math.max(0, restA), r2(pos(v))); restA = r2(restA - x); return x; };
+  const iraDed = (sa?.ira?.persons || []).reduce((t, p) => t + pos(p?.deduction), 0);
+  // Line 17: IRA, Keogh and SEP "payments made ... while an Iowa resident" (by days of residence).
+  T['17A'] = r2(takeA(num(sa?.seRetirement?.deduction)) + takeA(iraDed));
+  T['17B'] = r2(T['17A'] * py.dayShare);
+  // Line 18: "the portion of the self-employment tax attributable to the self-employment income earned while an Iowa
+  // resident".
+  T['18A'] = takeA(pos(fed.otherTaxesCalc?.selfEmploymentTax) / 2);
+  T['18B'] = r2(T['18A'] * share('s1-3', 's1-6'));
+  // Line 19: IA Schedule 1 line 15 and the federal self-employed health insurance deduction; premiums paid while an
+  // Iowa resident (by days of residence).
+  T['19A'] = r2(S('15') + takeA(pos(input.adjustments?.seHealthInsurance)));
+  T['19B'] = r2(T['19A'] * py.dayShare);
+  // Lines 20 and 21 (penalty, alimony paid) have no amounts of their own in the federal inputs: they are in "other"
+  // with the remaining federal adjustments.
+  T['20A'] = 0; T['20B'] = 0; T['21A'] = 0; T['21B'] = 0;
+  // HSA: the adjustment relates to wages and self-employment income.
+  const hsa = takeA(num(sa?.hsa?.deduction));
+  const hsaB = hsa * share('1z', 's1-3', 's1-6');
+  if (N.c529) { T[`${N.c529}A`] = S('14'); T[`${N.c529}B`] = S('14'); }
+  T[`${N.cap}A`] = S('16'); T[`${N.cap}B`] = S('16');
+  if (N.farm) { T[`${N.farm}A`] = S('18'); T[`${N.farm}B`] = S('18'); }
+  // Other: IA Schedule 1 lines 17 and 19 (2024: with the 529 deduction) and the federal adjustments not taken above,
+  // "in the same ratio as the income to which the adjustment relates was allocated to Iowa": the HSA by earned income,
+  // the rest by Iowa-source gross income over all-source income (line 13 / line 16).
+  const grossRatio = T['16'] > 0 ? Math.min(1, Math.max(0, T['13'] / T['16'])) : py.dayShare;
+  const otherRest = r2(Math.max(0, restA) + S('17') + S('19'));
+  T[`${N.other}A`] = r2(hsa + otherRest);
+  T[`${N.other}B`] = r2(hsaB + otherRest * grossRatio);
+  const adjLines = ['17', '18', '19', '20', '21', N.c529, N.cap, N.farm, N.other].filter(Boolean);
+  T[`${N.total}A`] = r2(adjLines.reduce((t, l) => t + T[`${l}A`], 0));
+  T[`${N.total}B`] = r2(adjLines.reduce((t, l) => t + T[`${l}B`], 0));
+
+  // ---- Lines 27-34 (2024: 25-32).
+  T[N.iaNet] = r2(T['13'] - T[`${N.total}B`]);
+  T[N.allNet] = r2(T['16'] - T[`${N.total}A`]);
+  // "rounded to the nearest ten-thousandth of a percent ... no more than 100.0% and no less than 0.0%".
+  const pct = T[N.allNet] > 0 ? formRatio(T[N.iaNet], T[N.allNet], 6) : (T[N.iaNet] > 0 ? 1 : 0);
+  // Iowa-source net income under $1,000: exempt; a filer asking for a refund enters 100% on the credit percentage line.
+  const underThousand = T[N.iaNet] < 1000 && !num(F['6']);
+  const cpct = underThousand ? 1 : Math.round((1 - pct) * 1000000) / 1000000;
+  T[`${N.pct}-x1000000`] = Math.round(pct * 1000000);
+  T[`${N.cpct}-x1000000`] = Math.round(cpct * 1000000);
+  T[N.tax] = num(F['5']);
+  T[N.cr] = num(F['11']);
+  // "Single taxpayers (filing status 1) who used the Tax Reduction Worksheet ... enter the amount from IA 1040, line 12".
+  const reduced = F['RED-3'] !== undefined && F['RED-3'] < F['RED-4'];
+  T[N.after] = reduced ? num(F['12']) : Math.max(0, r2(T[N.tax] - T[N.cr]));
+  T[N.credit] = r2(T[N.after] * cpct);
+
+  // ---- IA 1040 lines 13-34.
+  L['13'] = T[N.credit];
+  L['14'] = Math.max(0, r2(F['12'] - L['13']));
+  L['15'] = 0; // IA 130 for a part-year resident: WP-M2
+  L['16'] = L['14'];
+  L['17'] = Math.min(L['16'], num(F['17']));
+  L['18'] = r2(L['16'] - L['17']);
+  L['19'] = 0;
+  L['20'] = r2(L['18'] + L['19']);
+  L['22'] = r2(L['20'] + num(F['21']));
+  // Lines 24 and 25: "Multiply the Iowa income percentage reported on the IA 126, line 29 [2024: line 27] by the amount
+  // of credit".
+  L['24'] = r2(num(F['24']) * pct);
+  L['25'] = r2(num(F['25']) * pct);
+  L['30'] = r2(num(F['23']) + L['24'] + L['25'] + num(F['26']) + num(F['27']) + num(F['28']) + num(F['29']));
+  L['31a'] = Math.max(0, r2(L['30'] - L['22']));
+  L['33'] = Math.min(L['31a'], num(F['33']));
+  L['32'] = r2(L['31a'] - L['33']);
+  L['34'] = Math.max(0, r2(L['22'] - L['30']));
+  Object.entries(T).forEach(([k, v]) => { L[`126-${k}`] = v; });
+
+  // ---- Notes.
+  notes.unshift(`Part-year resident (Iowa ${py.label}): the IA 1040 figures the tax on all your income, and Schedule IA 126 gives a credit for the part that is not Iowa income (Iowa income percentage ${(pct * 100).toFixed(4)}%; credit ${L['13'].toLocaleString('en-US', { minimumFractionDigits: 2 })} on line 13).`);
+  notes.push('Iowa taxes income received while you were an Iowa resident (IA 126 Column B). Items without a W-2 state line were split by days of residence: assign interest, dividends, gains and other items to the period in which you received them.');
+  if (underThousand) notes.push('Your Iowa-source net income (IA 126) is under $1,000: you are exempt from Iowa tax and file only to claim a refund (100% on the credit percentage line).');
+  if (typedMods || S('17') || S('19') || T['17A'] || T['19A']) notes.push('IA 126: typed Schedule 1 modifications, IRA and SEP payments and health insurance premiums are split to the Iowa column by days of residence; enter the amounts of the Iowa period if they differ.');
+  if (restA > 0) notes.push('IA 126: federal adjustments without a line of their own here (educator expenses, early withdrawal penalty, alimony paid, student loan interest, moving) are split to the Iowa column by the share of Iowa-source gross income. Alimony and the penalty belong to the Iowa period only (lines 20 and 21): adjust if that applies.');
+  if (L['24'] || L['25']) notes.push('Child and dependent care / early childhood development credit (line 24) and the Iowa earned income credit (line 25) are multiplied by the Iowa income percentage.');
+  if (num(F['6'])) notes.push('Lump-sum tax (line 6): a part-year resident owes it only on a distribution received while an Iowa resident. Check the amount entered.');
+  if (num(F['17']) || num(F['26'])) notes.push('IA 148 credits: a part-year resident claims them in the ratio of Iowa-source net income to all-source net income. Enter the prorated amounts.');
+  if (L['18'] > 0) notes.push('Iowa school district and EMS surtax (line 19) is not figured yet: it will be added with the local tax packages.');
+  if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Out-of-state tax credit (IA 130, line 15) for income earned while an Iowa resident and taxed by another state is not figured for a part-year resident yet (WP-M2).');
+
+  const cr: StateCredit[] = full.credits.filter(c => !['other_states', 'child_care', 'eitc'].includes(c.id));
+  cr.push({ id: 'part_year', line: '13', label: 'Nonresident or part-year resident credit (IA 126)', amount: L['13'], refundable: false });
+  cr.push({ id: 'child_care', line: '24', label: num(F['24-ecd']) > num(F['24-care']) ? 'Early childhood development credit (x Iowa income percentage)' : 'Child and dependent care credit (x Iowa income percentage)', amount: L['24'], refundable: true });
+  cr.push({ id: 'eitc', line: '25', label: 'Iowa earned income tax credit (x Iowa income percentage)', amount: L['25'], refundable: true });
+  const credits = cr.filter(c => c.amount > 0);
+  const step = (k: string, label: string): StateLine => ({ line: k, label, amount: L[k] ?? 0 });
+  return {
+    ...full,
+    stateIncome: T[N.iaNet],
+    credits,
+    lines: L,
+    steps: [step('1c', 'Federal adjusted gross income'), step('4', 'Iowa taxable income (all income)'), step('5', 'Iowa tax'),
+      step('11', 'Exemption and other credits'), step('126-13', 'Iowa-source gross income (IA 126)'), step(`126-${N.iaNet}`, 'Iowa-source net income'),
+      step(`126-${N.allNet}`, 'All-source net income'), step(`126-${N.pct}-x1000000`, 'Iowa income percentage (x 1,000,000)'),
+      step('13', 'Nonresident / part-year resident credit'), step('18', 'Iowa tax after credits'), step('30', 'Refundable credits and payments'),
+      step('31a', 'Overpayment'), step('34', 'Amount due')],
+    notes,
+    creditedStates: undefined,
+  };
+}
+
 const PANELS: StatePanelDef[] = [
   {
     key: 'ia-facts', section: 'credits', title: 'Iowa return facts',
@@ -448,6 +620,7 @@ export const IA: StateModule<IaYearRules> = {
   forms: { resident: 'Form IA 1040', nonresident: 'Form IA 1040 with IA 126' },
   years: IA_RULES,
   computeResident: computeIa,
+  partYear: { method: 'income_ratio', form: 'IA 1040 with Schedule IA 126 (part-year resident)', compute: computeIaPartYear },
   // Pre-M2: the year's schedule on the income sourced to Iowa, no deduction or credits (the old table taxed it less a
   // standard deduction Iowa no longer has, on the 2024 schedule).
   legacyNonresidentTax: (sourced, status, rules) => {

@@ -98,7 +98,7 @@
       },
       "expect": {
         "stateReturnsCalc.IA.lines.4": 24000,
-        "stateReturnsCalc.IA.lines.5": 912.0
+        "stateReturnsCalc.IA.lines.5": 912
       },
       "rounding": "cent"
     },
@@ -400,9 +400,9 @@
       "expect": {
         "stateReturnsCalc.IA.lines.2": 58500,
         "stateReturnsCalc.IA.lines.4": 58500,
-        "stateReturnsCalc.IA.lines.5": 2223.0,
+        "stateReturnsCalc.IA.lines.5": 2223,
         "stateReturnsCalc.IA.lines.8": 160,
-        "stateReturnsCalc.IA.lines.12": 2063.0,
+        "stateReturnsCalc.IA.lines.12": 2063,
         "stateReturnsCalc.IA.stateFilingStatus": "2"
       },
       "rounding": "cent"
@@ -1954,6 +1954,221 @@
         "stateReturnsCalc.IA.lines.29": 100,
         "stateReturnsCalc.IA.lines.30": 2100,
         "stateReturnsCalc.IA.lines.31a": 838.5
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.part_year_single_move_out",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4385/download?inline=",
+      "sourceNote": "2025 IA 1040 with IA 126, part-year resident. Iowa January 1 - June 30 (181 of 365 days), then Texas. Federal: wages 40,000 (Iowa W-2) + 30,000 (Texas W-2), interest 3,650, AGI 73,650, standard deduction 15,750, taxable income 57,900 = IA 1040 line 2 = line 4 (no Schedule 1 modifications). Line 5 = 57,900 x 3.8% = 2,200.20 (rate tax; the alternate tax is for statuses 2-5). Line 8 = 1 personal exemption credit x 40 = line 11; line 12 = 2,160.20 (the Tax Reduction Worksheet line 3, 73,650 - 9,000, is larger). IA 126 2025: line 1 = 40,000 (wages while an Iowa resident), line 2 = 3,650 x 181/365 = 1,810 (interest accrued while a resident, split by days), line 13 = 41,810; line 14 federal total income 73,650, line 15 = 0, line 16 = 73,650; no adjustments; line 27 = 41,810, line 28 = 73,650; line 29 = 41,810 / 73,650 = 56.7685% (ten-thousandth of a percent); line 30 = 43.2315%; line 31 = 2,200.20, line 32 = 40.00, line 33 = 2,160.20; line 34 = 2,160.20 x 43.2315% = 933.89 = IA 1040 line 13. Line 14 = 2,160.20 - 933.89 = 1,226.31 = line 18 = line 22. Withholding 1,500: refund 273.69.",
+      "covers": [
+        "IA.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "IA",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IA.residentStatus": "part_year",
+        "stateReturnsCalc.IA.lines.4": 57900,
+        "stateReturnsCalc.IA.lines.5": 2200.2,
+        "stateReturnsCalc.IA.lines.12": 2160.2,
+        "stateReturnsCalc.IA.lines.126-13": 41810,
+        "stateReturnsCalc.IA.lines.126-28": 73650,
+        "stateReturnsCalc.IA.lines.126-29-x1000000": 567685,
+        "stateReturnsCalc.IA.lines.126-34": 933.89,
+        "stateReturnsCalc.IA.lines.13": 933.89,
+        "stateReturnsCalc.IA.lines.14": 1226.31,
+        "stateReturnsCalc.IA.lines.22": 1226.31,
+        "stateReturnsCalc.IA.refund": 273.69
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2024.part_year_mfj_move_in",
+      "jurisdiction": "IA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4097/download",
+      "sourceNote": "2024 IA 1040 with IA 126 (2024 line numbers), married filing jointly, part-year residents. Texas January 1 - June 30, Iowa July 1 - December 31 (184 of 366 days). Federal: wages 50,000 (Texas) + 45,000 (Iowa), interest 3,660, AGI 98,660, standard deduction 29,200, taxable income 69,460 = line 4. Line 5 by the 2024 joint schedule (Tax Calculation Worksheet 41-026): 12,420 x 4.4% + 49,680 x 4.82% + 7,360 x 5.7% = 546.48 + 2,394.58 + 419.52 = 3,360.58; the alternate tax (41-145: (98,660 - 13,500) x 5.7% = 4,854.12) is higher. Line 11 = 2 x 40 = 80; line 12 = 3,280.58. IA 126 2024: line 1 = 45,000, line 2 = 3,660 x 184/366 = 1,840, line 13 = 46,840; line 16 = 98,660; line 25 = 46,840, line 26 = 98,660; line 27 = 47.4762%; line 28 = 52.5238%; line 31 = 3,360.58 - 80 = 3,280.58; line 32 = 3,280.58 x 52.5238% = 1,723.09 = IA 1040 line 13. Line 14 = 3,280.58 - 1,723.09 = 1,557.49. Withholding 1,500: owe 57.49.",
+      "covers": [
+        "IA.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "IA",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-06-30"
+          },
+          {
+            "id": 2,
+            "state": "IA",
+            "from": "2024-07-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 50000
+              }
+            ]
+          },
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 45000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IA.residentStatus": "part_year",
+        "stateReturnsCalc.IA.lines.5": 3360.58,
+        "stateReturnsCalc.IA.lines.12": 3280.58,
+        "stateReturnsCalc.IA.lines.126-25": 46840,
+        "stateReturnsCalc.IA.lines.126-27-x1000000": 474762,
+        "stateReturnsCalc.IA.lines.126-32": 1723.09,
+        "stateReturnsCalc.IA.lines.13": 1723.09,
+        "stateReturnsCalc.IA.lines.14": 1557.49,
+        "stateReturnsCalc.IA.amountOwed": 57.49
+      },
+      "rounding": "cent"
+    },
+    {
+      "id": "IA.2025.part_year_hoh_eitc",
+      "jurisdiction": "IA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://revenue.iowa.gov/media/4435/download?inline=",
+      "sourceNote": "2025 Expanded Instructions, line 25 (Nonresidents and Part-year Residents): Iowa income percentage (IA 126 line 29) x the Iowa Earned Income Tax Credit. Head of household, one child born 2020, Iowa January 1 - September 30, then Texas. Wages 15,000 (Iowa W-2, 100 withheld) + 5,000 (Texas W-2) = AGI 20,000; federal earned income credit, one child, 2025: the maximum 4,328 (earned income over 12,730 and under the 23,350 phase-out start; IRS Rev. Proc. 2024-40). Federal taxable income 0 (standard deduction 23,625), so IA 1040 line 2 = 20,000 - 23,625 = -3,625 = line 4; tax 0 (alternate tax: (16,375 - 13,500) x 4.3% = 123.63 is not lower than 0). IA 126: line 13 = 15,000, line 16 = 20,000, line 29 = 75.0000%; credit (line 34) 0. Line 25 = 4,328 x 15% = 649.20 x 75% = 486.90. Refund = 100 + 486.90 = 586.90.",
+      "covers": [
+        "IA.part_year"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "IA",
+            "from": "2025-01-01",
+            "to": "2025-09-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-10-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 15000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "IA",
+                "stateWages": 15000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          },
+          {
+            "box1": 5000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 5000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2020-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.IA.residentStatus": "part_year",
+        "creditsCalc.eitc": 4328,
+        "stateReturnsCalc.IA.lines.4": -3625,
+        "stateReturnsCalc.IA.lines.126-29-x1000000": 750000,
+        "stateReturnsCalc.IA.lines.13": 0,
+        "stateReturnsCalc.IA.lines.25": 486.9,
+        "stateReturnsCalc.IA.totalTax": 0,
+        "stateReturnsCalc.IA.refund": 586.9
       },
       "rounding": "cent"
     }
