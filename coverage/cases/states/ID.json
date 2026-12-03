@@ -1,1449 +1,1687 @@
 {
- "jurisdiction": "ID",
- "cases": [
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2024.single_50k",
-   "year": 2024,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
-   "sourceNote": "Single, wages 50,000. Line 16 = 14,600; line 19 = 35,400; line 20 worksheet: (35,400 - 4,673) x 5.695% = 1,749.90 = 1,750; line 32 permanent building fund 10; line 33 = 1,760; line 43 grocery credit 120; withholding 1,800: payments 1,920, overpaid 160.",
-   "covers": [
-    "ID.rates_brackets",
-    "ID.standard_deduction",
-    "ID.starting_point",
-    "ID.surtaxes_amt_recapture.building_fund",
-    "ID.other_credits.food_tax",
-    "ID.withholding_payments"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "w2s": [
-     {
-      "box1": 50000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 50000,
-        "stateTaxWithheld": 1800
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.7": 50000,
-    "stateReturnsCalc.ID.lines.16": 14600,
-    "stateReturnsCalc.ID.lines.19": 35400,
-    "stateReturnsCalc.ID.lines.20": 1750,
-    "stateReturnsCalc.ID.lines.21": 1750,
-    "stateReturnsCalc.ID.lines.32": 10,
-    "stateReturnsCalc.ID.lines.33": 1760,
-    "stateReturnsCalc.ID.lines.43": 120,
-    "stateReturnsCalc.ID.lines.55": 160,
-    "stateReturnsCalc.ID.stateFilingStatus": "1",
-    "stateReturnsCalc.ID.refund": 160
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2024.mfj_90k_two_children",
-   "year": 2024,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
-   "sourceNote": "Joint, wages 90,000, two children (2014, 2016). Line 16 = 29,200; line 19 = 60,800; (60,800 - 9,346) x 5.695% = 2,930.30 = 2,930; line 25 child tax credit 2 x 205 = 410; line 27 = 2,520; line 33 = 2,530; grocery credit 4 x 120 = 480.",
-   "covers": [
-    "ID.rates_brackets",
-    "ID.standard_deduction",
-    "ID.child_dependent_credits",
-    "ID.other_credits.food_tax"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "married_joint",
-    "w2s": [
-     {
-      "box1": 90000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 90000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "dependents": {
-     "childrenCount": 0,
-     "list": [
-      {
-       "id": 1,
-       "name": "Child1",
-       "dateOfBirth": "2014-01-01",
-       "relationship": "son_daughter",
-       "monthsLivedWithYou": 12,
-       "idType": "ssn"
+  "jurisdiction": "ID",
+  "cases": [
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2024.single_50k",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
+      "sourceNote": "Single, wages 50,000. Line 16 = 14,600; line 19 = 35,400; line 20 worksheet: (35,400 - 4,673) x 5.695% = 1,749.90 = 1,750; line 32 permanent building fund 10; line 33 = 1,760; line 43 grocery credit 120; withholding 1,800: payments 1,920, overpaid 160.",
+      "covers": [
+        "ID.rates_brackets",
+        "ID.standard_deduction",
+        "ID.starting_point",
+        "ID.surtaxes_amt_recapture.building_fund",
+        "ID.other_credits.food_tax",
+        "ID.withholding_payments"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          }
+        ]
       },
-      {
-       "id": 2,
-       "name": "Child2",
-       "dateOfBirth": "2016-01-01",
-       "relationship": "son_daughter",
-       "monthsLivedWithYou": 12,
-       "idType": "ssn"
+      "expect": {
+        "stateReturnsCalc.ID.lines.7": 50000,
+        "stateReturnsCalc.ID.lines.16": 14600,
+        "stateReturnsCalc.ID.lines.19": 35400,
+        "stateReturnsCalc.ID.lines.20": 1750,
+        "stateReturnsCalc.ID.lines.21": 1750,
+        "stateReturnsCalc.ID.lines.32": 10,
+        "stateReturnsCalc.ID.lines.33": 1760,
+        "stateReturnsCalc.ID.lines.43": 120,
+        "stateReturnsCalc.ID.lines.55": 160,
+        "stateReturnsCalc.ID.stateFilingStatus": "1",
+        "stateReturnsCalc.ID.refund": 160
       }
-     ]
-    }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.19": 60800,
-    "stateReturnsCalc.ID.lines.20": 2930,
-    "stateReturnsCalc.ID.lines.25": 410,
-    "stateReturnsCalc.ID.lines.27": 2520,
-    "stateReturnsCalc.ID.lines.33": 2530,
-    "stateReturnsCalc.ID.lines.43": 480
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2024.hoh_45k_one_child",
-   "year": 2024,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
-   "sourceNote": "Head of household, wages 45,000, one child (2015). Line 16 = 21,900; line 19 = 23,100; joint zero amount (head of household): (23,100 - 9,346) x 5.695% = 783.29 = 783; child tax credit 205; line 27 = 578.",
-   "covers": [
-    "ID.rates_brackets",
-    "ID.child_dependent_credits",
-    "ID.filing_status_requirements"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "head_of_household",
-    "w2s": [
-     {
-      "box1": 45000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 45000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "dependents": {
-     "childrenCount": 0,
-     "list": [
-      {
-       "id": 1,
-       "name": "Child1",
-       "dateOfBirth": "2015-01-01",
-       "relationship": "son_daughter",
-       "monthsLivedWithYou": 12,
-       "idType": "ssn"
-      }
-     ]
-    }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.19": 23100,
-    "stateReturnsCalc.ID.lines.20": 783,
-    "stateReturnsCalc.ID.lines.25": 205,
-    "stateReturnsCalc.ID.lines.27": 578,
-    "stateReturnsCalc.ID.stateFilingStatus": "4"
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2024.mfs_40k",
-   "year": 2024,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
-   "sourceNote": "Married filing separately, wages 40,000: line 16 = 14,600; line 19 = 25,400; (25,400 - 4,673) x 5.695% = 1,180.40 = 1,180.",
-   "covers": [
-    "ID.rates_brackets",
-    "ID.standard_deduction"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "married_separate",
-    "w2s": [
-     {
-      "box1": 40000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 40000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.19": 25400,
-    "stateReturnsCalc.ID.lines.20": 1180,
-    "stateReturnsCalc.ID.stateFilingStatus": "3"
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2024.itemizer_salt_over_10k",
-   "year": 2024,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
-   "sourceNote": "Line 14: federal Schedule A line 5d over 10,000, so line 5e less lines 5b and 5c. Single, wages 150,000, Idaho tax withheld 7,000 (5a), real estate tax 4,000 (5b): 5d 11,000, 5e 10,000; mortgage interest 20,000; itemized 30,000. Line 14 = 10,000 - 4,000 = 6,000; line 15 = 24,000 (more than 14,600); line 17 = 126,000; (126,000 - 4,673) x 5.695% = 6,909.57 = 6,910.",
-   "covers": [
-    "ID.itemized_deductions",
-    "ID.rates_brackets"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "w2s": [
-     {
-      "box1": 150000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 150000,
-        "stateTaxWithheld": 7000
-       }
-      ]
-     }
-    ],
-    "itemizedDeductions": {
-     "realEstateTax": 4000,
-     "mortgageInterest": 20000
-    }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.13": 30000,
-    "stateReturnsCalc.ID.lines.14": 6000,
-    "stateReturnsCalc.ID.lines.15": 24000,
-    "stateReturnsCalc.ID.lines.17": 126000,
-    "stateReturnsCalc.ID.lines.20": 6910
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2024.grocery_credit_65",
-   "year": 2024,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
-   "sourceNote": "2024 grocery credit worksheet: joint, taxpayer 70, spouse 60, no income: 140 (65 or older) + 120 = 260, refunded. Gross income under the filing requirement: no building fund tax.",
-   "covers": [
-    "ID.other_credits.food_tax",
-    "ID.surtaxes_amt_recapture.building_fund"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "married_joint",
-    "taxpayer": {
-     "dateOfBirth": "1954-02-01"
     },
-    "spouse": {
-     "dateOfBirth": "1964-02-01"
-    }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.32": 0,
-    "stateReturnsCalc.ID.lines.43": 260,
-    "stateReturnsCalc.ID.refund": 260
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2024.military_retirement_under_65",
-   "year": 2024,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
-   "sourceNote": "2024 retirement benefits deduction: recipients must be 65 or older (or 62 and disabled); a 50-year-old military retiree does not qualify: line 8f = 0.",
-   "covers": [
-    "ID.retirement_income.retirement_benefits"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "taxpayer": {
-     "dateOfBirth": "1974-06-01"
-    },
-    "w2s": [
-     {
-      "box1": 50000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 50000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "otherIncome": {
-     "sources": [
-      {
-       "id": 1,
-       "type": "1099-R",
-       "payer": "DFAS",
-       "amount": 25000,
-       "grossDistribution": 25000,
-       "distributionCode": "7"
-      }
-     ]
-    },
-    "statePanels": [
-     {
-      "id": 1,
-      "state": "ID",
-      "section": "adjustments",
-      "itemKey": "id-retirement",
-      "amount": 0,
-      "rows": [
-       {
-        "id": 1,
-        "sourceId": 1,
-        "kind": "military"
-       }
-      ]
-     },
-     {
-      "id": 2,
-      "state": "ID",
-      "section": "adjustments",
-      "itemKey": "id-person-facts",
-      "amount": 0,
-      "rows": [
-       {
-        "id": 1,
-        "owner": "taxpayer",
-        "under62Employed": true
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.B-8f": 0
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.single_60k",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Single, wages 60,000. Line 16 = 15,750; line 19 = 44,250; line 20 worksheet: (44,250 - 4,811) x 5.3% = 2,090.27 = 2,090; line 31 building fund 10; line 32 = 2,100; line 43 food tax credit 155; withholding 2,000: payments 2,155, overpaid 55.",
-   "covers": [
-    "ID.rates_brackets",
-    "ID.standard_deduction",
-    "ID.starting_point",
-    "ID.surtaxes_amt_recapture.building_fund",
-    "ID.other_credits.food_tax",
-    "ID.withholding_payments"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "w2s": [
-     {
-      "box1": 60000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 60000,
-        "stateTaxWithheld": 2000
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.16": 15750,
-    "stateReturnsCalc.ID.lines.19": 44250,
-    "stateReturnsCalc.ID.lines.20": 2090,
-    "stateReturnsCalc.ID.lines.31": 10,
-    "stateReturnsCalc.ID.lines.32": 2100,
-    "stateReturnsCalc.ID.lines.43": 155,
-    "stateReturnsCalc.ID.lines.46": 2000,
-    "stateReturnsCalc.ID.lines.50": 2155,
-    "stateReturnsCalc.ID.refund": 55
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.mfj_100k_two_children",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Joint, wages 100,000, two children (2014, 2016). Line 16 = 31,500; line 19 = 68,500; (68,500 - 9,622) x 5.3% = 3,120.53 = 3,121; line 24 child tax credit 410; line 26 = 2,711; line 32 = 2,721; food tax credit 4 x 155 = 620; amount due 2,101.",
-   "covers": [
-    "ID.rates_brackets",
-    "ID.child_dependent_credits",
-    "ID.other_credits.food_tax"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "married_joint",
-    "w2s": [
-     {
-      "box1": 100000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 100000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "dependents": {
-     "childrenCount": 0,
-     "list": [
-      {
-       "id": 1,
-       "name": "Child1",
-       "dateOfBirth": "2014-01-01",
-       "relationship": "son_daughter",
-       "monthsLivedWithYou": 12,
-       "idType": "ssn"
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2024.mfj_90k_two_children",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
+      "sourceNote": "Joint, wages 90,000, two children (2014, 2016). Line 16 = 29,200; line 19 = 60,800; (60,800 - 9,346) x 5.695% = 2,930.30 = 2,930; line 25 child tax credit 2 x 205 = 410; line 27 = 2,520; line 33 = 2,530; grocery credit 4 x 120 = 480.",
+      "covers": [
+        "ID.rates_brackets",
+        "ID.standard_deduction",
+        "ID.child_dependent_credits",
+        "ID.other_credits.food_tax"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 90000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2014-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2016-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
       },
-      {
-       "id": 2,
-       "name": "Child2",
-       "dateOfBirth": "2016-01-01",
-       "relationship": "son_daughter",
-       "monthsLivedWithYou": 12,
-       "idType": "ssn"
+      "expect": {
+        "stateReturnsCalc.ID.lines.19": 60800,
+        "stateReturnsCalc.ID.lines.20": 2930,
+        "stateReturnsCalc.ID.lines.25": 410,
+        "stateReturnsCalc.ID.lines.27": 2520,
+        "stateReturnsCalc.ID.lines.33": 2530,
+        "stateReturnsCalc.ID.lines.43": 480
       }
-     ]
-    }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.19": 68500,
-    "stateReturnsCalc.ID.lines.20": 3121,
-    "stateReturnsCalc.ID.lines.24": 410,
-    "stateReturnsCalc.ID.lines.26": 2711,
-    "stateReturnsCalc.ID.lines.32": 2721,
-    "stateReturnsCalc.ID.lines.43": 620,
-    "stateReturnsCalc.ID.lines.54": 2101
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.hoh_40k_one_child",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Head of household, wages 40,000, one child (2016). Line 16 = 23,625; line 19 = 16,375; (16,375 - 9,622) x 5.3% = 357.91 = 358; child tax credit 205; line 26 = 153; line 32 = 163; food tax credit 310; overpaid 147.",
-   "covers": [
-    "ID.rates_brackets",
-    "ID.child_dependent_credits"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "head_of_household",
-    "w2s": [
-     {
-      "box1": 40000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 40000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "dependents": {
-     "childrenCount": 0,
-     "list": [
-      {
-       "id": 1,
-       "name": "Child1",
-       "dateOfBirth": "2016-01-01",
-       "relationship": "son_daughter",
-       "monthsLivedWithYou": 12,
-       "idType": "ssn"
-      }
-     ]
-    }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.19": 16375,
-    "stateReturnsCalc.ID.lines.20": 358,
-    "stateReturnsCalc.ID.lines.24": 205,
-    "stateReturnsCalc.ID.lines.26": 153,
-    "stateReturnsCalc.ID.lines.43": 310,
-    "stateReturnsCalc.ID.refund": 147
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.mfs_50k",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Married filing separately, wages 50,000: line 16 = 15,750; line 19 = 34,250; (34,250 - 4,811) x 5.3% = 1,560.27 = 1,560; line 32 = 1,570; food tax credit 155 (the spouse is not on this return).",
-   "covers": [
-    "ID.rates_brackets",
-    "ID.filing_status_requirements"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "married_separate",
-    "w2s": [
-     {
-      "box1": 50000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 50000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.19": 34250,
-    "stateReturnsCalc.ID.lines.20": 1560,
-    "stateReturnsCalc.ID.lines.32": 1570,
-    "stateReturnsCalc.ID.lines.43": 155
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.qss_70k_one_child",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Qualifying surviving spouse, wages 70,000, one child (2016): line 16 = 31,500; line 19 = 38,500; joint zero amount: (38,500 - 9,622) x 5.3% = 1,530.53 = 1,531; child tax credit 205; line 26 = 1,326.",
-   "covers": [
-    "ID.rates_brackets",
-    "ID.filing_status_requirements"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "qualifying_surviving_spouse",
-    "w2s": [
-     {
-      "box1": 70000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 70000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "dependents": {
-     "childrenCount": 0,
-     "list": [
-      {
-       "id": 1,
-       "name": "Child1",
-       "dateOfBirth": "2016-01-01",
-       "relationship": "son_daughter",
-       "monthsLivedWithYou": 12,
-       "idType": "ssn"
-      }
-     ]
-    }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.19": 38500,
-    "stateReturnsCalc.ID.lines.20": 1531,
-    "stateReturnsCalc.ID.lines.26": 1326,
-    "stateReturnsCalc.ID.stateFilingStatus": "5"
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.zero_income_food_credit",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "No income: line 19 = 0, tax 0; not required to file, so no building fund tax; food tax credit 155 refunded.",
-   "covers": [
-    "ID.rates_brackets",
-    "ID.other_credits.food_tax",
-    "ID.surtaxes_amt_recapture.building_fund"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single"
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.19": 0,
-    "stateReturnsCalc.ID.lines.20": 0,
-    "stateReturnsCalc.ID.lines.31": 0,
-    "stateReturnsCalc.ID.lines.43": 155,
-    "stateReturnsCalc.ID.refund": 155
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.at_zero_amount_edge",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Edge of the zero-tax amount: wages 20,561, line 19 = 20,561 - 15,750 = 4,811; (4,811 - 4,811) x 5.3% = 0.",
-   "covers": [
-    "ID.rates_brackets"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "w2s": [
-     {
-      "box1": 20561,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 20561,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.19": 4811,
-    "stateReturnsCalc.ID.lines.20": 0
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.senior_ss_schedule_1a",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Single, 70, Social Security 30,000 and a pension of 20,000: taxable Social Security 5,350 (0.85 x 1,000 + 4,500), AGI 25,350. Form 39R line 7 subtracts 5,350: line 11 = 20,000. Line 16 = 15,750 + 2,000 (65 or older) = 17,750; line 17 = 2,250; line 18 = federal Schedule 1-A senior deduction 6,000 (Form 1040 line 13b); line 19 = 0; tax 0.",
-   "covers": [
-    "ID.retirement_income.social_security",
-    "ID.standard_deduction",
-    "ID.business_income"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "taxpayer": {
-     "dateOfBirth": "1955-03-01"
     },
-    "otherIncome": {
-     "sources": [
-      {
-       "id": 1,
-       "type": "SSA-1099",
-       "payer": "SSA",
-       "amount": 30000
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2024.hoh_45k_one_child",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
+      "sourceNote": "Head of household, wages 45,000, one child (2015). Line 16 = 21,900; line 19 = 23,100; joint zero amount (head of household): (23,100 - 9,346) x 5.695% = 783.29 = 783; child tax credit 205; line 27 = 578.",
+      "covers": [
+        "ID.rates_brackets",
+        "ID.child_dependent_credits",
+        "ID.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 45000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 45000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2015-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
       },
-      {
-       "id": 2,
-       "type": "1099-R",
-       "payer": "Pension",
-       "amount": 20000,
-       "grossDistribution": 20000,
-       "distributionCode": "7"
+      "expect": {
+        "stateReturnsCalc.ID.lines.19": 23100,
+        "stateReturnsCalc.ID.lines.20": 783,
+        "stateReturnsCalc.ID.lines.25": 205,
+        "stateReturnsCalc.ID.lines.27": 578,
+        "stateReturnsCalc.ID.stateFilingStatus": "4"
       }
-     ]
-    }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.7": 25350,
-    "stateReturnsCalc.ID.lines.11": 20000,
-    "stateReturnsCalc.ID.lines.16": 17750,
-    "stateReturnsCalc.ID.lines.18": 6000,
-    "stateReturnsCalc.ID.lines.19": 0,
-    "stateReturnsCalc.ID.lines.20": 0,
-    "stateReturnsCalc.ID.lines.B-7": 5350
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.retirement_benefits_csrs",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Form 39R line 8: single, 70, CSRS annuity 30,000 (marked), Social Security 10,000, wages 40,000. 8a = 48,216; 8c = 10,000; 8d = 38,216; 8e = 30,000; 8f = 30,000. Taxable Social Security 8,500 (85%): AGI 78,500; line 7 of Part B 8,500; line 11 = 78,500 - 38,500 = 40,000; line 16 = 17,750.",
-   "covers": [
-    "ID.retirement_income.retirement_benefits",
-    "ID.retirement_income.social_security"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "taxpayer": {
-     "dateOfBirth": "1955-03-01"
     },
-    "w2s": [
-     {
-      "box1": 40000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 40000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "otherIncome": {
-     "sources": [
-      {
-       "id": 1,
-       "type": "1099-R",
-       "payer": "OPM",
-       "amount": 30000,
-       "grossDistribution": 30000,
-       "distributionCode": "7"
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2024.mfs_40k",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
+      "sourceNote": "Married filing separately, wages 40,000: line 16 = 14,600; line 19 = 25,400; (25,400 - 4,673) x 5.695% = 1,180.40 = 1,180.",
+      "covers": [
+        "ID.rates_brackets",
+        "ID.standard_deduction"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
       },
-      {
-       "id": 2,
-       "type": "SSA-1099",
-       "payer": "SSA",
-       "amount": 10000
+      "expect": {
+        "stateReturnsCalc.ID.lines.19": 25400,
+        "stateReturnsCalc.ID.lines.20": 1180,
+        "stateReturnsCalc.ID.stateFilingStatus": "3"
       }
-     ]
     },
-    "statePanels": [
-     {
-      "id": 1,
-      "state": "ID",
-      "section": "adjustments",
-      "itemKey": "id-retirement",
-      "amount": 0,
-      "rows": [
-       {
-        "id": 1,
-        "sourceId": 1,
-        "kind": "csrs"
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.11": 40000,
-    "stateReturnsCalc.ID.lines.16": 17750,
-    "stateReturnsCalc.ID.lines.B-8a": 48216,
-    "stateReturnsCalc.ID.lines.B-8c": 10000,
-    "stateReturnsCalc.ID.lines.B-8d": 38216,
-    "stateReturnsCalc.ID.lines.B-8e": 30000,
-    "stateReturnsCalc.ID.lines.B-8f": 30000,
-    "stateReturnsCalc.ID.lines.B-7": 8500
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.military_retirement_under_62_employed",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "2025 Form 39R line 8e: a retired service member under 62 who worked and had to file a federal return qualifies. Age 51, wages 50,000, military retirement 25,000: 8a 48,216, 8d 48,216, 8e 25,000, 8f 25,000; line 11 = 50,000; line 19 = 34,250; tax (34,250 - 4,811) x 5.3% = 1,560.",
-   "covers": [
-    "ID.retirement_income.retirement_benefits"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "taxpayer": {
-     "dateOfBirth": "1974-06-01"
-    },
-    "w2s": [
-     {
-      "box1": 50000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 50000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "otherIncome": {
-     "sources": [
-      {
-       "id": 1,
-       "type": "1099-R",
-       "payer": "DFAS",
-       "amount": 25000,
-       "grossDistribution": 25000,
-       "distributionCode": "7"
-      }
-     ]
-    },
-    "statePanels": [
-     {
-      "id": 1,
-      "state": "ID",
-      "section": "adjustments",
-      "itemKey": "id-retirement",
-      "amount": 0,
-      "rows": [
-       {
-        "id": 1,
-        "sourceId": 1,
-        "kind": "military"
-       }
-      ]
-     },
-     {
-      "id": 2,
-      "state": "ID",
-      "section": "adjustments",
-      "itemKey": "id-person-facts",
-      "amount": 0,
-      "rows": [
-       {
-        "id": 1,
-        "owner": "taxpayer",
-        "under62Employed": true
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.11": 50000,
-    "stateReturnsCalc.ID.lines.19": 34250,
-    "stateReturnsCalc.ID.lines.20": 1560,
-    "stateReturnsCalc.ID.lines.B-8f": 25000
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.itemizer_salt_under_40k",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Line 14: federal Schedule A line 5d (11,000) not over 40,000: enter line 5a, Idaho tax withheld 7,000. Single, wages 150,000, real estate tax 4,000, mortgage interest 20,000: itemized 31,000; line 15 = 24,000; line 17 = 126,000; (126,000 - 4,811) x 5.3% = 6,423.02 = 6,423; line 32 = 6,433; payments 7,000 + 155 = 7,155; refund 722.",
-   "covers": [
-    "ID.itemized_deductions",
-    "ID.rates_brackets"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "w2s": [
-     {
-      "box1": 150000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 150000,
-        "stateTaxWithheld": 7000
-       }
-      ]
-     }
-    ],
-    "itemizedDeductions": {
-     "realEstateTax": 4000,
-     "mortgageInterest": 20000
-    }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.13": 31000,
-    "stateReturnsCalc.ID.lines.14": 7000,
-    "stateReturnsCalc.ID.lines.15": 24000,
-    "stateReturnsCalc.ID.lines.17": 126000,
-    "stateReturnsCalc.ID.lines.20": 6423,
-    "stateReturnsCalc.ID.refund": 722
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.college_savings_cap",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Form 39R line 14: Idaho College Savings contributions up to 12,000 on a joint return. Joint, wages 80,000, contributions 15,000: 12,000. Line 11 = 68,000; line 19 = 36,500; (36,500 - 9,622) x 5.3% = 1,424.53 = 1,425.",
-   "covers": [
-    "ID.education_529",
-    "ID.additions_subtractions"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "married_joint",
-    "w2s": [
-     {
-      "box1": 80000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 80000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "statePanels": [
-     {
-      "id": 1,
-      "state": "ID",
-      "section": "adjustments",
-      "itemKey": "id-facts",
-      "amount": 0,
-      "rows": [
-       {
-        "id": 1,
-        "idahoCollegeSavings": 15000
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.11": 68000,
-    "stateReturnsCalc.ID.lines.19": 36500,
-    "stateReturnsCalc.ID.lines.20": 1425,
-    "stateReturnsCalc.ID.lines.B-14": 12000
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.muni_and_treasury_interest",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Form 39R Part A line 3 adds non-Idaho bond interest (1099-INT box 8: 1,000, of which Idaho bonds 400: 600); Part B line 3 subtracts U.S. obligation interest (box 3: 500). Wages 50,000: AGI 50,500; line 11 = 50,600; line 19 = 34,850; (34,850 - 4,811) x 5.3% = 1,592.07 = 1,592.",
-   "covers": [
-    "ID.additions_subtractions"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "w2s": [
-     {
-      "box1": 50000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 50000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "otherIncome": {
-     "sources": [
-      {
-       "id": 1,
-       "type": "1099-INT",
-       "payer": "Broker",
-       "amount": 0,
-       "treasuryInterest": 500,
-       "taxExemptInterest": 1000
-      }
-     ]
-    },
-    "statePanels": [
-     {
-      "id": 1,
-      "state": "ID",
-      "section": "adjustments",
-      "itemKey": "id-facts",
-      "amount": 0,
-      "rows": [
-       {
-        "id": 1,
-        "idahoBondInterest": 400
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.11": 50600,
-    "stateReturnsCalc.ID.lines.19": 34850,
-    "stateReturnsCalc.ID.lines.20": 1592,
-    "stateReturnsCalc.ID.lines.A-3": 600,
-    "stateReturnsCalc.ID.lines.B-3": 500
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.idaho_capital_gains_60pct",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Form 39R line 10: 60% of capital gain net income from qualified Idaho property (Form CG), not more than the gain on Schedule D. Wages 50,000, net capital gain 10,000 all from qualified Idaho property: 6,000. Line 19 = 60,000 - 6,000 - 15,750 = 38,250; (38,250 - 4,811) x 5.3% = 1,772.27 = 1,772.",
-   "covers": [
-    "ID.capital_gains"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "w2s": [
-     {
-      "box1": 50000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 50000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "otherIncome": {
-     "sources": [
-      {
-       "id": 1,
-       "type": "1099-DIV",
-       "payer": "Fund",
-       "amount": 0,
-       "capitalGainDistributions": 10000
-      }
-     ]
-    },
-    "statePanels": [
-     {
-      "id": 1,
-      "state": "ID",
-      "section": "adjustments",
-      "itemKey": "id-facts",
-      "amount": 0,
-      "rows": [
-       {
-        "id": 1,
-        "idahoPropertyGain": 10000
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.19": 38250,
-    "stateReturnsCalc.ID.lines.20": 1772,
-    "stateReturnsCalc.ID.lines.B-10": 6000
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.child_care_deduction",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Form 39R line 6 worksheet: head of household, wages 30,000, one child (2021), care expenses 4,000, federal credit claimed. Smallest of 4,000, 12,000 (no excluded benefits) and earned income 30,000: 4,000.",
-   "covers": [
-    "ID.additions_subtractions"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "head_of_household",
-    "w2s": [
-     {
-      "box1": 30000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 30000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "dependents": {
-     "childrenCount": 0,
-     "list": [
-      {
-       "id": 1,
-       "name": "Child1",
-       "dateOfBirth": "2021-01-01",
-       "relationship": "son_daughter",
-       "monthsLivedWithYou": 12,
-       "idType": "ssn"
-      }
-     ],
-     "childCareExpenses": 4000
-    }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.11": 26000,
-    "stateReturnsCalc.ID.lines.B-6": 4000
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.food_credit_partial_year",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Food tax credit worksheet: qualified for 6 months: 6 x 12.92 = 77.52 = 78. No income, refund 78.",
-   "covers": [
-    "ID.other_credits.food_tax"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "statePanels": [
-     {
-      "id": 1,
-      "state": "ID",
-      "section": "credits",
-      "itemKey": "id-food-months",
-      "amount": 0,
-      "rows": [
-       {
-        "id": 1,
-        "who": "taxpayer",
-        "months": 6
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.43": 78,
-    "stateReturnsCalc.ID.refund": 78
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2025.use_tax_and_blind_no_pbf",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "Line 28: untaxed purchases 1,000 x 6% = 60. Line 31: no building fund tax when blind. Single, blind, wages 60,000: line 16 = 15,750 + 2,000 = 17,750; line 19 = 42,250; (42,250 - 4,811) x 5.3% = 1,984.27 = 1,984; line 32 = 1,984 + 60 = 2,044.",
-   "covers": [
-    "ID.other_lines",
-    "ID.surtaxes_amt_recapture.building_fund"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "taxpayer": {
-     "dateOfBirth": "1985-01-01",
-     "blind": true
-    },
-    "w2s": [
-     {
-      "box1": 60000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 60000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "statePanels": [
-     {
-      "id": 1,
-      "state": "ID",
-      "section": "adjustments",
-      "itemKey": "id-facts",
-      "amount": 0,
-      "rows": [
-       {
-        "id": 1,
-        "untaxedPurchases": 1000
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.16": 17750,
-    "stateReturnsCalc.ID.lines.20": 1984,
-    "stateReturnsCalc.ID.lines.28": 60,
-    "stateReturnsCalc.ID.lines.31": 0,
-    "stateReturnsCalc.ID.lines.32": 2044
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2026.single_60k",
-   "year": 2026,
-   "kind": "hand_calculation",
-   "source": "https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3024/",
-   "sourceNote": "Idaho Code 63-3024: 5.3%; zero amount 4,811 (2025, the 2026 factor is not published). Wages 60,000; line 16 = 2026 federal standard deduction 16,100; line 19 = 43,900; (43,900 - 4,811) x 5.3% = 2,071.72 = 2,072.",
-   "covers": [
-    "ID.rates_brackets",
-    "ID.standard_deduction"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "single",
-    "w2s": [
-     {
-      "box1": 60000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 60000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ]
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.16": 16100,
-    "stateReturnsCalc.ID.lines.19": 43900,
-    "stateReturnsCalc.ID.lines.20": 2072
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2026.mfj_100k_two_children_no_ctc",
-   "year": 2026,
-   "kind": "hand_calculation",
-   "source": "https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3029l/",
-   "sourceNote": "Idaho Code 63-3029L allows the child tax credit only for taxable years before January 1, 2026. Joint, wages 100,000, two children: line 16 = 32,200; line 19 = 67,800; (67,800 - 9,622) x 5.3% = 3,083.43 = 3,083; line 24 = 0; line 26 = 3,083.",
-   "covers": [
-    "ID.rates_brackets",
-    "ID.child_dependent_credits"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "married_joint",
-    "w2s": [
-     {
-      "box1": 100000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 100000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "dependents": {
-     "childrenCount": 0,
-     "list": [
-      {
-       "id": 1,
-       "name": "Child1",
-       "dateOfBirth": "2014-01-01",
-       "relationship": "son_daughter",
-       "monthsLivedWithYou": 12,
-       "idType": "ssn"
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2024.itemizer_salt_over_10k",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
+      "sourceNote": "Line 14: federal Schedule A line 5d over 10,000, so line 5e less lines 5b and 5c. Single, wages 150,000, Idaho tax withheld 7,000 (5a), real estate tax 4,000 (5b): 5d 11,000, 5e 10,000; mortgage interest 20,000; itemized 30,000. Line 14 = 10,000 - 4,000 = 6,000; line 15 = 24,000 (more than 14,600); line 17 = 126,000; (126,000 - 4,673) x 5.695% = 6,909.57 = 6,910.",
+      "covers": [
+        "ID.itemized_deductions",
+        "ID.rates_brackets"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 150000,
+                "stateTaxWithheld": 7000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "realEstateTax": 4000,
+          "mortgageInterest": 20000
+        }
       },
-      {
-       "id": 2,
-       "name": "Child2",
-       "dateOfBirth": "2016-01-01",
-       "relationship": "son_daughter",
-       "monthsLivedWithYou": 12,
-       "idType": "ssn"
+      "expect": {
+        "stateReturnsCalc.ID.lines.13": 30000,
+        "stateReturnsCalc.ID.lines.14": 6000,
+        "stateReturnsCalc.ID.lines.15": 24000,
+        "stateReturnsCalc.ID.lines.17": 126000,
+        "stateReturnsCalc.ID.lines.20": 6910
       }
-     ]
-    }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.19": 67800,
-    "stateReturnsCalc.ID.lines.20": 3083,
-    "stateReturnsCalc.ID.lines.24": 0,
-    "stateReturnsCalc.ID.lines.26": 3083
-   }
-  },
-  {
-   "jurisdiction": "ID",
-   "id": "ID.2026.hoh_60k",
-   "year": 2026,
-   "kind": "hand_calculation",
-   "source": "https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3024/",
-   "sourceNote": "2026 head of household, wages 60,000, one child: line 16 = 24,150; line 19 = 35,850; (35,850 - 9,622) x 5.3% = 1,390.08 = 1,390.",
-   "covers": [
-    "ID.rates_brackets",
-    "ID.standard_deduction"
-   ],
-   "input": {
-    "residentState": "ID",
-    "filingStatus": "head_of_household",
-    "w2s": [
-     {
-      "box1": 60000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 60000,
-        "stateTaxWithheld": 0
-       }
-      ]
-     }
-    ],
-    "dependents": {
-     "childrenCount": 0,
-     "list": [
-      {
-       "id": 1,
-       "name": "Child1",
-       "dateOfBirth": "2016-01-01",
-       "relationship": "son_daughter",
-       "monthsLivedWithYou": 12,
-       "idType": "ssn"
-      }
-     ]
-    }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.lines.16": 24150,
-    "stateReturnsCalc.ID.lines.19": 35850,
-    "stateReturnsCalc.ID.lines.20": 1390
-   }
-  },
-  {
-   "id": "ID.2025.part_year_single_move_in",
-   "jurisdiction": "ID",
-   "year": 2025,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
-   "sourceNote": "2025 Idaho booklet (EIN00046_03-02-2026): Form 43 and its instructions (pp. 15-24: lines 7-20 Idaho amounts, line 38 'Round to four digits to the right of the decimal point', line 39 = line 37 x line 38, line 42 tax worksheet 5.3% over $4,811, line 63 Food Tax Credit $12.92 a month for part-year residents, more than 15 days counts as a month, limited to line 42 minus line 43, not refunded). No official worked example of Form 43. Single, Washington January 1 - July 31, Idaho August 1 - December 31, 2025 (5 months, 153 of 365 days). Washington W-2 35,000; Idaho W-2 25,000 (Idaho tax withheld 900); interest 730 split by days: Idaho 153 x 2 = 306. Form 43: line 20 = 27 = 31 column B = 25,306; line 28 / 31 column A = 60,730; line 37 = standard deduction 15,750; line 38 = 25,306 / 60,730 = .416697 -> 41.67%; line 39 = 15,750 x .4167 = 6,563.03 -> 6,563; line 41 = 25,306 - 6,563 = 18,743; line 42 = (18,743 - 4,811) x 5.3% = 738.40 -> 738; line 63 = 5 x 12.92 = 64.60 -> 65; line 47 = 738; line 52 permanent building fund 10; line 53 = 62 = 748; line 70 = 65 + 900 = 965; refund 217.",
-   "covers": [
-    "ID.part_year"
-   ],
-   "input": {
-    "filingStatus": "single",
-    "residentState": "ID",
-    "residencyPeriods": [
-     {
-      "id": 1,
-      "state": "WA",
-      "from": "2025-01-01",
-      "to": "2025-07-31"
-     },
-     {
-      "id": 2,
-      "state": "ID",
-      "from": "2025-08-01",
-      "to": "2025-12-31"
-     }
-    ],
-    "w2s": [
-     {
-      "box1": 35000,
-      "states": [
-       {
-        "state": "WA",
-        "stateWages": 35000
-       }
-      ]
-     },
-     {
-      "box1": 25000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 25000,
-        "stateTaxWithheld": 900
-       }
-      ]
-     }
-    ],
-    "otherIncome": {
-     "interest": 730
-    }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.residentStatus": "part_year",
-    "stateReturnsCalc.ID.lines.20": 25306,
-    "stateReturnsCalc.ID.lines.31A": 60730,
-    "stateReturnsCalc.ID.lines.31B": 25306,
-    "stateReturnsCalc.ID.lines.38-x10000": 4167,
-    "stateReturnsCalc.ID.lines.39": 6563,
-    "stateReturnsCalc.ID.lines.41": 18743,
-    "stateReturnsCalc.ID.lines.42": 738,
-    "stateReturnsCalc.ID.lines.63": 65,
-    "stateReturnsCalc.ID.lines.53": 748,
-    "stateReturnsCalc.ID.totalTax": 748,
-    "stateReturnsCalc.ID.refund": 217
-   }
-  },
-  {
-   "id": "ID.2024.part_year_mfj_move_out_children",
-   "jurisdiction": "ID",
-   "year": 2024,
-   "kind": "hand_calculation",
-   "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
-   "sourceNote": "2024 Idaho booklet (EIN00046_10-23-2024): Form 43 instructions (line 22 worksheet: student loan interest x line 20 / federal total income; line 38; line 42 tax worksheet 5.695% over $9,346; line 46 child tax credit worksheet: months in Idaho x $17.08 x qualifying children, limited to line 42 less lines 43, 63, 44 and 45; line 63 grocery credit $10 a month each for part-year residents, more than 15 days counts as a month). No official worked example of Form 43. Married filing jointly, children born 2015 and 2018. Idaho January 1 - May 10 (4 months: May has 10 days), Nevada May 11 - December 31, 2024. Idaho W-2 24,000 (Idaho tax withheld 600), Nevada W-2 56,000, student loan interest 2,000; federal AGI 78,000. Form 43: line 20 = 24,000; line 22 = 2,000 x 24,000 / 80,000 = 600; line 27 = 31 column B = 23,400; line 31 column A = 78,000; line 38 = 30.00%; line 39 = 29,200 x .30 = 8,760; line 41 = 14,640; line 42 = (14,640 - 9,346) x 5.695% = 301.49 -> 301; line 63 = 4 people x 4 months x $10 = 160; line 46 = 4 x 17.08 = 68.32 x 2 = 136.64 -> 137 (limit 301 - 160 = 141); line 47 = 164; line 52 = 10; line 53 = 174; line 70 = 160 + 600 = 760; refund 586.",
-   "covers": [
-    "ID.part_year"
-   ],
-   "input": {
-    "filingStatus": "married_joint",
-    "residentState": "NV",
-    "dependents": {
-     "list": [
-      {
-       "id": 1,
-       "name": "Kid",
-       "dateOfBirth": "2015-03-01",
-       "relationship": "son_daughter",
-       "monthsLivedWithYou": 12,
-       "idType": "ssn"
-      },
-      {
-       "id": 2,
-       "name": "Kid",
-       "dateOfBirth": "2018-07-01",
-       "relationship": "son_daughter",
-       "monthsLivedWithYou": 12,
-       "idType": "ssn"
-      }
-     ]
     },
-    "residencyPeriods": [
-     {
-      "id": 1,
-      "state": "ID",
-      "from": "2024-01-01",
-      "to": "2024-05-10"
-     },
-     {
-      "id": 2,
-      "state": "NV",
-      "from": "2024-05-11",
-      "to": "2024-12-31"
-     }
-    ],
-    "w2s": [
-     {
-      "box1": 24000,
-      "states": [
-       {
-        "state": "ID",
-        "stateWages": 24000,
-        "stateTaxWithheld": 600
-       }
-      ]
-     },
-     {
-      "box1": 56000,
-      "states": [
-       {
-        "state": "NV",
-        "stateWages": 56000
-       }
-      ]
-     }
-    ],
-    "adjustments": {
-     "studentLoan": 2000
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2024.grocery_credit_65",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
+      "sourceNote": "2024 grocery credit worksheet: joint, taxpayer 70, spouse 60, no income: 140 (65 or older) + 120 = 260, refunded. Gross income under the filing requirement: no building fund tax.",
+      "covers": [
+        "ID.other_credits.food_tax",
+        "ID.surtaxes_amt_recapture.building_fund"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "married_joint",
+        "taxpayer": {
+          "dateOfBirth": "1954-02-01"
+        },
+        "spouse": {
+          "dateOfBirth": "1964-02-01"
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.32": 0,
+        "stateReturnsCalc.ID.lines.43": 260,
+        "stateReturnsCalc.ID.refund": 260
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2024.military_retirement_under_65",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
+      "sourceNote": "2024 retirement benefits deduction: recipients must be 65 or older (or 62 and disabled); a 50-year-old military retiree does not qualify: line 8f = 0.",
+      "covers": [
+        "ID.retirement_income.retirement_benefits"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1974-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 25000,
+              "grossDistribution": 25000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ID",
+            "section": "adjustments",
+            "itemKey": "id-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "ID",
+            "section": "adjustments",
+            "itemKey": "id-person-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "under62Employed": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.B-8f": 0
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.single_60k",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Single, wages 60,000. Line 16 = 15,750; line 19 = 44,250; line 20 worksheet: (44,250 - 4,811) x 5.3% = 2,090.27 = 2,090; line 31 building fund 10; line 32 = 2,100; line 43 food tax credit 155; withholding 2,000: payments 2,155, overpaid 55.",
+      "covers": [
+        "ID.rates_brackets",
+        "ID.standard_deduction",
+        "ID.starting_point",
+        "ID.surtaxes_amt_recapture.building_fund",
+        "ID.other_credits.food_tax",
+        "ID.withholding_payments"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.16": 15750,
+        "stateReturnsCalc.ID.lines.19": 44250,
+        "stateReturnsCalc.ID.lines.20": 2090,
+        "stateReturnsCalc.ID.lines.31": 10,
+        "stateReturnsCalc.ID.lines.32": 2100,
+        "stateReturnsCalc.ID.lines.43": 155,
+        "stateReturnsCalc.ID.lines.46": 2000,
+        "stateReturnsCalc.ID.lines.50": 2155,
+        "stateReturnsCalc.ID.refund": 55
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.mfj_100k_two_children",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Joint, wages 100,000, two children (2014, 2016). Line 16 = 31,500; line 19 = 68,500; (68,500 - 9,622) x 5.3% = 3,120.53 = 3,121; line 24 child tax credit 410; line 26 = 2,711; line 32 = 2,721; food tax credit 4 x 155 = 620; amount due 2,101.",
+      "covers": [
+        "ID.rates_brackets",
+        "ID.child_dependent_credits",
+        "ID.other_credits.food_tax"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2014-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2016-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.19": 68500,
+        "stateReturnsCalc.ID.lines.20": 3121,
+        "stateReturnsCalc.ID.lines.24": 410,
+        "stateReturnsCalc.ID.lines.26": 2711,
+        "stateReturnsCalc.ID.lines.32": 2721,
+        "stateReturnsCalc.ID.lines.43": 620,
+        "stateReturnsCalc.ID.lines.54": 2101
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.hoh_40k_one_child",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Head of household, wages 40,000, one child (2016). Line 16 = 23,625; line 19 = 16,375; (16,375 - 9,622) x 5.3% = 357.91 = 358; child tax credit 205; line 26 = 153; line 32 = 163; food tax credit 310; overpaid 147.",
+      "covers": [
+        "ID.rates_brackets",
+        "ID.child_dependent_credits"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.19": 16375,
+        "stateReturnsCalc.ID.lines.20": 358,
+        "stateReturnsCalc.ID.lines.24": 205,
+        "stateReturnsCalc.ID.lines.26": 153,
+        "stateReturnsCalc.ID.lines.43": 310,
+        "stateReturnsCalc.ID.refund": 147
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.mfs_50k",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Married filing separately, wages 50,000: line 16 = 15,750; line 19 = 34,250; (34,250 - 4,811) x 5.3% = 1,560.27 = 1,560; line 32 = 1,570; food tax credit 155 (the spouse is not on this return).",
+      "covers": [
+        "ID.rates_brackets",
+        "ID.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "married_separate",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.19": 34250,
+        "stateReturnsCalc.ID.lines.20": 1560,
+        "stateReturnsCalc.ID.lines.32": 1570,
+        "stateReturnsCalc.ID.lines.43": 155
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.qss_70k_one_child",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Qualifying surviving spouse, wages 70,000, one child (2016): line 16 = 31,500; line 19 = 38,500; joint zero amount: (38,500 - 9,622) x 5.3% = 1,530.53 = 1,531; child tax credit 205; line 26 = 1,326.",
+      "covers": [
+        "ID.rates_brackets",
+        "ID.filing_status_requirements"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "qualifying_surviving_spouse",
+        "w2s": [
+          {
+            "box1": 70000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 70000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.19": 38500,
+        "stateReturnsCalc.ID.lines.20": 1531,
+        "stateReturnsCalc.ID.lines.26": 1326,
+        "stateReturnsCalc.ID.stateFilingStatus": "5"
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.zero_income_food_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "No income: line 19 = 0, tax 0; not required to file, so no building fund tax; food tax credit 155 refunded.",
+      "covers": [
+        "ID.rates_brackets",
+        "ID.other_credits.food_tax",
+        "ID.surtaxes_amt_recapture.building_fund"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single"
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.19": 0,
+        "stateReturnsCalc.ID.lines.20": 0,
+        "stateReturnsCalc.ID.lines.31": 0,
+        "stateReturnsCalc.ID.lines.43": 155,
+        "stateReturnsCalc.ID.refund": 155
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.at_zero_amount_edge",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Edge of the zero-tax amount: wages 20,561, line 19 = 20,561 - 15,750 = 4,811; (4,811 - 4,811) x 5.3% = 0.",
+      "covers": [
+        "ID.rates_brackets"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 20561,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 20561,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.19": 4811,
+        "stateReturnsCalc.ID.lines.20": 0
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.senior_ss_schedule_1a",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Single, 70, Social Security 30,000 and a pension of 20,000: taxable Social Security 5,350 (0.85 x 1,000 + 4,500), AGI 25,350. Form 39R line 7 subtracts 5,350: line 11 = 20,000. Line 16 = 15,750 + 2,000 (65 or older) = 17,750; line 17 = 2,250; line 18 = federal Schedule 1-A senior deduction 6,000 (Form 1040 line 13b); line 19 = 0; tax 0.",
+      "covers": [
+        "ID.retirement_income.social_security",
+        "ID.standard_deduction",
+        "ID.business_income"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 30000
+            },
+            {
+              "id": 2,
+              "type": "1099-R",
+              "payer": "Pension",
+              "amount": 20000,
+              "grossDistribution": 20000,
+              "distributionCode": "7"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.7": 25350,
+        "stateReturnsCalc.ID.lines.11": 20000,
+        "stateReturnsCalc.ID.lines.16": 17750,
+        "stateReturnsCalc.ID.lines.18": 6000,
+        "stateReturnsCalc.ID.lines.19": 0,
+        "stateReturnsCalc.ID.lines.20": 0,
+        "stateReturnsCalc.ID.lines.B-7": 5350
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.retirement_benefits_csrs",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Form 39R line 8: single, 70, CSRS annuity 30,000 (marked), Social Security 10,000, wages 40,000. 8a = 48,216; 8c = 10,000; 8d = 38,216; 8e = 30,000; 8f = 30,000. Taxable Social Security 8,500 (85%): AGI 78,500; line 7 of Part B 8,500; line 11 = 78,500 - 38,500 = 40,000; line 16 = 17,750.",
+      "covers": [
+        "ID.retirement_income.retirement_benefits",
+        "ID.retirement_income.social_security"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1955-03-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "OPM",
+              "amount": 30000,
+              "grossDistribution": 30000,
+              "distributionCode": "7"
+            },
+            {
+              "id": 2,
+              "type": "SSA-1099",
+              "payer": "SSA",
+              "amount": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ID",
+            "section": "adjustments",
+            "itemKey": "id-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "csrs"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.11": 40000,
+        "stateReturnsCalc.ID.lines.16": 17750,
+        "stateReturnsCalc.ID.lines.B-8a": 48216,
+        "stateReturnsCalc.ID.lines.B-8c": 10000,
+        "stateReturnsCalc.ID.lines.B-8d": 38216,
+        "stateReturnsCalc.ID.lines.B-8e": 30000,
+        "stateReturnsCalc.ID.lines.B-8f": 30000,
+        "stateReturnsCalc.ID.lines.B-7": 8500
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.military_retirement_under_62_employed",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "2025 Form 39R line 8e: a retired service member under 62 who worked and had to file a federal return qualifies. Age 51, wages 50,000, military retirement 25,000: 8a 48,216, 8d 48,216, 8e 25,000, 8f 25,000; line 11 = 50,000; line 19 = 34,250; tax (34,250 - 4,811) x 5.3% = 1,560.",
+      "covers": [
+        "ID.retirement_income.retirement_benefits"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1974-06-01"
+        },
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "DFAS",
+              "amount": 25000,
+              "grossDistribution": 25000,
+              "distributionCode": "7"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ID",
+            "section": "adjustments",
+            "itemKey": "id-retirement",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "sourceId": 1,
+                "kind": "military"
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "ID",
+            "section": "adjustments",
+            "itemKey": "id-person-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "owner": "taxpayer",
+                "under62Employed": true
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.11": 50000,
+        "stateReturnsCalc.ID.lines.19": 34250,
+        "stateReturnsCalc.ID.lines.20": 1560,
+        "stateReturnsCalc.ID.lines.B-8f": 25000
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.itemizer_salt_under_40k",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Line 14: federal Schedule A line 5d (11,000) not over 40,000: enter line 5a, Idaho tax withheld 7,000. Single, wages 150,000, real estate tax 4,000, mortgage interest 20,000: itemized 31,000; line 15 = 24,000; line 17 = 126,000; (126,000 - 4,811) x 5.3% = 6,423.02 = 6,423; line 32 = 6,433; payments 7,000 + 155 = 7,155; refund 722.",
+      "covers": [
+        "ID.itemized_deductions",
+        "ID.rates_brackets"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 150000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 150000,
+                "stateTaxWithheld": 7000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "realEstateTax": 4000,
+          "mortgageInterest": 20000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.13": 31000,
+        "stateReturnsCalc.ID.lines.14": 7000,
+        "stateReturnsCalc.ID.lines.15": 24000,
+        "stateReturnsCalc.ID.lines.17": 126000,
+        "stateReturnsCalc.ID.lines.20": 6423,
+        "stateReturnsCalc.ID.refund": 722
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.college_savings_cap",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Form 39R line 14: Idaho College Savings contributions up to 12,000 on a joint return. Joint, wages 80,000, contributions 15,000: 12,000. Line 11 = 68,000; line 19 = 36,500; (36,500 - 9,622) x 5.3% = 1,424.53 = 1,425.",
+      "covers": [
+        "ID.education_529",
+        "ID.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 80000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ID",
+            "section": "adjustments",
+            "itemKey": "id-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "idahoCollegeSavings": 15000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.11": 68000,
+        "stateReturnsCalc.ID.lines.19": 36500,
+        "stateReturnsCalc.ID.lines.20": 1425,
+        "stateReturnsCalc.ID.lines.B-14": 12000
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.muni_and_treasury_interest",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Form 39R Part A line 3 adds non-Idaho bond interest (1099-INT box 8: 1,000, of which Idaho bonds 400: 600); Part B line 3 subtracts U.S. obligation interest (box 3: 500). Wages 50,000: AGI 50,500; line 11 = 50,600; line 19 = 34,850; (34,850 - 4,811) x 5.3% = 1,592.07 = 1,592.",
+      "covers": [
+        "ID.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-INT",
+              "payer": "Broker",
+              "amount": 0,
+              "treasuryInterest": 500,
+              "taxExemptInterest": 1000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ID",
+            "section": "adjustments",
+            "itemKey": "id-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "idahoBondInterest": 400
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.11": 50600,
+        "stateReturnsCalc.ID.lines.19": 34850,
+        "stateReturnsCalc.ID.lines.20": 1592,
+        "stateReturnsCalc.ID.lines.A-3": 600,
+        "stateReturnsCalc.ID.lines.B-3": 500
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.idaho_capital_gains_60pct",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Form 39R line 10: 60% of capital gain net income from qualified Idaho property (Form CG), not more than the gain on Schedule D. Wages 50,000, net capital gain 10,000 all from qualified Idaho property: 6,000. Line 19 = 60,000 - 6,000 - 15,750 = 38,250; (38,250 - 4,811) x 5.3% = 1,772.27 = 1,772.",
+      "covers": [
+        "ID.capital_gains"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 50000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-DIV",
+              "payer": "Fund",
+              "amount": 0,
+              "capitalGainDistributions": 10000
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ID",
+            "section": "adjustments",
+            "itemKey": "id-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "idahoPropertyGain": 10000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.19": 38250,
+        "stateReturnsCalc.ID.lines.20": 1772,
+        "stateReturnsCalc.ID.lines.B-10": 6000
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.child_care_deduction",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Form 39R line 6 worksheet: head of household, wages 30,000, one child (2021), care expenses 4,000, federal credit claimed. Smallest of 4,000, 12,000 (no excluded benefits) and earned income 30,000: 4,000.",
+      "covers": [
+        "ID.additions_subtractions"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2021-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ],
+          "childCareExpenses": 4000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.11": 26000,
+        "stateReturnsCalc.ID.lines.B-6": 4000
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.food_credit_partial_year",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Food tax credit worksheet: qualified for 6 months: 6 x 12.92 = 77.52 = 78. No income, refund 78.",
+      "covers": [
+        "ID.other_credits.food_tax"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ID",
+            "section": "credits",
+            "itemKey": "id-food-months",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "who": "taxpayer",
+                "months": 6
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.43": 78,
+        "stateReturnsCalc.ID.refund": 78
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2025.use_tax_and_blind_no_pbf",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "Line 28: untaxed purchases 1,000 x 6% = 60. Line 31: no building fund tax when blind. Single, blind, wages 60,000: line 16 = 15,750 + 2,000 = 17,750; line 19 = 42,250; (42,250 - 4,811) x 5.3% = 1,984.27 = 1,984; line 32 = 1,984 + 60 = 2,044.",
+      "covers": [
+        "ID.other_lines",
+        "ID.surtaxes_amt_recapture.building_fund"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1985-01-01",
+          "blind": true
+        },
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "ID",
+            "section": "adjustments",
+            "itemKey": "id-facts",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "untaxedPurchases": 1000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.16": 17750,
+        "stateReturnsCalc.ID.lines.20": 1984,
+        "stateReturnsCalc.ID.lines.28": 60,
+        "stateReturnsCalc.ID.lines.31": 0,
+        "stateReturnsCalc.ID.lines.32": 2044
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2026.single_60k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3024/",
+      "sourceNote": "Idaho Code 63-3024: 5.3%; zero amount 4,811 (2025, the 2026 factor is not published). Wages 60,000; line 16 = 2026 federal standard deduction 16,100; line 19 = 43,900; (43,900 - 4,811) x 5.3% = 2,071.72 = 2,072.",
+      "covers": [
+        "ID.rates_brackets",
+        "ID.standard_deduction"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.16": 16100,
+        "stateReturnsCalc.ID.lines.19": 43900,
+        "stateReturnsCalc.ID.lines.20": 2072
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2026.mfj_100k_two_children_no_ctc",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3029l/",
+      "sourceNote": "Idaho Code 63-3029L allows the child tax credit only for taxable years before January 1, 2026. Joint, wages 100,000, two children: line 16 = 32,200; line 19 = 67,800; (67,800 - 9,622) x 5.3% = 3,083.43 = 3,083; line 24 = 0; line 26 = 3,083.",
+      "covers": [
+        "ID.rates_brackets",
+        "ID.child_dependent_credits"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 100000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2014-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Child2",
+              "dateOfBirth": "2016-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.19": 67800,
+        "stateReturnsCalc.ID.lines.20": 3083,
+        "stateReturnsCalc.ID.lines.24": 0,
+        "stateReturnsCalc.ID.lines.26": 3083
+      }
+    },
+    {
+      "jurisdiction": "ID",
+      "id": "ID.2026.hoh_60k",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://legislature.idaho.gov/statutesrules/idstat/title63/t63ch30/sect63-3024/",
+      "sourceNote": "2026 head of household, wages 60,000, one child: line 16 = 24,150; line 19 = 35,850; (35,850 - 9,622) x 5.3% = 1,390.08 = 1,390.",
+      "covers": [
+        "ID.rates_brackets",
+        "ID.standard_deduction"
+      ],
+      "input": {
+        "residentState": "ID",
+        "filingStatus": "head_of_household",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 0,
+          "list": [
+            {
+              "id": 1,
+              "name": "Child1",
+              "dateOfBirth": "2016-01-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.lines.16": 24150,
+        "stateReturnsCalc.ID.lines.19": 35850,
+        "stateReturnsCalc.ID.lines.20": 1390
+      }
+    },
+    {
+      "id": "ID.2025.part_year_single_move_in",
+      "jurisdiction": "ID",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "2025 Idaho booklet (EIN00046_03-02-2026): Form 43 and its instructions (pp. 15-24: lines 7-20 Idaho amounts, line 38 'Round to four digits to the right of the decimal point', line 39 = line 37 x line 38, line 42 tax worksheet 5.3% over $4,811, line 63 Food Tax Credit $12.92 a month for part-year residents, more than 15 days counts as a month, limited to line 42 minus line 43, not refunded). No official worked example of Form 43. Single, Washington January 1 - July 31, Idaho August 1 - December 31, 2025 (5 months, 153 of 365 days). Washington W-2 35,000; Idaho W-2 25,000 (Idaho tax withheld 900); interest 730 split by days: Idaho 153 x 2 = 306. Form 43: line 20 = 27 = 31 column B = 25,306; line 28 / 31 column A = 60,730; line 37 = standard deduction 15,750; line 38 = 25,306 / 60,730 = .416697 -> 41.67%; line 39 = 15,750 x .4167 = 6,563.03 -> 6,563; line 41 = 25,306 - 6,563 = 18,743; line 42 = (18,743 - 4,811) x 5.3% = 738.40 -> 738; line 63 = 5 x 12.92 = 64.60 -> 65; line 47 = 738; line 52 permanent building fund 10; line 53 = 62 = 748; line 70 = 65 + 900 = 965; refund 217.",
+      "covers": [
+        "ID.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ID",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "WA",
+            "from": "2025-01-01",
+            "to": "2025-07-31"
+          },
+          {
+            "id": 2,
+            "state": "ID",
+            "from": "2025-08-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 35000,
+            "states": [
+              {
+                "state": "WA",
+                "stateWages": 35000
+              }
+            ]
+          },
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 25000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 730
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.residentStatus": "part_year",
+        "stateReturnsCalc.ID.lines.20": 25306,
+        "stateReturnsCalc.ID.lines.31A": 60730,
+        "stateReturnsCalc.ID.lines.31B": 25306,
+        "stateReturnsCalc.ID.lines.38-x10000": 4167,
+        "stateReturnsCalc.ID.lines.39": 6563,
+        "stateReturnsCalc.ID.lines.41": 18743,
+        "stateReturnsCalc.ID.lines.42": 738,
+        "stateReturnsCalc.ID.lines.63": 65,
+        "stateReturnsCalc.ID.lines.53": 748,
+        "stateReturnsCalc.ID.totalTax": 748,
+        "stateReturnsCalc.ID.refund": 217
+      }
+    },
+    {
+      "id": "ID.2024.part_year_mfj_move_out_children",
+      "jurisdiction": "ID",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
+      "sourceNote": "2024 Idaho booklet (EIN00046_10-23-2024): Form 43 instructions (line 22 worksheet: student loan interest x line 20 / federal total income; line 38; line 42 tax worksheet 5.695% over $9,346; line 46 child tax credit worksheet: months in Idaho x $17.08 x qualifying children, limited to line 42 less lines 43, 63, 44 and 45; line 63 grocery credit $10 a month each for part-year residents, more than 15 days counts as a month). No official worked example of Form 43. Married filing jointly, children born 2015 and 2018. Idaho January 1 - May 10 (4 months: May has 10 days), Nevada May 11 - December 31, 2024. Idaho W-2 24,000 (Idaho tax withheld 600), Nevada W-2 56,000, student loan interest 2,000; federal AGI 78,000. Form 43: line 20 = 24,000; line 22 = 2,000 x 24,000 / 80,000 = 600; line 27 = 31 column B = 23,400; line 31 column A = 78,000; line 38 = 30.00%; line 39 = 29,200 x .30 = 8,760; line 41 = 14,640; line 42 = (14,640 - 9,346) x 5.695% = 301.49 -> 301; line 63 = 4 people x 4 months x $10 = 160; line 46 = 4 x 17.08 = 68.32 x 2 = 136.64 -> 137 (limit 301 - 160 = 141); line 47 = 164; line 52 = 10; line 53 = 174; line 70 = 160 + 600 = 760; refund 586.",
+      "covers": [
+        "ID.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NV",
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "Kid",
+              "dateOfBirth": "2015-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Kid",
+              "dateOfBirth": "2018-07-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "ID",
+            "from": "2024-01-01",
+            "to": "2024-05-10"
+          },
+          {
+            "id": 2,
+            "state": "NV",
+            "from": "2024-05-11",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 24000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 24000,
+                "stateTaxWithheld": 600
+              }
+            ]
+          },
+          {
+            "box1": 56000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 56000
+              }
+            ]
+          }
+        ],
+        "adjustments": {
+          "studentLoan": 2000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.residentStatus": "part_year",
+        "stateReturnsCalc.ID.lines.22": 600,
+        "stateReturnsCalc.ID.lines.31A": 78000,
+        "stateReturnsCalc.ID.lines.31B": 23400,
+        "stateReturnsCalc.ID.lines.38-x10000": 3000,
+        "stateReturnsCalc.ID.lines.39": 8760,
+        "stateReturnsCalc.ID.lines.42": 301,
+        "stateReturnsCalc.ID.lines.63": 160,
+        "stateReturnsCalc.ID.lines.46": 137,
+        "stateReturnsCalc.ID.lines.53": 174,
+        "stateReturnsCalc.ID.totalTax": 174,
+        "stateReturnsCalc.ID.refund": 586
+      }
+    },
+    {
+      "id": "ID.2025.nonresident_nv_wages",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "2025 Form 43 with its instructions (booklet EIN00046_03-02-2026: line 38 four decimal places; line 39 = line 37 x line 38; line 41 = line 31 column B - lines 39 and 40; line 42 tax worksheet 5.3% over 4,811; lines 43, 46, 63 and 64 'Nonresidents don't qualify'; line 52 permanent building fund tax 10). Single, Nevada resident. Idaho W-2 40,000 (Idaho tax withheld 1,800), Nevada W-2 60,000, interest 1,000 (not Idaho income for a nonresident). Line 31A = 101,000, 31B = 40,000; line 38 = .3960; line 37 = 15,750 (standard deduction); line 39 = 6,237; line 41 = 33,763; line 42 = (33,763 - 4,811) x 5.3% = 1,534.46 -> 1,534; lines 43-46 = 0; line 47 = 1,534; line 52 = 10; line 53 = line 62 = 1,544; line 63 food tax credit 0; withheld 1,800: refund 256.",
+      "covers": [
+        "ID.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 60000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 1000
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.residentStatus": "non_resident",
+        "stateReturnsCalc.ID.lines.31A": 101000,
+        "stateReturnsCalc.ID.lines.31B": 40000,
+        "stateReturnsCalc.ID.lines.38-x10000": 3960,
+        "stateReturnsCalc.ID.lines.39": 6237,
+        "stateReturnsCalc.ID.lines.41": 33763,
+        "stateReturnsCalc.ID.lines.42": 1534,
+        "stateReturnsCalc.ID.lines.52": 10,
+        "stateReturnsCalc.ID.lines.63": 0,
+        "stateReturnsCalc.ID.totalTax": 1544,
+        "stateReturnsCalc.ID.refund": 256
+      },
+      "jurisdiction": "ID"
+    },
+    {
+      "id": "ID.2024.nonresident_mfj_no_child_or_grocery_credit",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_10-23-2024.pdf",
+      "sourceNote": "2024 Form 43 with its instructions (booklet EIN00046_10-23-2024; 5.695% over 9,346 joint; lines 43, 46 and 63 'Nonresidents don't qualify'). Married filing jointly, Nevada residents, one child born 2023. Taxpayer's Idaho W-2 50,000 (Idaho tax withheld 1,500), spouse's Nevada W-2 30,000. Line 31A = 80,000, 31B = 50,000; line 38 = .6250; line 39 = 29,200 x .625 = 18,250; line 41 = 31,750; line 42 = (31,750 - 9,346) x 5.695% = 1,275.91 -> 1,276; line 46 child tax credit 0 and line 63 grocery credit 0 (nonresidents); line 52 = 10; total 1,286; withheld 1,500: refund 214.",
+      "covers": [
+        "ID.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "NV",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "NV",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "Baby",
+              "dateOfBirth": "2023-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.residentStatus": "non_resident",
+        "stateReturnsCalc.ID.lines.38-x10000": 6250,
+        "stateReturnsCalc.ID.lines.39": 18250,
+        "stateReturnsCalc.ID.lines.42": 1276,
+        "stateReturnsCalc.ID.lines.46": 0,
+        "stateReturnsCalc.ID.lines.63": 0,
+        "stateReturnsCalc.ID.totalTax": 1286,
+        "stateReturnsCalc.ID.refund": 214
+      },
+      "jurisdiction": "ID"
+    },
+    {
+      "id": "ID.2025.resident_or_wages_39r_part_c",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "2025 Form 39R Part C with its instructions (line 1 Form 40 line 20; line 2 federal AGI derived in the other state that both states taxed; line 3 Form 40 line 11; line 4 = 2 / 3 rounded to four digits; line 5 = 1 x 4; line 6 the other state's tax minus its income tax credits; line 7 the smaller, to Form 40 line 21). Single Idaho resident: Oregon W-2 30,000 (Oregon tax withheld 2,000), Idaho W-2 50,000 (Idaho tax withheld 2,500). Oregon Form OR-40-N as this app figures it: tax 1,943 less the exemption credit 96 = 1,847 (Oregon gives an Idaho resident no credit). Form 40: line 11 = 80,000; line 19 = 64,250; line 20 = (64,250 - 4,811) x 5.3% = 3,150.27 -> 3,150. 39R Part C: line 4 = 30,000 / 80,000 = .3750; line 5 = 1,181.25 -> 1,181; line 6 = 1,847; line 7 = 1,181. Line 21 = 1,181; tax after credits 1,969; permanent building fund tax 10; total 1,979; food tax credit 155 (line 43) and withheld 2,500: refund 676.",
+      "covers": [
+        "ID.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ID",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "OR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.ID.residentStatus": "resident",
+        "stateReturnsCalc.ID.lines.20": 3150,
+        "stateReturnsCalc.ID.lines.39R-C-OR-2": 30000,
+        "stateReturnsCalc.ID.lines.39R-C-OR-3": 80000,
+        "stateReturnsCalc.ID.lines.39R-C-OR-4-x10000": 3750,
+        "stateReturnsCalc.ID.lines.39R-C-OR-5": 1181,
+        "stateReturnsCalc.ID.lines.39R-C-OR-6": 1847,
+        "stateReturnsCalc.ID.lines.39R-C-OR-7": 1181,
+        "stateReturnsCalc.ID.lines.21": 1181,
+        "stateReturnsCalc.ID.creditForOtherStates": 1181,
+        "stateReturnsCalc.ID.totalTax": 1979,
+        "stateReturnsCalc.OR.creditForOtherStates": 0,
+        "stateReturnsCalc.OR.totalTax": 1847
+      },
+      "jurisdiction": "ID"
+    },
+    {
+      "id": "ID.2025.part_year_az_rent_39nr_part_c",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://tax.idaho.gov/wp-content/uploads/forms/EIN00046/EIN00046_03-02-2026.pdf",
+      "sourceNote": "2025 Form 39NR Part C with its instructions (line 1 Form 43 line 31 column B; line 2 federal AGI earned in the other state; line 3 income both states taxed; line 4 Form 43 line 42; lines 5 = 3 / 1 and 8 = 3 / 2 rounded to four digits; line 6 = 4 x 5; line 7 the other state's tax minus its credits; line 9 = 7 x 8; line 10 the smaller, to Form 43 line 43). Single; Arizona resident January 1 - June 30, Idaho resident July 1 - December 31. Arizona W-2 20,000 (Arizona tax withheld 300), Idaho W-2 40,000 (Idaho tax withheld 1,500), Arizona rental 3,650 split by days (1,810 / 1,840). Arizona Form 140PY as this app figures it: tax 198 on 23,650. Form 43: line 31A = 63,650, 31B = 41,840; line 38 = .6573; line 39 = 15,750 x .6573 = 10,352; line 41 = 31,488; line 42 = (31,488 - 4,811) x 5.3% = 1,413.88 -> 1,414. 39NR Part C: line 3 = 1,840 (Arizona rent received while an Idaho resident); line 5 = 1,840 / 41,840 = .0440; line 6 = 62; line 7 = 198; line 8 = 1,840 / 23,650 = .0778; line 9 = 15.40 -> 15; line 10 = 15. Line 43 = 15; line 47 = 1,399; line 53 = 1,409 with the building fund tax; food tax credit 6 months 78; withheld 1,500: refund 169.",
+      "covers": [
+        "ID.credit_other_states",
+        "ID.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "ID",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AZ",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "ID",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "AZ",
+                "stateWages": 20000,
+                "stateTaxWithheld": 300
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "ID",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "scheduleERental": {
+            "grossRents": 3650,
+            "expenses": 0,
+            "depreciation": 0,
+            "propertyState": "AZ"
+          }
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.ID.residentStatus": "part_year",
+        "stateReturnsCalc.ID.lines.42": 1414,
+        "stateReturnsCalc.ID.lines.39NR-C-AZ-3": 1840,
+        "stateReturnsCalc.ID.lines.39NR-C-AZ-5-x10000": 440,
+        "stateReturnsCalc.ID.lines.39NR-C-AZ-6": 62,
+        "stateReturnsCalc.ID.lines.39NR-C-AZ-8-x10000": 778,
+        "stateReturnsCalc.ID.lines.39NR-C-AZ-9": 15,
+        "stateReturnsCalc.ID.lines.39NR-C-AZ-10": 15,
+        "stateReturnsCalc.ID.lines.43": 15,
+        "stateReturnsCalc.ID.lines.47": 1399,
+        "stateReturnsCalc.ID.totalTax": 1409,
+        "stateReturnsCalc.ID.refund": 169,
+        "stateReturnsCalc.AZ.totalTax": 198
+      },
+      "jurisdiction": "ID"
     }
-   },
-   "expect": {
-    "stateReturnsCalc.ID.residentStatus": "part_year",
-    "stateReturnsCalc.ID.lines.22": 600,
-    "stateReturnsCalc.ID.lines.31A": 78000,
-    "stateReturnsCalc.ID.lines.31B": 23400,
-    "stateReturnsCalc.ID.lines.38-x10000": 3000,
-    "stateReturnsCalc.ID.lines.39": 8760,
-    "stateReturnsCalc.ID.lines.42": 301,
-    "stateReturnsCalc.ID.lines.63": 160,
-    "stateReturnsCalc.ID.lines.46": 137,
-    "stateReturnsCalc.ID.lines.53": 174,
-    "stateReturnsCalc.ID.totalTax": 174,
-    "stateReturnsCalc.ID.refund": 586
-   }
-  }
- ]
+  ]
 }
