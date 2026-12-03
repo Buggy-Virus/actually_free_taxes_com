@@ -242,7 +242,7 @@
         "finding": "IT RC: Ohio AGI taxed by another state (Column A) and tax paid there (Column B); Schedule of Credits line 39 (2024: 38)."
       },
       "engineFile": "src/state-rules/oh.ts",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, C['37'], L['3']);"
+      "engineAnchor": "legacyOtherStateCredit(ctx, C['37'], L['3'])"
     },
     {
       "id": "OH.reciprocity",
@@ -279,12 +279,20 @@
     {
       "id": "OH.part_year",
       "category": "part_year",
-      "title": "Part-year resident credit",
-      "form": "IT 1040 Schedule IT NRC",
-      "authority": "https://tax.ohio.gov/individual",
-      "status": "not_modeled",
-      "gap": "No move dates; part-year residents cannot be modeled.",
-      "verified": null
+      "title": "Part-year resident return (IT 1040 with the IT NRC nonresident credit)",
+      "form": "IT 1040 Schedule of Credits line 38 (2024: 37); Schedule IT NRC Section I lines 1-20",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itnrc.pdf",
+      "status": "partial",
+      "gap": "A part-year resident files the IT 1040 on all income (full exemptions and credits) and takes the nonresident credit of Schedule IT NRC: Column B of lines 1-4 and 10-14 is the residency split's Ohio column (received while a resident, or Ohio-source income of the nonresident period), Part C line 19 is carried to four digits without rounding and line 20 = line 19 x Schedule of Credits line 37 (2024: 36); figured for 2024 and 2025, and for 2026 with the 2025 form (the 2026 IT NRC is not published, and the new 2026 Schedule of Adjustments lines QCG / VCG are not on line 8). Remaining: line 5 business income is the Schedule of Business Income total in the split's share of the business lines, not the Section III property / payroll / sales apportionment; Schedule of Adjustments additions and deductions not tied to an income line (lines 7 and 8) are counted by days of residence; MSA earnings deducted on line 45 are not removed from line 10; the form's separate dates for each spouse are not supported (one set of periods for the return); the resident credit (IT RC, line 39) for the resident period and the IT NRC for full-year nonresidents are WP-M2; school district (SD 100 part-year guidance) and municipal taxes are local packages.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itnrc.pdf",
+        "finding": "2024 and 2025 IT NRC forms (itnrc.pdf; same lines, line 20 goes to Schedule of Credits line 37 in 2024 and 38 in 2025) and the 2024 and 2025 IT 1040 booklets read 2026-12-02: 'Residency Status' (p. 13: part-year residents are entitled to the nonresident credit for income earned while a resident of another state, and the resident credit on non-Ohio income of the resident period), Schedule of Credits lines 38 and 39, and 'IT NRC - Ohio Nonresident Credit Calculation' (pp. 35-40 of 2025): Part A lines 1-9 and Part B lines 10-15 (Column B = received while an Ohio resident or earned in Ohio; amounts deducted on the listed Schedule of Adjustments lines excluded), Part C lines 16-20 (line 19 'Carry to 4 digits without rounding. If greater than 1, enter 1'). No worked example in either booklet; tax.ohio.gov/residencycredits refused the automated fetch (403)."
+      },
+      "engineFile": "src/state-rules/oh.ts",
+      "engineAnchor": "function ohItNrc(py: PartYearInfo",
+      "testFile": "coverage/cases/states/OH.json",
+      "testAnchor": "OH.2025.part_year_single_move_out"
     },
     {
       "id": "OH.eitc",

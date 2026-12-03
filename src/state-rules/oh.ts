@@ -16,7 +16,9 @@
  * The 2026 IT 1040 and booklet are not published; 2026 uses the statute for the tax and carries the rest from 2025
  * (see OH_RULES[2026].provisional).
  *
- * Left to other packages: part-year and nonresident returns (IT NRC, WP-M1 / WP-M2: the nonresident tax below is the
+ * Part-year residents (WP-M1): the IT 1040 on all income with the nonresident credit of Schedule IT NRC (`ohItNrc`).
+ *
+ * Left to other packages: nonresident returns (IT NRC for full-year nonresidents, WP-M2: the nonresident tax below is the
  * old approximation), the resident credit on IT RC (WP-M2: Schedule of Credits line 39 uses the old generic formula),
  * municipal and school district income taxes (WP-L2: W-2 box 19 is copied as before and kept out of the Ohio refund),
  * the IT/SD 2210 interest penalty and the return itself (WP-O3).
@@ -24,6 +26,7 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { bracketTax, dollars, legacyOtherStateCredit, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import type { PartYearInfo } from './residency.js';
 
 const DOCS = 'https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual';
 const ORC_02 = 'https://codes.ohio.gov/ohio-revised-code/section-5747.02';
@@ -266,7 +269,7 @@ const REFUNDABLE_CREDITS: [string, string][] = [
 
 type Treatment = 'auto' | 'retirement' | 'not_retirement' | 'uniformed' | 'disability' | 'survivor' | 'railroad';
 
-function computeOh(ctx: StateContext, rules: OhYearRules): StateComputation {
+function computeOh(ctx: StateContext, rules: OhYearRules, py?: PartYearInfo): StateComputation {
   const input = ctx.input;
   const fed = ctx.federal;
   const fedStatus = input.filingStatus;
@@ -517,10 +520,12 @@ function computeOh(ctx: StateContext, rules: OhYearRules): StateComputation {
   });
   C['36'] = Array.from({ length: 24 }, (_, i) => C[String(12 + i)]).reduce((s, v) => s + v, 0);
   C['37'] = Math.max(0, C['11'] - C['36']);
-  // Lines 38-39: nonresident credit (WP-M1 / WP-M2) and resident credit (IT RC; the old generic formula until WP-M2).
-  C['38'] = 0;
-  const osc = legacyOtherStateCredit(ctx, C['37'], L['3']);
-  C['39'] = Math.min(C['37'], dollars(osc.total));
+  // Line 38: nonresident credit, IT NRC line 20 (part-year residents, WP-M1; full-year nonresidents are WP-M2).
+  // Line 39: resident credit (IT RC; the old generic formula until WP-M2, not figured for a part-year resident).
+  const N = py ? ohItNrc(py, L, A, B, C['37'], notes) : null;
+  C['38'] = N ? Math.min(C['37'], N['20']) : 0;
+  const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, C['37'], L['3']);
+  C['39'] = Math.min(Math.max(0, C['37'] - C['38']), dollars(osc.total));
   C['40'] = C['10'] + C['36'] + C['38'] + C['39'];
   // Refundable credits, lines 41-46.
   for (let i = 41; i <= 46; i++) C[String(i)] = 0;
@@ -572,6 +577,7 @@ function computeOh(ctx: StateContext, rules: OhYearRules): StateComputation {
   ];
   const credits: StateCredit[] = nr.map(([k, id, label]) => ({ id, line: `C-${cl(k)}`, label, amount: C[k], refundable: false }));
   for (let i = 17; i <= 35; i++) if (C[String(i)]) credits.push({ id: `certificate_${i}`, line: `C-${cl(String(i))}`, label: (CERTIFICATE_CREDITS.find(c => c[0] === String(i)) || ['', `Line ${i}`])[1], amount: C[String(i)], refundable: false });
+  if (C['38']) credits.push({ id: 'nonresident_credit', line: `C-${cl('38')}`, label: 'Nonresident credit (IT NRC line 20)', amount: C['38'], refundable: false });
   credits.push({ id: 'other_states', line: `C-${cl('39')}`, label: 'Resident credit (IT RC; generic formula until WP-M2)', amount: C['39'], refundable: false });
   for (let i = 41; i <= 46; i++) if (C[String(i)]) credits.push({ id: i === 43 ? 'pte_credit' : `refundable_${i}`, line: `C-${cl(String(i))}`, label: (REFUNDABLE_CREDITS.find(c => c[0] === String(i)) || ['', `Line ${i}`])[1], amount: C[String(i)], refundable: true });
   const payments: StatePayment[] = [];
@@ -592,6 +598,12 @@ function computeOh(ctx: StateContext, rules: OhYearRules): StateComputation {
   Object.entries(W).forEach(([k, v]) => { lines[`MED-${k}`] = v; });
   lines['MAGI'] = magi;
   lines['MAGI-less-exemptions'] = magiLessExemptions;
+  if (N) Object.entries(N).forEach(([k, v]) => { lines[`NRC-${k}`] = v; });
+  if (py) {
+    notes.unshift(`Part-year resident (Ohio ${py.label}): Form IT 1040 reports all of your income; the nonresident credit (Schedule IT NRC) removes the tax on the part of Ohio AGI not earned or received in Ohio (Schedule of Credits line ${cl('38')}).`);
+    if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push(`The resident credit for tax paid to another state on income of your Ohio resident period (Schedule IT RC, Schedule of Credits line ${cl('39')}) is not figured for a part-year resident yet (WP-M2).`);
+    notes.push('School district income tax (SD 100) of a part-year resident covers only the income received while living in the district (booklet "Guidance for Part-Year Residents of a School District"), and Ohio municipal income taxes are separate returns; neither is figured here (local packages).');
+  }
 
   const it = (k: string) => lineNo(num25, 'IT', k) || k;
   const step = (k: string, label: string): StateLine => ({ line: it(k), label, amount: L[k] });
@@ -624,6 +636,99 @@ function computeOh(ctx: StateContext, rules: OhYearRules): StateComputation {
     creditedStates: osc.credited,
     localTax: local > 0 ? { liability: local, withheld: local, label: 'OH local / school district tax (copied from W-2 box 19; local returns are WP-L2)' } : undefined,
   };
+}
+
+/** IT NRC line 19: "Carry to 4 digits without rounding. If greater than 1, enter 1." */
+function truncRatio4(numerator: number, denominator: number): number {
+  if (denominator <= 0) return 0;
+  return Math.min(1, Math.max(0, Math.floor((numerator / denominator) * 10000 + 1e-7) / 10000));
+}
+
+/**
+ * WP-M1: Schedule IT NRC, Ohio Nonresident Credit Calculation, for a part-year resident (method 'income_ratio'), read
+ * 2026-12-02 in the 2024 and 2025 IT NRC forms (itnrc.pdf) and the IT 1040 booklets ("IT NRC - Ohio Nonresident Credit
+ * Calculation", pp. 35-40 of 2025; Schedule of Credits line 38 (2024: 37); "Residency Status", p. 13). The IT 1040 is the
+ * full-year return on all income; Column B of Section I is the income "earned or received in Ohio": received while an
+ * Ohio resident, or Ohio-source income of the nonresident period (the residency split's state column). Line 19 is
+ * line 18 / line 16 carried to four digits without rounding (at most 1); line 20 = line 19 x Schedule of Credits
+ * line 37 (2024: 36). Keys use the 2025 Schedule of Adjustments numbers (the 2024 lists are the same lines).
+ */
+function ohItNrc(py: PartYearInfo, L: Record<string, number>, A: Record<string, number>, B: Record<string, number>, taxAfterCredits: number, notes: string[]): Record<string, number> {
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+  const fedOf = (...keys: string[]) => keys.reduce((t, k) => t + col(k).federal, 0);
+  const stateOf = (...keys: string[]) => keys.reduce((t, k) => t + col(k).state, 0);
+  // The Ohio share of a group of federal lines (for an adjustment that follows the income it relates to).
+  const share = (...keys: string[]) => { const f = fedOf(...keys); return f ? Math.min(1, Math.max(0, stateOf(...keys) / f)) : py.dayShare; };
+  // An item's Ohio part (resident period, or sourced to Ohio).
+  const itemOhio = (pred: (ref: string) => boolean) => py.items.filter(i => i.line === 's1-5' && pred(i.ref))
+    .reduce((t, i) => t + i.parts.reduce((u, p) => u + (p.periodState === py.code || p.sourceState === py.code ? p.amount : 0), 0), 0);
+  const itemFed = (pred: (ref: string) => boolean) => py.items.filter(i => i.line === 's1-5' && pred(i.ref)).reduce((t, i) => t + i.amount, 0);
+  const isK1 = (ref: string) => ref.startsWith('source:');
+  const N: Record<string, number> = {};
+  const both = (line: string, fed: number, oh: number) => { N[`${line}A`] = dollars(fed); N[line] = dollars(oh); };
+
+  // Part A. Line 1: compensation, without amounts deducted on Schedule of Adjustments lines 14, 21, 32, 33, 38.
+  const compDeducted = A['14'] + A['21'] + A['32'] + A['33'] + A['38'];
+  both('1', fedOf('1z') - compDeducted, Math.max(0, stateOf('1z') - compDeducted * share('1z')));
+  // Line 2: nonbusiness capital gains (Schedule D and Form 4797).
+  both('2', fedOf('7', 's1-4'), stateOf('7', 's1-4'));
+  // Line 3: nonbusiness rents and royalties (the Schedule E rental; K-1 income is business income, Schedule of Business
+  // Income line 4).
+  both('3', itemFed(r => !isK1(r)), itemOhio(r => !isK1(r)));
+  // Line 4: lottery, casino and sports gaming winnings.
+  both('4', fedOf('s1-8b'), stateOf('s1-8b'));
+  // Line 5: business income, Section II line 22 Column C (Ohio apportioned income). Section III apportionment is not
+  // figured: the Schedule of Business Income line 10 total is taken in the share of the business lines (Schedule C,
+  // Schedule F, K-1s) that the residency split gives Ohio.
+  const k1Fed = itemFed(isK1);
+  const bizFed = fedOf('s1-3', 's1-6') + k1Fed;
+  const bizShare = bizFed ? Math.min(1, Math.max(0, (stateOf('s1-3', 's1-6') + itemOhio(isK1)) / bizFed)) : py.dayShare;
+  both('5', B['10'], B['10'] * bizShare);
+  if (B['10']) notes.push('IT NRC line 5: Ohio business income is apportioned by Section III (property, payroll and sales); here it follows the residency split of the business income. Enter the apportioned amount if it differs.');
+  // Line 6: net apportioned depreciation adjustment (Schedule of Adjustments line 9 less line 27), same share.
+  N['6'] = dollars((A['9'] - A['27']) * bizShare);
+  // Line 7: net additions other than line 9, the part paid or accrued while a resident or related to Ohio: interest
+  // additions (lines 1 and 10) follow interest and dividends, the others the days of residence.
+  const addInterest = A['1'] + A['10'];
+  const addOther = A['12'] - addInterest - A['9'];
+  both('7', A['12'] - A['9'], addInterest * share('2b', '3b') + addOther * py.dayShare);
+  // Line 8: Schedule of Adjustments lines 18, 19, 20, 30, 31, 37, 39, 44, 45 and 46 (2024: 18, 19, 20, 29, 30, 36, 38,
+  // 43, 44, 45) paid or accrued while a resident: line 18 (Ohio public obligation interest) follows interest, the rest
+  // the days of residence.
+  const dedOther = ['19', '20', '30', '31', '37', '39', '44', '45', '46'].reduce((t, k) => t + A[k], 0);
+  both('8', A['18'] + dedOther, A['18'] * share('2b', '3b', '7') + dedOther * py.dayShare);
+  if (addOther || dedOther) notes.push('IT NRC lines 7 and 8: Schedule of Adjustments amounts not tied to an income line are counted for the share of the year you lived in Ohio.');
+  N['9'] = N['1'] + N['2'] + N['3'] + N['4'] + N['5'] + N['6'] + N['7'] - N['8'];
+
+  // Part B (part-year residents). Line 10: interest and dividends, without lines 18, 26 and 45 (2024: 18, 25, 44).
+  const intShare = share('2b', '3b');
+  both('10', fedOf('2b', '3b') - A['26'], Math.max(0, stateOf('2b', '3b') - A['26'] * intShare));
+  // Line 11: pensions, annuities and IRAs, without lines 16, 17, 34, 42, 43 (2024: 16, 17, 33, 41, 42). Line 16 is
+  // Social Security, which is not on this line.
+  const penDeducted = A['17'] + A['34'] + A['42'] + A['43'];
+  both('11', fedOf('4b', '5b') - penDeducted, Math.max(0, stateOf('4b', '5b') - penDeducted * share('4b', '5b')));
+  // Line 12: unemployment compensation.
+  both('12', fedOf('s1-7'), stateOf('s1-7'));
+  // Line 13: other nonbusiness income (refunds, alimony, Social Security, other income), without lines 15, 18, 28 and
+  // 29 (2024: 15, 18, 27, 28): the refunds (line 15) and Social Security (line 16) are deducted in full.
+  const otherFed = fedOf('s1-2a', 's1-8z') - A['28'] - A['29'];
+  both('13', otherFed, stateOf('s1-2a', 's1-8z') - A['28'] * share('s1-8z') - A['29'] * py.dayShare);
+  // Line 14: federal adjustments (Schedule 1 Part II) paid or accrued while a resident.
+  both('14', fedOf('adj'), stateOf('adj'));
+  N['15'] = N['10'] + N['11'] + N['12'] + N['13'] - N['14'];
+
+  // Part C.
+  N['16'] = L['3'];
+  N['17'] = Math.max(0, N['9'] + N['15']);
+  N['18'] = Math.max(0, N['16'] - N['17']);
+  N['19-x10000'] = Math.round(truncRatio4(N['18'], N['16']) * 10000);
+  N['20'] = dollars(taxAfterCredits * N['19-x10000'] / 10000);
+  return N;
+}
+
+/** WP-M1: IT 1040 with Schedule IT NRC for a part-year resident. */
+function computeOhPartYear(ctx: StateContext, rules: OhYearRules): StateComputation {
+  return computeOh(ctx, rules, ctx.partYear!);
 }
 
 const owner: [string, string][] = [['taxpayer', 'Taxpayer'], ['spouse', 'Spouse']];
@@ -844,6 +949,7 @@ export const OH: StateModule<OhYearRules> = {
   forms: { resident: 'Form IT 1040', nonresident: 'Form IT 1040 (Schedule IT NRC)' },
   years: OH_RULES,
   computeResident: computeOh,
+  partYear: { method: 'income_ratio', form: 'Form IT 1040 with Schedule IT NRC (part-year resident)', compute: computeOhPartYear },
   // Pre-M2: the old table's nonresident tax, kept so multi-state returns do not change before WP-M2: income sourced to
   // Ohio less $2,400 ($4,800 joint and qualifying surviving spouse), on 0% to $26,050, 2.75% to $100,000, 3.5% above
   // (head of household thresholds x 1.4), with no base amount.

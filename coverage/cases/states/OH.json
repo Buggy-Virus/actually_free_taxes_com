@@ -2961,6 +2961,211 @@
         "stateReturnsCalc.OH.lines.4": 1900,
         "stateReturnsCalc.OH.lines.8a": 938
       }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.part_year_single_move_out",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itnrc.pdf",
+      "sourceNote": "2025 IT 1040 with Schedule IT NRC (form and booklet pp. 35-36), part-year resident. Ohio January 1 - June 30 (181 of 365 days), then Texas. IT 1040 on all income: line 1 = 73,650 (W-2s 40,000 Ohio + 30,000 Texas, interest 3,650); line 3 = 73,650; MAGI 73,650 is in the $40,001 - $80,000 row: 1 exemption x 2,150 (line 4); line 5 = line 7 = 71,500; line 8a = 342.00 + 2.75% x (71,500 - 26,050) = 1,591.875 -> 1,592 (booklet p. 18). Schedule of Credits line 37 = 1,592 (no other credits; MAGI less exemptions 71,500 is not under 30,000). IT NRC Column B: line 1 = 40,000 (Ohio W-2, received while an Ohio resident), line 9 = 40,000; line 10 = 3,650 x 181/365 = 1,810 (interest received while a resident, split by days), line 15 = 1,810. Line 16 = 73,650; line 17 = 41,810; line 18 = 31,840; line 19 = 31,840 / 73,650 = 0.43231... carried to 4 digits without rounding = 0.4323; line 20 = 0.4323 x 1,592 = 688.22 -> 688 = Schedule of Credits line 38. Line 9 = 688; line 10 = line 13 = 904; withholding 1,200; refund 296.",
+      "covers": [
+        "OH.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "OH",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OH.residentStatus": "part_year",
+        "stateReturnsCalc.OH.lines.3": 73650,
+        "stateReturnsCalc.OH.lines.4": 2150,
+        "stateReturnsCalc.OH.lines.5": 71500,
+        "stateReturnsCalc.OH.lines.8a": 1592,
+        "stateReturnsCalc.OH.lines.C-37": 1592,
+        "stateReturnsCalc.OH.lines.NRC-1": 40000,
+        "stateReturnsCalc.OH.lines.NRC-10": 1810,
+        "stateReturnsCalc.OH.lines.NRC-17": 41810,
+        "stateReturnsCalc.OH.lines.NRC-18": 31840,
+        "stateReturnsCalc.OH.lines.NRC-19-x10000": 4323,
+        "stateReturnsCalc.OH.lines.NRC-20": 688,
+        "stateReturnsCalc.OH.lines.C-38": 688,
+        "stateReturnsCalc.OH.lines.10": 904,
+        "stateReturnsCalc.OH.totalTax": 904,
+        "stateReturnsCalc.OH.refund": 296
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2024.part_year_single_move_in_truncated_ratio",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/itnrc.pdf",
+      "sourceNote": "2024 IT 1040 with Schedule IT NRC, part-year resident. Texas January 1 - March 31 (91 days), Ohio April 1 - December 31 (275 of 366 days). Line 1 = 73,660 (W-2s 50,000 Ohio + 20,000 Texas, interest 3,660); line 3 = 73,660; exemption 2,150 ($40,001 - $80,000); line 5 = line 7 = 71,510; line 8a = 360.69 + 2.75% x (71,510 - 26,050) = 1,610.84 -> 1,611 (2024 booklet p. 18). Schedule of Credits line 36 (2024 numbering) = 1,611. IT NRC Column B: line 1 = 50,000; line 10 = 3,660 x 275/366 = 2,750; line 17 = 52,750; line 18 = 73,660 - 52,750 = 20,910; line 19 = 20,910 / 73,660 = 0.283871... carried to 4 digits without rounding = 0.2838 (rounding would give 0.2839); line 20 = 0.2838 x 1,611 = 457.20 -> 457 = Schedule of Credits line 37 (2024 numbering). Tax 1,611 - 457 = 1,154; withholding 1,500; refund 346.",
+      "covers": [
+        "OH.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "OH",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-03-31"
+          },
+          {
+            "id": 2,
+            "state": "OH",
+            "from": "2024-04-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3660
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OH.residentStatus": "part_year",
+        "stateReturnsCalc.OH.lines.5": 71510,
+        "stateReturnsCalc.OH.lines.8a": 1611,
+        "stateReturnsCalc.OH.lines.C-36": 1611,
+        "stateReturnsCalc.OH.lines.NRC-10": 2750,
+        "stateReturnsCalc.OH.lines.NRC-18": 20910,
+        "stateReturnsCalc.OH.lines.NRC-19-x10000": 2838,
+        "stateReturnsCalc.OH.lines.NRC-20": 457,
+        "stateReturnsCalc.OH.lines.C-37": 457,
+        "stateReturnsCalc.OH.totalTax": 1154,
+        "stateReturnsCalc.OH.refund": 346
+      }
+    },
+    {
+      "jurisdiction": "OH",
+      "id": "OH.2025.part_year_joint_filing_credit",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/itnrc.pdf",
+      "sourceNote": "2025 IT 1040 with Schedule IT NRC, married filing jointly, both part-year residents. Texas January 1 - June 30 (181 days), Ohio July 1 - December 31 (184 of 365 days). Line 1 = 63,650 (taxpayer W-2 30,000 Texas, spouse W-2 30,000 Ohio, interest 3,650); line 3 = 63,650; 2 exemptions x 2,150 = 4,300; line 5 = line 7 = 59,350; line 8a = 342.00 + 2.75% x (59,350 - 26,050) = 1,257.75 -> 1,258. Schedule of Credits line 11 = 1,258; line 12 joint filing credit: each spouse has $500 of qualifying income (wages), MAGI less exemptions 59,350 is in the $50,001 - $75,000 row: 10% x 1,258 = 125.8 -> 126 (booklet p. 30 table, max $650); line 37 = 1,132. IT NRC Column B: line 1 = 30,000 (the spouse's Ohio W-2; the Texas W-2 was paid while a Texas resident); line 10 = 3,650 x 184/365 = 1,840; line 17 = 31,840; line 18 = 63,650 - 31,840 = 31,810; line 19 = 31,810 / 63,650 = 0.49976... -> 0.4997; line 20 = 0.4997 x 1,132 = 565.66 -> 566 = line 38. Tax 1,258 - 126 - 566 = 566; withholding 900; refund 334.",
+      "covers": [
+        "OH.part_year"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "OH",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "OH",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 30000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.OH.residentStatus": "part_year",
+        "stateReturnsCalc.OH.lines.4": 4300,
+        "stateReturnsCalc.OH.lines.8a": 1258,
+        "stateReturnsCalc.OH.lines.C-12": 126,
+        "stateReturnsCalc.OH.lines.C-37": 1132,
+        "stateReturnsCalc.OH.lines.NRC-1": 30000,
+        "stateReturnsCalc.OH.lines.NRC-10": 1840,
+        "stateReturnsCalc.OH.lines.NRC-19-x10000": 4997,
+        "stateReturnsCalc.OH.lines.NRC-20": 566,
+        "stateReturnsCalc.OH.totalTax": 566,
+        "stateReturnsCalc.OH.refund": 334
+      }
     }
   ]
 }
