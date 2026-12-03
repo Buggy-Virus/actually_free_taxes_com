@@ -238,12 +238,20 @@
     {
       "id": "LA.part_year",
       "category": "part_year",
-      "title": "Part-year resident Form IT-540B",
-      "form": "Form IT-540B",
-      "authority": "https://revenue.louisiana.gov/individuals/general-resources/individual-income-tax/",
-      "status": "not_modeled",
-      "gap": "No move dates; part-year residents cannot be modeled.",
-      "verified": null
+      "title": "Part-year resident return (Form IT-540B with the NPR Worksheet)",
+      "form": "Form IT-540B lines 7-41 (2024: 7-40), NPR Worksheet lines 1-21 (2024: 1-20), 2024 Tax Computation Worksheet, Schedules C-NR, F-NR, J-NR, I-NR",
+      "authority": "https://dam.ldr.la.gov/taxforms/IT540Bi-2025.pdf",
+      "status": "partial",
+      "gap": "Form IT-540B for part-year residents is figured for 2024 and 2025 (2026 uses the module's 2026 standard deduction and rate on the 2025 form; the 2026 IT-540B is not published): NPR Worksheet Federal and Louisiana columns from the residency split (W-2 state lines; other items by days unless assigned), Social Security kept out of the Louisiana column, additions and exempt income (01E-06E, 09E, typed codes) in the Louisiana column, line 9 ratio (two decimals in the percentage, not rounded up, at most 100%), 2025 on the full standard deduction and the excess itemized deductions times line 9, 2024 the Tax Computation Worksheet (combined personal exemption-standard deduction and $1,000 exemptions times line 9). Remaining: Louisiana taxes income earned while a resident, so items not assigned to a period are split by days (approximation); line 13 other-state bond interest and the exempt codes follow the split of the income they relate to; typed Schedule E items are used in full; the child care credits (only expenses incurred in Louisiana while a resident) are not figured; the underpayment penalty (R-210NR) and composite partnership payments are not figured; the option to file Form IT-540 as a resident instead (Revenue Ruling 05-008), with the credit for taxes paid to other states, is not compared (WP-M2); nonresident returns are WP-M2.",
+      "verified": {
+        "date": "2026-12-02",
+        "source": "https://dam.ldr.la.gov/taxforms/IT540Bi-2025.pdf",
+        "finding": "Read 2026-12-02: IT-540Bi 2025 and Form IT-540B WEB 2025 (dam.ldr.la.gov/taxforms/IT540B(2025)WEB-BC-F.pdf), IT-540Bi 2024 (dam.ldr.la.gov/taxforms/IT540Bi-2024-D10.pdf) and Form IT-540B WEB 2024 (IT-540BWEB-BC-2024-F.pdf), and IT-540i 2025 p. 3 ('Part-year residents have the option to file a resident or nonresident return, whichever is more beneficial'). Line 7 federal AGI (NPR Federal line 12); line 8 Louisiana AGI (NPR line 21; 2024 line 20); line 9 = line 8 / line 7, 'Carry out to two decimal places in the percentage ... DO NOT ROUND UP', at most 100%. 2025: line 10 $12,500 (status 1, 3) / $25,000 (2, 4, 5); 11A-11D excess medical over the federal standard deduction ($15,750 / $31,500 / $23,625); 11E = 11D x line 9; line 12 = 8 - 10 - 11E; line 13 = 3%. 2024: 10E = 10D x line 9; line 11 = 8 - 10E; Tax Computation Worksheet: B first bracket $12,500 ($25,000 status 2 or 5), C1 $4,500 / $9,000 (status 2, 4, 5), C2 $1,000 for each 65-or-older, blind and dependent exemption, E = C3 x line 9, F (B - E) x 1.85%, G next $37,500 ($75,000) less any excess of E over B x 3.5%, H over $50,000 ($100,000) x 4.25%. NPR Worksheet: Louisiana column 'income that was earned or sourced in Louisiana'; line 8 Social Security not entered in the Louisiana column (La. R.S. 47:44.2); line 13 other states' obligations 'earned while you were domiciled in Louisiana'; exempt codes 'included on Line 12 in the Louisiana column'; 06E up to $12,000 (2024 $6,000). Schedule C-NR has no credit for taxes paid to other states; IT-540B has no earned income credit line. Child care credit: 'only ... for child care expenses incurred in Louisiana during the time a person was a Louisiana resident'."
+      },
+      "engineFile": "src/state-rules/la.ts",
+      "engineAnchor": "function computeLaPartYear(ctx: StateContext, rules: LaYearRules)",
+      "testFile": "coverage/cases/states/LA.json",
+      "testAnchor": "LA.2025.part_year_single_move_out"
     },
     {
       "id": "LA.eitc",
