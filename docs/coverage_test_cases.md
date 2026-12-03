@@ -11,14 +11,14 @@ Kinds: **vendor_scenario** (official): A test return the authority publishes for
 | Level | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation | Implemented entries | Implemented with no case |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Federal | 413 | 0 | 138 | 42 | 233 | 116 | 9 |
-| States + DC | 2269 | 22 | 178 | 402 | 1667 | 253 | 13 |
+| States + DC | 2281 | 22 | 178 | 402 | 1679 | 262 | 20 |
 | Local | 0 | 0 | 0 | 0 | 0 | 3 | 3 |
-| All | 2682 | 22 | 316 | 444 | 1900 | 372 | 25 |
+| All | 2694 | 22 | 316 | 444 | 1912 | 381 | 32 |
 
 | Tax year | Cases | vendor_scenario | worked_example | tax_table_row | hand_calculation |
 | --- | --- | --- | --- | --- | --- |
-| 2024 | 830 | 6 | 105 | 193 | 526 |
-| 2025 | 1324 | 8 | 175 | 206 | 935 |
+| 2024 | 834 | 6 | 105 | 193 | 530 |
+| 2025 | 1332 | 8 | 175 | 206 | 943 |
 | 2026 | 528 | 8 | 36 | 45 | 439 |
 
 ## By jurisdiction
@@ -30,9 +30,9 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Federal | 413 | 0 | 138 | 42 | 233 | 116 | 9 |
 | Alabama (AL) | 33 | 0 | 0 | 12 | 21 | 1 | 0 |
 | Alaska (AK) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| Arizona (AZ) | 38 | 0 | 6 | 3 | 29 | 7 | 0 |
+| Arizona (AZ) | 41 | 0 | 6 | 3 | 32 | 8 | 0 |
 | Arkansas (AR) | 62 | 0 | 6 | 18 | 38 | 2 | 0 |
-| California (CA) | 72 | 0 | 3 | 24 | 45 | 3 | 0 |
+| California (CA) | 75 | 0 | 3 | 24 | 48 | 4 | 1 |
 | Colorado (CO) | 59 | 0 | 0 | 10 | 49 | 5 | 0 |
 | Connecticut (CT) | 81 | 0 | 17 | 20 | 44 | 8 | 0 |
 | Delaware (DE) | 38 | 0 | 7 | 4 | 27 | 8 | 0 |
@@ -43,7 +43,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Idaho (ID) | 29 | 0 | 0 | 0 | 29 | 6 | 0 |
 | Illinois (IL) | 76 | 19 | 0 | 0 | 57 | 5 | 0 |
 | Indiana (IN) | 74 | 0 | 20 | 8 | 46 | 4 | 0 |
-| Iowa (IA) | 43 | 0 | 5 | 1 | 37 | 6 | 1 |
+| Iowa (IA) | 43 | 0 | 5 | 1 | 37 | 7 | 2 |
 | Kansas (KS) | 44 | 0 | 2 | 18 | 24 | 11 | 0 |
 | Kentucky (KY) | 57 | 0 | 3 | 20 | 34 | 5 | 0 |
 | Louisiana (LA) | 36 | 0 | 0 | 8 | 28 | 4 | 0 |
@@ -54,19 +54,19 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Minnesota (MN) | 64 | 0 | 0 | 10 | 54 | 2 | 1 |
 | Mississippi (MS) | 58 | 0 | 3 | 0 | 55 | 7 | 0 |
 | Missouri (MO) | 27 | 0 | 4 | 0 | 23 | 2 | 0 |
-| Montana (MT) | 35 | 0 | 3 | 0 | 32 | 1 | 0 |
+| Montana (MT) | 35 | 0 | 3 | 0 | 32 | 2 | 1 |
 | Nebraska (NE) | 30 | 0 | 0 | 0 | 30 | 10 | 0 |
 | Nevada (NV) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 | New Hampshire (NH) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
-| New Jersey (NJ) | 48 | 0 | 3 | 10 | 35 | 8 | 0 |
+| New Jersey (NJ) | 48 | 0 | 3 | 10 | 35 | 9 | 1 |
 | New Mexico (NM) | 43 | 0 | 9 | 3 | 31 | 9 | 0 |
-| New York (NY) | 62 | 0 | 2 | 18 | 42 | 8 | 0 |
+| New York (NY) | 66 | 0 | 2 | 18 | 46 | 8 | 0 |
 | North Carolina (NC) | 67 | 0 | 0 | 16 | 51 | 8 | 0 |
 | North Dakota (ND) | 70 | 0 | 0 | 15 | 55 | 9 | 0 |
 | Ohio (OH) | 62 | 0 | 11 | 0 | 51 | 2 | 0 |
 | Oklahoma (OK) | 43 | 0 | 3 | 12 | 28 | 6 | 0 |
-| Oregon (OR) | 49 | 0 | 7 | 9 | 33 | 2 | 0 |
-| Pennsylvania (PA) | 90 | 0 | 4 | 20 | 66 | 3 | 0 |
+| Oregon (OR) | 49 | 0 | 7 | 9 | 33 | 3 | 1 |
+| Pennsylvania (PA) | 93 | 0 | 4 | 20 | 69 | 4 | 0 |
 | Rhode Island (RI) | 42 | 1 | 2 | 13 | 26 | 6 | 0 |
 | South Carolina (SC) | 70 | 2 | 18 | 23 | 27 | 7 | 0 |
 | South Dakota (SD) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
@@ -76,8 +76,8 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Vermont (VT) | 85 | 0 | 2 | 16 | 67 | 7 | 0 |
 | Virginia (VA) | 53 | 0 | 8 | 6 | 39 | 11 | 0 |
 | Washington (WA) | 23 | 0 | 1 | 0 | 22 | 6 | 0 |
-| West Virginia (WV) | 66 | 0 | 8 | 18 | 40 | 5 | 0 |
-| Wisconsin (WI) | 77 | 0 | 4 | 21 | 52 | 10 | 0 |
+| West Virginia (WV) | 66 | 0 | 8 | 18 | 40 | 6 | 1 |
+| Wisconsin (WI) | 77 | 0 | 4 | 21 | 52 | 11 | 1 |
 | Wyoming (WY) | 0 | 0 | 0 | 0 | 0 | 1 | 1 |
 
 ## By local regime
@@ -112,7 +112,7 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | Colorado municipal occupational privilege taxes `CO.opt` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 | West Virginia municipal city service fees `WV.city_service_fee` | 0 | 0 | 0 | 0 | 0 | 0 | 0 |
 
-## 1. Implemented entries with no case (25)
+## 1. Implemented entries with no case (32)
 
 `--strict-cases` fails on this list.
 
@@ -128,23 +128,30 @@ A case is counted for a jurisdiction when it covers at least one of that jurisdi
 | `FED.sch1.8b` | Schedule 1 line 8b: Gambling |
 | `FED.sch1a.2b` | Schedule 1-A line 2b: Amount from Form 2555, line 45 (foreign earned income exclusion) |
 | `AK.filing_status_requirements` | Alaska has no individual income tax return for wages |
+| `CA.reciprocity` | No reciprocal agreements; reverse-credit arrangement with AZ, OR, VA, GU |
 | `FL.filing_status_requirements` | Florida has no individual income tax return for wages |
 | `IA.itemized_deductions` | Federal itemized deductions (flow through federal taxable income) |
+| `IA.reciprocity` | Reciprocal agreement with Illinois |
 | `MD.reciprocity` | Reciprocity with DC, PA, VA and WV |
 | `MA.additions_subtractions.commuter` | MA commuter deduction (transit pass and tolls over $150, max $750) |
 | `MI.reciprocity` | Reciprocity with IL, IN, KY, MN, OH, WI |
 | `MN.other_lines` | Nongame wildlife check-off, refund applied to next year, use tax |
+| `MT.reciprocity` | Reciprocity with North Dakota |
 | `NV.filing_status_requirements` | Nevada has no individual income tax return for wages |
 | `NH.filing_status_requirements` | New Hampshire has no individual income tax return for wages |
+| `NJ.reciprocity` | NJ-PA reciprocal agreement on compensation |
+| `OR.reciprocity` | Reciprocal agreements |
 | `SD.filing_status_requirements` | South Dakota has no individual income tax return for wages |
 | `TN.filing_status_requirements` | Tennessee has no individual income tax return for wages |
 | `TX.filing_status_requirements` | Texas has no individual income tax return for wages |
+| `WV.reciprocity` | Reciprocity with Kentucky, Maryland, Ohio, Pennsylvania and Virginia (WV/IT-104R) |
+| `WI.reciprocity` | Reciprocity with Illinois, Indiana, Kentucky and Michigan (Form W-220) |
 | `WY.filing_status_requirements` | Wyoming has no individual income tax return for wages |
 | `NY.nyc_resident.rates` | NYC resident tax rate schedule (3.078% to 3.876%, four brackets per filing status) applied to NYC taxable income |
 | `NY.nyc_resident.withholding` | NYC tax withheld (W-2 Box 19, locality NYC in Box 20) credited against NYC tax |
 | `NY.yonkers_resident.rate` | Yonkers resident income tax surcharge: 16.75% of net New York State tax |
 
-## 2. Implemented entries whose only cases are hand calculations (223)
+## 2. Implemented entries whose only cases are hand calculations (225)
 
 A hand calculation is the session's own working on the official form, not a figure the authority published. These need an official case, or the owner's review of the working.
 
@@ -221,6 +228,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `AZ.retirement_income.social_security` | Social Security and Railroad Retirement benefits fully exempt | `AZ.2025.social_security_and_arizona_pension` |
 | `AZ.retirement_income.pensions` | US government / AZ public pension subtraction ($2,500) and military retirement exclusion | `AZ.2025.social_security_and_arizona_pension`, `AZ.2025.uniformed_services_retired_pay` |
 | `AZ.capital_gains` | 25% subtraction of net long-term capital gain on assets acquired after 2011 | `AZ.2025.long_term_gain_after_2011` |
+| `AZ.reciprocity` | No wage reciprocity; credit arrangement with CA, IN, OR and VA (Form 309) | `AZ.2025.nonresident_ca_resident_form_309` |
 | `AZ.other_lines` | Use tax, voluntary gifts and refund to next year's estimate | `AZ.2025.payments_gifts_apply_next_year` |
 | `AR.retirement_income` | Social Security exempt; military retirement exempt; first $6,000 of other retirement income exempt | `AR.2024.retiree_pension_social_security`, `AR.2024.military_retirement_and_ira`, `AR.2024.early_ira_distribution`, `AR.2025.retiree_pension_social_security`, `AR.2025.military_retirement_and_ira`, `AR.2025.early_ira_distribution` |
 | `CA.retirement_income.social_security` | Social Security and Railroad Retirement Tier 1 benefits fully excluded | `CA.2024.social_security_educator_expenses`, `CA.2025.social_security_educator_expenses`, `CA.2026.social_security_educator_expenses` |
@@ -338,6 +346,7 @@ A hand calculation is the session's own working on the official form, not a figu
 | `OR.starting_point` | Federal AGI as the Oregon starting point | `OR.2024.single_100k_wages`, `OR.2025.single_100k_wages`, `OR.2026.single_100k_wages` |
 | `OR.retirement_income.social_security` | Subtraction of taxable Social Security and Tier 1 railroad retirement | `OR.2024.retiree_social_security_age65`, `OR.2025.retiree_social_security_age65`, `OR.2026.retiree_social_security_age65` |
 | `PA.additions_subtractions.general` | PA exclusions: unemployment compensation, Social Security, U.S. obligation interest, other-state municipal interest | `PA.2024.nontaxable_social_security_unemployment`, `PA.2024.interest_dividends_classes`, `PA.2025.nontaxable_social_security_unemployment`, `PA.2025.interest_dividends_classes`, `PA.2024.pa_obligation_interest_exempt`, `PA.2025.pa_obligation_interest_exempt` |
+| `PA.reciprocity` | Reciprocal agreements with IN, MD, NJ, OH, VA, WV | `PA.2024.nonresident_nj_reciprocity_rent` |
 | `PA.other_credits.general` | Other PA credits (Schedule OC: EITC scholarship, neighborhood assistance, etc.) | `PA.2024.schedule_oc_two_awards_limited`, `PA.2025.schedule_oc_two_awards_limited` |
 | `RI.eitc` | Rhode Island earned income credit (16% of federal EITC, fully refundable) | `RI.2024.eic_one_child`, `RI.2025.eic_one_child`, `RI.2026.eic_one_child` |
 | `RI.child_dependent_credits` | Child and dependent care credit (25% of federal credit) | `RI.2024.child_care_25_percent` |
