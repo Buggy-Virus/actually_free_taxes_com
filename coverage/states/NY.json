@@ -263,12 +263,16 @@
       "id": "NY.credit_other_states",
       "category": "credit_other_states",
       "title": "Resident credit for tax paid to other states (IT-112-R)",
-      "form": "Form IT-112-R; Form IT-201, line 41",
-      "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
+      "form": "Form IT-112-R; IT-201 line 41, IT-203-ATT line 1",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/it112ri_2025.pdf",
       "status": "partial",
-      "engineAnchor": "legacyOtherStateCredit(ctx, L['39'], L['33'])",
-      "gap": "Line 41 uses the old generic formula (lower of the other state's tax and NY tax times the share of income), in whole dollars, until WP-M2 implements IT-112-R (and IT-112-C).",
-      "verified": null,
+      "engineAnchor": "function nyOtherStateCredit(ctx: StateContext, _rules: NyYearRules, home: OtherStateCreditHome): OtherStateCreditResult {",
+      "gap": "IT-112-R is figured per state on IT-201 (line 41) and for part-year residents on IT-203-ATT line 1: line 22B the income of the New York resident period sourced to the other state by the income split, limited to the income that state taxed; line 24 that state's tax less its credits (its return's creditBase); line 26 four places (may exceed 1); line 28 the smaller of 24 and 27, and on IT-201 not below the tax with the line 22B income excluded; Part 3 line 34 the smaller of the credits and the tax less the household credit. Remaining: Part 1 is not asked item by item; local taxes of the other state (WP-L packages), IT-112-C (Canadian provinces), PTET-like taxes (line 24b), the lump-sum separate tax and dual-resident rules are not offered; on IT-203 the exclusion floor of line 28 is not figured.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it112ri_2025.pdf",
+        "finding": "2025 and 2024 Form IT-112-R and instructions read 2026-12-03: column A all income items of IT-201 (part-year: IT-203 Federal amount column), column B items sourced to and taxed by the other jurisdiction (part-year: resident period only; interest and dividends from intangibles only when business-connected); line 24 the other state's tax less its credits; line 25 IT-201 line 39 less the household credit (IT-203 filers: line 40); line 26 = 22B / 22A rounded to four places, may exceed 1; line 28 lesser of 24 and 27, and the credit may not decrease the tax below the tax with the sourced income excluded; line 31 IT-201 line 39 (IT-203: line 46 plus IT-203-ATT line 20); line 34 to IT-201 line 41 or IT-203-ATT line 1."
+      },
       "engineFile": "src/state-rules/ny.ts"
     },
     {
@@ -278,19 +282,25 @@
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "not_applicable",
       "verified": null,
-      "notes": "New York has no reciprocal agreement with any state; nonresidents working in NY file IT-203 and claim a credit at home. The engine correctly lists no reciprocalWith for NY."
+      "notes": "WP-M2 (2026-12-03): New York has no reciprocal wage agreements and lists none; no other state's published list (MD, MN, MT, ND, NJ, WI, IA, DC read for this package; IL, IN, KY, MI, OH, PA, VA, WV from their earlier verified entries) names New York."
     },
     {
       "id": "NY.nonresident_sourcing",
       "category": "nonresident_sourcing",
       "title": "Nonresident return IT-203: income percentage method and convenience-of-employer rule",
       "form": "Form IT-203",
-      "authority": "https://www.tax.ny.gov/forms/current-forms/it/it203i.htm",
+      "authority": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) =>",
-      "gap": "Until WP-M2 the module keeps the old approximation: NY-source income less the standard deduction through the year's brackets. IT-203 (tax on all income times the NY-source ratio), the convenience-of-the-employer rule and IT-203-B are WP-M2.",
-      "verified": null,
-      "engineFile": "src/state-rules/ny.ts"
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form IT-203 (nonresident)', convenienceRule: true, compute: computeNyPartYear },",
+      "gap": "Form IT-203 for nonresidents is figured as for part-year residents (NY.part_year) with the New York State column the New York-source part of each line from the income split (W-2 New York state lines; 1099s, K-1s, rentals and business with a New York state or assigned to New York). IT-203-B Schedule A (panel ny-nonresident-wages) reallocates a W-2's wages by days worked in New York, with days worked at home counted as New York days unless the home office is a bona fide employer office (convenience of the employer). Remaining: the bona fide employer office test is the filer's own answer (the factors in TSB-M-06(5)I are not asked); Schedule A lines 2-4 (other allocations), IT-203-B Schedule B (real property), IT-203-C, IT-203-F and the New York City and Yonkers nonresident earnings tax are not offered; additions and subtractions follow the line they modify.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+        "finding": "2025 and 2024 IT-203 instructions and IT-203-B read 2026-12-03: one form for nonresidents and part-year residents; New York State amount column = New York-source income for a nonresident; lines 32-44 as a full-year resident; line 45 income percentage (four places); line 46 allocated tax. IT-203-B Schedule A: 1a total days, 1b-1f nonworking days, 1g total, 1h days worked, 1i days worked outside New York State, 1j days worked at home included in 1i, 1k = 1i - 1j, 1l = 1h - 1k, 1n = 1l / 1m (four places), 1p = 1o x 1n; days worked at home are New York days unless the home office is a bona fide employer office. Nonresidents may claim IT-215 / IT-216 but the refundable part is figured on resident-period income."
+      },
+      "engineFile": "src/state-rules/ny.ts",
+      "testFile": "coverage/cases/states/NY.json",
+      "testAnchor": "NY.2025.nonresident_convenience_rule_it203b"
     },
     {
       "id": "NY.part_year",
@@ -299,7 +309,7 @@
       "form": "Form IT-203 lines 1-66, IT-203-ATT, IT-215 lines 18-26, IT-216 lines 15-22; Form IT-360.1 (NYC)",
       "authority": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
       "status": "partial",
-      "gap": "Form IT-203 for part-year residents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; the 2026 IT-203 is not published): Federal and New York State amount columns of lines 1-19 from the residency split (W-2 state lines; other items by days unless assigned), lines 32-44 as a full-year resident (deduction and dependent exemptions in full, household credit, IT-216 child care credit as entered, IT-215 earned income credit), line 45 income percentage (four places, may exceed 1), line 46 allocated tax, IT-203-ATT lines 20-33, and the refundable excess child care and earned income credits (IT-216 lines 15-22, IT-215 lines 18-26) by Column D line 19 over federal AGI. Remaining: the New York State column of additions and subtractions (lines 20-29) follows the split of the income line each relates to, and typed totals (other IT-225 modifications, 529) are split by days; the special accrual rules on moving in or out are not applied (the user must assign accrued items to a period); IT-203-B wage allocation for a nonresident period (WP-M2); the resident credit (IT-112-R, IT-203-ATT line 1) for part-year residents is WP-M2; New York City and Yonkers part-year taxes (IT-360.1, lines 51-55), the NYC school tax credit and NYC and Yonkers withholding are WP-L1; the Empire State child credit is not allowed (full-year residents only, IT-213-I 2024 and 2025).",
+      "gap": "Form IT-203 for part-year residents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures; the 2026 IT-203 is not published): Federal and New York State amount columns of lines 1-19 from the residency split (W-2 state lines; other items by days unless assigned), lines 32-44 as a full-year resident (deduction and dependent exemptions in full, household credit, IT-216 child care credit as entered, IT-215 earned income credit), line 45 income percentage (four places, may exceed 1), line 46 allocated tax, IT-203-ATT lines 20-33, and the refundable excess child care and earned income credits (IT-216 lines 15-22, IT-215 lines 18-26) by Column D line 19 over federal AGI. Remaining: the New York State column of additions and subtractions (lines 20-29) follows the split of the income line each relates to, and typed totals (other IT-225 modifications, 529) are split by days; the special accrual rules on moving in or out are not applied (the user must assign accrued items to a period); IT-203-B wage allocation is offered to nonresidents only (panel ny-nonresident-wages), not for the nonresident period of a part-year return; the resident credit (IT-112-R) is figured on IT-203-ATT line 1 (see NY.credit_other_states); New York City and Yonkers part-year taxes (IT-360.1, lines 51-55), the NYC school tax credit and NYC and Yonkers withholding are WP-L1; the Empire State child credit is not allowed (full-year residents only, IT-213-I 2024 and 2025).",
       "verified": {
         "date": "2026-12-01",
         "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
