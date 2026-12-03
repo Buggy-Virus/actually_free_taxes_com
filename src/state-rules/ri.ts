@@ -28,14 +28,18 @@
  *
  * Part-year residents (WP-M1): Form RI-1040NR with RI Schedule III, `computeRiPartYear`.
  *
- * Left to other packages: nonresident returns (RI-1040NR Schedule II, WP-M2; the nonresident tax below is the old
- * approximation), the credit for income taxes paid to other states (RI Schedule II and RI-1040MU, WP-M2: the
- * generic formula is used), the individual mandate penalty worksheet (a typed amount), TDI (WP-P) and the return itself.
+ * Nonresidents and the credit for income taxes paid to other states (WP-M2), read 2026-12-03 in the 2024 and 2025
+ * RI-1040NR and RI-1040 instructions and the 2025 RI-1040NR vendor test scenarios (2025-11/2025_1040NR_Tests.pdf): Form
+ * RI-1040NR with RI Schedule II for a nonresident (`computeRiPartYear`), RI-1040 Schedule II (lines 23-29) for a resident
+ * and RI Schedule III Part 2 (lines 17-28) for a part-year resident (`riOtherStateCredit`). Rhode Island has no
+ * reciprocal agreement (no exception for any home state in the RI-1040NR instructions).
+ *
+ * Left to other packages: the individual mandate penalty worksheet (a typed amount), TDI (WP-P) and the return itself.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { formRatio } from './residency.js';
-import { bracketTax, dollars, legacyOtherStateCredit, num, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, otherStateBase, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, r2, sourcedWhileResident, stateWithholding } from './common.js';
 
 const RIDOT = 'https://tax.ri.gov/sites/g/files/xkgbur541/files';
 
@@ -307,7 +311,13 @@ function computeRi(ctx: StateContext, rules: RiYearRules): StateComputation {
   lines['22'] = Math.min(lines['8'], lines['21']);
   lines['9a'] = lines['22'];
   lines['23'] = r2(lines['8'] - lines['9a']);
-  const osc = legacyOtherStateCredit(ctx, lines['23'], Math.max(0, lines['3']));
+  // RI Schedule II (line 9b), for a resident only: a part-year or nonresident return that uses this computation as its
+  // base takes Schedule III Part 2, or none.
+  const osc: OtherStateCreditResult = ctx.residency === 'resident'
+    ? riOtherStateCredit(ctx, rules, { tax: lines['23'], income: Math.max(0, lines['3']) })
+    : { total: 0, credited: [], lines: {}, notes: [] };
+  Object.assign(lines, osc.lines);
+  notes.push(...osc.notes);
   lines['9b'] = Math.min(lines['23'], r2(osc.total));
   lines['9c'] = r2(pos(tx.otherCredits));
   lines['9d'] = r2(lines['9a'] + lines['9b'] + lines['9c']);
@@ -395,7 +405,7 @@ function computeRi(ctx: StateContext, rules: RiYearRules): StateComputation {
   const nonref = (id: string, line: string, label: string, amount: number): StateCredit => ({ id, line, label, amount, refundable: false });
   const credits: StateCredit[] = [
     nonref('child_care', '9a', 'RI percentage of the federal child and dependent care credit (25%)', lines['9a']),
-    nonref('other_states', '9b', 'Credit for income taxes paid to other states (generic formula until WP-M2)', lines['9b']),
+    nonref('other_states', '9b', 'Credit for income taxes paid to other states (RI Schedule II)', lines['9b']),
     nonref('other_credits', '9c', 'Other Rhode Island credits (Schedule CR)', lines['9c']),
     { id: 'property_tax_relief', line: '14c', label: 'Property tax relief credit (RI-1040H)', amount: lines['14c'], refundable: true },
     { id: 'eitc', line: '14d', label: 'Rhode Island earned income credit (16% of federal)', amount: lines['14d'], refundable: true },
@@ -441,7 +451,77 @@ function computeRi(ctx: StateContext, rules: RiYearRules): StateComputation {
     steps,
     notes,
     creditedStates: osc.credited,
+    // What another state's credit reads: modified federal AGI (line 3) and the tax after credits (line 10a).
+    creditBase: { income: lines['3'], tax: lines['10a'] },
   };
+}
+
+/**
+ * The credit for income taxes paid to other states.
+ * Resident, RI-1040 Schedule II (lines 23-29): line 23 = `home.tax` (line 8 less Schedule I); per state (RI-1040MU when
+ * there are several, lines prefixed `II-<state>-`) the income derived from the other state (the income on that state's
+ * return) and the tentative credit line 23 x income / line 25 (four places, at most 1.0000), limited to the tax due and
+ * paid there; line 24 the total income, line 25 = `home.income` (modified federal AGI, line 3), line 26 = 24 / 25, line 27
+ * = 23 x 26, line 28 the tax paid (one state) or the total of the per-state credits (RI-1040MU line 30, this session's
+ * reading: RI-1040MU itself was not read), line 29 the smallest of 23, 27 and 28. In cents, as the rest of RI-1040 here.
+ * Part-year resident, RI Schedule III Part 2 (lines 17-28, lines prefixed `III-<state>-`, one calculation per state as
+ * RI-1040NR-MU asks): line 17 = `home.tax` (Schedule III line 16), line 18 the income of the resident period taxed by the
+ * other state (included in line 10 column B), line 19 = `home.income` (line 13), line 20 = 18 / 19, line 21 = 17 x 20,
+ * line 22 the tax due and paid there, line 23 = line 18, line 24 the other state's adjusted gross income (the income on
+ * its return), line 25 = 23 / 24, line 26 = 22 x 25, line 27 the smallest of 17, 21 and 26. Ratios four places, at most
+ * 1.0000 (the vendor test 3 prints .8305 for line 20). Nonresidents get none.
+ */
+function riOtherStateCredit(ctx: StateContext, _rules: RiYearRules, home: OtherStateCreditHome): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (ctx.residency === 'nonresident') return out;
+  const ratio = (n: number, d: number) => (n <= 0 ? 0 : d <= 0 || n >= d ? 1 : Math.round((n / d) * 10000 + 1e-9) / 10000);
+  const returns = creditableReturns(ctx);
+  if (ctx.residency === 'part_year') {
+    returns.forEach(r => {
+      const base = otherStateBase(r);
+      const otherAgi = Math.max(0, dollars(base.income));
+      const l18 = Math.max(0, Math.min(dollars(sourcedWhileResident(ctx, r)['11'] || 0), otherAgi, home.income));
+      if (l18 <= 0) return;
+      const l20 = ratio(l18, home.income);
+      const l21 = dollars(home.tax * l20);
+      const l22 = Math.max(0, dollars(base.tax));
+      const l25 = ratio(l18, otherAgi);
+      const l26 = dollars(l22 * l25);
+      const l27 = Math.max(0, Math.min(home.tax, l21, l26));
+      const k = `III-${r.state}-`;
+      Object.assign(out.lines, { [`${k}17`]: home.tax, [`${k}18`]: l18, [`${k}19`]: home.income, [`${k}20-x10000`]: Math.round(l20 * 10000), [`${k}21`]: l21, [`${k}22`]: l22, [`${k}23`]: l18, [`${k}24`]: otherAgi, [`${k}25-x10000`]: Math.round(l25 * 10000), [`${k}26`]: l26, [`${k}27`]: l27 });
+      out.credited.push({ fromState: r.state, sourceTaxPaid: l22, homeAttributableTax: l21, creditAllowed: l27 });
+      out.total += l27;
+    });
+    out.total = Math.min(out.total, home.tax);
+    if (out.credited.length) out.notes.push('RI Schedule III Part 2: line 18 is the income of your Rhode Island resident period sourced to and taxed by the other state, and lines 22 and 24 are that state\'s tax and income as this app figures them (not your W-2 withholding).' + (out.credited.length > 1 ? ' With two or more states, attach Form RI-1040NR-MU; each state is figured separately here.' : ''));
+    return out;
+  }
+  let income = 0;
+  returns.forEach(r => {
+    const base = otherStateBase(r);
+    const inc = Math.max(0, dollars(base.income));
+    if (inc <= 0) return;
+    const tax = Math.max(0, r2(base.tax));
+    const tentative = r2(home.tax * ratio(inc, home.income));
+    const credit = Math.min(tentative, tax);
+    const k = `II-${r.state}-`;
+    Object.assign(out.lines, { [`${k}24`]: inc, [`${k}27`]: tentative, [`${k}28`]: tax, [`${k}30`]: credit });
+    out.credited.push({ fromState: r.state, sourceTaxPaid: tax, homeAttributableTax: tentative, creditAllowed: credit });
+    income += inc;
+  });
+  if (!out.credited.length) return out;
+  const r26 = ratio(income, home.income);
+  out.lines['23'] = home.tax;
+  out.lines['24'] = income;
+  out.lines['25'] = home.income;
+  out.lines['26-x10000'] = Math.round(r26 * 10000);
+  out.lines['27'] = r2(home.tax * r26);
+  out.lines['28'] = out.credited.length > 1 ? out.credited.reduce((t, c) => t + c.creditAllowed, 0) : out.credited[0].sourceTaxPaid;
+  out.lines['29'] = Math.max(0, Math.min(home.tax, out.lines['27'], out.lines['28']));
+  out.total = out.lines['29'];
+  out.notes.push('RI Schedule II: line 24 is the income on the other state\'s return and line 28 that state\'s tax as this app figures them (not your W-2 withholding); attach a signed copy of the other return.' + (out.credited.length > 1 ? ' With two or more states, Form RI-1040MU figures each state separately (lines II-<state>-24 to -30 here) and Schedule II takes the totals.' : ''));
+  return out;
 }
 
 /**
@@ -461,9 +541,15 @@ const RI_S3_ROWS: [string, string[]][] = [
  * nonresident period, over line 12 column A, four places, between 0 and 1). The earned income credit is 16% of the
  * federal credit times the same allocation (Schedule EIC lines 35-39). Sources: 2024 and 2025 RI-1040NR instructions
  * (pp. I-4 to I-9), 2025 RI-1040NR, 2025 RI Schedule III, 2025 RI-1040NR vendor test scenarios.
+ *
+ * WP-M2: the same form for a nonresident with RI Schedule II Part 1 (lines 1-15: column A Rhode Island-source income,
+ * the residency split with nothing received as a resident; column B the federal amounts; line 13 = 12A / 12B, four
+ * places, between 0 and 1; line 15 = line 14 (line 10) x line 13 in whole dollars, as vendor test 1 prints 6,672 x .8511 =
+ * 5,679), and RI Schedule III Part 2 (lines 17-28) for a part-year resident.
  */
 function computeRiPartYear(ctx: StateContext, rules: RiYearRules): StateComputation {
-  const py = ctx.partYear!;
+  const nr = ctx.residency === 'nonresident';
+  const py = (nr ? ctx.nonresident : ctx.partYear)!;
   const full = computeRi(ctx, rules);
   const F = full.lines;
   const L: Record<string, number> = {};
@@ -500,7 +586,7 @@ function computeRiPartYear(ctx: StateContext, rules: RiYearRules): StateComputat
   let modB = r2(related.reduce((t, [v, keys]) => t + v * shareOf(keys, 'resident'), 0) + byDays * py.dayShare);
   let modD = r2(related.reduce((t, [v, keys]) => t + v * shareOf(keys, 'sourced'), 0));
   const entered = panelRows(ctx, 'ri-part-year')[0] || {};
-  const enteredB = String(entered.modsMethod || 'auto') === 'entered';
+  const enteredB = !nr && String(entered.modsMethod || 'auto') === 'entered';
   if (enteredB) { modB = r2(num(entered.modsResidentPeriod)); modD = r2(num(entered.modsNonresidentRiSource)); }
   L['S3-11A'] = r2(num(F['2']));
   L['S3-11B'] = modB;
@@ -509,8 +595,15 @@ function computeRiPartYear(ctx: StateContext, rules: RiYearRules): StateComputat
   (['A', 'B', 'C', 'D'] as const).forEach(c => { L[`S3-12${c}`] = r2(L[`S3-10${c}`] + L[`S3-11${c}`]); });
   // Lines 13-16. "If line 13 is greater than line 12, Column A, enter 1.0000. If zero or less, enter 0.0000."
   L['S3-13'] = r2(L['S3-12B'] + L['S3-12D']);
-  const pct = L['S3-12A'] > 0 ? formRatio(L['S3-13'], L['S3-12A'], 4) : (L['S3-13'] > 0 ? 1 : 0);
+  let pct = L['S3-12A'] > 0 ? formRatio(L['S3-13'], L['S3-12A'], 4) : (L['S3-13'] > 0 ? 1 : 0);
   L['S3-14-x10000'] = Math.round(pct * 10000);
+  if (nr) {
+    // RI Schedule II Part 1: column A is Schedule III's column D (Rhode Island sources), column B its column A (federal).
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', '10', '11', '12'].forEach(k => { L[`II-${k}A`] = L[`S3-${k}D`]; L[`II-${k}B`] = L[`S3-${k}A`]; });
+    pct = L['II-12B'] > 0 ? formRatio(L['II-12A'], L['II-12B'], 4) : (L['II-12A'] > 0 ? 1 : 0);
+    L['II-13-x10000'] = Math.round(pct * 10000);
+    Object.keys(L).filter(k => k.startsWith('S3-')).forEach(k => { delete L[k]; });
+  }
 
   // ---- RI-1040NR lines 1-10, as on the resident return; Schedule I (lines 22-25) the same as RI-1040 lines 20-22.
   ['1', '2', '3', '4', '5', '6', '7', '8'].forEach(k => { L[k] = num(F[k]); });
@@ -520,11 +613,28 @@ function computeRiPartYear(ctx: StateContext, rules: RiYearRules): StateComputat
   L['25'] = num(F['22']);
   L['9'] = L['25'];
   L['10'] = Math.max(0, r2(L['8'] - L['9']));
-  L['S3-15'] = L['10'];
-  // Line 16 in whole dollars, as the 2025 vendor test scenarios print it (Test 2: 4,361 x 0.8105 = 3,535; Test 3:
-  // 1,728 x 0.6787 = 1,173).
-  L['S3-16'] = dollars(L['S3-15'] * pct);
-  L['11'] = L['S3-16'];
+  let osc: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (nr) {
+    L['II-14'] = L['10'];
+    L['II-15'] = dollars(L['II-14'] * pct);
+    L['11'] = L['II-15'];
+  } else {
+    L['S3-15'] = L['10'];
+    // Line 16 in whole dollars, as the 2025 vendor test scenarios print it (Test 2: 4,361 x 0.8105 = 3,535; Test 3:
+    // 1,728 x 0.6787 = 1,173).
+    L['S3-16'] = dollars(L['S3-15'] * pct);
+    // Part 2 (lines 17-28): the credit for income taxes paid to another state on income of the resident period.
+    osc = riOtherStateCredit(ctx, rules, { tax: L['S3-16'], income: Math.max(0, L['S3-13']) });
+    if (osc.credited.length) {
+      Object.assign(L, osc.lines);
+      L['S3-17'] = L['S3-16'];
+      L['S3-27'] = Math.min(L['S3-17'], dollars(osc.total));
+      L['S3-28'] = L['S3-17'] - L['S3-27'];
+      L['11'] = L['S3-28'];
+    } else {
+      L['11'] = L['S3-16'];
+    }
+  }
   L['12'] = num(F['9c']);
   L['13a'] = Math.max(0, r2(L['11'] - L['12']));
   L['13b'] = num(F['10b']);
@@ -553,18 +663,26 @@ function computeRiPartYear(ctx: StateContext, rules: RiYearRules): StateComputat
 
   // ---- Notes.
   const notes: string[] = [];
-  notes.push(`Part-year resident (Rhode Island ${py.label}): Form RI-1040NR figures the tax on all your income as a resident would (line 10, ${L['10'].toLocaleString('en-US')}) and keeps the Schedule III allocation (line 14, ${pct.toFixed(4)}): your modified AGI of the resident period plus Rhode Island-source income of the nonresident period, over your whole modified AGI.`);
-  notes.push('Rhode Island taxes the income you received while a resident plus income from Rhode Island sources while a nonresident (RI-1040NR instructions, "Total Rhode Island income of a part-year resident"). Income not assigned on the "Moved during the year?" panel is split by days of residence, which is only an approximation: assign each item to the period you received it in, and mark income earned in Rhode Island while living elsewhere with the state RI.');
-  if (enteredB) notes.push('Schedule III line 11: the modifications of columns B and D are the amounts you entered.');
+  if (nr) {
+    notes.push(`Nonresident: Form RI-1040NR figures the tax on all your income as a resident would (line 10, ${L['10'].toLocaleString('en-US')}) and keeps the RI Schedule II allocation (line 13, ${pct.toFixed(4)}): your Rhode Island-source modified income over your whole modified AGI.`);
+    notes.push('RI Schedule II line 1 is your W-2 Rhode Island wages (box 16). If you worked in and outside Rhode Island and your employer does not report the Rhode Island part, allocate the wages by days worked in Rhode Island over all working days (RI Schedule II Part 2, not figured here) and enter the result on the W-2 state line. Interest and dividends count only when they come from Rhode Island sources (assign them to Rhode Island).');
+    if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('A nonresident gets no Rhode Island credit for tax paid to another state: Schedule III Part 2 is for part-year residents.');
+  } else {
+    notes.push(`Part-year resident (Rhode Island ${py.label}): Form RI-1040NR figures the tax on all your income as a resident would (line 10, ${L['10'].toLocaleString('en-US')}) and keeps the Schedule III allocation (line 14, ${pct.toFixed(4)}): your modified AGI of the resident period plus Rhode Island-source income of the nonresident period, over your whole modified AGI.`);
+  }
+  notes.push(...osc.notes);
+  if (!nr) notes.push('Rhode Island taxes the income you received while a resident plus income from Rhode Island sources while a nonresident (RI-1040NR instructions, "Total Rhode Island income of a part-year resident"). Income not assigned on the "Moved during the year?" panel is split by days of residence, which is only an approximation: assign each item to the period you received it in, and mark income earned in Rhode Island while living elsewhere with the state RI.');
+  if (nr) { if (L['II-11B']) notes.push('RI Schedule II line 11: the Schedule M modifications of column A follow the Rhode Island-source share of the income line they relate to; the others are left out of column A.'); }
+  else if (enteredB) notes.push('Schedule III line 11: the modifications of columns B and D are the amounts you entered.');
   else if (L['S3-11A']) notes.push('Schedule III line 11: each Schedule M modification is split between the columns in the proportion of the income line it relates to (others by days of residence). Enter the amounts attributable to each period on the "Rhode Island part-year resident (Schedule III)" panel if they differ.');
   if (num(F['14c'])) notes.push('Property tax relief credit (RI-1040H): it requires domicile in Rhode Island for the whole year and has no line on Form RI-1040NR, so it is not claimed.');
   if (num(F['14e'])) notes.push('Residential lead paint credit: Form RI-1040NR has no line for it (RI-1040 line 14e), so it is not counted here.');
-  if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for income taxes paid to another state on income of the Rhode Island resident period (Schedule III Part 2, RI-1040NR-MU) is not figured for a part-year resident yet (WP-M2).');
   if (L['15b']) notes.push('Individual mandate penalty (line 15b): only the months you and your household lived in Rhode Island count.');
   if (L['18a'] > 250) notes.push('If you owe more than $250 after withholding and credits, underestimating interest may apply (Form RI-2210 / RI-2210A), not figured here.');
   rules.provisional.forEach(n => notes.push(n));
 
   const credits: StateCredit[] = [
+    { id: 'other_states', line: 'S3-27', label: 'Credit for income taxes paid to another state (RI Schedule III Part 2)', amount: num(L['S3-27']), refundable: false },
     { id: 'other_credits', line: '12', label: 'Other Rhode Island credits (Schedule CR)', amount: L['12'], refundable: false },
     { id: 'eitc', line: '17d', label: 'Rhode Island earned income credit (16% of federal, times the Schedule III allocation)', amount: L['17d'], refundable: true },
   ].filter(c => c.amount > 0);
@@ -579,9 +697,11 @@ function computeRiPartYear(ctx: StateContext, rules: RiYearRules): StateComputat
   const steps: StateLine[] = [
     step('1', 'Federal AGI'), step('2', 'Net modifications (Schedule M)'), step('3', 'Modified federal AGI'), step('4', 'Rhode Island standard deduction'),
     step('6', 'Exemptions'), step('7', 'Rhode Island taxable income'), step('8', 'Rhode Island income tax'), step('9', 'Allowable federal credit (Schedule I)'),
-    step('10', 'Tax before allocation'), step('S3-12B', 'Modified AGI, resident period (Schedule III column B)'),
-    step('S3-12D', 'Rhode Island-source modified AGI, nonresident period (column D)'), step('S3-13', 'Total Rhode Island income'),
-    step('S3-14-x10000', 'Allocation (x 10,000)'), step('11', 'Rhode Island allocated income tax'), step('12', 'Other Rhode Island credits'),
+    step('10', 'Tax before allocation'),
+    ...(nr ? [step('II-12A', 'Modified Rhode Island source income (Schedule II column A)'), step('II-12B', 'Modified federal AGI (column B)'), step('II-13-x10000', 'Allocation (x 10,000)')]
+      : [step('S3-12B', 'Modified AGI, resident period (Schedule III column B)'), step('S3-12D', 'Rhode Island-source modified AGI, nonresident period (column D)'),
+        step('S3-13', 'Total Rhode Island income'), step('S3-14-x10000', 'Allocation (x 10,000)'), step('S3-16', 'Tax after allocation'), step('S3-27', 'Credit for tax paid to another state (Part 2)')]),
+    step('11', 'Rhode Island allocated income tax'), step('12', 'Other Rhode Island credits'),
     step('16a', 'Total tax and checkoff contributions'), step('17a', 'Rhode Island tax withheld'), step('17d', 'Earned income credit'),
     step('17f', 'Total payments and credits'), step('18a', 'Amount due'), step('19', 'Overpayment'), step('20', 'Refund'),
   ];
@@ -590,11 +710,16 @@ function computeRiPartYear(ctx: StateContext, rules: RiYearRules): StateComputat
     filingStatus: full.filingStatus,
     filingStatusLabel: full.filingStatusLabel,
     startingPoint: { label: 'RI-1040NR line 1: federal AGI', amount: L['1'] },
-    stateIncome: L['S3-13'],
+    stateIncome: nr ? L['II-12A'] : L['S3-13'],
+    creditedStates: osc.credited,
+    // What another state's credit reads: the Rhode Island income (Schedule II line 12A / Schedule III line 13) and the
+    // tax after credits (line 13a).
+    creditBase: { income: nr ? L['II-12A'] : L['S3-13'], tax: L['13a'] },
     deductions: L['4'],
     exemptions: L['6'],
     taxableIncome: L['7'],
-    taxBeforeCredits: L['11'],
+    // Before the Part 2 credit, which is listed in `credits` (line 11 is after it).
+    taxBeforeCredits: nr ? L['11'] : L['S3-16'],
     credits,
     otherTaxes,
     payments,
@@ -716,7 +841,11 @@ export const RI: StateModule<RiYearRules> = {
   years: RI_RULES,
   computeResident: computeRi,
   partYear: { method: 'income_ratio', form: 'Form RI-1040NR with RI Schedule III (part-year resident)', compute: computeRiPartYear },
-  // Pre-M2: Rhode Island-source income less the old table's standard deduction (no exemptions), on the year's schedule.
+  // WP-M2: Form RI-1040NR with RI Schedule II for a nonresident; RI-1040 Schedule II and Schedule III Part 2.
+  nonresident: { method: 'income_ratio', form: 'Form RI-1040NR with RI Schedule II (nonresident)', compute: computeRiPartYear },
+  otherStateCredit: { form: 'RI-1040 Schedule II (RI-1040MU); RI-1040NR Schedule III Part 2 (RI-1040NR-MU)', compute: riOtherStateCredit },
+  // The old table's nonresident approximation. Not used while `nonresident` is set: Rhode Island-source income less the
+  // old table's standard deduction (no exemptions), on the year's schedule.
   legacyNonresidentTax: (sourced, status, rules) => {
     const deduction = LEGACY_DEDUCTION[riFilingStatus(status)];
     const taxable = Math.max(0, sourced - deduction);
