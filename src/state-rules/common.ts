@@ -3,6 +3,7 @@
  */
 import type { BracketDef, TaxAppState, StatePanelItem, StateReturnCalculation } from '../types.js';
 import type { StateContext, StateDocument, StatePanelDef, StatePayment } from './types.js';
+import { incomeSourcedWhileResident } from './residency.js';
 
 /** Round to cents. */
 export const r2 = (n: number): number => Math.round(n * 100) / 100;
@@ -142,6 +143,8 @@ export function legacyOtherStateCredit(ctx: StateContext, residentTax: number, r
   const credited: { fromState: string; sourceTaxPaid: number; homeAttributableTax: number; creditAllowed: number }[] = [];
   let total = 0;
   for (const nr of ctx.otherStateReturns as StateReturnCalculation[]) {
+    // WP-M2: a state that credits this state's tax on its nonresident return (a reverse credit) gets no credit here.
+    if (nr.reverseCreditFor === ctx.code) continue;
     if (nr.stateTaxLiability > 0 && !nr.reciprocityExemption && nr.hasIncomeTax) {
       const ratio = residentIncome > 0 ? Math.min(1.0, nr.stateWages / residentIncome) : 0;
       const homeAttributable = r2(residentTax * ratio);
@@ -153,4 +156,57 @@ export function legacyOtherStateCredit(ctx: StateContext, residentTax: number, r
     }
   }
   return { total: r2(total), credited };
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// WP-M2: helpers for a state's own credit for tax paid to other states.
+// ---------------------------------------------------------------------------------------------------------------------
+
+/**
+ * Another state's return as a credit schedule reads it: the entire income its tax is imposed on and its tax net of its
+ * own credits (other than credits for tax paid to other states). Module returns give it (`creditBase`); a legacy return
+ * falls back to its income and liability.
+ */
+export function otherStateBase(r: StateReturnCalculation): { income: number; tax: number } {
+  return r.creditBase ? { income: r.creditBase.income, tax: r.creditBase.tax } : { income: r.stateWages, tax: r.stateTaxLiability };
+}
+
+/** The other states' returns a resident credit may look at: tax owed, not exempt by reciprocity, not a reverse credit to this state. */
+export function creditableReturns(ctx: StateContext): StateReturnCalculation[] {
+  return (ctx.otherStateReturns as StateReturnCalculation[]).filter(r => r.state !== ctx.code && r.hasIncomeTax && !r.reciprocityExemption
+    && r.reverseCreditFor !== ctx.code && otherStateBase(r).tax > 0);
+}
+
+/**
+ * Income received while a resident of this state and sourced to `other` (the double-taxed income), from the engine's
+ * income split (`ctx.allocation`): by allocation line, with '11' the adjusted gross income. Without a split (a test
+ * context), the other return's own income stands in for line '11'.
+ */
+export function sourcedWhileResident(ctx: StateContext, other: StateReturnCalculation): Record<string, number> {
+  if (!ctx.allocation) return { '11': otherStateBase(other).income };
+  return incomeSourcedWhileResident(ctx.allocation.items, ctx.federal, ctx.code, other.state);
+}
+
+/**
+ * The usual two-ratio limit of a credit for tax paid to another state, line by line as most schedules print it (AZ Form
+ * 309 lines 7-17, CA Schedule S lines 2-12): the home tax times double-taxed income over home income, and the other
+ * state's tax times double-taxed income over the income it taxed; the credit is the smaller. Each ratio is rounded to
+ * `decimals` places and capped at `maxRatio` (1 on most forms); each product is rounded by `round`.
+ */
+export function twoRatioCredit(o: {
+  homeTax: number; homeIncome: number; doubleTaxedHome: number;
+  otherTax: number; otherIncome: number; doubleTaxedOther: number;
+  decimals: number; round: (n: number) => number; maxRatio?: number;
+}): { homeRatio: number; homeShare: number; otherRatio: number; otherShare: number; credit: number } {
+  const ratio = (n: number, d: number) => {
+    if (n <= 0) return 0;
+    if (d <= 0) return o.maxRatio ?? 1;
+    const f = Math.pow(10, o.decimals);
+    return Math.min(o.maxRatio ?? 1, Math.round((n / d) * f + 1e-9) / f);
+  };
+  const homeRatio = ratio(o.doubleTaxedHome, o.homeIncome);
+  const otherRatio = ratio(o.doubleTaxedOther, o.otherIncome);
+  const homeShare = o.round(Math.max(0, o.homeTax) * homeRatio);
+  const otherShare = o.round(Math.max(0, o.otherTax) * otherRatio);
+  return { homeRatio, homeShare, otherRatio, otherShare, credit: Math.max(0, Math.min(homeShare, otherShare)) };
 }

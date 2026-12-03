@@ -1153,6 +1153,20 @@ export interface StateReturnCalculation extends CalculationResult {
   creditedStates: StateOtherStateCredit[];
   reciprocityExemption: boolean;
   reciprocityNote?: string;
+  /**
+   * WP-M2: what another state's credit for tax paid to this state reads. `income` is the entire income on which this
+   * state's tax is imposed (a nonresident's state-source adjusted gross income; a resident's adjusted gross income),
+   * `tax` the tax net of every credit except credits for tax paid to other states. Missing on legacy returns: readers
+   * fall back to `stateWages` and `stateTaxLiability`.
+   */
+  creditBase?: { income: number; tax: number };
+  /**
+   * WP-M2: set on a nonresident return when this state gives the filer's home state's tax a credit (a reverse credit:
+   * Arizona for residents of CA, IN, OR and VA). The home state then gives no credit for this state's tax.
+   */
+  reverseCreditFor?: string;
+  /** WP-M2: the nonresident return is the old approximation (the state has no nonresident method yet). */
+  nonresidentApproximation?: boolean;
   stateTaxLiability: number;
   localTaxLiability: number;
   stateWithholding: number;

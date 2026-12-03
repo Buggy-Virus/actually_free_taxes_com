@@ -13,7 +13,7 @@ import type {
   FilingStatus, IncomeSourceType, PanelSectionCategory, PanelSize, PersonRole, StatePanelItem, StateReturnCalculation,
   TaxAppState, TaxCalculationSummary, TaxYear,
 } from '../types.js';
-import type { PartYearInfo } from './residency.js';
+import type { AllocatedItem, NonresidentInfo, PartYearInfo, ResidencyPlan } from './residency.js';
 
 /**
  * How a state taxes a part-year resident (WP-M1). Each module that figures part-year returns names its method:
@@ -44,6 +44,72 @@ export interface StatePartYear<R extends StateYearRulesBase = StateYearRulesBase
   usesDaySplit?: boolean;
 }
 
+/**
+ * How a state taxes a nonresident (WP-M2), the same three methods as part-year returns:
+ * - 'income_ratio': tax on all income as if a resident, times the state's share of income (NY IT-203, CA 540NR).
+ * - 'prorated_deductions': only state-source income is taxed; deductions, exemptions and credits are prorated by the
+ *   share of income (AZ 140NR).
+ * - 'separate_schedule': only state-source income is taxed on the state's own schedule, nothing prorated (PA-40).
+ */
+export type NonresidentMethod = PartYearMethod;
+
+/** A module's nonresident return (WP-M2). Optional: without it the engine keeps the old approximation and says so. */
+export interface StateNonresident<R extends StateYearRulesBase = StateYearRulesBase> {
+  method: NonresidentMethod;
+  /** The form a nonresident files (shown as the return's form), e.g. 'Form IT-203'. */
+  form: string;
+  /**
+   * True when the state sources a nonresident's wages for days worked at home outside the state to the state unless
+   * the employer required it (New York's convenience-of-the-employer rule). The module applies it; the flag is for
+   * the guide, the registry and the notes.
+   */
+  convenienceRule?: boolean;
+  /**
+   * The nonresident return. `ctx.residency` is 'nonresident' and `ctx.nonresident` holds the state's sourced part of
+   * each federal income line (the part-year shape, with nothing received as a resident; wages left out when a
+   * reciprocal agreement covers them). `ctx.otherStateReturns` is empty, except when the engine figures the return
+   * again for a reverse credit: then it holds the home state's return.
+   */
+  compute(ctx: StateContext, rules: R): StateComputation;
+}
+
+/**
+ * A module's credit for tax paid to other states on the state's own schedule (WP-M2). Optional: a module without it
+ * keeps `legacyOtherStateCredit` and the engine adds a note that the credit is the generic formula.
+ */
+export interface StateOtherStateCredit<R extends StateYearRulesBase = StateYearRulesBase> {
+  /** The schedule, e.g. 'Form IT-112-R', 'Schedule S', 'Schedule G-L', 'Form 309'. */
+  form: string;
+  /**
+   * States whose residents this state, as the source state, credits on its nonresident return for the tax they pay at
+   * home (a reverse credit: Arizona for CA, IN, OR, VA; California for AZ, GU, OR, VA). The engine figures those
+   * nonresident returns again after the home state's return, with that return in `ctx.otherStateReturns`, and marks
+   * them so that the home state gives no credit for them.
+   */
+  nonresidentCreditFor?: string[];
+  /**
+   * The resident (and part-year) credit, figured from `ctx.otherStateReturns` on the state's schedule. The module's own
+   * resident and part-year computations call it where their form takes the credit; the engine never calls it.
+   */
+  compute(ctx: StateContext, rules: R, home: OtherStateCreditHome): OtherStateCreditResult;
+}
+
+/** The home state's side of a credit computation: its tax and income as the schedule defines them. */
+export interface OtherStateCreditHome {
+  /** Tax the credit is limited by (the schedule's "tax liability" line, after the credits the schedule takes first). */
+  tax: number;
+  /** Income the home tax is imposed on (the schedule's denominator: AGI, or the state's own income measure). */
+  income: number;
+}
+
+/** A credit for tax paid to other states, by state, with the schedule's lines (prefixed per state by the module). */
+export interface OtherStateCreditResult {
+  total: number;
+  credited: { fromState: string; sourceTaxPaid: number; homeAttributableTax: number; creditAllowed: number }[];
+  lines: Record<string, number>;
+  notes: string[];
+}
+
 /** The federal return as computed, before any state return. Modules read AGI, taxable income, credits etc. from it. */
 export type FederalResult = Omit<TaxCalculationSummary, 'stateReturnsCalc' | 'unifiedSummaryCalc'>;
 
@@ -72,6 +138,13 @@ export interface StateContext {
   residency: 'resident' | 'nonresident' | 'part_year';
   /** Part-year returns only: the state's periods and its part of each federal income line (src/state-rules/residency.ts). */
   partYear?: PartYearInfo;
+  /** Nonresident returns only (WP-M2): the state's sourced part of each federal income line. */
+  nonresident?: NonresidentInfo;
+  /**
+   * WP-M2: the split of every income item between residence and source states (residency.ts `sourcingPlan` and
+   * `allocateIncome`), for the credit for tax paid to other states. Set by the engine on every module return.
+   */
+  allocation?: { plan: ResidencyPlan; items: AllocatedItem[] };
   /** The raw inputs. */
   input: TaxAppState;
   /** The federal return as figured. */
@@ -141,6 +214,11 @@ export interface StateComputation {
   /** The lines in form order, for display. */
   steps: StateLine[];
   notes: string[];
+  /**
+   * WP-M2: the income this state's tax is imposed on and the tax net of credits other than credits for tax paid to
+   * other states, for another state's credit computation (`StateReturnCalculation.creditBase`).
+   */
+  creditBase?: { income: number; tax: number };
   /** Detail of a credit for tax paid to other states (its StateCredit has id 'other_states'). */
   creditedStates?: { fromState: string; sourceTaxPaid: number; homeAttributableTax: number; creditAllowed: number }[];
   /** Local tax shown with the state until WP-L1 gives local returns their own place. Never part of the state refund. */
@@ -190,9 +268,14 @@ export interface StateModule<R extends StateYearRulesBase = StateYearRulesBase> 
   /** Works down the resident return. */
   computeResident(ctx: StateContext, rules: R): StateComputation;
   /**
-   * The nonresident return. Until WP-M2 a module may leave it out; the engine then uses `legacyNonresidentTax`.
+   * The nonresident return without a method (DC and WA, whose nonresidents owe no wage tax). New modules use
+   * `nonresident`. Without either, the engine uses `legacyNonresidentTax` and says the return is an approximation.
    */
   computeNonresident?(ctx: StateContext, rules: R): StateComputation;
+  /** WP-M2: the nonresident return on the state's own method. Optional. */
+  nonresident?: StateNonresident<R>;
+  /** WP-M2: the credit for tax paid to other states on the state's own schedule. Optional. */
+  otherStateCredit?: StateOtherStateCredit<R>;
   /**
    * The part-year resident return (WP-M1). Optional. Without it a part-year resident of the state gets a return that
    * says part-year is not yet figured, never a full-year resident return.
@@ -203,7 +286,11 @@ export interface StateModule<R extends StateYearRulesBase = StateYearRulesBase> 
    * so multi-state returns do not change before WP-M2). Returns the tax and taxable income.
    */
   legacyNonresidentTax?(sourcedIncome: number, federalStatus: FilingStatus, rules: R): { taxable: number; tax: number; deduction: number };
-  /** States whose residents' wages this state does not tax (until WP-M2 reworks reciprocity). */
+  /**
+   * States whose residents' wages this state does not tax under a reciprocal agreement (WP-M2: wages only; other income
+   * sourced to the state is still taxed on the nonresident return). Each pair must be on both states' published lists
+   * (the registry entry `XX.reciprocity` names the source of each pair). A credit arrangement is not reciprocity.
+   */
   reciprocalWith: string[];
   /**
    * Optional. Set by a state that does not tax wages but whose module figures another tax (Washington: its excise tax on
