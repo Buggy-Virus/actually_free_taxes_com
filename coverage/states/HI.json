@@ -254,12 +254,25 @@
     {
       "id": "HI.part_year",
       "category": "part_year",
-      "title": "Part-year resident (Form N-15)",
-      "form": "Form N-15",
+      "title": "Part-year resident (Form N-15, columns A and B, line 37 ratio)",
+      "form": "Form N-15 lines 1-65 with the part-year itemized and capital gains worksheets",
       "authority": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
-      "status": "not_modeled",
-      "gap": "No move dates; part-year residents' worldwide income during residence plus Hawaii-source income afterwards, and the N-15 proration, are not modeled.",
-      "verified": null
+      "status": "partial",
+      "gap": "Form N-15 for part-year residents is figured for 2024 and 2025 (2026 carries the 2025 form): column A is the full-year return (Hawaii AGI, line 35 and line 36 federal AGI), column B all income of the residency period plus Hawaii-source income of the rest of the year, with Hawaii modifications by the share of the income they come from; the line 37 ratio (column B line 35 / line 36, truncated to three places and rounded to two, 0 to 1) multiplies the standard deduction and the exemptions; itemized deductions follow the part-year worksheet with the limit on column B; tax from the table, schedule or capital gains worksheet with the column B gain; the food/excise (N-311) and renters credits only when resident days exceed nine months; the dependent care credit is multiplied by the share of days; the EITC (N-356) by the column B / line 36 ratio. Remaining: income not assigned to a period is split by days of residence; the worksheet lines that split taxes, interest and losses by period are zero, so all itemized deductions are ratioed; column B adjustments follow the residency split, while N-15 sets IRA and some other adjustments by the share of related income; the nine-month test uses resident days, while N-311 counts physical presence; nonrefundable Schedule CR credits are taken as entered; the credit for tax paid to another state and N-15 for full-year nonresidents are WP-M2.",
+      "verified": {
+        "date": "2026-12-03",
+        "source": "https://files.hawaii.gov/tax/forms/2025/n15ins.pdf",
+        "finding": "2025 and 2024 Form N-15 instructions (n15ins.pdf) and forms (n15_i.pdf) read 2026-12-03: columns A and B; column B income of the residency period and Hawaii-source income; line 37 ratio \"rounded to two decimal places\" after truncating to three (90,000 / 60,000 example, .666 -> .67); lines 40b and 42b multiply the standard deduction and exemptions by the ratio; the part-year itemized deductions worksheet. Forms N-311 (food/excise: part-year residents physically present more than nine months) and N-356 (EITC: line 6 ratio of N-15 column B line 35 to line 36) for 2025 read the same day."
+      },
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/hi.ts",
+      "engineAnchor": "function computeHiPartYear(ctx: StateContext, rules: HiYearRules)",
+      "testFile": "coverage/cases/states/HI.json",
+      "testAnchor": "HI.2025.part_year_ratio_example"
     },
     {
       "id": "HI.eitc",

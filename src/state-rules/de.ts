@@ -23,14 +23,16 @@
  *   rate schedule, standard deductions, $2,500 additional deduction, pension exclusions and $110 personal credits. The
  *   2026 tax table and PIT-RES are not published (see provisional).
  *
- * Left to other packages: part-year and nonresident returns (PIT-NON, WP-M1 / WP-M2; the nonresident tax below is the
- * old approximation), the credit for taxes paid to other states (line 28, WP-M2: the generic formula is used), the
+ * Part-year residents (WP-M1): Form PIT-NON with the proration decimal, `computeDePartYear`.
+ *
+ * Left to other packages: nonresident returns (PIT-NON, WP-M2; the nonresident tax below is the old approximation), the credit for taxes paid to other states (line 28, WP-M2: the generic formula is used), the
  * Wilmington earned income tax (WP-L1 to L3; withheld city tax is not a Delaware payment), the lump sum distribution
  * tax (PIT-STC, a typed amount), underpayment penalties (PIT-UND) and the return itself.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import { bracketTax, dollars, legacyOtherStateCredit, num, panelItems, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { formRatio } from './residency.js';
 
 const DOR = 'https://revenuefiles.delaware.gov';
 
@@ -129,7 +131,12 @@ interface Column {
   itemized: boolean;
 }
 
-function computeDe(ctx: StateContext, rules: DeYearRules): StateComputation {
+/**
+ * `pitNon`: the full-year figures for PIT-NON column A (part-year residents, WP-M1). PIT-NON has no filing status 4
+ * (its standard deduction table lists statuses 1, 2, 3 and 5), and since the tax is prorated the deduction that gives the
+ * lower line 42 tax is the better one.
+ */
+function computeDe(ctx: StateContext, rules: DeYearRules, opts: { pitNon?: boolean } = {}): StateComputation {
   const fed = ctx.federal;
   const input = ctx.input;
   const year = ctx.year;
@@ -332,7 +339,7 @@ function computeDe(ctx: StateContext, rules: DeYearRules): StateComputation {
     if (itemChoice === 'itemized') return build(true);
     if (itemChoice === 'standard') return build(false);
     const a = build(false); const b = build(true);
-    const tax = (cols: Column[]) => cols.reduce((s, c) => s + c.lines['33'] - (c.lines['34-refundable'] ? c.lines['34'] : 0), 0);
+    const tax = (cols: Column[]) => cols.reduce((s, c) => s + (opts.pitNon ? c.lines['24'] - c.lines['30'] : c.lines['33'] - (c.lines['34-refundable'] ? c.lines['34'] : 0)), 0);
     return tax(b) < tax(a) ? b : a;
   };
   // ---- Status 4: two columns, deductions prorated by income, dependents with the taxpayer, the child care credit
@@ -351,7 +358,7 @@ function computeDe(ctx: StateContext, rules: DeYearRules): StateComputation {
 
   let status: DeStatus = fedStatus;
   let cols: Column[] = pickItemize(itemize => [buildSingle(fedStatus, itemize)]);
-  if (marriedJoint) {
+  if (marriedJoint && !opts.pitNon) {
     const choice = String(opt.marriedStatus || 'auto');
     const combined = choice === 'joint' ? null : pickItemize(buildCombined);
     if (combined && (choice === 'combined' || netTax(combined) < netTax(cols))) { cols = combined; status = '4'; }
@@ -526,6 +533,158 @@ const PANELS: StatePanelDef[] = [
   { ...paymentsPanel('DE'), title: 'Delaware estimated and other payments', officialTitle: 'PIT-RES line 36' },
 ];
 
+/**
+ * WP-M1: Form PIT-NON for a part-year resident (method 'income_ratio'), read 2026-12-03 in the 2024 and 2025 PIT-NON
+ * instructions (Who Must File 2, Column A and Column B, lines 1-30b, the line 23 pension exclusion example, lines 39-48)
+ * and the 2024 and 2025 Forms PIT-NON (same line numbers). Column A is the federal return as a full-year resident; column
+ * B is Delaware-source income plus all income of the Delaware resident period; the tax on column A's taxable income and
+ * the personal credits are multiplied by the proration decimal (line 30a / line 30b, four places, 0 to 1). The volunteer
+ * firefighter, child care and earned income credits "cannot be taken on the non-resident return".
+ */
+function computeDePartYear(ctx: StateContext, rules: DeYearRules): StateComputation {
+  const py = ctx.partYear!;
+  const full = computeDe(ctx, rules, { pitNon: true });
+  const F = full.lines;
+  const fed = ctx.federal;
+  const notes: string[] = full.notes.filter(n => !/full-year resident files|combined separate|PIT-UND/.test(n));
+  const L: Record<string, number> = {};
+  const col = (k: string) => py.lines[k] || { federal: 0, resident: 0, sourced: 0, state: 0, basis: 'days' as const };
+
+  // ---- Section A, lines 1-17. Column B: Delaware-source income and all income of the resident period. Interest,
+  // dividends, alimony, IRA distributions, pensions, unemployment and Social Security are Delaware's "only for the period
+  // in which you were a resident" (the `resident` part); wages, business, gains, rents, farm and other income also count
+  // when Delaware-source in the nonresident period (the `state` part).
+  const incomeMap: [string, string[], 'state' | 'resident'][] = [
+    ['1', ['1z'], 'state'], ['2', ['2b'], 'resident'], ['3', ['3b'], 'resident'], ['4', ['s1-1'], 'state'], ['5', ['s1-2a'], 'resident'],
+    ['6', ['s1-3'], 'state'], ['7a', ['7'], 'state'], ['7b', ['s1-4'], 'state'], ['8', ['4b'], 'resident'], ['9', ['5b'], 'resident'],
+    ['10', ['s1-5'], 'state'], ['11', ['s1-6'], 'state'], ['12', ['s1-7'], 'resident'], ['13', ['6b'], 'resident'], ['14', ['s1-8b', 's1-8z'], 'state'],
+  ];
+  incomeMap.forEach(([line, keys, part]) => {
+    L[`A-${line}`] = dollars(keys.reduce((t, k) => t + col(k).federal, 0));
+    L[`B-${line}`] = dollars(keys.reduce((t, k) => t + col(k)[part], 0));
+  });
+  L['A-15'] = incomeMap.reduce((t, [line]) => t + L[`A-${line}`], 0);
+  L['B-15'] = incomeMap.reduce((t, [line]) => t + L[`B-${line}`], 0);
+  // Line 16: column A the federal adjustments (so that line 17 is federal AGI); column B the adjustments related to
+  // Delaware-source income (the residency split of the adjustments item).
+  L['A-16'] = L['A-15'] - F['1'];
+  L['A-17'] = F['1'];
+  L['B-16'] = dollars(col('adj').state);
+  L['B-17'] = L['B-15'] - L['B-16'];
+
+  // ---- Sections B and C. Column A: the full-year figures (PIT-RES lines 2-11). Column B: "The ratio used in reporting
+  // income on Lines 1 through 14 is used in determining the ratio of modifications for Lines 18 through 26": each
+  // modification follows the income line it comes from; the others (and line 29, for which the instructions give no
+  // column B rule) take line 15's ratio.
+  const r15 = L['A-15'] > 0 ? Math.min(1, Math.max(0, L['B-15'] / L['A-15'])) : py.dayShare;
+  const share = (part: 'state' | 'resident', ...keys: string[]) => {
+    const f = keys.reduce((t, k) => t + col(k).federal, 0);
+    return f > 0 ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + col(k)[part], 0) / f)) : r15;
+  };
+  const refundA = dollars(pos((fed.schedule1Lines || {})['1']));
+  L['A-18'] = F['2']; L['B-18'] = dollars(F['2'] * share('resident', '2b', '3b'));
+  L['A-19'] = F['3']; L['B-19'] = dollars(F['3'] * share('state', 's1-5'));
+  L['A-20'] = L['A-18'] + L['A-19']; L['B-20'] = L['B-18'] + L['B-19'];
+  L['A-21'] = L['A-17'] + L['A-20']; L['B-21'] = L['B-17'] + L['B-20'];
+  L['A-22'] = F['5']; L['B-22'] = dollars(F['5'] * share('resident', '2b'));
+  // Line 23, column B: "the ratio of pension and eligible retirement income reported in Column B, divided by the pension
+  // and eligible retirement income reported in Column A" (four places, as in the example .6557) times the exclusion.
+  // Eligible retirement income counts only for a person 60 or over.
+  const sixty = full.lines['27b'] > 0;
+  const pensionKeys = sixty ? ['5b', '4b', '2b', '3b', '7'] : ['5b'];
+  const pensionA = pensionKeys.reduce((t, k) => t + Math.max(0, col(k).federal), 0);
+  const pensionB = pensionKeys.reduce((t, k) => t + Math.max(0, k === '7' ? col(k).state : col(k).resident), 0);
+  L['23-x10000'] = Math.round(formRatio(pensionB, pensionA, 4) * 10000);
+  L['A-23'] = F['6']; L['B-23'] = dollars(F['6'] * L['23-x10000'] / 10000);
+  L['A-24'] = Math.min(F['7'], refundA); L['B-24'] = dollars(L['A-24'] * share('state', 's1-1'));
+  L['A-25'] = F['7'] - L['A-24']; L['B-25'] = dollars(L['A-25'] * r15);
+  L['A-26a'] = F['8a']; L['B-26a'] = dollars(F['8a'] * share('resident', '6b'));
+  L['A-26b'] = F['8b']; L['B-26b'] = dollars(F['8b'] * r15);
+  L['A-27'] = L['A-22'] + L['A-23'] + L['A-24'] + L['A-25'] + L['A-26a'] + L['A-26b'];
+  L['B-27'] = L['B-22'] + L['B-23'] + L['B-24'] + L['B-25'] + L['B-26a'] + L['B-26b'];
+  L['A-28'] = L['A-21'] - L['A-27']; L['B-28'] = L['B-21'] - L['B-27'];
+  L['A-29'] = F['11']; L['B-29'] = dollars(F['11'] * r15);
+  L['30a'] = L['B-28'] - L['B-29'];
+  L['30b'] = L['A-28'] - L['A-29'];
+
+  // ---- Sections D and E: deductions and tax on column A, then the proration decimal.
+  L['31'] = F['13']; L['32-34'] = F['14-16']; L['35'] = F['17']; L['36'] = F['18']; L['37'] = F['19'];
+  L['38'] = L['30b'];
+  L['39'] = F['20']; L['40'] = F['21']; L['41'] = F['22'];
+  L['42'] = Math.max(0, L['38'] - L['41']);
+  L['43-tax'] = deTax(L['42']);
+  const ratio = formRatio(L['30a'], L['30b'], 4);
+  L['43-x10000'] = Math.round(ratio * 10000);
+  L['43'] = dollars(L['43-tax'] * ratio);
+  L['44a'] = dollars(F['27a'] * ratio);
+  L['44b'] = dollars(F['27b'] * ratio);
+  L['45'] = 0; // WP-M2
+  L['46'] = F['30'];
+  L['47'] = L['44a'] + L['44b'] + L['45'] + L['46'];
+  L['48'] = Math.max(0, L['43'] - L['47']);
+  L['49'] = F['35']; L['50'] = F['36']; L['51'] = F['37']; L['52'] = F['38']; L['53'] = F['39'];
+  L['54'] = L['49'] + L['50'] + L['51'] + L['52'] + L['53'];
+  L['55'] = Math.max(0, L['48'] - L['54']);
+  L['56'] = Math.max(0, L['54'] - L['48']);
+  L['57'] = F['43'];
+  let left = Math.max(0, L['56'] - L['57']);
+  L['58'] = Math.min(left, F['44']);
+  left -= L['58'];
+  L['60'] = Math.max(0, L['55'] + L['57'] - L['56']);
+  L['61'] = left;
+
+  // ---- Notes.
+  notes.push(`Part-year Delaware resident (${py.label}): Form PIT-NON. Column B holds the income of your Delaware resident period and Delaware-source income of the rest of the year; the tax on all your income is multiplied by the proration decimal ${ratio.toFixed(4)}.`);
+  if (py.items.some(i => i.parts.some(p => p.how === 'days'))) notes.push('Delaware taxes the income you received while a Delaware resident ("Part-year residents must first allocate their income by date"); only income earned evenly over the year is allocated by the share of the year. Income not assigned to a residency period is split by days of residence here: assign each item to the period in which you received it.');
+  if (F['25'] > 0) notes.push('The PIT-STC tax on a lump sum distribution (PIT-RES line 25) has no line on PIT-NON and is not included.');
+  if (F['29'] + F['31'] + (full.credits.find(c => c.id === 'eitc')?.amount || 0) > 0) notes.push('The volunteer firefighter, child care and earned income tax credits cannot be taken on the non-resident return (PIT-NON).');
+  if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Line 45, the credit for tax paid to another state on income earned there while a Delaware resident, is not figured yet (WP-M2).');
+  if (L['B-26b'] > 0 || L['B-25'] > 0 || L['B-29'] > 0) notes.push('Lines 25, 26b and 29, column B, are prorated by line 15\'s ratio of Delaware income to total income; use the amounts of your Delaware period if you know them.');
+  // A part-year resident "may elect to file either a resident or non-resident return ... File only the return which is
+  // more advantageous for you." PIT-RES taxes all income with the credit for other states' tax (WP-M2), so it is compared
+  // only when no other state taxed the income.
+  if (!ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) {
+    const res = computeDe(ctx, rules);
+    const resNet = num(res.lines['T-33']) - (res.credits.find(c => c.id === 'eitc' && c.refundable)?.amount || 0) - num(res.lines['38']);
+    const nonNet = L['48'] - L['52'];
+    if (resNet < nonNet) notes.push(`A part-year resident may file Form PIT-RES as a resident instead of PIT-NON. Here PIT-RES would give a lower Delaware tax ($${Math.round(resNet).toLocaleString('en-US')} against $${nonNet.toLocaleString('en-US')} before payments); file the more advantageous return.`);
+  }
+
+  const nonref = (id: string, line: string, label: string, amount: number): StateCredit => ({ id, line, label, amount, refundable: false });
+  const credits: StateCredit[] = [
+    nonref('personal', '44a', 'Personal credits ($110 each, prorated)', L['44a'] + L['44b']),
+    nonref('other_credits', '46', 'Other nonrefundable credits (PIT-CRS)', L['46']),
+    { id: 'refundable_business', line: '52', label: 'Refundable business credits', amount: L['52'], refundable: true },
+  ].filter(c => c.amount > 0);
+  const payments: StatePayment[] = full.payments.map(p => ({ ...p, line: p.id === 'withholding' ? '49' : p.id === 's_corp' ? '51' : p.id === 'capital_gains' ? '53' : '50' }));
+  const otherTaxes: StateLine[] = L['57'] > 0 ? [{ line: '57', label: 'Contributions to special funds', amount: L['57'] }] : [];
+  const step = (line: string, label: string): StateLine => ({ line, label, amount: L[line] || 0 });
+  const steps: StateLine[] = [
+    step('A-17', 'Federal adjusted gross income (column A)'), step('B-17', 'Delaware income (column B)'), step('30b', 'Delaware adjusted gross income (column A)'),
+    step('30a', 'Modified Delaware source income (column B)'), step('41', 'Total deductions'), step('42', 'Taxable income'), step('43-tax', 'Tax on all income'),
+    step('43', 'Prorated tax liability'), step('47', 'Nonrefundable credits'), step('48', 'Balance'), step('54', 'Payments and refundable credits'),
+    step('55', 'Balance due'), step('61', 'Net refund'),
+  ];
+  Object.entries(full.lines).filter(([k]) => k.startsWith('RSA-')).forEach(([k, v]) => { L[k] = v; });
+  return {
+    filingStatus: full.filingStatus,
+    filingStatusLabel: full.filingStatusLabel,
+    startingPoint: { label: 'PIT-NON line 17, column A: federal AGI', amount: L['A-17'] },
+    stateIncome: L['30a'],
+    deductions: L['41'],
+    exemptions: 0,
+    taxableIncome: L['42'],
+    taxBeforeCredits: L['43'],
+    credits,
+    otherTaxes,
+    payments,
+    lines: L,
+    steps,
+    notes,
+    localTax: full.localTax,
+  };
+}
+
 /** The old table's deduction for the pre-M2 nonresident approximation. */
 const LEGACY_DEDUCTION: Record<DeStatus, number> = { '1': 3250, '2': 6500, '3': 3250, '4': 3250, '5': 3250 };
 
@@ -535,6 +694,8 @@ export const DE: StateModule<DeYearRules> = {
   forms: { resident: 'Form PIT-RES', nonresident: 'Form PIT-NON' },
   years: DE_RULES,
   computeResident: computeDe,
+  // WP-M1: Form PIT-NON with the proration decimal (a part-year resident may instead file PIT-RES; a note compares them).
+  partYear: { method: 'income_ratio', form: 'Form PIT-NON (part-year resident)', compute: computeDePartYear },
   // Pre-M2: Delaware-source income less the old table's standard deduction, on the rate schedule.
   legacyNonresidentTax: (sourced, status) => {
     const deduction = LEGACY_DEDUCTION[deFilingStatus(status)];

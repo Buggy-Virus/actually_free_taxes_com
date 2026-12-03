@@ -66,7 +66,7 @@
       "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
       "status": "implemented",
       "engineFile": "src/state-rules/dc.ts",
-      "engineAnchor": "lines['10'] = dollars(pos(fed.socialSecurity?.taxable));",
+      "engineAnchor": ": dollars(pos(fed.socialSecurity?.taxable));",
       "verified": {
         "date": "2026-11-30",
         "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
@@ -241,7 +241,7 @@
       "form": "Schedule U",
       "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines",
+      "engineAnchor": ": legacyOtherStateCredit(ctx, lines['20'], Math.max(0, lines['16']));",
       "gap": "Schedule U line 2 uses the old generic formula (legacyOtherStateCredit) until WP-M2. DC's Calculation K limits the credit by the income taxed elsewhere over DC AGI with the other state's actual tax, and it also covers local income taxes paid elsewhere; neither is modeled.",
       "verified": null,
       "engineFile": "src/state-rules/dc.ts"
@@ -281,16 +281,25 @@
     {
       "id": "DC.part_year",
       "category": "part_year",
-      "title": "Part-year resident (D-40 with Schedule S Calculation C proration)",
-      "form": "Form D-40; Schedule S Calculation C",
+      "title": "Part-year resident: Form D-40 for the period of DC domicile, standard deduction and credits prorated by days",
+      "form": "Form D-40 line 8; Schedule I Calculation A line 1; Schedule S Calculations C and D; Form D-2441",
       "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
-      "status": "not_modeled",
-      "gap": "No move dates; DC part-year residents report income for the resident period and prorate the standard deduction and credits by days of residence. Not modeled.",
+      "status": "partial",
+      "gap": "D-40 for part-year residents is figured for 2024 and 2025 (2026 carries the 2025 part-year rules; the 2026 D-40 booklet is not published): line 8 subtracts the income received while domiciled outside DC (the residency split; unemployment stays on line 13), Calculation A line 1 adds back the adjustments of the time outside DC, lines 9 and 10 subtract only the DC period's state refund and Social Security, interest read from the 1099s (other states' bonds, U.S. obligations) and the 2026 Schedule 1-A deductions are prorated by the days ratio (days of DC domicile / 365 or 366, four places); Calculation C prorates the standard deduction; Form D-2441 prorates the child care credit by the expenses paid while a resident (entered; the days ratio when not entered); the DC EITC (line 27d and the childless worksheet) is prorated by the days ratio. Remaining: income not assigned to a period is split by days of residence, although DC taxes income received while domiciled in DC (a note asks the user to assign items); Calculation D prorates the federal Schedule A amounts by days instead of taking the expenses paid while a resident and the taxes paid to DC; typed Schedule I additions and subtractions and the Schedule U, Schedule H and Schedule ELC credits are taken as entered (a note asks for the resident-period amounts); Schedule U line 2, the credit for tax paid to other states on income of the resident period, is WP-M2 (not figured for part-year residents; a note says so); DC-source income of the nonresident period (Form D-30, D-40B) is WP-M2.",
       "verified": {
-        "date": "2026-11-23",
+        "date": "2026-12-03",
         "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
-        "finding": "Calculation C prorates the standard deduction for part-year residents by days in DC."
-      }
+        "finding": "2025 D-40 booklet (and the 2024 booklet 2024_D40_Booklet_021925.pdf, same text) read 2026-12-03: p. 18 Part-Year Resident (\"All credits, exemptions and deductions must be prorated according to the time domiciled in DC\") and Part-Year Instructions (days lived in DC / 365 or 366, \"standard rounding to four decimal places\", times credits, additions or subtractions not previously prorated; Calculation C for the standard deduction, Calculation D for itemized deductions); p. 19 example (71 days, 0.1945, $649 childless EITC -> $126; 2024: $632 -> $123, although 2024 has 366 days); line 8 (income received when domiciled outside DC, not unemployment); Schedule I Calculation A line 1 (adjustments of the time outside DC) and lines 2-7 (amounts of the DC period only); Calculation B line 6 (college savings contributions made while a resident); Calculation D lines a-o; EITC worksheet lines 5 and 8 (prorate for part-year). Forms D-2441 2024 and 2025 (2024_D2441_121824.pdf, 2025_D-2441_Form_012626.pdf): line 3 = expenses paid while a DC resident / federal Form 2441 line 3, line 5 = (federal line 9c x .32) x line 3."
+      },
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/state-rules/dc.ts",
+      "engineAnchor": "function computeDcPartYear(ctx: StateContext, rules: DcYearRules)",
+      "testFile": "coverage/cases/states/DC.json",
+      "testAnchor": "DC.2025.part_year_booklet_eitc_example"
     },
     {
       "id": "DC.eitc",
@@ -323,7 +332,7 @@
       "authority": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
       "status": "partial",
       "engineFile": "src/state-rules/dc.ts",
-      "engineAnchor": "lines['21'] = dollars(pos((fed.creditsCalc.form2441 || {})['9c']) * 0.32);",
+      "engineAnchor": "lines['21'] = dollars(pos(f2441['9c']) * 0.32);",
       "gap": "Line 21 (32% of federal Form 2441 line 9c, nonrefundable) is figured. The refundable Keep Child Care Affordable credit (Schedule ELC: child 3 or under, DC taxable income limits, $1,160 for 2024, $1,200 for 2025, $1,225 for 2026) is typed as a Schedule U Part 1b refundable credit, not computed. Part-year D-2441 is WP-M1.",
       "verified": {
         "date": "2026-11-30",

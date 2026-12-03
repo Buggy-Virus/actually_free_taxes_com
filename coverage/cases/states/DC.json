@@ -1538,6 +1538,334 @@
         "stateReturnsCalc.DC.reciprocityExemption": true,
         "stateReturnsCalc.DC.netOutcome": 1000
       }
+    },
+    {
+      "id": "DC.2025.part_year_booklet_eitc_example",
+      "jurisdiction": "DC",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "2025 D-40 booklet p. 19 (Part-Year Instructions, example): \"71 days of residency domiciled in DC divided by 365 (366 for leap year) equals 0.1945. For a taxpayer who is eligible to claim the maximum EITC For Filers Without a Qualifying Child, the credit amount is $649. Multiply $649 by 0.1945. The result $126 is the prorated amount of the credit\" (January 31 + February 28 + March 12 = 71 days). Inputs: DC domicile January 1 - March 12, 2025, then Texas; single, born 1990; W-2 of $3,000 with DC wages (DC period) and W-2 of $12,000 with Texas wages, so earned income $15,000 is at least $8,484 and line 4 (the higher of earned income and federal AGI) is under $23,288: EITC worksheet line 2 = line 5 = $649 (the maximum, as in the example), prorated to $126 on line 27e.",
+      "covers": [
+        "DC.part_year",
+        "DC.eitc"
+      ],
+      "input": {
+        "residentState": "TX",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "DC",
+            "from": "2025-01-01",
+            "to": "2025-03-12"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-03-13",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 3000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 3000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 12000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 12000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.residentStatus": "part_year",
+        "stateReturnsCalc.DC.lines.PY-days": 71,
+        "stateReturnsCalc.DC.lines.PY-ratio-x10000": 1945,
+        "stateReturnsCalc.DC.lines.EITC-2": 649,
+        "stateReturnsCalc.DC.lines.EITC-5": 649,
+        "stateReturnsCalc.DC.lines.27e": 126
+      }
+    },
+    {
+      "id": "DC.2024.part_year_booklet_eitc_example",
+      "jurisdiction": "DC",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D40_Booklet_021925.pdf",
+      "sourceNote": "2024 D-40 booklet p. 16 (Part-Year Instructions, example): 71 days of DC domicile, the maximum 2024 EITC for filers without a qualifying child $632, \"Multiply $632 by 0.1945. The result $123\". The example divides by 365, but 2024 is a leap year and the same paragraph says to divide by 366: 71 / 366 = 0.19399, rounded to four places 0.1940, and $632 x 0.1940 = $122.61, also $123 (with 0.1945: $122.92). The case follows the instruction (366), and the example's dollar result agrees. Inputs: DC domicile January 1 - March 11, 2024 (31 + 29 + 11 = 71 days), then Texas; single, born 1990; W-2 of $3,000 with DC wages and W-2 of $12,000 with Texas wages: earned income $15,000 is at least $8,261 and under $22,566, so worksheet line 5 = $632.",
+      "covers": [
+        "DC.part_year",
+        "DC.eitc"
+      ],
+      "input": {
+        "residentState": "TX",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-05-05",
+          "idType": "ssn"
+        },
+        "household": {
+          "marriedAtYearEnd": false
+        },
+        "dependents": {
+          "childrenCount": 0,
+          "list": []
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "DC",
+            "from": "2024-01-01",
+            "to": "2024-03-11"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2024-03-12",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 3000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 3000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          },
+          {
+            "box1": 12000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 12000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.residentStatus": "part_year",
+        "stateReturnsCalc.DC.lines.PY-days": 71,
+        "stateReturnsCalc.DC.lines.PY-ratio-x10000": 1940,
+        "stateReturnsCalc.DC.lines.EITC-5": 632,
+        "stateReturnsCalc.DC.lines.27e": 123
+      }
+    },
+    {
+      "id": "DC.2025.part_year_move_out_june",
+      "jurisdiction": "DC",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2025_D40_Book_082026_v1.pdf",
+      "sourceNote": "Hand calculation on the 2025 D-40 (booklet pp. 17-19: Part-Year Instructions, Calculation C, line 8; Schedule I Calculation A line 1). Single; DC domicile January 1 - June 30, 2025 (181 days), then Texas. W-2 $30,000 with DC wages (withheld $1,500), W-2 $20,000 with Texas wages, interest $3,650 and student loan interest $1,825, both split by days (181 x $10 = $1,810 interest and $905 of the adjustment in the DC period; $1,840 and $920 outside). Federal AGI line 4 = 30,000 + 20,000 + 3,650 - 1,825 = 51,825. Calculation A line 1 (adjustments of the time outside DC) = 920 = line 6; line 7 = 52,745. Line 8 = income received while domiciled outside DC = 20,000 + 1,840 = 21,840 = line 15. Line 16 = 52,745 - 21,840 = 30,905. Calculation C: 181 / 365 = 0.4959 (four places); $15,000 x 0.4959 = $7,438.50, rounded $7,439 = line 18. Line 19 = 23,466. Line 20 from the tax table row $23,450-$23,499 = $1,209 (400 + 6% x 13,475 = 1,208.50). Line 31 = 1,500; refund 291.",
+      "covers": [
+        "DC.part_year",
+        "DC.standard_deduction",
+        "DC.rates_brackets"
+      ],
+      "input": {
+        "residentState": "TX",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "DC",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        },
+        "adjustments": {
+          "studentLoan": 1825
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.DC.residentStatus": "part_year",
+        "stateReturnsCalc.DC.lines.PY-days": 181,
+        "stateReturnsCalc.DC.lines.4": 51825,
+        "stateReturnsCalc.DC.lines.A-1": 920,
+        "stateReturnsCalc.DC.lines.6": 920,
+        "stateReturnsCalc.DC.lines.7": 52745,
+        "stateReturnsCalc.DC.lines.8": 21840,
+        "stateReturnsCalc.DC.lines.15": 21840,
+        "stateReturnsCalc.DC.lines.16": 30905,
+        "stateReturnsCalc.DC.lines.C-c-x10000": 4959,
+        "stateReturnsCalc.DC.lines.18": 7439,
+        "stateReturnsCalc.DC.lines.19": 23466,
+        "stateReturnsCalc.DC.lines.20": 1209,
+        "stateReturnsCalc.DC.lines.31": 1500,
+        "stateReturnsCalc.DC.refund": 291
+      }
+    },
+    {
+      "id": "DC.2024.part_year_move_in_mfj_itemized_child_care",
+      "jurisdiction": "DC",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://otr.cfo.dc.gov/sites/default/files/dc/sites/otr/publication/attachments/2024_D2441_121824.pdf",
+      "sourceNote": "Hand calculation on the 2024 D-40 (2024 booklet pp. 14-16: Part-Year Instructions, Calculation D, line 8) and the 2024 Form D-2441. Married filing jointly; Texas January 1 - August 31, DC domicile September 1 - December 31, 2024 (122 days; 122 / 366 = 0.33333, four places 0.3333). Taxpayer's W-2 $100,000 with Texas wages (before the move), spouse's W-2 $60,000 with DC wages (withheld $3,000). Federal AGI 160,000; line 8 = 100,000; line 16 = 60,000. Federal Schedule A: line 5a $3,000 (state income tax withheld), 5b $9,000, line 7 $10,000 (capped), mortgage interest $24,000, charity $3,000, line 17 $37,000; the federal return itemizes, so DC must. Calculation D (the federal return does not date the expenses, so the module prorates by days and says so in a note): a 37,000; b 37,000 x 0.3333 = 12,332; c 10,000 x 0.3333 = 3,333; d 8,999; e 9,000 x 0.3333 = 3,000; f 0; g 11,999 (DC AGI not over $200,000) = line 18. Line 19 = 48,001; tax table row $48,000-$48,049: 400 + 1,800 + 6.5% x 8,025 = 2,721.63, line 20 = 2,722. Form D-2441: line 1 federal Form 2441 line 3 $6,000; line 2 expenses paid while a DC resident $2,000 (entered); line 3 0.3333; line 4 federal line 9c $1,200 x .32 = 384; line 5 = 384 x 0.3333 = 127.99, line 21 = 128. Line 24 = 2,594; line 31 = 3,000; refund 406.",
+      "covers": [
+        "DC.part_year",
+        "DC.itemized_deductions",
+        "DC.child_dependent_credits.child_care"
+      ],
+      "input": {
+        "residentState": "DC",
+        "filingStatus": "married_joint",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "TX",
+            "from": "2024-01-01",
+            "to": "2024-08-31"
+          },
+          {
+            "id": 2,
+            "state": "DC",
+            "from": "2024-09-01",
+            "to": "2024-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 100000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 100000
+              }
+            ]
+          },
+          {
+            "box1": 60000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "DC",
+                "stateWages": 60000,
+                "stateTaxWithheld": 3000
+              }
+            ]
+          }
+        ],
+        "itemizedDeductions": {
+          "medicalExpenses": 0,
+          "realEstateTax": 9000,
+          "mortgageInterest": 24000,
+          "charity": 3000
+        },
+        "dependents": {
+          "childCareExpenses": 6000,
+          "list": [
+            {
+              "id": 1,
+              "name": "Anne",
+              "dateOfBirth": "2021-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "Andy",
+              "dateOfBirth": "2018-03-03",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "DC",
+            "section": "credits",
+            "itemKey": "dc-credits",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "careExpensesWhileResident": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.DC.residentStatus": "part_year",
+        "stateReturnsCalc.DC.lines.PY-days": 122,
+        "stateReturnsCalc.DC.lines.PY-ratio-x10000": 3333,
+        "stateReturnsCalc.DC.lines.8": 100000,
+        "stateReturnsCalc.DC.lines.16": 60000,
+        "stateReturnsCalc.DC.lines.D-b": 12332,
+        "stateReturnsCalc.DC.lines.D-c": 3333,
+        "stateReturnsCalc.DC.lines.D-e": 3000,
+        "stateReturnsCalc.DC.lines.D-g": 11999,
+        "stateReturnsCalc.DC.lines.18": 11999,
+        "stateReturnsCalc.DC.lines.19": 48001,
+        "stateReturnsCalc.DC.lines.20": 2722,
+        "stateReturnsCalc.DC.lines.D2441-4": 384,
+        "stateReturnsCalc.DC.lines.D2441-5": 128,
+        "stateReturnsCalc.DC.lines.21": 128,
+        "stateReturnsCalc.DC.lines.24": 2594,
+        "stateReturnsCalc.DC.refund": 406
+      }
     }
   ]
 }
