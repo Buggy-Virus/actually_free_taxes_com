@@ -606,6 +606,7 @@ function computeNyPartYear(ctx, rules) {
         notes,
         creditedStates: osc.credited,
         creditBase: { income: L['NYS-31'], tax: Math.max(0, L['46'] - F['42']) },
+        apportionedTaxableIncome: dollars(L['37'] * L['45-x10000'] / 10000),
     };
 }
 /**

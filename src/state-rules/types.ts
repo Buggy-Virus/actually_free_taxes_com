@@ -221,6 +221,14 @@ export interface StateComputation {
   creditBase?: { income: number; tax: number };
   /** Detail of a credit for tax paid to other states (its StateCredit has id 'other_states'). */
   creditedStates?: { fromState: string; sourceTaxPaid: number; homeAttributableTax: number; creditAllowed: number }[];
+  /**
+   * WP-M2, optional: the taxable income this state's tax falls on after its own allocation or apportionment, for a
+   * return that first figures taxable income on all income and then applies a percentage (NY IT-203 line 37 times the
+   * line 45 income percentage). A credit schedule that asks for the other state's taxable income "after applying the
+   * state's allocation and apportionment percentage" (NM PIT-1 line 20 worksheet) reads it. Left out where taxable
+   * income is already the state's part ("taxableIncome" / "stateTaxableIncome" then serves).
+   */
+  apportionedTaxableIncome?: number;
   /** Local tax shown with the state until WP-L1 gives local returns their own place. Never part of the state refund. */
   localTax?: { liability: number; withheld: number; label: string };
 }

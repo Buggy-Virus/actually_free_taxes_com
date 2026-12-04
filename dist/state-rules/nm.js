@@ -500,9 +500,10 @@ function computeNm(ctx, rules) {
  * allocation and apportionment); line 3 = 1 / 2 to four decimal places; line 4 the income taxed by both states, at most
  * line 2; line 5 = 3 x 4; line 6 the smaller line 5, at most column 1 line 1. Income taxed by both is the income received
  * while a New Mexico resident (PIT-B column 2) that the engine's split sources to the other state, at most the income
- * that state taxed. The other state's taxable income is the one its return reports; when that is the taxable income
- * of the whole year (a state that taxes all income and then applies its percentage), this return applies that state's
- * share of federal AGI to it. Nonresidents get no credit ("A resident of New Mexico ..."). Lines `W20-<state>-<line>-<column>`;
+ * that state taxed. The other state's taxable income is its `apportionedTaxableIncome` when its return gives one (the
+ * taxable income after its percentage, New York); otherwise the taxable income its return reports, and when that is the
+ * taxable income of the whole year (a state that taxes all income and then applies its percentage, and does not yet
+ * report the apportioned figure), this return applies that state's share of federal AGI to it. Nonresidents get no credit ("A resident of New Mexico ..."). Lines `W20-<state>-<line>-<column>`;
  * the rates x 10,000.
  */
 export function nmOtherStateCredit(ctx, _rules, home) {
@@ -518,8 +519,8 @@ export function nmOtherStateCredit(ctx, _rules, home) {
         const both = Math.max(0, Math.min(dollars(sourcedWhileResident(ctx, r)['11'] || 0), dollars(base.income)));
         if (both <= 0)
             return;
-        let otherTaxable = dollars(num(r.stateTaxableIncome));
-        if (otherTaxable > dollars(base.income) && agi > 0) {
+        let otherTaxable = dollars(num(r.apportionedTaxableIncome ?? r.stateTaxableIncome));
+        if (r.apportionedTaxableIncome === undefined && otherTaxable > dollars(base.income) && agi > 0) {
             otherTaxable = dollars(otherTaxable * Math.min(1, base.income / agi));
             scaled = true;
         }
