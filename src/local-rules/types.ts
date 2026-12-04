@@ -18,6 +18,7 @@
  */
 import type { LocalReturnCalculation, StatePanelItem, StateReturnCalculation, TaxAppState, TaxYear } from '../types.js';
 import type { FederalResult, StateCredit, StateDocument, StateLine, StatePanelDef, StatePayment } from '../state-rules/types.js';
+import type { ResidencyPlan } from '../state-rules/residency.js';
 
 /** A place a module covers: its code (stored in the inputs), its name and other names a user may type. */
 export interface LocalityDef {
@@ -70,6 +71,11 @@ export interface LocalContext {
   /** Local returns already figured (modules run in registry order). */
   localReturns: LocalReturnCalculation[];
   residence: LocalResidence;
+  /**
+   * The residency periods of every state (src/state-rules/residency.ts). A module that splits income by the period it was
+   * received in (IT-360.1 Column B) passes it to `allocateIncome`.
+   */
+  plan: ResidencyPlan;
   /** Documents with state information for the state (W-2 state lines with their local boxes 18 to 20, 1099s). */
   documents: StateDocument[];
   /** The state's panel items (state.statePanels for the state); local panels are stored there too. */

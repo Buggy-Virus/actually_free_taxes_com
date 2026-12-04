@@ -171,6 +171,7 @@ export function localContext(run: LocalRunInput, state: string, localReturns: Lo
     stateReturns: run.stateReturns,
     localReturns,
     residence: localResidence(run.input, run.plan, code, localitiesOf(code)),
+    plan: run.plan,
     documents: collectStateDocuments(run.input, code, run.residentState),
     panels: (run.input.statePanels || []).filter(p => (p.state || '').toUpperCase() === code),
   };

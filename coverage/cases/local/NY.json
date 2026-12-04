@@ -1,0 +1,660 @@
+{
+  "jurisdiction": "NY",
+  "cases": [
+    {
+      "id": "NY.2024.nyc_tax_table_example_mfj",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2024.htm",
+      "sourceNote": "2024 New York City tax table, the example printed above it: married filing jointly, NYC taxable income (line 47) 38,275 falls in the row 38,250-38,300, tax 1,292. Input: wages 54,325 - NYS standard deduction 16,050 = line 38 = line 47 = 38,275. School tax credits: fixed amount 125 (married filing jointly, income $250,000 or less, line 69); rate reduction 37 + 0.228% x (38,275 - 21,600) = 75.02 = 75 (line 69a). Household credit: none (federal AGI over $22,500).",
+      "covers": [
+        "NY.nyc_resident.rates",
+        "NY.nyc_resident.school_tax_credit"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 54325,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 54325
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.47": 38275,
+        "localReturnsCalc.NY-nyc_resident.lines.47a": 1292,
+        "localReturnsCalc.NY-nyc_resident.lines.48": 0,
+        "localReturnsCalc.NY-nyc_resident.lines.69": 125,
+        "localReturnsCalc.NY-nyc_resident.lines.69a": 75,
+        "localReturnsCalc.NY-nyc_resident.totalTax": 1292
+      }
+    },
+    {
+      "id": "NY.2025.nyc_tax_table_example_mfj",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pit/file/tax-tables/it201i-2025.htm",
+      "sourceNote": "2025 New York City tax table, the example printed above it: married filing jointly, NYC taxable income (line 47) 38,275 falls in the row 38,250-38,300, tax 1,292. Input: wages 54,325 - NYS standard deduction 16,050 = line 38 = line 47 = 38,275. School tax credits: fixed amount 125 (married filing jointly, income $250,000 or less, line 69); rate reduction 37 + 0.228% x (38,275 - 21,600) = 75.02 = 75 (line 69a). Household credit: none (federal AGI over $22,500).",
+      "covers": [
+        "NY.nyc_resident.rates",
+        "NY.nyc_resident.school_tax_credit"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 54325,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 54325
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.47": 38275,
+        "localReturnsCalc.NY-nyc_resident.lines.47a": 1292,
+        "localReturnsCalc.NY-nyc_resident.lines.48": 0,
+        "localReturnsCalc.NY-nyc_resident.lines.69": 125,
+        "localReturnsCalc.NY-nyc_resident.lines.69a": 75,
+        "localReturnsCalc.NY-nyc_resident.totalTax": 1292
+      }
+    },
+    {
+      "id": "NY.2026.nyc_tax_table_carried_mfj",
+      "jurisdiction": "NY",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2026/it2105i_2026.pdf",
+      "sourceNote": "IT-2105-I (2026) prints the NYC rate schedule unchanged (married filing jointly 1,545 + 3.819% over 45,000; 665 + 3.762% over 21,600). The 2026 NYC tax table is not published; the module carries the 2025 table rule (the schedule at the row midpoint): line 47 = 38,275, row 38,250-38,300, midpoint 38,275: 665 + 3.762% x 16,675 = 1,292.31 = 1,292, the same as the 2025 table row. School tax credits carried from 2025: 125 and 75.",
+      "covers": [
+        "NY.nyc_resident.rates"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "married_joint",
+        "w2s": [
+          {
+            "box1": 54325,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 54325
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.47": 38275,
+        "localReturnsCalc.NY-nyc_resident.lines.47a": 1292,
+        "localReturnsCalc.NY-nyc_resident.lines.69": 125,
+        "localReturnsCalc.NY-nyc_resident.lines.69a": 75
+      }
+    },
+    {
+      "id": "NY.2024.nyc_rate_schedule_single",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "IT-201-I (2024) line 47a: line 47 is $65,000 or more, so the NYC tax rate schedule: single, line 38 = 90,000 - 8,000 = 82,000; 1,813 + 3.876% x 32,000 = 3,053.32 = 3,053. Line 69 school tax credit 63 (income $250,000 or less); line 69a 21 + 0.228% x (82,000 - 12,000) = 180.60 = 181. Line 73: NYC tax withheld 3,000 (W-2 box 19, box 20 \"NYC\"). Refund 63 + 181 + 3,000 - 3,053 = 191.",
+      "covers": [
+        "NY.nyc_resident.rates",
+        "NY.nyc_resident.withholding",
+        "NY.nyc_resident.school_tax_credit"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 90000,
+                "stateTaxWithheld": 4000,
+                "localWages": 90000,
+                "localTaxWithheld": 3000,
+                "localityName": "NYC"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.47": 82000,
+        "localReturnsCalc.NY-nyc_resident.lines.47a": 3053,
+        "localReturnsCalc.NY-nyc_resident.lines.69": 63,
+        "localReturnsCalc.NY-nyc_resident.lines.69a": 181,
+        "localReturnsCalc.NY-nyc_resident.lines.73": 3000,
+        "localReturnsCalc.NY-nyc_resident.refund": 191,
+        "stateReturnsCalc.NY.localTaxWithheld": 0
+      }
+    },
+    {
+      "id": "NY.2025.nyc_household_credit_and_eic_single",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+      "sourceNote": "IT-201-I (2025): single, age 35, wages 9,000. Line 38 = 9,000 - 8,000 = 1,000 = line 47; NYC tax table row 1,000-1,050 = 32 (3.078% x 1,025 = 31.55). Line 48 household credit table 4: federal AGI 9,000 is not over $10,000, credit 15; line 49 = 17. Line 69 = 63; line 69a = 0.171% x 1,000 = 1.71 = 2. Line 70 NYC EIC (IT-215-I Worksheet C): federal EIC 649 (2025 maximum, no qualifying child) x 0.25 (NYC EIC rate table: NYAGI 7,500 but less than 15,000) = 162.25 = 162. Refund 63 + 2 + 162 - 17 = 210.",
+      "covers": [
+        "NY.nyc_resident.household_credit",
+        "NY.nyc_resident.other_credits",
+        "NY.nyc_resident.school_tax_credit"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 9000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 9000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.47a": 32,
+        "localReturnsCalc.NY-nyc_resident.lines.48": 15,
+        "localReturnsCalc.NY-nyc_resident.lines.49": 17,
+        "localReturnsCalc.NY-nyc_resident.lines.69": 63,
+        "localReturnsCalc.NY-nyc_resident.lines.69a": 2,
+        "localReturnsCalc.NY-nyc_resident.lines.IT215-C1": 649,
+        "localReturnsCalc.NY-nyc_resident.lines.70": 162,
+        "localReturnsCalc.NY-nyc_resident.totalTax": 17,
+        "localReturnsCalc.NY-nyc_resident.refund": 210
+      }
+    },
+    {
+      "id": "NY.2025.nyc_eic_rate_phase_down",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it215i_2025.pdf",
+      "sourceNote": "IT-215-I (2025) NYC EIC rate worksheet: NYAGI 6,000 is in the range 5,000 but less than 7,500: line 3 = 6,000 - 4,999 = 1,001; line 4 = 1,001 x .00002 = .0200; line 6 = .30 - .0200 = .2800. Worksheet C: federal EIC 461 (EIC table row 6,000-6,050, no qualifying child) x .28 = 129.08 = 129. Line 38 is 0, so no NYC tax.",
+      "covers": [
+        "NY.nyc_resident.other_credits"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "single",
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 6000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 6000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.47a": 0,
+        "localReturnsCalc.NY-nyc_resident.lines.IT215-C2-x10000": 2800,
+        "localReturnsCalc.NY-nyc_resident.lines.70": 129
+      }
+    },
+    {
+      "id": "NY.2025.nyc_part_year_household_example1",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it360_1i_2025.pdf",
+      "sourceNote": "IT-360.1-I (2025) line 49, Example 1: single, moved into New York City on June 29, federal AGI 11,000: household credit 10 (table 1), times 6/12 for the six-month resident period = 5 (June 29-30 is not more than half a month). Hand calculation of the rest: Column B 11,000 x 186/365 = 5,605 (items split by days); line 44 standard deduction 8,000 x 6/12 = 4,000; line 47 = 1,605; line 48 = 3.078% x 1,605 = 49.40 = 49 (rate schedule); line 50 = 44.",
+      "covers": [
+        "NY.nyc_resident.part_year",
+        "NY.nyc_resident.household_credit"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2025-01-01",
+            "to": "2025-06-28",
+            "locality": "OTHER"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-06-29",
+            "to": "2025-12-31",
+            "locality": "NYC"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 11000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 11000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.360-39": 6,
+        "localReturnsCalc.NY-nyc_resident.lines.360-49": 5,
+        "localReturnsCalc.NY-nyc_resident.lines.360-44": 4000,
+        "localReturnsCalc.NY-nyc_resident.lines.360-48": 49,
+        "localReturnsCalc.NY-nyc_resident.lines.50": 44,
+        "localReturnsCalc.NY-nyc_resident.residentStatus": "part_year"
+      }
+    },
+    {
+      "id": "NY.2025.nyc_part_year_mfs_household_example2",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it360_1i_2025.pdf",
+      "sourceNote": "IT-360.1-I (2025) line 49, Example 2: married filing separately, you moved out of New York City on May 9, combined federal AGI 14,500 (yours 9,000, your spouse's 5,500), one dependent child: household credit 45 (table 3: 3 persons, AGI not over 15,000), prorated 4/12 = 15 for the four-month resident period. School tax credit, table 2, filing status 3, 4 months = 21.",
+      "covers": [
+        "NY.nyc_resident.part_year",
+        "NY.nyc_resident.household_credit",
+        "NY.nyc_resident.school_tax_credit"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_separate",
+        "dependents": {
+          "childrenCount": 1
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2025-01-01",
+            "to": "2025-05-08",
+            "locality": "NYC"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-05-09",
+            "to": "2025-12-31",
+            "locality": "OTHER"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "NY",
+            "section": "credits",
+            "itemKey": "ny-household",
+            "amount": 0,
+            "rows": [
+              {
+                "spouseFederalAgi": 5500,
+                "spouseDependents": 0
+              }
+            ]
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 9000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 9000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.360-39": 4,
+        "localReturnsCalc.NY-nyc_resident.lines.360-49": 15,
+        "localReturnsCalc.NY-nyc_resident.lines.69": 21
+      }
+    },
+    {
+      "id": "NY.2025.nyc_part_year_std_deduction_example1",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it360_1i_2025.pdf",
+      "sourceNote": "IT-360.1-I (2025) \"How to prorate\", Example 1: married filing jointly, moved into New York City on April 1: nine-month resident period, standard deduction 16,050 prorated to 12,038 (proration chart). Hand calculation of the rest: Column B 80,000 x 275/365 = 60,274; line 47 = 60,274 - 12,038 = 48,236; line 48 = 1,545 + 3.819% x 3,236 = 1,668.58 = 1,669; school tax credit table 2, filing status 2, 9 months = 94; rate reduction 37 + 0.228% x 26,636 = 97.73 = 98.",
+      "covers": [
+        "NY.nyc_resident.part_year",
+        "NY.nyc_resident.school_tax_credit"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2025-01-01",
+            "to": "2025-03-31",
+            "locality": "OTHER"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-04-01",
+            "to": "2025-12-31",
+            "locality": "NYC"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 80000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 80000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.360-39": 9,
+        "localReturnsCalc.NY-nyc_resident.lines.360-44": 12038,
+        "localReturnsCalc.NY-nyc_resident.lines.360-20B": 60274,
+        "localReturnsCalc.NY-nyc_resident.lines.360-47": 48236,
+        "localReturnsCalc.NY-nyc_resident.lines.360-48": 1669,
+        "localReturnsCalc.NY-nyc_resident.lines.50": 1669,
+        "localReturnsCalc.NY-nyc_resident.lines.69": 94,
+        "localReturnsCalc.NY-nyc_resident.lines.69a": 98
+      }
+    },
+    {
+      "id": "NY.2025.nyc_part_year_dependents_example2",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it360_1i_2025.pdf",
+      "sourceNote": "IT-360.1-I (2025) \"How to prorate\", Example 2: married filing jointly with two dependent children, moved from New York City to Rochester on July 10: six-month city resident period (January through June), prorated dependent exemptions 2 x 500 = 1,000. Standard deduction chart, 6 months, filing status 2: 8,025.",
+      "covers": [
+        "NY.nyc_resident.part_year"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "married_joint",
+        "dependents": {
+          "childrenCount": 2
+        },
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NY",
+            "from": "2025-01-01",
+            "to": "2025-07-09",
+            "locality": "NYC"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-07-10",
+            "to": "2025-12-31",
+            "locality": "Rochester"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 90000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 90000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.360-39": 6,
+        "localReturnsCalc.NY-nyc_resident.lines.360-40": 500,
+        "localReturnsCalc.NY-nyc_resident.lines.360-42": 1000,
+        "localReturnsCalc.NY-nyc_resident.lines.360-44": 8025
+      }
+    },
+    {
+      "id": "NY.2025.nyc_part_year_nys_it203",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it203i_2025.pdf",
+      "sourceNote": "IT-203-I (2025) lines 51, 60, 60a, 63 with IT-360.1: single, moved from New Jersey into New York City on July 1 (part-year New York State resident). Column A 60,000; Column B (city period) 30,000, the New York W-2. Six months: standard deduction 4,000; line 47 = 26,000; line 48 = 858 + 3.819% x 1,000 = 896.19 = 896 = IT-203 line 51. Line 60: school tax credit table 2, 6 months = 31; line 60a: 21 + 0.228% x 14,000 = 52.92 = 53. Line 63: NYC tax withheld 700.",
+      "covers": [
+        "NY.nyc_resident.part_year",
+        "NY.nyc_resident.withholding"
+      ],
+      "input": {
+        "residentState": "NY",
+        "filingStatus": "single",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "NJ",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "NY",
+            "from": "2025-07-01",
+            "to": "2025-12-31",
+            "locality": "NYC"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NJ",
+                "stateWages": 30000,
+                "stateTaxWithheld": 600
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1200,
+                "localWages": 30000,
+                "localTaxWithheld": 700,
+                "localityName": "NYC"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.360-20B": 30000,
+        "localReturnsCalc.NY-nyc_resident.lines.360-47": 26000,
+        "localReturnsCalc.NY-nyc_resident.lines.51": 896,
+        "localReturnsCalc.NY-nyc_resident.lines.60": 31,
+        "localReturnsCalc.NY-nyc_resident.lines.60a": 53,
+        "localReturnsCalc.NY-nyc_resident.lines.63": 700,
+        "localReturnsCalc.NY-nyc_resident.amountOwed": 112
+      }
+    },
+    {
+      "id": "NY.2025.nyc_elimination_credit_full",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it270i_2025.pdf",
+      "sourceNote": "IT-270 (2025): married filing separately, one dependent, federal AGI 30,000 (no investment income, no PTET credit). Line 2 threshold (single, MFS, HOH; 1 dependent) 31,503; line 3 = 0; line 4 = 5,000; line 5 = 1.0000. Line 6 = IT-201 line 54: line 38 = 30,000 - 8,000 - 1,000 = 21,000; NYC tax table row 21,000-21,050 = 709 (369 + 3.762% x 9,025); no household credit (table 6, AGI over 22,500). Line 8 NYC EIC 0. Line 11 = 709 x 1.0 = 709 (line 70a).",
+      "covers": [
+        "NY.nyc_resident.other_credits"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "married_separate",
+        "dependents": {
+          "childrenCount": 1
+        },
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.54": 709,
+        "localReturnsCalc.NY-nyc_resident.lines.IT270-2": 31503,
+        "localReturnsCalc.NY-nyc_resident.lines.IT270-5-x10000": 10000,
+        "localReturnsCalc.NY-nyc_resident.lines.70a": 709
+      }
+    },
+    {
+      "id": "NY.2025.nyc_elimination_credit_partial",
+      "jurisdiction": "NY",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2025/inc/it270i_2025.pdf",
+      "sourceNote": "IT-270 (2025): married filing separately, one dependent, federal AGI 33,000. Line 3 = 33,000 - 31,503 = 1,497 (not over 5,000); line 4 = 3,503; line 5 = .7006. Line 6: line 38 = 24,000; NYC tax table row 24,000-24,050 = 821 (369 + 3.762% x 12,025). Line 11 = 821 x .7006 = 575.19 = 575.",
+      "covers": [
+        "NY.nyc_resident.other_credits"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "married_separate",
+        "dependents": {
+          "childrenCount": 1
+        },
+        "w2s": [
+          {
+            "box1": 33000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 33000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.54": 821,
+        "localReturnsCalc.NY-nyc_resident.lines.IT270-3": 1497,
+        "localReturnsCalc.NY-nyc_resident.lines.IT270-5-x10000": 7006,
+        "localReturnsCalc.NY-nyc_resident.lines.70a": 575
+      }
+    },
+    {
+      "id": "NY.2024.nyc_withheld_not_city_resident",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "IT-201-I (2024) lines 47-54 are for New York City residents only; line 73 is the New York City tax withheld on the W-2s. A New York State resident who did not live in the city (locality Other) owes no NYC tax; the 300 withheld (box 19, box 20 \"NYC\") is entered on line 73 and refunded. Box 20 only says which tax the amount paid; it never makes the filer a city resident.",
+      "covers": [
+        "NY.nyc_resident.residency_detection",
+        "NY.nyc_resident.withholding"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "OTHER",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500,
+                "localWages": 40000,
+                "localTaxWithheld": 300,
+                "localityName": "NYC"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.residentStatus": "non_resident",
+        "localReturnsCalc.NY-nyc_resident.totalTax": 0,
+        "localReturnsCalc.NY-nyc_resident.lines.73": 300,
+        "localReturnsCalc.NY-nyc_resident.refund": 300
+      }
+    },
+    {
+      "id": "NY.2024.nyc_resident_without_city_withholding",
+      "jurisdiction": "NY",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
+      "sourceNote": "A New York City resident owes NYC tax wherever they work, even with no NYC tax withheld (IT-201-I line 47). Single, wages 50,000 from an employer outside the city, no box 19: line 38 = 50,000 - 8,000 = 42,000 = line 47; NYC tax table row 42,000-42,050 = 1,508 (858 + 3.819% x (42,025 - 25,000) = 1,508.18). Line 73 = 0, so the city tax is owed with the return.",
+      "covers": [
+        "NY.nyc_resident.residency_detection"
+      ],
+      "input": {
+        "residentState": "NY",
+        "residentLocality": "NYC",
+        "filingStatus": "single",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "NY",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.NY-nyc_resident.lines.47": 42000,
+        "localReturnsCalc.NY-nyc_resident.lines.47a": 1508,
+        "localReturnsCalc.NY-nyc_resident.lines.73": 0
+      }
+    }
+  ]
+}

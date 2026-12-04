@@ -3111,8 +3111,6 @@ export function calculateStateReturnsAndUnifiedSummary(
     w2Withheld: number;
     localWages: number;
     localWithheld: number;
-    hasNycLocality: boolean;
-    hasYonkersLocality: boolean;
     other1099: number;
     rentalNet: number;
     rentalGross: number;
@@ -3127,8 +3125,6 @@ export function calculateStateReturnsAndUnifiedSummary(
       w2Withheld: 0,
       localWages: 0,
       localWithheld: 0,
-      hasNycLocality: false,
-      hasYonkersLocality: false,
       other1099: 0,
       rentalNet: 0,
       rentalGross: 0,
@@ -3142,7 +3138,7 @@ export function calculateStateReturnsAndUnifiedSummary(
       if (!rawMap.has(code)) {
         rawMap.set(code, {
           code, w2Wages: 0, w2Withheld: 0, localWages: 0, localWithheld: 0,
-          hasNycLocality: false, hasYonkersLocality: false, other1099: 0, rentalNet: 0, rentalGross: 0, sourceFieldIds: []
+          other1099: 0, rentalNet: 0, rentalGross: 0, sourceFieldIds: []
         });
       }
       const item = rawMap.get(code)!;
@@ -3150,12 +3146,6 @@ export function calculateStateReturnsAndUnifiedSummary(
       item.w2Withheld += Number(s.stateTaxWithheld) || 0;
       item.localWages += Number(s.localWages) || 0;
       item.localWithheld += Number(s.localTaxWithheld) || 0;
-      const loc = (s.localityName || '').toUpperCase().trim();
-      if (loc.includes('YONKERS')) {
-        item.hasYonkersLocality = true;
-      } else if (loc.includes('NYC') || loc.includes('NEW YORK') || (code === 'NY' && (Number(s.localTaxWithheld) || 0) > 0)) {
-        item.hasNycLocality = true;
-      }
       item.sourceFieldIds.push(`w2-${w.id || wIdx}-state-${s.id || sIdx}-box16`);
       item.sourceFieldIds.push(`w2-${w.id || wIdx}-state-${s.id || sIdx}-box17`);
     });
@@ -3167,7 +3157,7 @@ export function calculateStateReturnsAndUnifiedSummary(
     if (!rawMap.has(code)) {
       rawMap.set(code, {
         code, w2Wages: 0, w2Withheld: 0, localWages: 0, localWithheld: 0,
-        hasNycLocality: false, hasYonkersLocality: false, other1099: 0, rentalNet: 0, rentalGross: 0, sourceFieldIds: []
+        other1099: 0, rentalNet: 0, rentalGross: 0, sourceFieldIds: []
       });
     }
     const item = rawMap.get(code)!;
@@ -3187,7 +3177,7 @@ export function calculateStateReturnsAndUnifiedSummary(
     if (!rawMap.has(pCode)) {
       rawMap.set(pCode, {
         code: pCode, w2Wages: 0, w2Withheld: 0, localWages: 0, localWithheld: 0,
-        hasNycLocality: false, hasYonkersLocality: false, other1099: 0, rentalNet: 0, rentalGross: 0, sourceFieldIds: []
+        other1099: 0, rentalNet: 0, rentalGross: 0, sourceFieldIds: []
       });
     }
     const item = rawMap.get(pCode)!;
@@ -5228,7 +5218,7 @@ export function buildStateCalcBlocks(sr: StateReturnCalculation, allStateReturns
     ]
   });
 
-  // PANEL 3: Local / Municipal Tax (NYC, Yonkers, MD County, etc.)
+  // PANEL 3: W-2 box 19 local tax passed through for a state with no local module (NY and MD have local returns).
   const hasLocal = sr.localTaxLiability > 0;
   if (hasLocal) {
     let p3Lines: CalcLineItem[] = [];
@@ -5253,12 +5243,6 @@ export function buildStateCalcBlocks(sr: StateReturnCalculation, allStateReturns
         { formLineLabel: 'Local Municipal Tax' }
       );
       p3Lines = compileFormulaToLines(localNode, vars);
-    } else if (sr.state === 'NY' && sr.localRuleLabel?.includes('Yonkers')) {
-      const yonkersNode = opNode(`line-state-${stateKey}-local`, 'Yonkers Resident Surcharge', 'mul', [
-        inputNode(`st-yonk-base-${stateKey}`, tentativeId, `${sr.state} Tentative Tax`, sr.stateTaxBeforeCredit),
-        constNode(`st-yonk-rate-${stateKey}`, '16.75% Yonkers Rate', 0.1675, 'percent')
-      ], { value: sr.localTaxLiability, formLineLabel: 'Yonkers Local Tax' });
-      p3Lines = compileFormulaToLines(yonkersNode, vars);
     } else {
       const box19Node = opNode(`line-state-${stateKey}-local`, sr.localRuleLabel || 'Local Tax', 'add', [
         inputNode(`st-local-box19-${stateKey}`, `state-group-${stateKey}`, 'W-2 Box 19 Local Tax', sr.localTaxLiability)

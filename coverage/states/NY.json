@@ -391,11 +391,17 @@
       "title": "NYC school tax credit (fixed amount and rate reduction)",
       "form": "Form IT-201, lines 69 and 69a",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
-      "status": "passthrough",
-      "engineFile": "src/state-rules/ny.ts",
-      "engineAnchor": "NYC credits are WP-L1",
-      "gap": "Fixed $63/$125 amount and the rate-reduction amount (income $500,000 or less) are typed in by the user; no eligibility or computation. Since the NY module (WP-S1) the old catalog panel for it is no longer offered and lines 69/69a are not on the module's form: NYC credits are left to WP-L1, so this status needs review.",
-      "verified": null
+      "status": "implemented",
+      "engineFile": "src/local-rules/ny-nyc.ts",
+      "engineAnchor": "export function nycSchoolRateReduction(taxable: number, sched: Sched): number {",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "Lines 69 and 69a figured by the NYC local return (NY.nyc_resident.school_tax_credit)."
+      },
+      "testFile": "coverage/cases/local/NY.json",
+      "testAnchor": "NY.2024.nyc_rate_schedule_single",
+      "notes": "Figured on the NYC local return, not the state module; detail and 2026 status in coverage/local/NY.json NY.nyc_resident.school_tax_credit."
     },
     {
       "id": "NY.education_529.deduction",
@@ -469,21 +475,21 @@
     {
       "id": "NY.local_income_taxes",
       "category": "local_income_taxes",
-      "title": "NYC resident income tax and Yonkers resident surcharge",
+      "title": "NYC resident income tax and Yonkers resident surcharge (local returns, WP-L1)",
       "form": "Form IT-201, lines 47-58",
       "authority": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
       "status": "partial",
-      "engineAnchor": "L['47a'] = r2(bracketTax(L['47'], NYC_BRACKETS[status.schedule]));",
-      "gap": "Kept as the old engine figured it until WP-L1: NYC resident tax on line 38 with the 2025 NYC brackets when a New York W-2 locality names NYC / New York (or NY local tax is withheld), or Yonkers 16.75% of line 39; now reported as local tax with box 19 withholding, never in the state refund or liability. Residency is still inferred from the W-2 locality; NYC household, school, EIC and child care credits, Yonkers nonresident tax and MCTMT are WP-L1.",
+      "engineAnchor": "regime: 'NY.nyc_resident',",
+      "gap": "New York City resident tax (IT-201 lines 47-54, 69-70a, 73; IT-360.1) is a local return beside the State return (src/local-rules/ny-nyc.ts, registry coverage/local/NY.json, regime NY.nyc_resident), by the locality entered in the residency inputs. Yonkers, MCTMT and UBT: see coverage/local/NY.json.",
       "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.tax.ny.gov/forms/current-forms/it/it201i.htm",
-        "finding": "2025 NYC rate schedule single 12,000/25,000/50,000, MFJ 21,600/45,000/90,000, HOH 14,400/30,000/60,000 at 3.078/3.762/3.819/3.876% matches engine; Yonkers worksheet rate 16.75%."
+        "date": "2026-12-04",
+        "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
+        "finding": "IT-201-I (2025) lines 47-58 and 69-74."
       },
       "notes": "Locality detail is in coverage/local/NY.json.",
-      "engineFile": "src/state-rules/ny.ts",
-      "testFile": "coverage/cases/states/NY.json",
-      "testAnchor": "NY.2025.nyc_resident_tax_local"
+      "engineFile": "src/local-rules/ny-nyc.ts",
+      "testFile": "coverage/cases/local/NY.json",
+      "testAnchor": "NY.2025.nyc_tax_table_example_mfj"
     },
     {
       "id": "NY.withholding_payments",

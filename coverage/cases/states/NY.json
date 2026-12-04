@@ -2125,7 +2125,7 @@
       "year": 2024,
       "kind": "hand_calculation",
       "source": "https://www.tax.ny.gov/pdf/2024/inc/it201i_2024.pdf",
-      "sourceNote": "NYC resident tax (line 47a) on line 38 52,000, single, 2025 NYC rate schedule (12,000 x 3.078% + 13,000 x 3.762% + 25,000 x 3.819% + 2,000 x 3.876%) = 1,890.69; reported as local tax, kept out of the state liability (WP-L1). NYS withheld 2,500 on line 72; NYC withheld 1,500.",
+      "sourceNote": "New York City resident (residentLocality NYC; WP-L1 no longer reads the W-2 box 20 name). NYC tax on line 47 = line 38 52,000, single: the 2024 NYC tax table row 52,000-52,050 = 1,891 (the rate schedule 1,813 + 3.876% x 2,025 at the row's midpoint). It is the NYC local return (localReturnsCalc.NY-nyc_resident), not the state return's local passthrough. NYS withheld 2,500 on line 72; NYC withheld 1,500 (box 19, box 20 \"NYC\") on line 73.",
       "covers": [
         "NY.local_income_taxes",
         "NY.withholding_payments"
@@ -2148,13 +2148,16 @@
               }
             ]
           }
-        ]
+        ],
+        "residentLocality": "NYC"
       },
       "expect": {
         "stateReturnsCalc.NY.lines.38": 52000,
         "stateReturnsCalc.NY.lines.72": 2500,
-        "stateReturnsCalc.NY.localTaxLiability": 1891,
-        "stateReturnsCalc.NY.localTaxWithheld": 1500
+        "stateReturnsCalc.NY.localTaxLiability": 0,
+        "stateReturnsCalc.NY.localTaxWithheld": 0,
+        "localReturnsCalc.NY-nyc_resident.lines.47a": 1891,
+        "localReturnsCalc.NY-nyc_resident.lines.73": 1500
       }
     },
     {
@@ -2163,7 +2166,7 @@
       "year": 2025,
       "kind": "hand_calculation",
       "source": "https://www.tax.ny.gov/pdf/2025/inc/it201i_2025.pdf",
-      "sourceNote": "NYC resident tax (line 47a) on line 38 52,000, single, 2025 NYC rate schedule (12,000 x 3.078% + 13,000 x 3.762% + 25,000 x 3.819% + 2,000 x 3.876%) = 1,890.69; reported as local tax, kept out of the state liability (WP-L1). NYS withheld 2,500 on line 72; NYC withheld 1,500.",
+      "sourceNote": "New York City resident (residentLocality NYC; WP-L1 no longer reads the W-2 box 20 name). NYC tax on line 47 = line 38 52,000, single: the 2025 NYC tax table row 52,000-52,050 = 1,891 (the rate schedule 1,813 + 3.876% x 2,025 at the row's midpoint). It is the NYC local return (localReturnsCalc.NY-nyc_resident), not the state return's local passthrough. NYS withheld 2,500 on line 72; NYC withheld 1,500 (box 19, box 20 \"NYC\") on line 73.",
       "covers": [
         "NY.local_income_taxes",
         "NY.withholding_payments"
@@ -2186,13 +2189,16 @@
               }
             ]
           }
-        ]
+        ],
+        "residentLocality": "NYC"
       },
       "expect": {
         "stateReturnsCalc.NY.lines.38": 52000,
         "stateReturnsCalc.NY.lines.72": 2500,
-        "stateReturnsCalc.NY.localTaxLiability": 1891,
-        "stateReturnsCalc.NY.localTaxWithheld": 1500
+        "stateReturnsCalc.NY.localTaxLiability": 0,
+        "stateReturnsCalc.NY.localTaxWithheld": 0,
+        "localReturnsCalc.NY-nyc_resident.lines.47a": 1891,
+        "localReturnsCalc.NY-nyc_resident.lines.73": 1500
       }
     },
     {

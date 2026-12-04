@@ -1,0 +1,398 @@
+import { dollars, num, panelSum, pos, r2 } from '../state-rules/common.js';
+import { allocateIncome, periodsLabel } from '../state-rules/residency.js';
+import { periodsIn, statusIn, unanswered } from './residence.js';
+const PDF = 'https://www.tax.ny.gov/pdf';
+/** New York City and the names of its five boroughs (counties). */
+export const NYC_LOCALITY = {
+    code: 'NYC',
+    name: 'New York City',
+    aliases: ['New York', 'City of New York', 'NY City', 'Manhattan', 'New York County', 'Brooklyn', 'Kings', 'Kings County', 'Queens', 'Queens County', 'Bronx', 'The Bronx', 'Bronx County', 'Staten Island', 'Richmond', 'Richmond County'],
+};
+/** Yonkers names that may appear in W-2 box 20 (box 19 then paid Yonkers tax, IT-201 line 74). */
+export const YONKERS_NAMES = ['YONKERS', 'CITYOFYONKERS', 'YONK'];
+const norm = (s) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
+/** True when a W-2 box 20 name says the box 19 amount is Yonkers tax. */
+export function isYonkersBox20(name) {
+    const n = norm(name || '');
+    return YONKERS_NAMES.some(y => n.includes(y));
+}
+/** New York box 19 amounts by the local tax they paid: Yonkers when box 20 names Yonkers, New York City otherwise. */
+export function nyLocalWithholding(ctx, which) {
+    const docs = ctx.documents.filter(d => d.localTaxWithheld > 0 && isYonkersBox20(d.localityName) === (which === 'YONKERS'));
+    return { amount: r2(docs.reduce((s, d) => s + d.localTaxWithheld, 0)), docs };
+}
+/** NYC tax rate schedule (IT-201-I 2024 and 2025 p. 30-31; IT-360.1-I; IT-2105-I 2026): the same for all three years. */
+export const NYC_SCHEDULE = {
+    single: [[0, 0, 0.03078], [12000, 369, 0.03762], [25000, 858, 0.03819], [50000, 1813, 0.03876]],
+    mfj: [[0, 0, 0.03078], [21600, 665, 0.03762], [45000, 1545, 0.03819], [90000, 3264, 0.03876]],
+    hoh: [[0, 0, 0.03078], [14400, 443, 0.03762], [30000, 1030, 0.03819], [60000, 2176, 0.03876]],
+};
+/** Status codes: 1 single, 2 married filing jointly, 3 married filing separately, 4 head of household, 5 qualifying surviving spouse. */
+const schedOf = (code) => (code === '2' || code === '5' ? 'mfj' : code === '4' ? 'hoh' : 'single');
+/** The NYC rate schedule on `taxable` (not rounded). */
+export function nycScheduleTax(taxable, sched) {
+    if (taxable <= 0)
+        return 0;
+    const rows = NYC_SCHEDULE[sched];
+    const row = rows.filter(r => taxable > r[0]).pop() || rows[0];
+    return row[1] + (taxable - row[0]) * row[2];
+}
+/**
+ * IT-201 line 47a: under $65,000 the NYC tax table (rows $0-$18, $18-$25, $25-$50, $50-$100, then $50 wide; each row the
+ * schedule at its midpoint), from $65,000 the schedule; whole dollars.
+ */
+export function nycTax(taxable, sched, table) {
+    if (taxable <= 0)
+        return 0;
+    if (!table || taxable >= 65000)
+        return dollars(nycScheduleTax(taxable, sched));
+    const [low, high] = taxable < 18 ? [0, 18] : taxable < 25 ? [18, 25] : taxable < 50 ? [25, 50] : taxable < 100 ? [50, 100] : [Math.floor(taxable / 50) * 50, Math.floor(taxable / 50) * 50 + 50];
+    return dollars(nycScheduleTax((low + high) / 2, sched));
+}
+/**
+ * NYC household credit (IT-201 tables 4, 5, 6; IT-360.1 tables 1, 2, 3, the same amounts): by federal AGI (married
+ * filing separately: both spouses' AGI) and the number of persons (dependents plus one for each spouse on the return;
+ * married filing separately: the dependents of both returns plus two).
+ */
+export function nycHouseholdCredit(agi, code, persons) {
+    if (code === '1')
+        return agi <= 10000 ? 15 : agi <= 12500 ? 10 : 0;
+    const n = Math.max(1, persons);
+    const pick = (rows) => {
+        const limits = [15000, 17500, 20000, 22500];
+        const i = limits.findIndex(l => agi <= l);
+        if (i < 0)
+            return 0;
+        const row = rows[i];
+        return n <= 7 ? row[n - 1] : row[6] + (n - 7) * row[7];
+    };
+    if (code === '3') {
+        return pick([
+            [15, 30, 45, 60, 75, 90, 105, 15],
+            [13, 25, 38, 50, 63, 75, 88, 13],
+            [8, 15, 23, 30, 38, 45, 53, 8],
+            [5, 10, 15, 20, 25, 30, 35, 5],
+        ]);
+    }
+    return pick([
+        [30, 60, 90, 120, 150, 180, 210, 30],
+        [25, 50, 75, 100, 125, 150, 175, 25],
+        [15, 30, 45, 60, 75, 90, 105, 15],
+        [10, 20, 30, 40, 50, 60, 70, 10],
+    ]);
+}
+const round4 = (x) => Math.round(x * 10000 + 1e-9) / 10000;
+/** IT-215-I NYC EIC rate worksheet: the decimal for New York AGI. */
+export function nycEicRate(nyagi) {
+    const slope = (base, start) => round4(base - round4((nyagi - start) * 0.00002));
+    if (nyagi < 5000)
+        return 0.30;
+    if (nyagi < 7500)
+        return slope(0.30, 4999);
+    if (nyagi < 15000)
+        return 0.25;
+    if (nyagi < 17500)
+        return slope(0.25, 14999);
+    if (nyagi < 20000)
+        return 0.20;
+    if (nyagi < 22500)
+        return slope(0.20, 19999);
+    if (nyagi < 40000)
+        return 0.15;
+    if (nyagi < 42500)
+        return slope(0.15, 39999);
+    return 0.10;
+}
+/** IT-201 line 69a / IT-203 line 60a: NYC school tax credit, rate reduction amount, on NYC taxable income. */
+export function nycSchoolRateReduction(taxable, sched) {
+    const t = Math.max(0, taxable);
+    const [limit, base] = sched === 'mfj' ? [21600, 37] : sched === 'hoh' ? [14400, 25] : [12000, 21];
+    return dollars(t <= limit ? t * 0.00171 : base + (t - limit) * 0.00228);
+}
+/** IT-201 table 2: NYC school tax credit (fixed amount) for a part-year city resident, by months. */
+const SCHOOL_TABLE_2 = {
+    one: [5, 10, 16, 21, 26, 31, 36, 42, 47, 52, 57, 63],
+    two: [10, 21, 31, 42, 52, 63, 73, 83, 94, 104, 115, 125],
+};
+// IT-270-I (2025) line 2: dependents 1..7 or more (joint), 1..8 or more (others).
+const ELIM_2025 = {
+    joint: [36789, 46350, 54545, 61071, 68403, 75204, 91902],
+    other: [31503, 36824, 46512, 53711, 59928, 65712, 74565, 88361],
+};
+const NYC_YEARS = {
+    2024: {
+        sources: [`${PDF}/2024/inc/it201i_2024.pdf`, 'https://www.tax.ny.gov/pit/file/tax-tables/it201i-2024.htm', `${PDF}/2024/inc/it360_1i_2024.pdf`, `${PDF}/2024/inc/it215i_2024.pdf`],
+        table: true,
+        elimination: null,
+    },
+    2025: {
+        sources: [`${PDF}/2025/inc/it201i_2025.pdf`, 'https://www.tax.ny.gov/pit/file/tax-tables/it201i-2025.htm', `${PDF}/2025/inc/it360_1i_2025.pdf`, `${PDF}/2025/inc/it215i_2025.pdf`, `${PDF}/2025/inc/it270i_2025.pdf`],
+        table: true,
+        elimination: ELIM_2025,
+    },
+    2026: {
+        sources: [`${PDF}/2026/it2105i_2026.pdf`, `${PDF}/2025/inc/it201i_2025.pdf`, `${PDF}/2025/inc/it270i_2025.pdf`],
+        table: true,
+        elimination: ELIM_2025,
+        provisional: 'The 2026 IT-201, its NYC tax table, IT-360.1, IT-215 and IT-270 are not published yet: the NYC rate schedule is the one in IT-2105-I (2026), unchanged; the tax table rule, household credit, school tax credits, NYC EIC rates and the IT-270 income thresholds are carried from 2025. Check the 2026 instructions before filing.',
+    },
+};
+/** The NY state return's figures this module reads, by the form filed (IT-201 or IT-203). */
+function stateFigures(ctx) {
+    const sr = ctx.stateReturn;
+    const L = sr.lines || {};
+    const it203 = sr.residentStatus !== 'resident';
+    const code = sr.stateFilingStatus || '1';
+    const itemC = !!(ctx.input.taxpayer?.canBeClaimedAsDependent || ctx.input.taxpayer?.claimedAsDependent);
+    const std = code === '1' ? (itemC ? 3100 : 8000) : code === '3' ? 8000 : code === '4' ? 11200 : 16050;
+    const deduction = it203 ? num(L['33']) : num(L['34']);
+    const dependents = Math.round((it203 ? num(L['35']) : num(L['36'])) / 1000);
+    return {
+        it203,
+        code,
+        itemC,
+        std,
+        itemized: deduction > std,
+        deduction,
+        dependents,
+        fedAgi: num(L['19']),
+        nyagi: it203 ? num(L['32']) : num(L['33']),
+        nysTaxable: it203 ? num(L['37']) : num(L['38']),
+    };
+}
+/** Full months of residence in the periods: a month counts when the days in it are more than half the month (IT-360.1-I). */
+export function nycMonths(periods, year) {
+    let months = 0;
+    for (let m = 0; m < 12; m++) {
+        const a = Math.round((Date.UTC(year, m, 1) - Date.UTC(year, 0, 1)) / 86400000) + 1;
+        const b = Math.round((Date.UTC(year, m + 1, 1) - Date.UTC(year, 0, 1)) / 86400000);
+        const days = periods.reduce((t, p) => t + Math.max(0, Math.min(b, p.endDay) - Math.max(a, p.startDay) + 1), 0);
+        if (days > (b - a + 1) / 2)
+            months++;
+    }
+    return months;
+}
+/** The UBT credit (IT-219 line 16) from the NY.nyc_ubt return, when it was figured. */
+function ubtCredit(ctx) {
+    const ubt = ctx.localReturns.find(r => r.id === 'NY-nyc_ubt' && r.supported);
+    return ubt ? pos(ubt.lines?.['IT219-16']) : 0;
+}
+function computeNyc(ctx, rules) {
+    const S = stateFigures(ctx);
+    const sched = schedOf(S.code);
+    const status = statusIn(ctx.residence, 'NYC');
+    const partYear = status === 'part_year';
+    const nonresident = status === 'non_resident';
+    const lines = {};
+    const notes = [];
+    const credits = [];
+    const steps = [];
+    const st = (line, label) => steps.push({ line, label, amount: lines[line] || 0 });
+    // Line numbers of the state form: IT-201 (full-year NYS resident) or IT-203 (part-year NYS resident).
+    const F = S.it203
+        ? { pyTax: '51', net: '52a', school: '60', rate: '60a', elim: '60b', eic: 'ATT-11', wh: '63' }
+        : { pyTax: '50', net: '54', school: '69', rate: '69a', elim: '70a', eic: '70', wh: '73' };
+    const persons = S.dependents + (S.code === '2' ? 2 : 1) + (S.code === '3' ? 1 + pos(panelSum(ctx, 'ny-household', 'spouseDependents')) : 0);
+    const hhAgi = S.code === '3' ? S.fedAgi + num(panelSum(ctx, 'ny-household', 'spouseFederalAgi')) : S.fedAgi;
+    const fullCredit = S.itemC ? 0 : nycHouseholdCredit(hhAgi, S.code, persons);
+    const nycPeriods = periodsIn(ctx.residence, 'NYC');
+    const months = partYear ? nycMonths(nycPeriods, ctx.year) : nonresident ? 0 : 12;
+    const ubt = nonresident ? 0 : ubtCredit(ctx);
+    let tax = 0;
+    let base = 0;
+    let ratio = 1;
+    if (nonresident) {
+        // Not a city resident: no NYC tax; New York City tax withheld is still entered (and refunded).
+        notes.push('You did not live in New York City in the year (residency inputs), so no NYC resident tax is figured. New York City tax was withheld (W-2 box 19): it is entered on the return and refunded. If you did live in the city, choose New York City as your locality.');
+    }
+    else if (!partYear) {
+        // ---- IT-201 lines 47-49 (full-year city resident).
+        lines['47'] = Math.max(0, S.nysTaxable);
+        lines['47a'] = nycTax(lines['47'], sched, rules.table && lines['47'] < 65000);
+        lines['48'] = fullCredit;
+        lines['49'] = Math.max(0, lines['47a'] - lines['48']);
+        lines['50'] = 0;
+        lines['52'] = lines['49'];
+        lines['53'] = Math.min(ubt, lines['52']);
+        lines['54'] = lines['52'] - lines['53'];
+        tax = lines['47a'];
+        base = lines['47'];
+        if (lines['48'] > 0)
+            credits.push({ id: 'household', line: '48', label: 'NYC household credit', amount: lines['48'], refundable: false });
+        st('47', 'New York City taxable income');
+        st('47a', `New York City resident tax (${lines['47'] < 65000 ? 'NYC tax table' : 'NYC tax rate schedule'})`);
+        st('48', 'NYC household credit');
+        st('49', 'NYC tax after the household credit');
+    }
+    else {
+        // ---- IT-360.1 (part-year city resident): Part 1 Column B, Parts 3 and 4.
+        const nycIds = new Set(ctx.plan.periods.filter(p => p.state === 'NY' && nycPeriods.some(q => q.startDay === p.startDay && q.endDay === p.endDay)).map(p => p.id));
+        const items = allocateIncome(ctx.input, ctx.federal, ctx.plan);
+        const inNyc = items.reduce((t, it) => t + it.parts.filter(p => nycIds.has(p.periodId)).reduce((s, p) => s + p.amount, 0) * (it.line === 'adj' ? -1 : 1), 0);
+        const nycDays = nycPeriods.reduce((t, p) => t + p.days, 0);
+        lines['360-18A'] = S.fedAgi;
+        lines['360-18B'] = dollars(inNyc);
+        lines['360-19A'] = S.nyagi - S.fedAgi;
+        lines['360-19B'] = dollars(lines['360-19A'] * nycDays / ctx.residence.yearDays);
+        lines['360-20A'] = S.nyagi;
+        lines['360-20B'] = lines['360-18B'] + lines['360-19B'];
+        lines['360-39'] = months;
+        lines['360-40'] = dollars(1000 * months / 12);
+        lines['360-41'] = S.dependents;
+        lines['360-42'] = lines['360-40'] * lines['360-41'];
+        lines['360-43'] = lines['360-20B'];
+        const it360Itemized = pos(panelSum(ctx, 'ny-nyc', 'it360Itemized'));
+        lines['360-44'] = S.itemized && it360Itemized > 0 ? dollars(it360Itemized) : dollars(S.std * months / 12);
+        if (S.itemized && !(it360Itemized > 0))
+            notes.push('You itemize on the New York return: IT-360.1 line 44 must be the itemized deduction of your city resident period (IT-360.1 Part 2, line 36). Enter it in "New York City resident tax"; until then the prorated standard deduction is used.');
+        lines['360-45'] = lines['360-43'] - lines['360-44'];
+        lines['360-46'] = lines['360-42'];
+        lines['360-47'] = Math.max(0, lines['360-45'] - lines['360-46']);
+        lines['360-48'] = nycTax(lines['360-47'], sched, false);
+        lines['360-49'] = dollars(fullCredit * months / 12);
+        lines['360-50'] = Math.max(0, lines['360-48'] - lines['360-49']);
+        lines['360-53'] = lines['360-50'];
+        lines['360-54'] = Math.min(ubt, lines['360-53']);
+        lines['360-55'] = lines['360-53'] - lines['360-54'];
+        lines[F.pyTax] = lines['360-55'];
+        lines[F.net] = lines[F.pyTax];
+        if (!S.it203) {
+            lines['52'] = lines['50'];
+            lines['53'] = 0;
+        }
+        tax = lines['360-48'];
+        base = lines['360-47'];
+        ratio = lines['360-20A'] > 0 ? Math.min(1, Math.max(0, round4(lines['360-20B'] / lines['360-20A']))) : (lines['360-20B'] > 0 ? 1 : 0);
+        if (lines['360-49'] > 0)
+            credits.push({ id: 'household', line: '360-49', label: `NYC household credit, prorated ${months}/12 (IT-360.1 line 49)`, amount: lines['360-49'], refundable: false });
+        st('360-20A', 'New York AGI, all year (IT-360.1 line 20, Column A)');
+        st('360-20B', 'New York AGI of the city resident period (Column B)');
+        st('360-44', S.itemized && it360Itemized > 0 ? 'Itemized deduction, city resident period' : `Standard deduction prorated ${months}/12`);
+        st('360-46', 'Dependent exemptions prorated');
+        st('360-47', 'New York City taxable income (IT-360.1 line 47)');
+        st('360-48', 'NYC tax (rate schedule)');
+        st('360-49', 'NYC household credit prorated');
+        st('360-55', `Part-year NYC resident tax (${S.it203 ? 'IT-203 line 51' : 'IT-201 line 50'})`);
+        notes.push(`Part-year New York City resident (${periodsLabel(nycPeriods, ctx.year)}; ${months} full months): Form IT-360.1. Column B counts the income items of your city residency periods (W-2 state wages and items you assigned to a period; other items split by days); the New York modifications are split by days in the city. Assign items to the period you received them in if that differs.`);
+    }
+    if (ubt > 0)
+        credits.push({ id: 'ubt', line: partYear ? '360-54' : '53', label: 'Credit for NYC unincorporated business tax (IT-219)', amount: partYear ? lines['360-54'] : lines['53'], refundable: false });
+    if (!nonresident && !partYear)
+        st('54', 'NYC taxes after nonrefundable credits');
+    const netTax = nonresident ? 0 : lines[F.net];
+    // ---- Refundable credits: school tax credit (fixed amount, rate reduction), NYC EIC, NYC income tax elimination credit.
+    const income = S.fedAgi - pos(ctx.federal.incomeLines?.['4b']);
+    if (!nonresident) {
+        // Table 1 (full year): $63, or $125 married filing jointly / qualifying surviving spouse; table 2 by months.
+        const table2 = SCHOOL_TABLE_2[sched === 'mfj' ? 'two' : 'one'];
+        lines[F.school] = S.itemC || income > 250000 || months < 1 ? 0 : table2[months - 1];
+        lines[F.rate] = S.itemC || income > 500000 ? 0 : nycSchoolRateReduction(partYear ? lines['360-47'] : lines['47'], sched);
+        const fedEic = pos(ctx.federal.creditsCalc.eitc);
+        const rate = nycEicRate(S.nyagi);
+        lines['IT215-C1'] = fedEic;
+        lines['IT215-C2-x10000'] = Math.round(rate * 10000);
+        lines['IT215-C3'] = fedEic > 0 ? dollars(fedEic * rate) : 0;
+        if (partYear) {
+            lines['IT215-C8-x10000'] = Math.round(ratio * 10000);
+            lines['IT215-C9'] = dollars(lines['IT215-C3'] * ratio);
+        }
+        lines[F.eic] = partYear ? lines['IT215-C9'] : lines['IT215-C3'];
+        // IT-270 (2025 on): dependents, tax after credits, AGI within $5,000 of the threshold, investment income $10,000 or less.
+        lines[F.elim] = 0;
+        if (rules.elimination && S.dependents > 0) {
+            const inc = ctx.federal.incomeLines || {};
+            const investment = pos(inc['2a']) + pos(inc['2b']) + pos(inc['3b']) + Math.max(0, num(inc['7']));
+            const list = S.code === '2' || S.code === '5' ? rules.elimination.joint : rules.elimination.other;
+            const threshold = list[Math.min(S.dependents, list.length) - 1];
+            const ptet = !!panelSum(ctx, 'ny-nyc', 'ptetCredit');
+            lines['IT270-1'] = S.fedAgi;
+            lines['IT270-2'] = threshold;
+            lines['IT270-3'] = Math.max(0, S.fedAgi - threshold);
+            const eligible = netTax > 0 && lines['IT270-3'] <= 5000 && investment <= 10000 && !ptet;
+            if (eligible) {
+                lines['IT270-4'] = 5000 - lines['IT270-3'];
+                lines['IT270-5-x10000'] = Math.round(round4(lines['IT270-4'] / 5000) * 10000);
+                lines['IT270-6'] = netTax;
+                lines['IT270-8'] = lines[F.eic];
+                lines['IT270-10'] = lines['IT270-6'] - lines['IT270-8'];
+                lines['IT270-11'] = lines['IT270-10'] > 0 ? dollars(lines['IT270-10'] * lines['IT270-5-x10000'] / 10000) : 0;
+                lines[F.elim] = lines['IT270-11'];
+            }
+            else if (netTax > 0 && lines['IT270-3'] <= 5000 && investment > 10000) {
+                notes.push(`NYC income tax elimination credit (IT-270): not allowed, investment income ${dollars(investment)} is more than $10,000.`);
+            }
+            notes.push('NYC income tax elimination credit (IT-270): the refundable NYC child and dependent care credit (line 7) is not figured, and the credit assumes you claim no NYC or NYS pass-through entity tax credit (check the box in "New York City resident tax" if you do).');
+        }
+        const lbl = (n) => (S.it203 ? `IT-203 line ${n}` : `IT-201 line ${n}`);
+        credits.push({ id: 'school_fixed', line: F.school, label: `NYC school tax credit, fixed amount (${lbl(F.school)})`, amount: lines[F.school], refundable: true }, { id: 'school_rate', line: F.rate, label: `NYC school tax credit, rate reduction amount (${lbl(F.rate)})`, amount: lines[F.rate], refundable: true }, { id: 'nyc_eic', line: F.eic, label: `NYC earned income credit (IT-215 line 27, ${S.it203 ? 'IT-203-ATT line 11' : 'IT-201 line 70'})`, amount: lines[F.eic], refundable: true }, { id: 'nyc_elimination', line: F.elim, label: `NYC income tax elimination credit (IT-270, ${lbl(F.elim)})`, amount: lines[F.elim], refundable: true });
+        st(F.school, 'NYC school tax credit (fixed amount)');
+        st(F.rate, 'NYC school tax credit (rate reduction amount)');
+        st(F.eic, 'NYC earned income credit');
+        if (rules.elimination && S.dependents > 0)
+            st(F.elim, 'NYC income tax elimination credit');
+        if (S.code === '2')
+            notes.push('Joint return: the NYC tax assumes you and your spouse were both city residents for the same period. If only one of you was (or your periods differ), the NYC tax is figured separately for each spouse (IT-201 line 51, IT-360.1 for each); the app does not figure that.');
+        if (S.itemized)
+            notes.push('If you gave to the New York Charitable Gifts Trust Fund and itemized it on IT-196, NYC taxable income is figured on the line 47 worksheet (IT-360.1 line 43 worksheet); the app does not figure it.');
+    }
+    // ---- Payments: New York City tax withheld (IT-201 line 73, IT-203 line 63).
+    const wh = nyLocalWithholding(ctx, 'NYC');
+    lines[F.wh] = dollars(wh.amount);
+    const payments = wh.amount > 0
+        ? [{ id: 'withholding', line: F.wh, label: 'New York City tax withheld (W-2 box 19)', amount: lines[F.wh], sourceIds: wh.docs.map(d => d.sourceId) }]
+        : [];
+    st(F.wh, 'New York City tax withheld');
+    if (rules.provisional)
+        notes.push(rules.provisional);
+    return {
+        locality: 'NYC',
+        localityName: 'New York City',
+        residentStatus: nonresident ? 'non_resident' : partYear ? 'part_year' : 'resident',
+        ...(partYear ? { residencyLabel: periodsLabel(nycPeriods, ctx.year) } : {}),
+        base: { label: partYear ? 'IT-360.1 line 47: New York City taxable income' : 'IT-201 line 47: New York City taxable income', amount: base },
+        taxBeforeCredits: tax,
+        credits: credits.filter(c => c.amount > 0),
+        otherTaxes: [],
+        payments,
+        lines,
+        steps,
+        notes,
+    };
+}
+const NYC_PANELS = [
+    {
+        key: 'ny-nyc', section: 'credits', title: 'New York City resident tax',
+        officialTitle: 'IT-360.1 line 36; IT-270 line E',
+        shortExplanation: 'Only if you moved into or out of New York City and itemize, or claim a pass-through entity tax credit.',
+        ratingKey: 'credits-other-dependents', size: 'sm',
+        fields: [
+            { key: 'it360Itemized', label: 'IT-360.1 line 36: itemized deduction for your city resident period (part-year city residents who itemize)', kind: 'money' },
+            { key: 'ptetCredit', label: 'I claim the NYC or NYS pass-through entity tax credit (no NYC income tax elimination credit)', kind: 'check' },
+        ],
+    },
+];
+export const NY_NYC_RESIDENT = {
+    regime: 'NY.nyc_resident',
+    id: 'NY-nyc_resident',
+    state: 'NY',
+    name: 'New York City resident tax',
+    form: 'IT-201 lines 47-54, 69-70a, 73; IT-360.1',
+    filedWith: 'state_return',
+    localities: [NYC_LOCALITY],
+    years: NYC_YEARS,
+    applies(ctx) {
+        const sr = ctx.stateReturn;
+        if (!sr || sr.supported === false || sr.engine !== 'module')
+            return false;
+        const withheld = nyLocalWithholding(ctx, 'NYC').amount;
+        if (sr.residentStatus === 'non_resident')
+            return withheld > 0;
+        if (unanswered(ctx.residence)) {
+            const when = sr.residentStatus === 'part_year' ? 'during each period you lived in New York' : 'during the year';
+            return { notFigured: `Did you live in New York City ${when}? Choose your locality (Primary State or residency panel: New York City, Yonkers or Other) so the New York City resident tax can be figured.`, withheld, residentStatus: sr.residentStatus === 'part_year' ? 'part_year' : 'resident' };
+        }
+        return statusIn(ctx.residence, 'NYC') !== 'non_resident' || withheld > 0;
+    },
+    compute: computeNyc,
+    panels: NYC_PANELS,
+};

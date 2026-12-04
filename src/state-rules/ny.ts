@@ -17,9 +17,9 @@
  *
  * Part-year residents (WP-M1): Form IT-203 with the income percentage, `computeNyPartYear`.
  *
- * Left to other packages: New York City and Yonkers (WP-L1: the old engine's NYC brackets and Yonkers surcharge are
- * kept as they were and reported as local tax, never in the state refund; part-year IT-360.1), MCTMT, the return
- * itself (WP-O3).
+ * Local taxes on the same form are local returns (WP-L1, src/local-rules/): New York City resident tax (lines 47-54,
+ * 69-70a, 73; IT-360.1), Yonkers (lines 55-57, 74), MCTMT (lines 54a-54e). This module figures none of them and reads no
+ * W-2 box 19 or 20. The return itself is WP-O3.
  *
  * WP-M2 (read 2026-12-03, tax.ny.gov/pdf/<year>/inc/it203i_<year>.pdf, it203b_<year>_fill_in.pdf, it112r_<year>_fill_in.pdf
  * and it112ri_<year>.pdf for 2024 and 2025): nonresident Form IT-203 (`computeNyPartYear` with the nonresident split),
@@ -30,7 +30,7 @@
 import type { BracketDef, FilingStatus, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { PartYearInfo } from './residency.js';
-import { bracketTax, creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 
 const PDF = 'https://www.tax.ny.gov/pdf';
 
@@ -195,13 +195,6 @@ export function nyHouseholdCredit(fedAgi: number, statusCode: string, people: nu
   return n <= 7 ? row[1][n - 1] : row[1][6] + (n - 7) * row[2];
 }
 
-/** NYC resident tax brackets the old engine used (kept unchanged until WP-L1). */
-const NYC_BRACKETS: Record<'single' | 'mfj' | 'hoh', BracketDef[]> = {
-  single: [{ rate: 0.03078, min: 0, max: 12000 }, { rate: 0.03762, min: 12000, max: 25000 }, { rate: 0.03819, min: 25000, max: 50000 }, { rate: 0.03876, min: 50000, max: Infinity }],
-  mfj: [{ rate: 0.03078, min: 0, max: 21600 }, { rate: 0.03762, min: 21600, max: 45000 }, { rate: 0.03819, min: 45000, max: 90000 }, { rate: 0.03876, min: 90000, max: Infinity }],
-  hoh: [{ rate: 0.03078, min: 0, max: 14400 }, { rate: 0.03762, min: 14400, max: 30000 }, { rate: 0.03819, min: 30000, max: 60000 }, { rate: 0.03876, min: 60000, max: Infinity }],
-};
-
 function computeNy(ctx: StateContext, rules: NyYearRules): StateComputation {
   const year = ctx.year;
   const status = nyFilingStatus(ctx.input.filingStatus);
@@ -318,26 +311,7 @@ function computeNy(ctx: StateContext, rules: NyYearRules): StateComputation {
   L['46'] = L['44'] + L['45'];
   void tax41;
 
-  // ---- Lines 47-58: New York City and Yonkers, as the old engine figured them (WP-L1): a W-2 New York locality naming
-  // NYC / New York (or NY local tax withheld) means NYC resident tax on line 38; Yonkers 16.75% of line 39.
-  let nycYonkers = '';
-  (ctx.input.w2s || []).forEach(w => (w.states || []).filter(s => (s.state || 'NY').toUpperCase().trim() === 'NY').forEach(s => {
-    const loc = (s.localityName || '').toUpperCase();
-    if (loc.includes('YONKERS')) nycYonkers = nycYonkers || 'yonkers';
-    else if (loc.includes('NYC') || loc.includes('NEW YORK') || pos(s.localTaxWithheld) > 0) nycYonkers = 'nyc';
-  }));
-  let localLiability = 0;
-  let localLabel = '';
-  if (nycYonkers === 'nyc') {
-    L['47'] = L['38'];
-    L['47a'] = r2(bracketTax(L['47'], NYC_BRACKETS[status.schedule]));
-    localLiability = L['47a'];
-    localLabel = 'NYC resident tax (old engine\'s brackets; NYC credits are WP-L1)';
-  } else if (nycYonkers === 'yonkers') {
-    L['55'] = r2(L['39'] * 0.1675);
-    localLiability = L['55'];
-    localLabel = 'Yonkers resident income tax surcharge (16.75% of NYS tax, as the old engine figured it; WP-L1)';
-  }
+  // ---- Lines 47-58: New York City, MCTMT and Yonkers are local returns (src/local-rules/ny-*.ts).
 
   // ---- Lines 59-62: sales or use tax, voluntary contributions.
   L['59'] = dollars(pos(panelSum(ctx, 'ny-other-credits', 'salesUseTax')));
@@ -380,14 +354,11 @@ function computeNy(ctx: StateContext, rules: NyYearRules): StateComputation {
   L['IT215-12'] = l12;
   L['71'] = dollars(pos(panelSum(ctx, 'ny-other-credits', 'refundable')));
 
-  // ---- Payments: line 72 NYS withholding, 75 estimated payments (73-74 NYC / Yonkers withholding are local).
+  // ---- Payments: line 72 NYS withholding, 75 estimated payments (73-74 NYC / Yonkers withholding are local returns).
   const wh = stateWithholding(ctx);
   L['72'] = dollars(wh.amount);
   const other = paymentsFromPanel(ctx, { estimated: '75', priorYearOverpayment: '75', extension: '75' });
   L['75'] = dollars(other.reduce((s, p) => s + p.amount, 0));
-  const localWh = localWithholding(ctx);
-  if (nycYonkers === 'nyc') L['73'] = dollars(localWh);
-  if (nycYonkers === 'yonkers') L['74'] = dollars(localWh);
 
   const credits: StateCredit[] = [
     { id: 'household', line: '40', label: 'NYS household credit', amount: L['40'], refundable: false },
@@ -436,7 +407,6 @@ function computeNy(ctx: StateContext, rules: NyYearRules): StateComputation {
     notes,
     creditedStates: osc.credited,
     creditBase: { income: L['33'], tax: Math.max(0, L['39'] - L['40'] - L['42']) },
-    localTax: localLiability || localWh ? { liability: localLiability, withheld: localWh, label: localLabel || 'New York local tax withheld (W-2 box 19)' } : undefined,
   };
 }
 
@@ -572,7 +542,8 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
   L['ATT-12'] = F['71'];
   L['ATT-17'] = L['ATT-9'] + L['ATT-10'] + L['ATT-12'];
 
-  // ---- Lines 51-58: New York City and Yonkers part-year taxes are WP-L1 (IT-360.1, Y-203, IT-360.1 Yonkers surcharge).
+  // ---- Lines 51-55: New York City (IT-360.1), MCTMT, Yonkers (Y-203, IT-360.1 Part 5) are local returns
+  // (src/local-rules/ny-*.ts); line 55 here is the New York State part only.
   L['55'] = 0;
   L['56'] = F['59'];
   L['57'] = F['60'];
@@ -588,7 +559,6 @@ function computeNyPartYear(ctx: StateContext, rules: NyYearRules): StateComputat
   if (F['63']) notes.push('Empire State child credit (IT-213): only full-year New York residents can claim it, so a part-year return has none.');
   if (L['NYS-20'] || L['NYS-21'] || L['NYS-22'] || L['NYS-25'] || L['NYS-27'] || L['NYS-28'] || L['NYS-29']) notes.push('New York additions and subtractions (lines 20-29) are split to the New York State column in the proportion of the income line they relate to (typed totals by days of residence). Check them against the items you received while a New York resident.');
   notes.push('Moving out of New York: income and deductions accrued before the move (for example a bonus earned but paid later) belong to the resident period (IT-203-I, special accruals). Assign such items to your New York period.');
-  if (full.localTax) notes.push('New York City or Yonkers part-year tax (IT-360.1, lines 51-55) and the NYC school tax credit (line 60) are not figured yet (WP-L1); NYC and Yonkers tax withheld (lines 63-64) is not counted.');
   if (F['64']) notes.push('Child and dependent care credit: line 41 is the amount you entered from Form IT-216; the refundable part is figured by IT-216 lines 15-22.');
 
   if (nr) {

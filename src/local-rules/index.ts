@@ -8,10 +8,12 @@
 import type { StatePanelDef } from '../state-rules/types.js';
 import type { LocalityDef, LocalModule } from './types.js';
 import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
+import { NY_NYC_RESIDENT } from './ny-nyc.js';
 import { registerLocalTable } from './tables.js';
 
 /** Every local module, in the order they are figured. */
 const LOCAL_MODULES: LocalModule[] = [
+  NY_NYC_RESIDENT as LocalModule,
   MD_COUNTY as LocalModule,
 ];
 

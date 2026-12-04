@@ -1,7 +1,9 @@
 import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
+import { NY_NYC_RESIDENT } from './ny-nyc.js';
 import { registerLocalTable } from './tables.js';
 /** Every local module, in the order they are figured. */
 const LOCAL_MODULES = [
+    NY_NYC_RESIDENT,
     MD_COUNTY,
 ];
 // Rate tables, fetched only when a return in their state is figured.

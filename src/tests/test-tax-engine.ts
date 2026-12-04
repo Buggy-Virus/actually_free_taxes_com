@@ -690,6 +690,8 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
     year: 2024,
     filingStatus: 'single',
     residentState: 'NY',
+    // WP-L1: New York City residence comes from the residency inputs, never from the W-2 box 20 name.
+    residentLocality: 'NYC',
     w2s: [
       {
         id: 0,
@@ -800,12 +802,19 @@ console.log("Running TypeScript Tax Engine Verification Suite...\n");
   const dcReturn = res.stateReturnsCalc.find(s => s.state === 'DC')!;
   const nyReturn = res.stateReturnsCalc.find(s => s.state === 'NY')!;
   assert.strictEqual(dcReturn.stateTaxLiability, 442.2, 'DC Form D-30 Unincorporated Business Tax = $442.20');
-  // NY module (WP-S1): IT-201 line 41 is in whole dollars; NYC tax is local tax (WP-L1), kept out of the state liability
-  // and the state payments, with NYC withholding (box 19) beside it.
+  // NY module (WP-S1): IT-201 line 41 is in whole dollars. NYC tax is its own local return (WP-L1,
+  // src/local-rules/ny-nyc.ts), kept out of the state return: no box 19 passthrough on the state return.
   assert.strictEqual(nyReturn.creditForOtherStates, 442, 'NY Form IT-112-R credits the $442.20 paid to DC, $442 in whole dollars');
-  assert.strictEqual(nyReturn.localTaxLiability, nyReturn.lines?.['47a'], 'NYC resident tax is IT-201 line 47a');
-  assert.ok(nyReturn.localTaxLiability > 0, 'NYC resident tax is figured for an NYC W-2 locality');
-  assert.strictEqual(nyReturn.localTaxWithheld, 7610, 'NYC tax withheld (box 19) = $7,610');
+  assert.strictEqual(nyReturn.localTaxLiability, 0, 'NYC tax is not on the state return');
+  assert.strictEqual(nyReturn.localTaxWithheld, 0, 'NYC withholding is not on the state return');
+  const nyc = res.localReturnsCalc.find(l => l.id === 'NY-nyc_resident')!;
+  assert.strictEqual(nyc.lines['47'], nyReturn.lines?.['38'], 'IT-201 line 47 = line 38');
+  // Line 47 is $65,000 or more: the NYC rate schedule, 1,813 + 3.876% x (235,700 - 50,000) = 9,010.73 (IT-201-I).
+  assert.strictEqual(nyc.lines['47a'], 9011, 'NYC resident tax (rate schedule) = $9,011');
+  // Income (federal AGI 243,700) is $250,000 or less: school tax credit $63; rate reduction 21 + 0.228% x 223,700 = 531.
+  assert.strictEqual(nyc.lines['69'], 63, 'NYC school tax credit (fixed amount) = $63');
+  assert.strictEqual(nyc.lines['69a'], 531, 'NYC school tax credit (rate reduction amount) = $531');
+  assert.strictEqual(nyc.lines['73'], 7610, 'NYC tax withheld (box 19, box 20 "NYC") on IT-201 line 73 = $7,610');
   assert.strictEqual(nyReturn.lines?.['72'], 11570, 'NYS tax withheld (box 17) = $11,570');
 
   console.log("✓ TS Test 13: NYC Job Switch + DC Condo Rental & Investments scenario verified correctly!");

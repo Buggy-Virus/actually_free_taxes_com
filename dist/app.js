@@ -2494,6 +2494,7 @@ class TaxApp {
         // Reset collapse overrides and optional state fields before applying preset
         this.collapseState = { cards: {}, sections: {} };
         this.saveCollapseState();
+        delete this.state.residentLocality;
         this.state.otherIncome.sources = [];
         this.state.otherIncome.capitalGains = { shortTerm: 0, longTerm: 0, collectiblesGain: 0, unrecaptured1250Gain: 0 };
         this.state.otherIncome.scheduleCExpenses = 0;
@@ -2527,6 +2528,7 @@ class TaxApp {
         if (presetName === 'nyc-dc-investor') {
             this.state.filingStatus = 'single';
             this.state.residentState = 'NY';
+            this.state.residentLocality = 'NYC';
             this.state.w2s = [
                 {
                     id: 0,

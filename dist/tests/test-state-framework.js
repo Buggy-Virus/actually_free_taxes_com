@@ -11,6 +11,7 @@ import { finalizeModuleReturn, runModuleReturn } from '../state-rules/engine.js'
 import { collectStateDocuments, legacyOtherStateCredit } from '../state-rules/common.js';
 import { allocateIncome, partYearInfo, residencyPlan, formRatio, monthsOfResidence } from '../state-rules/residency.js';
 import { getStateCatalogEntry, getStateCatalogForSection, savedPanelFallbackEntry, STATE_PANEL_CATALOG } from '../state-panel-catalog.js';
+import { localPanelsFor } from '../local-rules/index.js';
 import { makeState } from './helpers.js';
 // 1. Every registered module: one path, years only from SUPPORTED_TAX_YEARS, panel keys unique and prefixed.
 const panelKeys = new Set();
@@ -32,10 +33,10 @@ for (const [code, m] of Object.entries(STATE_MODULES)) {
         assert.ok(!panelKeys.has(p.key), `panel key ${p.key} is used twice`);
         panelKeys.add(p.key);
     }
-    // The shared '*' panels are not offered for a migrated state: only its module's panels.
+    // The shared '*' panels are not offered for a migrated state: only its module's panels, then its local modules' (WP-L1).
     for (const sec of ['other-income', 'adjustments', 'credits', 'itemized']) {
         const offered = getStateCatalogForSection(code, sec).map(e => e.key);
-        assert.deepStrictEqual(offered, m.panels.filter(p => p.section === sec).map(p => p.key));
+        assert.deepStrictEqual(offered, m.panels.concat(localPanelsFor(code)).filter(p => p.section === sec).map(p => p.key));
     }
 }
 console.log(`✓ State modules registered: ${Object.keys(STATE_MODULES).join(', ')} (one path each, panels unique)`);
