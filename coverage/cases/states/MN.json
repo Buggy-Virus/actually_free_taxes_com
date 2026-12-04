@@ -1886,7 +1886,7 @@
       "year": 2026,
       "kind": "hand_calculation",
       "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/tax-year-2026-tax-professional-desk-reference-chart-final.pdf",
-      "sourceNote": "Worksheet A for line 4: AGI 400,000; step 2 93400; step 6 = 3% x 93400 + 10% x 62200 = 9022.00; 80% of 30600 = 24480; reduction 9022; line 4 = 21578. Worksheet for line 5: 2 x 5300 = 10600; AGI over 358550 by 41450; 17 steps x 2%; line 5 = 6996. Line 9 = 371426; schedule tax 27089.",
+      "sourceNote": "Worksheet A for line 4: AGI 400,000; step 2 93400; step 6 = 3% x 93400 + 10% x 62200 = 9022.00; 80% of 30600 = 24480; reduction 9022; line 4 = 21578. Worksheet for line 5 (2026 M1 instructions, final draft 12/2/26, step 5 married filing jointly $366,700; this case used the 2025 $358,550 before the 2026 instructions were published, with line 5 6,996, line 9 371,426, line 10 27,089): 2 x 5300 = 10600; AGI over 366,700 by 33,300; 33,300 / 2,500 = 13.32, rounded up 14 steps x 2% = 28%; 10,600 x 28% = 2,968; line 5 = 7,632. Line 9 = 400,000 - 21,578 - 7,632 = 370,790. Line 10, 2026 schedule (married filing jointly): 48,700 x 5.35% = 2,605.45; (193,480 - 48,700) x 6.8% = 9,845.04; (337,930 - 193,480) x 7.85% = 11,339.33; (370,790 - 337,930) x 9.85% = 3,236.71; total 27,026.53 -> 27,027.",
       "covers": [
         "MN.starting_point",
         "MN.standard_deduction",
@@ -1943,9 +1943,9 @@
       },
       "expect": {
         "stateReturnsCalc.MN.lines.4": 21578,
-        "stateReturnsCalc.MN.lines.5": 6996,
-        "stateReturnsCalc.MN.lines.9": 371426,
-        "stateReturnsCalc.MN.lines.10": 27089
+        "stateReturnsCalc.MN.lines.5": 7632,
+        "stateReturnsCalc.MN.lines.9": 370790,
+        "stateReturnsCalc.MN.lines.10": 27027
       }
     },
     {
@@ -1989,7 +1989,7 @@
       "year": 2026,
       "kind": "hand_calculation",
       "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
-      "sourceNote": "Schedule M1M line 12: federal AGI 62350 is under the $84,490 (2025, carried) threshold, so all of Form 1040 line 6b (22350) is subtracted.",
+      "sourceNote": "2026 Schedule M1M (final draft) line 14, the 2025 line 12 (this return keeps the 2025 numbering): federal AGI 62350 is under the $86,410 single threshold, so all of Form 1040 line 6b (22350) is subtracted.",
       "covers": [
         "MN.retirement_income.social_security"
       ],
@@ -2030,7 +2030,7 @@
       "year": 2026,
       "kind": "hand_calculation",
       "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
-      "sourceNote": "Worksheet for line 12: AGI 115400 over 84490 -> step 4 = 8, step 8 = 20400 - 20400 x 80% = 4080; simplified method: step 15 = 115400 - 20400 + 12,000 = 107000, step 24 = 4,560 - 20% x (107000 - 69,250) = 0, step 28 = 0; line 12 = the greater = 4080.",
+      "sourceNote": "2026 Schedule M1M (final draft), worksheet for line 14 (the 2025 line 12): AGI 115400 over $86,410 by 28990; step 4 = 28990 / 4,000 = 7.25, rounded up 8; step 8 = 20400 - 20400 x 80% = 4080; simplified method: step 15 = 115400 - 20400 + 12,000 = 107000, step 24 = 4,560 - 20% x (107000 - 69,250) = 0, step 28 = 0; step 30 = the greater = 4080.",
       "covers": [
         "MN.retirement_income.social_security"
       ],
@@ -2634,6 +2634,68 @@
         "stateReturnsCalc.MN.lines.CWFC-8": 3500,
         "stateReturnsCalc.MN.lines.CWFC-14": 966,
         "stateReturnsCalc.MN.lines.REF-2": 2913
+      }
+    },
+    {
+      "id": "MN.2026.cwfc_hoh_two_children_40000",
+      "jurisdiction": "MN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cwfc-26.pdf",
+      "sourceNote": "2026 Schedule M1CWFC (final draft), no advance payments: earned income 40000, line 3 9690, line 4 4% = 387.60 -> 388; line 5 0 (no qualifying older children); two qualifying children x $1,800 = 3,600 (line 8); line 9 = 3988; line 10 40000 less line 11 $32,680 = 7320 (line 12); x 12% = 878.40 -> 878 (line 14); line 15 = 3110.",
+      "covers": [
+        "MN.child_dependent_credits.ctc",
+        "MN.eitc"
+      ],
+      "input": {
+        "filingStatus": "head_of_household",
+        "household": {
+          "paidOverHalfHomeCost": true,
+          "marriedAtYearEnd": false
+        },
+        "taxpayer": {
+          "dateOfBirth": "1990-01-01"
+        },
+        "w2s": [
+          {
+            "box1": 40000,
+            "owner": "taxpayer",
+            "states": [
+              {
+                "state": "MN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "list": [
+            {
+              "id": 1,
+              "name": "K0",
+              "dateOfBirth": "2021-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            },
+            {
+              "id": 2,
+              "name": "K1",
+              "dateOfBirth": "2018-03-01",
+              "relationship": "son_daughter",
+              "monthsLivedWithYou": 12,
+              "idType": "ssn"
+            }
+          ]
+        },
+        "residentState": "MN"
+      },
+      "expect": {
+        "stateReturnsCalc.MN.lines.CWFC-4": 388,
+        "stateReturnsCalc.MN.lines.CWFC-8": 3600,
+        "stateReturnsCalc.MN.lines.CWFC-14": 878,
+        "stateReturnsCalc.MN.lines.REF-2": 3110
       }
     },
     {

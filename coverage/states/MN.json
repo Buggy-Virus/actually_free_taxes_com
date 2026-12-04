@@ -49,7 +49,7 @@
       "status": "partial",
       "engineFile": "src/state-rules/mn.ts",
       "engineAnchor": "M['1'] = dollars(Math.max(0, intExempt - pos(facts.mnBondInterest)));",
-      "gap": "Computed: other-state bond interest and exempt-interest dividends (M1M lines 1-2, less a typed Minnesota part), state income tax refund (M1 line 6), charitable subtraction for non-itemizers (line 11), U.S. bond interest (line 14). Typed: K-12 education expenses (line 13), Schedule M1529 (line 15), Schedule M1R (line 16), active-duty and Guard pay, reciprocity wages and the other M1M lines. 2026: the Form M1 and its schedules are not published; amounts not on the 2026 Desk Reference Chart are carried from 2025.",
+      "gap": "Computed: other-state bond interest and exempt-interest dividends (M1M lines 1-2, less a typed Minnesota part), state income tax refund (M1 line 6), charitable subtraction for non-itemizers (line 11), U.S. bond interest (line 14). Typed: K-12 education expenses (line 13), Schedule M1529 (line 15), Schedule M1R (line 16), active-duty and Guard pay, reciprocity wages and the other M1M lines. 2026: Schedule M1M is a final draft that renumbers the lines (40 lines in 2025; the social security subtraction moves from 12 to 14); the return keeps the 2025 line numbers and only the social security thresholds are updated from it.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
@@ -65,16 +65,21 @@
       "form": "Schedule M1M, Social Security subtraction worksheet",
       "authority": "https://www.revenue.state.mn.us/social-security-benefit-subtraction",
       "status": "partial",
-      "gap": "Worksheet for line 12 implemented for 2024 and 2025 (full subtraction under $82,190 / $105,380 / $52,690 in 2024 and $84,490 / $108,320 / $54,160 in 2025; otherwise the greater of the 10%-per-$4,000 reduction and the simplified method). 2026 thresholds are not published: the 2025 ones are used.",
+      "gap": "Worksheet implemented for 2024, 2025 and 2026 (full subtraction under $82,190 / $105,380 / $52,690 in 2024, $84,490 / $108,320 / $54,160 in 2025, $86,410 / $110,780 / $55,390 in 2026; otherwise the greater of the 10%-per-$4,000 reduction and the simplified method). 2026 is from the final-draft Schedule M1M, which moves the subtraction to line 14; the return keeps the 2025 line number 12.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1m-25.pdf",
-        "finding": "Schedule M1M line 12 instructions and Worksheet for line 12, steps 1-30, 2024 and 2025."
+        "date": "2026-12-04",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-11/m1m-26.pdf",
+        "finding": "2026 Schedule M1M (final draft) line 14 and its worksheet, steps 1-30: $86,410 single/HOH, $110,780 MFJ/QSS, $55,390 MFS; step 4 divisor $4,000 ($2,000 MFS); steps 20 and 23 amounts as 2025."
       },
       "engineFile": "src/state-rules/mn.ts",
       "engineAnchor": "const s24 = Math.max(0, rules.socialSecurity.step23[ssKey]",
       "testFile": "coverage/cases/states/MN.json",
-      "testAnchor": "MN.2025.social_security_worksheet_phaseout"
+      "testAnchor": "MN.2025.social_security_worksheet_phaseout",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      }
     },
     {
       "id": "MN.retirement_income.military_pension",
@@ -148,11 +153,11 @@
         "2026": "partial"
       },
       "engineAnchor": "export function mnExemptions(",
-      "gap": "No personal exemption; dependent exemption $5,050 / $5,200 / $5,300 with the 2%-per-$2,500 phase-out. The 2026 phase-out thresholds are not published: the 2025 ones are used.",
+      "gap": "No personal exemption; dependent exemption $5,050 / $5,200 / $5,300 with the 2%-per-$2,500 phase-out. 2026 phase-out thresholds are from the final-draft 2026 M1 instructions (not yet the published booklet), so 2026 stays partial.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
-        "finding": "Worksheet for line 5: $5,200 (2025, $5,050 2024), thresholds $358,550 / $239,050 / $298,800 / $179,275 (2025), $348,850 / $232,550 / $290,700 / $174,425 (2024); 2026 $5,300 (Desk Reference Chart)."
+        "date": "2026-12-04",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1-inst-26_0.pdf",
+        "finding": "2026 M1 instructions (final draft), Worksheet for Line 5: step 5 $366,700 MFJ/QSS, $244,500 single, $305,600 HOH, $183,350 MFS; $2,500 ($1,250 MFS) steps of 2%. Earlier: 2025 $358,550 / $239,050 / $298,800 / $179,275, 2024 $348,850 / $232,550 / $290,700 / $174,425 (m1-inst-25)."
       },
       "engineFile": "src/state-rules/mn.ts",
       "testFile": "coverage/cases/states/MN.json",
@@ -330,15 +335,20 @@
       "authority": "https://www.revenue.state.mn.us/sites/default/files/2026-10/m1-inst-25.pdf",
       "status": "partial",
       "engineAnchor": "C['8'] = ctcKids * rules.cwfc.perChild;",
-      "gap": "Child Tax Credit of $1,750 per qualifying child under 18, phased out with the Working Family Credit, is implemented for 2024 and 2025 (advance payments and the minimum credit base are not). Qualifying children are EIC qualifying children under 18 from the dependents list. 2026 amounts are not published (the Desk Reference Chart phase-out table implies changes); the 2025 amounts are used.",
+      "gap": "Child Tax Credit per qualifying child under 18 ($1,750 in 2024 and 2025, $1,800 in 2026), phased out with the Working Family Credit. Advance payments (2026 lines A-C and 16-27) and the minimum credit base are not handled. Qualifying children are EIC qualifying children under 18 from the dependents list. 2026 amounts are from the final-draft Schedule M1CWFC.",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-07/m1cwfc-25.pdf",
-        "finding": "Schedule M1CWFC 2025 lines 7-15 and instructions."
+        "date": "2026-12-04",
+        "source": "https://www.revenue.state.mn.us/sites/default/files/2026-12/m1cwfc-26.pdf",
+        "finding": "2026 Schedule M1CWFC (final draft) lines 1-15: line 3 $9,690, line 4 4%, line 5 $1,020 / $2,330 / $2,770, line 8 $1,800 per child, line 11 $38,770 MFJ / $32,680 other, line 13 9% / 12%; lines A-C and 16-27 reconcile advance payments."
       },
       "engineFile": "src/state-rules/mn.ts",
       "testFile": "coverage/cases/states/MN.json",
-      "testAnchor": "MN.2025.cwfc_hoh_two_children_40000"
+      "testAnchor": "MN.2025.cwfc_hoh_two_children_40000",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "partial"
+      }
     },
     {
       "id": "MN.child_dependent_credits.cdcc",

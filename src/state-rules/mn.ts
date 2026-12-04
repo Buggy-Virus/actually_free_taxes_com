@@ -107,14 +107,20 @@ export const MN_RULES: Partial<Record<TaxYear, MnYearRules>> = {
     dependent: { addition: 350, minimum: 1250 },
     limitation: { first: 244400, second: 337800 },
     exemption: 5300,
-    exemptionPhaseout: { mfj: 358550, single: 239050, hoh: 298800, mfs: 179275 },
-    socialSecurity: { full: { single: 84490, mfj: 108320, mfs: 54160 }, ...SS_2024_25 },
-    cwfc: { earnedCap: 9700, olderChild: [1000, 2270, 2710], perChild: 1750, threshold: { mfj: 37910, other: 31950 } },
+    // 2026 M1 instructions (final draft, 2026-12/m1-inst-26_0.pdf), Worksheet for Line 5 step 5: "$366,700",
+    // "$244,500", "$305,600", "$183,350" (steps 7: $122,500 / $61,250, $2,500 / $1,250, unchanged).
+    exemptionPhaseout: { mfj: 366700, single: 244500, hoh: 305600, mfs: 183350 },
+    // 2026 Schedule M1M (final draft, 2026-11/m1m-26.pdf), line 14 (2025: line 12) and its worksheet: full subtraction
+    // below $86,410 / $110,780 / $55,390; steps 20 and 23 unchanged ($88,630 / $69,250 / $44,315; $5,840 / $4,560 / $2,920).
+    socialSecurity: { full: { single: 86410, mfj: 110780, mfs: 55390 }, ...SS_2024_25 },
+    // 2026 Schedule M1CWFC (final draft, 2026-12/m1cwfc-26.pdf): line 3 $9,690, line 5 $1,020 / $2,330 / $2,770, line 8
+    // $1,800 per child, line 11 $38,770 / $32,680 (line 13 9% / 12% unchanged).
+    cwfc: { earnedCap: 9690, olderChild: [1020, 2330, 2770], perChild: 1800, threshold: { mfj: 38770, other: 32680 } },
     childCareThreshold: 65610, // $89,610 income limit less the $1,200 / 5% phase-out range of $24,000
     m1mTotal: '40',
     refTotal: '14',
     provisional: [
-      'Minnesota has not published the 2026 Form M1 or its instructions: brackets, standard deduction, dependent exemption and phase-out thresholds are from the 2026 Desk Reference Chart; the tax table rule, the dependent standard deduction worksheet, the exemption phase-out start, the social security subtraction thresholds and the Child Tax Credit / Working Family Credit amounts and thresholds (other than the $388 maximum working family credit) are carried from 2025.',
+      'The 2026 Form M1, its instructions and Schedules M1M and M1CWFC are final drafts (Minnesota Department of Revenue draft forms page, read 2026-12-04): the exemption phase-out start, the social security subtraction thresholds and the Child Tax Credit / Working Family Credit amounts are from them; brackets, standard deduction and dependent exemption from the 2026 Desk Reference Chart; the tax table rule and the dependent standard deduction worksheet are carried from 2025. The 2026 Schedule M1M renumbers its lines (the social security subtraction is line 14, not 12); this return keeps the 2025 numbering.',
     ],
   },
 };
