@@ -71,10 +71,22 @@ const yearsMatch = /SUPPORTED_TAX_YEARS[^=]*=\s*\[([^\]]+)\]/.exec(sourceText(EN
 const YEARS = yearsMatch ? yearsMatch[1].split(',').map(s => s.trim()).filter(Boolean) : [];
 if (!YEARS.length) err(ENGINE, 'could not read SUPPORTED_TAX_YEARS');
 
+/**
+ * Hosts a tax authority's own .gov site serves its documents from, matched exactly (not as a domain suffix, since these
+ * are shared cloud domains). Each names the page that links to it.
+ */
+const OFFICIAL_FILE_HOSTS = [
+  // New Mexico Taxation and Revenue Department, https://www.tax.newmexico.gov/forms-publications/ (read 2026-12-04):
+  // the page's file table has data-account-guid="34821a9573ca43e7b06dfad20f5183fd" and loads
+  // https://prod.realfile.rtsclients.com/js/rf-tables.js, whose API base is this host; the PIT booklet URLs are
+  // https://klvg4oyd4j.execute-api.us-west-2.amazonaws.com/prod/PublicFiles/34821a9573ca43e7b06dfad20f5183fd/...
+  'klvg4oyd4j.execute-api.us-west-2.amazonaws.com',
+];
 function isOfficialHost(url) {
   let host;
   try { host = new URL(url).hostname.toLowerCase(); } catch (e) { return null; }
   if (/\.(gov|us|mil)$/.test(host)) return true;
+  if (OFFICIAL_FILE_HOSTS.includes(host)) return true;
   return taxonomy.officialNonGovHosts.some(h => host === h || host.endsWith('.' + h));
 }
 const isStr = v => typeof v === 'string' && v.trim().length > 0;
