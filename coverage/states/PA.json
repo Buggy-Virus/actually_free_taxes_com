@@ -432,12 +432,14 @@
       "title": "Local earned income tax, Philadelphia wage tax, LST",
       "form": "Local returns (Act 32 EIT, Philadelphia)",
       "authority": "https://dced.pa.gov/local-government/local-income-tax-information",
-      "status": "passthrough",
-      "engineAnchor": "label: 'PA local tax (copied from W-2 box 19; local returns are WP-L2)'",
-      "gap": "W-2 box 19 local withholding is copied as the local liability, now kept out of the PA refund and shown on its own summary line. No Act 32 EIT rate lookup, no Philadelphia wage, net profits or school income tax, no LST (WP-L2).",
+      "status": "partial",
+      "engineAnchor": "regime: 'PA.act32_eit',",
+      "gap": "The Act 32 earned income tax is its own local return (PA.act32_eit, CLGS-32-1). The Philadelphia wage tax and the local services tax are not figured: their W-2 box 19 amounts are copied as tax and payment on their own local returns, kept out of the PA refund as before. Philadelphia school income tax (unearned income) is not figured.",
       "verified": null,
       "notes": "Regime detail is in coverage/local/PA.json.",
-      "engineFile": "src/state-rules/pa.ts"
+      "engineFile": "src/local-rules/pa-act32-eit.ts",
+      "testFile": "coverage/cases/local/PA.json",
+      "testAnchor": "PA.2025.clgs321_pittsburgh_single"
     },
     {
       "id": "PA.withholding_payments",

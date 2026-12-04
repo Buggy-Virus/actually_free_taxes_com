@@ -1,0 +1,435 @@
+{
+  "jurisdiction": "IN",
+  "cases": [
+    {
+      "id": "IN.2025.ct40_marion_single",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16902",
+      "sourceNote": "Schedule CT-40 (2025) and its rate chart: Marion County (49) .0202. Single, W-2 50,000, Indiana tax withheld 1,600, county tax withheld 700 (box 19). IT-40 line 7 = 50,000 - 1,000 exemption = 49,000 (CT-40 line 1A); line 3A = 49,000 x .0202 = 989.80 = 990; line 7 = 990 = IT-40 line 9. County withheld 700 (Schedule 5 line 2): 290 owed on the county part. IT-40 as filed: line 8 1,470 + line 9 990 = 2,460 tax, withholding 1,600 + 700 = 2,300, balance due 160.",
+      "covers": [
+        "IN.county.rates",
+        "IN.county.withholding"
+      ],
+      "input": {
+        "residentState": "IN",
+        "residentLocality": "MARION",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1600,
+                "localWages": 50000,
+                "localTaxWithheld": 700
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.IN-county.lines.1A": 49000,
+        "localReturnsCalc.IN-county.lines.3A": 990,
+        "localReturnsCalc.IN-county.lines.9": 990,
+        "localReturnsCalc.IN-county.lines.S5-2": 700,
+        "localReturnsCalc.IN-county.amountOwed": 290,
+        "localReturnsCalc.IN-county.combined.totalTax": 2460,
+        "localReturnsCalc.IN-county.combined.amountOwed": 160
+      }
+    },
+    {
+      "id": "IN.2024.ct40_hamilton_retired_no_withholding",
+      "jurisdiction": "IN",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16337",
+      "sourceNote": "Schedule CT-40 (2024) chart: Hamilton County (29) .011. Single, IRA distribution 40,000 (no county withholding). IT-40 line 7 = 40,000 - 1,000 = 39,000; CT-40 line 3A = 39,000 x .011 = 429; nothing withheld, so 429 owed on the county part (before: zero, as box 19 was copied as the liability).",
+      "covers": [
+        "IN.county.rates"
+      ],
+      "input": {
+        "residentState": "IN",
+        "residentLocality": "HAMILTON",
+        "otherIncome": {
+          "sources": [
+            {
+              "id": 1,
+              "type": "1099-R",
+              "payer": "IRA",
+              "amount": 40000,
+              "taxableAmount": 40000,
+              "distributionCode": "7"
+            }
+          ]
+        }
+      },
+      "expect": {
+        "localReturnsCalc.IN-county.lines.1A": 39000,
+        "localReturnsCalc.IN-county.lines.7": 429,
+        "localReturnsCalc.IN-county.amountOwed": 429
+      }
+    },
+    {
+      "id": "IN.2025.booklet_jacob_becca_two_counties",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "IT-40 booklet 2025 p. 53, example Jacob (Greene County) and Becca (Clay County): wages 23,000 / 21,000, joint interest 80, renter's deduction 3,000, exemptions 2,000; IT-40 line 7 = 39,080, CT-40 line 1A 20,540 and 1B 18,540 (booklet). Rates from the 2025 chart (Schedule CT-40, id=16902): Greene .0215, Clay .0235. Line 3A = 20,540 x .0215 = 441.61 = 442; 3B = 18,540 x .0235 = 435.69 = 436; line 4 = line 7 = 878 (the booklet gives lines 1A and 1B; lines 3-7 worked here from the form).",
+      "covers": [
+        "IN.county.rates",
+        "IN.county.credits_and_base"
+      ],
+      "input": {
+        "residentState": "IN",
+        "residentLocality": "GREENE",
+        "filingStatus": "married_joint",
+        "otherIncome": {
+          "interest": 80
+        },
+        "w2s": [
+          {
+            "box1": 23000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 23000,
+                "stateTaxWithheld": 600
+              }
+            ]
+          },
+          {
+            "box1": 21000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 21000,
+                "stateTaxWithheld": 500
+              }
+            ],
+            "owner": "spouse"
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "itemized",
+            "itemKey": "in-renters-deduction",
+            "amount": 0,
+            "rows": [
+              {
+                "id": 1,
+                "rentPaid": 4000,
+                "months": 12
+              }
+            ]
+          },
+          {
+            "id": 2,
+            "state": "IN",
+            "section": "credits",
+            "itemKey": "in-county",
+            "amount": 0,
+            "rows": [
+              {
+                "spouseCounty": "CLAY",
+                "yourShare": 20540
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.IN.lines.7": 39080,
+        "localReturnsCalc.IN-county.lines.1A": 20540,
+        "localReturnsCalc.IN-county.lines.1B": 18540,
+        "localReturnsCalc.IN-county.lines.3A": 442,
+        "localReturnsCalc.IN-county.lines.3B": 436,
+        "localReturnsCalc.IN-county.lines.7": 878
+      }
+    },
+    {
+      "id": "IN.2025.pnr_booklet_alex_reciprocal",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://forms.in.gov/Download.aspx?id=16921",
+      "sourceNote": "IT-40PNR booklet 2025 p. 63, example Alex: lived in Michigan and worked in Elkhart County on January 1, 65,000 wages (reciprocal income) on Schedule CT-40PNR Section 2 lines 1 and 3, no exemptions. Rate from the 2025 chart (CT-40PNR, id=16904): Elkhart .02; line 7A = 65,000 x .02 = 1,300 (worked here). County tax withheld 1,200: 100 owed. (The booklet's rental income from St. Joseph County is left out of this case.)",
+      "covers": [
+        "IN.county.rates",
+        "IN.county.nonresident"
+      ],
+      "input": {
+        "residentState": "MI",
+        "w2s": [
+          {
+            "box1": 65000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 65000,
+                "stateTaxWithheld": 0,
+                "localWages": 65000,
+                "localTaxWithheld": 1200
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "credits",
+            "itemKey": "in-county",
+            "amount": 0,
+            "rows": [
+              {
+                "workCounty": "ELKHART"
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.IN-county.lines.S2-1A": 65000,
+        "localReturnsCalc.IN-county.lines.S2-4A": 0,
+        "localReturnsCalc.IN-county.lines.S2-7A": 1300,
+        "localReturnsCalc.IN-county.lines.9": 1300,
+        "localReturnsCalc.IN-county.amountOwed": 100,
+        "localReturnsCalc.IN-county.residentStatus": "non_resident"
+      }
+    },
+    {
+      "id": "IN.2025.pnr_section2_illinois_teacher",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16921",
+      "sourceNote": "IT-40PNR booklet 2025 pp. 61-63, Section 2 (example Ann, an Illinois resident teaching in Indiana: 51,000 wages, 250 educator expense on line 2). Work county Lake (.015, 2025 chart id=16904). Exemptions (line 4) = Schedule D line 9 = 1,000 x the Schedule A line 21D ratio 1.000 = 1,000. Line 3 = 51,000 - 250 = 50,750; line 5 = 49,750; line 7 = 49,750 x .015 = 746.25 = 746.",
+      "covers": [
+        "IN.county.rates",
+        "IN.county.nonresident"
+      ],
+      "input": {
+        "residentState": "IL",
+        "w2s": [
+          {
+            "box1": 51000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 51000,
+                "stateTaxWithheld": 1400,
+                "localWages": 51000,
+                "localTaxWithheld": 700
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "credits",
+            "itemKey": "in-county",
+            "amount": 0,
+            "rows": [
+              {
+                "workCounty": "LAKE",
+                "deductions": 250
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.IN-county.lines.S2-3A": 50750,
+        "localReturnsCalc.IN-county.lines.S2-4A": 1000,
+        "localReturnsCalc.IN-county.lines.S2-7A": 746,
+        "localReturnsCalc.IN-county.refund": 0,
+        "localReturnsCalc.IN-county.amountOwed": 46
+      }
+    },
+    {
+      "id": "IN.2026.ct40_carroll_changed_rate",
+      "jurisdiction": "IN",
+      "year": 2026,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=17279",
+      "sourceNote": "Schedule CT-40 (2026) chart: Carroll County (08) .024733 (marked changed; 2025 .022733). Single, W-2 40,000, county withheld 900. IT-40 line 7 = 39,000; line 3A = 39,000 x .024733 = 964.59 = 965; 900 withheld, 65 owed.",
+      "covers": [
+        "IN.county.rates"
+      ],
+      "input": {
+        "residentState": "IN",
+        "residentLocality": "08",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1150,
+                "localWages": 40000,
+                "localTaxWithheld": 900
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.IN-county.lines.3A": 965,
+        "localReturnsCalc.IN-county.locality": "CARROLL",
+        "localReturnsCalc.IN-county.amountOwed": 65
+      }
+    },
+    {
+      "id": "IN.2025.county_not_answered",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "IT-40 booklet 2025 p. 52: the county is where you lived on January 1. With no county chosen the county return is not figured and names the 700 withheld; the state return is unchanged (line 8 = 1,470, refund 130).",
+      "covers": [
+        "IN.county.rates"
+      ],
+      "input": {
+        "residentState": "IN",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1600,
+                "localWages": 50000,
+                "localTaxWithheld": 700
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.IN-county.supported": false,
+        "localReturnsCalc.IN-county.totalTax": 0,
+        "stateReturnsCalc.IN.refund": 130,
+        "unifiedSummaryCalc.totalLocalWithholding": 0
+      }
+    },
+    {
+      "id": "IN.2025.pnr_section1_moved_out",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16921",
+      "sourceNote": "IT-40PNR booklet 2025 p. 60: lived in Marion County on January 1, moved to Texas July 1: Schedule CT-40PNR Section 1, line 1 = IT-40PNR line 7. Indiana W-2 30,000 (county withheld 300), Texas W-2 30,000. Line 7 = 30,000 - exemption 1,000 x .500 = 29,500; line 3A = 29,500 x .0202 = 595.90 = 596; 296 owed.",
+      "covers": [
+        "IN.county.rates",
+        "IN.county.credits_and_base"
+      ],
+      "input": {
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "IN",
+            "from": "2025-01-01",
+            "to": "2025-06-30",
+            "locality": "MARION"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "IN",
+                "stateWages": 30000,
+                "stateTaxWithheld": 800,
+                "localWages": 30000,
+                "localTaxWithheld": 300
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.IN-county.lines.1A": 29500,
+        "localReturnsCalc.IN-county.lines.3A": 596,
+        "localReturnsCalc.IN-county.lines.F-2": 300,
+        "localReturnsCalc.IN-county.amountOwed": 296,
+        "localReturnsCalc.IN-county.residentStatus": "part_year"
+      }
+    },
+    {
+      "id": "IN.2025.outside_local_credit",
+      "jurisdiction": "IN",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://forms.in.gov/Download.aspx?id=16915",
+      "sourceNote": "IT-40 booklet 2025 p. 36, Schedule 6 line 1: credit = lesser of A (local tax paid outside Indiana), B (income it taxed x the CT-40 line 2 rate) and C (IT-40 line 9). Marion County resident (.0202), single, W-2 from an Ohio city job 60,000 taxed 1,500 there (Indiana W-2 none). IT-40 line 7 = 59,000; county tax 59,000 x .0202 = 1,191.80 = 1,192; A = 1,500, B = 60,000 x .0202 = 1,212, C = 1,192: credit 1,192; county tax after credit 0.",
+      "covers": [
+        "IN.county.credits_and_base"
+      ],
+      "input": {
+        "residentState": "IN",
+        "residentLocality": "MARION",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "OH",
+                "stateWages": 60000,
+                "stateTaxWithheld": 0
+              }
+            ]
+          }
+        ],
+        "statePanels": [
+          {
+            "id": 1,
+            "state": "IN",
+            "section": "credits",
+            "itemKey": "in-county",
+            "amount": 0,
+            "rows": [
+              {
+                "otherLocalTax": 1500,
+                "otherLocalIncome": 60000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "localReturnsCalc.IN-county.lines.9": 1192,
+        "localReturnsCalc.IN-county.lines.S6-1-B": 1212,
+        "localReturnsCalc.IN-county.lines.S6-1": 1192,
+        "localReturnsCalc.IN-county.totalTax": 0
+      }
+    }
+  ]
+}

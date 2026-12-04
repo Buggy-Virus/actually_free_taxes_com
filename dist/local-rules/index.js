@@ -1,8 +1,13 @@
+import { IN_COUNTY, IN_COUNTY_TABLE } from './in-county.js';
 import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
 import { NY_MCTMT } from './ny-mctmt.js';
 import { NY_NYC_RESIDENT } from './ny-nyc.js';
 import { NY_NYC_UBT } from './ny-ubt.js';
 import { NY_YONKERS_NONRESIDENT, NY_YONKERS_RESIDENT } from './ny-yonkers.js';
+import { OH_MUNICIPAL } from './oh-municipal.js';
+import { OH_SCHOOL_DISTRICT, OH_SD_TABLE } from './oh-school-district.js';
+import { PA_ACT32_EIT, PA_EIT_TABLE } from './pa-act32-eit.js';
+import { PA_LST, PA_PHILADELPHIA_WAGE } from './pa-other.js';
 import { registerLocalTable } from './tables.js';
 /** Every local module, in the order they are figured. */
 const LOCAL_MODULES = [
@@ -14,9 +19,18 @@ const LOCAL_MODULES = [
     NY_YONKERS_RESIDENT,
     NY_YONKERS_NONRESIDENT,
     MD_COUNTY,
+    IN_COUNTY,
+    OH_SCHOOL_DISTRICT,
+    OH_MUNICIPAL,
+    PA_ACT32_EIT,
+    PA_PHILADELPHIA_WAGE,
+    PA_LST,
 ];
 // Rate tables, fetched only when a return in their state is figured.
 registerLocalTable(MD_COUNTY_TABLE, 'MD', () => import('./data/md-county-rates.js').then(m => m.TABLE));
+registerLocalTable(IN_COUNTY_TABLE, 'IN', () => import('./data/in-county-rates.js').then(m => m.TABLE));
+registerLocalTable(OH_SD_TABLE, 'OH', () => import('./data/oh-school-district-rates.js').then(m => m.TABLE));
+registerLocalTable(PA_EIT_TABLE, 'PA', () => import('./data/pa-eit-rates.js').then(m => m.TABLE));
 /** Every local module in the order they run. */
 export function localModules() {
     return LOCAL_MODULES.slice();
@@ -35,6 +49,23 @@ export function localitiesOf(state) {
         out.push(l);
     } }));
     return out;
+}
+/** WP-L2: the forms of locality codes the state's modules keep as typed before their tables load. */
+export function localityPatternsOf(state) {
+    return localModulesFor(state).map(m => m.localityPattern).filter((p) => !!p);
+}
+/** WP-L2: the state's school districts (the second answer of residence), or null when its modules do not ask for one. */
+export function schoolDistrictsOf(state) {
+    const ms = localModulesFor(state).filter(m => m.schoolDistricts);
+    if (!ms.length)
+        return null;
+    const seen = new Set();
+    const list = [];
+    ms.forEach(m => m.schoolDistricts.list().forEach(l => { if (!seen.has(l.code)) {
+        seen.add(l.code);
+        list.push(l);
+    } }));
+    return { list, patterns: ms.map(m => m.schoolDistricts.pattern), label: ms[0].schoolDistricts.label };
 }
 /** Add a module at the end of the order (tests use it for a test-only regime). Replaces a module with the same id. */
 export function registerLocalModule(m) {

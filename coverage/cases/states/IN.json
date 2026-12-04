@@ -2131,7 +2131,7 @@
       "year": 2025,
       "kind": "hand_calculation",
       "source": "https://forms.in.gov/Download.aspx?id=16915",
-      "sourceNote": "County tax (IT-40 line 9, Schedule CT-40) is not figured yet (WP-L2): W-2 box 19 county withholding 700 is carried as the county liability and kept out of the state refund. State: line 8 = 1,470, withholding 1,600, refund 130.",
+      "sourceNote": "County tax (IT-40 line 9, Schedule CT-40) is the local return IN.county (WP-L2): the state return carries no county liability or withholding (before WP-L2 both were 700, copied from W-2 box 19). Marion County (.0202, 2025 CT-40 chart id=16902): county tax 49,000 x .0202 = 990 on the local return, withholding 700 there. State: line 8 = 1,470, withholding 1,600, refund 130.",
       "covers": [
         "IN.local_income_taxes",
         "IN.withholding_payments"
@@ -2153,13 +2153,15 @@
             ]
           }
         ],
-        "residentState": "IN"
+        "residentState": "IN",
+        "residentLocality": "MARION"
       },
       "expect": {
         "stateReturnsCalc.IN.lines.9": 0,
         "stateReturnsCalc.IN.refund": 130,
-        "stateReturnsCalc.IN.localTaxLiability": 700,
-        "stateReturnsCalc.IN.localTaxWithheld": 700
+        "stateReturnsCalc.IN.localTaxLiability": 0,
+        "stateReturnsCalc.IN.localTaxWithheld": 0,
+        "localReturnsCalc.IN-county.lines.7": 990
       }
     },
     {

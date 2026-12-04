@@ -20,10 +20,10 @@
  * Indiana starts from federal AGI (line 1), adds Schedule 1 and subtracts Schedule 2 and the Schedule 3 exemptions, and
  * taxes Indiana AGI (line 7) at one flat rate (line 8). Indiana has no standard or itemized deduction.
  *
- * Left to other packages: county tax (Schedule CT-40, IT-40 line 9) and the county offset credits (Schedule 6 lines
- * 1-3) are WP-L2 (county withholding is copied as the county liability in `localTax`, kept out of the state refund);
- * so is Form IT-40RNR, which a full-year resident of a reciprocal state files for the county tax still due on Indiana
- * wages; penalties and interest (lines 20, 24, 25) are not figured.
+ * County tax (Schedule CT-40 / CT-40PNR, IT-40 line 9), the county tax withheld (Schedule 5 line 2), the credit for
+ * local taxes paid outside Indiana (Schedule 6 line 1) and Form IT-40RNR are the local return IN.county
+ * (src/local-rules/in-county.ts, WP-L2), which reads line 7 and Schedule D line 9 of this return; W-2 box 19 is counted
+ * there. Penalties and interest (lines 20, 24, 25) are not figured.
  *
  * WP-M2 (read 2026-12-03: IT-40PNR booklets 2024 id 16380 and 2025 id 16921, IT-40 booklets 2024 id 16379 and 2025 id
  * 16915, Information Bulletin #28 of December 2024): full-year nonresidents file the same IT-40PNR (`computeIn` with
@@ -41,7 +41,7 @@
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { StateReturnCalculation } from '../types.js';
-import { creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import { formRatio } from './residency.js';
 import type { PartYearInfo } from './residency.js';
 
@@ -547,7 +547,7 @@ function computeIn(ctx: StateContext, rules: InYearRules, py?: PartYearInfo): St
 
   // ---- Line 8: state adjusted gross income tax.
   lines['8'] = Math.max(0, dollars(lines['7'] * rules.rate));
-  // ---- Line 9: county tax (Schedule CT-40) is WP-L2; the county withholding is carried in localTax.
+  // ---- Line 9: county tax (Schedule CT-40) is the local return IN.county (src/local-rules/in-county.ts).
   lines['9'] = 0;
 
   // ---- Schedule 4: other taxes.
@@ -564,7 +564,7 @@ function computeIn(ctx: StateContext, rules: InYearRules, py?: PartYearInfo): St
   // ---- Schedule 5: credits (refundable).
   const wh = stateWithholding(ctx);
   S5['1'] = dollars(wh.amount);
-  S5['2'] = 0; // county withholding: WP-L2 (shown with the county tax in localTax)
+  S5['2'] = 0; // county withholding: on the IN.county local return
   const oc = panelRows(ctx, 'in-other-credits')[0] || {};
   S5['3'] = dollars(pos(oc.ptetCredit));
   const pays = paymentsFromPanel(ctx, { estimated: 'S5-4', priorYearOverpayment: 'S5-4', extension: 'S5-4' });
@@ -627,20 +627,16 @@ function computeIn(ctx: StateContext, rules: InYearRules, py?: PartYearInfo): St
   if (pos(fed.grossIncomeCalc.result) < threshold && S5['13'] === 0) notes.push(`Gross income is less than your exemptions for the filing requirement ($${threshold}): an IT-40 is not required, but you may file to get a refund or a refundable credit.`);
   if (mfs && !ded.mfsLivedApart && pos(fed.schedule1Lines?.['7']) > 0) notes.push('Married filing separately: the unemployment worksheet uses $0 on line 3 unless you lived apart from your spouse all year (mark it on the Indiana deductions panel).');
   if (fedEic > 0 && S5['6'] === 0) notes.push(`Indiana's earned income credit requires IT-40 line 1 under $${rules.eic.incomeLimit}.`);
-  const local = localWithholding(ctx);
-  if (local > 0) notes.push('Indiana county tax (Schedule CT-40, IT-40 line 9) is not figured yet: the county tax withheld (W-2 box 19) is shown as the county tax, outside the state refund.');
   if (retire.some(r => !distOf(r.sourceId))) notes.push('An Indiana retirement row names a 1099-R that is not in the income list: it was ignored.');
   rules.provisional.forEach(n => notes.push(n));
   const nonres = ctx.residency === 'nonresident';
   if (SA && py && nonres) {
-    notes.unshift(`Full-year nonresident: Form IT-40PNR taxes only Indiana-source income in Schedule A Column B (wages for work in Indiana, business, rent and gains from property in Indiana, Indiana lottery and riverboat winnings; not interest, dividends, unemployment or gains on stocks and bonds) and prorates exemptions and the earned income credit by the Box 21D ratio (${ratio.toFixed(3)}).${ctx.nonresident?.reciprocalWages ? ' Your wages are left out of Column B under the reciprocal agreement with your home state (booklet p. 9): it covers wages, salaries, tips and commissions only. Indiana county tax on those wages is still due (Form IT-40RNR or Schedule CT-40PNR), which is not figured yet (WP-L2).' : ''}`);
+    notes.unshift(`Full-year nonresident: Form IT-40PNR taxes only Indiana-source income in Schedule A Column B (wages for work in Indiana, business, rent and gains from property in Indiana, Indiana lottery and riverboat winnings; not interest, dividends, unemployment or gains on stocks and bonds) and prorates exemptions and the earned income credit by the Box 21D ratio (${ratio.toFixed(3)}).${ctx.nonresident?.reciprocalWages ? ' Your wages are left out of Column B under the reciprocal agreement with your home state (booklet p. 9): it covers wages, salaries, tips and commissions only. Indiana county tax on those wages is still due (Form IT-40RNR or Schedule CT-40PNR Section 2), figured on the county tax return.' : ''}`);
     notes.push('IT-40PNR Schedule A Section 2: each adjustment\'s Column B is the part the residency split gives Indiana; the booklet figures some by their own ratios (IRA by Indiana compensation, self-employment tax and health insurance by Indiana self-employment income). The 30-day nonresident employee wage deduction (code 644) and the nonresident military spouse deduction (code 625) are not offered.');
-    notes.push('County tax (Schedule CT-40PNR: the county where you worked on January 1) is not figured yet (WP-L2).');
   } else if (SA && py) {
     notes.unshift(`Part-year resident (Indiana ${py.label}): Form IT-40PNR taxes the income in Schedule A Column B (received while an Indiana resident, or from Indiana sources) and prorates exemptions and the earned income credit by the Box 21D ratio (${ratio.toFixed(3)}).`);
     notes.push('IT-40PNR Schedule A Section 2: each adjustment\'s Column B is the part the residency split gives Indiana; the booklet figures some by their own ratios (IRA by Indiana compensation, self-employment tax and health insurance by Indiana self-employment income). Schedule C deductions other than those tied to an income line are counted by days of residence.');
     if (num(py.lines['9']?.sourced) > 0) notes.push('Indiana-source income of your nonresident period is in Column B; wages earned while a resident of a reciprocal state (Kentucky, Michigan, Ohio, Pennsylvania, Wisconsin) do not belong there, and the app does not take them out of a part-year return: assign them to the other state.');
-    notes.push('County tax (Schedule CT-40PNR: the county where you lived or worked on January 1, with prorated exemptions) is not figured yet (WP-L2).');
   }
   osc.notes.forEach(n => notes.push(n));
   if (SA) Object.entries(SA.A).forEach(([k, v]) => { lines[`SA-${k}`] = v; });
@@ -694,7 +690,6 @@ function computeIn(ctx: StateContext, rules: InYearRules, py?: PartYearInfo): St
     // What another state's credit reads from this return: Indiana income (line 1; Schedule A line 36B on the IT-40PNR)
     // and the state tax after the offset credits other than the credit for taxes paid to other states.
     creditBase: { income: Math.max(0, lines['1']), tax: Math.max(0, lines['8'] - S6['4'] - S6['6'] - S6['7']) },
-    localTax: local > 0 ? { liability: local, withheld: local, label: 'Indiana county tax (copied from W-2 box 19; Schedule CT-40 is WP-L2)' } : undefined,
   };
 }
 

@@ -1,36 +1,59 @@
 import { periodsLabel } from '../state-rules/residency.js';
 const norm = (s) => s.toUpperCase().replace(/[^A-Z0-9]/g, '');
-/** The locality code of a typed or selected locality: a code of `localities`, 'OTHER', or null when empty. */
-export function resolveLocality(text, localities) {
-    const t = norm(text || '');
+/**
+ * The locality code of a typed or selected locality: a code of `localities`, 'OTHER', or null when empty. "Name (code)"
+ * (the searchable inputs) resolves to the code; a code of the form of one of `patterns` (WP-L2: a PSD code or SD number
+ * whose table is not loaded yet) is kept as it is.
+ */
+export function resolveLocality(text, localities, patterns = []) {
+    const raw = String(text || '').trim();
+    const t = norm(raw);
     if (!t)
         return null;
     if (t === 'OTHER' || t === 'NONE')
         return 'OTHER';
+    const inParens = /\(([^()]+)\)\s*$/.exec(raw);
+    const code = inParens ? inParens[1].trim().toUpperCase() : raw.toUpperCase();
+    if (localities.some(l => l.code === code) || patterns.some(p => p.test(code)))
+        return code;
     for (const l of localities) {
         if ([l.code, l.name, ...(l.aliases || [])].some(a => norm(a) === t))
             return l.code;
     }
     return 'OTHER';
 }
-/** Where the filer lived in `state` during the year, by locality. */
-export function localResidence(input, plan, state, localities) {
+/**
+ * Where the filer lived in `state` during the year, by locality (and, WP-L2, by school district when `districts` is
+ * given). `patterns` are the forms of locality codes kept as typed before their table loads.
+ */
+export function localResidence(input, plan, state, localities, patterns = [], districts) {
     const yearDays = plan.yearDays;
     const own = plan.periods.filter(p => p.state === state).sort((a, b) => a.startDay - b.startDay);
-    const yearEnd = resolveLocality(input.residentLocality, localities);
+    const yearEnd = resolveLocality(input.residentLocality, localities, patterns);
+    const sd = (text) => districts ? resolveLocality(text, districts.list, districts.patterns) : null;
+    const yearEndSd = sd(input.residentSchoolDistrict);
     const isYearEndState = plan.residentState === state;
     if (!plan.partYear) {
         if (!isYearEndState)
             return { state, yearDays, periods: [], fullYearState: false };
         if (!own.length)
-            return { state, yearDays, periods: [{ startDay: 1, endDay: yearDays, days: yearDays, locality: yearEnd }], fullYearState: true };
+            return { state, yearDays, periods: [{ startDay: 1, endDay: yearDays, days: yearDays, locality: yearEnd, schoolDistrict: yearEndSd }], fullYearState: true };
     }
     const periods = own.map((p, i) => {
-        const mine = resolveLocality(p.locality, localities);
+        const mine = resolveLocality(p.locality, localities, patterns);
+        const mineSd = sd(p.schoolDistrict);
         const last = isYearEndState && i === own.length - 1;
-        return { startDay: p.startDay, endDay: p.endDay, days: p.days, locality: mine ?? (last ? yearEnd : null) };
+        return { startDay: p.startDay, endDay: p.endDay, days: p.days, locality: mine ?? (last ? yearEnd : null), schoolDistrict: mineSd ?? (last ? yearEndSd : null) };
     });
     return { state, yearDays, periods, fullYearState: !plan.partYear && isYearEndState };
+}
+/** WP-L2: days of residence in school district `sd`. */
+export function daysInDistrict(res, sd) {
+    return res.periods.filter(p => p.schoolDistrict === sd).reduce((s, p) => s + p.days, 0);
+}
+/** WP-L2: true when a period of residence in the state has no school district answer. */
+export function districtUnanswered(res) {
+    return res.periods.some(p => p.schoolDistrict === null);
 }
 /** Periods in which the filer lived in `locality`. */
 export function periodsIn(res, locality) {

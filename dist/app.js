@@ -2,7 +2,8 @@
  * Actually Free Taxes - Main Application Controller (TypeScript)
  */
 import { calculateTaxes, buildCalculationBlocks, buildStateCalcBlocks, buildAutoPanels, formatCurrency, formatCurrencyExact, SUPPORTED_TAX_YEARS } from './tax-engine.js';
-import { localitiesOf } from './local-rules/index.js';
+import { localitiesOf, schoolDistrictsOf } from './local-rules/index.js';
+import { codeOf, datalistId, displayOf, ensureDatalist, SELECT_LIMIT } from './locality-input.js';
 import { buildLocalCalcBlocks } from './local-rules/engine.js';
 import { ensureLocalTables } from './local-rules/tables.js';
 import { ArrowEngine } from './arrow-engine.js';
@@ -1010,11 +1011,14 @@ class TaxApp {
             residentState: String(parsed.residentState ?? base.residentState).toUpperCase().trim() || 'CA',
             // WP-L1: city or county of residence at the end of the year (missing: not answered).
             ...(parsed.residentLocality ? { residentLocality: String(parsed.residentLocality).toUpperCase().trim() } : {}),
+            // WP-L2: school district of residence at the end of the year (Ohio), missing: not answered.
+            ...(parsed.residentSchoolDistrict ? { residentSchoolDistrict: String(parsed.residentSchoolDistrict).toUpperCase().trim() } : {}),
             // WP-M1: residency periods and income assignments, kept as saved (a return saved before them has none, which is
             // a full-year resident return as before).
             ...(Array.isArray(parsed.residencyPeriods) && parsed.residencyPeriods.length ? {
                 residencyPeriods: parsed.residencyPeriods.map((p, i) => ({
                     id: Number(p?.id) || i + 1, state: String(p?.state || '').toUpperCase().trim(), locality: p?.locality ? String(p.locality) : undefined,
+                    schoolDistrict: p?.schoolDistrict ? String(p.schoolDistrict) : undefined,
                     from: String(p?.from || ''), to: String(p?.to || ''),
                 })),
             } : {}),
@@ -1429,6 +1433,7 @@ class TaxApp {
                 this.state.residentState = e.target.value;
                 // WP-L1: a locality belongs to its state; a new state starts unanswered.
                 delete this.state.residentLocality;
+                delete this.state.residentSchoolDistrict;
                 this.recalculateAndRender();
             });
         }
@@ -1440,6 +1445,29 @@ class TaxApp {
                     this.state.residentLocality = v;
                 else
                     delete this.state.residentLocality;
+                this.recalculateAndRender();
+            });
+        }
+        // WP-L2: the searchable inputs (long lists) store the code of "Name (code)" or of a name in the list.
+        const resLocalityInput = document.getElementById('input-resident-locality');
+        if (resLocalityInput) {
+            resLocalityInput.addEventListener('change', () => {
+                const v = codeOf(resLocalityInput.value, localitiesOf(this.state.residentState || 'CA'));
+                if (v)
+                    this.state.residentLocality = v;
+                else
+                    delete this.state.residentLocality;
+                this.recalculateAndRender();
+            });
+        }
+        const resSdInput = document.getElementById('input-resident-school-district');
+        if (resSdInput) {
+            resSdInput.addEventListener('change', () => {
+                const v = codeOf(resSdInput.value, schoolDistrictsOf(this.state.residentState || 'CA')?.list || []);
+                if (v)
+                    this.state.residentSchoolDistrict = v;
+                else
+                    delete this.state.residentSchoolDistrict;
                 this.recalculateAndRender();
             });
         }
@@ -2495,6 +2523,7 @@ class TaxApp {
         this.collapseState = { cards: {}, sections: {} };
         this.saveCollapseState();
         delete this.state.residentLocality;
+        delete this.state.residentSchoolDistrict;
         this.state.otherIncome.sources = [];
         this.state.otherIncome.capitalGains = { shortTerm: 0, longTerm: 0, collectiblesGain: 0, unrecaptured1250Gain: 0 };
         this.state.otherIncome.scheduleCExpenses = 0;
@@ -3839,26 +3868,75 @@ class TaxApp {
     }
     /**
      * WP-L1: the "city or county on December 31" select of the Primary State panel, shown when the resident state has
-     * local modules (its localities, plus "somewhere else").
+     * local modules (its localities, plus "somewhere else"). WP-L2: a long list (more than SELECT_LIMIT) is a searchable
+     * input instead, and a state whose modules ask for the school district (Ohio) shows that second answer.
      */
     renderResidentLocality() {
         const group = document.getElementById('resident-locality-group');
         const select = document.getElementById('select-resident-locality');
+        const input = document.getElementById('input-resident-locality');
         if (!group || !select)
             return;
         const code = (this.state.residentState || 'CA').toUpperCase();
+        this.renderResidentSchoolDistrict(code);
+        // The residency periods' searchable inputs share the datalists: refresh them once a state's table has loaded.
+        new Set((this.state.residencyPeriods || []).map(p => (p.state || '').toUpperCase()).filter(Boolean)).forEach(st => {
+            const sdList = schoolDistrictsOf(st)?.list;
+            if (sdList)
+                ensureDatalist(datalistId(st, 'sd'), sdList);
+            const locList = localitiesOf(st);
+            if (locList.length > SELECT_LIMIT)
+                ensureDatalist(datalistId(st, 'loc'), locList);
+        });
         const localities = localitiesOf(code);
         group.hidden = localities.length === 0;
         if (!localities.length) {
             select.innerHTML = '';
             return;
         }
-        const stName = US_STATES.find(s => s.code === code)?.name || code;
+        const label = group.querySelector('label');
         const current = this.state.residentLocality || '';
+        if (input && localities.length > SELECT_LIMIT) {
+            select.hidden = true;
+            input.hidden = false;
+            if (label)
+                label.htmlFor = input.id;
+            const id = datalistId(code, 'loc');
+            ensureDatalist(id, localities);
+            input.setAttribute('list', id);
+            if (document.activeElement !== input)
+                input.value = displayOf(current, localities);
+            return;
+        }
+        select.hidden = false;
+        if (input)
+            input.hidden = true;
+        if (label)
+            label.htmlFor = select.id;
+        const stName = US_STATES.find(s => s.code === code)?.name || code;
         select.innerHTML = [`<option value="">Choose where you lived…</option>`]
             .concat(localities.map(l => `<option value="${l.code}">${l.name}</option>`))
             .concat([`<option value="OTHER">Somewhere else in ${stName}</option>`]).join('');
         select.value = localities.some(l => l.code === current) || current === 'OTHER' ? current : '';
+    }
+    /** WP-L2: the "school district on December 31" input, for states whose local modules ask for it (Ohio). */
+    renderResidentSchoolDistrict(code) {
+        const group = document.getElementById('resident-school-district-group');
+        const input = document.getElementById('input-resident-school-district');
+        const label = document.getElementById('label-resident-school-district');
+        if (!group || !input)
+            return;
+        const sd = schoolDistrictsOf(code);
+        group.hidden = !sd;
+        if (!sd)
+            return;
+        if (label)
+            label.textContent = sd.label;
+        const id = datalistId(code, 'sd');
+        ensureDatalist(id, sd.list);
+        input.setAttribute('list', id);
+        if (document.activeElement !== input)
+            input.value = displayOf(this.state.residentSchoolDistrict, sd.list);
     }
     recalculateAndRender() {
         // WP-L1: rate tables of the states in play load on demand; once loaded, figure again.

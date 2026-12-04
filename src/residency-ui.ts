@@ -4,7 +4,8 @@
  */
 import type { IncomeAssignment, ResidencyPeriod, TaxAppState, TaxCalculationSummary } from './types.js';
 import { incomeItems } from './state-rules/residency.js';
-import { localitiesOf } from './local-rules/index.js';
+import { localitiesOf, schoolDistrictsOf } from './local-rules/index.js';
+import { codeOf, datalistId, searchableInput, SELECT_LIMIT } from './locality-input.js';
 
 const esc = (v: unknown): string => String(v ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T | null;
@@ -25,9 +26,19 @@ function localityField(p: ResidencyPeriod): string {
   if (!localities.length) {
     return `<label title="City, county or school district you lived in. Kept for local taxes the app does not figure yet.">Locality <input type="text" class="w2-input" data-res-field="locality" value="${esc(p.locality)}" placeholder="e.g. Philadelphia" style="text-align: left;"></label>`;
   }
+  if (localities.length > SELECT_LIMIT) {
+    return `<label title="Where you lived during this period: it decides the local tax. Type the name or code.">Locality ${searchableInput('data-res-field="locality"', datalistId(p.state, 'loc'), localities, p.locality, 'Name or code')}</label>`;
+  }
   const cur = (p.locality || '').toUpperCase();
   const opts = [['', 'Choose…'] as [string, string]].concat(localities.map(l => [l.code, l.name] as [string, string]), [['OTHER', 'Somewhere else in the state']]);
   return `<label title="City or county you lived in during this period: it decides the local tax (NYC, Yonkers, Maryland county).">Locality <select class="w2-input" data-res-field="locality">${opts.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></label>`;
+}
+
+/** WP-L2: the period's school district, for states whose local modules ask for it (Ohio's SD 100). */
+function schoolDistrictField(p: ResidencyPeriod): string {
+  const sd = p.state ? schoolDistrictsOf(p.state) : null;
+  if (!sd) return '';
+  return `<label title="${esc(sd.label)}: it decides the school district income tax for this period.">School district ${searchableInput('data-res-field="schoolDistrict"', datalistId(p.state, 'sd'), sd.list, p.schoolDistrict, 'Name or number')}</label>`;
 }
 
 function periodRow(p: ResidencyPeriod, n: number): string {
@@ -40,6 +51,7 @@ function periodRow(p: ResidencyPeriod, n: number): string {
       <div class="dependent-row-fields">
         <label>State of residence <select class="w2-input" data-res-field="state">${stateOptions(p.state)}</select></label>
         ${localityField(p)}
+        ${schoolDistrictField(p)}
         <label>From <input type="date" class="w2-input" data-res-field="from" value="${esc(p.from)}"></label>
         <label>To <input type="date" class="w2-input" data-res-field="to" value="${esc(p.to)}"></label>
       </div>
@@ -146,9 +158,14 @@ export function bindResidencyPanel(getState: () => TaxAppState, onChange: () => 
       const p = (s.residencyPeriods || []).find(x => String(x.id) === row.dataset.resId);
       if (!p) return;
       const rec = p as unknown as Record<string, unknown>;
-      rec[field] = field === 'state' ? el.value.toUpperCase() : (el.value || (field === 'locality' ? undefined : ''));
+      if ((field === 'locality' || field === 'schoolDistrict') && el.getAttribute('list')) {
+        // WP-L2: a searchable input stores the code of "Name (code)" or of a name in the list.
+        rec[field] = codeOf(el.value, field === 'locality' ? localitiesOf(p.state) : (schoolDistrictsOf(p.state)?.list || []));
+      } else {
+        rec[field] = field === 'state' ? el.value.toUpperCase() : (el.value || (field === 'locality' || field === 'schoolDistrict' ? undefined : ''));
+      }
       // A locality belongs to its state: a new state starts unanswered, with that state's localities offered.
-      if (field === 'state') { delete p.locality; renderResidencyPeriods(s); }
+      if (field === 'state') { delete p.locality; delete p.schoolDistrict; renderResidencyPeriods(s); }
       syncResidentState(s);
       onChange();
     });

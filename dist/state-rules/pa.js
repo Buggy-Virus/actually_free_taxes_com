@@ -1,4 +1,4 @@
-import { creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
 const DOCS = 'https://www.pa.gov/content/dam/copapwp-pagov/en/revenue/documents/formsandpublications/formsforindividuals/pit/documents';
 /** Use tax Table 1 as printed in the 2024 and 2025 booklets (p. 22): identical in both years. */
@@ -757,7 +757,6 @@ function computePa(ctx, rules) {
     lines['status-F'] = filing.finalReturn ? 1 : 0;
     const statusLabel = status.label + (deceased.length ? `, Deceased (${deceased.map(p => `${p} ${dod(p)}`).join(', ')})` : '') + (filing.finalReturn ? ', Final Return' : '');
     Object.assign(lines, ueLines);
-    const local = localWithholding(ctx);
     return {
         filingStatus: status.code,
         filingStatusLabel: statusLabel,
@@ -775,7 +774,6 @@ function computePa(ctx, rules) {
         notes,
         creditedStates: osc.credited,
         creditBase: { income: lines['11'], tax: Math.max(0, lines['12'] - lines['21'] - ocAllowed) },
-        localTax: local > 0 ? { liability: local, withheld: local, label: 'PA local tax (copied from W-2 box 19; local returns are WP-L2)' } : undefined,
     };
 }
 const PANELS = [

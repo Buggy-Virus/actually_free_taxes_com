@@ -7,11 +7,16 @@
  */
 import type { StatePanelDef } from '../state-rules/types.js';
 import type { LocalityDef, LocalModule } from './types.js';
+import { IN_COUNTY, IN_COUNTY_TABLE } from './in-county.js';
 import { MD_COUNTY, MD_COUNTY_TABLE } from './md-county.js';
 import { NY_MCTMT } from './ny-mctmt.js';
 import { NY_NYC_RESIDENT } from './ny-nyc.js';
 import { NY_NYC_UBT } from './ny-ubt.js';
 import { NY_YONKERS_NONRESIDENT, NY_YONKERS_RESIDENT } from './ny-yonkers.js';
+import { OH_MUNICIPAL } from './oh-municipal.js';
+import { OH_SCHOOL_DISTRICT, OH_SD_TABLE } from './oh-school-district.js';
+import { PA_ACT32_EIT, PA_EIT_TABLE } from './pa-act32-eit.js';
+import { PA_LST, PA_PHILADELPHIA_WAGE } from './pa-other.js';
 import { registerLocalTable } from './tables.js';
 
 /** Every local module, in the order they are figured. */
@@ -24,10 +29,19 @@ const LOCAL_MODULES: LocalModule[] = [
   NY_YONKERS_RESIDENT as LocalModule,
   NY_YONKERS_NONRESIDENT as LocalModule,
   MD_COUNTY as LocalModule,
+  IN_COUNTY as LocalModule,
+  OH_SCHOOL_DISTRICT as LocalModule,
+  OH_MUNICIPAL,
+  PA_ACT32_EIT as LocalModule,
+  PA_PHILADELPHIA_WAGE,
+  PA_LST,
 ];
 
 // Rate tables, fetched only when a return in their state is figured.
 registerLocalTable(MD_COUNTY_TABLE, 'MD', () => import('./data/md-county-rates.js').then(m => m.TABLE));
+registerLocalTable(IN_COUNTY_TABLE, 'IN', () => import('./data/in-county-rates.js').then(m => m.TABLE));
+registerLocalTable(OH_SD_TABLE, 'OH', () => import('./data/oh-school-district-rates.js').then(m => m.TABLE));
+registerLocalTable(PA_EIT_TABLE, 'PA', () => import('./data/pa-eit-rates.js').then(m => m.TABLE));
 
 /** Every local module in the order they run. */
 export function localModules(): LocalModule[] {
@@ -46,6 +60,21 @@ export function localitiesOf(state: string): LocalityDef[] {
   const out: LocalityDef[] = [];
   localModulesFor(state).forEach(m => m.localities.forEach(l => { if (!seen.has(l.code)) { seen.add(l.code); out.push(l); } }));
   return out;
+}
+
+/** WP-L2: the forms of locality codes the state's modules keep as typed before their tables load. */
+export function localityPatternsOf(state: string): RegExp[] {
+  return localModulesFor(state).map(m => m.localityPattern).filter((p): p is RegExp => !!p);
+}
+
+/** WP-L2: the state's school districts (the second answer of residence), or null when its modules do not ask for one. */
+export function schoolDistrictsOf(state: string): { list: LocalityDef[]; patterns: RegExp[]; label: string } | null {
+  const ms = localModulesFor(state).filter(m => m.schoolDistricts);
+  if (!ms.length) return null;
+  const seen = new Set<string>();
+  const list: LocalityDef[] = [];
+  ms.forEach(m => m.schoolDistricts!.list().forEach(l => { if (!seen.has(l.code)) { seen.add(l.code); list.push(l); } }));
+  return { list, patterns: ms.map(m => m.schoolDistricts!.pattern), label: ms[0].schoolDistricts!.label };
 }
 
 /** Add a module at the end of the order (tests use it for a test-only regime). Replaces a module with the same id. */

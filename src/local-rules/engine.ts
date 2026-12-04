@@ -15,7 +15,7 @@ import { inputNode, opNode, compileFormulaToLines } from '../formula-graph.js';
 import { collectStateDocuments, r2 } from '../state-rules/common.js';
 import type { ResidencyPlan } from '../state-rules/residency.js';
 import type { FederalResult } from '../state-rules/types.js';
-import { localitiesOf, localModules } from './index.js';
+import { localitiesOf, localityPatternsOf, localModules, schoolDistrictsOf } from './index.js';
 import { localResidence } from './residence.js';
 import { isLocalTableLoaded } from './tables.js';
 import type { LocalComputation, LocalContext, LocalModule } from './types.js';
@@ -170,7 +170,7 @@ export function localContext(run: LocalRunInput, state: string, localReturns: Lo
     stateReturn: run.stateReturns.find(r => r.state === code),
     stateReturns: run.stateReturns,
     localReturns,
-    residence: localResidence(run.input, run.plan, code, localitiesOf(code)),
+    residence: localResidence(run.input, run.plan, code, localitiesOf(code), localityPatternsOf(code), schoolDistrictsOf(code) || undefined),
     plan: run.plan,
     documents: collectStateDocuments(run.input, code, run.residentState),
     panels: (run.input.statePanels || []).filter(p => (p.state || '').toUpperCase() === code),

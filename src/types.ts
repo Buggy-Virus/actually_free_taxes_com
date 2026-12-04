@@ -845,6 +845,11 @@ export interface ResidencyPeriod {
    * state then uses `residentLocality`).
    */
   locality?: string;
+  /**
+   * WP-L2: school district of residence in the period (Ohio SD 100), as a code of the state's school districts (Ohio's
+   * four-digit SD number) or 'OTHER'. Empty: not answered (the last period then uses `residentSchoolDistrict`).
+   */
+  schoolDistrict?: string;
   from: string;
   to: string;
 }
@@ -884,6 +889,12 @@ export interface TaxAppState {
    * A residency period's own `locality` takes precedence for that period.
    */
   residentLocality?: string;
+  /**
+   * WP-L2: the school district of residence at the end of the year, for states where it is a separate answer from the
+   * city (Ohio: the four-digit SD number). Missing: not answered. A residency period's own `schoolDistrict` takes
+   * precedence for that period.
+   */
+  residentSchoolDistrict?: string;
   /** Residency periods (WP-M1). Empty or missing: a full-year resident of residentState. */
   residencyPeriods?: ResidencyPeriod[];
   /** Assignments of income items to residency periods or states (WP-M1). */

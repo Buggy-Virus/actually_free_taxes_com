@@ -45,6 +45,8 @@ export interface LocalResidencePeriod {
   endDay: number;
   days: number;
   locality: string | null;
+  /** WP-L2: the school district lived in (states where it is a separate answer); null when not answered or not asked. */
+  schoolDistrict: string | null;
 }
 
 /** Where the filer lived in one state during the year, by locality (src/local-rules/residence.ts). */
@@ -126,8 +128,22 @@ export interface LocalModule<R extends LocalYearRulesBase = LocalYearRulesBase> 
   form: string;
   /** 'state_return' when the tax is figured on the state form (NYC, Yonkers, Maryland county); 'own_return' otherwise. */
   filedWith: 'state_return' | 'own_return';
-  /** Localities of residence the module covers (offered in the residency inputs). Empty for a tax not tied to one. */
+  /**
+   * Localities of residence the module covers (offered in the residency inputs). Empty for a tax not tied to one. A
+   * module whose list lives in a rate table (thousands of Pennsylvania PSD codes) defines it as a getter that returns
+   * the loaded list, and sets `localityPattern`.
+   */
   localities: LocalityDef[];
+  /**
+   * WP-L2: the form of the module's locality codes ('^\d{6}$' for a PSD code). A stored code of that form is kept as
+   * typed even before the table with the names is loaded, so the residence never changes while tables load.
+   */
+  localityPattern?: RegExp;
+  /**
+   * WP-L2: school districts as a second answer of residence (Ohio): their list (a getter, as for `localities`), the form
+   * of their codes, and the label of the input.
+   */
+  schoolDistricts?: { list(): LocalityDef[]; pattern: RegExp; label: string };
   /** Rules by tax year. A year that is missing is not supported: the engine says so and never uses another year. */
   years: Partial<Record<TaxYear, R>>;
   /** Ids of the rate tables (src/local-rules/tables.ts) the module reads; a table not loaded gives a not-figured return. */

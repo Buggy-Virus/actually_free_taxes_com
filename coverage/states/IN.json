@@ -462,21 +462,21 @@
     {
       "id": "IN.local_income_taxes",
       "category": "local_income_taxes",
-      "title": "County local income tax (CT-40)",
+      "title": "County local income tax (CT-40), a local return (WP-L2)",
       "form": "Schedule CT-40 / CT-40PNR",
       "authority": "https://www.in.gov/dor/",
-      "status": "passthrough",
-      "engineAnchor": "label: 'Indiana county tax (copied from W-2 box 19; Schedule CT-40 is WP-L2)'",
-      "gap": "County tax (Schedule CT-40, IT-40 line 9) and county withholding (Schedule 5 line 2) are left at zero on the state return; the county tax withheld on W-2 box 19 is copied as the county liability and shown outside the state refund. No county rate lookup, no Schedule 6 lines 1-3 county offset credits (WP-L2).",
+      "status": "partial",
+      "engineAnchor": "regime: 'IN.county',",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-04",
         "source": "https://forms.in.gov/Download.aspx?id=16915",
-        "finding": "Booklet 2025 p. 8: line 9 county tax from Schedule CT-40 (instructions from p. 52); Schedule 5 line 2 county tax withheld."
+        "finding": "Booklet 2025 p. 8: line 9 county tax from Schedule CT-40 (instructions pp. 51-53); Schedule 5 line 2 county tax withheld."
       },
-      "notes": "Details in coverage/local/IN.json (regime IN.county).",
-      "engineFile": "src/state-rules/in.ts",
-      "testAnchor": "IN.2025.county_withholding_kept_out",
-      "testFile": "coverage/cases/states/IN.json"
+      "notes": "County tax (IT-40 line 9, Schedules CT-40 / CT-40PNR, IT-40RNR) and county withholding (Schedule 5 line 2) are the local return IN.county (src/local-rules/in-county.ts); details and gaps in coverage/local/IN.json.",
+      "engineFile": "src/local-rules/in-county.ts",
+      "testAnchor": "IN.2025.ct40_marion_single",
+      "testFile": "coverage/cases/local/IN.json",
+      "gap": "County tax is the local return IN.county; its open items (spouses in different counties enter the split, Schedule 6 lines 2-3, IT-40RNR shown as CT-40PNR Section 2) are listed in coverage/local/IN.json."
     },
     {
       "id": "IN.withholding_payments",
@@ -486,7 +486,7 @@
       "authority": "https://forms.in.gov/Download.aspx?id=16915",
       "status": "partial",
       "engineAnchor": "const pays = paymentsFromPanel(ctx, { estimated: 'S5-4', priorYearOverpayment: 'S5-4', extension: 'S5-4' });",
-      "gap": "State withholding from every W-2, 1099 and W-2G (Schedule 5 line 1), estimated and extension payments (line 4) are figured. Not figured: the IT-2210 underpayment penalty (line 20), late filing penalty and interest (lines 24-25); county withholding is with the county tax (WP-L2).",
+      "gap": "State withholding from every W-2, 1099 and W-2G (Schedule 5 line 1), estimated and extension payments (line 4) are figured. Not figured: the IT-2210 underpayment penalty (line 20), late filing penalty and interest (lines 24-25); county withholding (line 2) is on the IN.county local return.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://forms.in.gov/Download.aspx?id=16915",
