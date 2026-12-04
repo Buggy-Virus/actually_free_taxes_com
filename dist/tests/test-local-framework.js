@@ -14,6 +14,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { calculateTaxes, SUPPORTED_TAX_YEARS } from '../tax-engine.js';
 import { STATE_MODULES } from '../state-rules/index.js';
+import { localWithholding } from '../state-rules/common.js';
 import { localModules, localitiesOf, registerLocalModule, schoolDistrictsOf, unregisterLocalModule } from '../local-rules/index.js';
 import { passthroughModule } from '../local-rules/passthrough.js';
 import { buildLocalCalcBlocks } from '../local-rules/engine.js';
@@ -244,15 +245,31 @@ async function main() {
     });
     assert.ok(!localModules().some(m => m.state === 'AZ'), 'the test regime is taken out again');
     // 11. A state with no local module keeps the W-2 box 19 passthrough: the local line copies box 19 (nets to zero).
-    const passthrough = calculateTaxes(makeState({ year: 2025, residentState: 'MO', w2s: [{ box1: 50000, states: [{ state: 'MO', stateWages: 50000, stateTaxWithheld: 1000, localWages: 50000, localTaxWithheld: 1250, localityName: 'KANSAS CITY' }] }] }));
-    if (!localModules().some(m => m.state === 'MO')) {
-        const oh = passthrough.stateReturnsCalc.find(r => r.state === 'MO');
-        assert.strictEqual(oh.localTaxLiability, 1250);
-        const line = passthrough.unifiedSummaryCalc.lines.find(l => l.jurisdiction.includes('local (W-2 box 19, not figured)'));
-        assert.ok(line && line.taxLiability === 1250 && line.withholding === 1250);
+    // Arizona is this file's test-only state: it has no local income tax (coverage/local/universe.json), so no package
+    // adds a local module there. Its state module does not copy box 19, so for this test it is wrapped to copy it, as the
+    // state modules of states whose local taxes are not figured yet do (`localWithholding`).
+    assert.ok(!localModules().some(m => m.state === 'AZ'), 'Arizona has no local module');
+    const arizonaStateModule = STATE_MODULES.AZ;
+    STATE_MODULES.AZ = {
+        ...arizonaStateModule,
+        computeResident: (ctx, rules) => {
+            const computation = arizonaStateModule.computeResident(ctx, rules);
+            const copiedBox19 = localWithholding(ctx);
+            return copiedBox19 > 0 ? { ...computation, localTax: { liability: copiedBox19, withheld: copiedBox19, label: 'Test local tax (copied from W-2 box 19)' } } : computation;
+        },
+    };
+    try {
+        const passthrough = calculateTaxes(makeState({ year: 2025, residentState: 'AZ', w2s: [{ box1: 50000, states: [{ state: 'AZ', stateWages: 50000, stateTaxWithheld: 1000, localWages: 50000, localTaxWithheld: 1250, localityName: 'TESTVILLE' }] }] }));
+        const az = passthrough.stateReturnsCalc.find(r => r.state === 'AZ');
+        assert.strictEqual(az.localTaxLiability, 1250);
+        const passthroughLine = passthrough.unifiedSummaryCalc.lines.find(l => l.jurisdiction.includes('local (W-2 box 19, not figured)'));
+        assert.ok(passthroughLine && passthroughLine.taxLiability === 1250 && passthroughLine.withholding === 1250);
         assert.ok(!passthrough.localReturnsCalc.length);
-        console.log('✓ A state with no local module keeps the W-2 box 19 passthrough');
     }
+    finally {
+        STATE_MODULES.AZ = arizonaStateModule;
+    }
+    console.log('✓ A state with no local module keeps the W-2 box 19 passthrough');
     // 12. provideLocalTable puts a table in directly (inline tables).
     provideLocalTable({ id: 'zz-inline', title: 'x', sources: [], retrieved: '2026-12-04', data: 1 });
     assert.strictEqual(getLocalTable('zz-inline').data, 1);
