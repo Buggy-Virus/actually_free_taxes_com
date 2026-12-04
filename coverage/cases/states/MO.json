@@ -1359,6 +1359,174 @@
         "stateReturnsCalc.MO.lines.33Y": 1182,
         "stateReturnsCalc.MO.amountOwed": 182
       }
+    },
+    {
+      "id": "MO.2025.nonresident_tx_mo_nri",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-NRI_2025.pdf",
+      "sourceNote": "Form MO-1040 2025 with Form MO-NRI 2025, nonresident (Part A line 1; MO-1040 Instructions 2025: 'nonresidents with income from another state must use the Missouri Income Percentage (Form MO-NRI)', lines 31-32). Single Texas resident all year: W-2s 40,000 Missouri (1,500 withheld) + 30,000 Texas, interest 3,650. MO-1040 lines 1-30 as a full-year resident (the same figures as MO.2025.part_year_single_move_out): line 6 = 73,650; line 9 federal tax 7,658 (taxable income 57,900, 2025 Tax Table row 57,900-57,950); line 13 = 15% = 1,149; line 14 = 15,750; line 26 = 56,751; line 30Y = 256 + 47,560 x 4.7% = 2,491. MO-NRI Part B: line A = 40,000 (Missouri wages); line B interest of a nonresident is not Missouri source = 0; U = 40,000. Part C line 2 = 73,650; line 3 = 54.31% = 54% (whole percent). Line 33Y = 2,491 x 54% = 1,345.14 = 1,345 = line 36; no Working Family Tax Credit. Withholding 1,500: refund 155.",
+      "covers": [
+        "MO.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MO.residentStatus": "non_resident",
+        "stateReturnsCalc.MO.lines.6": 73650,
+        "stateReturnsCalc.MO.lines.26": 56751,
+        "stateReturnsCalc.MO.lines.30Y": 2491,
+        "stateReturnsCalc.MO.lines.NRI-B-A": 40000,
+        "stateReturnsCalc.MO.lines.NRI-B-B": 0,
+        "stateReturnsCalc.MO.lines.NRI-B-U": 40000,
+        "stateReturnsCalc.MO.lines.32Y": 54,
+        "stateReturnsCalc.MO.lines.31Y": 0,
+        "stateReturnsCalc.MO.lines.33Y": 1345,
+        "stateReturnsCalc.MO.totalTax": 1345,
+        "stateReturnsCalc.MO.refund": 155
+      }
+    },
+    {
+      "id": "MO.2025.resident_pa_wages_mo_cr",
+      "jurisdiction": "MO",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-CR_2025.pdf",
+      "sourceNote": "Two-state case. Form MO-CR 2025 (revised 12-2025) lines 1-11 and instructions (line 8: divide line 7 by line 1, round in whole percent, exact under 0.5%); 2025 PA-40 nonresident (30,000 x 3.07% = 921). Single Missouri resident: W-2s 40,000 Missouri (1,800 withheld) + 30,000 Pennsylvania (PA withheld 921), interest 3,650. MO-1040: line 5Y = line 6 = 73,650; line 9 federal tax 7,658; line 13 = 1,149; line 14 = 15,750; line 26 = 56,751; line 30Y = 2,491. MO-CR (Pennsylvania): 1Y = 73,650; 2Y = 2,491; 3Y federal AGI from Pennsylvania = 30,000; 4Y = 0; 6Y = 0; 7Y = 30,000; 8Y = 40.73% = 41%; 9Y = 2,491 x 41% = 1,021.31 = 1,021; 10Y = 921; 11Y = 921 = MO-1040 line 31Y. Line 33Y = 2,491 - 921 = 1,570 = line 36. Withholding 1,800: refund 230.",
+      "covers": [
+        "MO.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MO",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 921
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "interest": 3650
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 921,
+        "stateReturnsCalc.MO.lines.30Y": 2491,
+        "stateReturnsCalc.MO.lines.CR-PA-1Y": 73650,
+        "stateReturnsCalc.MO.lines.CR-PA-2Y": 2491,
+        "stateReturnsCalc.MO.lines.CR-PA-7Y": 30000,
+        "stateReturnsCalc.MO.lines.CR-PA-8Y": 41,
+        "stateReturnsCalc.MO.lines.CR-PA-9Y": 1021,
+        "stateReturnsCalc.MO.lines.CR-PA-10Y": 921,
+        "stateReturnsCalc.MO.lines.CR-PA-11Y": 921,
+        "stateReturnsCalc.MO.lines.31Y": 921,
+        "stateReturnsCalc.MO.lines.33Y": 1570,
+        "stateReturnsCalc.MO.totalTax": 1570,
+        "stateReturnsCalc.MO.refund": 230
+      }
+    },
+    {
+      "id": "MO.2024.combined_spouse_pa_wages_mo_cr",
+      "jurisdiction": "MO",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.mo.gov/forms/MO-CR_2024.pdf",
+      "sourceNote": "Two-state case, married filing combined, each spouse in their own MO-CR column. Form MO-CR 2024 (revised 12-2024): line 1 federal AGI (MO-1040 1Y / 1S), line 2 = 30Y / 30S, lines 3-4 wages and other income from the other state, line 6 related adjustments, line 8 whole percent, line 10 'each must claim his or her own portion of the tax liability'; 2024 PA-40 nonresident (30,000 x 3.07% = 921). Both Missouri residents: yourself W-2 50,000 Missouri (1,500 withheld); spouse W-2 30,000 Pennsylvania (PA withheld 921). MO-1040 2024: 1Y = 50,000, 1S = 30,000, line 6 = 80,000; line 9 federal tax on 50,800 (standard deduction 29,200), 2024 Tax Table row 50,800-50,850 married filing jointly = 5,635; line 12 = 15%; line 13 = 845.25 = 845; line 14 = 29,200; line 25 = 30,045; line 26 = 49,955; line 7Y = 62.5% = 63%, 7S = 37%; 27Y = 31,472, 27S = 18,483; 30Y (2024 chart, over 8,911: 248 + 4.8%) = 248 + 22,561 x 4.8% = 1,330.93 = 1,331; 30S = 248 + 9,572 x 4.8% = 707.46 = 707. MO-CR (Pennsylvania), spouse column: 1S = 30,000; 2S = 707; 3S = 30,000; 7S = 30,000; 8S = 100%; 9S = 707; 10S = 921; 11S = 707 = line 31S. Yourself: no Pennsylvania income, 11Y = 0. Line 33Y = 1,331; 33S = 0; line 36 = 1,331. Withholding 1,500: refund 169.",
+      "covers": [
+        "MO.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "MO",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MO",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "owner": "spouse",
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 30000,
+                "stateTaxWithheld": 921
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 921,
+        "stateReturnsCalc.MO.lines.1Y": 50000,
+        "stateReturnsCalc.MO.lines.1S": 30000,
+        "stateReturnsCalc.MO.lines.9": 5635,
+        "stateReturnsCalc.MO.lines.26": 49955,
+        "stateReturnsCalc.MO.lines.30Y": 1331,
+        "stateReturnsCalc.MO.lines.30S": 707,
+        "stateReturnsCalc.MO.lines.CR-PA-1S": 30000,
+        "stateReturnsCalc.MO.lines.CR-PA-3S": 30000,
+        "stateReturnsCalc.MO.lines.CR-PA-8S": 100,
+        "stateReturnsCalc.MO.lines.CR-PA-9S": 707,
+        "stateReturnsCalc.MO.lines.CR-PA-10S": 921,
+        "stateReturnsCalc.MO.lines.CR-PA-11S": 707,
+        "stateReturnsCalc.MO.lines.CR-PA-11Y": 0,
+        "stateReturnsCalc.MO.lines.31Y": 0,
+        "stateReturnsCalc.MO.lines.31S": 707,
+        "stateReturnsCalc.MO.lines.36": 1331,
+        "stateReturnsCalc.MO.totalTax": 1331,
+        "stateReturnsCalc.MO.refund": 169
+      }
     }
   ]
 }
