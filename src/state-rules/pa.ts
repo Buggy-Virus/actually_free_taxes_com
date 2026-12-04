@@ -15,13 +15,14 @@
  * Part-year residents (WP-M1): the same PA-40, with only the PA part of each class (paPartYearShare).
  * WP-M2 (read 2026-12-03, PA-40 booklets 2024 and 2025 and PA Schedule G-L with instructions, rev. 03-24): nonresidents
  * file the same PA-40 with only PA-source income (computePa with the nonresident split; wages of a resident of a
- * reciprocal state left out), and the resident credit is Schedule G-L (`paOtherStateCredit`, line 22). Left to other
- * packages: local taxes (WP-L2: W-2 box 19 is copied, as before, and kept out of the PA refund), the return itself
- * (WP-O3).
+ * reciprocal state left out), and the resident credit is Schedule G-L (`paOtherStateCredit`, line 22). Local taxes are
+ * their own returns (WP-L2): the Act 32 earned income tax (src/local-rules/pa-act32-eit.ts) reads each person's lines
+ * 1a, 1b and 4 from this return (`taxpayer-1a`, ...); the Philadelphia wage tax and the local services tax copy W-2 box
+ * 19 as before (src/local-rules/pa-other.ts). Left to other packages: the return itself (WP-O3).
  */
 import type { FilingStatus, IncomeSource, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { creditableReturns, dollars, localWithholding, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
+import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, stateWithholding } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
 import type { PartYearInfo } from './residency.js';
 
@@ -775,7 +776,6 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
   const statusLabel = status.label + (deceased.length ? `, Deceased (${deceased.map(p => `${p} ${dod(p)}`).join(', ')})` : '') + (filing.finalReturn ? ', Final Return' : '');
   Object.assign(lines, ueLines);
 
-  const local = localWithholding(ctx);
   return {
     filingStatus: status.code,
     filingStatusLabel: statusLabel,
@@ -795,7 +795,6 @@ function computePa(ctx: StateContext, rules: PaYearRules): StateComputation {
     notes,
     creditedStates: osc.credited,
     creditBase: { income: lines['11'], tax: Math.max(0, lines['12'] - lines['21'] - ocAllowed) },
-    localTax: local > 0 ? { liability: local, withheld: local, label: 'PA local tax (copied from W-2 box 19; local returns are WP-L2)' } : undefined,
   };
 }
 

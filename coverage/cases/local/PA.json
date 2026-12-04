@@ -1,0 +1,485 @@
+{
+ "jurisdiction": "PA",
+ "cases": [
+  {
+   "id": "PA.2025.clgs321_pittsburgh_single",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/download/gclgs-32-1-2014f-pdf/?wpdmdl=57777",
+   "sourceNote": "CLGS-32-1 lines 1-16; DCED official register 2025: Pittsburgh City / Pittsburgh SD (PSD 700102) total resident rate 3.0% (city 1.0 + school district 2.0). Single, PA W-2 60,000 (box 16), local EIT withheld 1,700 (box 20 \"700102\"). Line 1 60,000, 4 60,000, 8 60,000, 9 = 60,000 x .03 = 1,800, 10 1,700, 13 1,700, 16 balance due 100.",
+   "covers": [
+    "PA.act32_eit.rates",
+    "PA.act32_eit.base"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "700102",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1842,
+        "localWages": 60000,
+        "localTaxWithheld": 1700,
+        "localityName": "700102"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-act32_eit.lines.A-1": 60000,
+    "localReturnsCalc.PA-act32_eit.lines.A-8": 60000,
+    "localReturnsCalc.PA-act32_eit.lines.A-9": 1800,
+    "localReturnsCalc.PA-act32_eit.lines.A-10": 1700,
+    "localReturnsCalc.PA-act32_eit.lines.A-16": 100,
+    "localReturnsCalc.PA-act32_eit.amountOwed": 100,
+    "localReturnsCalc.PA-act32_eit.residentStatus": "resident"
+   }
+  },
+  {
+   "id": "PA.2025.clgs321_joint_two_columns",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/download/gclgs-32-1-2014f-pdf/?wpdmdl=57777",
+   "sourceNote": "CLGS-32-1: \"Combining income is NOT permitted\": one column per spouse. Hamilton Twp / Bermudian Springs SD (PSD 010102), 2025 register total resident rate 1.7%. Taxpayer W-2 50,000 (withheld 850), spouse W-2 30,000 (withheld 450). Column A: line 9 = 850, line 10 850; column B: line 9 = 30,000 x .017 = 510, line 10 450, balance due 60.",
+   "covers": [
+    "PA.act32_eit.base"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "PA",
+    "residentLocality": "Hamilton Twp, Adams County (Bermudian Springs S D) (010102)",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 50000,
+        "stateTaxWithheld": 1535,
+        "localWages": 50000,
+        "localTaxWithheld": 850,
+        "localityName": "010102"
+       }
+      ]
+     },
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 30000,
+        "stateTaxWithheld": 921,
+        "localWages": 30000,
+        "localTaxWithheld": 450,
+        "localityName": "010102"
+       }
+      ],
+      "owner": "spouse"
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-act32_eit.lines.A-9": 850,
+    "localReturnsCalc.PA-act32_eit.lines.B-1": 30000,
+    "localReturnsCalc.PA-act32_eit.lines.B-9": 510,
+    "localReturnsCalc.PA-act32_eit.lines.B-16": 60,
+    "localReturnsCalc.PA-act32_eit.lines.9": 1360,
+    "localReturnsCalc.PA-act32_eit.lines.10": 1300,
+    "localReturnsCalc.PA-act32_eit.amountOwed": 60
+   }
+  },
+  {
+   "id": "PA.2025.philadelphia_wage_tax_credit",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/download/gclgs-32-1-2014f-pdf/?wpdmdl=57777",
+   "sourceNote": "CLGS-32-1 line 12 instructions: \"You may use any wage tax paid to Philadelphia as a credit toward your local earned income tax liability\", never more than the tax. Bethel Park Boro / Bethel Park SD (PSD 730201), 2025 register 1.5%. W-2 70,000 for work in Philadelphia, Philadelphia wage tax withheld 2,401 (box 20 PHILADELPHIA), no EIT withheld. Line 9 = 1,050; line 12 = lesser of 2,401 and 1,050 = 1,050; balance 0. The Philadelphia wage tax is its own local return (not figured: box 19 copied as its tax and payment).",
+   "covers": [
+    "PA.act32_eit.resident_credit",
+    "PA.philadelphia_wage.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "730201",
+    "w2s": [
+     {
+      "box1": 70000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 70000,
+        "stateTaxWithheld": 2149,
+        "localWages": 70000,
+        "localTaxWithheld": 2401,
+        "localityName": "PHILADELPHIA"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-act32_eit.lines.A-9": 1050,
+    "localReturnsCalc.PA-act32_eit.lines.A-12": 1050,
+    "localReturnsCalc.PA-act32_eit.lines.A-16": 0,
+    "localReturnsCalc.PA-act32_eit.totalTax": 0,
+    "localReturnsCalc.PA-act32_eit.refund": 0,
+    "localReturnsCalc.PA-philadelphia_wage.totalTax": 2401,
+    "localReturnsCalc.PA-philadelphia_wage.withholding": 2401
+   }
+  },
+  {
+   "id": "PA.2025.moved_between_psds",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/download/gclgs-32-1-2014f-pdf/?wpdmdl=57777",
+   "sourceNote": "CLGS-32-1 \"Local Worksheet (Moved During the Year)\": income prorated by the time at each residence (the app uses days). Lived in Hamilton Twp (010102, 1.7%) January 1 - June 30 (181 days) and Pittsburgh (700102, 3.0%) July 1 - December 31 (184 days). W-2 73,000: 73,000 x 181/365 = 36,200 at 1.7% = 615.40 = 615; 73,000 x 184/365 = 36,800 at 3.0% = 1,104; line 9 = 1,719. Withheld 1,500: 219 due.",
+   "covers": [
+    "PA.act32_eit.filing"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "PA",
+      "locality": "010102",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "PA",
+      "locality": "700102",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 73000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 73000,
+        "stateTaxWithheld": 2241,
+        "localWages": 73000,
+        "localTaxWithheld": 1500,
+        "localityName": "700102"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-act32_eit.lines.A-8-010102": 36200,
+    "localReturnsCalc.PA-act32_eit.lines.A-9-010102": 615,
+    "localReturnsCalc.PA-act32_eit.lines.A-8-700102": 36800,
+    "localReturnsCalc.PA-act32_eit.lines.A-9-700102": 1104,
+    "localReturnsCalc.PA-act32_eit.lines.A-9": 1719,
+    "localReturnsCalc.PA-act32_eit.amountOwed": 219,
+    "localReturnsCalc.PA-act32_eit.residentStatus": "part_year"
+   }
+  },
+  {
+   "id": "PA.2025.line10_worksheet_higher_nonresident_rate",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/download/gclgs-32-1-2014f-pdf/?wpdmdl=57777",
+   "sourceNote": "CLGS-32-1 Line 10 worksheet: home East Pittsburgh Boro / Woodland Hills SD (721005, 2025 resident 1.0%), work in Chester City (230101, 2025 nonresident 2.0%); local wages 50,000, withheld 1,000. Column 5 = 2.0% - 1.0% = 1.0%; disallowed 50,000 x 1.0% = 500; credit allowed 500 (line 10). Line 9 = 500: no refund (without the worksheet it would be 500).",
+   "covers": [
+    "PA.act32_eit.resident_credit"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "721005",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 50000,
+        "stateTaxWithheld": 1535,
+        "localWages": 50000,
+        "localTaxWithheld": 1000,
+        "localityName": "230101"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-eit-work",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "w2": 1,
+        "workPsd": "230101"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-act32_eit.lines.A-9": 500,
+    "localReturnsCalc.PA-act32_eit.lines.A-10-disallowed": 500,
+    "localReturnsCalc.PA-act32_eit.lines.A-10": 500,
+    "localReturnsCalc.PA-act32_eit.refund": 0,
+    "localReturnsCalc.PA-act32_eit.amountOwed": 0
+   }
+  },
+  {
+   "id": "PA.2025.psd_not_answered",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/download/gclgs-32-1-2014f-pdf/?wpdmdl=57777",
+   "sourceNote": "CLGS-32-1: the tax is the rate of the place you live (resident PSD code). No PSD chosen: the return is not figured and names the 500 of EIT withheld left out, never a silent zero.",
+   "covers": [
+    "PA.act32_eit.base"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "w2s": [
+     {
+      "box1": 50000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 50000,
+        "stateTaxWithheld": 1535,
+        "localWages": 50000,
+        "localTaxWithheld": 500,
+        "localityName": "700102"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-act32_eit.supported": false,
+    "localReturnsCalc.PA-act32_eit.totalPayments": 0
+   }
+  },
+  {
+   "id": "PA.2026.bethel_park_rate_change",
+   "jurisdiction": "PA",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://apps.dced.pa.gov/munstats-public/ReportToPdf.aspx?report=EitWithCollector_Dyn_Excel&paramList=O;2026",
+   "sourceNote": "DCED official register 2026: Bethel Park Boro / Bethel Park SD (730201) total resident rate 1.75% (municipal 1.25% effective 01/01/2026; 2025 register 1.5%). W-2 60,000: line 9 = 1,050.",
+   "covers": [
+    "PA.act32_eit.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "730201",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1842,
+        "localWages": 0,
+        "localTaxWithheld": 0,
+        "localityName": ""
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-act32_eit.lines.A-9": 1050,
+    "localReturnsCalc.PA-act32_eit.amountOwed": 1050
+   }
+  },
+  {
+   "id": "PA.2026.mid_year_rate_change_needs_rate",
+   "jurisdiction": "PA",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://apps.dced.pa.gov/munstats-public/ReportToPdf.aspx?report=EitWithCollector_Dyn_Excel&paramList=O;2026",
+   "sourceNote": "DCED official register 2026: Collingdale Boro (231101) municipal resident EIT 1.0% effective 07/01/2026 (2025 register 0%): the register shows only the new rate, so the 2026 rate is asked for, not guessed.",
+   "covers": [
+    "PA.act32_eit.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "231101",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1842,
+        "localWages": 0,
+        "localTaxWithheld": 0,
+        "localityName": ""
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-act32_eit.supported": false
+   }
+  },
+  {
+   "id": "PA.2024.rate_entered",
+   "jurisdiction": "PA",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/download/gclgs-32-1-2014f-pdf/?wpdmdl=57777",
+   "sourceNote": "The 2024 DCED register could not be downloaded whole, so the 2024 rate is entered: Pittsburgh (700102) 3.0% entered; W-2 60,000: line 9 = 1,800; withheld 1,800; nothing due.",
+   "covers": [
+    "PA.act32_eit.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "700102",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1842,
+        "localWages": 60000,
+        "localTaxWithheld": 1800,
+        "localityName": "700102"
+       }
+      ]
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-eit-rates",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "psd": "700102",
+        "rate": 3.0
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-act32_eit.lines.A-9": 1800,
+    "localReturnsCalc.PA-act32_eit.lines.A-10": 1800,
+    "localReturnsCalc.PA-act32_eit.amountOwed": 0,
+    "localReturnsCalc.PA-act32_eit.refund": 0
+   }
+  },
+  {
+   "id": "PA.2024.rate_missing",
+   "jurisdiction": "PA",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/download/gclgs-32-1-2014f-pdf/?wpdmdl=57777",
+   "sourceNote": "2024 without an entered rate: the return is not figured and asks for the rate.",
+   "covers": [
+    "PA.act32_eit.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "700102",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1842,
+        "localWages": 60000,
+        "localTaxWithheld": 1800,
+        "localityName": "700102"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-act32_eit.supported": false
+   }
+  },
+  {
+   "id": "PA.2025.lst_copied",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dced.pa.gov/download/gclgs-32-1-2014f-pdf/?wpdmdl=57777",
+   "sourceNote": "Local services tax withheld ($52, box 20 \"LST\") is its own local return, not figured: box 19 copied as its tax and payment, as the state return did before. The EIT return does not count it.",
+   "covers": [
+    "PA.lst.flat_tax"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "700102",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1842,
+        "localWages": 60000,
+        "localTaxWithheld": 1800,
+        "localityName": "700102"
+       },
+       {
+        "state": "PA",
+        "stateWages": 0,
+        "stateTaxWithheld": 0,
+        "localWages": 60000,
+        "localTaxWithheld": 52,
+        "localityName": "LST"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-lst.totalTax": 52,
+    "localReturnsCalc.PA-lst.withholding": 52,
+    "localReturnsCalc.PA-act32_eit.lines.A-10": 1800,
+    "localReturnsCalc.PA-act32_eit.refund": 0
+   }
+  }
+ ]
+}
