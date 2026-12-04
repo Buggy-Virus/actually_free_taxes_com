@@ -2769,6 +2769,237 @@
         "stateReturnsCalc.GA.totalTax": 1382,
         "stateReturnsCalc.GA.amountOwed": 382
       }
+    },
+    {
+      "id": "GA.2025.nonresident_fl_schedule_3",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "2025 IT-511: Filing Requirements (nonresidents who work in Georgia file Form 500 with Schedule 3), Schedule 3 instructions (Column C Georgia income; line 9 = line 8 C / line 8 A; line 13 = line 12 x line 9), line 11 standard deduction $12,000 (single), line 16 5.19%. Single Florida resident all year: Georgia W-2 40,000 (GA withheld 1,500), Florida W-2 30,000. Schedule 3 line 8: Column A 70,000, Column C 40,000; line 9 = 57.14%; line 12 = 12,000; line 13 = 12,000 x .5714 = 6,856.80 = 6,857; line 14 = 33,143 = Form 500 line 15a = 15c. Line 16 = 33,143 x 5.19% = 1,720.12 = 1,720. No line 18 (the worksheets are for full-year and part-year residents). Withheld 1,500: balance due 220.",
+      "covers": [
+        "GA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.GA.residentStatus": "non_resident",
+        "stateReturnsCalc.GA.lines.S3-8A": 70000,
+        "stateReturnsCalc.GA.lines.S3-8C": 40000,
+        "stateReturnsCalc.GA.lines.S3-9-x10000": 5714,
+        "stateReturnsCalc.GA.lines.S3-13": 6857,
+        "stateReturnsCalc.GA.lines.15c": 33143,
+        "stateReturnsCalc.GA.lines.16": 1720,
+        "stateReturnsCalc.GA.totalTax": 1720,
+        "stateReturnsCalc.GA.amountOwed": 220
+      }
+    },
+    {
+      "id": "GA.2024.nonresident_tn_mfj_two_dependents",
+      "jurisdiction": "GA",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2024-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "2024 IT-511: Schedule 3 instructions (lines 8-14), line 11 standard deduction $24,000 (married filing jointly), line 14 dependent exemption $4,000 each, line 16 5.39%. Married filing jointly, Tennessee residents all year, two dependent children: Georgia W-2 50,000 (GA withheld 2,000), Tennessee W-2 50,000. Schedule 3 line 8: Column A 100,000, Column C 50,000; line 9 = 50.00%; line 10 = 24,000; line 11 = 8,000; line 12 = 32,000; line 13 = 16,000; line 14 = 34,000 = line 15c. Line 16 = 34,000 x 5.39% = 1,832.60 = 1,833. Withheld 2,000: refund 167.",
+      "covers": [
+        "GA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "TN",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 50000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TN",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.GA.residentStatus": "non_resident",
+        "stateReturnsCalc.GA.lines.S3-9-x10000": 5000,
+        "stateReturnsCalc.GA.lines.S3-12": 32000,
+        "stateReturnsCalc.GA.lines.S3-13": 16000,
+        "stateReturnsCalc.GA.lines.15c": 34000,
+        "stateReturnsCalc.GA.lines.16": 1833,
+        "stateReturnsCalc.GA.totalTax": 1833,
+        "stateReturnsCalc.GA.refund": 167
+      }
+    },
+    {
+      "id": "GA.2025.resident_pa_wages_other_state_credit_worksheet",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Two-state case. 2025 IT-511 Line 18 and the Worksheet for Other State(s) Tax Credit (p. 34, full-year residents, lines 1-11); 2025 PA-40 (the Pennsylvania module's nonresident figure). Single Georgia resident: Georgia W-2 60,000 (GA withheld 2,500), Pennsylvania W-2 20,000. Form 500 line 10 = 80,000; line 11 = 12,000; line 15c = 68,000; line 16 = 68,000 x 5.19% = 3,529.20 = 3,529. Worksheet: line 1 other state AGI = 20,000; line 2 = 80,000; line 3 = 25.00%; line 4 = 12,000; line 5 = 0; line 6 = 12,000; line 7 = 3,000; line 8 = 17,000; line 9 = 17,000 x 5.19% = 882.30 = 882; line 10 Pennsylvania tax = 20,000 x 3.07% = 614; line 11 = 614 = Form 500 line 18. Line 23 = 2,915; withheld 2,500: balance due 415.",
+      "covers": [
+        "GA.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "GA",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 20000,
+                "stateTaxWithheld": 614
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 614,
+        "stateReturnsCalc.GA.lines.16": 3529,
+        "stateReturnsCalc.GA.lines.OSW-1": 20000,
+        "stateReturnsCalc.GA.lines.OSW-2": 80000,
+        "stateReturnsCalc.GA.lines.OSW-3-x10000": 2500,
+        "stateReturnsCalc.GA.lines.OSW-6": 12000,
+        "stateReturnsCalc.GA.lines.OSW-7": 3000,
+        "stateReturnsCalc.GA.lines.OSW-8": 17000,
+        "stateReturnsCalc.GA.lines.OSW-9": 882,
+        "stateReturnsCalc.GA.lines.OSW-10": 614,
+        "stateReturnsCalc.GA.lines.OSW-11": 614,
+        "stateReturnsCalc.GA.lines.18": 614,
+        "stateReturnsCalc.GA.creditForOtherStates": 614,
+        "stateReturnsCalc.GA.totalTax": 2915,
+        "stateReturnsCalc.GA.amountOwed": 415
+      }
+    },
+    {
+      "id": "GA.2025.part_year_pa_wages_other_state_credit_worksheet",
+      "jurisdiction": "GA",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://dor.georgia.gov/document/document/2025-it-511-individual-income-tax-booklet/download",
+      "sourceNote": "Two-state case. 2025 IT-511 Schedule 3 instructions and the Worksheet for Other State(s) Tax Credit (p. 34, part-year residents, lines 1-9; line 8 the tax 'for income taxed by Georgia'); 2025 PA-40 (the Pennsylvania module's nonresident figure). Single; Georgia January 1 - June 30, 2025 (181 of 365 days), Florida from July 1. W-2s: Georgia 25,000 (GA withheld 900; Georgia period), Pennsylvania 36,500 (worked in Pennsylvania all year, split by days: 18,100 in the Georgia period), Florida 40,000 (Florida period). Schedule 3 line 8: Column A 101,500, Column C 43,100; line 9 = 42.46%; line 12 = 12,000; line 13 = 5,095.20 = 5,095; line 14 = 38,005 = line 15c; line 16 = 38,005 x 5.19% = 1,972.46 = 1,972. Worksheet: line 1 = 18,100 (Pennsylvania wages earned while a Georgia resident); line 2 = 43,100; line 3 = 42.00% (four places, session's reading); line 4 = 5,095; line 5 = 2,139.90 = 2,140; line 6 = 15,960; line 7 = 15,960 x 5.19% = 828.32 = 828; line 8 = Pennsylvania tax 36,500 x 3.07% = 1,120.55 (1,121) prorated to the Georgia-period income x 18,100 / 36,500 = 556 (session's reading of 'for income taxed by Georgia'); line 9 = 556 = Form 500 line 18. Line 23 = 1,416; withheld 900: balance due 516.",
+      "covers": [
+        "GA.credit_other_states",
+        "GA.part_year",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "GA",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "GA",
+                "stateWages": 25000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          },
+          {
+            "box1": 36500,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 36500
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.GA.residentStatus": "part_year",
+        "stateReturnsCalc.PA.totalTax": 1121,
+        "stateReturnsCalc.GA.lines.S3-8C": 43100,
+        "stateReturnsCalc.GA.lines.S3-13": 5095,
+        "stateReturnsCalc.GA.lines.16": 1972,
+        "stateReturnsCalc.GA.lines.OSW-1": 18100,
+        "stateReturnsCalc.GA.lines.OSW-2": 43100,
+        "stateReturnsCalc.GA.lines.OSW-3-x10000": 4200,
+        "stateReturnsCalc.GA.lines.OSW-4": 5095,
+        "stateReturnsCalc.GA.lines.OSW-5": 2140,
+        "stateReturnsCalc.GA.lines.OSW-6": 15960,
+        "stateReturnsCalc.GA.lines.OSW-7": 828,
+        "stateReturnsCalc.GA.lines.OSW-8": 556,
+        "stateReturnsCalc.GA.lines.OSW-9": 556,
+        "stateReturnsCalc.GA.lines.18": 556,
+        "stateReturnsCalc.GA.totalTax": 1416,
+        "stateReturnsCalc.GA.amountOwed": 516
+      }
     }
   ]
 }

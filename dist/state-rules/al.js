@@ -1,6 +1,6 @@
-import { dollars, legacyOtherStateCredit, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import { creditableReturns, dollars, localWithholding, num, otherStateBase, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { w2Box12Entries } from '../income-docs.js';
-import { monthsOfResidence } from './residency.js';
+import { formRatio, monthsOfResidence } from './residency.js';
 const ALDOR = 'https://www.revenue.alabama.gov';
 const BRACKETS = { first: 500, second: 3000, jointFactor: 2 };
 const LOW_ROWS = [{ lessThan: 50, tax: 0 }, { lessThan: 100, tax: 1 }];
@@ -374,10 +374,14 @@ function computeAl(ctx, rules) {
     const tax = alTax(L['16'], joint, rules);
     L['17'] = tax.tax;
     const cr = panelRows(ctx, 'al-credits')[0] || {};
-    const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, L['17'], Math.max(0, agi));
+    // Schedule OC Section B Part A (Schedule CR): only on Form 40, never on Form 40NR.
+    const osc = ctx.residency === 'nonresident' ? { total: 0, credited: [], lines: {}, notes: [] }
+        : alOtherStateCredit(ctx, rules, { tax: L['17'], income: Math.max(0, agi) });
+    Object.assign(L, osc.lines);
+    notes.push(...osc.notes);
     if (py) {
         notes.push('Part-year resident: Form 40 holds only the income of the Alabama residence period, with the full standard deduction and personal and dependent exemptions; the federal income tax deduction is prorated by Alabama AGI / federal AGI (booklet p. 5).');
-        notes.push('Alabama income received while a nonresident goes on a Form 40NR filed with this return (no exemptions on it), and the credit for tax paid to another state is not figured on a part-year return: both are WP-M2.');
+        notes.push('Alabama income received while a nonresident goes on a Form 40NR filed with this return (no exemptions on it); that second return is not figured here.');
         if (L['11-itemized'])
             notes.push(`Schedule A is prorated by ${R.months} of 12 months of residence; if you know what you actually paid while a resident, Alabama allows only that amount.`);
     }
@@ -421,8 +425,6 @@ function computeAl(ctx, rules) {
         notes.push(`Gross income is under $${rules.filingThreshold[status.group]}: a Form 40 is not required unless Alabama tax was withheld (booklet p. 5).`);
     if (exemptRet > 0)
         notes.push(`$${dollars(exemptRet)} of retirement income marked exempt in Alabama is left out of income (Schedule RS Part I).`);
-    if (osc.total > 0)
-        notes.push('The credit for taxes paid to other states uses a generic formula until Schedule CR is implemented (WP-M2).');
     if (localWithholding(ctx) > 0)
         notes.push('Municipal and county occupational tax (W-2 box 19) is shown as withheld and owed; it is not figured yet (WP-L3). It is an Alabama itemized deduction (Schedule A line 8).');
     if (input.filingStatus === 'head_of_household' && (fed.dependentsCalc.people || []).some(p => p.hohQualifyingPerson && list.find(d => d.id === p.id)?.relationship === 'foster_child')) {
@@ -431,7 +433,7 @@ function computeAl(ctx, rules) {
     rules.provisional.forEach(n => notes.push(n));
     const ocOther = L['OC-total'] - Math.min(L['OC-total'], L['OC-cr']);
     const credits = [
-        { id: 'other_states', line: '18', label: 'Credit for taxes paid to other states (Schedule CR; generic formula until WP-M2)', amount: Math.min(L['OC-total'], L['OC-cr']), refundable: false },
+        { id: 'other_states', line: '18', label: 'Credit for taxes paid to other states (Schedule CR, Schedule OC Part A)', amount: Math.min(L['OC-total'], L['OC-cr']), refundable: false },
         { id: 'schedule_oc', line: '18', label: 'Other Schedule OC credits', amount: ocOther, refundable: false },
         { id: 'refundable_oc', line: '25', label: 'Refundable credits (Schedule OC Section F)', amount: L['25'], refundable: true },
         { id: 'pte', line: '26', label: 'Electing pass-through entity tax (Schedule CP)', amount: L['26'], refundable: true },
@@ -471,6 +473,293 @@ function computeAl(ctx, rules) {
         steps,
         notes,
         creditedStates: osc.credited,
+        // What another state's credit reads: Alabama AGI and the tax after Schedule OC credits other than this one.
+        creditBase: { income: Math.max(0, agi), tax: L['17'] - ocOther },
+        localTax: localWh > 0 ? { liability: localWh, withheld: localWh, label: 'Alabama municipal / county occupational tax (W-2 box 19; not figured until WP-L3)' } : undefined,
+    };
+}
+/**
+ * Schedule CR and Schedule OC Section B Part A: the credit for taxes paid to other states, for a resident filing Form 40.
+ * One Schedule CR row per state: Column B the other state's taxable income as shown on its return, Column C the part of
+ * Alabama AGI attributable to that state (income received while an Alabama resident and sourced there), Column D the tax
+ * on Column B at Alabama rates (the tax table), Column E the tax due the other state on its return, Column F the
+ * smaller of D and E. Part A: A1 = line 26 (sum of Column C), A2 = Alabama AGI, A3 = A1 / A2, A4 = Section A tax
+ * (Form 40 line 17) x A3, A5 = line 27 (sum of Column F), A6 = the smaller of A4 and A5.
+ * A part-year resident claims it "only if the returns filed with Alabama and the other state cover the same periods"
+ * (Schedule OC instructions): read here as all of the other state's income falling in the Alabama residence period.
+ */
+export function alOtherStateCredit(ctx, rules, home) {
+    const out = { total: 0, credited: [], lines: {}, notes: [] };
+    if (ctx.residency === 'nonresident')
+        return out;
+    const py = ctx.residency === 'part_year';
+    const joint = alFilingStatus(ctx.input.filingStatus).group === 'mfj';
+    const rows = [];
+    const notCovered = [];
+    creditableReturns(ctx).forEach(r => {
+        const base = otherStateBase(r);
+        const C = Math.min(Math.max(0, home.income), Math.max(0, dollars(sourcedWhileResident(ctx, r)['11'] || 0)));
+        if (C <= 0)
+            return;
+        if (py && C < dollars(base.income)) {
+            notCovered.push(r.state);
+            return;
+        }
+        const B = Math.max(0, dollars(r.stateTaxableIncome > 0 ? r.stateTaxableIncome : base.income));
+        const D = alTax(B, joint, rules).tax;
+        const E = dollars(base.tax);
+        rows.push({ state: r.state, B, C, D, E, F: Math.min(D, E) });
+    });
+    if (notCovered.length)
+        out.notes.push(`Schedule CR: no credit for tax paid to ${notCovered.join(', ')}. A part-year resident claims it only when the Alabama return and the other state's return cover the same period (Schedule OC instructions), and part of that state's income was received while not an Alabama resident.`);
+    if (!rows.length || home.income <= 0)
+        return out;
+    const W = {};
+    W['CR-26'] = rows.reduce((t, x) => t + x.C, 0);
+    W['CR-27'] = rows.reduce((t, x) => t + x.F, 0);
+    W['OC-A1'] = W['CR-26'];
+    W['OC-A2'] = dollars(home.income);
+    // A3 has no rounding printed: kept to four places, as Form 40NR keeps its percentage (own reading).
+    const ratio = formRatio(W['OC-A1'], W['OC-A2'], 4);
+    W['OC-A3-x10000'] = Math.round(ratio * 10000);
+    W['OC-A4'] = dollars(Math.max(0, home.tax) * ratio);
+    W['OC-A5'] = W['CR-27'];
+    W['OC-A6'] = Math.min(W['OC-A4'], W['OC-A5']);
+    out.total = W['OC-A6'];
+    rows.forEach(x => { ['B', 'C', 'D', 'E', 'F'].forEach(k => { W[`CR-${x.state}-${k}`] = x[k]; }); });
+    out.lines = W;
+    let left = out.total;
+    rows.forEach((x, i) => {
+        // Part A gives one total; it is shown per state in proportion to Column F.
+        const allowed = i === rows.length - 1 ? left : Math.min(left, dollars(out.total * (W['CR-27'] ? x.F / W['CR-27'] : 0)));
+        left -= allowed;
+        out.credited.push({ fromState: x.state, sourceTaxPaid: x.E, homeAttributableTax: x.D, creditAllowed: allowed });
+    });
+    out.notes.push('Schedule CR: Column B is the other state\'s taxable income and Column E its tax as this app figures that return; Column C is the Alabama AGI earned there while an Alabama resident. Attach a copy of each other state\'s return.');
+    return out;
+}
+/** Shares of a nonresident's items and allocation lines sourced to Alabama (Form 40NR Column C over Column B). */
+function alSourceShares(nr) {
+    if (!nr)
+        return { item: () => 0, line: () => 0 };
+    const item = (ref) => {
+        const it = nr.items.find(i => i.ref === ref);
+        return it && it.amount ? Math.min(1, Math.max(0, it.parts.reduce((t, x) => t + (x.sourceState === nr.code ? x.amount : 0), 0) / it.amount)) : 0;
+    };
+    const line = (...keys) => {
+        const f = keys.reduce((t, k) => t + num(nr.lines[k]?.federal), 0);
+        return f ? Math.min(1, Math.max(0, keys.reduce((t, k) => t + num(nr.lines[k]?.state), 0) / f)) : 0;
+    };
+    return { item, line };
+}
+/**
+ * Form 40NR, 2024 and 2025 (2026: the 2025 form until one is published). Column B, income from all sources, is the
+ * Form 40 income a full-year resident would report (Alabama's own rules: Schedule B interest, Schedule RS pensions,
+ * capital losses in full); Column C is the part from Alabama sources. Line 10 = 9C / 9B (0 to 100%, four places); the
+ * deductions (line 13), the federal income tax deduction (line 14) and the exemptions (lines 15 and 16) are figured on
+ * Column B and prorated by line 10; line 18 = 12C - 17 is taxed by the Form 40 table.
+ */
+export function computeAlNonresident(ctx, rules) {
+    const input = ctx.input;
+    const fed = ctx.federal;
+    const status = alFilingStatus(input.filingStatus);
+    const joint = status.group === 'mfj';
+    // Column B: the full-year Form 40 lines (computeAl as a resident; its credit and notes are not used).
+    const full = computeAl({ ...ctx, residency: 'resident', partYear: undefined, nonresident: undefined }, rules);
+    const FL = full.lines;
+    const S = alSourceShares(ctx.nonresident);
+    const notes = unusedPanelNotes(ctx, PANELS.map(p => p.key));
+    const L = {};
+    const s1 = fed.schedule1Lines || {};
+    const sd = fed.scheduleD?.lines || {};
+    const frac = (n, d) => (d > 0 ? Math.min(1, Math.max(0, n / d)) : 0);
+    // ---- Line 5: wages (Schedule W-2: column B all wages, column C the Alabama wages).
+    L['5B'] = FL['5b'];
+    L['5C'] = dollars((input.w2s || []).reduce((s, w, i) => s + alW2Wages(w) * S.item(`w2:${w.id ?? i}`), 0));
+    // ---- Part I: other income.
+    L['P1-1B'] = FL['6'];
+    L['P1-1C'] = dollars(L['P1-1B'] * S.line('2b', '3b')); // only interest and dividends with an Alabama jurisdiction
+    L['P1-2B'] = FL['P1-1'];
+    L['P1-2C'] = 0; // alimony received: Column B only
+    L['P1-3B'] = FL['P1-4'];
+    L['P1-3C'] = 0; // pensions and annuities (Schedule RS): Column B only
+    L['P1-4B'] = FL['P1-2'];
+    L['P1-4C'] = dollars(L['P1-4B'] * S.line('s1-3'));
+    L['P1-5B'] = FL['P1-3'];
+    L['P1-5C'] = dollars((num(sd['16']) - num(sd['6']) - num(sd['14'])) * S.line('7') + num(s1['4']) * S.line('s1-4'));
+    L['P1-6B'] = FL['P1-5'];
+    L['P1-6C'] = dollars(L['P1-6B'] * S.line('s1-5'));
+    L['P1-7B'] = FL['P1-6'];
+    L['P1-7C'] = dollars(L['P1-7B'] * S.line('s1-6'));
+    // Line 8: other income. Items typed under the Alabama other income input (Alabama 529 and ABLE withdrawals) go in
+    // both columns; a negative one (foreign income exclusion) only in Column B (own reading).
+    const typedOther = panelRows(ctx, 'al-other-income').reduce((s, r) => s + num(r.amount), 0);
+    const typedOtherPos = panelRows(ctx, 'al-other-income').reduce((s, r) => s + Math.max(0, num(r.amount)), 0);
+    L['P1-8B'] = FL['P1-7'];
+    L['P1-8C'] = dollars(num(s1['9']) * S.line('s1-8b', 's1-8z') + typedOtherPos);
+    if (typedOther !== typedOtherPos)
+        notes.push('A negative amount typed as Alabama other income (foreign income exclusion) is taken only in Column B.');
+    ['B', 'C'].forEach(c => {
+        L[`P1-9${c}`] = ['1', '2', '3', '4', '5', '6', '7', '8'].reduce((s, k) => s + L[`P1-${k}${c}`], 0);
+        L[`6${c}`] = L[`P1-9${c}`];
+        L[`7${c}`] = L[`5${c}`] + L[`6${c}`];
+    });
+    // ---- Part II: adjustments to income.
+    // Line 1: IRA, Keogh and SEP; Column C "limited to the contributions made from income attributable to Alabama
+    // sources": prorated by Alabama earned income (wages, business, farm) over earned income from all sources (own reading).
+    const earnedShare = frac(L['5C'] + Math.max(0, L['P1-4C']) + Math.max(0, L['P1-7C']), L['5B'] + Math.max(0, L['P1-4B']) + Math.max(0, L['P1-7B']));
+    L['P2-1B'] = FL['P2-1a'] + FL['P2-1b'] + FL['P2-2'];
+    L['P2-1C'] = dollars(L['P2-1B'] * earnedShare);
+    L['P2-2B'] = FL['P2-3'];
+    L['P2-2C'] = 0; // early withdrawal penalty: Column B only
+    L['P2-3B'] = FL['P2-6'];
+    L['P2-3C'] = L['P2-3B']; // moving: the new job must be in Alabama
+    // Line 4: self-employed health insurance, Column C by Alabama self-employment income over all of it.
+    L['P2-4B'] = FL['P2-7'];
+    L['P2-4C'] = dollars(L['P2-4B'] * frac(L['P1-4C'], L['P1-4B']));
+    // Lines 5-7: Alabama programs (College Counts 529 / PACT, certified Alabama firefighters, Alabama ABLE): both columns.
+    L['P2-5B'] = FL['P2-8'];
+    L['P2-5C'] = L['P2-5B'];
+    L['P2-6B'] = FL['P2-14'];
+    L['P2-6C'] = L['P2-6B'];
+    L['P2-7B'] = FL['P2-15'];
+    L['P2-7C'] = L['P2-7B'];
+    ['B', 'C'].forEach(c => {
+        L[`P2-8${c}`] = ['1', '2', '3', '4', '5', '6', '7'].reduce((s, k) => s + L[`P2-${k}${c}`], 0);
+        L[`8${c}`] = L[`P2-8${c}`];
+        L[`9${c}`] = L[`7${c}`] - L[`8${c}`];
+    });
+    const notOnNr = [['P2-10', 'the wind or flood retrofit deduction'], ['P2-11', 'catastrophe savings deposits'], ['P2-12', 'the HSA deduction'], ['P2-13', 'home buyer savings deposits'], ['P2-OT', 'the overtime premium deduction']]
+        .filter(([k]) => (FL[k] || 0) > 0).map(([, l]) => l);
+    if (notOnNr.length)
+        notes.push(`Form 40NR has no line for ${notOnNr.join(', ')}: left out.`);
+    // ---- Line 10: Alabama percentage of adjusted total income (not over 100%; 0% when Column C is a loss).
+    const pct = L['9C'] <= 0 ? 0 : L['9B'] <= 0 ? 1 : formRatio(L['9C'], L['9B'], 4);
+    L['10-x10000'] = Math.round(pct * 10000);
+    const pro = (v) => dollars(v * pct);
+    // ---- Line 11: Part III other adjustments (Column B; Column C = line 4 x line 10).
+    L['P3-1'] = FL['P2-4']; // alimony paid
+    L['P3-2'] = FL['P2-5']; // adoption expenses
+    L['P3-3'] = FL['P2-9']; // health insurance for a small employer employee
+    L['P3-4'] = L['P3-1'] + L['P3-2'] + L['P3-3'];
+    L['P3-6'] = pro(L['P3-4']);
+    L['11B'] = L['P3-4'];
+    L['11C'] = L['P3-6'];
+    L['12B'] = L['9B'] - L['11B'];
+    L['12C'] = L['9C'] - L['11C'];
+    // ---- Line 13: Schedule A (Form 40NR) or the standard deduction, both prorated by line 10.
+    const aFacts = panelRows(ctx, 'al-itemized')[0] || {};
+    const A = {};
+    A['1'] = FL['A-1'];
+    A['2'] = L['12B'];
+    A['3'] = Math.max(0, dollars(A['2'] * rules.medicalFloor));
+    A['4'] = Math.max(0, A['1'] - A['3']);
+    A['9'] = FL['A-9'];
+    A['14'] = FL['A-14'];
+    A['18'] = FL['A-18'];
+    A['19'] = FL['A-26']; // long-term care insurance premiums
+    A['20'] = FL['A-25']; // other itemized deductions
+    A['21'] = A['4'] + A['9'] + A['14'] + A['18'] + A['19'] + A['20'];
+    A['22-x10000'] = L['10-x10000'];
+    A['23'] = pro(A['21']);
+    A['24c'] = FL['A-19c']; // casualty and theft loss as the federal Schedule A allows it (own reading: not prorated)
+    A['27'] = FL['A-22'];
+    A['28'] = Math.max(0, dollars(L['12C'] * rules.miscFloor));
+    A['29'] = Math.max(0, A['27'] - A['28']);
+    A['30'] = A['23'] + A['24c'] + A['29'];
+    L['13-chart'] = alStandardDeduction(L['12B'], status.group, rules);
+    const standard = pro(L['13-chart']);
+    const choice = String(aFacts.choice || 'auto');
+    const itemize = choice === 'itemized' || (choice !== 'standard' && A['30'] > standard);
+    L['13'] = itemize ? A['30'] : standard;
+    L['13-itemized'] = itemize ? 1 : 0;
+    if (status.group === 'mfs')
+        notes.push('Married filing separately: both spouses must take the same kind of deduction (itemized or standard) unless they lived apart all year. If you filed a joint federal return, Part IV lines 1-3 prorate the federal tax by your share of the joint federal AGI: not figured here.');
+    // ---- Line 14: Part IV, the Federal Income Tax Deduction Worksheet (p. 27) x line 10.
+    L['P4-4'] = FL['FTD-6'];
+    L['P4-6-x10000'] = L['10-x10000'];
+    L['P4-7'] = pro(L['P4-4']);
+    L['14'] = L['P4-7'];
+    // ---- Line 15: personal exemption x line 10. Line 16: Part V, dependents (chart on line 12 Column B) x line 10.
+    L['15'] = pro(rules.personalExemption[status.group]);
+    L['P5-1'] = FL['P3-1'];
+    L['P5-2'] = L['P5-1'] * alDependentExemptionPer(L['12B'], rules);
+    L['P5-4'] = pro(L['P5-2']);
+    L['16'] = L['P5-4'];
+    L['17'] = L['13'] + L['14'] + L['15'] + L['16'];
+    L['18'] = L['12C'] - L['17'];
+    const tax = alTax(Math.max(0, L['18']), joint, rules);
+    L['19'] = tax.tax;
+    // Line 20: Schedule OC credits (the credit for taxes paid to other states is not allowed on Form 40NR).
+    const cr = panelRows(ctx, 'al-credits')[0] || {};
+    L['OC-other'] = Math.min(L['19'], dollars(pos(cr.otherNonrefundable)));
+    L['20'] = L['19'] - L['OC-other'];
+    // ---- Payments, lines 21-33.
+    const wh = stateWithholding(ctx);
+    L['21'] = dollars(wh.amount);
+    const other = paymentsFromPanel(ctx, { estimated: '22', priorYearOverpayment: '22', extension: '22' });
+    L['22'] = dollars(other.reduce((s, p) => s + p.amount, 0));
+    L['23'] = dollars(pos(cr.pteCredit));
+    L['25'] = dollars(pos(cr.refundableCredits));
+    L['26'] = L['21'] + L['22'] + L['23'] + L['25'];
+    L['28'] = L['26'];
+    L['29'] = Math.max(0, L['20'] - L['28']);
+    L['31'] = Math.max(0, L['28'] - L['20']);
+    const pay = panelRows(ctx, 'al-payments')[0] || {};
+    L['32'] = Math.min(L['31'], dollars(pos(pay.applyToNextYear)));
+    L['33'] = L['31'] - L['32'];
+    if (L['32'] > 0)
+        notes.push(`Of the $${L['31']} overpaid, $${L['32']} is applied to next year's estimated tax; $${L['33']} is refunded.`);
+    const ignored = [
+        [FL['19'] > 0, 'use tax and catastrophe savings tax (Schedule ATP)'], [FL['20a'] + FL['20b'] > 0, 'Election Campaign Fund contributions'],
+        [pos(pay.donations) > 0, 'donation check-offs'],
+    ].filter(([on]) => on).map(([, l]) => l);
+    if (ignored.length)
+        notes.push(`Form 40NR has no line for ${ignored.join(', ')}: left out.`);
+    notes.push(`Nonresident: Form 40NR taxes the Alabama income (Column C) after deductions and exemptions prorated by line 10, ${(pct * 100).toFixed(2)}% (Alabama adjusted total income over adjusted total income from all sources). Alimony, pensions and annuities, and interest and dividends without an Alabama jurisdiction are not taxed to a nonresident.`);
+    notes.push('No credit for taxes paid to other states on Form 40NR: a nonresident claims it on the home state\'s return.');
+    if (L['5C'] > 0)
+        notes.push('Act 2025-334 exempts the Alabama wages of a nonresident who worked in Alabama 30 or fewer days in the calendar year (ALDOR withholding booklet, January 2026). The app does not count days: if it applies, do not tag those wages to Alabama.');
+    if (localWithholding(ctx) > 0)
+        notes.push('Municipal and county occupational tax (W-2 box 19) is shown as withheld and owed; it is not figured yet (WP-L3).');
+    rules.provisional.forEach(n => notes.push(n));
+    const credits = [
+        { id: 'schedule_oc', line: '20', label: 'Schedule OC credits', amount: L['OC-other'], refundable: false },
+        { id: 'refundable_oc', line: '25', label: 'Refundable credits (Schedule OC Section F)', amount: L['25'], refundable: true },
+        { id: 'pte', line: '23', label: 'Composite tax payments / electing pass-through entity tax (Schedule CP)', amount: L['23'], refundable: true },
+    ].filter(c => c.amount > 0);
+    const payments = [];
+    if (L['21'] > 0)
+        payments.push({ id: 'withholding', line: '21', label: 'Alabama income tax withheld', amount: L['21'], sourceIds: wh.sourceIds });
+    other.forEach(p => payments.push({ ...p, amount: dollars(p.amount), line: '22' }));
+    const step = (line, label) => ({ line, label, amount: L[line] });
+    const steps = [
+        step('5B', 'Wages, all sources'), step('5C', 'Wages, Alabama'), step('6B', 'Other income, all sources (Part I)'), step('6C', 'Other income, Alabama (Part I)'),
+        step('9B', 'Adjusted total income, all sources'), step('9C', 'Adjusted total income, Alabama'),
+        { line: '10', label: 'Alabama percentage of adjusted total income (%)', amount: L['10-x10000'] / 100 },
+        step('12C', 'Alabama adjusted gross income'), step('13', itemize ? 'Itemized deductions (Schedule A) x line 10' : 'Standard deduction x line 10'),
+        step('14', 'Federal income tax deduction x line 10'), step('15', 'Personal exemption x line 10'), step('16', 'Dependent exemption x line 10'),
+        step('18', 'Taxable income'), step('19', `Income tax (${tax.method === 'table' ? 'tax table' : 'over $100,000 worksheet'})`), step('20', 'Net tax due Alabama'),
+        step('26', 'Total payments'), step('29', 'Amount you owe'), step('33', 'Refund'),
+    ];
+    const localWh = localWithholding(ctx);
+    return {
+        filingStatus: status.code,
+        filingStatusLabel: status.label,
+        startingPoint: { label: 'Form 40NR line 9, column B: adjusted total income from all sources', amount: L['9B'] },
+        stateIncome: L['12C'],
+        deductions: L['13'] + L['14'],
+        exemptions: L['15'] + L['16'],
+        taxableIncome: Math.max(0, L['18']),
+        taxBeforeCredits: L['19'],
+        credits,
+        otherTaxes: [],
+        payments,
+        lines: Object.assign(L, Object.fromEntries(Object.entries(A).map(([k, v]) => [`A-${k}`, v])), Object.fromEntries(['1', '2', '3', '4a', '4b', '4c', '4d', '4e', '5', '6'].map(k => [`FTD-${k}`, FL[`FTD-${k}`]]))),
+        steps,
+        notes,
+        // What another state's credit reads: Alabama-source AGI (line 12 Column C) and the net tax due Alabama.
+        creditBase: { income: Math.max(0, L['12C']), tax: L['20'] },
         localTax: localWh > 0 ? { liability: localWh, withheld: localWh, label: 'Alabama municipal / county occupational tax (W-2 box 19; not figured until WP-L3)' } : undefined,
     };
 }
@@ -589,13 +878,19 @@ export const AL = {
     // WP-M1: Form 40 for a part-year resident (computeAl reads ctx.partYear): only the residence period's income, the
     // standard deduction and exemptions in full, nothing on a schedule of its own.
     partYear: { method: 'separate_schedule', form: 'Form 40 (part-year resident)', compute: computeAl },
-    // Pre-M2: Alabama-source income less the chart standard deduction for that income, at the Alabama schedule.
+    // WP-M2: Form 40NR, income from all sources and from Alabama, deductions and exemptions prorated by line 10.
+    nonresident: { method: 'income_ratio', form: 'Form 40NR', compute: computeAlNonresident },
+    otherStateCredit: { form: 'Schedule CR and Schedule OC Section B Part A', compute: alOtherStateCredit },
+    // Pre-M2 approximation, kept for the engine's fallback paths: Alabama-source income less the chart standard deduction.
     legacyNonresidentTax: (sourced, status, rules) => {
         const st = alFilingStatus(status);
         const deduction = alStandardDeduction(sourced, st.group, rules);
         const taxable = Math.max(0, sourced - deduction);
         return { taxable, tax: alScheduleTax(taxable, st.group === 'mfj', rules), deduction };
     },
+    // No reciprocal agreements: ALDOR "NOTICE Alabama Income Tax Withholding Guidance for Nonresident Employees" (posted
+    // 2026-08-25) names only the 30-day safe harbor of Act 2025-334 and the federal carrier rules as exceptions to taxing
+    // wages for work in Alabama; Form 40NR line 5 Column C takes all wages earned in Alabama.
     reciprocalWith: [],
     panels: PANELS,
 };

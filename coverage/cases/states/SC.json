@@ -3456,6 +3456,234 @@
     "stateReturnsCalc.SC.totalTax": 917,
     "stateReturnsCalc.SC.refund": 283
    }
+  },
+  {
+   "id": "SC.2025.nonresident_fl_schedule_nr",
+   "jurisdiction": "SC",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2025.pdf",
+   "sourceNote": "2025 Schedule NR instructions ('Use the Schedule NR if you are a nonresident of South Carolina'; line 1 Column B 'All wages ... reported to you as South Carolina income on your W-2 forms'; lines 45-48) and SC Information Letter #26-4 (Part III, the OBBBA standard deduction increase); 2025 SC1040TT. Single Florida resident all year: South Carolina W-2 40,000 (SC withheld 1,600), Florida W-2 30,000. Schedule NR line 16 / 31: Column A 70,000, Column B 40,000; line 44 = 40,000; line 45 = 40,000 / 70,000 = 0.5714 = 57% (round to the second decimal). Line 46: standard deduction 15,750 less 750 (Part III) = 15,000; line 47 = 15,000 x .57 = 8,550; line 48 = 40,000 - 8,550 = 31,450 (SC1040 line 5). Tax table row 31,400-31,500: 31,450 x 6% - 642 = 1,245. No SC1040TC line 1 (residents and part-year residents only). Withheld 1,600: refund 355.",
+   "covers": [
+    "SC.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "FL",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 40000,
+        "stateTaxWithheld": 1600
+       }
+      ]
+     },
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "FL",
+        "stateWages": 30000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.SC.residentStatus": "non_resident",
+    "stateReturnsCalc.SC.lines.NR-16A": 70000,
+    "stateReturnsCalc.SC.lines.NR-31B": 40000,
+    "stateReturnsCalc.SC.lines.NR-45-x100": 57,
+    "stateReturnsCalc.SC.lines.NR-46": 15000,
+    "stateReturnsCalc.SC.lines.NR-47": 8550,
+    "stateReturnsCalc.SC.lines.5": 31450,
+    "stateReturnsCalc.SC.lines.6": 1245,
+    "stateReturnsCalc.SC.totalTax": 1245,
+    "stateReturnsCalc.SC.refund": 355
+   }
+  },
+  {
+   "id": "SC.2024.nonresident_tn_mfj_no_age65_deduction",
+   "jurisdiction": "SC",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2024.pdf",
+   "sourceNote": "2024 Schedule NR instructions: lines 36 ('If you are a resident of South Carolina for at least part of the year and reach the age of 65 ... you are entitled to a deduction of $15,000') and 45-48; 2024 SC1040TT (6.2% minus $659). Married filing jointly, Tennessee residents all year, taxpayer born 1958 (age 66): South Carolina W-2 60,000 (SC withheld 2,000), Tennessee W-2 40,000. Schedule NR line 31: Column A 100,000, Column B 60,000; line 36a = 0 (never a South Carolina resident); line 44 = 60,000; line 45 = 0.60. Line 46 Part I: 2024 federal standard deduction, married filing jointly with one spouse 65 or older, 29,200 + 1,550 = 30,750 (no Part II or Part III amounts); line 47 = 30,750 x .60 = 18,450; line 48 = 60,000 - 18,450 = 41,550. Tax table row 41,500-41,600: 41,550 x 6.2% - 659 = 1,917.10 = 1,917. Withheld 2,000: refund 83.",
+   "covers": [
+    "SC.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "TN",
+    "taxpayer": {
+     "dateOfBirth": "1958-03-01"
+    },
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 60000,
+        "stateTaxWithheld": 2000
+       }
+      ]
+     },
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "TN",
+        "stateWages": 40000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.SC.residentStatus": "non_resident",
+    "stateReturnsCalc.SC.lines.NR-36a": 0,
+    "stateReturnsCalc.SC.lines.NR-45-x100": 60,
+    "stateReturnsCalc.SC.lines.NR-46": 30750,
+    "stateReturnsCalc.SC.lines.NR-47": 18450,
+    "stateReturnsCalc.SC.lines.5": 41550,
+    "stateReturnsCalc.SC.totalTax": 1917,
+    "stateReturnsCalc.SC.refund": 83
+   }
+  },
+  {
+   "id": "SC.2025.resident_pa_wages_sc1040tc",
+   "jurisdiction": "SC",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TC_2025.pdf",
+   "sourceNote": "Two-state case. 2025 SC1040TC, Worksheet for Taxes Paid to Another State and its instructions (Example 1: X, a full-year resident, total income 50,000 with no South Carolina adjustments and 20,000 of wages in the other state, enters 50,000 on line 1 and 20,000 on line 2; line 3 two decimals; line 4 SC1040 line 10; line 6 worksheet A-E); 2025 SC1040 Instructions and SC1040TT; 2025 PA-40 (the Pennsylvania module's nonresident figure). Single South Carolina resident: South Carolina W-2 30,000 (SC withheld 1,000), Pennsylvania W-2 20,000. SC1040 line 1 federal taxable income 50,000 - 15,750 = 34,250, line e 750 (the OBBBA standard deduction increase, IL 26-4), line 5 = 35,000; tax table row 35,000-35,100: 35,050 x 6% - 642 = 1,461 (line 10). Worksheet: line 1 = 50,000; line 2 = 20,000; line 3 = 0.40; line 4 = 1,461; line 5 = 584.40 = 584; line 6: A 20,000, B 20,000, C 1, D Pennsylvania tax 20,000 x 3.07% = 614, E 614; line 7 = 584 = SC1040TC line 1 = SC1040 line 13. Line 15 = 877; withheld 1,000: refund 123.",
+   "covers": [
+    "SC.credit_other_states",
+    "PA.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "SC",
+    "w2s": [
+     {
+      "box1": 30000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 30000,
+        "stateTaxWithheld": 1000
+       }
+      ]
+     },
+     {
+      "box1": 20000,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 20000,
+        "stateTaxWithheld": 614
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.PA.totalTax": 614,
+    "stateReturnsCalc.SC.lines.10": 1461,
+    "stateReturnsCalc.SC.lines.TC-PA-1": 50000,
+    "stateReturnsCalc.SC.lines.TC-PA-2": 20000,
+    "stateReturnsCalc.SC.lines.TC-PA-3-x100": 40,
+    "stateReturnsCalc.SC.lines.TC-PA-5": 584,
+    "stateReturnsCalc.SC.lines.TC-PA-6": 614,
+    "stateReturnsCalc.SC.lines.TC-PA-7": 584,
+    "stateReturnsCalc.SC.lines.TC-1": 584,
+    "stateReturnsCalc.SC.creditForOtherStates": 584,
+    "stateReturnsCalc.SC.lines.15": 877,
+    "stateReturnsCalc.SC.totalTax": 877,
+    "stateReturnsCalc.SC.refund": 123
+   }
+  },
+  {
+   "id": "SC.2025.part_year_schedule_nr_pa_wages_sc1040tc",
+   "jurisdiction": "SC",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TC_2025.pdf",
+   "sourceNote": "Two-state case. 2025 SC1040TC worksheet instructions ('available for South Carolina residents and part-year residents only'; 'SC Schedule NR filers: Begin with line 16, Column B. Subtract the South Carolina adjustments from line 33 through line 37'; line 6 worksheet A-E), 2025 Schedule NR instructions (lines 45-48), SC1040TT; 2025 PA-40 (the Pennsylvania module's nonresident figure). Single; South Carolina January 1 - June 30, 2025 (181 of 365 days), Florida from July 1, filing as a nonresident with Schedule NR. W-2s: South Carolina 25,000 (SC withheld 900; South Carolina period), Pennsylvania 36,500 (worked in Pennsylvania all year, split by days: 18,100 in the South Carolina period), Florida 40,000 (Florida period). Schedule NR line 16 / 31: Column A 101,500, Column B 25,000 + 18,100 = 43,100; line 45 = 0.4246 = 42%; line 46 = 15,750 - 750 = 15,000; line 47 = 6,300; line 48 = 36,800; tax table row 36,800-36,900: 36,850 x 6% - 642 = 1,569. Worksheet: line 1 = 43,100; line 2 = 18,100 (Pennsylvania wages of the South Carolina period); line 3 = 0.42; line 4 = 1,569; line 5 = 658.98 = 659; line 6: A 36,500 (income on the Pennsylvania return), B 18,100, C = 0.4959, D Pennsylvania tax 36,500 x 3.07% = 1,120.55 (1,121), E = 555.67 = 556; line 7 = 556. Line 15 = 1,013; withheld 900: balance due 113.",
+   "covers": [
+    "SC.credit_other_states",
+    "SC.part_year",
+    "PA.nonresident_sourcing"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "FL",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "SC",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "FL",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 25000,
+      "states": [
+       {
+        "state": "SC",
+        "stateWages": 25000,
+        "stateTaxWithheld": 900
+       }
+      ]
+     },
+     {
+      "box1": 36500,
+      "states": [
+       {
+        "state": "PA",
+        "stateWages": 36500
+       }
+      ]
+     },
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "FL",
+        "stateWages": 40000
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "stateReturnsCalc.SC.residentStatus": "part_year",
+    "stateReturnsCalc.PA.totalTax": 1121,
+    "stateReturnsCalc.SC.lines.NR-31B": 43100,
+    "stateReturnsCalc.SC.lines.NR-45-x100": 42,
+    "stateReturnsCalc.SC.lines.5": 36800,
+    "stateReturnsCalc.SC.lines.10": 1569,
+    "stateReturnsCalc.SC.lines.TC-PA-1": 43100,
+    "stateReturnsCalc.SC.lines.TC-PA-2": 18100,
+    "stateReturnsCalc.SC.lines.TC-PA-3-x100": 42,
+    "stateReturnsCalc.SC.lines.TC-PA-5": 659,
+    "stateReturnsCalc.SC.lines.TC-PA-6A": 36500,
+    "stateReturnsCalc.SC.lines.TC-PA-6": 556,
+    "stateReturnsCalc.SC.lines.TC-PA-7": 556,
+    "stateReturnsCalc.SC.lines.15": 1013,
+    "stateReturnsCalc.SC.amountOwed": 113
+   }
   }
  ]
 }

@@ -25,13 +25,20 @@
  * Part-year residents (WP-M1): Form 80-205 with the Mississippi column and prorated deduction and exemptions,
  * `computeMsPartYear`.
  *
- * Left to other packages: nonresident returns (WP-M2: Form 80-205), the credit for tax paid to
- * another state (WP-M2: Form 80-160; line 18 uses the old generic formula), the interest on underestimated tax (Form
- * 80-320), and the return itself (WP-O3).
+ * Nonresidents (WP-M2, read 2026-12-04): the same Form 80-205 (`computeMsPartYear` with the engine's nonresident
+ * split): the 2024 and 2025 booklets ("Non-Residents and Part-Year Residents", p. 14: lines 13-15 prorate the deduction
+ * and exemptions "in the ratio that income from sources within Mississippi bears to the total net income from all
+ * sources"; "Only the Mississippi income is taxable") and Form 80-205 2025 ("80205258 1.pdf").
+ *
+ * Credit for tax paid to another state (WP-M2, read 2026-12-04): Form 80-160 2024 ("80160248.pdf", 4.7%) and 2025
+ * ("80160258 1.pdf", 4.4%), `msOtherStateCredit`, for residents filing Form 80-105 only: line 18 is "not applicable
+ * on the Non-Resident Return", which part-year residents also file.
+ *
+ * Left to other packages: the interest on underestimated tax (Form 80-320), and the return itself (WP-O3).
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, sourceStateOf } from './common.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourceStateOf, sourcedWhileResident } from './common.js';
 import { formRatio } from './residency.js';
 
 const MSDOR = 'https://www.dor.ms.gov/sites/default/files/tax-forms/individual';
@@ -392,8 +399,10 @@ function computeMs(ctx: StateContext, rules: MsYearRules): StateComputation {
   lines['17'] = msTax(lines['16'], combined ? lines['16-B'] : 0, rules);
 
   // ---- Lines 18-23: credits and other taxes.
-  const osc = legacyOtherStateCredit(ctx, lines['17'], Math.max(0, agiA + agiB));
+  const osc = msOtherStateCredit(ctx, rules, { tax: lines['17'], income: Math.max(0, agiA + agiB) });
   lines['18'] = dollars(osc.total);
+  Object.assign(lines, osc.lines);
+  notes.push(...osc.notes);
   const cr = panelRows(ctx, 'ms-credits')[0] || {};
   const C: Record<string, number> = {};
   // Code 44: 25% of the federal dependent care credit claimed (Form 2441 line 11), federal AGI not over $50,000.
@@ -440,7 +449,7 @@ function computeMs(ctx: StateContext, rules: MsYearRules): StateComputation {
 
   const nonref = (id: string, line: string, label: string, amount: number): StateCredit => ({ id, line, label, amount, refundable: false });
   const credits: StateCredit[] = [
-    nonref('other_states', '18', 'Credit for tax paid to another state (Form 80-160; generic formula until WP-M2)', lines['18']),
+    nonref('other_states', '18', 'Credit for tax paid to another state (Form 80-160)', lines['18']),
     nonref('dependent_care', '19', 'Dependent care credit (code 44: 25% of the federal credit)', C['44']),
     nonref('long_term_care', '19', 'Long-term care insurance credit (code 27)', C['27']),
     nonref('adoption', '19', 'Child adoption credit (code 25)', C['25']),
@@ -481,7 +490,68 @@ function computeMs(ctx: StateContext, rules: MsYearRules): StateComputation {
     steps,
     notes,
     creditedStates: osc.credited,
+    // What another state's credit reads: Mississippi AGI and the tax after the Form 80-401 credits.
+    creditBase: { income: Math.max(0, agiA + agiB), tax: Math.max(0, lines['17'] - lines['19']) },
   };
+}
+
+/**
+ * Form 80-160, Tax Credit for Income Tax Paid to One or More Other States (2024 and 2025 forms and their line
+ * instructions; same lines both years, the rate 4.7% / 4.4%). Residents only (Form 80-105 line 18). Per other state:
+ * line 1 the income earned in that state, lines 2 and 3 the deduction and exemptions claimed on its return, line 4 its
+ * taxable income; column 6 the total of line 4. Line 5 = each state's line 4 / column 6 (the form's field: a percent to
+ * two decimals). Lines 6-7: the first $10,000 of column 6 at 0% and the rest at the Mississippi rate (column B), times
+ * line 5 for each state; line 8 = lines 6 + 7; line 9 the income tax due the other state (its credits are not tax paid);
+ * line 10 the lesser of 8 and 9, totalled in column 6; line 11 Form 80-105 line 17; line 12 the lesser of 10 and 11.
+ */
+export function msOtherStateCredit(ctx: StateContext, rules: MsYearRules, home: OtherStateCreditHome): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (ctx.residency !== 'resident') return out;
+  const rows: { state: string; l1: number; l4: number; l9: number }[] = [];
+  creditableReturns(ctx).forEach(r => {
+    // Only income "earned therein and taxed by Mississippi": the state must hold income received while a resident.
+    if (dollars(sourcedWhileResident(ctx, r)['11'] || 0) <= 0) return;
+    const base = otherStateBase(r);
+    const l1 = Math.max(0, dollars(base.income));
+    const taxable = Math.max(0, dollars(r.stateTaxableIncome > 0 ? r.stateTaxableIncome : base.income));
+    rows.push({ state: r.state, l1, l4: l1 > 0 ? Math.min(l1, taxable) : taxable, l9: dollars(base.tax) });
+  });
+  if (!rows.length) return out;
+  const W: Record<string, number> = {};
+  W['160-4-6'] = rows.reduce((t, x) => t + x.l4, 0);
+  W['160-6A'] = Math.min(rules.zeroBand, W['160-4-6']);
+  W['160-7A'] = Math.max(0, W['160-4-6'] - rules.zeroBand);
+  W['160-7B'] = dollars(W['160-7A'] * rules.rate);
+  let total10 = 0;
+  const per = rows.map(x => {
+    const ratio = formRatio(x.l4, W['160-4-6'], 4);
+    const l8 = dollars(W['160-7B'] * ratio); // line 6 is $0 in each state's column
+    const l10 = Math.min(l8, x.l9);
+    total10 += l10;
+    W[`160-${x.state}-1`] = x.l1;
+    W[`160-${x.state}-2+3`] = x.l1 - x.l4;
+    W[`160-${x.state}-4`] = x.l4;
+    W[`160-${x.state}-5-x10000`] = Math.round(ratio * 10000);
+    W[`160-${x.state}-7`] = l8;
+    W[`160-${x.state}-8`] = l8;
+    W[`160-${x.state}-9`] = x.l9;
+    W[`160-${x.state}-10`] = l10;
+    return { ...x, l8, l10 };
+  });
+  W['160-10-6'] = total10;
+  W['160-11'] = Math.max(0, home.tax);
+  W['160-12'] = Math.min(W['160-10-6'], W['160-11']);
+  out.total = W['160-12'];
+  out.lines = W;
+  let left = out.total;
+  per.forEach((x, i) => {
+    const allowed = i === per.length - 1 ? left : Math.min(left, x.l10);
+    left -= allowed;
+    out.credited.push({ fromState: x.state, sourceTaxPaid: x.l9, homeAttributableTax: x.l8, creditAllowed: allowed });
+  });
+  out.notes.push(`Form 80-160: line 4 is each other state's taxable income and line 9 its tax as this app figures that return; the credit is limited to the Mississippi tax on that income (0% on the first $${rules.zeroBand}) and to the Mississippi tax on line 17. Attach a copy of each other state's return and proof of payment (a W-2 is not proof).`);
+  if (rows.length > 3) out.notes.push('Form 80-160 has three state columns: use a second form for the other states.');
+  return out;
 }
 
 /**
@@ -503,7 +573,9 @@ function computeMs(ctx: StateContext, rules: MsYearRules): StateComputation {
  * 80-401 credits. The credit for tax paid to another state is "not applicable on the Non-Resident Return".
  */
 function computeMsPartYear(ctx: StateContext, rules: MsYearRules): StateComputation {
-  const py = ctx.partYear!;
+  // WP-M2: a nonresident files the same Form 80-205, its Mississippi column the income from Mississippi sources.
+  const nonres = ctx.residency === 'nonresident';
+  const py = (nonres ? ctx.nonresident : ctx.partYear)!;
   const full = computeMs(ctx, rules);
   const F = full.lines;
   const facts = gatherFacts(ctx, rules);
@@ -613,10 +685,15 @@ function computeMsPartYear(ctx: StateContext, rules: MsYearRules): StateComputat
   Object.entries(F).forEach(([k, v]) => { if (k.startsWith('A-') || k.startsWith('401-') || k === '14-itemized') L[k] = v; });
 
   // ---- Notes.
-  notes.unshift(`Part-year resident (Mississippi ${py.label}): Form 80-205 taxes the income earned while a Mississippi resident (Mississippi AGI ${L['13a'].toLocaleString('en-US')}); the ${F['14-itemized'] ? 'itemized' : 'standard'} deduction and the exemptions are multiplied by line 13c (${(ratio * 100).toFixed(6)}%).`);
-  notes.push('Mississippi taxes a part-year resident on the income earned while a Mississippi resident. Income items not assigned to a residency period were split by days of residence: assign interest, dividends, gains and other income to the period in which you received them.');
-  notes.push('The Mississippi column of each income line is the line times the Mississippi part of the federal income it is built from; adjustments are prorated by the line 50 ratio (booklet p. 12). Check the Mississippi column against what you received while a resident.');
-  if (F['14-itemized']) notes.push('Part-year residents may claim only the itemized deduction expenses incurred while a Mississippi resident (booklet p. 14); this return prorates the full-year Form 80-108 total by line 13c. Enter only the Mississippi-period expenses if they are lower.');
+  if (nonres) {
+    notes.unshift(`Nonresident: Form 80-205 taxes only the income from Mississippi sources (Mississippi AGI ${L['13a'].toLocaleString('en-US')}); the ${F['14-itemized'] ? 'itemized' : 'standard'} deduction and the exemptions are multiplied by line 13c (${(ratio * 100).toFixed(6)}%), the ratio of Mississippi income to income from all sources (booklet p. 14).`);
+    notes.push('The Mississippi column of each income line is the line times the part of the federal income it is built from that is sourced to Mississippi (wages for work in Mississippi, Mississippi property and business); adjustments are prorated by the line 50 ratio (booklet p. 12).');
+  } else {
+    notes.unshift(`Part-year resident (Mississippi ${py.label}): Form 80-205 taxes the income earned while a Mississippi resident (Mississippi AGI ${L['13a'].toLocaleString('en-US')}); the ${F['14-itemized'] ? 'itemized' : 'standard'} deduction and the exemptions are multiplied by line 13c (${(ratio * 100).toFixed(6)}%).`);
+    notes.push('Mississippi taxes a part-year resident on the income earned while a Mississippi resident. Income items not assigned to a residency period were split by days of residence: assign interest, dividends, gains and other income to the period in which you received them.');
+    notes.push('The Mississippi column of each income line is the line times the Mississippi part of the federal income it is built from; adjustments are prorated by the line 50 ratio (booklet p. 12). Check the Mississippi column against what you received while a resident.');
+  }
+  if (!nonres && F['14-itemized']) notes.push('Part-year residents may claim only the itemized deduction expenses incurred while a Mississippi resident (booklet p. 14); this return prorates the full-year Form 80-108 total by line 13c. Enter only the Mississippi-period expenses if they are lower.');
   if (combined) notes.push(`Combined return: Mississippi AGI is split between you and your spouse by ownership (line 68), each column with $${rules.zeroBand} taxed at 0%; the prorated deduction and exemptions are divided to give the least tax.`);
   if (L['21'] > 0) notes.push('Form 80-401 credits (line 21) are taken in full: the instructions give no part-year rule for them.');
   if (F['18'] || ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('The credit for income tax paid to another state is "not applicable on the Non-Resident Return" (Form 80-205): income taxed by another state while you lived there belongs in its column, not Mississippi\'s.');
@@ -657,6 +734,8 @@ function computeMsPartYear(ctx: StateContext, rules: MsYearRules): StateComputat
     steps,
     notes,
     creditedStates: [],
+    // What another state's credit reads: Mississippi AGI (line 13a) and the tax after the Form 80-401 credits.
+    creditBase: { income: Math.max(0, L['13a']), tax: L['22'] },
   };
 }
 
@@ -779,6 +858,9 @@ export const MS: StateModule<MsYearRules> = {
   computeResident: computeMs,
   // WP-M1: Form 80-205, the Mississippi column taxed with the deduction and exemptions times line 13c.
   partYear: { method: 'prorated_deductions', form: 'Form 80-205 (part-year resident)', compute: computeMsPartYear },
+  // WP-M2: Form 80-205 for a nonresident, the Mississippi-source column with the same line 13c proration.
+  nonresident: { method: 'prorated_deductions', form: 'Form 80-205 (nonresident)', compute: computeMsPartYear },
+  otherStateCredit: { form: 'Form 80-160', compute: msOtherStateCredit },
   // Pre-M2: Mississippi-source income less the standard deduction for the status (no exemptions, as the old table),
   // 0% on the first $10,000 and the year's rate above.
   legacyNonresidentTax: (sourced, status, rules) => {
@@ -787,7 +869,8 @@ export const MS: StateModule<MsYearRules> = {
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: Math.max(0, taxable - rules.zeroBand) * rules.rate, deduction };
   },
-  // Mississippi has no reciprocal agreements.
+  // No reciprocal agreements: Pub 89-700-25 (Income Tax Withholding Instructions, section 5) subjects a nonresident's
+  // wages for services in Mississippi to withholding with no exception for any state; the booklets name none.
   reciprocalWith: [],
   panels: PANELS,
 };

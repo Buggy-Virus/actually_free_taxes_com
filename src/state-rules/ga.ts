@@ -17,13 +17,19 @@
  * read 2026-12-02: 2024 and 2025 IT-511 booklets (Residency status, Part-year residents, Schedule 3 instructions and its
  * worked example p. 26, the part-year retirement exclusion and its example p. 24, the low income and itemizer credits).
  *
- * Left to other packages: nonresident returns (WP-M2: the nonresident tax below is the old approximation), the credit for taxes paid to other states (WP-M2: line 18 uses the old generic formula), the
- * return itself (WP-O3). Georgia has no local income taxes and no reciprocity agreements.
+ * Nonresidents and the other state(s) tax credit (WP-M2), read 2026-12-04 in the 2024 and 2025 IT-511 booklets (Filing
+ * Requirements: "Part-year residents and nonresidents who work in Georgia or receive income from Georgia sources are
+ * required to file Georgia Form 500 and complete Form 500 Schedule 3"; Schedule 3 instructions; Line 18; the Worksheet
+ * for Other State(s) Tax Credit, p. 34, for full-year and part-year residents): a nonresident files Form 500 with
+ * Schedule 3 (Column C the income from Georgia sources), and the credit is the worksheet (`gaOtherStateCredit`), with
+ * several states' income and tax added together ("use the total of the other state's income").
+ *
+ * Left to other packages: the return itself (WP-O3). Georgia has no local income taxes and no reciprocity agreements.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
 import type { PartYearInfo } from './residency.js';
-import { dollars, legacyOtherStateCredit, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding } from './common.js';
+import { creditableReturns, dollars, num, otherStateBase, sourcedWhileResident, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, sourceStateOf, stateWithholding } from './common.js';
 
 const DOR = 'https://dor.georgia.gov/document/document';
 const FORMS = 'https://apps.dor.ga.gov/FillableForms/webpdf/examples';
@@ -182,6 +188,60 @@ export function gaSchedule3(py: PartYearInfo, line7: { A: number; C: number }, d
   L['13'] = dollars(L['12'] * ratio);
   L['14'] = L['8C'] - L['13'];
   return L;
+}
+
+/**
+ * Worksheet for Other State(s) Tax Credit (IT-511 2024 and 2025, p. 34), one worksheet with the other states' income and
+ * tax added together (Line 18: "If you paid tax to more than one state, use the total of the other state's income").
+ * Full-year residents: line 1 the other states' adjusted gross income (the income received while a resident and sourced
+ * to them, at most the income each taxed), line 2 Georgia AGI (`home.income`, Form 500 line 10), line 3 = 1 / 2, line 6
+ * the deduction plus the dependent exemption (`home.deductions`, lines 4-5), line 7 = 6 x 3, line 8 = 1 - 7, line 9 the
+ * tax at the Georgia rate, line 10 the tax shown on the other returns (after their credits), line 11 the lesser of 9
+ * and 10. Part-year residents: line 1 the income earned in other states while a Georgia resident, line 2 Schedule 3
+ * line 8 Column C, line 4 Schedule 3 line 13 (`home.deductions`), lines 5-9 as full-year lines 7-11, the other state's
+ * tax prorated to the Georgia-period income when its return also covers the nonresident period. The ratio is kept to
+ * four places (the worksheet prints a percentage without a rounding rule; session's reading, as Schedule 3 line 9).
+ * Nonresidents get no credit. The total is limited to `home.tax` (line 16 less line 17c).
+ */
+export function gaOtherStateCredit(ctx: StateContext, rules: GaYearRules, home: OtherStateCreditHome & { deductions?: number }): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (ctx.residency === 'nonresident') return out;
+  const py = ctx.residency === 'part_year';
+  const per: { state: string; income: number; tax: number }[] = [];
+  creditableReturns(ctx).forEach(r => {
+    const base = otherStateBase(r);
+    const sourced = dollars(sourcedWhileResident(ctx, r)['11'] || 0);
+    const income = Math.max(0, Math.min(sourced, base.income > 0 ? dollars(base.income) : sourced));
+    if (income <= 0) return;
+    const tax = py && base.income > income ? dollars(base.tax * income / base.income) : dollars(base.tax);
+    per.push({ state: r.state, income, tax });
+  });
+  if (!per.length || home.income <= 0) return out;
+  const W: Record<string, number> = {};
+  const n = py ? { r: '3', d: '4', s: '5', i: '6', t: '7', p: '8', c: '9' } : { r: '3', d: '6', s: '7', i: '8', t: '9', p: '10', c: '11' };
+  W['1'] = Math.min(home.income, per.reduce((t, x) => t + x.income, 0));
+  W['2'] = home.income;
+  const ratio = Math.min(1, round4(W['1'] / W['2']));
+  W[`${n.r}-x10000`] = Math.round(ratio * 10000);
+  W[n.d] = dollars(pos(home.deductions));
+  W[n.s] = dollars(W[n.d] * ratio);
+  W[n.i] = Math.max(0, W['1'] - W[n.s]);
+  W[n.t] = dollars(W[n.i] * rules.rate);
+  W[n.p] = per.reduce((t, x) => t + x.tax, 0);
+  W[n.c] = Math.min(W[n.t], W[n.p]);
+  out.total = Math.min(W[n.c], Math.max(0, home.tax));
+  Object.entries(W).forEach(([k, v]) => { out.lines[`OSW-${k}`] = v; });
+  let left = out.total;
+  per.forEach((x, i) => {
+    out.lines[`OSW-${x.state}-1`] = x.income;
+    out.lines[`OSW-${x.state}-${n.p}`] = x.tax;
+    // The worksheet gives one total; the credit is shown per state in proportion to the tax paid there.
+    const allowed = i === per.length - 1 ? left : Math.min(left, dollars(out.total * (W[n.p] ? x.tax / W[n.p] : 0)));
+    left -= allowed;
+    out.credited.push({ fromState: x.state, sourceTaxPaid: x.tax, homeAttributableTax: dollars(W[n.t] * (W['1'] ? x.income / W['1'] : 0)), creditAllowed: allowed });
+  });
+  out.notes.push(`Worksheet for Other State(s) Tax Credit (${py ? 'part-year residents' : 'full-year residents'}): line 1 is the income ${py ? 'earned in the other state(s) while a Georgia resident' : 'sourced to and taxed by the other state(s)'} (wages where you worked, property where it is), and line ${n.p} is the tax on the other state's return as this app figures it, after its credits. Include a copy of each other state's return, or the credit is not allowed.`);
+  return out;
 }
 
 const ageAtYearEnd = (dob: string | undefined, year: number): number | null => {
@@ -358,7 +418,9 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   // income line follows that line's Georgia share; typed amounts follow the days of residence. The retirement exclusion
   // is prorated as the booklet's p. 24 example does: the earned part by Georgia / everywhere earned income, the rest of
   // the maximum (up to the unearned income) by Georgia / everywhere unearned income, each ratio to four places.
-  const py = ctx.residency === 'part_year' ? ctx.partYear : undefined;
+  // WP-M2: a nonresident files the same Form 500 with Schedule 3 (Column C the income from Georgia sources).
+  const nr = ctx.residency === 'nonresident';
+  const py = ctx.residency === 'part_year' ? ctx.partYear : nr ? ctx.nonresident : undefined;
   let S3: Record<string, number> = {};
   let line7C = 0;
   if (py) {
@@ -394,6 +456,7 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
     S['C-14'] = line7C;
     if (C['7-retirement']) notes.push(`Retirement income exclusion prorated for a part-year resident (IT-511 p. 24): earned part x ${earnedRatio.toFixed(4)}, unearned part x ${unearnedRatio.toFixed(4)} (Georgia / everywhere income of each kind; this return uses both spouses' income together).`);
     if (C['2-5'] || C['9'] || C['11'] || S['12-entered']) notes.push('Schedule 3 Column C: the Schedule 1 amounts you typed are taken in proportion to your days of Georgia residence. Enter only the part that applies to your Georgia income if you know it.');
+    if (nr && (S['2'] + S['3'] + S['4'] + S['5'] + S['9'] + S['11'] + S['12-entered'] > 0)) notes.push('Nonresident: the Schedule 1 amounts you typed are left out of Column C (none of them is taken as relating to income from Georgia sources); enter the part that does on your return yourself.');
   }
 
   // ---- Lines 9 to 15c.
@@ -442,7 +505,9 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   // Part-year: "Part-year residents may only claim the credit if they were residents at the end of the tax year."
   const residentAtYearEnd = !py || py.periods.some(p => p.endDay >= py.yearDays);
   const perExemption = !claimable && residentAtYearEnd ? gaLowIncomeCreditPer(agi, rules.lowIncome) : 0;
-  if (py && !residentAtYearEnd && !claimable && gaLowIncomeCreditPer(agi, rules.lowIncome)) notes.push('Low income credit: a part-year resident may claim it only if a Georgia resident at the end of the year.');
+  if (py && !residentAtYearEnd && !claimable && gaLowIncomeCreditPer(agi, rules.lowIncome)) notes.push(nr
+    ? 'Low income credit: not claimed on a nonresident return (the IT-511 allows it to a part-year resident only when a Georgia resident at the end of the year; session\'s reading for nonresidents).'
+    : 'Low income credit: a part-year resident may claim it only if a Georgia resident at the end of the year.');
   const list = input.dependents?.list || [];
   const children = fed.dependentsCalc.fromList
     ? fed.dependentsCalc.people.filter(p => p.dependent && list.find(d => d.id === p.id)?.relationship === 'son_daughter').length
@@ -452,10 +517,15 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   L['17b'] = perExemption;
   L['17c'] = L['17a'] * L['17b'];
   if (perExemption && fedStatus === 'married_separate') notes.push('Low income credit on a separate return: Georgia allows only the credit a joint return would have had; check it against a joint figure.');
-  // Line 18: other state(s) tax credit (the old generic formula until WP-M2).
-  // Part-year: the credit for tax paid to another state on income of the Georgia period is WP-M2.
-  const osc = py ? { total: 0, credited: [] } : legacyOtherStateCredit(ctx, Math.max(0, L['16'] - L['17c']), L['10']);
-  if (py && ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Other state(s) tax credit (line 18) for income earned while a Georgia resident is not figured for a part-year resident yet (WP-M2).');
+  // Line 18: other state(s) tax credit, the Worksheet for Other State(s) Tax Credit (full-year residents: Georgia AGI
+  // line 10 and the deduction and dependent exemption; part-year residents: Schedule 3 line 8 Column C and line 13).
+  // Nonresidents: none (the worksheets are for full-year and part-year residents).
+  const osc = nr ? { total: 0, credited: [], lines: {}, notes: [] } as OtherStateCreditResult
+    : gaOtherStateCredit(ctx, rules, py
+      ? { tax: Math.max(0, L['16'] - L['17c']), income: S3['8C'], deductions: S3['13'] }
+      : { tax: Math.max(0, L['16'] - L['17c']), income: L['10'], deductions: (itemize ? L['12c'] : L['11']) + L['14'] });
+  Object.assign(L, osc.lines);
+  notes.push(...osc.notes);
   L['18'] = Math.min(Math.max(0, L['16'] - L['17c']), dollars(osc.total));
   // Line 19: itemizer credit, up to $300 per taxpayer (each spouse on a joint return), limited to the tax.
   // Part-year: 2025 "A full-year or part-year resident who itemized and lived in Georgia 183 days or longer, or who is
@@ -495,7 +565,7 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   // ---- For the shared engine.
   const credits: StateCredit[] = [
     { id: 'low_income', line: '17c', label: 'Low income credit', amount: L['17c'], refundable: false },
-    { id: 'other_states', line: '18', label: 'Other state(s) tax credit (generic formula until WP-M2)', amount: L['18'], refundable: false },
+    { id: 'other_states', line: '18', label: 'Other state(s) tax credit (Worksheet for Other State(s) Tax Credit)', amount: L['18'], refundable: false },
     { id: 'itemizer', line: '19', label: ctx.year === 2024 ? 'Georgia resident itemizer tax credit' : 'Georgia eligible itemizer tax credit', amount: L['19'], refundable: false },
     { id: 'child_care', line: '20', label: `Child and dependent care expense credit (IND-CR 202, ${Math.round(rules.childCareRate * 100)}% of federal)`, amount: indcr202, refundable: false },
     { id: 'ind_cr_other', line: '20', label: 'Other IND-CR credits', amount: L['20'] - indcr202, refundable: false },
@@ -510,7 +580,7 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
   if (L['32-41']) otherTaxes.push({ line: '32-41', label: 'Voluntary contributions', amount: L['32-41'] });
 
   if (py) {
-    notes.unshift(`Part-year resident (Georgia ${py.label}): Schedule 3 taxes your Georgia income (line 8, Column C, ${S3['8C'].toLocaleString('en-US')}) less your deduction and exemptions times the Georgia share of your income (line 9, ${(S3['9-x10000'] / 100).toFixed(2)}%).`);
+    notes.unshift(`${nr ? 'Nonresident: Schedule 3 taxes' : `Part-year resident (Georgia ${py.label}): Schedule 3 taxes`} your Georgia income (line 8, Column C, ${S3['8C'].toLocaleString('en-US')}) less your deduction and exemptions times the Georgia share of your income (line 9, ${(S3['9-x10000'] / 100).toFixed(2)}%).`);
     if (L['20']) notes.push('IND-CR credits (line 20) are taken as for a full-year resident: the IT-511 gives no part-year rule for them.');
     ['9', '10', '11', '12a', '12b', '12c', '13', '14'].forEach(k => { delete L[k]; });
   }
@@ -552,6 +622,9 @@ function computeGa(ctx: StateContext, rules: GaYearRules): StateComputation {
     steps,
     notes,
     creditedStates: osc.credited,
+    // What another state's credit reads: Georgia adjusted gross income (line 10, or Schedule 3 line 8 Column C) and the
+    // tax after credits (line 23).
+    creditBase: { income: py ? S3['8C'] : L['10'], tax: L['23'] },
   };
 }
 
@@ -697,8 +770,11 @@ export const GA: StateModule<GaYearRules> = {
   computeResident: computeGa,
   // WP-M1: Form 500 Schedule 3 (computeGa reads ctx.partYear).
   partYear: { method: 'prorated_deductions', form: 'Form 500 with Schedule 3 (part-year resident)', compute: computeGa },
-  // Pre-M2: the old table's nonresident tax, kept so multi-state returns do not change before WP-M2: income sourced to
-  // Georgia less $12,000 ($24,000 joint and qualifying surviving spouse) at the old table's 5.39% for every year.
+  // WP-M2: the same Form 500 with Schedule 3 for a nonresident, and the Worksheet for Other State(s) Tax Credit (line 18).
+  nonresident: { method: 'prorated_deductions', form: 'Form 500 with Schedule 3 (nonresident)', compute: computeGa },
+  otherStateCredit: { form: 'Form 500 line 18 (Worksheet for Other State(s) Tax Credit)', compute: gaOtherStateCredit },
+  // The old table's nonresident tax, not used while `nonresident` is set: income sourced to Georgia less $12,000
+  // ($24,000 joint and qualifying surviving spouse) at the old table's 5.39%.
   legacyNonresidentTax: (sourced, status) => {
     const deduction = status === 'married_joint' || status === 'qualifying_surviving_spouse' ? 24000 : 12000;
     const taxable = Math.max(0, sourced - deduction);

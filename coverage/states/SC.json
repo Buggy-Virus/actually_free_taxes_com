@@ -238,23 +238,33 @@
     {
       "id": "SC.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for taxes paid to another state (I-319)",
-      "form": "SC1040TC; I-319",
-      "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040Instr_2025.pdf",
+      "title": "Credit for taxes paid to another state (SC1040TC line 1 worksheet)",
+      "form": "SC1040TC line 1; Worksheet for Taxes Paid to Another State",
+      "authority": "https://dor.sc.gov/sites/dor/files/forms/SC1040TC_2025.pdf",
       "status": "partial",
-      "engineAnchor": "legacyOtherStateCredit(ctx, totalTax, Math.max(0, agi));",
-      "gap": "SC1040TC line 1 uses the generic pre-M2 formula (lower of the other state's tax and the SC tax times the share of income); the SC worksheet (SC gross income, portion taxed by the other state, SC1040 line 10 tax) is for WP-M2.",
-      "verified": null,
-      "engineFile": "src/state-rules/sc.ts"
+      "engineAnchor": "export function scOtherStateCredit(",
+      "gap": "The Worksheet for Taxes Paid to Another State is figured per state for residents and part-year residents (Schedule NR filers included) for 2024, 2025 and 2026: line 1 the South Carolina gross income (worksheet A-E: total income plus lines b and d less lines f-j, m-q, s, t, w; 2026 Schedule ADJ Part 1 a, c less the SCIAD and Part 2 b-e, g-j, l-n, p-r; Schedule NR filers line 16 Column B less lines 33-37, 2026 also line 46), line 2 the income received while a resident and sourced to the other state, line 3 two decimals at most 100%, line 4 SC1040 line 10 (2026 line 9), line 6 the A-E worksheet on the other state's return as the app figures it, line 7 the lesser. Remaining: lines e and v (2026 Schedule ADJ d and v) and Schedule NR lines 32 and 41 are never taken into line 1 ('consider individually'); the South Carolina adjustments related to the line 2 income are not split out; line 6 C is not rounded (the instructions print no rounding; session's reading); pass-through entity tax paid on the filer's behalf (SC Revenue Ruling #22-5) and the full-year resident filing option of a part-year resident are not figured.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SC1040TC_2025.pdf",
+        "finding": "SC1040TC 2025 (Rev. 3/21/25) and 2024 (Rev. 7/11/24) and the 2026 software-developer SC1040TC (Rev. 7/29/26) read 2026-12-04: credit 'available for South Carolina residents and part-year residents only', a separate worksheet per state; line 1 South Carolina gross income from worksheet A-E (2024-2025: total income received while a resident plus SC1040 lines b and d less lines f-j, m-q, s, t, w; 2026: plus Schedule ADJ Part 1 a and c, less the SCIAD and Part 2 b-e, g-j, l-n, p-r), Schedule NR filers line 16 Column B less lines 33-37 (2026 and line 46); line 3 rounded to two decimals, not over 100%; line 4 SC1040 line 10 (2026 line 9); line 6 worksheet A total income taxed by the other state, B income taxed by both, C = B / A, D the other state's tax liability after credits (not withholding), E = D x C (example: 546 x 0.25 = 137); line 7 the lesser of lines 5 and 6."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json",
+      "testAnchor": "SC.2025.resident_pa_wages_sc1040tc"
     },
     {
       "id": "SC.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements",
-      "authority": "https://dor.sc.gov/iit",
+      "authority": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2025.pdf",
       "status": "not_applicable",
-      "notes": "South Carolina has no reciprocal income tax agreement with any state; the engine lists none.",
-      "verified": null
+      "notes": "South Carolina has no reciprocal income tax agreement with any state: the Schedule NR and SC1040TC instructions list none, and a nonresident's South Carolina wages are taxed on Schedule NR. The engine lists none.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2025.pdf",
+        "finding": "Schedule NR instructions 2024 and 2025 and SC1040TC 2024-2026 read 2026-12-04: no reciprocal agreement is listed; a nonresident's Column B line 1 takes all wages reported as South Carolina income on the W-2s (the only wage exclusion is the military spouse one under the Military Spouses Residency Relief Act)."
+      }
     },
     {
       "id": "SC.nonresident_sourcing",
@@ -263,11 +273,16 @@
       "form": "Schedule NR",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2025.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "testAnchor": null,
-      "gap": "Schedule NR is not built (WP-M2): the nonresident tax is SC-source income less the old fixed deduction (2026: the SCIAD on the sourced income) at the year's schedule.",
-      "verified": null,
-      "engineFile": "src/state-rules/sc.ts"
+      "engineAnchor": "nonresident: { method: 'prorated_deductions', form: 'SC1040 with Schedule NR (nonresident)', compute: computeSc },",
+      "testAnchor": "SC.2025.nonresident_fl_schedule_nr",
+      "gap": "The nonresident SC1040 with Schedule NR is figured for 2024, 2025 and 2026 by the part-year computation: Column B the income from South Carolina sources (W-2 state lines, rentals by property state, the user's assignment rows; none of the refund, Social Security or U.S. interest), lines 17-30 by the instructions' ratios, line 45 two places, line 46 the federal deduction less Parts II-III (2026 the SCIAD), line 47 = 46 x 45; no age 65 or under-6 deduction (lines 36, 37: residence for part of the year), no SC EITC, child care 7% of the prorated expenses, no SC1040TC credit for taxes paid to another state. Remaining: the adjustments without a ratio of their own (line 28) go by line 16 B / A; typed South Carolina additions and subtractions are taken as entered; the nonresident military spouse exclusion (line 1) and the child care rule for residents of states without a nonresident credit are notes only; 2026 rests on the software-developer drafts.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2025.pdf",
+        "finding": "Schedule NR instructions 2025 and 2024 read 2026-12-04: 'Use the Schedule NR if you are a nonresident of South Carolina or you are filing as a part-year resident'; Column B 'the total income taxed by South Carolina'; line 1 Column B all wages reported as South Carolina income on the W-2s; lines 2-15 South Carolina-source income (business, property in South Carolina, unemployment paid from South Carolina) and, for residents, income of the residence period; line 36 age 65 deduction and line 37 under-6 deduction only 'If you are a resident of South Carolina for at least part of the year'. SC1040 Instructions 2025 line 11: a part-year resident or nonresident takes 7% of the expenses prorated by Schedule NR line 45."
+      },
+      "engineFile": "src/state-rules/sc.ts",
+      "testFile": "coverage/cases/states/SC.json"
     },
     {
       "id": "SC.part_year",
@@ -276,7 +291,7 @@
       "form": "Schedule NR",
       "authority": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2025.pdf",
       "status": "partial",
-      "gap": "Schedule NR is figured for 2024, 2025 and 2026: lines 1-16 Column A the federal income, Column B the split's South Carolina column (W-2 state lines; other items by days unless assigned) without the refund, Social Security or U.S. obligation interest and with other states' bond interest received while a resident; lines 17-30 the federal adjustments, Column B by the instructions' ratios (HSA and IRA by the compensation share, self-employment lines by the self-employment share, student loan and the rest by line 16 B / A); line 45 two places, 0 to 100%; line 46 the federal standard or itemized deduction less the state tax adjustment and (2025) the OBBBA standard deduction increase and SALT above $10,000 (IL 26-4), 2026 the SCIAD on federal AGI; line 47 = 46 x 45; line 48 to SC1040 line 5 (2026 line 7). Credits: no SC EITC (full-year residents only), child care 7% of the federal expenses x line 45, two wage earner credit from wages and self-employment income taxed to South Carolina. Remaining: the other filing option (a full-year resident return with the SC1040TC credit) is not compared and the other-state credit is WP-M2; educator, reservist, SE health insurance, penalty, alimony and moving adjustments all go by the line 16 ratio (moving into South Carolina is allowed in full, the penalty follows its interest); typed additions and subtractions are taken as entered; retirement deductions use the South Carolina share of both spouses' 1099-R lines together; the child care credit's rule for residents of states without a nonresident credit is a note.",
+      "gap": "Schedule NR is figured for 2024, 2025 and 2026: lines 1-16 Column A the federal income, Column B the split's South Carolina column (W-2 state lines; other items by days unless assigned) without the refund, Social Security or U.S. obligation interest and with other states' bond interest received while a resident; lines 17-30 the federal adjustments, Column B by the instructions' ratios (HSA and IRA by the compensation share, self-employment lines by the self-employment share, student loan and the rest by line 16 B / A); line 45 two places, 0 to 100%; line 46 the federal standard or itemized deduction less the state tax adjustment and (2025) the OBBBA standard deduction increase and SALT above $10,000 (IL 26-4), 2026 the SCIAD on federal AGI; line 47 = 46 x 45; line 48 to SC1040 line 5 (2026 line 7). Credits: no SC EITC (full-year residents only), child care 7% of the federal expenses x line 45, two wage earner credit from wages and self-employment income taxed to South Carolina. The SC1040TC credit for taxes paid to another state is figured on the Schedule NR return for income of the residence period (see SC.credit_other_states). Remaining: the other filing option (a full-year resident return with the SC1040TC credit) is not compared; educator, reservist, SE health insurance, penalty, alimony and moving adjustments all go by the line 16 ratio (moving into South Carolina is allowed in full, the penalty follows its interest); typed additions and subtractions are taken as entered; retirement deductions use the South Carolina share of both spouses' 1099-R lines together; the child care credit's rule for residents of states without a nonresident credit is a note.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://dor.sc.gov/sites/dor/files/forms/SchNRInst_2025.pdf",
