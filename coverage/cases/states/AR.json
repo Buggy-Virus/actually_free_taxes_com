@@ -2882,6 +2882,229 @@
         "stateReturnsCalc.AR.totalTax": 613,
         "stateReturnsCalc.AR.amountOwed": 13
       }
+    },
+    {
+      "id": "AR.2025.nonresident_tx_ar1000nr",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Form AR1000NR (2025), nonresident; 2025 AR1000F and AR1000NR Instructions pp. 12-15 ('Complete column A ... as if you were a full year resident. List all of your income from all sources'; column C 'income ... derived from Arkansas sources'; lines 38A-38D). Single Texas resident all year: Arkansas W-2 20,000 (AR withheld 600), Texas W-2 30,000. Column A: line 8 = 50,000 = line 23 = line 25; line 27 standard deduction 2,470; line 28 = 47,530; line 29 from the 2025 Regular Tax Table, row 47,500-47,600: 1,434 (2025_TaxBrackets: 47,550 x 3.9% - 419.96 = 1,434.49) = line 33; line 34 personal credit 29 (line 7A one box); line 38 = 1,405. Column C: line 8 = 20,000 (W-2 Arkansas state line) = line 25. Line 38A = 20,000; 38B = 50,000; 38C = 0.400000; line 38D = 1,405 x 0.4 = 562. Withholding 600: refund (line 50) 38.",
+      "covers": [
+        "AR.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 20000,
+                "stateTaxWithheld": 600
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.residentStatus": "non_resident",
+        "stateReturnsCalc.AR.lines.25": 50000,
+        "stateReturnsCalc.AR.lines.28": 47530,
+        "stateReturnsCalc.AR.lines.33": 1434,
+        "stateReturnsCalc.AR.lines.38": 1405,
+        "stateReturnsCalc.AR.lines.C-25": 20000,
+        "stateReturnsCalc.AR.lines.38C-x1000000": 400000,
+        "stateReturnsCalc.AR.lines.38D": 562,
+        "stateReturnsCalc.AR.totalTax": 562,
+        "stateReturnsCalc.AR.refund": 38
+      }
+    },
+    {
+      "id": "AR.2024.nonresident_tn_ratio_example",
+      "jurisdiction": "AR",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2024_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Form AR1000NR (2024), nonresident, using the booklet's lines 38A-38D example figures (Arkansas income 10,000 of total 60,000). Single Tennessee resident all year: Arkansas W-2 10,000 (AR withheld 400), Tennessee W-2 50,000. Column A: line 8 = 60,000 = line 25; line 27 standard deduction 2,410; line 28 = 57,590; line 29 from the 2024 Regular Tax Table, row 57,500-57,600: 1,835 (2024_TaxBrackets: 57,550 x 3.9% - 409.86 = 1,834.59) = line 33; line 34 personal credit 29; line 38 = 1,806. Column C: line 8 = 10,000 = line 25. Line 38C = 10,000 / 60,000 = 0.166667 (six places, booklet); line 38D = 1,806 x 0.166667 = 301.00 = 301. Withholding 400: refund 99.",
+      "covers": [
+        "AR.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TN",
+        "w2s": [
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 10000,
+                "stateTaxWithheld": 400
+              }
+            ]
+          },
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "TN",
+                "stateWages": 50000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.residentStatus": "non_resident",
+        "stateReturnsCalc.AR.lines.33": 1835,
+        "stateReturnsCalc.AR.lines.38": 1806,
+        "stateReturnsCalc.AR.lines.38A": 10000,
+        "stateReturnsCalc.AR.lines.38B": 60000,
+        "stateReturnsCalc.AR.lines.38C-x1000000": 166667,
+        "stateReturnsCalc.AR.lines.38D": 301,
+        "stateReturnsCalc.AR.totalTax": 301,
+        "stateReturnsCalc.AR.refund": 99
+      }
+    },
+    {
+      "id": "AR.2025.resident_pa_wages_ar1000tc_line2",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000TC_Instructions.pdf",
+      "sourceNote": "Two-state case. 2025 AR1000TC instructions, line 2 (the lesser of the outside states' actual tax liability and the other states' taxable income taxed at Arkansas rates, Steps 1-3); 2025 PA-40 (the finished Pennsylvania module's nonresident figure). Single Arkansas resident: Arkansas W-2 30,000 (AR withheld 1,000), Pennsylvania W-2 20,000 (PA withheld 614). AR1000F: line 8 = 50,000 = line 25; line 27 2,470; line 28 = 47,530; line 29, 2025 Regular Tax Table row 47,500-47,600: 1,434 = line 33 (Step 1). Step 2, the AR1000F redone without the Pennsylvania wages: line 25 = 30,000; line 28 = 27,530; table row 27,500-27,600: 27,550 x 3.9% - 419.96 = 654.49 = 654. Step 3 = 1,434 - 654 = 780. Pennsylvania tax 20,000 x 3.07% = 614. Line 2 = the lesser = 614. Line 36 = 614; line 37 = 29 + 614 = 643; line 38 = 1,434 - 643 = 791. Withholding 1,000: refund 209.",
+      "covers": [
+        "AR.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "AR",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 20000,
+                "stateTaxWithheld": 614
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 614,
+        "stateReturnsCalc.AR.lines.33": 1434,
+        "stateReturnsCalc.AR.lines.TC2-S1": 1434,
+        "stateReturnsCalc.AR.lines.TC2-S2": 654,
+        "stateReturnsCalc.AR.lines.TC2-S3": 780,
+        "stateReturnsCalc.AR.lines.TC2-tax": 614,
+        "stateReturnsCalc.AR.lines.TC-2": 614,
+        "stateReturnsCalc.AR.lines.36": 614,
+        "stateReturnsCalc.AR.lines.38": 791,
+        "stateReturnsCalc.AR.creditForOtherStates": 614,
+        "stateReturnsCalc.AR.totalTax": 791,
+        "stateReturnsCalc.AR.refund": 209
+      }
+    },
+    {
+      "id": "AR.2025.part_year_pa_wages_ar1000tc_line2",
+      "jurisdiction": "AR",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dfa.arkansas.gov/wp-content/uploads/2025_AR1000F_and_AR1000NR_Instructions.pdf",
+      "sourceNote": "Two-state case, part-year resident. 2025 AR1000F and AR1000NR Instructions pp. 12-15 ('After all allowable tax credits have been subtracted from the total tax, prorate the remaining balance'; line 36 includes AR1000TC) and the 2025 AR1000TC instructions, line 2 Steps 1-3; 2025 PA-40 (the Pennsylvania module's nonresident figure). Single; Arkansas January 1 - June 30, 2025 (181 of 365 days), Texas from July 1. W-2s: Arkansas 20,000 (AR withheld 600; Arkansas period), Pennsylvania 36,500 (worked in Pennsylvania all year, split by days: 18,100 in the Arkansas period, 18,400 in the Texas period), Texas 30,000 (Texas period). Column A: line 8 = 86,500 = line 25; line 28 = 86,500 - 2,470 = 84,030; line 29, row 84,000-84,100: 84,050 x 3.9% - 419.96 = 2,857.99 = 2,858 = line 33 (Step 1). Step 2 without the Pennsylvania wages received while an Arkansas resident (18,100; own reading for a part-year resident): line 25 = 68,400; line 28 = 65,930; row 65,900-66,000: 65,950 x 3.9% - 419.96 = 2,152.09 = 2,152. Step 3 = 706. Pennsylvania tax 36,500 x 3.07% = 1,120.55, counted on the 18,100 received while an Arkansas resident: 1,120.55 x 18,100 / 36,500 = 555.67 = 556 (own reading). Line 2 = 556; line 37 = 29 + 556 = 585; line 38 = 2,273. Column C (received as an Arkansas resident): 20,000 + 18,100 = 38,100. Line 38C = 38,100 / 86,500 = 0.440462; line 38D = 2,273 x 0.440462 = 1,001.17 = 1,001. Withholding 600: tax due 401.",
+      "covers": [
+        "AR.credit_other_states",
+        "AR.part_year",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "AR",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "AR",
+                "stateWages": 20000,
+                "stateTaxWithheld": 600
+              }
+            ]
+          },
+          {
+            "box1": 36500,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 36500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.AR.residentStatus": "part_year",
+        "stateReturnsCalc.PA.totalTax": 1121,
+        "stateReturnsCalc.AR.lines.33": 2858,
+        "stateReturnsCalc.AR.lines.TC2-S2": 2152,
+        "stateReturnsCalc.AR.lines.TC2-S3": 706,
+        "stateReturnsCalc.AR.lines.TC2-tax": 556,
+        "stateReturnsCalc.AR.lines.TC-2": 556,
+        "stateReturnsCalc.AR.lines.38": 2273,
+        "stateReturnsCalc.AR.lines.C-25": 38100,
+        "stateReturnsCalc.AR.lines.38C-x1000000": 440462,
+        "stateReturnsCalc.AR.lines.38D": 1001,
+        "stateReturnsCalc.AR.totalTax": 1001,
+        "stateReturnsCalc.AR.amountOwed": 401
+      }
     }
   ]
 }
