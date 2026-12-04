@@ -3649,6 +3649,71 @@
       }
     },
     {
+      "id": "WI.2025.resident_pa_capital_gain_os_exclusion",
+      "jurisdiction": "WI",
+      "year": 2025,
+      "kind": "worked_example",
+      "source": "https://www.revenue.wi.gov/TaxForms2025/2025-ScheduleOS-Inst.pdf",
+      "sourceNote": "Schedule OS instructions 2025, line 19 caution and Example 1 ('You filed an Illinois income tax return and reported a $10,000 gain on the sale of property held more than one year. For Wisconsin tax purposes, you claim the 30% capital gain exclusion. The amount of income taxable by both Wisconsin and the other state is $7,000'), here with Pennsylvania as the other state. Full-year Wisconsin resident, single; Wisconsin W-2 60,000 (2,500 withheld); Pennsylvania W-2 1,000 (work in Pennsylvania); long-term capital gain 10,000 on property in Pennsylvania (assigned to PA). Pennsylvania nonresident PA-40: compensation 1,000 + class 5 gain 10,000 = 11,000 x 3.07% = 337.70 -> 338 (PA-40 in whole dollars, booklet p. 4 rounding). Schedule WD: line 17 = 18 = 19 = 10,000, line 20 = 3,000 (30%), line 26 = 3,000; Form 1 line 7 = 71,000 - 3,000 = 68,000. Schedule OS: line 19 = 11,000 - 3,000 = 8,000; line 20 = 11,000; line 21 = 8,000 / 11,000 = 0.7273; line 22 = 338; line 23 = 0.7273 x 338 = 245.83 -> 246; line 30 = 8,000; line 31 = 68,000; line 32 = 8,000 / 68,000 = 0.1176; line 34 = 0.1176 x the Wisconsin net tax (over 2,100 at this income) is more than 246; line 38 = 246 = Form 1 line 20.",
+      "covers": [
+        "WI.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "WI",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "WI",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2500
+              }
+            ]
+          },
+          {
+            "box1": 1000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 1000
+              }
+            ]
+          }
+        ],
+        "otherIncome": {
+          "capitalGains": {
+            "shortTerm": 0,
+            "longTerm": 10000
+          }
+        },
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "capital",
+            "state": "PA"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 338,
+        "stateReturnsCalc.WI.lines.WD-26": 3000,
+        "stateReturnsCalc.WI.lines.7": 68000,
+        "stateReturnsCalc.WI.lines.OS-PA-19-exclusion": 3000,
+        "stateReturnsCalc.WI.lines.OS-PA-19": 8000,
+        "stateReturnsCalc.WI.lines.OS-PA-20": 11000,
+        "stateReturnsCalc.WI.lines.OS-PA-21-x10000": 7273,
+        "stateReturnsCalc.WI.lines.OS-PA-22": 338,
+        "stateReturnsCalc.WI.lines.OS-PA-23": 246,
+        "stateReturnsCalc.WI.lines.OS-PA-31": 68000,
+        "stateReturnsCalc.WI.lines.OS-PA-32-x10000": 1176,
+        "stateReturnsCalc.WI.lines.OS-PA-38": 246,
+        "stateReturnsCalc.WI.lines.20": 246
+      }
+    },
+    {
       "id": "WI.2025.resident_il_rent_os",
       "jurisdiction": "WI",
       "year": 2025,
