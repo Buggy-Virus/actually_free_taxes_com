@@ -2,6 +2,8 @@
  * Local framework (WP-L1) checks that are not tax cases: the registry, who owes a local tax (from the residency inputs,
  * never W-2 box 20), year support, rate tables loaded on demand, credit ordering, the refund or balance due of a local
  * return, the summary counting each local return once, and the box 19 passthrough of states with no local module.
+ * WP-L2: school districts as a second answer of residence, locality codes kept by their form before a table loads, "Name
+ * (code)" answers of the searchable inputs, and the passthrough module of a regime not figured yet.
  *
  * The checks use a test-only regime ("Testville", in Arizona, a state with no local income tax), registered only while
  * they run, never a real one. Tax results of the real regimes are cases in coverage/cases/local/XX.json.
@@ -12,7 +14,8 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import { calculateTaxes, SUPPORTED_TAX_YEARS } from '../tax-engine.js';
 import { STATE_MODULES } from '../state-rules/index.js';
-import { localModules, localitiesOf, registerLocalModule, unregisterLocalModule } from '../local-rules/index.js';
+import { localModules, localitiesOf, registerLocalModule, schoolDistrictsOf, unregisterLocalModule } from '../local-rules/index.js';
+import { passthroughModule } from '../local-rules/passthrough.js';
 import { buildLocalCalcBlocks } from '../local-rules/engine.js';
 import { resolveLocality } from '../local-rules/residence.js';
 import { forgetLocalTable, getLocalTable, loadAllLocalTables, loadLocalTables, provideLocalTable, registerLocalTable } from '../local-rules/tables.js';
@@ -241,9 +244,9 @@ async function main() {
     });
     assert.ok(!localModules().some(m => m.state === 'AZ'), 'the test regime is taken out again');
     // 11. A state with no local module keeps the W-2 box 19 passthrough: the local line copies box 19 (nets to zero).
-    const passthrough = calculateTaxes(makeState({ year: 2025, residentState: 'OH', w2s: [{ box1: 50000, states: [{ state: 'OH', stateWages: 50000, stateTaxWithheld: 1000, localWages: 50000, localTaxWithheld: 1250, localityName: 'COLUMBUS' }] }] }));
-    if (!localModules().some(m => m.state === 'OH')) {
-        const oh = passthrough.stateReturnsCalc.find(r => r.state === 'OH');
+    const passthrough = calculateTaxes(makeState({ year: 2025, residentState: 'MO', w2s: [{ box1: 50000, states: [{ state: 'MO', stateWages: 50000, stateTaxWithheld: 1000, localWages: 50000, localTaxWithheld: 1250, localityName: 'KANSAS CITY' }] }] }));
+    if (!localModules().some(m => m.state === 'MO')) {
+        const oh = passthrough.stateReturnsCalc.find(r => r.state === 'MO');
         assert.strictEqual(oh.localTaxLiability, 1250);
         const line = passthrough.unifiedSummaryCalc.lines.find(l => l.jurisdiction.includes('local (W-2 box 19, not figured)'));
         assert.ok(line && line.taxLiability === 1250 && line.withholding === 1250);
@@ -254,6 +257,53 @@ async function main() {
     provideLocalTable({ id: 'zz-inline', title: 'x', sources: [], retrieved: '2026-12-04', data: 1 });
     assert.strictEqual(getLocalTable('zz-inline').data, 1);
     forgetLocalTable('zz-inline');
+    // 13. WP-L2: a second answer of residence (school district), codes kept by their form, "Name (code)", passthrough.
+    assert.strictEqual(resolveLocality('Testville (TESTVILLE)', [{ code: 'TESTVILLE', name: 'Testville' }]), 'TESTVILLE');
+    assert.strictEqual(resolveLocality('123456', [], [/^\d{6}$/]), '123456', 'a code of the module\'s form is kept before its table loads');
+    assert.strictEqual(resolveLocality('12345', [], [/^\d{6}$/]), 'OTHER');
+    const districtsModule = {
+        regime: 'AZ.district', id: 'AZ-district', state: 'AZ', name: 'District tax', form: 'Form D', filedWith: 'own_return',
+        localities: [], years: { 2025: { sources: [] } },
+        schoolDistricts: { list: () => [{ code: '0101', name: 'North SD' }, { code: '0102', name: 'South SD' }], pattern: /^\d{4}$/, label: 'District' },
+        applies: ctx => ctx.residence.periods.length ? true : false,
+        compute: ctx => ({
+            locality: ctx.residence.periods.map(p => `${p.schoolDistrict}:${p.days}`).join(','), localityName: '', residentStatus: 'resident',
+            base: { label: 'x', amount: 0 }, taxBeforeCredits: 0, credits: [], otherTaxes: [], payments: [], lines: {}, steps: [], notes: [],
+        }),
+        panels: [],
+    };
+    const passModule = passthroughModule({
+        regime: 'AZ.pass', id: 'AZ-pass', state: 'AZ', name: 'Pass tax', form: 'Form P', years: [2025],
+        claims: d => d.localityName === 'PASS', why: 'it is a test.',
+    });
+    registerLocalModule(districtsModule);
+    registerLocalModule(passModule);
+    try {
+        assert.deepStrictEqual(schoolDistrictsOf('AZ').list.map(d => d.code), ['0101', '0102']);
+        const sdOf = (o) => run(o).localReturnsCalc.find(l => l.id === 'AZ-district').locality;
+        assert.strictEqual(sdOf({ residentSchoolDistrict: 'North SD' }), '0101:365');
+        assert.strictEqual(sdOf({ residentSchoolDistrict: 'South SD (0102)' }), '0102:365');
+        assert.strictEqual(sdOf({ residentSchoolDistrict: '0999' }), '0999:365', 'a district number not in the list is kept (the module decides)');
+        assert.strictEqual(sdOf({}), 'null:365', 'no answer is null, never a guess');
+        assert.strictEqual(sdOf({
+            residencyPeriods: [{ id: 1, state: 'AZ', schoolDistrict: '0101', from: '2025-01-01', to: '2025-06-30' }, { id: 2, state: 'AZ', from: '2025-07-01', to: '2025-12-31' }],
+            residentSchoolDistrict: 'South SD',
+        }), '0101:181,0102:184', 'each period has its own district; the last falls back to the year-end answer');
+        // The passthrough claims only its own box 19 amounts and shows them as tax and payment (net zero), once in the totals.
+        const both = run({ w2s: [{ box1: 60000, states: [{ state: 'AZ', stateWages: 60000, stateTaxWithheld: 1500, localWages: 60000, localTaxWithheld: 300, localityName: 'PASS' }, { state: 'AZ', stateWages: 0, stateTaxWithheld: 0, localWages: 0, localTaxWithheld: 0, localityName: 'OTHER' }] }] });
+        const pass = both.localReturnsCalc.find(l => l.id === 'AZ-pass');
+        assert.strictEqual(pass.totalTax, 300);
+        assert.strictEqual(pass.withholding, 300);
+        assert.strictEqual(pass.refund + pass.amountOwed, 0);
+        assert.ok(pass.notes.some(n => n.includes('not figured yet')));
+        assert.strictEqual(both.unifiedSummaryCalc.totalLocalLiability, 300);
+        assert.ok(!run({ w2s: w2(300, 'ELSEWHERE') }).localReturnsCalc.some(l => l.id === 'AZ-pass'), 'box 19 of another regime is not claimed');
+    }
+    finally {
+        unregisterLocalModule('AZ-district');
+        unregisterLocalModule('AZ-pass');
+    }
+    console.log('✓ School districts as a second residence answer, code patterns, "Name (code)" and the passthrough module');
     console.log('\nLocal framework checks passed.');
 }
 main().catch(e => { console.error(e); process.exit(1); });

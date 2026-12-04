@@ -1,6 +1,6 @@
 import { inputNode, opNode, compileFormulaToLines } from '../formula-graph.js';
 import { collectStateDocuments, r2 } from '../state-rules/common.js';
-import { localitiesOf, localModules } from './index.js';
+import { localitiesOf, localityPatternsOf, localModules, schoolDistrictsOf } from './index.js';
 import { localResidence } from './residence.js';
 import { isLocalTableLoaded } from './tables.js';
 export const money = (n) => {
@@ -143,7 +143,7 @@ export function localContext(run, state, localReturns) {
         stateReturn: run.stateReturns.find(r => r.state === code),
         stateReturns: run.stateReturns,
         localReturns,
-        residence: localResidence(run.input, run.plan, code, localitiesOf(code)),
+        residence: localResidence(run.input, run.plan, code, localitiesOf(code), localityPatternsOf(code), schoolDistrictsOf(code) || undefined),
         plan: run.plan,
         documents: collectStateDocuments(run.input, code, run.residentState),
         panels: (run.input.statePanels || []).filter(p => (p.state || '').toUpperCase() === code),

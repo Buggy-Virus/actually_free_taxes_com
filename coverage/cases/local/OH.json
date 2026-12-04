@@ -1,0 +1,444 @@
+{
+ "jurisdiction": "OH",
+ "cases": [
+  {
+   "id": "OH.2025.sd100_traditional_big_walnut",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/sd100-bundle.pdf",
+   "sourceNote": "2025 SD 100, full-year resident of Big Walnut LSD (2101), traditional base at .0075 (booklet pp. 49-56). Single, W-2 60,000: IT 1040 line 3 60,000, line 4 2,150 (see OH.2025.single_60k). SD 100 line 1 60,000, 2 0, 3 60,000, 4 2,150, 5 57,850; line 22A = line 5 (full-year resident) 57,850, 23A 57,850, 25A = 57,850 x .0075 = 433.88 = 434; lines 27A, 28, 6, 8, 10 = 434. School district tax withheld 400 (box 20 \"SD 2101\"): line 16 tax due 34.",
+   "covers": [
+    "OH.school_district.rates_and_base"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentSchoolDistrict": "2101",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1500,
+        "localWages": 60000,
+        "localTaxWithheld": 400,
+        "localityName": "SD 2101"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-school_district.lines.1": 60000,
+    "localReturnsCalc.OH-school_district.lines.3": 60000,
+    "localReturnsCalc.OH-school_district.lines.4": 2150,
+    "localReturnsCalc.OH-school_district.lines.5": 57850,
+    "localReturnsCalc.OH-school_district.lines.22A": 57850,
+    "localReturnsCalc.OH-school_district.lines.25A": 434,
+    "localReturnsCalc.OH-school_district.lines.28": 434,
+    "localReturnsCalc.OH-school_district.lines.10": 434,
+    "localReturnsCalc.OH-school_district.lines.11": 400,
+    "localReturnsCalc.OH-school_district.lines.16": 34,
+    "localReturnsCalc.OH-school_district.amountOwed": 34,
+    "localReturnsCalc.OH-school_district.residentStatus": "resident",
+    "stateReturnsCalc.OH.refund": 283
+   }
+  },
+  {
+   "id": "OH.2025.sd100_earned_income_senior_with_city_tax",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/sd100-bundle.pdf",
+   "sourceNote": "2025 SD 100, full-year resident of Hillsdale LSD (0302), earned income base at .0125. Single, 66 at the end of 2025, W-2 70,000. Line 3 70,000, line 4 2,150 (MAGI 40,001-80,000), line 5 67,850. Line 29A wages 70,000 (Form 1040 line 1z), 30A 0, 31A 70,000, 32A 70,000, 33A 70,000, 35A = 875; senior citizen credit 36A $50 (65 or older at year end, \"$50 per district\"); 37A = 825 = line 7 = line 10. SD withheld 875 (box 20 \"SD 0302\"): overpayment and refund 50. The other box 19 amount (1,400, box 20 COLUMBUS) is municipal tax, not figured: copied as the municipal tax and its payment as before.",
+   "covers": [
+    "OH.school_district.rates_and_base",
+    "OH.municipal.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentSchoolDistrict": "Hillsdale LSD",
+    "taxpayer": {
+     "dateOfBirth": "1959-03-01"
+    },
+    "w2s": [
+     {
+      "box1": 70000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 70000,
+        "stateTaxWithheld": 1500,
+        "localWages": 70000,
+        "localTaxWithheld": 1400,
+        "localityName": "COLUMBUS"
+       },
+       {
+        "state": "OH",
+        "stateWages": 0,
+        "stateTaxWithheld": 0,
+        "localWages": 70000,
+        "localTaxWithheld": 875,
+        "localityName": "SD 0302"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-school_district.lines.5": 67850,
+    "localReturnsCalc.OH-school_district.lines.29A": 70000,
+    "localReturnsCalc.OH-school_district.lines.31A": 70000,
+    "localReturnsCalc.OH-school_district.lines.32A": 70000,
+    "localReturnsCalc.OH-school_district.lines.33A": 70000,
+    "localReturnsCalc.OH-school_district.lines.35A": 875,
+    "localReturnsCalc.OH-school_district.lines.36A": 50,
+    "localReturnsCalc.OH-school_district.lines.37A": 825,
+    "localReturnsCalc.OH-school_district.lines.7": 825,
+    "localReturnsCalc.OH-school_district.lines.11": 875,
+    "localReturnsCalc.OH-school_district.lines.19": 50,
+    "localReturnsCalc.OH-school_district.lines.21": 50,
+    "localReturnsCalc.OH-school_district.refund": 50,
+    "localReturnsCalc.OH-school_district.totalTax": 825,
+    "localReturnsCalc.OH-municipal.totalTax": 1400,
+    "localReturnsCalc.OH-municipal.withholding": 1400,
+    "localReturnsCalc.OH-municipal.refund": 0,
+    "localReturnsCalc.OH-municipal.amountOwed": 0
+   }
+  },
+  {
+   "id": "OH.2025.booklet_hannah_part_year_traditional",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+   "sourceNote": "Booklet 2025 \"Guidance for Part-Year Residents of a School District\", Example 1: Hannah moved into a traditional tax base district on September 1; residency factor .3342 (122 days / 365); SD 100 line 5 65,000; line 22 = 65,000 x .3342 = 21,723. Here: single, W-2 67,150 (line 3 67,150 - exemption 2,150 = 65,000), lived in Hilliard CSD (no income tax) until August 31 and in Big Walnut LSD (2101, .0075 traditional) from September 1. Line 25A = 21,723 x .0075 = 162.92 = 163; no withholding: 163 due.",
+   "covers": [
+    "OH.school_district.nonresident_and_part_year",
+    "OH.school_district.rates_and_base"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentSchoolDistrict": "Big Walnut LSD (2101)",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "OH",
+      "schoolDistrict": "Hilliard CSD",
+      "from": "2025-01-01",
+      "to": "2025-08-31"
+     },
+     {
+      "id": 2,
+      "state": "OH",
+      "from": "2025-09-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 67150,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 67150,
+        "stateTaxWithheld": 1500,
+        "localWages": 0,
+        "localTaxWithheld": 0,
+        "localityName": ""
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-school_district.lines.5": 65000,
+    "localReturnsCalc.OH-school_district.lines.22A": 21723,
+    "localReturnsCalc.OH-school_district.lines.23A": 21723,
+    "localReturnsCalc.OH-school_district.lines.25A": 163,
+    "localReturnsCalc.OH-school_district.lines.6": 163,
+    "localReturnsCalc.OH-school_district.lines.16": 163,
+    "localReturnsCalc.OH-school_district.amountOwed": 163,
+    "localReturnsCalc.OH-school_district.residentStatus": "part_year"
+   }
+  },
+  {
+   "id": "OH.2025.booklet_eric_angela_part_year_earned",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+   "sourceNote": "Booklet 2025 \"Guidance for Part-Year Residents of a School District\", Example 2: Eric and Angela moved into an earned income tax base district on June 1 (residency factor .5863, 214 days / 365), MAGI 166,000; Eric's wages as a resident 58,000 (line 29, specifically identified), Angela's self-employment 89,000 x .5863 = 52,181 (line 30), line 32 = 58,000 + 52,181 - 5,277 = 104,904. Entered as the amounts received while resident. Here the district is Hillsdale LSD (0302, .0125): line 31 = 110,181, line 33 = lesser of 31 and 32 = 104,904, line 35 = 104,904 x .0125 = 1,311.30 = 1,311. W-2s 100,000 and 66,000 make the MAGI 166,000.",
+   "covers": [
+    "OH.school_district.nonresident_and_part_year"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "OH",
+    "residentSchoolDistrict": "0302",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "OH",
+      "schoolDistrict": "Hilliard CSD",
+      "from": "2025-01-01",
+      "to": "2025-05-31"
+     },
+     {
+      "id": 2,
+      "state": "OH",
+      "from": "2025-06-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "w2s": [
+     {
+      "box1": 100000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 100000,
+        "stateTaxWithheld": 0,
+        "localWages": 0,
+        "localTaxWithheld": 0,
+        "localityName": ""
+       }
+      ]
+     },
+     {
+      "box1": 66000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 66000,
+        "stateTaxWithheld": 0,
+        "localWages": 0,
+        "localTaxWithheld": 0,
+        "localityName": ""
+       }
+      ],
+      "owner": "spouse"
+     }
+    ],
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "OH",
+      "section": "credits",
+      "itemKey": "oh-sd-amounts",
+      "amount": 0,
+      "rows": [
+       {
+        "id": 1,
+        "district": "0302",
+        "wages": 58000,
+        "selfEmployment": 52181,
+        "magi": 104904
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-school_district.lines.3": 166000,
+    "localReturnsCalc.OH-school_district.lines.29A": 58000,
+    "localReturnsCalc.OH-school_district.lines.30A": 52181,
+    "localReturnsCalc.OH-school_district.lines.31A": 110181,
+    "localReturnsCalc.OH-school_district.lines.32A": 104904,
+    "localReturnsCalc.OH-school_district.lines.33A": 104904,
+    "localReturnsCalc.OH-school_district.lines.35A": 1311,
+    "localReturnsCalc.OH-school_district.lines.7": 1311,
+    "localReturnsCalc.OH-school_district.amountOwed": 1311
+   }
+  },
+  {
+   "id": "OH.2025.sd_not_answered",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+   "sourceNote": "Booklet 2025 \"General Information for the SD 100\": every Ohio resident lives in a school district, and the tax depends on it. No school district chosen: the SD 100 is not figured (a \"not figured\" return naming the 300 of school district withholding left out), never a silent zero.",
+   "covers": [
+    "OH.school_district.rates_and_base"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1500,
+        "localWages": 60000,
+        "localTaxWithheld": 300,
+        "localityName": "SD 2101"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-school_district.supported": false,
+    "localReturnsCalc.OH-school_district.totalPayments": 0,
+    "localReturnsCalc.OH-school_district.totalTax": 0
+   }
+  },
+  {
+   "id": "OH.2025.sd_withheld_in_error_nonresident",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+   "sourceNote": "Booklet 2025 \"What If My Employer Withheld School District Tax in Error?\": the SD 100 refunds school district tax withheld from someone with no liability. Full-year West Virginia resident (school district 9999) with an Ohio W-2 of 40,000 and 120 withheld for \"SD 0302\": SD 100 lines 6-10 = 0, line 11 = 120, refund 120.",
+   "covers": [
+    "OH.school_district.nonresident_and_part_year"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "WV",
+    "w2s": [
+     {
+      "box1": 40000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 40000,
+        "stateTaxWithheld": 600,
+        "localWages": 40000,
+        "localTaxWithheld": 120,
+        "localityName": "SD 0302"
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-school_district.lines.10": 0,
+    "localReturnsCalc.OH-school_district.lines.11": 120,
+    "localReturnsCalc.OH-school_district.lines.21": 120,
+    "localReturnsCalc.OH-school_district.refund": 120,
+    "localReturnsCalc.OH-school_district.residentStatus": "non_resident"
+   }
+  },
+  {
+   "id": "OH.2024.sd100_line_numbers_2024",
+   "jurisdiction": "OH",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2024/it1040-booklet.pdf",
+   "sourceNote": "2024 IT 1040 / SD 100 booklet (the 2024 SD 100 form could not be fetched): lines from 13 on are one higher than 2025 (13 amount previously paid, 14 total payments, 17 tax due, 19 total amount due; traditional schedule 23-29). Single, W-2 60,000, Big Walnut LSD (2101, .0075 T in the 2024 list): line 5 57,850 (see OH.2024.single_60k), 23A 57,850, 26A = 433.88 = 434, line 29 = 434, line 6 = 434; nothing withheld: line 17 tax due 434.",
+   "covers": [
+    "OH.school_district.rates_and_base"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentSchoolDistrict": "2101",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1500,
+        "localWages": 0,
+        "localTaxWithheld": 0,
+        "localityName": ""
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-school_district.lines.5": 57850,
+    "localReturnsCalc.OH-school_district.lines.23A": 57850,
+    "localReturnsCalc.OH-school_district.lines.26A": 434,
+    "localReturnsCalc.OH-school_district.lines.29": 434,
+    "localReturnsCalc.OH-school_district.lines.6": 434,
+    "localReturnsCalc.OH-school_district.lines.17": 434,
+    "localReturnsCalc.OH-school_district.lines.19": 434,
+    "localReturnsCalc.OH-school_district.amountOwed": 434
+   }
+  },
+  {
+   "id": "OH.2025.bowling_green_before_change",
+   "jurisdiction": "OH",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+   "sourceNote": "2025 booklet school district list: Bowling Green CSD (8701) .0050 traditional. Single, W-2 60,000: line 5 57,850, line 25A = 57,850 x .0050 = 289.25 = 289.",
+   "covers": [
+    "OH.school_district.rates_and_base"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentSchoolDistrict": "Bowling Green CSD",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1500,
+        "localWages": 0,
+        "localTaxWithheld": 0,
+        "localityName": ""
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-school_district.lines.25A": 289,
+    "localReturnsCalc.OH-school_district.lines.10": 289
+   }
+  },
+  {
+   "id": "OH.2026.bowling_green_rate_change",
+   "jurisdiction": "OH",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/employer_withholding/2025-2026%20NYP%20Updates/School_Districts_2026.pdf",
+   "sourceNote": "\"Updated School Districts, Effective January 1, 2026\" (employer withholding, Rev. 3/26): Bowling Green CSD (8701) rate change to 1.25%, traditional base. Single, W-2 60,000: 2026 line 5 57,850 (see OH.2026.single_60k); line 25A = 57,850 x .0125 = 723.13 = 723. The 2026 SD 100 is not published: the 2025 form is used, with a note.",
+   "covers": [
+    "OH.school_district.rates_and_base"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "OH",
+    "residentSchoolDistrict": "8701",
+    "w2s": [
+     {
+      "box1": 60000,
+      "states": [
+       {
+        "state": "OH",
+        "stateWages": 60000,
+        "stateTaxWithheld": 1500,
+        "localWages": 0,
+        "localTaxWithheld": 0,
+        "localityName": ""
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.OH-school_district.lines.22A": 57850,
+    "localReturnsCalc.OH-school_district.lines.25A": 723,
+    "localReturnsCalc.OH-school_district.lines.10": 723
+   }
+  }
+ ]
+}

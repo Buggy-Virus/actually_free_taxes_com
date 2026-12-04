@@ -11,12 +11,13 @@
       "form": "Municipal return of the home city (RITA Form 37, CCA Form IR-25, or the city's own form)",
       "authority": "https://thefinder.tax.ohio.gov/StreamlineSalesTaxWeb/Download/MuniRateTableInstructions.aspx",
       "status": "passthrough",
-      "engineFile": "src/state-rules/oh.ts",
-      "engineAnchor": "label: 'OH local / school district tax (copied from W-2 box 19",
-      "testAnchor": null,
-      "gap": "Liability equals Box 19 for Ohio residents, so the city balance is always $0. Needs: residence municipality and each work municipality (by Box 20 or address, using the Ohio Finder FIPS-keyed rate table), each city's rate for the year (Columbus 2.5%, Cleveland 2.5%, Cincinnati 1.8%, Toledo 2.5%, Dayton 2.5%, Akron 2.5%, Youngstown 2.75%), and a return per home city. Non-residents of Ohio working in an Ohio city get $0 because nonresident-state returns never compute local tax.",
+      "engineFile": "src/local-rules/oh-municipal.ts",
+      "engineAnchor": "claims: d => !isSchoolDistrictDoc(d),",
+      "testAnchor": "OH.2025.sd100_earned_income_senior_with_city_tax",
+      "gap": "Not figured. Ohio W-2 box 19 amounts whose box 20 does not name a school district are copied as the municipal tax and its payment on an \"Ohio municipal income tax\" local return (net zero; src/local-rules/passthrough.ts), as the state return did before WP-L2. Needs: residence municipality and each work municipality (from the module's own inputs, not box 20), each municipality's rate for the year (the Ohio Finder rate table or RITA / CCA lists), and a return per home city. Non-residents of Ohio working in an Ohio city get the same copy of box 19.",
       "verified": null,
-      "notes": "Machine-readable rate data: the Ohio Finder downloadable municipal rate table (thefinder.tax.ohio.gov; instructions URL returned 404 on 2026-11-22) and RITA's Tax Rates table with export (https://www.ritaohio.com/TaxRatesTable, data did not load without a browser)."
+      "notes": "Machine-readable rate data: the Ohio Finder downloadable municipal rate table (thefinder.tax.ohio.gov; instructions URL returned 404 on 2026-11-22) and RITA's Tax Rates table with export (https://www.ritaohio.com/TaxRatesTable, data did not load without a browser).",
+      "testFile": "coverage/cases/local/OH.json"
     },
     {
       "id": "OH.municipal.resident_credit",
@@ -63,27 +64,65 @@
       "regime": "OH.school_district",
       "category": "rates",
       "tier": "core",
-      "title": "School district income tax by district of residence: 210 districts, 0.25% to 2.0%; traditional base (Ohio taxable income, about 70% of districts) or earned-income base (wages and self-employment income, about 30%)",
+      "title": "School district income tax (SD 100) by district of residence: 210 taxing districts in 2025 (212 in 2024, 214 in 2026), 0.25% to 2.0%; traditional base (MAGI less exemptions) or earned income base (wages and net earnings from self-employment, limited by MAGI); $50 senior citizen credit per district",
       "form": "Ohio SD 100 (filed with the Ohio Department of Taxation alongside IT 1040)",
       "authority": "https://www.lsc.ohio.gov/assets/organizations/legislative-service-commission/files/school-district-income-taxes-december-2025.pdf",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed, and Ohio W-2 school district withholding (Box 19 with an SD number in Box 20) is pooled into municipal Box 19 and treated as municipal liability. Needs the school district number of residence, the annual Ohio DOT rate list (marks traditional vs earned-income base), both base computations, SD 100 output and SD withholding/estimate crediting.",
-      "verified": { "date": "2026-11-22", "source": "https://www.lsc.ohio.gov/assets/organizations/legislative-service-commission/files/school-district-income-taxes-december-2025.pdf", "finding": "210 districts levy an income tax; rates 0.25% (lowest, 2 districts) to 2.0% (highest, 6 districts); 70% tax Ohio AGI-type base, 30% earned income." },
-      "notes": "Annual rate lists: https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/employer_withholding/2025-2026%20NYP%20Updates/School_Districts_2026.pdf and the 2025 equivalent (PDF, not opened). 2026 added six new levies and three rate changes per secondary sources."
+      "status": "implemented",
+      "testAnchor": "OH.2025.sd100_traditional_big_walnut",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/employer_withholding/2025-2026%20NYP%20Updates/School_Districts_2026.pdf",
+        "finding": "Rates and bases by district (src/local-rules/data/oh-school-district-rates.ts) read from the school district lists of the 2024 and 2025 IT 1040 / SD 100 booklets (pp. 49-56: 611 districts, 212 and 210 with an income tax) and, for 2026, the 2025 list with \"Updated School Districts, Effective January 1, 2026\" (6 new, 2 expired, 3 rate changes). Second-source checks: the 2025 employer withholding list (School_Districts_2025.pdf) equals the booklet list for all 210 taxing districts (number, rate, base), e.g. Big Walnut LSD 2101 .0075 T, Hillsdale LSD 0302 .0125 E, Bowling Green CSD 8701 .0050 T, Bluffton EVSD 0203 .0050 T, Geneva Area CSD 0404 .0125 E; the 2026 list's full tables of the 214 districts with an income tax equal the derived 2026 table (Bowling Green 1.25% T, Coldwater EVSD 1.00% T, Milton-Union EVSD 2.00% E, Westerville CSD 0.75% E new). The 2024 employer list (School_Districts_2024.pdf) returned 404, so 2024 has the booklet only."
+      },
+      "notes": "The 2026 SD 100 and booklet are not published (404 on 2026-12-04): the 2025 form is used for 2026 with a note on the return; the 2026 rates come from the employer withholding list. The 2024 SD 100 form could not be fetched; its line numbers (13 and up one higher than 2025) are from the 2024 booklet's line instructions.",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/local-rules/oh-school-district.ts",
+      "engineAnchor": "lines[k(25)] = dollars(lines[k(23)] * r.rate);",
+      "testFile": "coverage/cases/local/OH.json"
     },
     {
       "id": "OH.school_district.nonresident_and_part_year",
       "regime": "OH.school_district",
       "category": "residency",
       "tier": "situational",
-      "title": "SDIT applies only to residents of the district; part-year residents prorate; non-residents who work in the district owe nothing",
+      "title": "SD 100 only for residents of a taxing district, for income received while a resident: part-year residents of a district (residency factor = days / days in the year; prorated or exact amounts), full-year nonresidents of Ohio (9999) and residents of districts with no tax get back school district tax withheld in error",
       "form": "SD 100 (part-year district residency lines)",
       "authority": "https://tax.ohio.gov/individual/school-district-income-tax",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "No district residency input or part-year allocation. Employers sometimes withhold SDIT for non-residents incorrectly; those amounts must be refunded through SD 100.",
-      "verified": null
+      "status": "partial",
+      "testAnchor": "OH.2025.booklet_hannah_part_year_traditional",
+      "gap": "Spouses on a joint return with different school district residency dates are taken to have lived in the same districts (the booklet sends them to tax.ohio.gov/schooldistrict). Without entered amounts, lines 22, 29, 30 and 32 of a part-year district are the full-year amounts times the residency factor (the booklet's proration); amounts specifically identified must be entered in \"Ohio school district: amounts received while living in the district\".",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Booklet 2025 pp. 57-61: only residents of a taxing district owe it; Schedule of School District Residency with 9999 for nonresidency; withholding in error refunded on the SD 100; Example 1 (Hannah, .3342, 21,723) and Example 2 (Eric and Angela, .5863, 104,904)."
+      },
+      "engineFile": "src/local-rules/oh-school-district.ts",
+      "engineAnchor": "const pick = (key: string, whole: number) => entered(row[key]) ? dollars(num(row[key])) : (full ? whole : dollars(whole * factor));",
+      "testFile": "coverage/cases/local/OH.json"
+    },
+    {
+      "id": "OH.school_district.withholding_and_payments",
+      "regime": "OH.school_district",
+      "category": "withholding",
+      "tier": "core",
+      "title": "SD 100 lines 11-21: school district tax withheld (W-2 box 19 with the four-digit SD number in box 20), estimated and extension payments, credit carryforward, tax due or refund",
+      "form": "Ohio SD 100 lines 11-21; Schedule of School District Withholding",
+      "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/sd100-bundle.pdf",
+      "status": "partial",
+      "engineFile": "src/local-rules/oh-school-district.ts",
+      "engineAnchor": "const docs = ctx.documents.filter(d => d.localTaxWithheld > 0 && isSchoolDistrictDoc(d));",
+      "testAnchor": "OH.2025.sd_withheld_in_error_nonresident",
+      "testFile": "coverage/cases/local/OH.json",
+      "gap": "School district withholding is the Ohio W-2 box 19 amounts whose box 20 is \"SD\" and a number, a four-digit number, or contains \"SCHOOL\"; withholding shown only in W-2 box 14 is not read (enter it as a box 19 line with box 20 \"SD\" and the number). Not figured: line 9 interest penalty (IT/SD 2210), line 17 interest on late payment, the amended-return lines (2025 line 14, 2024 lines 13 and 15).",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
+        "finding": "Booklet 2025 p. 58: \"School district withholding is generally indicated by the four-digit school district number in box 20 or 14\"; line 12 estimated, extension and carryforward amounts; lines 16-21."
+      }
     }
   ]
 }

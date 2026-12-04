@@ -29,12 +29,13 @@
  * - Reciprocity: wages earned in Indiana, Kentucky, Michigan, Pennsylvania or West Virginia by an Ohio resident are not
  *   entered on IT RC, and a full-year nonresident of those states whose only Ohio income is wages does not file.
  *
- * Left to other packages: municipal and school district income taxes (WP-L2: W-2 box 19 is copied as before and kept out of the Ohio refund),
- * the IT/SD 2210 interest penalty and the return itself (WP-O3).
+ * Local taxes are their own returns (WP-L2): the school district income tax is the SD 100 (src/local-rules/oh-school-
+ * district.ts), which reads lines 3 and 4 and MAGI from this return; the municipal income tax copies W-2 box 19 as before
+ * (src/local-rules/oh-municipal.ts). Left to other packages: the IT/SD 2210 interest penalty and the return itself (WP-O3).
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
 import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { bracketTax, creditableReturns, dollars, localWithholding, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, otherStateBase, sourcedWhileResident, stateWithholding } from './common.js';
+import { bracketTax, creditableReturns, dollars, num, panelItems, panelRows, panelSum, paymentsFromPanel, paymentsPanel, pos, r2, otherStateBase, sourcedWhileResident, stateWithholding } from './common.js';
 import type { PartYearInfo } from './residency.js';
 
 const DOCS = 'https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual';
@@ -625,10 +626,10 @@ function computeOh(ctx: StateContext, rules: OhYearRules, py?: PartYearInfo): St
   osc.notes.forEach(n => notes.push(n));
   if (nonres) {
     notes.unshift(`Full-year nonresident: Form IT 1040 reports all of your income; the nonresident credit (Schedule IT NRC, Parts A and C) removes the tax on the part of Ohio AGI not earned or received in Ohio (Schedule of Credits line ${cl('38')}). A full-year nonresident does not take the resident credit.`);
-    notes.push('Ohio municipal income taxes on Ohio work are separate returns and are not figured here (local packages).');
+    notes.push('Ohio municipal income taxes on Ohio work are separate returns, shown as their own local returns.');
   } else if (py) {
     notes.unshift(`Part-year resident (Ohio ${py.label}): Form IT 1040 reports all of your income; the nonresident credit (Schedule IT NRC) removes the tax on the part of Ohio AGI not earned or received in Ohio (Schedule of Credits line ${cl('38')}).`);
-    notes.push('School district income tax (SD 100) of a part-year resident covers only the income received while living in the district (booklet "Guidance for Part-Year Residents of a School District"), and Ohio municipal income taxes are separate returns; neither is figured here (local packages).');
+    notes.push('School district income tax (SD 100) of a part-year resident covers only the income received while living in the district; it is figured on its own return (Ohio SD 100), as are Ohio municipal income taxes.');
   }
 
   const it = (k: string) => lineNo(num25, 'IT', k) || k;
@@ -643,7 +644,6 @@ function computeOh(ctx: StateContext, rules: OhYearRules, py?: PartYearInfo): St
     step('16', 'Refundable credits'), step('20', 'Tax due'), step('23', 'Overpayment'), step('26', 'Refund'),
   ];
 
-  const local = localWithholding(ctx);
   return {
     filingStatus: status.code,
     filingStatusLabel: status.label,
@@ -663,7 +663,6 @@ function computeOh(ctx: StateContext, rules: OhYearRules, py?: PartYearInfo): St
     // For another state's credit: the income Ohio taxes (IT NRC line 17 when the nonresident credit applies) and the tax
     // after the nonrefundable and nonresident credits, before the resident credit.
     creditBase: { income: N ? N['17'] : L['3'], tax: rcHome.tax },
-    localTax: local > 0 ? { liability: local, withheld: local, label: 'OH local / school district tax (copied from W-2 box 19; local returns are WP-L2)' } : undefined,
   };
 }
 

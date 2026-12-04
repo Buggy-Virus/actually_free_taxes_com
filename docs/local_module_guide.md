@@ -46,15 +46,31 @@ From the residency inputs, never from the name in W-2 box 20:
   `statusIn`, `daysIn`, `periodsIn`, `lastLocality`, `unanswered`.
 - Work location (a tax on wages earned in a place) comes from the module's own panels, for example the Yonkers days
   of each W-2 on Form Y-203.
+- WP-L2, a second answer of residence: a state where the school district is asked apart from the city (Ohio) sets
+  `schoolDistricts` on its module (`list`, the form of the codes, the input label). The inputs are
+  `TaxAppState.residentSchoolDistrict` and `ResidencyPeriod.schoolDistrict`; `ctx.residence` periods carry
+  `schoolDistrict`, with helpers `daysInDistrict` and `districtUnanswered`.
+- WP-L2, long lists: a module whose localities live in a rate table defines `localities` (or `schoolDistricts.list`)
+  as a getter over the loaded table and sets `localityPattern` (for example `/^\d{6}$/` for a PSD code), so a stored
+  code is kept while the table loads. Lists longer than 100 entries are a searchable input (`src/locality-input.ts`:
+  an `<input list>` with "Name (code)" options); the inputs store the code.
 
 W-2 box 20 may still say which local tax a box 19 amount paid (NYC or Yonkers), since both are entered on different
 lines of the state form. That classification of a payment is the only use of box 20.
+
+## A regime not figured yet, beside one that is
+
+Once a state has a local module, its state return no longer copies W-2 box 19, so a regime of that state that is not
+figured yet is registered with `passthroughModule` (`src/local-rules/passthrough.ts`): it claims the box 19 amounts its
+`claims(document)` picks (from the box 20 name), shows them as both the tax and the payment (net zero, the summary's
+local totals as before) and says why it is not figured. Example: Ohio municipal tax (`src/local-rules/oh-municipal.ts`)
+beside the SD 100. Replace it with the real module when the regime is done.
 
 ## Module shape
 
 See `src/local-rules/types.ts`. A module has `regime` (universe id), `id` (the regime id with `-` for `.`, since test
 paths split on dots), `state`, `name`, `form`, `filedWith`, `localities`, `years`, optional `tables`, `applies`,
-`compute` and `panels`. Panel keys start with the state code (`ny-nyc-...`, `md-local-...`) and are stored with the
+`compute` and `panels` (WP-L2: optional `localityPattern` and `schoolDistricts`). Panel keys start with the state code (`ny-nyc-...`, `md-local-...`) and are stored with the
 state's panels.
 
 ## Checklist

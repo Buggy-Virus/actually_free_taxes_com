@@ -417,18 +417,18 @@
       "title": "Municipal income tax and school district income tax",
       "form": "Municipal returns; SD 100",
       "authority": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
-      "status": "passthrough",
-      "gap": "W-2 box 19 is copied as the local liability and kept out of the Ohio refund, as before WP-S1. Municipal and SD 100 school district tax: WP-L2.",
+      "status": "partial",
+      "gap": "School district income tax is the SD 100 local return (OH.school_district, src/local-rules/oh-school-district.ts). Municipal income tax is not figured: Ohio W-2 box 19 not naming a school district is copied as the municipal tax and its payment on its own local return (OH.municipal passthrough), kept out of the Ohio refund as before.",
       "verified": {
         "date": "2026-11-30",
         "source": "https://dam.assets.ohio.gov/image/upload/tax.ohio.gov/forms/ohio_individual/individual/2025/it1040-booklet.pdf",
         "finding": "Municipal and school district income taxes are separate returns (SD 100 in the same booklet, municipal returns with RITA, CCA or the city)."
       },
       "notes": "Regime detail is in coverage/local/OH.json.",
-      "engineFile": "src/state-rules/oh.ts",
-      "engineAnchor": "localTax: local > 0 ? { liability: local, withheld: local, label: 'OH local / school district tax",
-      "testFile": "coverage/cases/states/OH.json",
-      "testAnchor": "OH.2025.payments_pte_local_tax"
+      "engineFile": "src/local-rules/oh-school-district.ts",
+      "engineAnchor": "regime: 'OH.school_district',",
+      "testFile": "coverage/cases/local/OH.json",
+      "testAnchor": "OH.2025.sd100_traditional_big_walnut"
     },
     {
       "id": "OH.withholding_payments",
