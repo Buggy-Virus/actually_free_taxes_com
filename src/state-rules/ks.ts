@@ -21,13 +21,14 @@
  * the federal child care credit, 17% of the federal EITC (the part over the tax is refundable), and for 2024 the food
  * sales tax credit.
  *
- * Part-year residents: Schedule S Part B (computeKsPartYear, WP-M1). Left to other packages: nonresident returns (WP-M2;
- * the nonresident tax below is the old approximation), the credit for taxes paid to other states (WP-M2: line 13 uses the old generic formula),
- * the local intangibles tax (WP-L3), the K-210 estimated tax penalty and the return itself (WP-O3).
+ * Part-year residents (WP-M1) and nonresidents (WP-M2): Schedule S Part B (computeKsPartYear). The credit for taxes paid
+ * to other states (WP-M2) is the Worksheet for Residents and the Worksheet for Part-Year Residents filing as Nonresidents
+ * (`ksOtherStateCredit`). Left to other packages: the local intangibles tax (WP-L3), the K-210 estimated tax penalty and
+ * the return itself (WP-O3).
  */
 import type { FilingStatus, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { creditableReturns, dollars, num, otherStateBase, panelRows, paymentsFromPanel, paymentsPanel, pos, sourcedWhileResident, stateWithholding } from './common.js';
 import { formRatio } from './residency.js';
 
 const KDOR = 'https://www.ksrevenue.gov/pdf';
@@ -290,7 +291,12 @@ function computeKs(ctx: StateContext, rules: KsYearRules): StateComputation {
   lines['12'] = lines['8'] + lines['11'];
 
   // ---- Lines 13-18: credits.
-  const osc = legacyOtherStateCredit(ctx, lines['12'], Math.max(0, lines['3']));
+  // Line 13: the Worksheet for Residents, one per state (a part-year or nonresident return takes its own worksheet below).
+  const osc: OtherStateCreditResult = ctx.residency === 'resident'
+    ? ksOtherStateCredit(ctx, rules, { tax: lines['12'], income: Math.max(0, lines['3']) })
+    : { total: 0, credited: [], lines: {}, notes: [] };
+  Object.assign(lines, osc.lines);
+  osc.notes.forEach(n => notes.push(n));
   lines['13'] = Math.min(lines['12'], dollars(osc.total));
   lines['14-federal'] = dollars(pos((fed.creditsCalc.form2441 || {})['11']));
   lines['14'] = dollars(lines['14-federal'] * rules.childCareRate);
@@ -350,7 +356,7 @@ function computeKs(ctx: StateContext, rules: KsYearRules): StateComputation {
 
   const nonref = (id: string, line: string, label: string, amount: number): StateCredit => ({ id, line, label, amount, refundable: false });
   const credits: StateCredit[] = [
-    nonref('other_states', '13', 'Credit for taxes paid to other states (generic formula until WP-M2)', lines['13']),
+    nonref('other_states', '13', 'Credit for taxes paid to other states', lines['13']),
     nonref('child_care', '14', 'Child and dependent care credit (50% of federal)', lines['14']),
     nonref('other_credits', '15', 'Other credits (schedules K-24 to K-94)', lines['15']),
     nonref('eitc', '17', 'Earned income tax credit (17% of federal)', lines['17']),
@@ -390,7 +396,78 @@ function computeKs(ctx: StateContext, rules: KsYearRules): StateComputation {
     steps,
     notes,
     creditedStates: osc.credited,
+    creditBase: { income: Math.max(0, lines['3']), tax: Math.max(0, lines['12'] - lines['14'] - lines['15']) },
   };
+}
+
+/** The home side of a Kansas credit worksheet: line 12 tax and Kansas AGI; a part-year return adds line B21. */
+export interface KsCreditHome extends OtherStateCreditHome {
+  /** Schedule S line B21 (modified Kansas source income): set on a part-year return. */
+  sourceIncome?: number;
+}
+
+/** A worksheet percentage ("____ %"): no rounding is printed; kept to four decimals of a percent as line B23 (own reading), at most 100%. */
+function ksPct(n: number, d: number): number {
+  return d > 0 ? Math.min(1, Math.max(0, Math.round(n / d * 1000000) / 1000000)) : (n > 0 ? 1 : 0);
+}
+
+/**
+ * Credit for taxes paid to other states (K-40 line 13), one worksheet per state. Sources, read 2026-12-04: the 2025 and
+ * 2024 Kansas Individual Income Tax booklets (ksrevenue.gov/pdf/ip25.pdf p. 7-8, ip24.pdf p. 7-8), the same worksheets
+ * both years (2026 uses the 2025 booklet).
+ *
+ * Worksheet for Residents: 1 the tax actually paid to the other state; 2 K-40 line 12; 3 the income derived from the
+ * other state and included in KAGI; 4 KAGI (line 3); 5 = 3 / 4; 6 = 2 x 5; 7 the lesser of 1 and 6.
+ *
+ * Worksheet for Part-Year Residents filing as Nonresidents: 1 the tax paid to the other state; 2 K-40 line 12; 3 the
+ * other state's adjusted source income; 4 Schedule S line B21; 5 the income earned in the other state while a Kansas
+ * resident and included in KAGI; 6 = 5 / 3; 7 = 1 x 6; 8 = 5 / 4; 9 = 2 x 8; 10 the lesser of 7 and 9.
+ *
+ * Nonresidents have no credit. The tax "including political subdivisions" is the state tax only: local earnings taxes
+ * (Kansas City, St. Louis) are outside this app.
+ */
+export function ksOtherStateCredit(ctx: StateContext, rules: KsYearRules, home: KsCreditHome): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (ctx.residency === 'nonresident') return out;
+  const py = ctx.residency === 'part_year';
+  const W: Record<string, number> = {};
+  creditableReturns(ctx).forEach(r => {
+    const base = otherStateBase(r);
+    const earned = Math.max(0, dollars(Math.min(base.income > 0 ? base.income : Infinity, sourcedWhileResident(ctx, r)['11'] || 0)));
+    if (earned <= 0) return;
+    const p = `OS-${r.state}`;
+    const paid = Math.max(0, dollars(base.tax));
+    const tax = Math.max(0, dollars(home.tax));
+    let credit: number;
+    let homeShare: number;
+    if (!py) {
+      const l4 = Math.max(0, dollars(home.income));
+      const l5 = ksPct(earned, l4);
+      const l6 = dollars(tax * l5);
+      credit = Math.min(paid, l6);
+      homeShare = l6;
+      Object.assign(W, { [`${p}-1`]: paid, [`${p}-2`]: tax, [`${p}-3`]: earned, [`${p}-4`]: l4, [`${p}-5-x1000000`]: Math.round(l5 * 1000000), [`${p}-6`]: l6, [`${p}-7`]: credit });
+    } else {
+      const l3 = Math.max(0, dollars(base.income > 0 ? base.income : earned));
+      const l4 = Math.max(0, dollars(home.sourceIncome ?? home.income));
+      const l6 = ksPct(earned, l3);
+      const l7 = dollars(paid * l6);
+      const l8 = ksPct(earned, l4);
+      const l9 = dollars(tax * l8);
+      credit = Math.min(l7, l9);
+      homeShare = l9;
+      Object.assign(W, { [`${p}-1`]: paid, [`${p}-2`]: tax, [`${p}-3`]: l3, [`${p}-4`]: l4, [`${p}-5`]: earned, [`${p}-6-x1000000`]: Math.round(l6 * 1000000),
+        [`${p}-7`]: l7, [`${p}-8-x1000000`]: Math.round(l8 * 1000000), [`${p}-9`]: l9, [`${p}-10`]: credit });
+    }
+    out.total += credit;
+    out.credited.push({ fromState: r.state, sourceTaxPaid: paid, homeAttributableTax: homeShare, creditAllowed: credit });
+  });
+  if (!out.credited.length) return out;
+  out.lines = W;
+  out.notes.push(py
+    ? 'Line 13 (Worksheet for Part-Year Residents filing as Nonresidents, one per state): the income earned in the other state while a Kansas resident, over the income that state taxed (its tax, as this app figures that return) and over your modified Kansas source income (line B21). Enclose a copy of each other state\'s return; W-2s alone are not accepted.'
+    : 'Line 13 (Worksheet for Residents, one per state): the lesser of the other state\'s tax, as this app figures that return, and your Kansas tax times the income from that state over your Kansas AGI. Enclose a copy of each other state\'s return; W-2s alone are not accepted. A local income or earnings tax also counts but is not figured here.');
+  return out;
 }
 
 /**
@@ -407,7 +484,9 @@ function computeKs(ctx: StateContext, rules: KsYearRules): StateComputation {
  * income (B20), B21 over Kansas AGI (B22) to B23, read as a percentage to four decimal places (100.0000 at most).
  */
 function computeKsPartYear(ctx: StateContext, rules: KsYearRules): StateComputation {
-  const py = ctx.partYear!;
+  // WP-M2: a nonresident files the same K-40 with Schedule S Part B, the Kansas column holding Kansas-source income only.
+  const nr = ctx.residency === 'nonresident';
+  const py = (nr ? ctx.nonresident : ctx.partYear)!;
   const fed = ctx.federal;
   const input = ctx.input;
   const LN = rules.lines;
@@ -474,7 +553,11 @@ function computeKsPartYear(ctx: StateContext, rules: KsYearRules): StateComputat
   lines['10'] = dollars(num(F['8']) * pct);
   lines['11'] = 0;
   lines['12'] = lines['10'];
-  lines['13'] = 0;
+  // Line 13: the Worksheet for Part-Year Residents filing as Nonresidents (none for a nonresident).
+  const osc: OtherStateCreditResult = nr ? { total: 0, credited: [], lines: {}, notes: [] }
+    : ksOtherStateCredit(ctx, rules, { tax: lines['12'], income: num(F['3']), sourceIncome: B['21'] });
+  Object.assign(lines, osc.lines);
+  lines['13'] = Math.min(lines['12'], dollars(osc.total));
   lines['14'] = 0;
   lines['15'] = Math.min(lines['12'], num(F['15']));
   lines['16'] = Math.max(0, lines['12'] - lines['13'] - lines['14'] - lines['15']);
@@ -496,16 +579,23 @@ function computeKsPartYear(ctx: StateContext, rules: KsYearRules): StateComputat
   Object.entries(B).forEach(([k, v]) => { lines[`B${k}`] = v; });
 
   // ---- Notes.
-  notes.unshift(`Part-year resident (Kansas ${py.label}): Form K-40 figures the tax on all your income (line 8) and Schedule S Part B keeps the part from Kansas sources and received while a Kansas resident (line 9, ${(pct * 100).toFixed(4)}%).`);
-  notes.push('Kansas taxes items "received while a Kansas resident" (Schedule S Part B). Items without a W-2 state line were split by days of residence: assign interest, dividends, gains and other items to the period in which you received them.');
+  if (nr) {
+    notes.unshift(`Nonresident: Form K-40 figures the tax on all your income (line 8) and Schedule S Part B keeps the part from Kansas sources (line 9, ${(pct * 100).toFixed(4)}%). A nonresident with Kansas-source income must file whatever the amount.`);
+    notes.push('Kansas source income of a nonresident: services performed in Kansas, Kansas gambling winnings, Kansas real or tangible property, a business carried on in Kansas, Kansas unemployment. Interest, dividends, gains on intangibles, annuities and retirement benefits are not Kansas source (booklet, Schedule S Part B). Only W-2 Kansas wages, Kansas rental property and items you assign to Kansas are counted.');
+    notes.push('Military pay of a nonresident servicemember stationed in Kansas, and the Kansas pay of a nonmilitary spouse there solely because of the orders, are subtracted on Schedule S line A15 (2024: A14): not figured here, so do not tag that pay to Kansas.');
+  } else {
+    notes.unshift(`Part-year resident (Kansas ${py.label}): Form K-40 figures the tax on all your income (line 8) and Schedule S Part B keeps the part from Kansas sources and received while a Kansas resident (line 9, ${(pct * 100).toFixed(4)}%).`);
+    notes.push('Kansas taxes items "received while a Kansas resident" (Schedule S Part B). Items without a W-2 state line were split by days of residence: assign interest, dividends, gains and other items to the period in which you received them.');
+  }
   if (B['20']) notes.push('Schedule S line B20: the Part A modifications are split to Kansas source income in the share of the income they relate to (typed modifications by days of residence). Enter your own if they differ.');
   if (B['17F'] || B['13F']) notes.push('Schedule S lines B13-B17: the federal adjustments are split to Kansas by the share of the income they relate to (student loan interest by days of residence; educator expenses, the early withdrawal penalty, alimony paid and moving by the share of Kansas income). Moving expenses for a move into Kansas count in full: adjust if that applies.');
   if (num(F['14']) || num(F['EITC-2']) || num(F[LN.food || ''])) notes.push('Kansas child and dependent care credit, earned income tax credit and the 2024 food sales tax credit are for full-year residents only: a part-year resident filing Schedule S Part B has none.');
   if (num(F['11'])) notes.push('Kansas tax on lump sum distributions (line 11) is for residents only and is left out of a part-year return.');
   if (num(F['15'])) notes.push('Other credits (line 15) are taken as entered: some Kansas credits are prorated for nonresidents and part-year residents on their own schedules.');
-  if (ctx.otherStateReturns.some(r => r.stateTaxLiability > 0)) notes.push('Credit for taxes paid to other states by part-year residents filing as nonresidents (worksheet, line 13) is not figured yet (WP-M2).');
+  osc.notes.forEach(n => notes.push(n));
 
   const credits: StateCredit[] = [];
+  if (lines['13'] > 0) credits.push({ id: 'other_states', line: '13', label: 'Credit for taxes paid to other states', amount: lines['13'], refundable: false });
   if (lines['15'] > 0) credits.push({ id: 'other_credits', line: '15', label: 'Other credits (schedules K-24 to K-94)', amount: lines['15'], refundable: false });
   if (num(F[LN.otherRefund]) > 0) credits.push({ id: 'refundable_credits', line: LN.otherRefund, label: 'Refundable part of other tax credits', amount: num(F[LN.otherRefund]), refundable: true });
   const step = (line: string, label: string): StateLine => ({ line, label, amount: lines[line] || 0 });
@@ -517,10 +607,11 @@ function computeKsPartYear(ctx: StateContext, rules: KsYearRules): StateComputat
     lines,
     steps: [step('1', 'Federal adjusted gross income'), step('3', 'Kansas adjusted gross income (all income)'), step('7', 'Taxable income'),
       step('8', 'Tax on all income'), step('B12K', 'Kansas-source income (B12)'), step('B21', 'Modified Kansas source income (B21)'),
-      step('9-x1000000', 'Nonresident percentage (x 1,000,000)'), step('10', 'Nonresident tax'), step('15', 'Other credits'),
+      step('9-x1000000', 'Nonresident percentage (x 1,000,000)'), step('10', 'Nonresident tax'), step('13', 'Credit for taxes paid to other states'), step('15', 'Other credits'),
       step(LN.balance, 'Total tax balance'), step(LN.totalRefundable, 'Withholding and payments'), step(LN.owe, 'Amount you owe'), step(LN.refund, 'Refund')],
     notes,
-    creditedStates: undefined,
+    creditedStates: osc.credited.length ? osc.credited : undefined,
+    creditBase: { income: Math.max(0, B['21']), tax: Math.max(0, lines['12'] - lines['15']) },
   };
 }
 
@@ -610,6 +701,8 @@ export const KS: StateModule<KsYearRules> = {
   years: KS_RULES,
   computeResident: computeKs,
   partYear: { method: 'income_ratio', form: 'Form K-40 with Schedule S Part B (part-year resident)', compute: computeKsPartYear },
+  nonresident: { method: 'income_ratio', form: 'Form K-40 with Schedule S Part B (nonresident)', compute: computeKsPartYear },
+  otherStateCredit: { form: 'K-40 line 13 (credit for taxes paid to other states worksheets)', compute: ksOtherStateCredit },
   // Pre-M2: Kansas-source income less the standard deduction (no exemption allowance, as the old table), on the rate
   // schedule for the status.
   legacyNonresidentTax: (sourced, status, rules) => {
@@ -618,7 +711,8 @@ export const KS: StateModule<KsYearRules> = {
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: ksScheduleTax(taxable, ks, rules), deduction };
   },
-  // Kansas has no reciprocal agreements.
+  // Kansas has no reciprocal agreements: employers withhold Kansas tax on all pay for services performed in Kansas
+  // (KW-100 Withholding Tax Guide), and a nonresident with Kansas-source income must file whatever the amount (ip25 p. 3).
   reciprocalWith: [],
   panels: PANELS,
 };

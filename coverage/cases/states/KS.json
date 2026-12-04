@@ -2059,6 +2059,246 @@
         "stateReturnsCalc.KS.totalTax": 0,
         "stateReturnsCalc.KS.refund": 100
       }
+    },
+    {
+      "id": "KS.2025.nonresident_tx_k40_schedule_s_part_b",
+      "jurisdiction": "KS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "sourceNote": "Form K-40 2025 with Schedule S Part B, nonresident (booklet p. 3: nonresidents with Kansas-source income must file; lines 8-12 p. 7; Part B pp. 12-13). Single Texas resident all year: Kansas W-2 30,000 (Kansas withheld 900), Texas W-2 20,000. Line 1 = line 3 = 50,000; line 4 standard deduction 3,605; line 5 exemption 9,160; line 7 = 37,235; line 8 from the 2025 Tax Table row 37,201-37,250 (single) = 1,990. Schedule S Part B: B1 Federal 50,000 / Kansas 30,000 (services performed in Kansas); B12 = 50,000 / 30,000; no adjustments or modifications; B21 = 30,000; B22 = 50,000; B23 = 60.0000%. Line 9 = 60.0000; line 10 = 1,990 x 60% = 1,194 = line 12; line 13 none (nonresident); line 18 = 1,194. Withholding 900: owe 294.",
+      "covers": [
+        "KS.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 30000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 20000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.KS.residentStatus": "non_resident",
+        "stateReturnsCalc.KS.lines.3": 50000,
+        "stateReturnsCalc.KS.lines.7": 37235,
+        "stateReturnsCalc.KS.lines.8": 1990,
+        "stateReturnsCalc.KS.lines.B12K": 30000,
+        "stateReturnsCalc.KS.lines.B21": 30000,
+        "stateReturnsCalc.KS.lines.9-x1000000": 600000,
+        "stateReturnsCalc.KS.lines.10": 1194,
+        "stateReturnsCalc.KS.lines.12": 1194,
+        "stateReturnsCalc.KS.lines.13": 0,
+        "stateReturnsCalc.KS.totalTax": 1194,
+        "stateReturnsCalc.KS.amountOwed": 294
+      }
+    },
+    {
+      "id": "KS.2025.resident_pa_wages_worksheet_for_residents",
+      "jurisdiction": "KS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "sourceNote": "Two-state case. 2025 K-40 booklet p. 7, line 13 and the Worksheet for Residents (1 tax paid to the other state; 2 K-40 line 12; 3 income derived from the other state and included in KAGI; 4 KAGI; 5 = 3 / 4; 6 = 2 x 5; 7 the lesser of 1 and 6); 2025 PA-40 (the finished Pennsylvania module's nonresident figure, 20,000 x 3.07% = 614). Single Kansas resident: Kansas W-2 30,000 (Kansas withheld 1,200), Pennsylvania W-2 20,000 (PA withheld 614). K-40: line 3 = 50,000; line 7 = 50,000 - 3,605 - 9,160 = 37,235; line 8 Tax Table row 37,201-37,250 single = 1,990 = line 12. Worksheet (Pennsylvania): 1 = 614; 2 = 1,990; 3 = 20,000; 4 = 50,000; 5 = 40%; 6 = 796; 7 = 614 = line 13. Line 16 = 1,376; no EITC (no federal EITC at 50,000); line 18 = 1,376. Withholding 1,200: owe 176.",
+      "covers": [
+        "KS.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "KS",
+        "w2s": [
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 30000,
+                "stateTaxWithheld": 1200
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 20000,
+                "stateTaxWithheld": 614
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 614,
+        "stateReturnsCalc.KS.lines.12": 1990,
+        "stateReturnsCalc.KS.lines.OS-PA-1": 614,
+        "stateReturnsCalc.KS.lines.OS-PA-2": 1990,
+        "stateReturnsCalc.KS.lines.OS-PA-3": 20000,
+        "stateReturnsCalc.KS.lines.OS-PA-4": 50000,
+        "stateReturnsCalc.KS.lines.OS-PA-5-x1000000": 400000,
+        "stateReturnsCalc.KS.lines.OS-PA-6": 796,
+        "stateReturnsCalc.KS.lines.OS-PA-7": 614,
+        "stateReturnsCalc.KS.lines.13": 614,
+        "stateReturnsCalc.KS.creditForOtherStates": 614,
+        "stateReturnsCalc.KS.lines.16": 1376,
+        "stateReturnsCalc.KS.totalTax": 1376,
+        "stateReturnsCalc.KS.amountOwed": 176
+      }
+    },
+    {
+      "id": "KS.2024.resident_pa_wages_kansas_limit",
+      "jurisdiction": "KS",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.ksrevenue.gov/pdf/ip24.pdf",
+      "sourceNote": "Two-state case where the Kansas limit (worksheet line 6) is the smaller. 2024 K-40 booklet, Worksheet for Residents (the same lines as 2025); 2024 PA-40 nonresident (20,000 x 3.07% = 614). Single Kansas resident: Kansas W-2 5,000 (Kansas withheld 100), Pennsylvania W-2 20,000 (PA withheld 614). K-40: line 3 = 25,000; line 7 = 25,000 - 3,605 - 9,160 = 12,235; line 8 2024 Tax Table row 12,201-12,250 single = 636 = line 12. Worksheet (Pennsylvania): 1 = 614; 2 = 636; 3 = 20,000; 4 = 25,000; 5 = 80%; 6 = 636 x 80% = 508.80 = 509; 7 = 509 = line 13. Line 16 = 127; no federal EITC at 25,000 without children; line 18 = 127. Withholding 100: owe 27.",
+      "covers": [
+        "KS.credit_other_states"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "KS",
+        "w2s": [
+          {
+            "box1": 5000,
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 5000,
+                "stateTaxWithheld": 100
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 20000,
+                "stateTaxWithheld": 614
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 614,
+        "stateReturnsCalc.KS.lines.12": 636,
+        "stateReturnsCalc.KS.lines.OS-PA-5-x1000000": 800000,
+        "stateReturnsCalc.KS.lines.OS-PA-6": 509,
+        "stateReturnsCalc.KS.lines.OS-PA-7": 509,
+        "stateReturnsCalc.KS.lines.13": 509,
+        "stateReturnsCalc.KS.totalTax": 127,
+        "stateReturnsCalc.KS.amountOwed": 27
+      }
+    },
+    {
+      "id": "KS.2025.part_year_pa_wages_worksheet_part_year",
+      "jurisdiction": "KS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "sourceNote": "Two-state part-year case. 2025 K-40 booklet p. 8, Worksheet for Part-Year Residents filing as Nonresidents (1 tax paid to the other state; 2 K-40 line 12; 3 the other state's adjusted source income; 4 Schedule S line B21; 5 income earned in the other state while a Kansas resident; 6 = 5 / 3; 7 = 1 x 6; 8 = 5 / 4; 9 = 2 x 8; 10 the lesser of 7 and 9); 2025 PA-40 nonresident (10,000 x 3.07% = 307). Single: Kansas resident January 1 - June 30, then Texas. Kansas W-2 20,000 (Kansas withheld 700), Pennsylvania W-2 10,000 earned on assignment while a Kansas resident (PA withheld 307), Texas W-2 25,000 after the move. K-40: line 3 = 55,000; line 7 = 55,000 - 3,605 - 9,160 = 42,235; line 8 Tax Table row 42,201-42,250 single = 2,269. Schedule S Part B: B1 Federal 55,000 / Kansas 30,000 (all wages received while a Kansas resident); B21 = 30,000; B22 = 55,000; B23 = 54.5455%. Line 10 = 2,269 x 54.5455% = 1,237.64 = 1,238 = line 12. Worksheet (Pennsylvania): 1 = 307; 2 = 1,238; 3 = 10,000; 4 = 30,000; 5 = 10,000; 6 = 100%; 7 = 307; 8 = 33.3333%; 9 = 412.67 = 413; 10 = 307 = line 13. Line 16 = 931 = line 18. Withholding 700: owe 231.",
+      "covers": [
+        "KS.credit_other_states",
+        "KS.part_year"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "TX",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "KS",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "TX",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "KS",
+                "stateWages": 20000,
+                "stateTaxWithheld": 700
+              }
+            ]
+          },
+          {
+            "box1": 10000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 10000,
+                "stateTaxWithheld": 307
+              }
+            ]
+          },
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "TX",
+                "stateWages": 25000
+              }
+            ]
+          }
+        ],
+        "incomeAssignments": [
+          {
+            "id": 1,
+            "item": "w2:1",
+            "periodId": 1,
+            "state": "PA"
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 307,
+        "stateReturnsCalc.KS.residentStatus": "part_year",
+        "stateReturnsCalc.KS.lines.8": 2269,
+        "stateReturnsCalc.KS.lines.B21": 30000,
+        "stateReturnsCalc.KS.lines.9-x1000000": 545455,
+        "stateReturnsCalc.KS.lines.12": 1238,
+        "stateReturnsCalc.KS.lines.OS-PA-1": 307,
+        "stateReturnsCalc.KS.lines.OS-PA-3": 10000,
+        "stateReturnsCalc.KS.lines.OS-PA-4": 30000,
+        "stateReturnsCalc.KS.lines.OS-PA-5": 10000,
+        "stateReturnsCalc.KS.lines.OS-PA-6-x1000000": 1000000,
+        "stateReturnsCalc.KS.lines.OS-PA-7": 307,
+        "stateReturnsCalc.KS.lines.OS-PA-8-x1000000": 333333,
+        "stateReturnsCalc.KS.lines.OS-PA-9": 413,
+        "stateReturnsCalc.KS.lines.OS-PA-10": 307,
+        "stateReturnsCalc.KS.lines.13": 307,
+        "stateReturnsCalc.KS.totalTax": 931,
+        "stateReturnsCalc.KS.amountOwed": 231
+      }
     }
   ]
 }

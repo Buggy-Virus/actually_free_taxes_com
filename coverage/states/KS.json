@@ -221,39 +221,51 @@
     {
       "id": "KS.credit_other_states",
       "category": "credit_other_states",
-      "title": "Credit for taxes paid to other states and foreign countries",
-      "form": "Form K-40 (credit for taxes paid to other states)",
+      "title": "Credit for taxes paid to other states (K-40 line 13 worksheets)",
+      "form": "K-40 line 13: Worksheet for Residents lines 1-7; Worksheet for Part-Year Residents filing as Nonresidents lines 1-10",
       "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['12'], Math.max(0, lines['3']));",
-      "gap": "Line 13 uses the old generic ratio until WP-M2. The Worksheet for Residents limits the credit to the lesser of the tax paid to the other state (including its localities) and Kansas tax x (other-state income / KAGI); the foreign tax credit has its own limit.",
+      "engineAnchor": "export function ksOtherStateCredit(ctx: StateContext, rules: KsYearRules, home: KsCreditHome): OtherStateCreditResult {",
+      "gap": "Both worksheets are figured per state for 2024, 2025 and 2026: residents (line 1 the other state's tax, line 6 = K-40 line 12 x the income from that state over KAGI, the lesser) and part-year residents (line 7 = the other state's tax x the income earned there while a Kansas resident over that state's adjusted source income, line 9 = line 12 x the same income over line B21, the lesser). Remaining: the percentage lines print no rounding rule and are kept to four decimals of a percent as B23 (own reading), at most 100%; the double-taxed income is the AGI-level income received while a Kansas resident and sourced to that state, at most the income that state taxed; the other state's tax and income are as this app figures that return; local income or earnings taxes (counted by the worksheet as tax paid to a political subdivision) are outside this app; the foreign tax credit worksheet (a foreign country's tax less the federal foreign tax credit, put on line 1) is not figured; the tax paid by an S corporation or partnership for a resident member is not counted.",
       "verified": {
-        "date": "2026-11-30",
+        "date": "2026-12-04",
         "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
-        "finding": "Pp. 7-8: Worksheet for Residents lines 1-7, Foreign Tax Credit worksheet, worksheet for part-year residents."
+        "finding": "Read 2026-12-04: 2025 booklet (ip25.pdf) pp. 7-8 and 2024 booklet (ip24.pdf) pp. 7-8, the same worksheets. Line 13: no entry for income from a state without an income tax; the credit cannot exceed the tax liability on the other state's return (not the withholding); enclose the other state's return. Worksheet for Residents lines 1-7 (line 5 = 3 / 4, line 6 = 2 x 5, line 7 lesser of 1 and 6). Worksheet for Part-Year Residents filing as Nonresidents lines 1-10 (6 = 5 / 3, 7 = 1 x 6, 8 = 5 / 4, 9 = 2 x 8, 10 lesser of 7 and 9). Nonresidents (never resident in the year) have no credit."
       },
-      "engineFile": "src/state-rules/ks.ts"
+      "engineFile": "src/state-rules/ks.ts",
+      "testFile": "coverage/cases/states/KS.json",
+      "testAnchor": "KS.2025.resident_pa_wages_worksheet_for_residents"
     },
     {
       "id": "KS.reciprocity",
       "category": "reciprocity",
       "title": "Reciprocal agreements",
-      "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+      "authority": "https://www.ksrevenue.gov/pdf/kw100.pdf",
       "status": "not_applicable",
-      "verified": null,
-      "notes": "Kansas has no reciprocal wage agreements; no STATE_TAX_RULES entry lists KS."
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.ksrevenue.gov/pdf/kw100.pdf",
+        "finding": "Read 2026-12-04: Kansas Withholding Tax Guide KW-100 (Rev. 10-24): 'Employers in other states are required to withhold Kansas income tax when the employee is a Kansas resident or when wages paid are for services performed in Kansas'; nonresident withholding is by the Kansas share of hours or games; no reciprocal agreement is mentioned. The 2024 and 2025 K-40 booklets mention none either."
+      },
+      "notes": "Kansas has no reciprocal wage agreements: employers withhold Kansas tax from pay for services performed in Kansas with no exception for residents of another state (KW-100), and nonresidents with Kansas-source income must file whatever the amount (ip25 p. 3). No module lists KS in `reciprocalWith`."
     },
     {
       "id": "KS.nonresident_sourcing",
       "category": "nonresident_sourcing",
-      "title": "Nonresident K-40 with Schedule S Part B (tax on all income x KS percentage)",
-      "form": "Schedule S Part B",
+      "title": "Nonresident K-40 with Schedule S Part B (tax on all income x Kansas-source percentage)",
+      "form": "Form K-40 lines 1-12; Schedule S Part B lines B1-B23",
       "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "Engine taxes KS-source wages less the standard deduction only (no exemption allowance). KS computes tax on total income as if a resident and multiplies by KS-source / total income (Schedule S Part B).",
-      "verified": null,
-      "engineFile": "src/state-rules/ks.ts"
+      "engineAnchor": "nonresident: { method: 'income_ratio', form: 'Form K-40 with Schedule S Part B (nonresident)', compute: computeKsPartYear },",
+      "gap": "A nonresident's K-40 is figured with the part-year computation (`computeKsPartYear`, nonresident flag) for 2024, 2025 and 2026: the tax on all income (lines 1-8), Schedule S Part B with the Kansas column holding Kansas-source income, B23 to four decimals of a percent, line 10 = line 8 x line 9 = line 12; no lump sum tax, child care credit, EITC, food sales tax credit or credit for other states (residents only, or part-year residents only). Remaining: only W-2 Kansas wages, Kansas rental property and items assigned to Kansas are Kansas source (business, gambling and unemployment income need an assignment); B13-B17 adjustments by the share of the income they relate to (typed modifications, student loan interest by days of residence, so none for a nonresident); the line A15 subtraction for a nonresident servicemember's military pay and a nonmilitary spouse's Kansas pay is not figured (a note says not to tag that pay to Kansas); B23 read as a percentage to four decimals (own reading of 'round the result to the fourth decimal place').",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
+        "finding": "Read 2026-12-04: 2025 and 2024 Kansas Individual Income Tax booklets (ip25.pdf, ip24.pdf). P. 3: nonresidents with Kansas-source income must file whatever the amount; nonresident servicemembers subtract military pay on line A15. Pp. 6-7: lines 8-12 (line 9 from B23, line 10 = 8 x 9, line 11 residents only, line 12 = line 10 for a nonresident). Pp. 12-13: Kansas source income (services in Kansas, Kansas gambling, Kansas property, business in Kansas, Kansas unemployment; not interest, dividends, intangible gains, annuities or retirement of a nonresident), B13-B17 adjustments as they apply to Kansas income, B23 = B21 / B22 rounded to the fourth decimal place, not over 100.0000. No 2026 booklet yet: 2026 uses the 2025 rules."
+      },
+      "engineFile": "src/state-rules/ks.ts",
+      "testFile": "coverage/cases/states/KS.json",
+      "testAnchor": "KS.2025.nonresident_tx_k40_schedule_s_part_b"
     },
     {
       "id": "KS.part_year",
@@ -262,7 +274,7 @@
       "form": "Form K-40 lines 9-18; Schedule S Part B lines B1-B23",
       "authority": "https://www.ksrevenue.gov/pdf/ip25.pdf",
       "status": "partial",
-      "gap": "Schedule S Part B is figured for part-year residents for 2024, 2025 and 2026 (2026 with the 2025 booklet and the module's provisional 2026 figures): the K-40 tax on all income (line 8), B1-B11 federal and Kansas columns from the residency split (W-2 state lines; other items by days unless assigned), B13-B17 adjustments (IRA and HSA by earned income, self-employment lines by self-employment income, student loan interest by days, the rest by the B12 ratio), B20 the Part A modifications in the share of the income they relate to (typed ones by days), B23 = B21 / B22 as a percentage to four decimal places, line 10 = line 8 x line 9 = line 12; no lump sum tax, child care credit, EITC or (2024) food sales tax credit (residents only). Remaining: B23 is read as a percentage to four decimals ('100.0000'), my reading of 'round the result to the fourth decimal place'; B14-B16 (penalty, alimony paid by the payer's Kansas ratio, moving into Kansas in full) are not separated from the other adjustments; typed modifications by days; other credits (line 15) taken as entered; the credit for taxes paid to other states by part-year residents filing as nonresidents is WP-M2; the local intangibles tax is WP-L3.",
+      "gap": "Schedule S Part B is figured for part-year residents for 2024, 2025 and 2026 (2026 with the 2025 booklet and the module's provisional 2026 figures): the K-40 tax on all income (line 8), B1-B11 federal and Kansas columns from the residency split (W-2 state lines; other items by days unless assigned), B13-B17 adjustments (IRA and HSA by earned income, self-employment lines by self-employment income, student loan interest by days, the rest by the B12 ratio), B20 the Part A modifications in the share of the income they relate to (typed ones by days), B23 = B21 / B22 as a percentage to four decimal places, line 10 = line 8 x line 9 = line 12; no lump sum tax, child care credit, EITC or (2024) food sales tax credit (residents only). Remaining: B23 is read as a percentage to four decimals ('100.0000'), my reading of 'round the result to the fourth decimal place'; B14-B16 (penalty, alimony paid by the payer's Kansas ratio, moving into Kansas in full) are not separated from the other adjustments; typed modifications by days; other credits (line 15) taken as entered; the credit for taxes paid to other states (line 13) is the Worksheet for Part-Year Residents filing as Nonresidents (see KS.credit_other_states); the local intangibles tax is WP-L3.",
       "verified": {
         "date": "2026-12-02",
         "source": "https://www.ksrevenue.gov/pdf/ip25.pdf",
