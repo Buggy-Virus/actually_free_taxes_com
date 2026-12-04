@@ -2627,6 +2627,228 @@
         "stateReturnsCalc.MS.totalTax": 922,
         "stateReturnsCalc.MS.amountOwed": 22
       }
+    },
+    {
+      "id": "MS.2025.nonresident_fl_form_80205",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "2025 Resident, Non-Resident and Part-Year Resident Income Tax Instructions p. 14 ('Non-Residents and Part-Year Residents': lines 13a-15b, the deduction and exemptions prorated by Mississippi income over income from all sources, not over 100%; 'Only the Mississippi income is taxable'), p. 22 Schedule of Tax Computation (0% on the first $10,000, 4.4% above); Form 80-205 2025. Single Florida resident all year: Mississippi W-2 40,000 (MS withheld 1,500), Florida W-2 30,000. Page 2 line 50: all sources 70,000, Mississippi 40,000 = line 67 = lines 13b and 13a. Line 13c = 40,000 / 70,000 = 57.142857%. Line 14a standard deduction 2,300, 14b = 1,314.29 = 1,314. Line 15a exemption 6,000, 15b = 3,428.57 = 3,429. Line 19 = 40,000 - 1,314 - 3,429 = 35,257; line 20 = 25,257 x 4.4% = 1,111.31 = 1,111. Withheld 1,500: refund 389.",
+      "covers": [
+        "MS.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "w2s": [
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 40000,
+                "stateTaxWithheld": 1500
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MS.residentStatus": "non_resident",
+        "stateReturnsCalc.MS.lines.50": 70000,
+        "stateReturnsCalc.MS.lines.MS-50": 40000,
+        "stateReturnsCalc.MS.lines.13a": 40000,
+        "stateReturnsCalc.MS.lines.13b": 70000,
+        "stateReturnsCalc.MS.lines.14b": 1314,
+        "stateReturnsCalc.MS.lines.15b": 3429,
+        "stateReturnsCalc.MS.lines.19A": 35257,
+        "stateReturnsCalc.MS.lines.20": 1111,
+        "stateReturnsCalc.MS.totalTax": 1111,
+        "stateReturnsCalc.MS.refund": 389
+      }
+    },
+    {
+      "id": "MS.2024.nonresident_tn_mfj_two_dependents",
+      "jurisdiction": "MS",
+      "year": 2024,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "sourceNote": "2024 instructions p. 14 (lines 13-15 for Form 80-205), pp. 5-6 (married exemption 12,000, 1,500 per dependent; married standard deduction 4,600), p. 22 (4.7% above $10,000). Married filing jointly, Tennessee residents all year, two children; only the taxpayer has wages: Mississippi W-2 50,000 (MS withheld 1,800), Tennessee W-2 30,000. Line 13a 50,000, 13b 80,000, 13c 62.5%. Line 14b = 4,600 x 62.5% = 2,875. Line 15a = 12,000 + 2 x 1,500 = 15,000; 15b = 9,375. Line 19 = 50,000 - 2,875 - 9,375 = 37,750; line 20 = 27,750 x 4.7% = 1,304.25 = 1,304. Withheld 1,800: refund 496.",
+      "covers": [
+        "MS.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "married_joint",
+        "residentState": "TN",
+        "w2s": [
+          {
+            "box1": 50000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 50000,
+                "stateTaxWithheld": 1800
+              }
+            ]
+          },
+          {
+            "box1": 30000,
+            "states": [
+              {
+                "state": "TN",
+                "stateWages": 30000
+              }
+            ]
+          }
+        ],
+        "dependents": {
+          "childrenCount": 2
+        }
+      },
+      "expect": {
+        "stateReturnsCalc.MS.residentStatus": "non_resident",
+        "stateReturnsCalc.MS.lines.13a": 50000,
+        "stateReturnsCalc.MS.lines.13b": 80000,
+        "stateReturnsCalc.MS.lines.14b": 2875,
+        "stateReturnsCalc.MS.lines.15a": 15000,
+        "stateReturnsCalc.MS.lines.15b": 9375,
+        "stateReturnsCalc.MS.lines.20": 1304,
+        "stateReturnsCalc.MS.totalTax": 1304,
+        "stateReturnsCalc.MS.refund": 496
+      }
+    },
+    {
+      "id": "MS.2025.resident_pa_wages_form_80160",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80160258%201.pdf",
+      "sourceNote": "Two-state case. 2025 Form 80-160 and its line instructions (lines 1-12; the line 5 field is a percent to two decimals); 2025 instructions p. 7 line 18 (three limitations of Miss. Code Ann. 27-7-77); 2025 PA-40 (the finished Pennsylvania module's nonresident figure). Single Mississippi resident: Mississippi W-2 60,000 (MS withheld 2,000), Pennsylvania W-2 20,000 (PA withheld 614). Form 80-105: AGI 80,000 - standard deduction 2,300 - exemption 6,000 = 71,700; line 17 = 61,700 x 4.4% = 2,714.80 = 2,715. Form 80-160, Pennsylvania column: line 1 20,000, lines 2-3 0, line 4 20,000; column 6 20,000; line 5 100%; line 6 column A 10,000 at 0%; line 7 column A 10,000, column B 440; line 8 = 440; line 9 PA tax 20,000 x 3.07% = 614; line 10 = 440; line 11 = 2,715; line 12 = 440. Line 18 = 440; line 20 = 2,275; withheld 2,000: amount due 275.",
+      "covers": [
+        "MS.credit_other_states",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "MS",
+        "w2s": [
+          {
+            "box1": 60000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 60000,
+                "stateTaxWithheld": 2000
+              }
+            ]
+          },
+          {
+            "box1": 20000,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 20000,
+                "stateTaxWithheld": 614
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.PA.totalTax": 614,
+        "stateReturnsCalc.MS.lines.17": 2715,
+        "stateReturnsCalc.MS.lines.160-PA-1": 20000,
+        "stateReturnsCalc.MS.lines.160-PA-4": 20000,
+        "stateReturnsCalc.MS.lines.160-PA-5-x10000": 10000,
+        "stateReturnsCalc.MS.lines.160-6A": 10000,
+        "stateReturnsCalc.MS.lines.160-7A": 10000,
+        "stateReturnsCalc.MS.lines.160-7B": 440,
+        "stateReturnsCalc.MS.lines.160-PA-8": 440,
+        "stateReturnsCalc.MS.lines.160-PA-9": 614,
+        "stateReturnsCalc.MS.lines.160-PA-10": 440,
+        "stateReturnsCalc.MS.lines.160-11": 2715,
+        "stateReturnsCalc.MS.lines.160-12": 440,
+        "stateReturnsCalc.MS.lines.18": 440,
+        "stateReturnsCalc.MS.creditForOtherStates": 440,
+        "stateReturnsCalc.MS.totalTax": 2275,
+        "stateReturnsCalc.MS.amountOwed": 275
+      }
+    },
+    {
+      "id": "MS.2025.part_year_pa_wages_no_form_80160",
+      "jurisdiction": "MS",
+      "year": 2025,
+      "kind": "hand_calculation",
+      "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+      "sourceNote": "Two-state case. 2025 instructions p. 7: line 18, the credit for income tax paid to another state, is 'not applicable on the Non-Resident Return' (Form 80-205, which part-year residents file, p. 4). Mississippi resident January 1 to June 30, 2025, then Florida: Mississippi W-2 25,000, Pennsylvania W-2 36,500 (PA tax 36,500 x 3.07% = 1,120.55 = 1,121), Florida W-2 40,000. No Form 80-160 credit on the part-year Form 80-205.",
+      "covers": [
+        "MS.credit_other_states",
+        "MS.part_year",
+        "PA.nonresident_sourcing"
+      ],
+      "input": {
+        "filingStatus": "single",
+        "residentState": "FL",
+        "residencyPeriods": [
+          {
+            "id": 1,
+            "state": "MS",
+            "from": "2025-01-01",
+            "to": "2025-06-30"
+          },
+          {
+            "id": 2,
+            "state": "FL",
+            "from": "2025-07-01",
+            "to": "2025-12-31"
+          }
+        ],
+        "w2s": [
+          {
+            "box1": 25000,
+            "states": [
+              {
+                "state": "MS",
+                "stateWages": 25000,
+                "stateTaxWithheld": 900
+              }
+            ]
+          },
+          {
+            "box1": 36500,
+            "states": [
+              {
+                "state": "PA",
+                "stateWages": 36500
+              }
+            ]
+          },
+          {
+            "box1": 40000,
+            "states": [
+              {
+                "state": "FL",
+                "stateWages": 40000
+              }
+            ]
+          }
+        ]
+      },
+      "expect": {
+        "stateReturnsCalc.MS.residentStatus": "part_year",
+        "stateReturnsCalc.PA.totalTax": 1121,
+        "stateReturnsCalc.MS.creditForOtherStates": 0
+      }
     }
   ]
 }

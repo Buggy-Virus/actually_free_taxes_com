@@ -207,25 +207,31 @@
       "category": "credit_other_states",
       "title": "Credit for tax paid to another state",
       "form": "Form 80-160",
-      "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80160258%201.pdf",
       "status": "partial",
-      "engineAnchor": "const osc = legacyOtherStateCredit(ctx, lines['17'], Math.max(0, agiA + agiB));",
-      "gap": "Line 18 uses the old generic ratio until WP-M2. Form 80-160 limits the credit to the Mississippi tax, the tax actually paid, and the other state's taxable income at the highest applicable Mississippi rate.",
+      "engineAnchor": "export function msOtherStateCredit(",
+      "gap": "Form 80-160 is figured for full-year residents (Form 80-105 line 18): per state line 1 the income the other state taxes, line 4 its taxable income (lines 2-3 the difference), column 6 the total; line 5 each state's share to four places (the form's field is a percent to two decimals); lines 6-7 the first $10,000 of column 6 at 0% and the rest at the year's rate, times line 5; line 9 the other state's tax as the app figures it (after its credits); line 10 the lesser, line 12 the lesser of the total and line 17. Not on Form 80-205 (nonresidents and part-year residents), as the instructions say. Remaining: a state is counted only when it holds income received while a Mississippi resident (own reading of 'income earned therein and taxed by Mississippi'); more than three states need a second form (noted, all are figured together).",
       "verified": {
-        "date": "2026-11-30",
-        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
-        "finding": "P. 7 line 18: Miss. Code Ann. 27-7-77 three limitations; Form 80-160 and the other state's return must be attached."
+        "date": "2026-12-04",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80160258%201.pdf",
+        "finding": "Form 80-160 2024 (80160248.pdf) and 2025 (80160258 1.pdf) with their line instructions, read 2026-12-04: same lines both years, the rate 4.7% (2024) and 4.4% (2025); legal residents only; lines 1-12 as figured; the fillable form formats line 5 as a percent with two decimals (AFNumber_Format(2,...)) and the amounts as whole dollars. 2025 instructions p. 7 line 18: the three limitations of Miss. Code Ann. 27-7-77, 'any income tax credits allowed by another state will not be treated as taxes actually paid', not applicable on the Non-Resident Return."
       },
-      "engineFile": "src/state-rules/ms.ts"
+      "engineFile": "src/state-rules/ms.ts",
+      "testFile": "coverage/cases/states/MS.json",
+      "testAnchor": "MS.2025.resident_pa_wages_form_80160"
     },
     {
       "id": "MS.reciprocity",
       "category": "reciprocity",
       "title": "No reciprocal agreements",
-      "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
+      "authority": "https://www.dor.ms.gov/sites/default/files/business/89700251.pdf",
       "status": "not_applicable",
-      "notes": "Mississippi has no reciprocal wage agreements; the engine's MS rule correctly lists none.",
-      "verified": null
+      "notes": "Mississippi has no reciprocal wage agreements; the engine lists none. Pub 89-700-25 section 5 subjects a nonresident's wages for services performed in Mississippi to withholding with no exception for any state.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.dor.ms.gov/sites/default/files/business/89700251.pdf",
+        "finding": "Pub 89-700-25-1 (Rev. 08/25), Income Tax Withholding Rules, read 2026-12-04: section 5 'Treatment of Residents and Nonresidents' (nonresident employees are subject to Mississippi withholding on wages for services performed within Mississippi; residents working in another state are withheld unless the other state requires withholding); no reciprocal agreement is named there or in the 2024 and 2025 individual instructions."
+      }
     },
     {
       "id": "MS.nonresident_sourcing",
@@ -234,10 +240,16 @@
       "form": "Form 80-205",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100241.pdf",
       "status": "partial",
-      "engineAnchor": "legacyNonresidentTax: (sourced, status, rules) => {",
-      "gap": "On Form 80-205 nonresidents prorate the standard/itemized deduction and exemptions by the ratio of MS income to total income. The engine gives nonresidents the full standard deduction and no exemptions, and has no exemption proration.",
-      "verified": null,
-      "engineFile": "src/state-rules/ms.ts"
+      "engineAnchor": "const py = (nonres ? ctx.nonresident : ctx.partYear)!;",
+      "gap": "Form 80-205 for nonresidents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures on the 2025 form) by the part-year computation with the engine's nonresident split: page 2 Total Income From All Sources and Mississippi Income ONLY (each line times the Mississippi-sourced part of the federal income it is built from: W-2 state lines, Mississippi property and business), adjustments prorated by the line 50 ratio (National Guard pay in full up to the Mississippi wages), line 13c (kept to six decimals of the percentage, as the part-year return reads the form's field; the instructions state no rounding), the standard or itemized deduction and the exemptions times 13c, a combined return's line 68 split, the Schedule of Tax Computation, Form 80-401 credits in full. Remaining: interest, dividends and other intangible income follow the engine's sourcing (normally the home state); itemized deductions are the full-year Form 80-108 total prorated; interest on underestimated tax (Form 80-320) is not figured.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
+        "finding": "2025 and 2024 Resident, Non-Resident and Part-Year Resident Income Tax Instructions read 2026-12-04: p. 4 filing requirement for a nonresident with income taxed by Mississippi; p. 14 'Non-Residents and Part-Year Residents' (lines 13-15 differ on Form 80-205; deduction and exemptions prorated in the ratio of income from sources within Mississippi to total net income from all sources, not over 100%; 'Only the Mississippi income is taxable'; line 13a page 2 line 67 Mississippi column, 13b the all-sources column, 13c the ratio); p. 12 adjustments prorated by the line 50 ratio; p. 7 line 18 credit 'not applicable on the Non-Resident Return'. Form 80-205 2025 (80205258 1.pdf) has the same lines as the part-year return."
+      },
+      "engineFile": "src/state-rules/ms.ts",
+      "testFile": "coverage/cases/states/MS.json",
+      "testAnchor": "MS.2025.nonresident_fl_form_80205"
     },
     {
       "id": "MS.part_year",
@@ -246,7 +258,7 @@
       "form": "Form 80-205 lines 6-38 and page 2 lines 39-68 (Mississippi Income ONLY column)",
       "authority": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
       "status": "partial",
-      "gap": "Form 80-205 for part-year residents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures on the 2025 form; the 2026 Form 80-205 is not published): the Mississippi Income ONLY column from the residency split, adjustments prorated by the line 50 ratio (National Guard pay in full up to the Mississippi wages), line 13c, the deduction and exemptions times 13c, a combined return's line 68 split (spouse's wages from the spouse's W-2s, other income in proportion) and the division of the deduction and exemptions, the Schedule of Tax Computation, Form 80-401 credits. Remaining: Mississippi taxes income earned while a resident, so items not assigned to a period are split by days (approximation); the Mississippi column of each line is the line times the Mississippi part of the federal income it is built from (exempt interest, nontaxable dividends and retirement exclusions follow that split); itemized deductions are the full-year Form 80-108 total prorated, though only expenses incurred while a resident may be claimed; the line 13c rounding is read from the form's field (six decimals of the percentage), the instructions state none; Form 80-401 credits are taken in full (no part-year rule found); interest on underestimated tax (Form 80-320) is not figured; the credit for tax paid to another state is not available on Form 80-205; nonresident returns are WP-M2.",
+      "gap": "Form 80-205 for part-year residents is figured for 2024 and 2025 (2026 uses the module's provisional 2026 figures on the 2025 form; the 2026 Form 80-205 is not published): the Mississippi Income ONLY column from the residency split, adjustments prorated by the line 50 ratio (National Guard pay in full up to the Mississippi wages), line 13c, the deduction and exemptions times 13c, a combined return's line 68 split (spouse's wages from the spouse's W-2s, other income in proportion) and the division of the deduction and exemptions, the Schedule of Tax Computation, Form 80-401 credits. Remaining: Mississippi taxes income earned while a resident, so items not assigned to a period are split by days (approximation); the Mississippi column of each line is the line times the Mississippi part of the federal income it is built from (exempt interest, nontaxable dividends and retirement exclusions follow that split); itemized deductions are the full-year Form 80-108 total prorated, though only expenses incurred while a resident may be claimed; the line 13c rounding is read from the form's field (six decimals of the percentage), the instructions state none; Form 80-401 credits are taken in full (no part-year rule found); interest on underestimated tax (Form 80-320) is not figured; the credit for tax paid to another state is not available on Form 80-205 (the 2025 instructions p. 7, re-read 2026-12-04).",
       "verified": {
         "date": "2026-12-02",
         "source": "https://www.dor.ms.gov/sites/default/files/tax-forms/individual/80100251%202.pdf",
