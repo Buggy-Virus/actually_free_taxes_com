@@ -20,13 +20,14 @@
  * whose $100 rows can differ from the schedule by a dollar). The personal exemption credit and the other credits follow.
  * The 2024-2026 schedules are plain marginal rates: no recapture of the lower brackets at high income is printed.
  *
- * Part-year residents: Form 1040N with Schedule III (computeNePartYear, WP-M1). Left to other packages: the nonresident
- * return (WP-M2: Schedule III; the nonresident tax below is the old approximation), the credit for tax paid to another state (WP-M2: Schedule II uses the old generic formula), the
+ * Part-year residents (WP-M1) and nonresidents (WP-M2): Form 1040N with Schedule III (computeNePartYear). The credit
+ * for tax paid to another state (WP-M2) is Schedule II, full-year residents only (`neScheduleII`); a part-year resident
+ * leaves resident-period income taxed by another state out of Schedule III line 1 instead. Left to other packages: the
  * underpayment penalty (Form 2210N) and the return itself (WP-O3). Nebraska has no local income tax.
  */
 import type { FilingStatus, PersonRole, TaxYear } from '../types.js';
-import type { StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
-import { dollars, legacyOtherStateCredit, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
+import type { OtherStateCreditHome, OtherStateCreditResult, StateComputation, StateContext, StateCredit, StateLine, StateModule, StatePanelDef, StatePayment, StateYearRulesBase } from './types.js';
+import { creditableReturns, dollars, otherStateBase, sourcedWhileResident, num, panelRows, paymentsFromPanel, paymentsPanel, pos, stateWithholding } from './common.js';
 import { formRatio } from './residency.js';
 
 const FORMS = 'https://revenue.nebraska.gov/sites/default/files/doc/tax-forms';
@@ -294,14 +295,19 @@ function computeNe(ctx: StateContext, rules: NeYearRules): StateComputation {
   // ---- Nonrefundable credits.
   const agi = lines['5'];
   const exemptionCredit = lines['4'] * rules.exemptionCredit;
-  const osc = legacyOtherStateCredit(ctx, lines['17'], Math.max(0, lines['5'] + lines['12'] - lines['13']));
+  // Line 19: Schedule II, one per state, full-year residents only (a part-year or nonresident return uses Schedule III).
+  const osc: OtherStateCreditResult = ctx.residency === 'resident'
+    ? neScheduleII(ctx, rules, { tax: lines['17'], income: lines['5'] + lines['12'] - lines['13'] })
+    : { total: 0, credited: [], lines: {}, notes: [] };
+  Object.assign(lines, osc.lines);
+  osc.notes.forEach(n => notes.push(n));
   const sch3 = fed.creditsCalc.schedule3 || {};
   const elderly = dollars(pos(sch3['6d']));
   const fedCareCredit = pos(sch3['2']);
   const careNonref = agi > rules.childCare.agiLimit ? dollars(fedCareCredit * rules.childCare.nonrefRate) : 0;
   const nonrefCredits: { id: string; line: string; label: string; amount: number }[] = [
     { id: 'personal_exemption', line: L.exemption, label: `Personal exemption credit (${lines['4']} x $${rules.exemptionCredit})`, amount: exemptionCredit },
-    { id: 'other_states', line: L.otherState, label: 'Credit for tax paid to another state (generic formula until WP-M2)', amount: dollars(osc.total) },
+    { id: 'other_states', line: L.otherState, label: 'Credit for tax paid to another state (Schedule II)', amount: Math.min(dollars(osc.total), lines['17']) },
     { id: 'elderly_disabled', line: L.elderly, label: 'Credit for the elderly or disabled (federal Schedule R)', amount: elderly },
     { id: 'child_care_nonrefundable', line: L.childCareNonref, label: 'Child/dependent care nonrefundable credit (25% of the federal credit)', amount: careNonref },
   ];
@@ -429,7 +435,43 @@ function computeNe(ctx: StateContext, rules: NeYearRules): StateComputation {
     steps,
     notes,
     creditedStates: osc.credited,
+    creditBase: { income: lines['5'] + lines['12'] - lines['13'], tax: Math.max(0, lines['17'] - lines[L.nonrefTotal] + num(lines[L.otherState])) },
   };
+}
+
+/**
+ * Nebraska Schedule II, Credit for Tax Paid to Another State, for full-year residents (Form 1040N line 19; 2024, 2025
+ * and 2026 forms, the same lines). Sources, read 2026-12-04 on revenue.nebraska.gov: the 2025 and 2024 Individual Income
+ * Tax Booklets (Schedule II and its instructions, line 19) and the 2026 schedules (tax-forms/2026/f_1040n_schs.pdf).
+ *
+ * 1 total Nebraska tax (line 17); 2 the AGI derived from the other state, as on the return filed there (not income left
+ * out of Nebraska AGI); 3 = 2 / (line 5 + line 12 - line 13), "to six decimal places, and then round to five"; 4 = 1 x 3;
+ * 5 the tax due and paid to the other state (not withholding); 6 the least of 1, 4 and 5. The total cannot exceed the
+ * Nebraska tax. No credit for a foreign country's tax.
+ */
+export function neScheduleII(ctx: StateContext, rules: NeYearRules, home: OtherStateCreditHome): OtherStateCreditResult {
+  const out: OtherStateCreditResult = { total: 0, credited: [], lines: {}, notes: [] };
+  if (ctx.residency !== 'resident') return out;
+  const W: Record<string, number> = {};
+  creditableReturns(ctx).forEach(r => {
+    const base = otherStateBase(r);
+    const l2 = Math.max(0, dollars(Math.min(base.income > 0 ? base.income : Infinity, sourcedWhileResident(ctx, r)['11'] || 0)));
+    if (l2 <= 0) return;
+    const p = `II-${r.state}-`;
+    const l1 = Math.max(0, dollars(home.tax));
+    const den = dollars(home.income);
+    const l3 = den > 0 ? formRatio(formRatio(l2, den, 6), 1, 5) : 1;
+    const l4 = dollars(l1 * l3);
+    const l5 = Math.max(0, dollars(base.tax));
+    const l6 = Math.min(l1, l4, l5);
+    Object.assign(W, { [`${p}1`]: l1, [`${p}2`]: l2, [`${p}3-x100000`]: Math.round(l3 * 100000), [`${p}4`]: l4, [`${p}5`]: l5, [`${p}6`]: l6 });
+    out.total += l6;
+    out.credited.push({ fromState: r.state, sourceTaxPaid: l5, homeAttributableTax: l4, creditAllowed: l6 });
+  });
+  if (!out.credited.length) return out;
+  out.lines = W;
+  out.notes.push('Schedule II (one per state): the least of your Nebraska tax, that tax times the AGI from the other state over your Nebraska AGI (line 5 + line 12 - line 13), and the other state\'s tax as this app figures that return (not the withholding). Attach a complete copy of each other state\'s return.');
+  return out;
 }
 
 /**
@@ -441,7 +483,10 @@ function computeNe(ctx: StateContext, rules: NeYearRules): StateComputation {
  * care credit take the same ratio.
  */
 function computeNePartYear(ctx: StateContext, rules: NeYearRules): StateComputation {
-  const py = ctx.partYear!;
+  // WP-M2: a nonresident files the same Schedule III with Nebraska-source income on line 1, no credits on line 6, no
+  // earned income credit and no Form 2441N refundable credit (full-year and partial-year residents only).
+  const nr = ctx.residency === 'nonresident';
+  const py = (nr ? ctx.nonresident : ctx.partYear)!;
   const fed = ctx.federal;
   const input = ctx.input;
   const full = computeNe(ctx, rules);
@@ -459,7 +504,15 @@ function computeNePartYear(ctx: StateContext, rules: NeYearRules): StateComputat
   // ---- Line 1: income derived from Nebraska sources, "as they were stated on the federal return": all income of the
   // resident period plus Nebraska-source income of the nonresident period, and the Form NFC credit added back on
   // Schedule I ("included on line 1 of Nebraska Schedule III").
-  III['1'] = dollars(col('9').state) + num(F['SchI-nfc']);
+  // A partial-year resident includes the income earned while a Nebraska resident "that is not taxed by another state"
+  // (booklet, Schedule III line 1): the resident-period income sourced to a state that taxed it is left out, at most the
+  // income that state taxed.
+  const taxedElsewhere = nr ? [] : creditableReturns(ctx).map(r => {
+    const base = otherStateBase(r);
+    return { state: r.state, amount: Math.max(0, dollars(Math.min(base.income > 0 ? base.income : Infinity, sourcedWhileResident(ctx, r)['9'] || 0))) };
+  }).filter(x => x.amount > 0);
+  taxedElsewhere.forEach(x => { III[`1-less-${x.state}`] = x.amount; });
+  III['1'] = dollars(col('9').state) + num(F['SchI-nfc']) - taxedElsewhere.reduce((t, x) => t + x.amount, 0);
   // Denominator of line 4: Form 1040N line 5 + line 12 - line 13.
   III['4-den'] = F['5'] + F['12'] - F['13'];
 
@@ -495,8 +548,8 @@ function computeNePartYear(ctx: StateContext, rules: NeYearRules): StateComputat
   III['5'] = F['14'];
   III['6a'] = F['15'];
   const fullCredit = (id: string) => (full.credits.find(c => c.id === id) || { amount: 0 }).amount;
-  III['6b'] = fullCredit('elderly_disabled');
-  III['6c'] = fullCredit('child_care_nonrefundable');
+  III['6b'] = nr ? 0 : fullCredit('elderly_disabled');
+  III['6c'] = nr ? 0 : fullCredit('child_care_nonrefundable');
   III['6d'] = III['6b'] + III['6c'];
   III['6'] = Math.max(0, III['6a'] - III['6d']);
   III['7'] = F['4'] * rules.exemptionCredit;
@@ -516,7 +569,7 @@ function computeNePartYear(ctx: StateContext, rules: NeYearRules): StateComputat
   III['11a'] = F['97'];
   III['11b'] = F['98'];
   III['11'] = F[L.eic];
-  III['12'] = dollars(III['11'] * ratio);
+  III['12'] = nr ? 0 : dollars(III['11'] * ratio);
 
   // ---- Form 1040N lines 15-35. The exemption, elderly and child care credits were taken on Schedule III; the credit for
   // tax paid to another state is a resident's credit (Schedule II): partial-year residents use Schedule III instead.
@@ -545,7 +598,7 @@ function computeNePartYear(ctx: StateContext, rules: NeYearRules): StateComputat
 
   // ---- Payments: Form 2441N line 12 (line 11 times the ratio) and Schedule III line 12 replace the resident amounts.
   const oldRef = F[L.childCareRef] + F[L.eic];
-  if (F['2441N-11']) lines['2441N-12'] = dollars(F['2441N-11'] * ratio);
+  if (F['2441N-11']) lines['2441N-12'] = nr ? 0 : dollars(F['2441N-11'] * ratio);
   lines[L.childCareRef] = lines['2441N-12'] || 0;
   lines[L.eic] = III['12'];
   lines[L.paymentsTotal] = F[L.paymentsTotal] - oldRef + lines[L.childCareRef] + lines[L.eic];
@@ -561,11 +614,18 @@ function computeNePartYear(ctx: StateContext, rules: NeYearRules): StateComputat
   lines[L.refund] = lines[L.overpayment] - lines[L.applied] - lines[L.wildlife];
   if (lines[L.applied] + lines[L.wildlife] > 0) notes.push(`Of your $${lines[L.overpayment]} overpayment, $${lines[L.applied] + lines[L.wildlife]} is applied to next year's estimated tax or donated to the Wildlife Conservation Fund; $${lines[L.refund]} is refunded.`);
 
-  notes.push(`Part-year resident (${py.label}): Nebraska Schedule III taxes your Nebraska taxable income as a resident's, then multiplies the tax by ${(ratio * 100).toFixed(3)}% (line 3 Nebraska income over total income).`);
-  notes.push('Schedule III line 1 holds all income of your Nebraska resident period and the Nebraska-source income of the rest of the year. Items are split by your entries or, failing those, by days of residence; the law counts income by when it was received, so assign each item to its period where the split differs.');
+  if (nr) {
+    notes.push(`Nonresident: Nebraska Schedule III taxes your Nebraska taxable income as a resident's, then multiplies the tax by ${(ratio * 100).toFixed(3)}% (line 3 Nebraska income over total income). Nonresidents must file Schedule III even if all income is from Nebraska.`);
+    notes.push('Schedule III line 1 holds your income from Nebraska sources: only W-2 Nebraska wages, Nebraska rental property and items you assign to Nebraska are counted. Nonresidents get no credits on line 6 (elderly or disabled, child care), no Nebraska earned income credit and no Form 2441N refundable child care credit.');
+    notes.push('Military pay of a nonresident servicemember stationed in Nebraska (Schedule I line 24) and the pay of a nonresident servicemember\'s spouse in Nebraska only in support of the servicemember are not Nebraska income: not separated here, so do not tag that pay to Nebraska.');
+  } else {
+    notes.push(`Part-year resident (${py.label}): Nebraska Schedule III taxes your Nebraska taxable income as a resident's, then multiplies the tax by ${(ratio * 100).toFixed(3)}% (line 3 Nebraska income over total income).`);
+    notes.push('Schedule III line 1 holds all income of your Nebraska resident period and the Nebraska-source income of the rest of the year. Items are split by your entries or, failing those, by days of residence; the law counts income by when it was received, so assign each item to its period where the split differs.');
+  }
   notes.push('Schedule III line 1 takes income "as stated on the federal return": Schedule I subtractions (U.S. obligation interest, Social Security, military retirement) are not taken out of line 1, only out of the total-income denominator. Check whether your software or the Department treats them otherwise.');
   if (III['2-other'] > 0) notes.push(`Schedule III line 2: $${III['2-other']} of other federal adjustments (educator, business, moving, penalty, alimony) is taken at the line 1 share of total income; the instructions allow most of them "only if directly related to Nebraska income". Adjust if yours differ.`);
-  notes.push('Credit for tax paid to another state: Nebraska gives part-year residents none (Schedule II is for residents); the Schedule III ratio does that work. Nonresident returns and the other-state credit are WP-M2.');
+  if (taxedElsewhere.length) notes.push(`Schedule III line 1 leaves out $${taxedElsewhere.reduce((t, x) => t + x.amount, 0)} earned while a Nebraska resident and taxed by ${taxedElsewhere.map(x => x.state).join(', ')} ("all income earned while a Nebraska resident that is not taxed by another state"): Schedule II, the credit for tax paid to another state, is for full-year residents only. The other state's tax is as this app figures that return.`);
+  else if (!nr) notes.push('Credit for tax paid to another state: Schedule II is for full-year residents only; a partial-year resident leaves resident-period income taxed by another state out of Schedule III line 1.');
   if (input.filingStatus === 'married_joint') notes.push('Married filing jointly: if one spouse was a full-year Nebraska resident, a joint return must be a resident return (Schedule III cannot be used), or you may file separately.');
   if (L.adoption && lines[L.adoption]) notes.push('The 2026 adoption credit is shown at the full resident amount; the 2026 instructions on part-year residents are not yet published.');
 
@@ -599,6 +659,7 @@ function computeNePartYear(ctx: StateContext, rules: NeYearRules): StateComputat
     steps,
     notes,
     creditedStates: undefined,
+    creditBase: { income: III['3'], tax: lines[L.taxAfter] },
   };
 }
 
@@ -712,6 +773,8 @@ export const NE: StateModule<NeYearRules> = {
   years: NE_RULES,
   computeResident: computeNe,
   partYear: { method: 'income_ratio', form: 'Form 1040N with Nebraska Schedule III (partial-year resident)', compute: computeNePartYear },
+  nonresident: { method: 'income_ratio', form: 'Form 1040N with Nebraska Schedule III (nonresident)', compute: computeNePartYear },
+  otherStateCredit: { form: 'Nebraska Schedule II (Form 1040N line 19)', compute: neScheduleII },
   // Pre-M2: Nebraska-source income less the year's basic standard deduction, on the year's schedule.
   legacyNonresidentTax: (sourced, status, rules) => {
     const st = neFilingStatus(status);
@@ -719,6 +782,7 @@ export const NE: StateModule<NeYearRules> = {
     const taxable = Math.max(0, sourced - deduction);
     return { taxable, tax: neTax(taxable, st.schedule, rules), deduction };
   },
-  reciprocalWith: [], // Nebraska has no reciprocal agreements
+  // Nebraska has no reciprocal agreements: nonresidents report all Nebraska-source income on Schedule III.
+  reciprocalWith: [],
   panels: PANELS,
 };
