@@ -93,46 +93,75 @@
       "regime": "PA.philadelphia_wage",
       "category": "rates",
       "tier": "core",
-      "title": "Philadelphia Wage / Earnings / Net Profits Tax rates: resident 3.75% (from 2024-07-01), 3.74% (2025-07-01), 3.735% (2026-07-01); non-resident 3.44%, 3.43%, 3.425%",
-      "form": "Earnings Tax return (residents without withholding); Net Profits Tax return",
-      "authority": "https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/",
-      "status": "passthrough",
-      "engineFile": "src/local-rules/pa-other.ts",
-      "engineAnchor": "claims: isPhiladelphiaDoc,",
-      "testAnchor": "PA.2025.philadelphia_wage_tax_credit",
-      "gap": "Not figured: Pennsylvania W-2 box 19 whose box 20 names Philadelphia is copied as the Philadelphia wage tax and its payment on its own local return (net zero), as the state return did before. The same amount is a credit on the Act 32 return of a resident of another PA municipality. Needs the resident and nonresident rates by period (each July 1) and the wages of each period.",
-      "verified": {
-        "date": "2026-11-22",
-        "source": "https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/",
-        "finding": "Rates by effective date: 2026-07-01 3.735%/3.425%; 2025-07-01 3.74%/3.43%; 2024-07-01 3.75%/3.44%. Residents without Wage Tax withholding and non-residents working in the city without withholding must file Earnings Tax."
+      "title": "Philadelphia Wage / Earnings Tax on compensation: residents on all compensation, nonresidents on compensation for work in Philadelphia, at the rates of each half year (the rate changes each July 1)",
+      "form": "Annual Reconciliation of Employee Earnings Tax (EARN) lines 1-21",
+      "authority": "https://www.phila.gov/documents/tax-rate-schedule/",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
       },
-      "testFile": "coverage/cases/local/PA.json"
+      "engineFile": "src/local-rules/pa-philadelphia.ts",
+      "engineAnchor": "const firstHalfRates = philadelphiaWageRatesOn(`${ctx.year}-01-01`)!;",
+      "testAnchor": "PA.2025.philadelphia_resident_earnings_tax",
+      "testFile": "coverage/cases/local/PA.json",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.phila.gov/documents/tax-rate-schedule/",
+        "finding": "Tax rate history (revised June 11, 2026), Wage Tax and Earnings Tax: July 1, 2023 to June 30, 2025 3.75% / 3.44%; July 1, 2025 to June 30, 2026 3.74% / 3.43%; July 1, 2026 to June 30, 2027 3.735% / 3.425%. Second source: the Earnings Tax page (effective July 1, 2024 3.75% / 3.44%, July 1, 2025 3.74% / 3.43%, July 1, 2026 3.735% / 3.425%) and the rates printed on the 2024 EARN return (lines 6, 9, 12, 15: .0375, .0375, .0344, .0344) and the 2025 EARN return (.0375, .0374, .0344, .0343): all equal. The 2025 salaried refund petition prints .03700 and .03400 for July to December on line 4 (its own rate box says .0374 and .0343); the module follows the rate history and the EARN return."
+      },
+      "notes": "Compensation of each W-2 is the most of boxes 1, 5, 16 and 18 (EARN instructions: 401(k) contributions are taxable; the petition: \"generally the highest compensation figure on Form W-2\"). It is split between January to June and July to December by calendar days unless the January to June amount is entered. 2026: the 2025 EARN form is carried with the 2026 rates. Self-employed people pay the Net Profits Tax instead (separate NPT return, PA-philadelphia_npt)."
     },
     {
       "id": "PA.philadelphia_wage.nonresident_refund",
       "regime": "PA.philadelphia_wage",
       "category": "refunds",
       "tier": "situational",
-      "title": "Non-resident Wage Tax refund petition for days worked outside Philadelphia",
-      "form": "Wage Tax refund petition with employer certification",
-      "authority": "https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Non-residents whose employer withheld Wage Tax for days worked outside the city (including remote days required by the employer) can claim a refund. Not modeled; requires days-worked allocation.",
-      "verified": null
+      "title": "Nonresident allocation of compensation for days the employer required work outside Philadelphia, and the refund of over-withheld Wage Tax (Wage Tax refund petition)",
+      "form": "EARN Page 2 (Employee Earnings Allocation) lines 1-6; Wage Tax refund petition for salaried employees lines 1-7",
+      "authority": "https://www.phila.gov/media/20260318093040/Fillable-2025-Philadelphia-Wage-Tax-refund-form-and-instructions-for-salaried-employees.pdf",
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/pa-philadelphia.ts",
+      "engineAnchor": "const outsideShare = !worksInCity ? 1 : workdays > 0",
+      "testAnchor": "PA.2024.philadelphia_nonresident_refund_outside_days",
+      "testFile": "coverage/cases/local/PA.json",
+      "gap": "One workday count and one count of days outside Philadelphia per W-2 serve both columns (the form has them per half year). Commissioned employees' sales allocation (Page 2 lines 3-4) is not figured (enter the outside share as days). The employer's certification and the dates-and-locations worksheet the petition needs are not produced. Resident credit for local tax paid outside Pennsylvania (line 17) is an entered amount.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.phila.gov/media/20260318093040/Fillable-2025-Philadelphia-Wage-Tax-refund-form-and-instructions-for-salaried-employees.pdf",
+        "finding": "2025 petition: only nonresidents get a refund for work outside Philadelphia, only for days \"the employer requires\" (convenience remote work is taxable); line 2E = days outside / workdays rounded to 4 decimal places; line 2F = line 1B x 2E; line 2G expenses less the outside share; line 4 by half year; line 7 refund = withheld - tax. The 2025 EARN Page 2 has the same lines (2A-2H) and its instructions say residents take expenses in full."
+      }
     },
     {
       "id": "PA.philadelphia_wage.net_profits",
       "regime": "PA.philadelphia_wage",
       "category": "self_employment",
       "tier": "situational",
-      "title": "Philadelphia Net Profits Tax on self-employment income of residents (all net profits) and non-residents (Philadelphia-source), with BIRT credit",
-      "form": "Net Profits Tax return; Business Income and Receipts Tax (BIRT) return",
-      "authority": "https://www.phila.gov/services/payments-assistance-taxes/business-taxes/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Schedule C/E business income is not taxed. NPT uses the same rates as the Wage Tax; the BIRT (a business tax on gross receipts and net income that sole proprietors must also file once over the exemption) gives a partial credit against NPT.",
-      "verified": null
+      "title": "Philadelphia Net Profits Tax on business net income of residents (all) and nonresidents (apportioned to Philadelphia), with the 60% BIRT credit",
+      "form": "Net Profits Tax return (NPT) lines 1-21, Worksheets A, B, C, E, K",
+      "authority": "https://www.phila.gov/services/payments-assistance-taxes/business-taxes/net-profits-tax/",
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/pa-philadelphia.ts",
+      "engineAnchor": "lines[key('K-2')] = dollars(pos(own('birtLine1')) * 0.6);",
+      "testAnchor": "PA.2025.philadelphia_npt_birt_credit",
+      "testFile": "coverage/cases/local/PA.json",
+      "gap": "Net income is the federal Schedule C net profit of the person's non-statutory businesses plus other net income entered (partnerships, farms, rentals taxed as a business); the Worksheet A/B line 2 adjustments (adding back taxes on income, section 179 for partnerships) are not figured. The BIRT is not figured: its page 1 line 1 is entered for the 60% credit. A nonresident's apportionment factor (Worksheet NR-3) is entered. A part-year resident's resident net income is the year's net income times the days lived in Philadelphia (the return asks for the dates; the app's own reading). Worksheet D (corporate partners), KOZ credits, penalty and interest are not figured. 2026: the 2025 NPT form is carried with the 2026 rates.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.phila.gov/media/20260112134300/2025-fillable-Net-Profits-Tax-NPT-form.pdf",
+        "finding": "2025 NPT: line 2 = line 1 x .037400, line 7 = line 6 x .034300, lines 4 and 9 x .01500, line 12 = Worksheet K (60% of BIRT page 1 line 1, not more than line 11), line 19 = 50% of Worksheet C line 3 when above $100, line 21a refund. Rates by year from the tax rate history: 2023-2024 3.75% / 3.44%, 2025 3.74% / 3.43%, 2026 3.735% / 3.425%; the NPT page lists 2024 and 2025 the same."
+      }
     },
     {
       "id": "PA.philadelphia_sit.unearned_income",
@@ -167,6 +196,31 @@
       "engineFile": "src/local-rules/pa-other.ts",
       "engineAnchor": "claims: isLstDoc,",
       "testFile": "coverage/cases/local/PA.json"
+    },
+    {
+      "id": "PA.philadelphia_wage.income_based_rate",
+      "regime": "PA.philadelphia_wage",
+      "category": "credits",
+      "tier": "situational",
+      "title": "Income-based Wage, Earnings and Net Profits Tax rate of 1.5% for people approved for PA tax forgiveness (PA-40 Schedule SP)",
+      "form": "EARN lines 5, 8, 11, 14; NPT lines 3-4, 8-9; income-based Wage Tax refund petition",
+      "authority": "https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/local-rules/pa-philadelphia.ts",
+      "engineAnchor": "if (num(lines['SP-15']) > 0) return true;",
+      "testAnchor": "PA.2025.philadelphia_income_based_rate",
+      "testFile": "coverage/cases/local/PA.json",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.phila.gov/services/payments-assistance-taxes/income-taxes/earnings-tax-employees/",
+        "finding": "\"The reduced rate for qualifying residents and non-residents is 1.5000% (0.015000) since Tax Year 2020\" for those approved for Schedule SP. Second source: the income-based refund petition (line 3: line 2 x 0.015; refund = box 19 - line 3) and the NPT page (1.5% since 2020)."
+      },
+      "notes": "Eligibility is read from the PA-40 Schedule SP forgiveness (line 15 above zero). A nonresident of Pennsylvania ticks a box when the other state's return qualifies (the city asks for that return)."
     }
   ]
 }

@@ -69,7 +69,8 @@ beside the SD 100. Replace it with the real module when the regime is done.
 ## Module shape
 
 See `src/local-rules/types.ts`. A module has `regime` (universe id), `id` (the regime id with `-` for `.`, since test
-paths split on dots), `state`, `name`, `form`, `filedWith`, `localities`, `years`, optional `tables`, `applies`,
+paths split on dots; a regime filed on more than one return registers one module per return with the same `regime` and
+its own `id`, as Philadelphia's Earnings Tax `PA-philadelphia_wage` and Net Profits Tax `PA-philadelphia_npt`), `state`, `name`, `form`, `filedWith`, `localities`, `years`, optional `tables`, `applies`,
 `compute` and `panels` (WP-L2: optional `localityPattern` and `schoolDistricts`). Panel keys start with the state code (`ny-nyc-...`, `md-local-...`) and are stored with the
 state's panels.
 

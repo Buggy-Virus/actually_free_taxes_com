@@ -1,0 +1,83 @@
+/**
+ * WP-L2: in a state with several local regimes, every W-2 box 19 amount is claimed by exactly one of them.
+ *
+ * A state with local modules gets no box 19 passthrough on its state return, so its modules together must count each
+ * box 19 amount once: as a withholding payment on a figured local return, or named in a not-figured one. W-2 box 20
+ * only says which local tax a box 19 amount paid. Each scenario lists the box 19 amounts and checks that the local
+ * returns' withholding adds up to them, that no return counts another regime's amount, and that the state return no
+ * longer copies box 19.
+ */
+import assert from 'assert';
+import { calculateTaxes } from '../tax-engine.js';
+import { loadAllLocalTables } from '../local-rules/tables.js';
+import type { LocalReturnCalculation, StatePanelItem, TaxCalculationSummary } from '../types.js';
+import { makeState, StateOverrides } from './helpers.js';
+
+interface Box19Line { localityName: string; localTaxWithheld: number }
+
+/** One W-2 with several state lines of `state`, one per box 19 amount (box 16 on the first only). */
+function w2With(state: string, wages: number, lines: Box19Line[], owner?: 'taxpayer' | 'spouse') {
+  return {
+    box1: wages,
+    ...(owner ? { owner } : {}),
+    states: lines.map((l, i) => ({ state, stateWages: i === 0 ? wages : 0, stateTaxWithheld: 0, localWages: wages, localTaxWithheld: l.localTaxWithheld, localityName: l.localityName })),
+  };
+}
+
+const panel = (state: string, itemKey: string, rows: Record<string, unknown>[], id: number): StatePanelItem =>
+  ({ id, state, section: 'credits', itemKey, amount: 0, rows });
+
+/** The local returns of `state` and the box 19 each one counts as withholding. */
+function claimsOf(res: TaxCalculationSummary, state: string): Record<string, number> {
+  const out: Record<string, number> = {};
+  res.localReturnsCalc.filter(l => l.state === state).forEach((l: LocalReturnCalculation) => { out[l.id] = l.withholding; });
+  return out;
+}
+
+function checkClaims(label: string, overrides: StateOverrides, state: string, expected: Record<string, number>): TaxCalculationSummary {
+  const res = calculateTaxes(makeState(overrides));
+  const claims = claimsOf(res, state);
+  const box19 = (overrides.w2s || []).reduce((s, w) => s + (w.states || []).filter(x => x.state === state).reduce((t, x) => t + (Number(x.localTaxWithheld) || 0), 0), 0);
+  Object.entries(expected).forEach(([id, amount]) => assert.strictEqual(claims[id] || 0, amount, `${label}: ${id} claims ${claims[id] || 0}, expected ${amount}`));
+  const total = Object.values(claims).reduce((s, v) => s + v, 0);
+  assert.strictEqual(Math.round(total * 100) / 100, box19, `${label}: local returns claim ${total} of ${box19} box 19`);
+  const sr = res.stateReturnsCalc.find(s => s.state === state);
+  assert.ok(sr && sr.localTaxLiability === 0, `${label}: the ${state} return no longer copies box 19`);
+  console.log(`✓ ${label}: ${Object.entries(claims).map(([id, v]) => `${id} ${v}`).join(', ')} = box 19 ${box19}`);
+  return res;
+}
+
+async function main(): Promise<void> {
+  await loadAllLocalTables();
+
+  // ---- Pennsylvania: Act 32 EIT, Philadelphia Wage Tax, local services tax.
+  checkClaims('PA, Bethel Park resident working in Philadelphia', {
+    year: 2025, residentState: 'PA', residentLocality: '730201',
+    w2s: [
+      w2With('PA', 70000, [{ localityName: 'PHILADELPHIA', localTaxWithheld: 2401 }, { localityName: 'LST', localTaxWithheld: 52 }]),
+      w2With('PA', 10000, [{ localityName: 'BETHEL PARK', localTaxWithheld: 150 }]),
+    ],
+    statePanels: [panel('PA', 'pa-philadelphia-work', [{ w2: 1, workdays: 250, daysOutside: 0 }], 1)],
+  }, 'PA', { 'PA-philadelphia_wage': 2401, 'PA-lst': 52, 'PA-act32_eit': 150 });
+
+  checkClaims('PA, Philadelphia resident', {
+    year: 2025, residentState: 'PA', residentLocality: '510101',
+    w2s: [w2With('PA', 63000, [{ localityName: 'PHILA', localTaxWithheld: 2360 }, { localityName: 'EMST', localTaxWithheld: 52 }, { localityName: 'UPPER DARBY', localTaxWithheld: 100 }])],
+  }, 'PA', { 'PA-philadelphia_wage': 2360, 'PA-lst': 52, 'PA-act32_eit': 100 });
+
+  // Philadelphia withholding of a nonresident who has not said where the W-2's work was: a not-figured return that
+  // names the amount, never a silent zero, and nobody else counts it.
+  const unanswered = calculateTaxes(makeState({
+    year: 2025, residentState: 'PA', residentLocality: '730201',
+    w2s: [w2With('PA', 70000, [{ localityName: 'PHILADELPHIA', localTaxWithheld: 2401 }])],
+  }));
+  const phila = unanswered.localReturnsCalc.find(l => l.id === 'PA-philadelphia_wage')!;
+  assert.strictEqual(phila.supported, false);
+  assert.ok((phila.unsupportedReason || '').includes('$2,401'), 'the not-figured Philadelphia return names the withholding');
+  assert.strictEqual(unanswered.localReturnsCalc.reduce((s, l) => s + l.withholding, 0), 0);
+  console.log('✓ PA: Philadelphia withholding without a work answer is named on a not-figured return');
+
+  console.log('\nLocal withholding claims checked.');
+}
+
+main().catch(e => { console.error(e); process.exit(1); });
