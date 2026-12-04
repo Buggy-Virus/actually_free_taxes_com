@@ -409,3 +409,130 @@ export const PA_PHILADELPHIA_NPT = {
     compute: computePhiladelphiaNpt,
     panels: PHILADELPHIA_NPT_PANELS,
 };
+// ---- School Income Tax.
+const SIT_2025 = `${PHILA_MEDIA}20260112134706/2025-fillable-School-Income-Tax-return.pdf`;
+const SIT_2025_INSTRUCTIONS = `${PHILA_MEDIA}20260128151226/2025-School-Income-Tax-SIT-instructions.pdf`;
+const SIT_2024 = `${PHILA_MEDIA}20250213105221/Fillable-School-Income-Tax-2024-return.pdf`;
+const PHILADELPHIA_SIT_YEARS = {
+    2024: { sources: [SIT_2024, RATE_HISTORY] },
+    2025: { sources: [SIT_2025, SIT_2025_INSTRUCTIONS, RATE_HISTORY] },
+    2026: { sources: [SIT_2025, SIT_2025_INSTRUCTIONS, RATE_HISTORY], carriedFrom: 2025 },
+};
+/** The SIT panel fields for lines 2 to 8, with their line numbers. */
+const SIT_ENTERED_LINES = [
+    ['2', 'taxableInterest'], ['3', 'sCorporationDistributions'], ['4', 'limitedPartnershipIncome'], ['5', 'estateTrustIncome'],
+    ['6', 'shortTermGains'], ['7', 'rentalIncome'], ['8', 'otherIncome'],
+];
+/**
+ * The share of the year lived in Philadelphia counted in months (each month's days there over its days), as the SIT
+ * instructions prorate: a $1,000 dividend of someone who "moved to Philadelphia on July 1" is $500 taxable.
+ */
+export function philadelphiaResidentMonthShare(res, year) {
+    let months = 0;
+    for (let month = 0; month < 12; month++) {
+        const first = Math.round((Date.UTC(year, month, 1) - Date.UTC(year, 0, 1)) / 86400000) + 1;
+        const last = Math.round((Date.UTC(year, month + 1, 1) - Date.UTC(year, 0, 1)) / 86400000);
+        const days = res.periods.filter(p => p.locality === PHILADELPHIA_PSD)
+            .reduce((sum, p) => sum + Math.max(0, Math.min(p.endDay, last) - Math.max(p.startDay, first) + 1), 0);
+        months += days / (last - first + 1);
+    }
+    return Math.min(1, months / 12);
+}
+/** SIT lines 1-9: dividends from the federal return (the resident months' share), the rest as entered. */
+function schoolIncomeTaxBase(ctx) {
+    const options = panelRows(ctx, 'pa-philadelphia-sit')[0] || {};
+    const federalDividends = dollars(num(ctx.federal.incomeLines?.['3b']));
+    const federalInterest = dollars(num(ctx.federal.incomeLines?.['2b']));
+    const residentShare = philadelphiaResidentMonthShare(ctx.residence, ctx.year);
+    const lines = {};
+    const dividends = Math.max(0, federalDividends - dollars(pos(options.nontaxableDividends)));
+    lines['1'] = residentShare >= 1 ? dividends : dollars(dividends * residentShare);
+    SIT_ENTERED_LINES.forEach(([line, field]) => { lines[line] = Math.max(0, dollars(num(options[field]))); });
+    lines['9'] = ['1', '2', '3', '4', '5', '6', '7', '8'].reduce((sum, line) => sum + lines[line], 0);
+    return { lines, federalDividends, federalInterest };
+}
+function computePhiladelphiaSit(ctx) {
+    const data = rateData();
+    const rate = data.schoolIncomeTaxByYear[ctx.year];
+    const options = panelRows(ctx, 'pa-philadelphia-sit')[0] || {};
+    const { lines, federalDividends, federalInterest } = schoolIncomeTaxBase(ctx);
+    const notes = [];
+    lines['10'] = Math.min(lines['9'], dollars(pos(options.expenses)));
+    lines['11'] = lines['9'] - lines['10'];
+    lines['12'] = dollars(lines['11'] * rate);
+    lines['13'] = dollars(pos(options.priorCredit));
+    lines['14'] = Math.max(0, lines['12'] - lines['13']);
+    lines['15A'] = Math.max(0, lines['13'] - lines['12']);
+    const residentDays = philadelphiaResidentDays(ctx);
+    const partYear = residentDays < ctx.residence.yearDays;
+    notes.push(`School Income Tax rate for ${ctx.year}: ${percent(rate)} of net taxable unearned income (Philadelphia tax rate history).`);
+    if (partYear)
+        notes.push(`You lived in Philadelphia ${residentDays} of ${ctx.residence.yearDays} days: line 1 is your dividends times the share of the year's months you lived there (${(philadelphiaResidentMonthShare(ctx.residence, ctx.year) * 100).toFixed(2)}%, as the SIT instructions' example prorates). Enter the other lines as received while you lived there (income realized on one date, such as a gain, counts only if you lived in Philadelphia that day).`);
+    if (federalInterest > 0 && !lines['2'])
+        notes.push(`Your federal taxable interest of ${federalInterest.toLocaleString('en-US')} is not on line 2: interest on bank, credit union and savings association deposits and on United States and Pennsylvania obligations is not taxable. Enter any other interest (bonds, loans, mortgages you hold) under "Philadelphia School Income Tax".`);
+    if (federalDividends > 0)
+        notes.push('Line 1: all dividends are taxable except a return of capital on life insurance and dividends on National Bank stock or United States obligations (enter those as not taxable). Capital gain distributions are not dividends here.');
+    notes.push('Short-term gains on line 6 are for property held six months or less (not the federal one year). Rentals other than your own home with three or fewer units belong on the Net Profits Tax return.');
+    const steps = [
+        { line: '1', label: 'Net taxable dividends', amount: lines['1'] },
+        { line: '9', label: 'Total taxable income (lines 1-8, each not below 0)', amount: lines['9'] },
+        { line: '10', label: 'Deductible expenses', amount: lines['10'] },
+        { line: '11', label: 'Net taxable income', amount: lines['11'] },
+        { line: '12', label: `Gross tax due at ${percent(rate)}`, amount: lines['12'] },
+    ];
+    const payments = lines['13'] ? [{ id: 'estimated', line: '13', label: 'Credit from the prior year or tax previously paid', amount: lines['13'] }] : [];
+    return {
+        locality: PHILADELPHIA_PSD,
+        localityName: 'Philadelphia',
+        residentStatus: partYear ? 'part_year' : 'resident',
+        base: { label: 'SIT line 11: net taxable income', amount: lines['11'] },
+        taxBeforeCredits: lines['12'],
+        credits: [],
+        otherTaxes: [],
+        payments,
+        lines,
+        steps,
+        notes,
+    };
+}
+const PHILADELPHIA_SIT_PANELS = [
+    {
+        key: 'pa-philadelphia-sit', section: 'credits', title: 'Philadelphia School Income Tax',
+        officialTitle: 'School Income Tax return lines 1-13',
+        shortExplanation: 'Philadelphia residents only, for income received while living there. Dividends come from your federal return; enter the other unearned income the city taxes. Bank interest, Social Security, pensions, wages and business income are not taxed here.',
+        ratingKey: 'credits-other-dependents', size: 'lg',
+        fields: [
+            { key: 'nontaxableDividends', label: 'Dividends not taxable (US obligations, National Bank stock, life insurance return of capital)', kind: 'money' },
+            { key: 'taxableInterest', label: 'Taxable interest: not bank deposits, not US or PA obligations (line 2)', kind: 'money' },
+            { key: 'sCorporationDistributions', label: 'S corporation income distributions (line 3, Worksheet S)', kind: 'money' },
+            { key: 'limitedPartnershipIncome', label: 'Limited partnership income not subject to Net Profits Tax (line 4)', kind: 'signed' },
+            { key: 'estateTrustIncome', label: 'Estate or trust income of the kinds above (line 5)', kind: 'money' },
+            { key: 'shortTermGains', label: 'Net gains on property held six months or less (line 6)', kind: 'signed' },
+            { key: 'rentalIncome', label: 'Net rent from your own home of three or fewer units (line 7)', kind: 'signed' },
+            { key: 'otherIncome', label: 'Royalties, gambling and lottery winnings, prizes, annuities (line 8)', kind: 'money' },
+            { key: 'expenses', label: 'Expenses of producing this income (line 10)', kind: 'money' },
+            { key: 'priorCredit', label: 'Credit from the prior year or tax already paid (line 13)', kind: 'money' },
+        ],
+    },
+];
+export const PA_PHILADELPHIA_SIT = {
+    regime: 'PA.philadelphia_sit',
+    id: 'PA-philadelphia_sit',
+    state: 'PA',
+    name: 'Philadelphia School Income Tax',
+    form: 'School Income Tax return (SIT)',
+    filedWith: 'own_return',
+    localities: [],
+    years: PHILADELPHIA_SIT_YEARS,
+    tables: [PA_PHILADELPHIA_TABLE],
+    applies(ctx) {
+        const sr = ctx.stateReturn;
+        if (!sr || sr.supported === false || sr.engine !== 'module')
+            return false;
+        if (!livedInPhiladelphia(ctx))
+            return false;
+        return schoolIncomeTaxBase(ctx).lines['9'] > 0 || pos((panelRows(ctx, 'pa-philadelphia-sit')[0] || {}).priorCredit) > 0;
+    },
+    compute: computePhiladelphiaSit,
+    panels: PHILADELPHIA_SIT_PANELS,
+};

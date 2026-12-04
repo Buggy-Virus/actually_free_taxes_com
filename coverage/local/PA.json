@@ -166,15 +166,27 @@
     {
       "id": "PA.philadelphia_sit.unearned_income",
       "regime": "PA.philadelphia_sit",
-      "category": "rates",
+      "category": "income_base",
       "tier": "situational",
-      "title": "Philadelphia School Income Tax on residents' unearned income (interest, dividends, net rental income, capital gains) at the resident Wage Tax rate",
-      "form": "School Income Tax return",
+      "title": "Philadelphia School Income Tax base: a resident's dividends, taxable interest, S corporation distributions, limited partnership, estate and trust income, gains on property held six months or less, rent of the owner's home with three or fewer units, and other unearned income, less expenses",
+      "form": "School Income Tax return (SIT) lines 1-11, 13-15",
       "authority": "https://www.phila.gov/services/payments-assistance-taxes/income-taxes/school-income-tax/",
-      "status": "not_modeled",
-      "testAnchor": null,
-      "gap": "Not computed. Needs Philadelphia residency, the unearned income base (PA classes of income except compensation and business income; Social Security and retirement exempt), the current-year resident rate, and the low-income exemption for those eligible for PA tax forgiveness.",
-      "verified": null
+      "status": "partial",
+      "byYear": {
+        "2024": "partial",
+        "2025": "partial",
+        "2026": "partial"
+      },
+      "engineFile": "src/local-rules/pa-philadelphia.ts",
+      "engineAnchor": "const dividends = Math.max(0, federalDividends - dollars(pos(options.nontaxableDividends)));",
+      "testAnchor": "PA.2025.philadelphia_sit_joint_lines",
+      "testFile": "coverage/cases/local/PA.json",
+      "gap": "Line 1 is Form 1040 line 3b (less nontaxable dividends entered), prorated by the months lived in Philadelphia for a part-year resident. Lines 2-8 and 10 are entered amounts (the app cannot tell bank deposit interest from taxable interest, nor a six-month holding period, nor which rentals qualify). A married couple's lines are added together and each floored at 0, so one spouse's loss on a line can offset the other's gain on it (the instructions forbid that). Penalty and interest are not figured.",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.phila.gov/media/20260128151226/2025-School-Income-Tax-SIT-instructions.pdf",
+        "finding": "2025 SIT instructions: only Philadelphia residents file; bank, credit union and savings deposit interest and US and PA obligations are not taxable; each line's net loss is 0; line 6 is property held six months or less; line 7 only the owner's principal residence, totally residential, three units or less (other rentals file BIRT / NPT); line 10 expenses not more than line 9; part-year example: $1,000 dividend, moved in July 1, $500 taxable. Second source: the 2024 SIT return and instructions have the same lines 1-15."
+      }
     },
     {
       "id": "PA.lst.flat_tax",
@@ -221,6 +233,30 @@
         "finding": "\"The reduced rate for qualifying residents and non-residents is 1.5000% (0.015000) since Tax Year 2020\" for those approved for Schedule SP. Second source: the income-based refund petition (line 3: line 2 x 0.015; refund = box 19 - line 3) and the NPT page (1.5% since 2020)."
       },
       "notes": "Eligibility is read from the PA-40 Schedule SP forgiveness (line 15 above zero). A nonresident of Pennsylvania ticks a box when the other state's return qualifies (the city asks for that return)."
+    },
+    {
+      "id": "PA.philadelphia_sit.rates",
+      "regime": "PA.philadelphia_sit",
+      "category": "rates",
+      "tier": "situational",
+      "title": "Philadelphia School Income Tax rate by tax year: 3.75% (2024), 3.74% (2025), 3.735% (2026)",
+      "form": "School Income Tax return line 12",
+      "authority": "https://www.phila.gov/documents/tax-rate-schedule/",
+      "status": "implemented",
+      "byYear": {
+        "2024": "implemented",
+        "2025": "implemented",
+        "2026": "implemented"
+      },
+      "engineFile": "src/local-rules/pa-philadelphia.ts",
+      "engineAnchor": "const rate = data.schoolIncomeTaxByYear[ctx.year];",
+      "testAnchor": "PA.2024.philadelphia_sit_rate",
+      "testFile": "coverage/cases/local/PA.json",
+      "verified": {
+        "date": "2026-12-04",
+        "source": "https://www.phila.gov/documents/tax-rate-schedule/",
+        "finding": "Tax rate history (revised June 11, 2026), School Income Tax: 2023-2024 3.75%, 2025 3.74%, 2026 3.735% on unearned income. Second source: the SIT page (2024 3.75%, 2025 3.74%) and line 12 of the 2024 (.037500) and 2025 (.037400) SIT returns. 2026: the 2025 form is carried with the 2026 rate."
+      }
     }
   ]
 }

@@ -798,6 +798,185 @@
     "localReturnsCalc.PA-philadelphia_npt.totalTax": 94,
     "localReturnsCalc.PA-philadelphia_npt.amountOwed": 94
    }
+  },
+  {
+   "id": "PA.2025.philadelphia_sit_part_year_example",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "worked_example",
+   "source": "https://www.phila.gov/media/20260128151226/2025-School-Income-Tax-SIT-instructions.pdf",
+   "sourceNote": "2025 SIT instructions page 1: \"if you owned a stock for the entire year and received a dividend of $1,000, but moved to Philadelphia on July 1, 2025, only $500 of the dividend would be taxable ... you would enter $500 on Line 1\". Line 12 = 500 x .037400 = 19 (hand calculation from the 2025 return's rate).",
+   "covers": [
+    "PA.philadelphia_sit.unearned_income",
+    "PA.philadelphia_sit.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "510101",
+    "residencyPeriods": [
+     {
+      "id": 1,
+      "state": "PA",
+      "locality": "730201",
+      "from": "2025-01-01",
+      "to": "2025-06-30"
+     },
+     {
+      "id": 2,
+      "state": "PA",
+      "locality": "510101",
+      "from": "2025-07-01",
+      "to": "2025-12-31"
+     }
+    ],
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-DIV",
+       "payer": "Fund",
+       "amount": 1000
+      }
+     ]
+    }
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_sit.lines.1": 500,
+    "localReturnsCalc.PA-philadelphia_sit.totalTax": 19
+   }
+  },
+  {
+   "id": "PA.2025.philadelphia_sit_joint_lines",
+   "jurisdiction": "PA",
+   "year": 2025,
+   "kind": "hand_calculation",
+   "source": "https://www.phila.gov/media/20260112134706/2025-fillable-School-Income-Tax-return.pdf",
+   "sourceNote": "2025 SIT, married couple living in Philadelphia all year filing one return. Line 1 dividends (1099-DIV) 4,000; bank interest 900 not taxable (instructions page 3), bond interest entered 600 on line 2; line 6 short-term loss -500 entered as 0 (\"If this is a net loss, enter 0\"); line 8 royalties 1,200; line 9 = 5,800; line 10 expenses 150; line 11 = 5,650; line 12 = 5,650 x .037400 = 211; line 14 tax due 211.",
+   "covers": [
+    "PA.philadelphia_sit.unearned_income",
+    "PA.philadelphia_sit.rates"
+   ],
+   "input": {
+    "filingStatus": "married_joint",
+    "residentState": "PA",
+    "residentLocality": "510101",
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-DIV",
+       "payer": "Fund",
+       "amount": 4000,
+       "qualifiedDividends": 3000
+      },
+      {
+       "id": 2,
+       "type": "1099-INT",
+       "payer": "Bank",
+       "amount": 900
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-philadelphia-sit",
+      "amount": 0,
+      "rows": [
+       {
+        "taxableInterest": 600,
+        "shortTermGains": -500,
+        "otherIncome": 1200,
+        "expenses": 150
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_sit.lines.6": 0,
+    "localReturnsCalc.PA-philadelphia_sit.lines.9": 5800,
+    "localReturnsCalc.PA-philadelphia_sit.lines.11": 5650,
+    "localReturnsCalc.PA-philadelphia_sit.lines.12": 211,
+    "localReturnsCalc.PA-philadelphia_sit.amountOwed": 211
+   }
+  },
+  {
+   "id": "PA.2024.philadelphia_sit_rate",
+   "jurisdiction": "PA",
+   "year": 2024,
+   "kind": "hand_calculation",
+   "source": "https://www.phila.gov/media/20250213105221/Fillable-School-Income-Tax-2024-return.pdf",
+   "sourceNote": "2024 SIT line 12 rate .037500: Philadelphia resident all year with 2,000 of dividends (line 1); line 12 = 2,000 x .0375 = 75; prior-year credit 25 on line 13; line 14 = 50.",
+   "covers": [
+    "PA.philadelphia_sit.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "510101",
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-DIV",
+       "payer": "Fund",
+       "amount": 2000
+      }
+     ]
+    },
+    "statePanels": [
+     {
+      "id": 1,
+      "state": "PA",
+      "section": "credits",
+      "itemKey": "pa-philadelphia-sit",
+      "amount": 0,
+      "rows": [
+       {
+        "priorCredit": 25
+       }
+      ]
+     }
+    ]
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_sit.lines.12": 75,
+    "localReturnsCalc.PA-philadelphia_sit.lines.14": 50,
+    "localReturnsCalc.PA-philadelphia_sit.amountOwed": 50
+   }
+  },
+  {
+   "id": "PA.2026.philadelphia_sit_rate",
+   "jurisdiction": "PA",
+   "year": 2026,
+   "kind": "hand_calculation",
+   "source": "https://www.phila.gov/documents/tax-rate-schedule/",
+   "sourceNote": "Tax rate history (revised June 11, 2026): School Income Tax 2026 3.735%. The 2026 SIT form is not published; the 2025 lines are used. Dividends 10,000, Philadelphia resident all year: line 12 = 10,000 x .03735 = 374 (373.5 rounded to whole dollars).",
+   "covers": [
+    "PA.philadelphia_sit.rates"
+   ],
+   "input": {
+    "filingStatus": "single",
+    "residentState": "PA",
+    "residentLocality": "510101",
+    "otherIncome": {
+     "sources": [
+      {
+       "id": 1,
+       "type": "1099-DIV",
+       "payer": "Fund",
+       "amount": 10000
+      }
+     ]
+    }
+   },
+   "expect": {
+    "localReturnsCalc.PA-philadelphia_sit.lines.12": 374
+   }
   }
  ]
 }

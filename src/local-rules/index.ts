@@ -17,7 +17,7 @@ import { OH_MUNICIPAL } from './oh-municipal.js';
 import { OH_SCHOOL_DISTRICT, OH_SD_TABLE } from './oh-school-district.js';
 import { PA_ACT32_EIT, PA_EIT_TABLE } from './pa-act32-eit.js';
 import { PA_LST } from './pa-other.js';
-import { PA_PHILADELPHIA_NPT, PA_PHILADELPHIA_TABLE, PA_PHILADELPHIA_WAGE } from './pa-philadelphia.js';
+import { PA_PHILADELPHIA_NPT, PA_PHILADELPHIA_SIT, PA_PHILADELPHIA_TABLE, PA_PHILADELPHIA_WAGE } from './pa-philadelphia.js';
 import { registerLocalTable } from './tables.js';
 
 /** Every local module, in the order they are figured. */
@@ -36,6 +36,7 @@ const LOCAL_MODULES: LocalModule[] = [
   PA_ACT32_EIT as LocalModule,
   PA_PHILADELPHIA_WAGE,
   PA_PHILADELPHIA_NPT,
+  PA_PHILADELPHIA_SIT,
   PA_LST,
 ];
 
